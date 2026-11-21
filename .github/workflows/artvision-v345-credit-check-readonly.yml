@@ -1,0 +1,32 @@
+name: "ArtVision V345 · read-only delayed ElevenLabs credit audit"
+on:
+  push:
+    branches:
+      - feature/artvision-critico-v345-expressive-voice-harmonious-ends
+    paths:
+      - queue/TRIGGER_V345_ACCOUNT_GET_ONLY.txt
+permissions:
+  contents: read
+jobs:
+  check_only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      ELEVEN_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      TRIGGER: ${{ github.event.head_commit.message }}
+    steps:
+      - name: GET subscription only, never synthesize anything
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request
+          if os.getenv("TRIGGER")!="ARTVISION_V345_CREDITS_READONLY":raise SystemExit("No audit trigger")
+          key=os.getenv("ELEVEN_KEY")
+          if not key:raise SystemExit("No key")
+          req=urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription",
+              headers={"xi-api-key":key,"Accept":"application/json"})
+          with urllib.request.urlopen(req,timeout=30) as r:data=json.load(r)
+          used=data.get("character_count");limit=data.get("character_limit")
+          print("V345_USED_NOW="+str(used))
+          print("V345_REMAINING_NOW="+str(limit-used if isinstance(used,int) and isinstance(limit,int) else "UNKNOWN"))
+          print("V345_READONLY_ZERO_POST_ZERO_TTS")
+          PY
