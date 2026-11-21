@@ -1,3 +1,5 @@
+> **Aggiornamento ArtVision V342 (21/11/2026):** per nuovi **Critico d'Arte**, leggere **`docs/ARTVISION_CRITICO_DARTE_V342_PROTOCOLLO.md`** prima di creare script, voce o video. Il progetto **Cinema / Solo visione quadri** esistente resta indipendente e invariato. Nel Critico utilizzare identità visuale/coperte Critico V2, voce approvata Gacrux (identica nei due Critico), regia scena-parola, controllo 0/1/3/5/7 secondi, finale critico specifico, qualità fonte/4K-8K e QA completa. Nessun cambio automatico voce, copertina, Cinema o vecchi master.
+
 # Inizia da qui — studio video di Gianluca
 
 ## V145 · 04/11/2026 · Stato prove video e servizi NVIDIA (indicazione del proprietario)
