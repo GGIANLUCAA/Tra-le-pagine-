@@ -344,7 +344,7 @@ def render(mode):
     assert any(s.get("codec_name")=="h264" and s.get("width")==w and s.get("height")==h for s in pr["streams"])
     assert any(s.get("codec_name")=="aac" for s in pr["streams"])
     assert abs(float(pr["format"]["duration"])-total)<.25
-    run(["ffmpeg","-v","error","-xerror","-i",str(mp4),"-f","null",""])
+    run(["ffmpeg","-v","error","-xerror","-i",str(mp4),"-f","null","-"])
     contact_img=Image.new("RGB",(4*270,3*500),(12,17,22))
     for c,(tm,im) in enumerate(sorted(contact.items())[:12]):
         if c>=12:break
