@@ -1,0 +1,72 @@
+name: "ArtVision Herring Net V347 · official image & music source preflight"
+on:
+  push:
+    branches: [feature/artvision-herring-net-first-critico-v347]
+    paths: [queue/TRIGGER_V347_SOURCE_ONLY.txt]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OWNER_TRIGGER: ${{ github.event.head_commit.message }}
+    steps:
+      - name: Install image verifier
+        run: pip -q install pillow requests
+      - name: "AIC official CC0 original, 4000px+, official soundtrack (ZERO TTS)"
+        shell: bash
+        run: |
+          python - <<'PY'
+          import requests,json,hashlib,io,pathlib,os,time,subprocess
+          from PIL import Image
+          if os.getenv("OWNER_TRIGGER")!="V347_AIC_LICENSED_SOURCE_ONLY":raise SystemExit("not explicitly triggered")
+          root=pathlib.Path("output/artvision_herring_v347/source");root.mkdir(parents=True,exist_ok=True)
+          sess=requests.Session();sess.headers["User-Agent"]="ArtVision/1.0 (art-history source verification)"
+          url="https://api.artic.edu/api/v1/artworks/25865?fields=id,title,artist_title,date_display,image_id,is_public_domain,dimensions,medium_display,description,short_description"
+          r=sess.get(url,timeout=50);print("AIC_META_HTTP",r.status_code,flush=True);r.raise_for_status()
+          j=r.json();d=j.get("data",{})
+          print("AIC_OBJECT",str(d.get("title")),str(d.get("artist_title")),str(d.get("is_public_domain")),flush=True)
+          if d.get("id")!=25865 or "herring net" not in d.get("title","").lower() or "winslow homer" not in d.get("artist_title","").lower() or d.get("is_public_domain") is not True:raise SystemExit("Museum source identification or open access fails")
+          imageid=d.get("image_id")
+          if not imageid:raise SystemExit("No official IIIF image")
+          base=j.get("config",{}).get("iiif_url") or "https://www.artic.edu/iiif/2"
+          urls=[base+"/"+imageid+"/full/4500,/0/default.jpg",base+"/"+imageid+"/full/max/0/default.jpg"]
+          raw=None;art_url=None
+          for u in urls:
+              try:
+                  z=sess.get(u,timeout=120);print("IIIF_RESULT",z.status_code,len(z.content),flush=True)
+                  z.raise_for_status();q=Image.open(io.BytesIO(z.content));q.load()
+                  if q.width<3400 or q.height<1800:continue
+                  raw=z.content;art_url=u;break
+              except Exception as exc:print("IIIF_ATTEMPT_FAILED",type(exc).__name__,flush=True)
+          if not raw:raise SystemExit("Verified high-resolution original not available")
+          (root/"ORIGINAL_THE_HERRING_NET_AIC.jpg").write_bytes(raw)
+          img=Image.open(io.BytesIO(raw))
+          music_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks.mp3"
+          m=sess.get(music_url,timeout=95);print("MUSIC_RESULT",m.status_code,len(m.content),flush=True);m.raise_for_status()
+          if len(m.content)<130000:raise SystemExit("Official music too short")
+          (root/"MUSIC_KEVIN_MACLEOD_NIGHT_ON_THE_DOCKS.mp3").write_bytes(m.content)
+          p=subprocess.run(["ffprobe","-v","error","-show_format","-of","json",str(root/"MUSIC_KEVIN_MACLEOD_NIGHT_ON_THE_DOCKS.mp3")],capture_output=True,text=True,check=True)
+          probe=json.loads(p.stdout)
+          if float(probe["format"]["duration"])<90:raise SystemExit("Music too short or corrupt")
+          meta={"museum":"Art Institute of Chicago","art_id":25865,"title":d["title"],"artist":d["artist_title"],
+                "year":d["date_display"],"is_public_domain":True,"artwork_type":d.get("medium_display"),"dimensions":d.get("dimensions"),
+                "source_record":"https://www.artic.edu/artworks/25865/the-herring-net","api_url":url,
+                "photo_url":art_url,"image_id":imageid,"image_dimensions":list(img.size),"image_sha256":hashlib.sha256(raw).hexdigest(),
+                "soundtrack":"Night on the Docks - Piano","composer":"Kevin MacLeod","isrc":"USUAN1100135",
+                "music_source_url":music_url,"music_sha256":hashlib.sha256(m.content).hexdigest(),
+                "music_license":"CC BY 4.0","music_source_info":"https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100135",
+                "music_license_url":"https://creativecommons.org/licenses/by/4.0/","music_duration_seconds":float(probe["format"]["duration"]),
+                "no_credits_spent":True,"no_voice_generated":True,"user_approval_pending":True}
+          (root/"SOURCE_LICENSE_AUDIT.json").write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding="utf8")
+          Image.open(io.BytesIO(raw)).thumbnail((1200,800))
+          print("PASS_LICENSED_SOURCE",json.dumps({"pixels":meta["image_dimensions"],"sha":meta["image_sha256"],"music":meta["music_sha256"]}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_HERRING_V347_OFFICIAL_SOURCE_AND_MUSIC
+          path: output/artvision_herring_v347/source/*
+          retention-days: 90
+          if-no-files-found: warn
