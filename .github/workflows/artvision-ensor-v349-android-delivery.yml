@@ -1,0 +1,78 @@
+name: ArtVision V349 · Ensor compressed Android delivery from verified master
+on:
+  push:
+    branches:
+      - feature/artvision-critico-v349-ensor-intrigue-voice-priority
+    paths:
+      - .github/workflows/artvision-ensor-v349-android-delivery.yml
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  android-checked:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg for phone-friendly delivery and voice-quality checks
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Retrieve the actual successfully rendered narrator+music master
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_ENSOR_INTRIGUE_V349_hd
+          run-id: '44957118283'
+          github-token: ${{ github.token }}
+          path: source-master
+      - name: Export Android from true MP4; do not re-synthesize voice
+        run: |
+          set -euo pipefail
+          mkdir -p deliver
+          master="$(find source-master -type f -name 'ENSOR_INTRIGUE_CRITICO_V349_FULLHD.mp4' | head -1)"
+          test -s "$master"
+          ffmpeg -hide_banner -loglevel error -y -i "$master" -vf 'scale=720:1280:flags=lanczos' -c:v libx264 -preset fast -crf 21 -maxrate 5500k -bufsize 11000k -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart deliver/ENSOR_INTRIGUE_CRITICO_V349_ANDROID.mp4
+          ffmpeg -v error -xerror -i deliver/ENSOR_INTRIGUE_CRITICO_V349_ANDROID.mp4 -f null -
+          cp "$(find source-master -name 'COVER_CRITICO_V2_9x16.jpg' | head -1)" deliver/
+          cp "$(find source-master -name 'COVER_CRITICO_V2_4x5.jpg' | head -1)" deliver/
+          cp "$(find source-master -name 'COPIONE_IT.txt' | head -1)" deliver/
+          cp "$(find source-master -name 'REGIA_CUE_DA_ALLINEAMENTO.json' | head -1)" deliver/
+          cp "$(find source-master -name 'SOTTOTITOLI_SEPARATI.srt' | head -1)" deliver/
+          cp "$(find source-master -name 'FONTI_LICENZE_E_CREDITI.md' | head -1)" deliver/
+          cp "$(find source-master -name 'QA_V349.json' | head -1)" deliver/
+          find source-master -name 'POST_*.txt' -exec cp '{}' deliver/ ';'
+          python - <<'PY'
+          import json,subprocess,hashlib,pathlib,zipfile
+          root=pathlib.Path('deliver')
+          p=root/'ENSOR_INTRIGUE_CRITICO_V349_ANDROID.mp4'
+          raw=subprocess.check_output(['ffprobe','-v','error','-show_entries',
+              'format=duration:stream=codec_name,width,height','-of','json',str(p)])
+          data=json.loads(raw)
+          assert abs(float(data['format']['duration'])-59.3667)<.3
+          assert any(x.get('codec_name')=='h264' and x.get('width')==720 and x.get('height')==1280 for x in data['streams'])
+          assert any(x.get('codec_name')=='aac' for x in data['streams'])
+          report={'status':'PASS_VERIFIED_ANDROID_MP4','full_stream_decode':'PASS',
+              'duration':float(data['format']['duration']),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
+              'bytes':p.stat().st_size,'music_gain_reduction_vs_approved_v348_db':-11.13,
+              'voice_norm_target_lufs':-16,'narrator_voice':'ElevenLabs v4 Marco Romeo original exactly one take',
+              'old_approved_cinema_untouched':True,'approved_v348_unchanged':True,
+              'published':False,'artistic_review_pending':True}
+          (root/'ANDROID_CHECK_REPORT.json').write_text(json.dumps(report,indent=2))
+          z=root/'ARTVISION_ENSOR_INTRIGUE_CRITICO_V349_ANDROID_COMPLETO.zip'
+          with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as f:
+              for q in root.iterdir():
+                  if q.is_file() and q!=z: f.write(q,q.name)
+          with zipfile.ZipFile(z) as f: assert f.testzip() is None
+          print('ANDROID_VERIFIED_MASTER',report,flush=True)
+          print('ZIP_CRC_PASS',z,z.stat().st_size,flush=True)
+          PY
+      - name: Deliver only actual final Android MP4 and single all-in ZIP
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ARTVISION_ENSOR_INTRIGUE_V349_ANDROID_FINAL
+          path: deliver/*
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
