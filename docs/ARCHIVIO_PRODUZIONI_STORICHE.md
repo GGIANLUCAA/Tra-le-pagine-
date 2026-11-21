@@ -202,3 +202,4 @@ La dimensione indica il file di documentazione, non il video.
 | [docs/productions/2026-11-15-arbo-gacrux-free-tier-api-access-blocked.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-15-arbo-gacrux-free-tier-api-access-blocked.md) | .md | 4624 |
 | [docs/productions/2026-11-21-cot-the-storm-critico-v343-original.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-cot-the-storm-critico-v343-original.md) | .md | 3823 |
 | [docs/productions/2026-11-21-cot-the-storm-human-social-v344.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-cot-the-storm-human-social-v344.md) | .md | 4246 |
+| [docs/productions/2026-11-21-cot-the-storm-social-critico-v345.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-cot-the-storm-social-critico-v345.md) | .md | 3740 |
