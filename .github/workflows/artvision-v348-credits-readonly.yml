@@ -1,0 +1,45 @@
+name: ArtVision V348 · ElevenLabs delayed credit readback ONLY
+on:
+  push:
+    branches:
+      - feature/artvision-critico-v348-heart-andes-original-20261121
+    paths:
+      - .github/workflows/artvision-v348-credits-readonly.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read-only-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - name: Query current included quota with GET only, NO voice generation
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,urllib.request
+          p=pathlib.Path('output/v348_credits');p.mkdir(parents=True,exist_ok=True)
+          key=os.environ.get('ELEVENLABS_API_KEY','')
+          assert key,'ElevenLabs connection required for read-only usage audit'
+          req=urllib.request.Request('https://api.elevenlabs.io/v1/user/subscription',
+              headers={'xi-api-key':key,'Accept':'application/json'},method='GET')
+          with urllib.request.urlopen(req,timeout=45) as r:data=json.load(r)
+          before=3025
+          now=int(data.get('character_count',-1));limit=int(data.get('character_limit',-1))
+          assert now>=before and limit>now,(before,now,limit)
+          report={'provider':'ElevenLabs','subject':'Heart of the Andes V348',
+              'account_before_voice_used':before,'account_used_at_delayed_readback':now,
+              'upper_bound_delta_since_before':now-before,'character_limit':limit,
+              'characters_remaining':limit-now,'source':'READ_ONLY_GET_SUBSCRIPTION',
+              'attribution_caution':'Other account usage since the before-snapshot can contribute; delta is not a definitive per-request billing record.',
+              'new_voice_posts':0,'top_ups':0}
+          (p/'CREDIT_AUDIT.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('READ_ONLY_V348_ACCOUNT_USAGE',json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V348_DELAYED_CREDIT_READBACK_NO_POST
+          path: output/v348_credits/CREDIT_AUDIT.json
+          retention-days: 30
+          if-no-files-found: error
