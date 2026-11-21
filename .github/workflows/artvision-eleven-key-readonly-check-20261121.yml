@@ -25,6 +25,7 @@ jobs:
           voice = os.environ.get("ELEVEN_VOICE_ID", "").strip()
           print("ELEVENLABS_API_KEY: " + ("PRESENT" if key else "MISSING"))
           print("ELEVENLABS_VOICE_ID: " + ("PRESENT" if voice else "MISSING"))
+          print("MARCO_PUBLIC_VOICE_ID_MATCH: "+("YES" if voice == "tkjyl8Joo8r3RALgNJDV" else "NO"))
           if not key:
               print("ELEVEN_AUTH: BLOCKED_NO_SECRET")
               raise SystemExit(0)
