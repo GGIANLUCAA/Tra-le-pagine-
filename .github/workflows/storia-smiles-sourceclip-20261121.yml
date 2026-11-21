@@ -1,0 +1,69 @@
+name: "La Storia Rivive · retrieve exact moving historical smiles film clip for manual source-locked photo review"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/storia-smiles-sourceclip-20261121.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source_clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Retrieve precisely identified moving film, verify historical compilation, extract 13.5 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          python - <<'PY'
+          import urllib.request,hashlib,pathlib,subprocess,json,time
+          root=pathlib.Path("output")
+          u="https://archive.org/download/lumiereaaventuracomeca18951905/Lumi%C3%A8re%2C%20a%20aventura%20come%C3%A7a%20%281895-1905%29.mp4"
+          dest=root/"ARCHIVE_ORIGINAL.mp4"
+          expected_size=593660232
+          expected_sha="1a1fe806dba52b5c845d59353cbf91a8d28ed2978eb161528477fd2a068a2dc8"
+          for attempt in range(2):
+              try:
+                  h=hashlib.sha256()
+                  req=urllib.request.Request(u,headers={"User-Agent":"LaStoriaRiviveSourcePreservation/1.0"})
+                  with urllib.request.urlopen(req, timeout=120) as response, dest.open("wb") as dst:
+                      while True:
+                          b=response.read(1024*1024)
+                          if not b:break
+                          h.update(b);dst.write(b)
+                          if dst.tell()>expected_size:raise RuntimeError("SIZE_OVERFLOW")
+                  if dest.stat().st_size!=expected_size or h.hexdigest()!=expected_sha:raise RuntimeError("SOURCE_SHA_MISMATCH")
+                  break
+              except Exception as e:
+                  print("ATTEMPT_FAILED",attempt,str(e),flush=True)
+                  dest.unlink(missing_ok=True)
+                  if attempt==1:raise
+                  time.sleep(8)
+          out=root/"LUMIERE_SMILES_1895_1905_13P5S_ORIGINAL_MOTION.mp4"
+          subprocess.run(["ffmpeg","-nostdin","-y","-v","error","-ss","1919","-i",str(dest),"-t","13.5",
+              "-vf","crop=640:480:(iw-640)/2:0,fps=24","-an","-c:v","libx264","-crf","16",
+              "-preset","veryfast","-pix_fmt","yuv420p",str(out)],check=True,timeout=150)
+          subprocess.run(["ffmpeg","-v","error","-i",str(out),"-f","null","-"],check=True,timeout=150)
+          h=hashlib.sha256(out.read_bytes()).hexdigest()
+          meta={"title":"Sourires devant la camera (exact short identity PENDING)",
+                "compilation":"Lumiere 1895-1905 restoration anthology", "source_url":u,
+                "source_sha256":expected_sha,"source_size":expected_size,"clip_absolute_start_seconds":1919,
+                "clip_duration_seconds":13.5,"clip_fps":24,"clip_resolution":"640x480",
+                "clip_sha256":h,"artistic_review":"PENDING","reuse_rights_italy":"PENDING",
+                "status":"AUTHENTIC_MOTION_BYTES_ONLY_NO_AI_RESTORATION","paid_calls":0,"published":False}
+          (root/"PROVENANCE_SOURCE.json").write_text(json.dumps(meta,indent=2))
+          print("SOURCE_CLIP_EXTRACTED",h,out.stat().st_size,flush=True)
+          dest.unlink(missing_ok=True)
+          PY
+      - name: Preserve exact moving clip and checksum as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: STORIA_20261121_SMILES_HISTORIC_13P5S_ORIGINAL_ONLY
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            output/LUMIERE_SMILES_1895_1905_13P5S_ORIGINAL_MOTION.mp4
+            output/PROVENANCE_SOURCE.json
