@@ -16,7 +16,7 @@ jobs:
       ELEVEN_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       ELEVEN_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
     steps:
-      - name: Read-only ElevenLabs verification: NEVER synthesize or print secret
+      - name: "Read-only ElevenLabs verification: NEVER synthesize or print secret"
         shell: bash
         run: |
           python - <<'PY'
