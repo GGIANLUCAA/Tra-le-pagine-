@@ -62,7 +62,7 @@ Questi stati non implicano pubblicazione né playback.
 | John William Waterhouse | The Lady of Shalott | 1888 | D | D | D | D | Possibili 3 |
 | John William Waterhouse | The Magic Circle | 1886 | D | D | D | D | Possibili 2 |
 | John William Waterhouse | The Mermaid | ? | — | — | D | — | Possibili 2 |
-| John William Waterhouse | Ulysses and the Sirens | 1891 | — | — | D | — | Non abbinato |
+| John William Waterhouse | Ulysses and the Sirens | 1891 | — | — | D | — | Possibili 2 |
 | Joos van Craesbeeck | The Temptation of Saint Anthony | ? | — | — | — | — | Non abbinato |
 | Joseph Mallord William Turner | The Burning of the Houses of Lords and Commons, 16 October 1834 | 1835 | B | B | D | C | Non abbinato |
 | Joseph Mallord William Turner | The Fighting Temeraire tugged to her last berth to be broken up, 1838 | 1839 | — | — | — | — | Non abbinato |
@@ -678,7 +678,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1891; Museo: da verificare
 - Code: selezione_30, checkpoint
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): 09_WATERHOUSE_ULYSSES_SIRENS_ARTVISION_REEL.mp4, 09_WATERHOUSE_ULYSSES_SIRENS_META_SENZA_MUSICA.mp4
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_owner_30_render_checkpoint_20261110_ulysses_sirens.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]

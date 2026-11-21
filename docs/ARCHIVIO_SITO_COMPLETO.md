@@ -1,11 +1,15 @@
 # Tutto il catalogo pubblico di Video Library Studio
 
-Generato: 2026-11-21T06:58:56+00:00; fonte: live_api.
+Generato: 2026-11-21T12:41:18+00:00; fonte: live_api.
 Indizio solo artista non identifica un quadro né una variante; mai usarlo per concludere che un MP4 è pubblicato.
 Le voci con autore da_verificare non contengono dati sufficienti per identificarlo. Nessuna prova individuale di playback.
 
 | Nome file | Titolo indicato | Autore candidato | Opera candidata | Categoria | Caricamento UTC | Byte | API disponibile |
 |---|---|---|---|---|---|---:|---|
+| [09_WATERHOUSE_ULYSSES_SIRENS_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/09_WATERHOUSE_ULYSSES_SIRENS_META_SENZA_MUSICA.mp4) | non indicato | John William Waterhouse | Ulysses and the Sirens | Musica e visual | 2026-11-21T11:11:37.070Z | 14403980 | True |
+| [09_WATERHOUSE_ULYSSES_SIRENS_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/09_WATERHOUSE_ULYSSES_SIRENS_ARTVISION_REEL.mp4) | non indicato | John William Waterhouse | Ulysses and the Sirens | Artisti e pittura | 2026-11-21T11:11:35.601Z | 15553087 | True |
+| [08_BRYULLOV_POMPEII_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/08_BRYULLOV_POMPEII_META_SENZA_MUSICA.mp4) | non indicato | Karl Bryullov | da_verificare | Musica e visual | 2026-11-21T11:11:29.228Z | 10676764 | True |
+| [08_BRYULLOV_POMPEII_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/08_BRYULLOV_POMPEII_ARTVISION_REEL.mp4) | non indicato | Karl Bryullov | da_verificare | Artisti e pittura | 2026-11-21T11:11:27.155Z | 11971131 | True |
 | [01_TITANS_GOBLET_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/01_TITANS_GOBLET_META_SENZA_MUSICA.mp4) | non indicato | da_verificare | da_verificare | Musica e visual | 2026-11-21T02:24:14.169Z | 18286633 | True |
 | [01_TITANS_GOBLET_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/01_TITANS_GOBLET_ARTVISION_REEL.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-21T02:24:11.947Z | 19430946 | True |
 | [03_ARCTIC_SUMMER_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/03_ARCTIC_SUMMER_META_SENZA_MUSICA.mp4) | non indicato | da_verificare | da_verificare | Musica e visual | 2026-11-21T02:24:03.272Z | 5694104 | True |
