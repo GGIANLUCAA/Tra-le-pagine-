@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 ROOT=pathlib.Path("output/artvision-two-tests-20261121")
 ROOT.mkdir(parents=True,exist_ok=True)
 SOURCES={
-"cinema":("https://images.metmuseum.org/CRDImages/ap/original/DT78.jpg",
+"cinema":("https://images.metmuseum.org/CRDImages/ad/original/DT78.jpg",
           "Heart of the Andes","Frederic Edwin Church","1859",
           "https://www.metmuseum.org/art/collection/search/10481"),
 "critico":("https://art.thewalters.org/object/37.51/?download=PL1_37.51_Fnt_TR_T99II.jpg",
@@ -50,7 +50,7 @@ def get(url,path):
   ]
  if "images.metmuseum.org" in url:
   candidates += [
-   "https://wsrv.nl/?url=images.metmuseum.org/CRDImages/ap/original/DT78.jpg",
+   "https://wsrv.nl/?url=images.metmuseum.org/CRDImages/ad/original/DT78.jpg",
    "https://collectionapi.metmuseum.org/api/collection/v1/iiif/10481/31687/main-image"
   ]
  errors=[]
@@ -62,7 +62,9 @@ def get(url,path):
    if len(b)<10000:raise RuntimeError(f"too small: {len(b)}")
    if path.suffix.lower()==".jpg":
     import io
-    im=Image.open(io.BytesIO(b)); im.verify()
+    im=Image.open(io.BytesIO(b))
+    if im.width<2000 or im.height<1500: raise RuntimeError(f"source image too small: {im.size}")
+    im.verify()
    path.write_bytes(b)
    (path.parent/(path.name+".SOURCE_URL.txt")).write_text(candidate)
    return
@@ -248,6 +250,10 @@ def build(which):
  if img.width<2000 or img.height<1500:raise RuntimeError("Artwork source too low quality")
  name,murl,lic=MUSIC[which];music=folder/"MUSIC_SOURCE.mp3";get(murl,music)
  cover(img,title,artist,folder)
+ if os.environ.get("ARTVISION_PREFLIGHT_ONLY")=="1":
+  small=make_clips(img,[("detail",.48,.50,2.5),("whole",.5,.5,2.5)],folder,title,artist,which)
+  (folder/"PREFLIGHT_VERIFIED.txt").write_text("Authentic source + actual licensed recording + FFmpeg clip produced. Private test only; no owner approval, no TTS spent.\\n")
+  return {"status":"PREFLIGHT_OK_NO_TTS", "source_sha256":sha(image_file), "source_pixels":img.size, "music_sha256":sha(music), "silent_video_sha256":sha(small)}
  if which=="critico":
   voice,ends,duration=eleven_voice(folder)
   start=0;descriptors=[]
