@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""ArtVision Critico V349. NEW original work: Church The Intrigue / KMSKA 1856.
+"""ArtVision Critico V349. Missing Critico Standard variant of owner-selected The Intrigue / KMSKA 1856; existing Cinema untouched.
 
 Phases:
-  preflight: verify exact Met Open Access painting and actual recorded licensed score
+  preflight: verify exact KMSKA / Wikimedia Commons CC0 painting and actual recorded licensed score
   voice: one and only one owner-approved Marco Romeo ElevenLabs v4 POST, WITH timed alignment
   render: scene-by-paragraph semantic alignment + intro/outro V2 bookends + music duck + QA
 
@@ -371,7 +371,7 @@ def render(mode):
     (place/"SOTTOTITOLI_SEPARATI.srt").write_text(srt,encoding="utf-8")
     refs=f"""ArtVision Critico V349 — REAL AUTHENTIC WORK
 James Ensor, The Intrigue (1859), KMSKA Antwerp inventory 1856, 89.5 × 149cm.
-Official museum: https://www.metmuseum.org/art/collection/search/10481
+Official museum: https://kmska.be/en/masterpiece/the-intrigue
 Image: {preflight['source']['image_url']}
 Source pixels: {iw}x{ih}; SHA256: {preflight['source']['sha256']}
 Photography Hugo Maertens / Art in Flanders CC0, Wikimedia Commons; commercial territorial rights remain pending.
@@ -402,7 +402,7 @@ Not Gold, not automatically published. ARTISTIC_REVIEW_PENDING.
      "video_bytes":mp4.stat().st_size,"original_art_not_regenerated":True,
      "owner_approved":False,"published":False,"licensed_for_all_uses":False}
     dump(place/"QA_V349.json",report)
-    zp=place/f"ARTVISION_HEART_ANDES_CRITICO_V349_{mode.upper()}_COMPLETO.zip"
+    zp=place/f"ARTVISION_ENSOR_INTRIGUE_CRITICO_V349_{mode.upper()}_COMPLETO.zip"
     with zipfile.ZipFile(zp,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
         for p in place.iterdir():
             if p.is_file() and p!=zp and p.name!="ENCODING_LOG.txt":
