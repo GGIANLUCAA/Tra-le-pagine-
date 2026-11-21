@@ -1,0 +1,48 @@
+name: ArtVision ElevenLabs — check key and access, ZERO audio credits
+on:
+  push:
+    branches:
+      - feature/artvision-eleven-key-readonly-check-20261121
+    paths:
+      - .github/workflows/artvision-eleven-key-readonly-check-20261121.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  elevenlabs_account_readonly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ELEVEN_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVEN_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+    steps:
+      - name: Read-only ElevenLabs verification: NEVER synthesize or print secret
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, urllib.request, urllib.error
+          key = os.environ.get("ELEVEN_KEY", "").strip()
+          voice = os.environ.get("ELEVEN_VOICE_ID", "").strip()
+          print("ELEVENLABS_API_KEY: " + ("PRESENT" if key else "MISSING"))
+          print("ELEVENLABS_VOICE_ID: " + ("PRESENT" if voice else "MISSING"))
+          if not key:
+              print("ELEVEN_AUTH: BLOCKED_NO_SECRET")
+              raise SystemExit(0)
+          for name, path in [
+              ("ELEVEN_AUTH", "/v1/user/subscription"),
+              ("ELEVEN_MODELS", "/v1/models")
+          ]:
+              req = urllib.request.Request(
+                  "https://api.elevenlabs.io" + path,
+                  headers={"xi-api-key": key, "Accept": "application/json"},
+                  method="GET"
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      print(name + ": OK_HTTP_" + str(response.status))
+              except urllib.error.HTTPError as err:
+                  print(name + ": HTTP_" + str(err.code) + "_NO_CHARGE")
+              except Exception:
+                  print(name + ": NETWORK_OR_SERVICE_ERROR")
+          print("NO_TEXT_TO_SPEECH_POST; NO_AUDIO_GENERATION; NO_MODEL_CREDITS_SPENT")
+          PY
