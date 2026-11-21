@@ -49,6 +49,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Thomas Cole | The Titan's Goblet | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Thomas Cole | The Voyage of Life: Manhood | critico_standard, critico_museum, cinema_museum | checkpoint |
 | William Holbrook Beard | The Bulls and Bears | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
+| Winslow Homer | The Herring Net | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 
 ## Tutti i JSON delle code
 
@@ -72,6 +73,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_night_preflight.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_night_preflight.json) | checkpoint | n.d. |
 | [queue/artvision_extra_render_checkpoint_20261119_burnejones_love_song.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261119_burnejones_love_song.json) | checkpoint | n.d. |
 | [queue/artvision_four_variants_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_variants_s01_20261028.json) | principale | 19 |
+| [queue/artvision_herring_net_critico_v347_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_herring_net_critico_v347_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_museum_scale_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_museum_scale_s01_20261028.json) | supporto | n.d. |
 | [queue/artvision_music20_gallery_two_real_audio_remixes_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_music20_gallery_two_real_audio_remixes_20261113.json) | supporto | n.d. |
 | [queue/artvision_new_series_20261114.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_new_series_20261114.json) | principale | 5 |

@@ -101,6 +101,7 @@ Questi stati non implicano pubblicazione né playback.
 | William Blake | The Great Red Dragon and the Woman Clothed with the Sun | ? | — | — | — | — | Non abbinato |
 | William Holbrook Beard | The Bulls and Bears | 1879 | — | — | — | — | Non abbinato |
 | Winslow Homer | The Gulf Stream | 1899; reworked by 1906 | D | D | D | D | Non abbinato |
+| Winslow Homer | The Herring Net | 1885 | — | — | — | — | Non abbinato |
 
 ## Schede con provenienza
 
@@ -1063,4 +1064,14 @@ Questi stati non implicano pubblicazione né playback.
 - critico_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_standard: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
+
+### Winslow Homer — The Herring Net
+
+- Anno: 1885; Museo: Art Institute of Chicago
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
 
