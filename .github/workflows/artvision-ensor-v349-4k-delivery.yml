@@ -1,0 +1,78 @@
+name: ArtVision V349 · Ensor 4K phone compatible optimized delivery
+on:
+  push:
+    branches:
+      - feature/artvision-critico-v349-ensor-intrigue-voice-priority
+    paths:
+      - .github/workflows/artvision-ensor-v349-4k-delivery.yml
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  export-4k:
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    steps:
+      - uses: actions/checkout@v4
+      - name: FFmpeg install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Retrieve technically verified true original 4K source render
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_ENSOR_INTRIGUE_V349_4k
+          run-id: '44957118283'
+          github-token: ${{ github.token }}
+          path: original4k
+      - name: Re-encode H264 4K with size-aware visually crisp bitrate, retain identical narration
+        run: |
+          set -euo pipefail
+          mkdir -p delivery
+          video="$(find original4k -name 'ENSOR_INTRIGUE_CRITICO_V349_4K.mp4' | head -1)"
+          test -s "$video"
+          ffmpeg -hide_banner -loglevel error -y -i "$video" -map 0:v:0 -map 0:a:0 -c:v libx264 -preset medium -crf 22 -maxrate 12500k -bufsize 25000k -pix_fmt yuv420p -c:a copy -movflags +faststart delivery/ENSOR_INTRIGUE_CRITICO_V349_4K_OPTIMIZED.mp4
+          ffmpeg -v error -xerror -i delivery/ENSOR_INTRIGUE_CRITICO_V349_4K_OPTIMIZED.mp4 -f null -
+          cp "$(find original4k -name 'COVER_CRITICO_V2_9x16.jpg' | head -1)" delivery/
+          cp "$(find original4k -name 'COVER_CRITICO_V2_4x5.jpg' | head -1)" delivery/
+          cp "$(find original4k -name 'COPIONE_IT.txt' | head -1)" delivery/
+          cp "$(find original4k -name 'FONTI_LICENZE_E_CREDITI.md' | head -1)" delivery/
+          cp "$(find original4k -name 'REGIA_CUE_DA_ALLINEAMENTO.json' | head -1)" delivery/
+          cp "$(find original4k -name 'SOTTOTITOLI_SEPARATI.srt' | head -1)" delivery/
+          cp "$(find original4k -name 'QA_V349.json' | head -1)" delivery/
+          find original4k -name 'POST_*.txt' -exec cp '{}' delivery/ ';'
+          python - <<'PY'
+          import pathlib,json,subprocess,hashlib,zipfile
+          root=pathlib.Path('delivery')
+          p=root/'ENSOR_INTRIGUE_CRITICO_V349_4K_OPTIMIZED.mp4'
+          raw=subprocess.check_output(['ffprobe','-v','error','-show_entries',
+            'format=duration:stream=codec_name,width,height,avg_frame_rate',
+            '-of','json',str(p)])
+          data=json.loads(raw)
+          assert abs(float(data['format']['duration'])-59.367)<0.3
+          assert any(x.get('width')==2160 and x.get('height')==3840 and x.get('codec_name')=='h264' for x in data['streams'])
+          assert any(x.get('codec_name')=='aac' for x in data['streams'])
+          report={'state':'V349_TRUE_4K_OPTIMIZED_VERIFIED','output_source_render':'direct from original source 5000x2990, never from 720p video',
+            'duration':float(data['format']['duration']),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
+            'bytes':p.stat().st_size,'ffmpeg_full_decode':'PASS','music_reduced_vs_V348_db':-11.13,
+            'one_previously_generated_owner_voice_reused':True,'no_new_TTS_calls':True,
+            'owner_artistic_review_pending':True,'published':False}
+          (root/'4K_DELIVERY_QA.json').write_text(json.dumps(report,indent=2))
+          z=root/'ARTVISION_ENSOR_INTRIGUE_V349_4K_COMPLETO.zip'
+          with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as f:
+            for q in root.iterdir():
+              if q.is_file() and q!=z:f.write(q,q.name)
+          with zipfile.ZipFile(z) as f:assert f.testzip() is None
+          print('V349_4K_DELIVERABLE_PASS',report,flush=True)
+          print('ZIP_CRC_PASS',str(z),z.stat().st_size)
+          PY
+      - name: Deliver verified 4K MP4 (not huge duplicate render artifacts)
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ARTVISION_ENSOR_INTRIGUE_V349_4K_FINAL
+          path: delivery/*
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error

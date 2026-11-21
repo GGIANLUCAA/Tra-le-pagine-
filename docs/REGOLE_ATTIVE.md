@@ -1,3 +1,13 @@
+## V349 · FEEDBACK OWNER: VOCE SEMPRE AL PRIMO PIANO / APPROVAZIONE V348 (21 NOV 2026)
+
+**Approvazione artistica:** Frederic Edwin Church — *Heart of the Andes* Critico V348 **APPROVATO DAL PROPRIETARIO** in tutte le sue versioni video già consegnate. L'owner apprezza la musica ma avverte che in alcuni tratti copre il parlato: **NON modificare il V348 approvato**, migliorare il mix per TUTTI i prossimi Critico. L'approvazione artistica non equivale a diritti commerciali, pubblicazione o Gold tecnico.
+
+**Mix prioritario voce:** la voce deve essere perfettamente intelligibile anche da piccoli altoparlanti Android, **sempre al centro**. Rispetto a V348 abbassare il letto musicale di almeno 8–12 dB in presenza della narrazione, mantenere un margine percepibile tra parlato e musica; usarne il crescendo soltanto in apertura/coda, mai sopra consonanti/nomi. Come punto di partenza, aim voce circa −16 LUFS e musica intorno a −32/−38 LUFS durante parlato (range da regolare ad orecchio in base al brano), true peak ≤ −1.5 dBTP; eventuale ducking con attacco 30–80 ms e release 200–500 ms ma niente pompaggio. Verificare **la voce isolata e il mix** su piccoli altoparlanti e cuffie, specialmente passaggi sotto archi/piano e finale; non affidarsi al solo livello massimo digitale. Se musica copre anche una sola frase, il Critico non supera QA anche se il file è tecnicamente corretto. Documentare in report guadagno musica/voce e misure effettive, senza chiamare 'musica misurata sotto' un parametro non verificato.
+
+**Nuove produzioni:** applicare senza alterare font/titoli/copertine Critico V2, stessa voce owner ElevenLabs Marco Romeo e intro/outro V345, quadro autentico e regia organica. Un nuovo Critico può **completare uno slot critico mancante** di un'opera Cinema già approvata nella lista 30, ma va dichiarato come variante Critico indipendente, **non** spacciato per nuovo quadro mai realizzato. Master Cinema e V348 restano intatti. Tutti i crediti ElevenLabs contenuti nel piano: controllo prima/dopo, mai doppio POST o top-up.
+
+---
+
 ## V345 · DIRETTIVA OWNER — FINALE FLUIDO, TITOLO RIPRESO IN CHIUSURA E VOCE PIÙ VIVA (21 NOV 2026)
 
 **Feedback di approvazione parziale V344 *The Storm*:** la durata ~44 s per una scena di due persone è corretta e va rispettata come caso specifico, NON come durata standard universale. Restano da migliorare il finale, più armonico, la naturale espressività di Marco Romeo e la **ripresa obbligatoria del titolo dell'opera alla FINE del film come all'inizio**. Questa V345 integra e prevale sui punti contrastanti delle V342–V344, lasciando intatti i master già approvati.
