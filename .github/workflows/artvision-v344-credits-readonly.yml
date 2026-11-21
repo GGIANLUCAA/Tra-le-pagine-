@@ -1,0 +1,31 @@
+name: "ArtVision V344 · ElevenLabs READ-ONLY credits audit"
+on:
+  push:
+    branches:
+      - feature/artvision-cot-storm-social-directors-cut-v344
+    paths:
+      - queue/TRIGGER_COT_V344_CREDIT_READONLY.txt
+permissions:
+  contents: read
+jobs:
+  read_only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      ELEVEN_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      EXACT_TRIGGER: ${{ github.event.head_commit.message }}
+    steps:
+      - name: Read ElevenLabs subscription only without spending
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request
+          if os.environ.get("EXACT_TRIGGER")!="V344_CREDITS_GET_ONLY":raise SystemExit("No audit trigger")
+          key=os.environ.get("ELEVEN_KEY","")
+          if not key:raise SystemExit("Key not configured")
+          q=urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription",headers={"xi-api-key":key,"Accept":"application/json"})
+          with urllib.request.urlopen(q,timeout=25) as r:obj=json.load(r)
+          used=obj.get("character_count");limit=obj.get("character_limit")
+          print("READONLY_V344_TOTAL_USED="+str(used))
+          print("READONLY_V344_REMAINING="+str(limit-used if isinstance(used,int) and isinstance(limit,int) else "UNKNOWN"))
+          print("NO_POST_AND_NO_VOICE_GENERATED")
+          PY
