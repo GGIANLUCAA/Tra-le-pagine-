@@ -1,3 +1,25 @@
+# ART VISION — AGGIORNAMENTO OWNER V344 (21 NOVEMBRE 2026): CRITICO SOCIAL UMANO, DURATA ORGANICA E FINALI ARMONICI
+
+Questa direttiva più recente sviluppa V343 per **tutti i futuri nuovi Critici d'arte**; è una correzione concreta di *The Storm* V343 (video troppo lungo e testo troppo 'AI') e non autorizza a rifare produzioni già consegnate come nuovi episodi. Prevale sui target fissi, sulle formule di montaggio e sui copioni stereotipati precedenti. Il Cinema già approvato rimane separato e intatto.
+
+**Complessità visiva → durata, NON stampino temporale.** Prima della voce valutare quanti soggetti, gesti, micro-eventi e fatti documentati il quadro possiede davvero: due figure con un gesto semplice possono funzionare in 35–60 s; molte figure e letture concrete possono giustificare anche 2–3 minuti. Sono riferimenti editoriali, non limiti. Se il contenuto significativo finisce, finisce il video. Non allungare tramite circonlocuzioni, analogie, date ripetute, panoramiche vuote, false sorprese o zeppe filosofiche.
+
+**Scrittura da osservatore umano.** Copione detto a voce alta prima di generare l'audio, con qualche frase corta, pochi dettagli reali e tono spontaneo: osserva mani, piedi, sguardi, luci, e pronuncia una constatazione che un critico direbbe davvero. Vietati i tic seriali 'non è soltanto X ma Y', 'eppure c'è qualcosa di più', 'il vero mistero', 'questo quadro ci insegna', 'e tu cosa ne pensi?', domande retoriche usate sempre nello stesso punto, aggettivi promozionali, finto pathos, trailer e stile da manuale d'IA. Non mostrare fatti che non compaiono nel quadro, distinguere un'interpretazione da un fatto.
+
+**Regia originale per ogni opera.** Non applicare meccanicamente 8 o 14 shot o 4 s a tutti i video. Ogni movimento deve rivelare un dettaglio chiamato dalla voce; se servono due inquadrature lunghe, usarne due. Consentire quadri fermi quando migliorano l'emozione. Niente immagini AI che sostituiscono la pittura, zoom a pendolo, tagli da pochi fotogrammi, sdoppiamenti/fantasma, movimento continuo senza ragione, sfondi geometricamente variabili. Aprire subito sul dipinto autentico e far capire il senso entro 0–7 s.
+
+**Finale imprescindibile.** Scrivere la conclusione prima di generare la voce. Terminare con un fatto o gesto esatto di quell'opera, immagine pertinente, frase completata naturalmente, una breve pausa con la pittura visibile, coda musicale morbida e non tagliata; controllare ultimi 12/5/2/0 s. Nessuna CTA letta. Il minuto ideale non prevale su una chiusura armonica.
+
+**Identità di serie immutabile.** **Tutti** i Critici usano stesso sistema Critico V2 / ArtVision V6 già approvato: copertina JPG separata 9:16 fondo scuro, quadro originale riconoscibile, titolo inglese GRANDE, nome artista, filetto dorato, stessa tipografia e gerarchia. Titoli iniziali dello stesso stile, brevi, mai persistenti; il primo fotogramma dell'MP4 deve già mostrare il quadro, non una copertina ferma. No brand scritto in video, no sottotitoli impressi nel master salvo richiesta; SRT separato.
+
+**Voce e spesa V343 confermate:** per i NUOVI Critici usare le voci ElevenLabs owner (Marco Romeo verificato, Leo solo dopo scelta/ID), una singola registrazione identica Standard/Museum. Testi cambiati autorizzano una sola nuova registrazione con consumo verificato, cache SHA e nessun retry dopo POST; modifiche solo visive non consumano TTS. Verificare opere già prodotte in tutte le serie prima di scegliere un nuovo soggetto; nessun remake non richiesto. Preservare master e sorgenti delle versioni precedenti. Musica autentica autorizzata con crediti, ducking sotto la voce.
+
+**QA specifico social:** valutare a velocità normale sul telefono apertura 0/1/3/5/7, raccordi, durata di ogni shot, sincronismo parola/oggetto, vero quadro intero, volume, finale, identità copertina, leggibilità 9:16, MP4 completo e ZIP CRC. Consegnare video, due copertine, copione, crediti, quattro post social differenti, timecode/QA e ZIP. Non pubblicare senza licenze e approvazione artistica.
+
+**Esempio concreto V344, NON una ricetta universale:** per *The Storm* di Cot (due figure, un telo, un gesto centrale), 114 parole e una nuova voce ElevenLabs unica di ~40 s, 8 passaggi visivi motivati, video circa 44 s compresa coda. La lezione trasferibile è proporzione e naturalezza, non i numeri.
+
+---
+
 # OWNER 21 NOV 2026 — V343 NUOVI CRITICI (AGGIORNAMENTO PRIORITARIO)
 
 Direttiva recente esplicita: per **NUOVI video Critico d'Arte** usare **ElevenLabs** con le voci scelte dall'owner (Marco Romeo dal secret `Voceromeomarco`, Leo solo quando l'ID e la scelta sono verificati); **NON** ripristinare automaticamente Google Gacrux in base alle V333/V342 storiche. Gacrux e i suoi video restano preservati: nessuna conversione dei master. Un solo copione e una sola registrazione per Critico Standard e Museum, con SHA, timestamp e addebito API verificato; nessuna sintesi duplicata per correggere regia. Questa istruzione prevale su obblighi Gacrux storici solo per NUOVI Critici.
