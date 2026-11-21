@@ -2,7 +2,7 @@ name: "ArtVision Herring Net V347 · official image & music source preflight"
 on:
   push:
     branches: [feature/artvision-herring-net-first-critico-v347]
-    paths: [queue/TRIGGER_V347_SOURCE_ONLY.txt]
+    paths: [queue/TRIGGER_V347_SOURCE_ONLY.txt, queue/TRIGGER_V347_SOURCE_RETRY_WIKIMEDIA.txt]
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
           python - <<'PY'
           import requests,json,hashlib,io,pathlib,os,time,subprocess
           from PIL import Image
-          if os.getenv("OWNER_TRIGGER")!="V347_AIC_LICENSED_SOURCE_ONLY":raise SystemExit("not explicitly triggered")
+          if os.getenv("OWNER_TRIGGER") not in ("V347_AIC_LICENSED_SOURCE_ONLY","V347_AIC_COMMONS_FALLBACK_SOURCE_ONLY"):raise SystemExit("not explicitly triggered")
           root=pathlib.Path("output/artvision_herring_v347/source");root.mkdir(parents=True,exist_ok=True)
           sess=requests.Session();sess.headers["User-Agent"]="ArtVision/1.0 (art-history source verification)"
           url="https://api.artic.edu/api/v1/artworks/25865?fields=id,title,artist_title,date_display,image_id,is_public_domain,dimensions,medium_display,description,short_description"
@@ -40,7 +40,21 @@ jobs:
                   if q.width<3400 or q.height<1800:continue
                   raw=z.content;art_url=u;break
               except Exception as exc:print("IIIF_ATTEMPT_FAILED",type(exc).__name__,flush=True)
-          if not raw:raise SystemExit("Verified high-resolution original not available")
+          if not raw:
+              print("AIC_IIIF_BLOCKED; CHECK_AUTHENTIC_WIKIMEDIA_1937_1039",flush=True)
+              backups=[
+                  "https://upload.wikimedia.org/wikipedia/commons/4/4e/Winslow_Homer_-_The_Herring_Net_%281885%29.jpg",
+                  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Winslow_Homer_-_The_Herring_Net_%281885%29.jpg/3840px-Winslow_Homer_-_The_Herring_Net_%281885%29.jpg",
+                  "https://upload.wikimedia.org/wikipedia/commons/3/3e/Winslow_Homer_-_The_Herring_Net_-_Google_Art_Project.jpg"
+              ]
+              for u in backups:
+                  try:
+                      z=sess.get(u,timeout=130);print("WIKIMEDIA_RESULT",z.status_code,len(z.content),flush=True)
+                      z.raise_for_status();q=Image.open(io.BytesIO(z.content));q.load()
+                      if q.format!="JPEG" or q.width<3400 or q.height<1800:continue
+                      raw=z.content;art_url=u;break
+                  except Exception as exc:print("WIKIMEDIA_ATTEMPT_FAILED",type(exc).__name__,flush=True)
+          if not raw:raise SystemExit("Verified high-resolution original not available via official IIIF or PD Commons")
           (root/"ORIGINAL_THE_HERRING_NET_AIC.jpg").write_bytes(raw)
           img=Image.open(io.BytesIO(raw))
           music_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks.mp3"
