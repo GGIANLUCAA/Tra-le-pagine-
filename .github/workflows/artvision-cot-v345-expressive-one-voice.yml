@@ -1,0 +1,95 @@
+name: "ArtVision Critico V345 · one expressive Eleven v4 take"
+on:
+  push:
+    branches:
+      - feature/artvision-critico-v345-expressive-voice-harmonious-ends
+    paths:
+      - queue/TRIGGER_V345_COT_EXPRESSIVE_ONCE.txt
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v345-cot-expressive-one-post-only
+  cancel-in-progress: false
+jobs:
+  synthesize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 11
+    env:
+      SECRET_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      VOICE_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify guards and create exactly one expressive full take
+        run: |
+          python - <<'PY'
+          import base64,hashlib,json,os,pathlib,re,urllib.request,urllib.error
+          out=pathlib.Path("output/v345_cot_expressive")
+          out.mkdir(parents=True,exist_ok=True)
+          def save(path,data): (out/path).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+          if os.getenv("COMMIT_MESSAGE")!="V345_EXACT_ONE_EXPRESSIVE_COT_VOICE":
+              raise SystemExit("NO_OWNER_TRIGGER, zero voice cost")
+          key=os.getenv("SECRET_KEY","");vid=os.getenv("VOICE_ID","")
+          if not key or vid!="tkjyl8Joo8r3RALgNJDV":
+              raise SystemExit("Missing key/owner voice mismatch; zero synthesis")
+          data=json.load(open("config/artvision_cot_storm_critico_v345.json"))
+          text=data["directed_script"];spoken=data["spoken_script"]
+          assert len(spoken)==638 and 650<len(text)<850
+          assert re.sub(r"\[[^\]]+\]\s*","",text)==spoken
+          (out/"SPOKEN_SCRIPT.txt").write_text(spoken,encoding="utf8")
+          (out/"DIRECTED_SCRIPT.txt").write_text(text,encoding="utf8")
+          headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"}
+          try:
+              request=urllib.request.Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/actions/artifacts?per_page=100",headers=headers)
+              with urllib.request.urlopen(request,timeout=25) as r: items=json.load(r)["artifacts"]
+          except Exception: raise SystemExit("Unverified absence of prior artifact; no new synthesis")
+          if any(a.get("name")=="ARTVISION_COT_V345_EXPRESSIVE_VOICE_ONE_TAKE" and not a.get("expired") for a in items):
+              raise SystemExit("Existing voice artifact found; never synthesize twice")
+          def call(path,payload=None):
+              h={"xi-api-key":key,"Accept":"application/json"}
+              if payload is not None:h["Content-Type"]="application/json"
+              req=urllib.request.Request("https://api.elevenlabs.io"+path,headers=h,
+                  data=json.dumps(payload,ensure_ascii=False).encode("utf8") if payload is not None else None,
+                  method="POST" if payload is not None else "GET")
+              with urllib.request.urlopen(req,timeout=240 if payload is not None else 30) as r:return json.load(r)
+          before=call("/v1/user/subscription")
+          used=int(before.get("character_count",-1)); limit=int(before.get("character_limit",-1))
+          if used<0 or limit-used<3*len(text):raise SystemExit("Insufficient verified credits; no new voice")
+          models=call("/v1/models")
+          if not any(m.get("model_id")=="eleven_v4" and m.get("can_do_text_to_speech") for m in models):
+              raise SystemExit("V4 not available; no new voice")
+          save("BEFORE.json",{"used":used,"remaining":limit-used,"voice":"Marco Romeo","model":"eleven_v4",
+                "script_characters":len(text),"stability":0.4,"similarity_boost":0.75,"max_post_count":1})
+          print("PREFLIGHT_V345_PASS; BEGIN_EXACTLY_ONE_TEXT_TO_SPEECH_POST",flush=True)
+          try:
+              outdata=call("/v1/text-to-speech/"+vid+"/with-timestamps?output_format=mp3_44100_128",
+                  {"text":text,"model_id":"eleven_v4","language_code":"it",
+                   "voice_settings":{"stability":0.4,"similarity_boost":0.75}})
+          except Exception as e:
+              print("TTS_ERROR_OR_UNCERTAIN; DO_NOT_RETRY; type="+type(e).__name__,flush=True)
+              raise
+          mp3=base64.b64decode(outdata.get("audio_base64",""),validate=True)
+          if len(mp3)<10000:raise RuntimeError("Empty TTS output; no automatic retry")
+          (out/"COT_V345_MARCO_EXPRESSIVE_ONE_TAKE.mp3").write_bytes(mp3)
+          print("AUDIO_SAVED_SHA256="+hashlib.sha256(mp3).hexdigest(),flush=True)
+          save("ALIGNMENT.json",outdata.get("normalized_alignment") or outdata.get("alignment") or {})
+          try:
+              after=call("/v1/user/subscription");later=int(after.get("character_count",-1))
+              spent=later-used if later>=used else None
+              remaining=int(after.get("character_limit",0))-later if later>=0 else None
+          except Exception:spent=None;remaining=None
+          save("CREDIT_REPORT.json",{"used_before":used,"spent_immediate_may_be_delayed":spent,"remaining_immediate":remaining,
+                  "audio_sha256":hashlib.sha256(mp3).hexdigest(),"byte_count":len(mp3),
+                  "one_post_only":True,"no_auto_retry":True,"owner_review_pending":True})
+          print("ACTUAL_SPENT_IMMEDIATE="+str(spent)+" REMAINING_IMMEDIATE="+str(remaining),flush=True)
+          PY
+      - name: Preserve audio and alignment even if credit audit fails
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_COT_V345_EXPRESSIVE_VOICE_ONE_TAKE
+          path: output/v345_cot_expressive/*
+          retention-days: 90
+          if-no-files-found: warn
