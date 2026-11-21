@@ -1,0 +1,94 @@
+{
+  "schema": "artvision_missing_critico_owner30_v349",
+  "date": "2026-11-21",
+  "owner_list_position": 11,
+  "work": {
+    "title": "The Intrigue",
+    "artist": "James Ensor",
+    "year": 1890,
+    "museum": "Royal Museum of Fine Arts Antwerp (KMSKA)",
+    "inventory": "1856",
+    "dimensions_cm": [
+      89.5,
+      149
+    ]
+  },
+  "variant": "NEW_CRITICO_STANDARD_TO_FILL_MISSING_SLOT_NOT_NEW_WORK",
+  "preexisting_cinema_approved": true,
+  "preexisting_cinema_artifact_id": 13877342168,
+  "preexisting_cinema_source_run_id": 43069776844,
+  "source": {
+    "file": "De_intrige,_James_Ensor,_1890,_Koninklijk_Museum_voor_Schone_Kunsten_Antwerpen,_1856.002.jpeg",
+    "photo": "Hugo Maertens / Art in Flanders",
+    "license": "CC0",
+    "source_pixels": [
+      5000,
+      2990
+    ],
+    "source_sha1": "59d004e140487fcbdf868b1d5eba0683e13b0d40",
+    "sha256": "160bd35ba1dc6ff99313f24061af140021a4f0181169c5496757e95e6780a0cc",
+    "provenance": "Verified exact original photo recovered from pre-existing approved Cinema GitHub artifact; Wikimedia server HTTP429 bypassed without changing art file"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "artist_name": "Marco Romeo",
+    "sha256": "b110a713cca9dc9d312bd830f4ae084a876ac96ac76aa16f396638a5f55de9e7",
+    "duration_seconds": 54.56,
+    "one_generation": true,
+    "alignment_preserved": true,
+    "github_artifact_id": 14728545970,
+    "credit_used_before": 3397,
+    "final_cost": "PENDING_DELAYED_ACCOUNT_CHECK"
+  },
+  "music": {
+    "track": "Night on the Docks - Piano",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100135",
+    "license": "CC BY 4.0",
+    "recording_sha256": "d0c9319fe0e7e055f073ac81f52b56563bc151af823f7578374922788cf0e438"
+  },
+  "critic": {
+    "script_words": 129,
+    "semantic_scenes": 6,
+    "opening_with_true_painting": true,
+    "outro_full_painting_same_title_art_v2": true,
+    "total_seconds": 59.3667
+  },
+  "voice_music_mix": {
+    "initial_automated_source_gain": 0.05,
+    "initial_source_output_music_approx_lufs": -51.9,
+    "initial_source_voice_lufs": -17,
+    "final_mobile_balanced_mix_gain": 0.26,
+    "final_music_approx_lufs": -37.6,
+    "voice_lufs": -17,
+    "approx_gap_lu": 20.6,
+    "mix_type": "same original voice + licensed score, no repeat TTS, original video stream copied unchanged",
+    "quality_gate": "music beautiful but not covering speech on phone"
+  },
+  "deliverables": {
+    "android_final_sha256": "eca7669d437b703adf40d6e1a7ccb23199669b5014c386ae2e6f0f414d1bcbe4",
+    "android_final_bytes": 38437329,
+    "android_dimensions": [
+      720,
+      1280
+    ],
+    "duration": 59.366667,
+    "android_zip_sha256": "1b331c6a933f09e0993c87a0196fa08a59325ef77117e9abe055702557e2b380",
+    "validation": "local full FFmpeg -xerror decode, AAC and H264 ffprobe, nested ZIP CRC pass",
+    "source_hd_original_render_sha256": "e8eef91173bbe1a2b23ec62446c992a369637cd8a1b523ac0988fb4f8d6069a9",
+    "source_4k_render_sha256": "f69be3f561ba270cc351433d69fcf5c2bd6c3519804019aa9a5faa98f6f51e9c",
+    "optimized_4k_status": "DELIVERY_RUNNING_VERIFY_BEFORE_CLAIM",
+    "original_hd_source_run": 44957118283,
+    "android_reencode_run": 44957539377,
+    "optimized_4k_reencode_run": 44957872564,
+    "physical_master_location": "ChatGPT conversation container files only; GitHub stores scripts, QA and archived workflow artifacts"
+  },
+  "approval": {
+    "artistic_owner_review_pending": true,
+    "publication": false,
+    "commercial_rights_final": "NOT_CLEARED",
+    "owner_v348_approved_and_preserved": true
+  },
+  "no_double_count": "Cinema is already a complete variant; new Critico Standard does not count as new painting, no museum simulation or gold claim"
+}
