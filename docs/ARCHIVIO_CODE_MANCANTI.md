@@ -19,6 +19,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Francisco Goya | The Witches' Flight | critico_standard, critico_museum | selezione_30, checkpoint |
 | Franz Sedlacek | The Strange Garden | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Franz von Stuck | The Sin (Die Sünde) | critico_standard, critico_museum | nuova_serie, checkpoint |
+| Frederic Edwin Church | Heart of the Andes | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | George Bellows | Cliff Dwellers | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | critico_standard, critico_museum | storico_4x1, museum_scale, legacy_dual_format |
 | Giovanni Segantini | Le cattive madri (The Evil Mothers) | critico_standard, critico_museum, cinema_standard, cinema_museum | nuova_serie |
@@ -57,6 +58,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 |---|---|---:|
 | [queue/alice_wonderland_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/alice_wonderland_20261028.json) | supporto | n.d. |
 | [queue/artvision_autoproduction_v31_state.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_autoproduction_v31_state.json) | supporto | 28 |
+| [queue/artvision_church_heart_andes_critico_v348_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_church_heart_andes_critico_v348_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_dual_format_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_dual_format_s01_20261028.json) | supporto | n.d. |
 | [queue/artvision_extra_museum_checkpoint_20261118_delacroix_rebecca.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_museum_checkpoint_20261118_delacroix_rebecca.json) | checkpoint | n.d. |
 | [queue/artvision_extra_museum_checkpoint_20261118_turner_cleveland_1942_647.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_museum_checkpoint_20261118_turner_cleveland_1942_647.json) | checkpoint | n.d. |

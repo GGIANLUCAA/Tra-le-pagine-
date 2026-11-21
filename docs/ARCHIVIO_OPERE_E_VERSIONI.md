@@ -31,6 +31,7 @@ Questi stati non implicano pubblicazione né playback.
 | Francisco Goya | The Witches' Flight | 1798 | — | — | D | D | Non abbinato |
 | Franz Sedlacek | The Strange Garden | verify exact year | — | — | — | — | Non abbinato |
 | Franz von Stuck | The Sin (Die Sünde) | c. 1912 | C | C | D | D | Non abbinato |
+| Frederic Edwin Church | Heart of the Andes | ? | — | — | — | — | Non abbinato |
 | George Bellows | Cliff Dwellers | 1913 | — | — | D | — | Non abbinato |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | 1884-1886 | B | B | D | D | Non abbinato |
 | Giovanni Segantini | Le cattive madri (The Evil Mothers) | 1894 | — | — | — | — | Non abbinato |
@@ -364,6 +365,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_museum: da_produrre; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_new_series_checkpoint_20261116_stuck_berlin_existing_artifacts.json [non dichiarato]
 - cinema_museum: render_documentato; prove: queue/artvision_new_series_checkpoint_20261116_stuck_berlin_existing_artifacts.json [non dichiarato]
+
+### Frederic Edwin Church — Heart of the Andes
+
+- Anno: da verificare; Museo: The Metropolitan Museum of Art
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
 
 ### George Bellows — Cliff Dwellers
 
