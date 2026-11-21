@@ -1,3 +1,5 @@
+> **ADDENDUM DI PRECEDENZA V343 (owner 21/11/2026).** Le sezioni storiche di questo protocollo che nominano Gacrux come voce obbligatoria sono **superate per NUOVI video Critico**: usare ElevenLabs e le voci owner salvate, preferibilmente Marco Romeo già verificato, con una registrazione riutilizzata Standard/Museum e consumo API rendicontato. Per i vecchi Gacrux, archivio intatto. Titoli, copertine e identità V2 restano identici per tutta la serie. Prima di scegliere un nuovo quadro, controllare l'intero catalogo e **non ricreare un'opera già prodotta**, neppure se in un altro formato, salvo ordine esplicito. Le regole `reel_cromatica_v1` sono di un formato candidato separato, non sovrascrivono la grafica Critico. Direttiva completa in `docs/REGOLE_ATTIVE.md`, V343.
+
 # ArtVision — Protocollo Critico d'Arte V342
 **21 novembre 2026 — DIRETTIVA per FUTURE produzioni, non cambio retroattivo dei master.**
 

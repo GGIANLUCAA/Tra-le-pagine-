@@ -1,3 +1,13 @@
+# OWNER 21 NOV 2026 — V343 NUOVI CRITICI (AGGIORNAMENTO PRIORITARIO)
+
+Direttiva recente esplicita: per **NUOVI video Critico d'Arte** usare **ElevenLabs** con le voci scelte dall'owner (Marco Romeo dal secret `Voceromeomarco`, Leo solo quando l'ID e la scelta sono verificati); **NON** ripristinare automaticamente Google Gacrux in base alle V333/V342 storiche. Gacrux e i suoi video restano preservati: nessuna conversione dei master. Un solo copione e una sola registrazione per Critico Standard e Museum, con SHA, timestamp e addebito API verificato; nessuna sintesi duplicata per correggere regia. Questa istruzione prevale su obblighi Gacrux storici solo per NUOVI Critici.
+
+**NON RIFARE MAI un'opera già video-prodotta, neppure Cinema**, quando si chiede un nuovo video: controllare il catalogo multi-formato `data/archivio-generale/opere.json`, queue, archivio e sito; se presente, passare a una nuova opera, salvo ordine esplicito di remake o versione mancante.
+
+Mantenere **sempre** famiglia grafica Critico V2 / ArtVision V6: titolo dell'opera in inglese grande, nome dell'artista, fotografia autentica, fondo scuro e filetto dorato, stessa tipografia e proporzioni, senza alterare il design ogni volta. Regia organica V342, senza flash/ghosting/scene troppo brevi, sincronizzazione sulle parole e narrazione umana; no immagini AI al posto delle opere. `reel_cromatica_v1` è un formato candidato SEPARATO e non impone i suoi chip ai Critici. Per i video Cinema già approvati non cambiare nulla. Il proprietario autorizza i crediti ElevenLabs già compresi nel piano, monitorati prima/dopo; niente top-up automatici. Non dichiarare video pronti senza MP4 verificato; pacchetto cover, posts, fonti, QA e ZIP; no pubblicazione senza diritti e revisione artistica.
+
+---
+
 ## V342 · NUOVE PRODUZIONI CRITICO D'ARTE (21/11/2026) — LEGGERE PRIMA DEL RENDER
 
 **Due filoni indipendenti:** CINEMA / SOLO VISIONE del quadro con musica e senza voce, già funzionante, **NON va modificato**. CRITICO D'ARTE narrato deve seguire `docs/ARTVISION_CRITICO_DARTE_V342_PROTOCOLLO.md` + `docs/REGOLE_ATTIVE.md`: mantenere copertine Critico V2 e titoli/artista, qualità V340 da opera autentica, prima immagine forte e controllo 0/1/3/5/7, finale non filosofico e non-CTA, tesi critica documentata, dettagli sincronizzati alle parole, regia organica sobria e anti-ghosting V25. DUE Critico (Standard/Museum) **stesso copione e stesso identico WAV Gacrux approvato**; Gacrux mancante => blocco solo del Critico, nessun fallback. Non sovrascrivere Cinema, master storici o 4×1; non inventare diritti/pubblicazione. Le indicazioni V342 sono nuova guida editoriale: nessuna dichiarazione di render automatico già aggiornato senza test effettivi.
