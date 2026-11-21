@@ -1,0 +1,111 @@
+name: ArtVision · Critico V348 · Heart of the Andes · ONE voice + two masters
+on:
+  push:
+    branches:
+      - feature/artvision-critico-v348-heart-andes-original-20261121
+    paths:
+      - .github/workflows/artvision-church-heart-andes-critico-v348.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v348-once-church-heart-andes
+  cancel-in-progress: false
+jobs:
+  preflight-original-and-score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install no-fee research and video utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - name: Verify Met object ID, open-access painting and REAL licensed recording before credit spending
+        run: python -u tools/artvision_critico_heart_andes_v348.py --phase preflight
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CHURCH_HEART_ANDES_V348_VERIFIED_SOURCES
+          path: output/artvision_church_critico_v348/assets/*
+          if-no-files-found: error
+          retention-days: 30
+  one-original-owner-voice:
+    needs: preflight-original-and-score
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      OWNER_MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio and alignment dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_CHURCH_HEART_ANDES_V348_VERIFIED_SOURCES
+          path: output/artvision_church_critico_v348/assets
+      - name: Verify single approved owner voice, included credits and execute at most ONE TTS POST
+        run: python -u tools/artvision_critico_heart_andes_v348.py --phase voice
+      - name: Preserve voice even when post-credit readback is delayed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CHURCH_HEART_ANDES_V348_ONE_VOICE
+          path: output/artvision_church_critico_v348/voice/*
+          if-no-files-found: warn
+          retention-days: 90
+  render-critic:
+    needs: [preflight-original-and-score, one-original-owner-voice]
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        output_mode: [hd,4k]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install verified cinematic render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_CHURCH_HEART_ANDES_V348_VERIFIED_SOURCES
+          path: output/artvision_church_critico_v348/assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_CHURCH_HEART_ANDES_V348_ONE_VOICE
+          path: output/artvision_church_critico_v348/voice
+      - name: Render ${{ matrix.output_mode }} genuine painting with semantic Eleven timestamps and bookend
+        run: python -u tools/artvision_critico_heart_andes_v348.py --phase render --mode ${{ matrix.output_mode }}
+      - name: Upload verified MP4 with voice plus cover, credits, timeline and CRC-safe ZIP
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ARTVISION_CHURCH_HEART_ANDES_V348_${{ matrix.output_mode }}
+          path: |
+            output/artvision_church_critico_v348/deliver/${{ matrix.output_mode }}/*.mp4
+            output/artvision_church_critico_v348/deliver/${{ matrix.output_mode }}/*.jpg
+            output/artvision_church_critico_v348/deliver/${{ matrix.output_mode }}/*.json
+            output/artvision_church_critico_v348/deliver/${{ matrix.output_mode }}/*.md
+            output/artvision_church_critico_v348/deliver/${{ matrix.output_mode }}/*.txt
+            output/artvision_church_critico_v348/deliver/${{ matrix.output_mode }}/*.srt
+            output/artvision_church_critico_v348/deliver/${{ matrix.output_mode }}/*.zip
+          retention-days: 30
+          if-no-files-found: error
