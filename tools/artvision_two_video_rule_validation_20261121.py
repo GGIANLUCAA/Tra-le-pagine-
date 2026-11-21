@@ -177,8 +177,8 @@ def eleven_voice(folder):
  remaining=int(before.get("character_limit",0))-int(before.get("character_count",0))
  if remaining<1500:raise RuntimeError(f"Insufficient pre-purchased character allowance: {remaining}. No POST attempted.")
  if len(SCRIPT)>1250:raise RuntimeError("One-call spending cap exceeded; no TTS")
- body={"text":SCRIPT,"model_id":"eleven_v4","output_format":"mp3_44100_128","voice_settings":{"stability":0.4,"similarity_boost":0.75}}
- req=urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps",
+ body={"text":SCRIPT,"model_id":"eleven_v4","language_code":"it","voice_settings":{"stability":0.4,"similarity_boost":0.75}}
+ req=urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128",
     headers={"xi-api-key":key,"Content-Type":"application/json","Accept":"application/json","User-Agent":"ArtVisionSingleCall/1.0"},
     data=json.dumps(body).encode(),method="POST")
  print("ELEVENLABS POST EXACTLY ONCE; NEVER RETRY",flush=True)
