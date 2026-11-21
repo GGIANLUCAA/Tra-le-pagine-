@@ -6,15 +6,15 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 ROOT=pathlib.Path("output/artvision-two-tests-20261121")
 ROOT.mkdir(parents=True,exist_ok=True)
 SOURCES={
-"cinema":("https://upload.wikimedia.org/wikipedia/commons/5/50/John_Martin_-_The_Great_Day_of_His_Wrath_-_Google_Art_Project.jpg",
-          "The Great Day of His Wrath","John Martin","1851–1853",
-          "https://commons.wikimedia.org/wiki/File:John_Martin_-_The_Great_Day_of_His_Wrath_-_Google_Art_Project.jpg"),
-"critico":("https://upload.wikimedia.org/wikipedia/commons/3/31/Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_The_Duel_After_the_Masquerade_-_Google_Art_Project.jpg",
+"cinema":("https://images.metmuseum.org/CRDImages/ap/original/DT78.jpg",
+          "Heart of the Andes","Frederic Edwin Church","1859",
+          "https://www.metmuseum.org/art/collection/search/10481"),
+"critico":("https://art.thewalters.org/object/37.51/?download=PL1_37.51_Fnt_TR_T99II.jpg",
            "The Duel After the Masquerade","Jean-Léon Gérôme","1857–1859",
-           "https://commons.wikimedia.org/wiki/File:Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_The_Duel_After_the_Masquerade_-_Google_Art_Project.jpg")
+           "https://art.thewalters.org/object/37.51/")
 }
 MUSIC={
-"cinema":("Lightless Dawn","https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3","CC BY 4.0"),
+"cinema":("Dreams Become Real","https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dreams%20Become%20Real.mp3","CC BY 4.0"),
 "critico":("Night on the Docks - Piano","https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks.mp3","CC BY 4.0")
 }
 FONTS=["/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf","/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf"]
@@ -42,11 +42,33 @@ def sha(p):
  return h.hexdigest()
 def get(url,path):
  if path.exists() and path.stat().st_size>10000:return
- req=urllib.request.Request(url,headers={"User-Agent":"ArtVisionEditorialTest/1.0 (public-domain art research)","Accept":"image/avif,image/webp,image/jpeg,*/*"})
- with urllib.request.urlopen(req,timeout=90) as r:
-  b=r.read()
- if len(b)<10000:raise RuntimeError(f"Download suspiciously small: {url} len={len(b)}")
- path.write_bytes(b)
+ candidates=[url]
+ if "art.thewalters.org" in url:
+  candidates += [
+    "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/3/31/Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_The_Duel_After_the_Masquerade_-_Google_Art_Project.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/3/31/Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_The_Duel_After_the_Masquerade_-_Google_Art_Project.jpg"
+  ]
+ if "images.metmuseum.org" in url:
+  candidates += [
+   "https://wsrv.nl/?url=images.metmuseum.org/CRDImages/ap/original/DT78.jpg",
+   "https://collectionapi.metmuseum.org/api/collection/v1/iiif/10481/31687/main-image"
+  ]
+ errors=[]
+ for candidate in candidates:
+  try:
+   req=urllib.request.Request(candidate,headers={"User-Agent":"Mozilla/5.0 ArtVisionPrivateResearch/1.0","Accept":"image/jpeg,image/*,*/*"})
+   with urllib.request.urlopen(req,timeout=75) as r:
+    b=r.read()
+   if len(b)<10000:raise RuntimeError(f"too small: {len(b)}")
+   if path.suffix.lower()==".jpg":
+    import io
+    im=Image.open(io.BytesIO(b)); im.verify()
+   path.write_bytes(b)
+   (path.parent/(path.name+".SOURCE_URL.txt")).write_text(candidate)
+   return
+  except Exception as e:errors.append(f"{candidate[:65]} => {e}")
+ raise RuntimeError("All verified-source mirrors failed: "+" | ".join(errors))
+
 def cmd(args):
  print("+", " ".join(map(str,args))[:500],flush=True)
  subprocess.run(list(map(str,args)),check=True,stdout=subprocess.DEVNULL)
@@ -193,7 +215,7 @@ def posts(folder,title,artist,year,kind,music_name):
  if kind=="critico":
   body="Una festa in maschera finisce nella neve. Gérôme ci porta nel momento successivo a un duello: non l'azione, ma il dolore di chi resta. Guardando i costumi, la distanza fra il gioco e la tragedia diventa ancora più evidente."
  else:
-  body="Montagne che si spezzano, bagliori rossi, figure minuscole: John Martin dà una scala quasi impossibile al suo giorno del giudizio. Non serve animare il dipinto; bastano i suoi dettagli a far sentire il precipizio."
+  body="Foreste, cascate e montagne innevate: Frederic Edwin Church riunisce il cuore delle Ande in un'unica immagine, dove gli sguardi si perdono fra molti piani e climi. È un paesaggio da osservare lentamente."
  variants={
  "FACEBOOK":f"{body}\n\n{title} — {artist} ({year}).\nMusica: {music_name} — Kevin MacLeod (incompetech.com), CC BY 4.0. https://creativecommons.org/licenses/by/4.0/\n#arte #pittura",
  "INSTAGRAM":f"{title}. Un dipinto che cambia quando ci si avvicina.\n{body}\nMusica: {music_name}, Kevin MacLeod · CC BY 4.0 (incompetech.com).\n#arthistory #painting",
