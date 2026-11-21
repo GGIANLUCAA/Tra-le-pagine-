@@ -1,3 +1,7 @@
+## V342 · NUOVE PRODUZIONI CRITICO D'ARTE (21/11/2026) — LEGGERE PRIMA DEL RENDER
+
+**Due filoni indipendenti:** CINEMA / SOLO VISIONE del quadro con musica e senza voce, già funzionante, **NON va modificato**. CRITICO D'ARTE narrato deve seguire `docs/ARTVISION_CRITICO_DARTE_V342_PROTOCOLLO.md` + `docs/REGOLE_ATTIVE.md`: mantenere copertine Critico V2 e titoli/artista, qualità V340 da opera autentica, prima immagine forte e controllo 0/1/3/5/7, finale non filosofico e non-CTA, tesi critica documentata, dettagli sincronizzati alle parole, regia organica sobria e anti-ghosting V25. DUE Critico (Standard/Museum) **stesso copione e stesso identico WAV Gacrux approvato**; Gacrux mancante => blocco solo del Critico, nessun fallback. Non sovrascrivere Cinema, master storici o 4×1; non inventare diritti/pubblicazione. Le indicazioni V342 sono nuova guida editoriale: nessuna dichiarazione di render automatico già aggiornato senza test effettivi.
+
 ## V334 · CORNICE SU MISURA PER CIASCUN QUADRO — FEEDBACK OWNER 17/11/2026
 
 **Correzione obbligatoria per tutti i prossimi ArtVision Cinema Museum e Critico Museum:** il proprietario giudica poco belle/inadeguate le cornici dei provini recenti *Goya — The Witches' Flight* e *Turner — The Shipwreck*. Non ripetere la scelta automatica di una cornice generica di libreria solo per rendere rapidamente un Museum. Quei provini restano archivio tecnico e stesso slot, con **ART_REVIEW_PENDING_FRAME_REDESIGN**, NON approvazione artistica, Gold o nuovi slot in caso di semplice revisione.
