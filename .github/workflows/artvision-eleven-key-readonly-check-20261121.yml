@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 5
     env:
       ELEVEN_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-      ELEVEN_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+      ELEVEN_VOICE_ID: ${{ secrets.Voceromeomarco }}
     steps:
       - name: "Read-only ElevenLabs verification: NEVER synthesize or print secret"
         shell: bash
@@ -30,7 +30,8 @@ jobs:
               raise SystemExit(0)
           for name, path in [
               ("ELEVEN_AUTH", "/v1/user/subscription"),
-              ("ELEVEN_MODELS", "/v1/models")
+              ("ELEVEN_MODELS", "/v1/models"),
+              ("MARCO_VOICE_ACCESS", "/v1/voices/" + voice if voice else "/v1/models")
           ]:
               req = urllib.request.Request(
                   "https://api.elevenlabs.io" + path,
