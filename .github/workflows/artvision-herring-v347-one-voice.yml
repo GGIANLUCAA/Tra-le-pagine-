@@ -1,0 +1,102 @@
+name: "ArtVision Herring Net V347 · ONE paid ElevenLabs original voice"
+on:
+  push:
+    branches: [feature/artvision-herring-net-first-critico-v347]
+    paths: [queue/TRIGGER_V347_ONE_VOICE.txt]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v347-herring-one-original-voice
+  cancel-in-progress: false
+jobs:
+  voice_once:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    env:
+      ELEVEN_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      MARCO_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
+      LAST_MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preflight authentic art already retrieved, approved music, voice and remaining credits
+        run: |
+          python - <<'PY'
+          import os,json,hashlib,base64,urllib.request,urllib.error,pathlib
+          out=pathlib.Path("output/artvision_herring_net_v347/voice");out.mkdir(parents=True,exist_ok=True)
+          def dump(name,obj):
+              (out/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+          if os.environ.get("LAST_MESSAGE")!="V347_OWNER_NEW_HERRING_CRITICO_ONE_VOICE":
+              raise SystemExit("NO_EXACT_USER_TRIGGER; ZERO_VOICE_SPEND")
+          key=os.environ.get("ELEVEN_API_KEY","");vid=os.environ.get("MARCO_ID","")
+          if not key or vid!="tkjyl8Joo8r3RALgNJDV":
+              raise SystemExit("ElevenLabs saved owner voice missing/mismatch; ZERO_VOICE_SPEND")
+          cfg=json.load(open("config/artvision_herring_net_critico_v347.json",encoding="utf8"))
+          text=cfg["directed_text"];plain="\n\n".join(cfg["paragraphs"])
+          if not 620<=len(text)<=900 or not 100<=len(plain.split())<=125:
+              raise SystemExit("Story not human-short/approved; ZERO_VOICE_SPEND")
+          if cfg.get("photo_sha256")!="92319439881a1a87948a2466bb101ced5476d31d6a824efb5195b1a152c19337":
+              raise SystemExit("Source hash differs; ZERO_VOICE_SPEND")
+          (out/"COPIONE_NARRATO.txt").write_text(plain,encoding="utf8")
+          (out/"SCRIPT_DIRETTO_AI_CON_PAUSE.txt").write_text(text,encoding="utf8")
+          token=os.environ["GH_TOKEN"]
+          repo=os.environ["GITHUB_REPOSITORY"]
+          def github(path):
+              req=urllib.request.Request("https://api.github.com/repos/"+repo+path,headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","User-Agent":"ArtVision"})
+              with urllib.request.urlopen(req,timeout=40) as r:return json.load(r)
+          try:
+              src=github("/actions/artifacts/14721113055")
+              prev=github("/actions/artifacts?per_page=100").get("artifacts",[])
+          except Exception:raise SystemExit("Cannot confirm source+no duplicate artifact; ZERO_VOICE_SPEND")
+          if src.get("expired") or src.get("size_in_bytes",0)<6500000:
+              raise SystemExit("Real artwork/music source artifact not available; ZERO_VOICE_SPEND")
+          if any(a.get("name")=="ARTVISION_HERRING_NET_V347_ORIGINAL_ELEVEN_ONETAKE" and not a.get("expired") for a in prev):
+              raise SystemExit("Existing paid audio found; REUSE never recreate")
+          def eleven(path,payload=None):
+              heads={"xi-api-key":key,"Accept":"application/json","User-Agent":"ArtVision-OwnerVideo"}
+              if payload is not None:heads["Content-Type"]="application/json"
+              req=urllib.request.Request("https://api.elevenlabs.io"+path,headers=heads,
+                data=json.dumps(payload,ensure_ascii=False).encode("utf8") if payload is not None else None,
+                method="POST" if payload is not None else "GET")
+              with urllib.request.urlopen(req,timeout=260 if payload is not None else 32) as r:return json.load(r)
+          sub=eleven("/v1/user/subscription");used=int(sub.get("character_count",-1));cap=int(sub.get("character_limit",-1))
+          if used<0 or cap-used<3*len(text):raise SystemExit("Not enough verified subscription credits; ZERO_TTS")
+          models=eleven("/v1/models")
+          if not any(m.get("model_id")=="eleven_v4" and m.get("can_do_text_to_speech") for m in models):
+              raise SystemExit("Eleven v4 unavailable; ZERO_TTS")
+          dump("CREDITS_BEFORE.json",{"before_used":used,"before_remaining":cap-used,"before_limit":cap,"script_chars":len(text),"no_topup":True})
+          print("V347_PREFLIGHT_ALL_PASS; ONE_ELEVENLABS_POST_START",flush=True)
+          try:
+              ans=eleven("/v1/text-to-speech/"+vid+"/with-timestamps?output_format=mp3_44100_128",
+                       {"text":text,"model_id":"eleven_v4","language_code":"it",
+                        "voice_settings":cfg["voice_settings"]})
+          except Exception as e:
+              print("ONE_POST_FAILED_OR_UNCERTAIN; NEVER_AUTO_RETRY; "+type(e).__name__,flush=True);raise
+          audio=base64.b64decode(ans.get("audio_base64",""),validate=True)
+          if len(audio)<8000:raise SystemExit("Audio response empty; no automatic regen")
+          (out/"HERRING_NET_V347_MARCO_ROMEO_ORIGINAL.mp3").write_bytes(audio)
+          print("V347_VOICE_PERSISTED_SHA256="+hashlib.sha256(audio).hexdigest(),flush=True)
+          align=ans.get("normalized_alignment") or ans.get("alignment") or {}
+          dump("ALIGNMENT.json",align)
+          try:
+              new=eleven("/v1/user/subscription")
+              nowused=int(new.get("character_count",-1))
+              delta=nowused-used if nowused>=used else None
+              remaining=int(new.get("character_limit",-1))-nowused if nowused>=0 else None
+          except Exception:nowused=None;delta=None;remaining=None
+          dump("VOICE_AND_CREDIT_REPORT.json",{"new_original_episode":"Winslow Homer - The Herring Net",
+            "voice":"ElevenLabs Marco Romeo v4","one_tts_post":True,"no_retry":True,
+            "spoken_words":len(plain.split()),"alignment_characters":len(align.get("characters",[])),
+            "voice_sha256":hashlib.sha256(audio).hexdigest(),"voice_bytes":len(audio),"before_used":used,
+            "after_used_immediate":nowused,"credits_delta_immediate_may_be_delayed":delta,
+            "remaining_immediate_may_be_delayed":remaining,"reusable_for_critico_museum":True})
+          print("V347_TTS_SPENT_IMMEDIATE="+str(delta)+" REMAIN_IMMEDIATE="+str(remaining),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_HERRING_NET_V347_ORIGINAL_ELEVEN_ONETAKE
+          path: output/artvision_herring_net_v347/voice/*
+          retention-days: 90
+          if-no-files-found: warn
