@@ -1,0 +1,148 @@
+name: "ArtVision · Dulle Griet Critico · ONE ElevenLabs voice"
+on:
+  push:
+    branches:
+      - feature/artvision-dulle-griet-critico-eleven-20261121
+    paths:
+      - queue/TRIGGER_DULLE_GRIET_CRITICO_ONCE_20261121.txt
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-one-tts-dulle-griet-20261121
+  cancel-in-progress: false
+jobs:
+  eleven_one_call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ELEVEN_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      MARCO_ROMEO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+      EXPECTED_SHA: 3eef2f5372d42fb5a7da62cfc33fdf1e06f357cdd617c0eace39b2f068ef294b
+      ART_ID: "13875429614"
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Refuse non-owner production triggers"
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ "$MESSAGE" != "VOICE_ONCE_DULLE_GRIET_20261121" ]; then
+            echo "No exact one-time owner trigger."
+            exit 1
+          fi
+          if [ -z "$ELEVEN_API_KEY" ]; then
+            echo "Eleven key secret missing; no TTS call."
+            exit 1
+          fi
+          if [ -z "$MARCO_ROMEO_VOICE_ID" ]; then
+            echo "Marco Romeo voice ID secret missing; no TTS call."
+            exit 1
+          fi
+      - name: "Recover actual previously approved source before any paid voice request"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p output/dulle_griet_critico
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ART_ID/zip" > "$RUNNER_TEMP/dulle_approved.zip"
+          python - <<'PY'
+          import os, hashlib, zipfile
+          path=os.environ["RUNNER_TEMP"]+"/dulle_approved.zip"
+          with zipfile.ZipFile(path) as z:
+              art=z.read("ORIGINAL_ARTWORK.jpg")
+          check=hashlib.sha256(art).hexdigest()
+          assert check==os.environ["EXPECTED_SHA"], "Wrong or unverified original artwork"
+          open("output/dulle_griet_critico/ORIGINAL_ARTWORK.jpg","wb").write(art)
+          print("VERIFIED_2021_RESTORED_ARTWORK_SHA256_PASS; no voices requested yet")
+          PY
+      - name: "Exact single ElevenLabs v4 TTS POST with timing; read and record actual credits"
+        shell: bash
+        run: |
+          python - <<'PY'
+          import base64, datetime, hashlib, json, os, pathlib, re, subprocess, urllib.error, urllib.parse, urllib.request
+          out=pathlib.Path("output/dulle_griet_critico")
+          data=json.load(open("config/artvision_dulle_griet_critico_eleven_v1.json",encoding="utf-8"))
+          text="\n\n".join(x["text"].strip() for x in data["narration"])
+          if len(text)>2800 or len(text)<1700 or len(data["narration"])!=9:
+              raise SystemExit("Unapproved script length/structure; zero credits")
+          out.joinpath("COPIONE_ESATTO.txt").write_text(text,encoding="utf-8")
+          if (out/"VOCE_MARCO_ROMEO_ONE_TAKE.mp3").exists():
+              raise SystemExit("Audio exists: never regenerate")
+          key=os.environ["ELEVEN_API_KEY"]
+          voice_id=os.environ["MARCO_ROMEO_VOICE_ID"].strip()
+          if not re.fullmatch(r"[a-zA-Z0-9_-]{12,50}", voice_id):
+              raise SystemExit("Invalid voice ID; zero credits")
+          def req(path,post=None):
+              headers={"xi-api-key":key, "Accept":"application/json"}
+              if post is not None:
+                  headers["Content-Type"]="application/json"
+              q=urllib.request.Request("https://api.elevenlabs.io"+path,
+                  data=(json.dumps(post,ensure_ascii=False).encode("utf-8") if post is not None else None),
+                  headers=headers, method=("POST" if post is not None else "GET"))
+              with urllib.request.urlopen(q,timeout=(280 if post is not None else 30)) as r:
+                  return json.load(r)
+          before=req("/v1/user/subscription")
+          prior=int(before.get("character_count", -1))
+          ceiling=int(before.get("character_limit",-1))
+          if prior<0 or ceiling<0 or ceiling-prior < len(text)*3:
+              raise SystemExit("Credit budget below safe threshold; zero TTS calls")
+          voice=req("/v1/voices/"+urllib.parse.quote(voice_id))
+          name=voice.get("name","")
+          if not ("marco" in name.casefold() and "romeo" in name.casefold()):
+              raise SystemExit("Secret is not Marco Romeo voice; zero TTS calls")
+          models=req("/v1/models")
+          if not any(m.get("model_id")=="eleven_v4" and m.get("can_do_text_to_speech") for m in models):
+              raise SystemExit("Eleven v4 is not API available; zero TTS calls")
+          print("PREVOICE_ACCESS_PASS voice=Marco_Romeo model=eleven_v4 previous_remaining="+str(ceiling-prior),flush=True)
+          preflight={"voice_name":name,"model":"eleven_v4","characters_sent":len(text),
+                     "before_used":prior,"before_limit":ceiling,"before_remaining":ceiling-prior,
+                     "post_calls_allowed":1,"same_voice_reusable_for_critic_museum":True}
+          out.joinpath("CREDIT_PREFLIGHT.json").write_text(json.dumps(preflight,ensure_ascii=False,indent=2))
+          print("BEGIN_EXACTLY_ONE_ELEVENLABS_POST",flush=True)
+          try:
+              audio=req("/v1/text-to-speech/"+urllib.parse.quote(voice_id)+"/with-timestamps?output_format=mp3_44100_128",
+                        {"text":text,"model_id":"eleven_v4","language_code":"it"})
+          except Exception as e:
+              print("POST_FAILED_OR_UNCERTAIN_NO_RETRY type="+type(e).__name__,flush=True)
+              raise
+          mp3=base64.b64decode(audio["audio_base64"],validate=True)
+          if len(mp3)<4096:
+              raise RuntimeError("Invalid audio payload: NO REGENERATION")
+          dest=out/"VOCE_MARCO_ROMEO_ONE_TAKE.mp3"
+          dest.write_bytes(mp3)
+          print("SAVED_PAID_VOICE_SHA256="+hashlib.sha256(mp3).hexdigest(),flush=True)
+          alignment=audio.get("normalized_alignment") or audio.get("alignment") or {}
+          out.joinpath("ELEVEN_CHARACTER_ALIGNMENT.json").write_text(json.dumps(alignment,ensure_ascii=False))
+          dur=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration",
+                          "-of","default=noprint_wrappers=1:nokey=1",str(dest)],text=True).strip())
+          if dur<60 or dur>400:
+              print("VOICE_DURATION_REVIEW_REQUIRED",dur,flush=True)
+          try:
+              after=req("/v1/user/subscription")
+              post=int(after.get("character_count",-1));postlimit=int(after.get("character_limit",-1))
+              consumed=(post-prior if post>=prior and postlimit==ceiling else None)
+              after_remaining=(postlimit-post if post>=0 and postlimit>=0 else None)
+          except Exception:
+              consumed=None;after_remaining=None
+          credit_report={**preflight,"actual_credits_consumed":consumed,
+                    "after_remaining":after_remaining,"duration_seconds":dur,
+                    "audio_sha256":hashlib.sha256(mp3).hexdigest(),"audio_bytes":len(mp3),
+                    "alignment_characters":len(alignment.get("characters",[])),
+                    "voice_generated":True,"call_count":1,"no_retry":True,"published":False}
+          out.joinpath("CREDITS_AND_AUDIO_QA.json").write_text(json.dumps(credit_report,ensure_ascii=False,indent=2))
+          print("ELEVEN_CREDITS_CONSUMED="+str(consumed),flush=True)
+          print("ELEVEN_VOICE_DURATION_SECONDS="+str(round(dur,2)),flush=True)
+          PY
+      - name: "Persist real one-take audio and timing for no-cost reuse, even when later steps fail"
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_DULLE_GRIET_CRITICO_ELEVEN_ONETAKE_20261121
+          path: |
+            output/dulle_griet_critico/ORIGINAL_ARTWORK.jpg
+            output/dulle_griet_critico/COPIONE_ESATTO.txt
+            output/dulle_griet_critico/VOCE_MARCO_ROMEO_ONE_TAKE.mp3
+            output/dulle_griet_critico/ELEVEN_CHARACTER_ALIGNMENT.json
+            output/dulle_griet_critico/CREDIT_PREFLIGHT.json
+            output/dulle_griet_critico/CREDITS_AND_AUDIO_QA.json
+          if-no-files-found: warn
+          retention-days: 90
