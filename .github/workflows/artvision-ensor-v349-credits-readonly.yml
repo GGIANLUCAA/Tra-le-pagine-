@@ -1,0 +1,40 @@
+name: ArtVision Critico V349 · Read only ElevenLabs billing check
+on:
+  push:
+    branches:
+      - feature/artvision-critico-v349-ensor-intrigue-voice-priority
+    paths:
+      - .github/workflows/artvision-ensor-v349-credits-readonly.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - name: READ-ONLY get subscription; no TTS calls or purchases
+        run: |
+          python - <<'PY'
+          import os,json,pathlib,urllib.request
+          key=os.getenv('ELEVENLABS_API_KEY','')
+          assert key,'owner Eleven key not configured for read-only billing audit'
+          req=urllib.request.Request('https://api.elevenlabs.io/v1/user/subscription',
+              headers={'xi-api-key':key,'Accept':'application/json'},method='GET')
+          with urllib.request.urlopen(req,timeout=40) as r:d=json.load(r)
+          b=3397;u=int(d.get('character_count',-1));limit=int(d.get('character_limit',-1))
+          assert u>=b and limit>u,(u,limit)
+          report={'provider':'ElevenLabs','variant':'Critico V349 The Intrigue',
+            'used_before_single_voice':b,'used_delayed':u,
+            'account_use_delta_since_before':u-b,'remaining':limit-u,
+            'possible_other_activity_warning':True,'new_voice_calls':0,'topups':0}
+          pathlib.Path('credit_report.json').write_text(json.dumps(report,indent=2))
+          print('V349_DELAYED_ACCOUNT_GET_ONLY',json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_ENSOR_V349_DELAYED_USAGE_READONLY
+          path: credit_report.json
+          if-no-files-found: error
