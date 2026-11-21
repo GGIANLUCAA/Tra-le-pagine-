@@ -33,13 +33,13 @@ jobs:
           sha=hashlib.sha256(f.read_bytes()).hexdigest()
           assert sha=="cce8bcf3e1db444542fafa456a3a730c5153369e586fcba449b8dfd361e13aab",sha
           clip=p/"BIG_SWALLOW_AUTHENTIC_MOVING_EXCERPT.mp4"
-          subprocess.run(["ffmpeg","-nostdin","-y","-v","error","-ss","10","-i",str(f),"-t","19",
+          subprocess.run(["ffmpeg","-nostdin","-y","-v","error","-ss","10","-i",str(f),"-t","50",
              "-vf","fps=24,scale=960:720:force_original_aspect_ratio=decrease,pad=960:720:(ow-iw)/2:(oh-ih)/2",
              "-an","-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p",str(clip)],check=True,timeout=180)
           subprocess.run(["ffmpeg","-v","error","-i",str(clip),"-f","null","-"],check=True,timeout=150)
           (p/"SOURCE_PROVENANCE.json").write_text(json.dumps({
            "name":"The Big Swallow","year":1901,"director":"James Williamson","source":"https://archive.org/details/"+item,
-           "source_original_sha256":sha,"clip_absolute_start_second":10,"clip_duration_seconds":19,
+           "source_original_sha256":sha,"clip_absolute_start_second":10,"clip_duration_seconds":50,
            "anchor_original_second":17.2083,"clip_sha256":hashlib.sha256(clip.read_bytes()).hexdigest(),
            "no_new_photo_yet":True,"artistic_review":"PENDING","paid_calls":0,"publication":False},indent=2))
           f.unlink(missing_ok=True)
