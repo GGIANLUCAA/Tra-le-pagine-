@@ -109,7 +109,12 @@ jobs:
           if checked_final.returncode:
               raise RuntimeError('HTML transport compacting broke JS: '+checked_final.stderr[:250])
           print('HTML transport bytes:',len(page.text.encode('utf-8')),'->',len(html.encode('utf-8')),flush=True)
-          print('Site upload:',api('POST','/publish-html',data=html.encode('utf-8')),flush=True)
+          # Scheduled enrichment is metadata-only: never replace the live site HTML.
+          # Manual dispatch or a main push may explicitly publish validated canonical HTML.
+          if os.environ.get('GITHUB_EVENT_NAME') == 'schedule':
+              print('SCHEDULED_HTML_PUBLISH_SKIPPED: preserving site/index.html',flush=True)
+          else:
+              print('Site upload:',api('POST','/publish-html',data=html.encode('utf-8')),flush=True)
           catalog=get_public(site+'/api/catalog',timeout=60)
           assets=catalog.json().get('items',[])
           # AUTO-DOSSIER V1: one lightweight persistent editorial record for every imported MP4.
