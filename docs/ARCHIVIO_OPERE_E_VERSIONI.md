@@ -598,7 +598,7 @@ Questi stati non implicano pubblicazione né playback.
 
 ### James Ensor — The Intrigue
 
-- Anno: 1890; Museo: da verificare
+- Anno: 1890; Museo: Royal Museum of Fine Arts Antwerp (KMSKA)
 - Code: selezione_30, checkpoint, cicli_v31
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
