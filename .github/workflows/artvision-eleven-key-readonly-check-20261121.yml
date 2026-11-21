@@ -41,7 +41,15 @@ jobs:
               )
               try:
                   with urllib.request.urlopen(req, timeout=20) as response:
+                      payload=response.read()
                       print(name + ": OK_HTTP_" + str(response.status))
+                      if name == "ELEVEN_AUTH":
+                          import json
+                          sub=json.loads(payload.decode("utf-8"))
+                          used=int(sub.get("character_count",-1))
+                          ceiling=int(sub.get("character_limit",-1))
+                          print("ELEVEN_USED_CREDITS_NOW: "+str(used))
+                          print("ELEVEN_REMAINING_CREDITS_NOW: "+str(ceiling-used if used>=0 and ceiling>=0 else "UNKNOWN"))
               except urllib.error.HTTPError as err:
                   print(name + ": HTTP_" + str(err.code) + "_NO_CHARGE")
                   if name == "MARCO_VOICE_ACCESS":
