@@ -61,7 +61,14 @@ def preflight():
     md5=hashlib.md5(filename.encode("utf-8")).hexdigest()
     quoted=urllib.parse.quote(filename,safe="._-")
     official_url=f"https://upload.wikimedia.org/wikipedia/commons/{md5[0]}/{md5[:2]}/{quoted}"
-    image_bytes=get(official_url,700000)
+    # Prefer the exact ORIGINAL_ARTWORK.jpg previously archived with the owner's approved Cinema.
+    # This is the source photograph itself, NOT a frame or derivative of the prior movie.
+    archived=ASSET/"ORIGINAL_ARTWORK.jpg"
+    if archived.is_file():
+        image_bytes=archived.read_bytes()
+        print("V349_REUSING_APPROVED_CINEMA_SOURCE_PHOTO",len(image_bytes),flush=True)
+    else:
+        image_bytes=get(official_url,700000)
     assert hashlib.sha1(image_bytes).hexdigest()==ART["sha1"],"Source painting SHA1 mismatch"
     assert len(image_bytes)==ART["source_bytes"],"Source photo bytes differ from the owner-approved source checkpoint"
     dest=ASSET/"ENSOR_INTRIGUE_KMSKA_CC0_ORIGINAL.jpg"
