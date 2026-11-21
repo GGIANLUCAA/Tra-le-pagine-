@@ -1,0 +1,30 @@
+name: "ArtVision V347 Herring Net · readonly credits after TTS"
+on:
+  push:
+    branches: [feature/artvision-herring-net-first-critico-v347]
+    paths: [queue/TRIGGER_V347_CREDITS_READONLY.txt]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      XI_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - name: GET only remaining credits no TTS
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request
+          if os.environ.get("MESSAGE")!="V347_AUDIT_ONLY_NO_TTS":raise SystemExit("No audit trigger")
+          key=os.environ.get("XI_KEY","")
+          if not key:raise SystemExit("No key")
+          req=urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription",headers={"xi-api-key":key,"Accept":"application/json"})
+          with urllib.request.urlopen(req,timeout=25) as r:s=json.load(r)
+          used=s.get("character_count");cap=s.get("character_limit")
+          print("V347_ACCOUNT_USED="+str(used))
+          print("V347_ACCOUNT_REMAINING="+str(cap-used if isinstance(used,int) and isinstance(cap,int) else "UNKNOWN"))
+          print("V347_ACCOUNT_READONLY; POST_COUNT_ZERO")
+          PY
