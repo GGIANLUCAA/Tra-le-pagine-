@@ -1,0 +1,55 @@
+name: "La Storia Rivive · The Big Swallow 1901 PD source for new cinematic photo reconstruction"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/storia-big-swallow-1901-source-20261121.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install FFmpeg and retrieve the verified original Wikimedia public domain film
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          mkdir -p output
+          python - <<'PY'
+          import urllib.request,hashlib,pathlib,subprocess,json
+          p=pathlib.Path("output")
+          url="https://upload.wikimedia.org/wikipedia/commons/a/af/The_Big_Swallow_%281901%29.ogv"
+          file=p/"THE_BIG_SWALLOW_1901_ORIGINAL_PD.ogv"
+          with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"LaStoriaRiviveResearch/1.0"}),timeout=90) as resp,file.open("wb") as f:
+             while True:
+                 b=resp.read(1<<20)
+                 if not b:break
+                 f.write(b)
+                 if f.tell()>8000000:raise RuntimeError("OVERSIZE")
+          orig=file.read_bytes()
+          sha1=hashlib.sha1(orig).hexdigest()
+          assert len(orig)==6608094,(len(orig),"size")
+          assert sha1=="d4339297051875a207eccff890cb44f31745506f",sha1
+          cmd=["ffmpeg","-nostdin","-y","-v","error","-i",str(file),"-vf","fps=24",
+             "-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",
+             "-an",str(p/"THE_BIG_SWALLOW_1901_HISTORICAL_24FPS.mp4")]
+          subprocess.run(cmd,check=True,timeout=130)
+          subprocess.run(["ffmpeg","-v","error","-i",str(p/"THE_BIG_SWALLOW_1901_HISTORICAL_24FPS.mp4"),"-f","null","-"],check=True,timeout=100)
+          (p/"SOURCE_LICENSE_AND_SHA.json").write_text(json.dumps({"film":"The Big Swallow","year":1901,"director":"James Williamson",
+          "source_page":"https://commons.wikimedia.org/wiki/File:The_Big_Swallow_(1901).ogv",
+          "source_download":url,"original_sha1":sha1,"original_sha256":hashlib.sha256(orig).hexdigest(),
+          "converted_sha256":hashlib.sha256((p/"THE_BIG_SWALLOW_1901_HISTORICAL_24FPS.mp4").read_bytes()).hexdigest(),
+          "license":"Commons PD Mark; 1901 publication; no site/social release",
+          "photographic_reconstruction":"NOT PERFORMED","paid_calls":0,"publication":False},indent=2))
+          print("AUTHENTIC_SOURCE_VERIFIED",sha1,flush=True)
+          PY
+      - name: Preserve reproducible source material for manual visual production
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: STORIA_BIG_SWALLOW_1901_ORIGINAL_PD_FOR_NEW_VIDEO
+          if-no-files-found: warn
+          retention-days: 14
+          path: output/
