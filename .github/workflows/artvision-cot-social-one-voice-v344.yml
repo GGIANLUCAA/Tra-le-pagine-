@@ -1,0 +1,97 @@
+name: "ArtVision V344 · ONE human-script ElevenLabs social voice"
+on:
+  push:
+    branches:
+      - feature/artvision-cot-storm-social-directors-cut-v344
+    paths:
+      - queue/TRIGGER_COT_V344_NEW_TEXT_SINGLE_VOICE.txt
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-cot-v344-single-voice-protect
+  cancel-in-progress: false
+jobs:
+  single_tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ELEVEN_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
+      TRIGGER: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Verified free-existing credits, exactly ONE original social TTS, preserve bytes"
+        run: |
+          python - <<'PY'
+          import os,json,pathlib,urllib.request,urllib.error,hashlib,base64
+          out=pathlib.Path("output/cot_storm_critico_social_v344")
+          out.mkdir(parents=True,exist_ok=True)
+          def put(name,data):
+              (out/name).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+          if os.environ.get("TRIGGER")!="V344_OWNER_APPROVED_NEW_SOCIAL_VOICE_ONCE":
+              raise SystemExit("TRIGGER_NOT_APPROVED; ZERO_VOICE_CREDITS")
+          secret=os.environ.get("ELEVEN_KEY","")
+          voice=os.environ.get("MARCO_VOICE_ID","")
+          if not secret or voice!="tkjyl8Joo8r3RALgNJDV":
+              raise SystemExit("SECRET_OR_SAVED_OWNER_VOICE_MISSING; ZERO_VOICE_CREDITS")
+          data=json.load(open("config/artvision_cot_storm_social_v344.json",encoding="utf8"))
+          script="\n\n".join(data["phrases"])
+          (out/"SOCIAL_HUMAN_SCRIPT.txt").write_text(script,encoding="utf8")
+          if not 400<=len(script)<=1200 or not 5<=len(data["phrases"])<=8:
+              raise SystemExit("SHORT_SCRIPT_GATE_FAILED; ZERO_VOICE_CREDITS")
+          h={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"ArtVision"}
+          u="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/actions/artifacts?per_page=100"
+          try:
+              with urllib.request.urlopen(urllib.request.Request(u,headers=h),timeout=30) as r:
+                  past=json.load(r)
+          except Exception: raise SystemExit("CANNOT_CHECK_OLD_ARTIFACT; ZERO_VOICE_CREDITS")
+          if any(a.get("name")=="ARTVISION_COT_V344_SOCIAL_UNIQUE_VOICE" and not a.get("expired") for a in past.get("artifacts",[])):
+              raise SystemExit("PREVIOUS_V344_AUDIO_EXISTS_NO_REGENERATION")
+          def api(path,payload=None):
+              headers={"xi-api-key":secret,"Accept":"application/json","User-Agent":"ArtVision"}
+              if payload is not None:headers["Content-Type"]="application/json"
+              req=urllib.request.Request("https://api.elevenlabs.io"+path,headers=headers,
+                 method="POST" if payload is not None else "GET",
+                 data=json.dumps(payload,ensure_ascii=False).encode("utf8") if payload is not None else None)
+              with urllib.request.urlopen(req,timeout=240 if payload is not None else 30) as res:return json.load(res)
+          before=api("/v1/user/subscription")
+          used=int(before.get("character_count",-1));limit=int(before.get("character_limit",-1))
+          if used<0 or limit-used<3*len(script):raise SystemExit("NOT_ENOUGH_CREDITS; ZERO_VOICE_GENERATIONS")
+          models=api("/v1/models")
+          if not any(m.get("model_id")=="eleven_v4" and m.get("can_do_text_to_speech") for m in models):
+              raise SystemExit("ELEVEN_V4_UNAVAILABLE; ZERO_VOICE_GENERATIONS")
+          put("PREFLIGHT_CREDITS.json",{"used_before":used,"remaining_before":limit-used,"script_len":len(script),
+                "model":"eleven_v4","speaker":"Marco Romeo","planned_post_calls":1,"no_topups":True})
+          print("SAFE_PREFLIGHT_PASSED; START_1_ELEVEN_V4_POST",flush=True)
+          try:result=api("/v1/text-to-speech/"+voice+"/with-timestamps?output_format=mp3_44100_128",
+                         {"model_id":"eleven_v4","language_code":"it","text":script})
+          except Exception as e:
+              print("ONE_POST_FAILED_OR_UNCERTAIN; NO_RETRY; "+type(e).__name__,flush=True)
+              raise
+          content=base64.b64decode(result.get("audio_base64",""),validate=True)
+          if len(content)<10000:raise SystemExit("POST_MAY_HAVE_SPENT_CREDITS_BUT_AUDIO_INVALID; NO_RETRY")
+          (out/"COT_STORM_SOCIAL_V344_MARCO_ROMEO_ONE_TAKE.mp3").write_bytes(content)
+          alignment=result.get("normalized_alignment") or result.get("alignment") or {}
+          put("ALIGNMENT_EXACT.json",alignment)
+          print("AUDIO_PERSISTED_SHA256="+hashlib.sha256(content).hexdigest(),flush=True)
+          try:
+              after=api("/v1/user/subscription")
+              afterused=int(after.get("character_count",-1))
+              spent=afterused-used if afterused>=used else None
+              remain=int(after.get("character_limit",0))-afterused if afterused>=0 else None
+          except Exception:spent=None;remain=None
+          put("CREDITS_FINAL.json",{"used_before":used,"spent_current_social_voice":spent,"remaining":remain,
+              "voice_sha256":hashlib.sha256(content).hexdigest(),"n_audio_bytes":len(content),
+              "alignment_characters":len(alignment.get("characters",[])),"one_post_only":True,"reuse_for_all_render_edits":True})
+          print("VERIFIED_NEW_CREDITS="+str(spent)+" REMAIN="+str(remain),flush=True)
+          PY
+      - name: "Always save original audio/artifacts even if final credit report fails"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_COT_V344_SOCIAL_UNIQUE_VOICE
+          path: output/cot_storm_critico_social_v344/*
+          if-no-files-found: warn
+          retention-days: 90
