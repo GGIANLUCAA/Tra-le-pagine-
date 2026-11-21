@@ -13,6 +13,7 @@ jobs:
     env:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+      ARTVISION_PREFLIGHT_ONLY: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
