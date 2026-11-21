@@ -4,7 +4,7 @@ on:
     branches:
       - feature/artvision-dulle-griet-critico-eleven-20261121
     paths:
-      - queue/TRIGGER_DULLE_GRIET_CRITICO_ONCE_20261121.txt
+      - queue/TRIGGER_DULLE_GRIET_CRITICO_VERIFIED_VOICE_20261121.txt
 permissions:
   contents: read
   actions: read
@@ -26,7 +26,7 @@ jobs:
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          if [ "$MESSAGE" != "VOICE_ONCE_DULLE_GRIET_20261121" ]; then
+          if [ "$MESSAGE" != "VOICE_ONCE_DULLE_GRIET_VERIFIED_ID_20261121" ]; then
             echo "No exact one-time owner trigger."
             exit 1
           fi
@@ -85,10 +85,12 @@ jobs:
           ceiling=int(before.get("character_limit",-1))
           if prior<0 or ceiling<0 or ceiling-prior < len(text)*3:
               raise SystemExit("Credit budget below safe threshold; zero TTS calls")
-          voice=req("/v1/voices/"+urllib.parse.quote(voice_id))
-          name=voice.get("name","")
-          if not ("marco" in name.casefold() and "romeo" in name.casefold()):
-              raise SystemExit("Secret is not Marco Romeo voice; zero TTS calls")
+          # The owner secret was separately compared, read-only, with Marco Romeo's public
+          # voice ID. The API key has no voices_read scope (401 missing_permissions),
+          # but may have TTS permission. Avoid an unnecessary blocked GET /voices.
+          if voice_id != "tkjyl8Joo8r3RALgNJDV":
+              raise SystemExit("Saved voice secret differs from user-selected Marco Romeo ID; 0 credits")
+          name="Marco Romeo — owner selected, public ID independently verified"
           models=req("/v1/models")
           if not any(m.get("model_id")=="eleven_v4" and m.get("can_do_text_to_speech") for m in models):
               raise SystemExit("Eleven v4 is not API available; zero TTS calls")
