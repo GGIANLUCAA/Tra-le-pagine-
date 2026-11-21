@@ -1,0 +1,61 @@
+{
+  "schema": "artvision_critico_unique_episode_checkpoint_v1",
+  "created_at": "2026-11-21",
+  "work_id": "winslow_homer_the_herring_net_1885_art_institute_chicago_1937_1039",
+  "artist": "Winslow Homer",
+  "title": "The Herring Net",
+  "year": 1885,
+  "museum": "Art Institute of Chicago",
+  "object_id": 25865,
+  "accession": "1937.1039",
+  "status": "PHYSICAL_NEW_CRITICO_STANDARD_MP4_ANDROID_FULLHD_FFMPEG_FULL_DECODE_AND_ZIP_CRC_PASS_OWNER_ARTISTIC_REVIEW_PENDING",
+  "format": "critico_standard_social_narrated",
+  "duplication_search": "Exact artwork/title absent from GitHub ArtVision repo search and index prior to original production 2026-11-21; mark as produced now, do not repeat as new",
+  "source_original": {
+    "origin": "Art Institute of Chicago official Imgix",
+    "image_pixels": [
+      3000,
+      1846
+    ],
+    "sha256": "92319439881a1a87948a2466bb101ced5476d31d6a824efb5195b1a152c19337",
+    "open_access": true,
+    "source_url": "https://www.artic.edu/artworks/25865/the-herring-net"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "voice_sha256": "92c6103368a8b66dbfcddb2d01c5f7aaf5c50567c2d30b6a3c1b425639a6fa0a",
+    "voice_artifact_id": 14721620077,
+    "one_generation": true,
+    "credits_used": 286,
+    "remaining_credits_verified": 36975,
+    "credit_check_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/44940448755",
+    "reuse_voice_for_visual_edits": true
+  },
+  "music": {
+    "name": "Night on the Docks - Piano",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100135",
+    "license": "CC BY 4.0",
+    "sha256": "d0c9319fe0e7e055f073ac81f52b56563bc151af823f7578374922788cf0e438"
+  },
+  "video": {
+    "duration_seconds": 50.29,
+    "fps": 30,
+    "shots": 6,
+    "min_shot_seconds": 5.36,
+    "mix_lufs": -16.9,
+    "fullhd_1080_sh256": "a3a11adc2902598e7c7c015c344ded09896f16e8c0dc3d7a927cb9bc096eaa52",
+    "mobile_720_sha256": "dbe4e1188aa4e0d80918c57f660b0b68ec3689d79fe8fde5d5524f19783292aa",
+    "full_ffmpeg_decode_pass": true,
+    "zip_crc_pass": true,
+    "outro_title_same_preset_as_intro": true
+  },
+  "assets_location": "Delivered as physical files in current ChatGPT conversation container, NOT uploaded to repository GitHub",
+  "published": false,
+  "gold": false,
+  "artistically_approved_by_owner": false,
+  "source_artifact_id": 14721113055,
+  "note": "Earlier GitHub source-only validation workflow did not complete because official IIIF returned HTTP 403 and Ubuntu runner had no ffprobe; official Imgix image+music binaries were still recovered, then independently checked with local ffprobe, SHA256, FFmpeg and final ZIP CRC. Do not claim CI preflight run was successful."
+}
