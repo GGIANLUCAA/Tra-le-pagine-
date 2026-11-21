@@ -1,0 +1,50 @@
+name: ArtVision V341 · Downloadable single compact deliverable 4K
+on:
+  push:
+    branches:
+      - feature/artvision-dulle-griet-organic-v341-20261121
+    paths:
+      - .github/workflows/artvision-v341-compact-delivery.yml
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  collect-4k:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve source-authenticated 4K artifact from completed renderer
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION-V341-DULLE-GRIET-4k
+          run-id: '44904169019'
+          github-token: ${{ github.token }}
+          path: restored-artifact
+      - name: Package ONE verified complete ZIP, no duplicate copies of master
+        run: |
+          set -euo pipefail
+          echo "Downloaded artifact file tree:"
+          find restored-artifact -name '*.zip' -o -name '*.mp4' | head -25
+          source_zip="$(find restored-artifact -type f -name 'ARTVISION_DULLE_GRIET_V341_4K_COMPLETO.zip' | head -1)"
+          test -n "$source_zip"
+          mkdir -p deliver
+          cp "$source_zip" deliver/ARTVISION_DULLE_GRIET_V341_4K_COMPLETO.zip
+          python - <<'PY'
+          import zipfile,pathlib
+          p=pathlib.Path('deliver/ARTVISION_DULLE_GRIET_V341_4K_COMPLETO.zip')
+          with zipfile.ZipFile(p) as f:
+            assert f.testzip() is None
+            names=f.namelist()
+            assert sum(n.endswith('.mp4') for n in names)==1
+            assert any('QA_EDIT_REPORT.json' in n for n in names)
+            print('SINGLE_DELIVERY_VERIFIED',str(p),p.stat().st_size,len(names))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION-DULLE-GRIET-V341-4K-FINAL-SINGLE-ZIP
+          path: deliver/ARTVISION_DULLE_GRIET_V341_4K_COMPLETO.zip
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
