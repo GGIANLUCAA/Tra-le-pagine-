@@ -81,11 +81,24 @@
     "validation": "local full FFmpeg -xerror decode, AAC and H264 ffprobe, nested ZIP CRC pass",
     "source_hd_original_render_sha256": "e8eef91173bbe1a2b23ec62446c992a369637cd8a1b523ac0988fb4f8d6069a9",
     "source_4k_render_sha256": "f69be3f561ba270cc351433d69fcf5c2bd6c3519804019aa9a5faa98f6f51e9c",
-    "optimized_4k_status": "DELIVERY_RUNNING_VERIFY_BEFORE_CLAIM",
+    "optimized_4k_status": "OPTIMIZED_H264_4K_PLUS_IDENTICAL_BALANCED_ANDROID_AUDIO_FULL_DECODE_AND_ZIP_CRC_PASS",
     "original_hd_source_run": 44957118283,
     "android_reencode_run": 44957539377,
     "optimized_4k_reencode_run": 44957872564,
-    "physical_master_location": "ChatGPT conversation container files only; GitHub stores scripts, QA and archived workflow artifacts"
+    "physical_master_location": "ChatGPT conversation container files only; GitHub stores scripts, QA and archived workflow artifacts",
+    "optimized_4k_final_sha256": "c9442ea6876b0947f5999fc09ed0b45118ae8d7c274c34ffc8a955ec57524e5e",
+    "optimized_4k_final_bytes": 93304348,
+    "optimized_4k_final_dimensions": [
+      2160,
+      3840
+    ],
+    "optimized_4k_final_duration_s": 59.366667,
+    "optimized_4k_zip_sha256": "d94e00c6cd55c0dd5ee8007268f6472785d93781431b465619f7ac580c4d025b",
+    "optimized_4k_delivery_run": 44957872564,
+    "optimized_4k_no_new_tts_calls": true,
+    "optimized_4k_independent_ffmpeg_full_decode": "PASS",
+    "optimized_4k_independent_zip_crc": "PASS",
+    "final_master_artistic_approval": "PENDING_FOR_NEW_ENSOR_CRITICO"
   },
   "approval": {
     "artistic_owner_review_pending": true,
