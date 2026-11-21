@@ -1,3 +1,15 @@
+## V344 · CRITICO SOCIAL VERAMENTE UMANO — PROPORZIONE DEL SOGGETTO, FINALE CHE RESPIRA (21/11/2026)
+
+**Correzione esplicita owner a The Storm V343:** video 2:06 troppo lungo per un dipinto con appena due soggetti; scene, voce e testo ancora troppo stereotipati. Per ogni NUOVO Critico o remake espressamente richiesto, la **durata deriva dalla quantità di cose reali da osservare, non da un target unico**. Dipinti semplici possono richiedere ~35–60 s; dipinti complessi 2–3 min, solo se davvero giustificati. Non allungare con formule AI, morale generica, ripetizioni, enumerazioni di dettagli irrilevanti. Scrivere da umano, frasi semplici e pronunziabili, osservazione concreta, emotività contenuta. Una vera idea critica specifica, non un titolo gonfiato in una lezione.
+
+**Finale obbligatoriamente armonico e specifico:** un gesto o dettaglio esatto del quadro chiude il pensiero, l'inquadratura lo mostra quando viene detto, voce e musica si risolvono senza stacco, poi il dipinto resta visibile un respiro breve. No domanda filosofa o CTA recitata, no coda nera. Verificare gli ultimi 12/5/2/0 s con ascolto normale.
+
+**Regia non serializzata:** nessun numero fisso di tagli, scene, secondi, rivelazioni; disposizione, movimenti e ritmo cambiano ogni volta in base a composizione e narrazione. Poche immagini solide al posto di lampi di fotogrammi, senza ghosting, effetto pendolo, AI repaint, o telecamera nervosa. Il quadro intero appare quando serve. Il primo fotogramma è il quadro vero e il titolo breve segue il preset. **Design sempre uguale Critico V2** (stessa famiglia titolo inglese grande, artista, fondo scuro, oro, font, copertina JPG separata). **ElevenLabs owner scelto** per i nuovi Critici (V343), una registrazione per opera e copione; credito misurato, riuso audio per revisioni; non ripetere opere già fatte salvo esplicita richiesta. Il formato Reel Cromatica rimane separato.
+
+**Consegna obbligatoria:** MP4 verificato, cover e poster 4:5, testo, sottotitoli solo separati se utili, quattro post social, fonte foto, licenza brano e voce, SHA, QA raccordi e finale, ZIP verificato; nessuna pubblicazione senza consenso/diritti.
+
+---
+
 ## V343 · OVERRIDE OWNER 21/11/2026 — NUOVI CRITICI SOLO CON ELEVENLABS, ANTI-DUPLICATI E DESIGN INVARIATO
 
 **Ordine di precedenza:** questa direttiva esplicita più recente dell'owner aggiorna **solo per i nuovi video Critico d'arte** la voce Gacrux prescritta nelle sezioni storiche V333/V342. Quelle restano archivio e riferimento per i video già prodotti. Non tornare a Gacrux solo perché appare in documenti precedenti.
