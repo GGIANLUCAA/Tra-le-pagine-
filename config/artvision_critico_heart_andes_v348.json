@@ -1,0 +1,139 @@
+{
+  "schema": "artvision_critico_v348_unique_heart_andes",
+  "artwork": {
+    "title": "Heart of the Andes",
+    "artist": "Frederic Edwin Church",
+    "year": 1859,
+    "object_id": 10481,
+    "accession": "09.95",
+    "museum": "The Metropolitan Museum of Art",
+    "object_url": "https://www.metmuseum.org/art/collection/search/10481",
+    "met_api": "https://collectionapi.metmuseum.org/public/collection/v1/objects/10481"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "secret_key_name": "ELEVENLABS_API_KEY",
+    "voice_id_secret_name": "Voceromeomarco",
+    "stability": 0.43,
+    "similarity_boost": 0.75,
+    "one_post_only": true
+  },
+  "music": {
+    "title": "Eternal Hope",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100238",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eternal%20Hope.mp3",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100238"
+  },
+  "thesis": "La croce e le due persone in basso rivelano la scala del paesaggio costruito da Church attraverso altitudini e climi diversi.",
+  "paragraphs": [
+    "Guardate in basso a sinistra: una croce e due persone quasi invisibili. È il dettaglio che dà la misura a tutto il paesaggio.",
+    "Poco più in là, l'acqua precipita tra le rocce. Le foglie, i tronchi e le sponde sono dipinti con una pazienza sorprendente.",
+    "Alzando lo sguardo, cambiano il terreno e la luce. Oltre le foreste ci sono prati, montagne, e infine la neve.",
+    "Frederic Edwin Church dipinse Heart of the Andes nel milleottocentocinquantanove, dopo i suoi viaggi in Ecuador. Non copiò una sola veduta: riunì studi diversi in un unico paesaggio.",
+    "Per Alexander von Humboldt, salendo di quota cambiano piante e clima. Church rende visibile proprio questo passaggio, dal caldo dei tropici al freddo delle cime.",
+    "Quando il dipinto fu esposto a New York, gli spettatori pagavano per ammirarlo. Ora ritrovate le due persone accanto alla croce: davanti a tre metri di pittura, sembrano minuscole."
+  ],
+  "directorial_tags": [
+    "[curious, calm]",
+    "",
+    "",
+    "",
+    "",
+    "[slower, reflective]"
+  ],
+  "directed_first_visual": "close on tiny cross and people in lower-left foreground; no intro title card",
+  "directing_visuals": [
+    {
+      "kind": "detail",
+      "start": [
+        0.22,
+        0.8,
+        1.13
+      ],
+      "end": [
+        0.235,
+        0.78,
+        1.08
+      ],
+      "semantic": "small cross and human figures; mainly still"
+    },
+    {
+      "kind": "detail",
+      "start": [
+        0.54,
+        0.7,
+        1.1
+      ],
+      "end": [
+        0.57,
+        0.75,
+        1.06
+      ],
+      "semantic": "waterfall, water and rocks"
+    },
+    {
+      "kind": "detail",
+      "start": [
+        0.29,
+        0.25,
+        1.05
+      ],
+      "end": [
+        0.35,
+        0.22,
+        1.05
+      ],
+      "semantic": "snow mountains and altitude"
+    },
+    {
+      "kind": "reveal",
+      "start": [
+        0.31,
+        0.28,
+        1.06
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "gradual continuous pullback to full painting on geographical synthesis"
+    },
+    {
+      "kind": "whole",
+      "start": [
+        0.5,
+        0.5,
+        null
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "whole real painting; viewer understands climates and space"
+    },
+    {
+      "kind": "detail_then_final_reveal",
+      "start": [
+        0.22,
+        0.8,
+        1.1
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "end at humans and pull back gently to whole, final title overlay"
+    }
+  ],
+  "approved_graphic_style": "Critico V2 dark/navy, subtle gold rule, large English artwork name and artist in intro/outro same exact asset. Cover separate 9:16 and 4:5.",
+  "musical_timing": "intro fade 0.7s; duck beneath speech; music-only tail ~4.3s with fade out; no abrupt ending",
+  "content_status": "NEW_UNRENDERED_PENDING_VOICE_AND_ASSET_PREFLIGHT",
+  "no_prior_production_confirmed_by_repo_search": "2026-11-21 title searched exact GitHub; only preflight catalog reference, no produced video"
+}
