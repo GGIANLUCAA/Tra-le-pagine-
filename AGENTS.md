@@ -1,3 +1,11 @@
+# DIRETTIVA PRIORITARIA V345 — NUOVI CRITICI (21/11/2026)
+
+L'owner ha apprezzato la versione Critico Social *The Storm* V344 (~44 s, durata proporzionata a due persone), ma chiede in modo permanente per **TUTTI** i Critici d'arte: (1) **finale più fluido e armonico**, con ritorno motivato al dipinto intero, senza salto di scala/jump cut; (2) **stesso titolo inglese dell'opera e stesso nome dell'artista in chiusura COME all'apertura**, identica tipografia/colori/oro Critico V2, comparsa e scomparsa morbide, senza cover statica diversa; (3) **voce ElevenLabs più naturalmente espressiva** mediante script parlato umano, pochi Audio Tags Eleven v4 quando utili e stabilità lievemente ridotta solo dopo verifica di qualità, mai eccesso teatrale. Il video finisce sul quadro leggibile, con musica che si risolve in morbido fade dopo la frase conclusiva, senza schermo nero, CTA parlata o flash. Verificare ultimi 12/7/5/3/1/0 s.
+
+Non fare diventare i ~44 s o le 8 scene di Cot un template rigido. Per nuove opere durata/regia/numero scene e racconto dipendono da composizione reale, persone, gesti e importanza del dettaglio. Design Critico V2 uniforme per tutte le opere; film con regia propria. Solo quadro autentico, niente AI repaint, fantasma, zoom pendolari. Conservare i video Cinema e master esistenti. VOCE ElevenLabs Marco Romeo per nuovi Critici, una sola registrazione e riuso WAV/MP3 per Standard/Museum; verificare consumo credits e non generare due volte se un render fallisce. Nessun quadro già realizzato deve essere ripetuto come "nuova opera", salvo richiesta esplicita di rifacimento. Consegna MP4 verificati, copertina coerente, 4 testi social, SRT separato se utile e ZIP con fonti e QA.
+
+---
+
 # ART VISION — AGGIORNAMENTO OWNER V344 (21 NOVEMBRE 2026): CRITICO SOCIAL UMANO, DURATA ORGANICA E FINALI ARMONICI
 
 Questa direttiva più recente sviluppa V343 per **tutti i futuri nuovi Critici d'arte**; è una correzione concreta di *The Storm* V343 (video troppo lungo e testo troppo 'AI') e non autorizza a rifare produzioni già consegnate come nuovi episodi. Prevale sui target fissi, sulle formule di montaggio e sui copioni stereotipati precedenti. Il Cinema già approvato rimane separato e intatto.
