@@ -1,4 +1,4 @@
-name: "La Storia Rivive · The Big Swallow 1901 PD source for new cinematic photo reconstruction"
+name: "La Storia Rivive · The Big Swallow 1901 archive source for photorealistic reconstruction"
 on:
   push:
     branches: [main]
@@ -9,47 +9,49 @@ permissions:
 jobs:
   preserve:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
-      - name: Install FFmpeg and retrieve the verified original Wikimedia public domain film
+      - name: Retrieve previously verified genuine cinema source via Internet Archive
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           mkdir -p output
           python - <<'PY'
-          import urllib.request,hashlib,pathlib,subprocess,json
+          import urllib.request,urllib.parse,hashlib,pathlib,subprocess,json
           p=pathlib.Path("output")
-          url="https://upload.wikimedia.org/wikipedia/commons/a/af/The_Big_Swallow_%281901%29.ogv"
-          file=p/"THE_BIG_SWALLOW_1901_ORIGINAL_PD.ogv"
-          with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"LaStoriaRiviveResearch/1.0"}),timeout=90) as resp,file.open("wb") as f:
+          item="silent-the-big-swallow-aka-a-photographic-contortion"
+          fname="The Big Swallow AKA A Photographic Contortion.mkv"
+          url="https://archive.org/download/"+item+"/"+urllib.parse.quote(fname)
+          f=p/"SOURCE.mkv"
+          req=urllib.request.Request(url,headers={"User-Agent":"LaStoriaRiviveHistoricalArchive/1.0"})
+          with urllib.request.urlopen(req,timeout=180) as r,f.open("wb") as dst:
              while True:
-                 b=resp.read(1<<20)
-                 if not b:break
-                 f.write(b)
-                 if f.tell()>8000000:raise RuntimeError("OVERSIZE")
-          orig=file.read_bytes()
-          sha1=hashlib.sha1(orig).hexdigest()
-          assert len(orig)==6608094,(len(orig),"size")
-          assert sha1=="d4339297051875a207eccff890cb44f31745506f",sha1
-          cmd=["ffmpeg","-nostdin","-y","-v","error","-i",str(file),"-vf","fps=24",
-             "-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",
-             "-an",str(p/"THE_BIG_SWALLOW_1901_HISTORICAL_24FPS.mp4")]
-          subprocess.run(cmd,check=True,timeout=130)
-          subprocess.run(["ffmpeg","-v","error","-i",str(p/"THE_BIG_SWALLOW_1901_HISTORICAL_24FPS.mp4"),"-f","null","-"],check=True,timeout=100)
-          (p/"SOURCE_LICENSE_AND_SHA.json").write_text(json.dumps({"film":"The Big Swallow","year":1901,"director":"James Williamson",
-          "source_page":"https://commons.wikimedia.org/wiki/File:The_Big_Swallow_(1901).ogv",
-          "source_download":url,"original_sha1":sha1,"original_sha256":hashlib.sha256(orig).hexdigest(),
-          "converted_sha256":hashlib.sha256((p/"THE_BIG_SWALLOW_1901_HISTORICAL_24FPS.mp4").read_bytes()).hexdigest(),
-          "license":"Commons PD Mark; 1901 publication; no site/social release",
-          "photographic_reconstruction":"NOT PERFORMED","paid_calls":0,"publication":False},indent=2))
-          print("AUTHENTIC_SOURCE_VERIFIED",sha1,flush=True)
+                b=r.read(1<<20)
+                if not b:break
+                dst.write(b)
+                if dst.tell()>27000000:raise RuntimeError("WRONG_SOURCE_OVERSIZE")
+          sha=hashlib.sha256(f.read_bytes()).hexdigest()
+          assert sha=="cce8bcf3e1db444542fafa456a3a730c5153369e586fcba449b8dfd361e13aab",sha
+          clip=p/"BIG_SWALLOW_AUTHENTIC_MOVING_EXCERPT.mp4"
+          subprocess.run(["ffmpeg","-nostdin","-y","-v","error","-ss","10","-i",str(f),"-t","19",
+             "-vf","fps=24,scale=960:720:force_original_aspect_ratio=decrease,pad=960:720:(ow-iw)/2:(oh-ih)/2",
+             "-an","-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p",str(clip)],check=True,timeout=180)
+          subprocess.run(["ffmpeg","-v","error","-i",str(clip),"-f","null","-"],check=True,timeout=150)
+          (p/"SOURCE_PROVENANCE.json").write_text(json.dumps({
+           "name":"The Big Swallow","year":1901,"director":"James Williamson","source":"https://archive.org/details/"+item,
+           "source_original_sha256":sha,"clip_absolute_start_second":10,"clip_duration_seconds":19,
+           "anchor_original_second":17.2083,"clip_sha256":hashlib.sha256(clip.read_bytes()).hexdigest(),
+           "no_new_photo_yet":True,"artistic_review":"PENDING","paid_calls":0,"publication":False},indent=2))
+          f.unlink(missing_ok=True)
+          print("VERIFIED_AUTHENTIC_MOVING_CLIP",clip.stat().st_size,flush=True)
           PY
-      - name: Preserve reproducible source material for manual visual production
+      - name: Preserve genuine moving film for original-frame photorealistic reconstruction
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: STORIA_BIG_SWALLOW_1901_ORIGINAL_PD_FOR_NEW_VIDEO
-          if-no-files-found: warn
+          name: STORIA_BIG_SWALLOW_1901_ARCHIVE_AUTHENTIC_MOTION
           retention-days: 14
-          path: output/
+          if-no-files-found: warn
+          path: |
+            output/BIG_SWALLOW_AUTHENTIC_MOVING_EXCERPT.mp4
+            output/SOURCE_PROVENANCE.json
