@@ -15,7 +15,7 @@ import requests,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont,ImageOps,ImageFilter
 
 ROOT=Path(__file__).resolve().parents[1]
-CONFIG=ROOT/"config"/"artvision_critico_heart_andes_v349.json"
+CONFIG=ROOT/"config"/"artvision_critico_ensor_intrigue_v349.json"
 CONF=json.loads(CONFIG.read_text(encoding="utf-8"))
 ART=CONF["artwork"]; VOICE=CONF["voice"];MUSIC=CONF["music"]
 WORK=Path("output/artvision_ensor_critico_v349")
