@@ -16,6 +16,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           mkdir -p output
           python - <<'PY'
           import urllib.request,hashlib,pathlib,subprocess,json,time
