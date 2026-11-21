@@ -1,0 +1,35 @@
+name: ArtVision isolated two-video modular-rules check
+on:
+  push:
+    branches:
+      - feature/artvision-two-videos-test-20261121
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-two-video-previews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned video dependencies
+        run: |
+          python -m pip install --disable-pip-version-check 'Pillow>=11,<13'
+          ffmpeg -version | head -n 1
+      - name: Produce private videos one voice call max and report all failures
+        run: python tools/artvision_two_video_rule_validation_20261121.py
+      - name: Upload both private video kits and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_TWO_VIDEO_RULES_TEST_20261121
+          path: |
+            output/artvision-two-tests-20261121/
+          if-no-files-found: warn
+          retention-days: 14
