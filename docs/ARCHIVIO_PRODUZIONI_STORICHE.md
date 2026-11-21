@@ -204,5 +204,5 @@ La dimensione indica il file di documentazione, non il video.
 | [docs/productions/2026-11-21-cot-the-storm-critico-v343-original.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-cot-the-storm-critico-v343-original.md) | .md | 3823 |
 | [docs/productions/2026-11-21-cot-the-storm-human-social-v344.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-cot-the-storm-human-social-v344.md) | .md | 4246 |
 | [docs/productions/2026-11-21-cot-the-storm-social-critico-v345.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-cot-the-storm-social-critico-v345.md) | .md | 3740 |
-| [docs/productions/2026-11-21-ensor-intrigue-v349-critico-voice-first.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-ensor-intrigue-v349-critico-voice-first.md) | .md | 5288 |
+| [docs/productions/2026-11-21-ensor-intrigue-v349-critico-voice-first.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-ensor-intrigue-v349-critico-voice-first.md) | .md | 6118 |
 | [docs/productions/2026-11-21-herring-net-v347-new-critico.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-21-herring-net-v347-new-critico.md) | .md | 4460 |
