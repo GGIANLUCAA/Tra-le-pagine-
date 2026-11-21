@@ -1,0 +1,141 @@
+name: "ArtVision The Storm · one approved ElevenLabs voice + authentic source"
+on:
+  push:
+    branches:
+      - feature/artvision-cot-storm-original-critico-eleven-v343
+    paths:
+      - queue/TRIGGER_COT_STORM_ELEVEN_ONCE_V343.txt
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-unique-storm-20261121
+  cancel-in-progress: false
+jobs:
+  one_voice_and_source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      ELEVEN_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      OWNER_MARCO_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
+      EXACT_TRIGGER: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install photograph inspector
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: "One-time budgeted ElevenLabs v4, verified authentic Met original, official licensed music"
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os,sys,json,pathlib,urllib.request,urllib.error,hashlib,base64,subprocess,zipfile,io,time,datetime
+          from PIL import Image
+          root=pathlib.Path("output/cot_storm_critico_v343")
+          root.mkdir(parents=True,exist_ok=True)
+          def save(j,f): (root/f).write_text(json.dumps(j,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+          def get(url,headers=None,timeout=60):
+              h={"User-Agent":"ArtVision-OwnerEditorial/1.0 (https://www.metmuseum.org/)"}
+              if headers:h.update(headers)
+              q=urllib.request.Request(url,headers=h,method="GET")
+              with urllib.request.urlopen(q,timeout=timeout) as r:return r.read()
+          if os.environ.get("EXACT_TRIGGER")!="ARTVISION_V343_COT_STORM_ONE_ELEVEN_REQUEST":
+              sys.exit("NO_OWNER_TRIGGER; ZERO_SYNTHESIS")
+          key=os.environ.get("ELEVEN_KEY","")
+          voice_id=os.environ.get("OWNER_MARCO_ID","")
+          if not key:sys.exit("NO_ELEVEN_KEY; ZERO_SYNTHESIS")
+          if voice_id!="tkjyl8Joo8r3RALgNJDV":sys.exit("OWNER_VOICE_ID_MISMATCH; ZERO_SYNTHESIS")
+          q=json.load(open("config/artvision_cot_storm_critico_v343.json",encoding="utf8"))
+          story="\n\n".join(s["text"] for s in q["script_beats"])
+          (root/"SCRIPT_EXACT.txt").write_text(story+"\n",encoding="utf8")
+          if not 1750<=len(story)<=2400:sys.exit("SCRIPT_LENGTH_OUT_OF_BOUNDS; ZERO_SYNTHESIS")
+          # Not a duplicate Critico nor Cinema. Persistent ArtVision index had no Cot episode as of 21 Nov.
+          print("SOURCE_PREFLIGHT_MET_435997",flush=True)
+          meta=json.loads(get("https://collectionapi.metmuseum.org/public/collection/v1/objects/435997",timeout=35))
+          if meta.get("objectID")!=435997 or not meta.get("isPublicDomain") or "storm" not in meta.get("title","").lower() or "cot" not in meta.get("artistDisplayName","").lower():
+              sys.exit("MET_OBJECT_IDENTIFICATION_OR_PUBLIC_DOMAIN_GATE_FAILED; ZERO_SYNTHESIS")
+          imageurl=meta.get("primaryImage") or "https://images.metmuseum.org/CRDImages/ep/original/DT11964.jpg"
+          original=get(imageurl,timeout=90)
+          img=Image.open(io.BytesIO(original))
+          img.load()
+          if img.format!="JPEG" or img.width<2300 or img.height<2500 or img.height<=img.width or len(original)<150000:
+              sys.exit("SOURCE_IMAGE_TOO_SMALL_OR_INVALID; ZERO_SYNTHESIS")
+          (root/"ORIGINAL_MET_THE_STORM.jpg").write_bytes(original)
+          originalsha=hashlib.sha256(original).hexdigest()
+          print("ORIGINAL_AUTHENTIC_MET_SOURCE_SHA256="+originalsha,flush=True)
+          save({"object_id":435997,"source_url":imageurl,"met_isPublicDomain":True,
+                "image_dimensions":[img.width,img.height],"sha256":originalsha,
+                "museum":"The Metropolitan Museum of Art","accession":"87.15.134",
+                "credit":"The Storm (1880), Pierre-Auguste Cot; The Metropolitan Museum of Art, Open Access / Public Domain"},
+               "SOURCE_VERIFIED.json")
+          musicurl="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Immersed.mp3"
+          music=get(musicurl,timeout=80)
+          if len(music)<100000 or music[:3]!=b"ID3" and music[:2] not in (b"\xff\xfb",b"\xff\xf3",b"\xff\xf2"):
+              sys.exit("OFFICIAL_MUSIC_SOURCE_NOT_MP3; ZERO_SYNTHESIS")
+          (root/"MUSIC_IMMERSED_KEVIN_MACLEOD.mp3").write_bytes(music)
+          musicsha=hashlib.sha256(music).hexdigest()
+          save({"title":"Immersed","composer":"Kevin MacLeod","isrc":"USUAN1600010",
+                "recording_url":musicurl,"recording_sha256":musicsha,
+                "license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/",
+                "official_track_url":"https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600010",
+                "note":"actual official MP3 bytes downloaded and retained, no synthetic filler"},
+               "MUSIC_VERIFIED.json")
+          print("OFFICIAL_LICENSED_MUSIC_SHA256="+musicsha,flush=True)
+          # Prevent duplicate TTS when the workflow run is manually re-run.
+          try:
+              already=json.loads(get("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/actions/artifacts?per_page=100",
+                  {"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"},30))
+              if any(a.get("name")=="ARTVISION_COT_STORM_V343_ONE_ELEVEN_TAKE" and not a.get("expired") for a in already.get("artifacts",[])):
+                  sys.exit("PREEXISTING_VOICE_ARTIFACT_REUSE_REQUIRED; ZERO_NEW_TTS")
+          except SystemExit:raise
+          except Exception:sys.exit("COULD_NOT_ENSURE_NO_PREEXISTING_TTS_ARTIFACT; ZERO_SYNTHESIS")
+          urlroot="https://api.elevenlabs.io"
+          def api(path,body=None):
+              headers={"xi-api-key":key,"Accept":"application/json","User-Agent":"ArtVision"}
+              if body is not None:headers["Content-Type"]="application/json"
+              request=urllib.request.Request(urlroot+path,headers=headers,method="POST" if body is not None else "GET",
+                        data=json.dumps(body,ensure_ascii=False).encode("utf8") if body is not None else None)
+              with urllib.request.urlopen(request,timeout=260 if body is not None else 28) as response:return json.load(response)
+          account=api("/v1/user/subscription")
+          used=int(account.get("character_count",-1));limit=int(account.get("character_limit",-1))
+          if used<0 or limit<=0 or limit-used<3*len(story):
+              sys.exit("INSUFFICIENT_VERIFIED_ELEVEN_QUOTA; ZERO_SYNTHESIS")
+          models=api("/v1/models")
+          if not any(m.get("model_id")=="eleven_v4" and m.get("can_do_text_to_speech") for m in models):
+              sys.exit("ELEVEN_V4_NOT_AVAILABLE; ZERO_SYNTHESIS")
+          pre={"before_used":used,"before_remaining":limit-used,"before_limit":limit,
+               "voice":"Marco Romeo","voice_id_validated_against_owner_selection":True,"model":"eleven_v4",
+               "n_characters":len(story),"n_words":len(story.split()),"api_post_budget":1}
+          save(pre,"CREDITS_BEFORE.json")
+          print("ALL_PREFLIGHT_PASSED; ONE_ELEVEN_TTS_POST_STARTED; characters="+str(len(story)),flush=True)
+          try:
+              answer=api("/v1/text-to-speech/"+voice_id+"/with-timestamps?output_format=mp3_44100_128",
+                         {"model_id":"eleven_v4","language_code":"it","text":story})
+          except Exception as e:
+              print("ELEVEN_POST_UNCERTAIN_NO_AUTOMATIC_RETRY "+type(e).__name__,flush=True);raise
+          audio=base64.b64decode(answer.get("audio_base64",""),validate=True)
+          if len(audio)<20000:sys.exit("AUDIO_INVALID_POST_MAY_ALREADY_HAVE_USED_CREDITS_NO_RETRY")
+          (root/"ONE_TAKE_MARCO_ROMEO_ELEVEN_V4.mp3").write_bytes(audio)
+          print("TTS_AUDIO_PERSISTED_sha256="+hashlib.sha256(audio).hexdigest(),flush=True)
+          alignment=answer.get("normalized_alignment") or answer.get("alignment")
+          save(alignment if alignment else {"error":"missing"}, "ALIGNMENT_CHARACTERS.json")
+          try:
+              after=api("/v1/user/subscription")
+              after_used=int(after.get("character_count",-1))
+              spent=(after_used-used) if after_used>=used else None
+              rem=int(after.get("character_limit",0))-after_used if after_used>=0 else None
+          except Exception:spent=None;rem=None
+          save({**pre,"after_used":after_used if spent is not None else None,
+                "actual_credits_used_delta":spent,"remaining_credits":rem,"voice_sha256":hashlib.sha256(audio).hexdigest(),
+                "alignment_characters":len((alignment or {}).get("characters",[])),
+                "one_tts_post_only":True,"regeneration_prohibited":True,
+                "owner_review_pending":True},"CREDITS_FINAL.json")
+          print("ACTUAL_ELEVEN_CREDITS_DELTA="+str(spent)+"; REMAINING="+str(rem),flush=True)
+          PY
+      - name: Preserve exact source, paid voice, music, alignment and credit report even if downstream fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_COT_STORM_V343_ONE_ELEVEN_TAKE
+          path: output/cot_storm_critico_v343/*
+          if-no-files-found: warn
+          retention-days: 60
