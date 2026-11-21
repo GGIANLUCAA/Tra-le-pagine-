@@ -28,7 +28,19 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
-      - name: Verify KMSKA object 1856, exact Commons CC0 5000px painting and recorded CC BY music BEFORE voice
+      - name: Retrieve authentic original JPEG from the owner's previously approved Cinema artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_OWNER_ENSOR_INTRIGUE_NEW_CINEMA_REVIEW
+          run-id: '43069776844'
+          github-token: ${{ github.token }}
+          path: prior-approved-cinema
+      - name: Use ONLY original unaltered photograph, not prior Cinema movie
+        run: |
+          mkdir -p output/artvision_ensor_critico_v349/assets
+          cp prior-approved-cinema/ORIGINAL_ARTWORK.jpg output/artvision_ensor_critico_v349/assets/ORIGINAL_ARTWORK.jpg
+          test $(stat -c%s output/artvision_ensor_critico_v349/assets/ORIGINAL_ARTWORK.jpg) -eq 6957677
+      - name: Verify exact approved KMSKA CC0 5000px source and licensed recorded music BEFORE voice
         run: python -u tools/artvision_critico_ensor_intrigue_v349.py --phase preflight
       - uses: actions/upload-artifact@v4
         with:
