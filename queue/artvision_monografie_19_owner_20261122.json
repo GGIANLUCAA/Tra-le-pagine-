@@ -274,11 +274,23 @@
     {
       "number": 19,
       "name": "John Bauer",
-      "status": "pending_preflight",
+      "status": "PREFLIGHT_SOURCES_7_PASS_ARTISTIC_HIRES_REVIEW_PENDING",
       "rendered": false,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false
+      "delivered": false,
+      "approved": false,
+      "preflight": {
+        "run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45014129919",
+        "artifact_id": 14751167605,
+        "original_works_found": 7,
+        "source": "Nationalmuseum Sweden original IIIF",
+        "image_resolution": "approx 786-1000 px long side; below preferred high res for emotional cinematic zoom",
+        "museum_rights": "PDM research verified but individual photo commercial release review pending",
+        "missing": "signature high-resolution Princess Tuvstarr and Princess and the Trolls, and visually diverse originals",
+        "film_status": "NOT RENDERED; must not label preflight as MP4",
+        "document": "research/artvision_john_bauer_next_museum_iiif_sources_20261122.md"
+      }
     },
     {
       "number": 20,
@@ -326,16 +338,16 @@
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
   "next_artist_number": 19,
-  "next_artist_name": "John Bauer",
+  "next_artist_name": "John Bauer (needs iconic high-res source, otherwise skip)",
   "last_cycle": {
-    "artist": 8,
-    "artist_name": "Léon Spilliaert",
-    "result": "DELIVERED_FULLHD_AND_ANDROID_FOR_OWNER_ARTISTIC_REVIEW",
+    "artist": 19,
+    "artist_name": "John Bauer",
+    "result": "REAL_MUSEUM_PREFLIGHT_7_SOURCES_PASS_BUT_ARTISTIC_QUALITY_PENDING",
     "mp4_count_this_cycle": 1,
+    "real_mp4_delivered_this_cycle": "Léon Spilliaert V1 72.7s",
+    "john_bauer_rendered": false,
     "approved_count": 1,
-    "next": "John Bauer",
-    "published": false,
-    "rights_clearance": "PENDING"
+    "published": false
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
   "owner_quality_rejection_20261122": {
