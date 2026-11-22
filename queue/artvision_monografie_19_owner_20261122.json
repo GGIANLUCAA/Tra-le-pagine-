@@ -180,7 +180,7 @@
     {
       "number": 8,
       "name": "Léon Spilliaert",
-      "status": "V1_DELIVERED_FOR_OWNER_REVIEW",
+      "status": "V1_CONTENT_LIKED_DESIGN_FIX_REQUIRED",
       "rendered": true,
       "license_cleared": false,
       "portrait_verified": false,
@@ -215,7 +215,16 @@
         "qa": "full ffmpeg decode, audio present, zip crc PASS",
         "rights": "release clearance still pending on museum records, some IIIF rights UND",
         "published": false
-      }
+      },
+      "owner_feedback_20261122": "Owner likes artworks, shots, pacing and direction, but rejects cut/truncated/crowded intro/outro title and cover typography. Must be fixed before formal approval.",
+      "design_qa": "FAIL_OWNER_TITLE_CLIPPED_AND_NOT_SAFELY_PLACED",
+      "requires_non_destructive_typography_remaster": true,
+      "video_original_preserved": true,
+      "design_qa_fix_commit": "c590a6eb9d3c8449e64fd509af70c0b522feee72",
+      "design_qa_module": "tools/artvision_title_safe_v1.py",
+      "design_qa_test": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45020283171",
+      "design_qa_test_result": "PASS_LAYOUT_CODE_ONLY; OLD_MP4_STILL_HAS_CUT_TITLE",
+      "design_fix_rules": "docs/REGOLE_ATTIVE.md#v356"
     },
     {
       "number": 9,
@@ -341,13 +350,11 @@
   "next_artist_number": 1,
   "next_artist_name": "Tivadar Csontváry Kosztka",
   "last_cycle": {
-    "artist": 19,
-    "artist_name": "John Bauer",
-    "result": "BLOCKED_ARTISTIC_ICONIC_SOURCES_SKIP_NEXT",
-    "mp4_count_this_cycle": 0,
+    "artist": 8,
+    "artist_name": "Léon Spilliaert",
+    "result": "OWNER_FEEDBACK_DESIGN_FIX_REQUIRED_TEST_PASS",
     "approved_count": 1,
-    "next": "Tivadar Csontváry Kosztka",
-    "published": false
+    "old_video_unchanged": true
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
   "owner_quality_rejection_20261122": {
@@ -367,5 +374,21 @@
       "tools/artvision_monograph_martini_v2.py"
     ],
     "owner_artistic_approval_required": true
+  },
+  "owner_latest_design_feedback": {
+    "date": "2026-11-22",
+    "artist": "Léon Spilliaert",
+    "type": "TITLE_OUT_OF_SAFE_FRAME",
+    "user_likes": [
+      "cinema camera",
+      "authentic paintings",
+      "pacing",
+      "music"
+    ],
+    "blocker": "title one line too long and too low, cover almost edge-to-edge",
+    "root": "font shrunk rather than balanced line break; lower UI unsafe; no bounding box pixel QA",
+    "fix": "shared safe title module and workflow test PASS; requires re-export of current MP4",
+    "test_run": "45020283171",
+    "dont_mark_fixed_mp4_until_rendered": true
   }
 }
