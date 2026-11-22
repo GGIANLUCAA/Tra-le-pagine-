@@ -1,0 +1,65 @@
+name: "ArtVision | Redon V2 | Owner-approved cinematic direction"
+run-name: "ArtVision Redon V2 | original V341/V339 camera + titles | private review"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_redon_v2_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-19-redon-v2-approved-quality-review
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install real-image editor and FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Validate owner selection and use of already-approved ArtVision design
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          q=json.loads(Path("queue/artvision_monografie_19_owner_20261122.json").read_text())
+          assert len(q["artists"])==19 and not q["format"]["publish"]
+          assert q["owner_quality_rejection_20261122"]["status"]=="REJECTED"
+          launch=json.loads(Path("queue/artvision_redon_v2_launch_20261122.json").read_text())
+          assert launch["episode"]=="WHERE DREAMS BECOME COLOR"
+          assert launch["artist"]=="Odilon Redon"
+          assert launch["owner_order"]=="REMAKE_REJECTED_FILM_USING_APPROVED_CINEMA_V339_V341"
+          assert not launch["publish"]
+          script=Path("tools/artvision_redon_v2_approved_style.py").read_text()
+          assert "artvision_monograph_renderer_v1" not in script
+          assert "ARTISTIC_QA_CONTACT.jpg" in script
+          assert "WHERE DREAMS BECOME COLOR" in script
+          PY
+      - name: Produce Redon V2 verified Met+Cleveland cinematic film
+        run: |
+          python -u tools/artvision_redon_v2_approved_style.py
+      - name: Preserve review MP4, original credits, QA and ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_REDON_V2_APPROVED_STYLE_PRIVATE_REVIEW
+          path: |
+            output/artvision_redon_v2_owner_regia/ARTVISION_REDON_V2_*.mp4
+            output/artvision_redon_v2_owner_regia/ARTVISION_REDON_V2_*.zip
+            output/artvision_redon_v2_owner_regia/COVER_*.jpg
+            output/artvision_redon_v2_owner_regia/ARTISTIC_QA_CONTACT.jpg
+            output/artvision_redon_v2_owner_regia/SHOTLIST_AND_MUSEUM_PROOFS.json
+            output/artvision_redon_v2_owner_regia/SOCIAL_POSTS_4.txt
+            output/artvision_redon_v2_owner_regia/SOURCES_LICENSES.txt
+            output/artvision_redon_v2_owner_regia/QA_REPORT.json
+            output/artvision_redon_v2_owner_regia/ENCODE_ERRORS.log
+          retention-days: 30
+          if-no-files-found: warn
