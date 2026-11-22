@@ -1,0 +1,48 @@
+name: "ArtVision | Vedder V361 light delivery without duplicate ZIP"
+run-name: "Vedder V361 | Android + 1080p masters repackaged below Drive 100 MB limit"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_vedder_delivery_repack_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Obtain successful verified video artifacts, no rerender
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p original deliver
+          gh run download 45058353495 --repo GGIANLUCAA/Tra-le-pagine- -n ARTVISION_V361_FILM_vedder -D original
+          ls -l original
+          test -f original/ARTVISION_VEDDER_V361_FULLHD.mp4
+          test -f original/ARTVISION_VEDDER_V361_ANDROID.mp4
+          cp original/*.mp4 deliver/
+          cp original/COVER_*.jpg original/QA_CONTACT_SHEET.jpg original/QA.json original/SOCIAL_4.txt original/SOURCE_CREDITS.txt original/VERIFIED_MUSEUM_SOURCES.json deliver/
+      - name: Zip only essentials and verify
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile,json
+          p=Path("deliver")
+          names=[f for f in p.iterdir() if f.is_file()]
+          assert len(list(p.glob("*.mp4")))==2
+          zip_path=p/"ARTVISION_VEDDER_V361_ANDROID_FULLHD_SENZA_DUPLICATI.zip"
+          with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+              for f in names:z.write(f,f.name)
+          with zipfile.ZipFile(zip_path) as z: assert z.testzip() is None
+          assert zip_path.stat().st_size<95_000_000,zip_path.stat().st_size
+          print("VEDDER_SMALL_PACKAGE_PASS",zip_path.stat().st_size)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V361_VEDDER_SMALL_PACKAGE
+          path: deliver/ARTVISION_VEDDER_V361_ANDROID_FULLHD_SENZA_DUPLICATI.zip
+          retention-days: 30
+          if-no-files-found: error
