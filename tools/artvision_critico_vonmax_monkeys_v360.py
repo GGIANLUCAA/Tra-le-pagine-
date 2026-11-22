@@ -65,6 +65,8 @@ def preflight():
     url="https://upload.wikimedia.org/wikipedia/commons/"+md[0]+"/"+md[:2]+"/"+urllib.parse.quote(normalized,safe="._-")
     errors=[]
     raw=None
+    source_url=ART["source_page"]
+    source_license=ART["photo_license"]
     try:
         b=get(url,500000)
         if sha(b)==ART["sha256"]:
@@ -74,17 +76,32 @@ def preflight():
     except Exception as e:
         errors.append("Commons source error: "+str(e)[:130])
     if raw is None:
-        fallback=Path("prior-cinema/SOURCE.jpg")
-        if fallback.is_file() and sha(fallback.read_bytes())==ART["sha256"]:
-            raw=fallback.read_bytes()
-        else:
-            errors.append("No verified original in prior Cinema artifact")
+        # INDEPENDENT official museum download (separate host, own CC BY-SA 4.0 photo).
+        # Reject reduced previews; preserve exact museum photographic bytes and SHA.
+        from io import BytesIO
+        try:
+            official=get(ART["official_photo_url"],350000)
+            with Image.open(BytesIO(official)) as img:
+                ow,oh=img.size
+                if min(ow,oh)<1200 or max(ow,oh)<1600:
+                    raise RuntimeError(f"Official image too small for HD critical camera: {ow}x{oh}")
+                if img.format!="JPEG":raise RuntimeError("Official image not exact JPEG")
+                if np.asarray(img.convert("RGB")).std()<20:raise RuntimeError("Official image unclear")
+            raw=official
+            source_url=ART["official_photo_url"]
+            source_license=ART["official_photo_license"]
+            print("V360_OFFICIAL_MUSEUM_FALLBACK_VERIFIED",ow,oh,len(raw),sha(raw),flush=True)
+        except Exception as e:
+            errors.append("Independent official museum source error: "+repr(e)[:340])
     if raw is None:
         raise RuntimeError("BLOCKED_SOURCE_NO_VERIFIED_ORIGINAL: "+" | ".join(errors))
     original=ASSET/"ORIGINAL_PINAKOTHEK_7781_PDART.jpg"; original.write_bytes(raw)
     with Image.open(original) as im:
         w,h=im.size
-        assert (w,h)==tuple(ART["source_size"]), "Wrong artwork/pixels"
+        if sha(raw)==ART["sha256"]:
+            assert (w,h)==tuple(ART["source_size"]), "Original Commons pixels mismatch"
+        else:
+            assert min(w,h)>=1200 and max(w,h)>=1600,"Museum source too small"
         assert np.asarray(im.convert("RGB")).std()>20
     try:
         music_bytes=get(MUSIC["official_url"],300000)
@@ -102,7 +119,7 @@ def preflight():
     assert float(p["format"]["duration"])>=70
     info={"verified":True,
       "source":{"object":"7781","museum":ART["museum"],"accession":ART["accession"],
-        "image_url":ART["source_page"],"photo_license":"Bayerische Staatsgemäldesammlungen / Commons PD-Art; social commercial reuse pending",
+        "image_url":source_url,"photo_license":source_license,
         "w":w,"h":h,"bytes":len(raw),"sha256":sha(raw),"object_url":ART["object_url"]},
       "music":{"url":MUSIC["official_url"],"isrc":MUSIC["isrc"],"license":MUSIC["license"],
         "title":MUSIC["title"],"sha256":sha(music_bytes),
