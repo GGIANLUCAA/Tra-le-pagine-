@@ -61,7 +61,16 @@ def preflight():
     normalized=filename.replace(" ","_")
     md=hashlib.md5(normalized.encode("utf-8")).hexdigest()
     url="https://upload.wikimedia.org/wikipedia/commons/"+md[0]+"/"+md[:2]+"/"+urllib.parse.quote(normalized,safe="._-")
-    raw=get(url,3000000)
+    # Prefer Wikimedia full original; if rate-limited, reuse exact SHA-verified original PHOTO from prior Cinema artifact, never video frames.
+    try:
+        raw=get(url,3000000)
+        source_path="Wikimedia Commons original JPEG"
+    except Exception as fetch_error:
+        prior=Path("prior-cinema/SOURCE.jpg")
+        if not prior.is_file():
+            raise RuntimeError("BLOCKED_SOURCE_NO_VERIFIED_ORIGINAL: "+str(fetch_error)[:170])
+        raw=prior.read_bytes()
+        source_path="Prior Cinema archive original JPEG (not MP4 frame)"
     if sha(raw)!=ART["sha256"]:
         raise RuntimeError("SOURCE_SHA256_MISMATCH; no TTS")
     original=ASSET/"ORIGINAL_NM6897_CC0.jpg";original.write_bytes(raw)
@@ -84,7 +93,7 @@ def preflight():
       "variant":"NEW Critico Standard V358; approved V352 Cinema untouched",
       "sources":{"museum":ART["object_url"],"score_license":MUSIC["source"]}}
     dump(ASSET/"PREFLIGHT.json",info)
-    print("V358_ARCIMBOLDO_PREFLIGHT_PASS",w,h,sha(raw),flush=True)
+    print("V358_ARCIMBOLDO_PREFLIGHT_PASS",w,h,sha(raw),source_path,flush=True)
     return info
 
 def one_voice():
@@ -229,7 +238,7 @@ def render(mode):
     title_font="/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
     artist_font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     title_f=ImageFont.truetype(title_font,round(53*style_scale))
-    artist_f=ImageFont.truetype(artist_font,round(26*style_scale))
+    artist_f=ImageFont.truetype(artist_font,round(36*style_scale))
     gold=(208,181,115)
     # One SINGLE layout callable used both intro and outro to ensure identical visual identity.
     def title_overlay(frame,alpha):
@@ -272,7 +281,7 @@ def render(mode):
         canv.paste(img,(left,top))
         d=ImageDraw.Draw(canv)
         ff=ImageFont.truetype(title_font,round(width*.055))
-        fa=ImageFont.truetype(artist_font,round(width*.031))
+        fa=ImageFont.truetype(artist_font,round(width*.043))
         y=int(height*.69)
         for t,font in [("THE COOK",ff),("GIUSEPPE ARCIMBOLDO",fa)]:
             bb=d.textbbox((0,0),t,font=font);span=bb[2]-bb[0]
