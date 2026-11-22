@@ -180,8 +180,8 @@
     {
       "number": 8,
       "name": "Léon Spilliaert",
-      "status": "V1_RENDER_IN_PROGRESS",
-      "rendered": false,
+      "status": "V1_DELIVERED_FOR_OWNER_REVIEW",
+      "rendered": true,
       "license_cleared": false,
       "portrait_verified": false,
       "delivered": false,
@@ -192,7 +192,30 @@
       ],
       "production_script": "tools/artvision_spilliaert_v1_owner_style.py",
       "source_plan": "KMSKA/Mu.ZEE/MSK Gent IIIF authentic museum works",
-      "owner_style_reference": "Redon V2.1 approved 2026-11-22"
+      "owner_style_reference": "Redon V2.1 approved 2026-11-22",
+      "delivered_for_review": true,
+      "count_towards_19_approved": false,
+      "artist_review": "PENDING owner after receiving MP4",
+      "published": false,
+      "current_version": "V1 owner style 72.7s",
+      "render_run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45013253405",
+      "render_artifact_id": 14751350137,
+      "technical_qa_pass": true,
+      "zip_crc_pass": true,
+      "full_av_decode_pass": true,
+      "current_delivery": {
+        "format": "1080x1920 FullHD H264/AAC + Android 720x1280",
+        "duration_seconds": 72.7,
+        "work_count": 11,
+        "scene_count": 16,
+        "fullhd": "ARTVISION_LEON_SPILLIAERT_VIDEO_FULLHD.mp4",
+        "android": "ARTVISION_LEON_SPILLIAERT_ANDROID.mp4",
+        "fullhd_sha256": "fe573c3012b6c74509e9308700f4fb869908a68dc45c98464395bf4b54183887",
+        "android_sha256": "dfeddc01f2259b6237eda3fd4bea203e3499f92c5074d10812d488f6355cb6e0",
+        "qa": "full ffmpeg decode, audio present, zip crc PASS",
+        "rights": "release clearance still pending on museum records, some IIIF rights UND",
+        "published": false
+      }
     },
     {
       "number": 9,
@@ -302,15 +325,17 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 8,
-  "next_artist_name": "Léon Spilliaert",
+  "next_artist_number": 19,
+  "next_artist_name": "John Bauer",
   "last_cycle": {
     "artist": 8,
     "artist_name": "Léon Spilliaert",
-    "result": "Github action run started; no mp4 yet",
-    "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45013160702",
-    "approved_previous_count": 1,
-    "published": false
+    "result": "DELIVERED_FULLHD_AND_ANDROID_FOR_OWNER_ARTISTIC_REVIEW",
+    "mp4_count_this_cycle": 1,
+    "approved_count": 1,
+    "next": "John Bauer",
+    "published": false,
+    "rights_clearance": "PENDING"
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
   "owner_quality_rejection_20261122": {
