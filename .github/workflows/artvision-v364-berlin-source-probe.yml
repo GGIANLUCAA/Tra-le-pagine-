@@ -1,0 +1,38 @@
+name: "ArtVision V364 · Berlin official 4000px source check"
+on:
+  push:
+    branches: [main]
+    paths: ["queue/artvision_v364_berlin_probe.json"]
+permissions:
+  contents: read
+jobs:
+  source_check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch original Berlin museum picture and inspect JPEG dimensions, zero credits
+        run: |
+          python - <<'PY'
+          import urllib.request,hashlib,struct,json
+          sources=["https://recherche.smb.museum/images/7201786_4000x4000.jpg","https://recherche.smb.museum/images/7201786_2000x2000.jpg"]
+          def dims(f):
+            pos=2
+            while pos+9<len(f):
+              if f[pos]!=255:pos+=1;continue
+              tag=f[pos+1];p=pos+2
+              if tag in (0xd8,0xd9):pos=p;continue
+              length=int.from_bytes(f[p:p+2],"big")
+              if tag in (0xc0,0xc1,0xc2,0xc3,0xc9,0xca):
+                return [int.from_bytes(f[p+3:p+5],"big"),int.from_bytes(f[p+5:p+7],"big")]
+              pos=p+length
+            return []
+          for u in sources:
+            try:
+              req=urllib.request.Request(u,headers={"User-Agent":"ArtVisionMediaResearch/1.0","Accept":"image/jpeg"})
+              with urllib.request.urlopen(req,timeout=25) as r:
+                b=r.read(160000)
+                out={"url":u,"status":r.status,"type":r.headers.get("Content-Type"),"size":r.headers.get("Content-Length"),"dimensions_height_width":dims(b),"sha_sample":hashlib.sha256(b).hexdigest()[:20]}
+              print("BERLIN_IMAGE",json.dumps(out),flush=True)
+            except Exception as e:
+              print("BERLIN_IMAGE_ERROR",u,str(e)[:250],flush=True)
+          PY
