@@ -62,16 +62,35 @@ def preflight():
     normalized=filename.replace(" ","_")
     md=hashlib.md5(normalized.encode("utf-8")).hexdigest()
     url="https://upload.wikimedia.org/wikipedia/commons/"+md[0]+"/"+md[:2]+"/"+urllib.parse.quote(normalized,safe="._-")
-    raw=get(url,4000000)
-    # Exact SHA-1 published in Wikimedia Commons metadata, prior to any paid voice call.
+    # Original JPEG is preferred, but Wikimedia cloud egress can return 429 on full files.
+    # Its CDN-served photographic thumbnail is the SAME museum source, downscaled, not AI repaint.
     expected_sha1=ART["sha1"]
-    assert hashlib.sha1(raw).hexdigest()==expected_sha1,"BLOCKED_SOURCE_SHA1_METADATA_MISMATCH"
-    assert len(raw)==ART["expected_source_bytes"],"BLOCKED_SOURCE_ORIGINAL_BYTES_MISMATCH"
+    photo_url=url
+    version="exact_original_sha1"
+    try:
+        raw=get(url,4000000)
+        assert hashlib.sha1(raw).hexdigest()==expected_sha1,"BLOCKED_SOURCE_SHA1_METADATA_MISMATCH"
+        assert len(raw)==ART["expected_source_bytes"],"BLOCKED_SOURCE_ORIGINAL_BYTES_MISMATCH"
+        expected_pixels=tuple(ART["source_size"])
+    except Exception as primary_error:
+        photo_url="https://upload.wikimedia.org/wikipedia/commons/thumb/"+md[0]+"/"+md[:2]+"/"+urllib.parse.quote(normalized,safe="._-")+"/1920px-"+urllib.parse.quote(normalized,safe="._-")
+        try:
+            raw=get(photo_url,850000)
+        except Exception as thumb_error:
+            raise RuntimeError("BLOCKED_SOURCE_BOTH_ORIGINAL_AND_WIKIMEDIA_THUMB: "+str(primary_error)[:125]+" | "+str(thumb_error)[:160])
+        version="wikimedia_same_photo_downscaled_1920px_not_full_original"
+        expected_pixels=None
     original=ASSET/"ORIGINAL_NATIONALMUSEUM_NMGrh1227_PDM.jpg"
     original.write_bytes(raw)
     with Image.open(original) as im:
         w,h=im.size
-        assert (w,h)==tuple(ART["source_size"]),"BLOCKED_SOURCE_NOT_ORIGINAL_DIMENSIONS"
+        if expected_pixels is not None:
+            assert (w,h)==expected_pixels,"BLOCKED_SOURCE_NOT_ORIGINAL_DIMENSIONS"
+        else:
+            assert w>=1700 and h>=2100,"BLOCKED_SOURCE_THUMB_RESOLUTION"
+            aspect=w/h
+            exp_aspect=ART["source_size"][0]/ART["source_size"][1]
+            assert abs(aspect-exp_aspect)<.012,"BLOCKED_SOURCE_WRONG_ASPECT"
         assert np.asarray(im.convert("RGB")).std()>20,"BLOCKED_SOURCE_LOW_DETAIL"
     try:
         music_bytes=get(MUSIC["official_url"],300000)
@@ -89,9 +108,9 @@ def preflight():
     assert float(p["format"]["duration"])>=70
     info={"verified":True,
       "source":{"object":"NMGrh 1227","museum":ART["museum"],"accession":ART["accession"],
-        "image_url":ART["source_page"],"photo_license":ART["photo_license"],
+        "image_url":ART["source_page"],"used_direct_image_url":photo_url,"used_photographic_version":version,"photo_license":ART["photo_license"],
         "photo_credit":ART["photo_credit"],"w":w,"h":h,"bytes":len(raw),
-        "sha1_from_commons":expected_sha1,"sha256":sha(raw),"object_url":ART["object_url"]},
+        "sha1_reference_original_commons":expected_sha1,"sha256":sha(raw),"object_url":ART["object_url"]},
       "music":{"url":MUSIC["official_url"],"isrc":MUSIC["isrc"],"license":MUSIC["license"],
         "title":MUSIC["title"],"sha256":sha(music_bytes),
         "bytes":len(music_bytes),"duration":float(p["format"]["duration"])},
@@ -385,8 +404,8 @@ def render(mode):
 Object: Nationalmuseum Stockholm, NMGrh 1227, 64×51 cm; attribution of sitter Ulrich Zasius is only POSSIBLE.
 Museum record: {ART['object_url']}
 Exact photographic file: {preflight['source']['image_url']}
-Verified source pixels: {iw}x{ih}; SHA256 {preflight['source']['sha256']}; Wikimedia SHA1 {preflight['source']['sha1_from_commons']}
-Photo: Hans Thorwid / Nationalmuseum, Public Domain Mark 1.0.
+Verified source pixels: {iw}x{ih}; SHA256 {preflight['source']['sha256']}; Wikimedia SHA1 {preflight['source']['sha1_reference_original_commons']}
+Photo: Hans Thorwid / Nationalmuseum, Public Domain Mark 1.0. Source version used: {preflight['source']['used_photographic_version']}. Resized image is not the original SHA-1 file.
 Music: Merry Go — Kevin MacLeod, ISRC USUAN1100731, Creative Commons Attribution 4.0; source {preflight['music']['url']}; SHA256 {preflight['music']['sha256']}.
 Music credit: "Merry Go" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, https://creativecommons.org/licenses/by/4.0/
 Voice: ElevenLabs eleven_v4 Marco Romeo, one verified owner take; SHA256 {vreport['audio_sha256']}.
