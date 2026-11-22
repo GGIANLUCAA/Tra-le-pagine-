@@ -1,0 +1,52 @@
+name: "ArtVision V353 · NEW Cinema Gijsbrechts Reverse"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-gijsbrechts-reverse-cinema-v353.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  new_cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Owner art slot and single render preflight
+        run: |
+          python -m py_compile tools/artvision_gijsbrechts_reverse_cinema_v353.py
+          python - <<'PY'
+          import json
+          catalog=json.load(open('research/artvision_owner_selected_29_critico_future_20261122.json'))['works']
+          assert any(x['title_as_chosen']=='The Reverse of a Framed Painting' and x['artist_as_chosen']=='Cornelius Gijsbrechts' for x in catalog)
+          lock=json.load(open('queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json'))
+          assert lock['status']=='DISPATCH_LOCKED_AWAIT_GITHUB_RUN' and not lock['original_mp4_complete']
+          print('V353_NEW_SLOT_OWNER_VERIFIED_NO_PAID_API')
+          PY
+      - name: Install real video dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'Pillow>=10,<13' 'requests>=2.31,<3'
+      - name: Render one original painting video and technical QA
+        run: python -u tools/artvision_gijsbrechts_reverse_cinema_v353.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_V353_GIJSBRECHTS_REVERSE_NEW_CINEMA_PRIVATE
+          path: |
+            output/artvision_gijsbrechts_reverse_cinema_v353/*.mp4
+            output/artvision_gijsbrechts_reverse_cinema_v353/*.zip
+            output/artvision_gijsbrechts_reverse_cinema_v353/*.jpg
+            output/artvision_gijsbrechts_reverse_cinema_v353/*.md
+            output/artvision_gijsbrechts_reverse_cinema_v353/*.json
+            output/artvision_gijsbrechts_reverse_cinema_v353/*.txt
+          if-no-files-found: warn
+          retention-days: 30
