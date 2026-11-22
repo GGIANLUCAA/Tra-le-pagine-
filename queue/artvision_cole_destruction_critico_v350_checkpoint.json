@@ -7,12 +7,12 @@
   "museum": "New-York Historical",
   "accession": "1858.4",
   "variant": "critico_standard",
-  "status": "RETRY_DISPATCH_CONFIRMED_NO_MP4_VERIFIED_YET",
+  "status": "TECH_QA_PASS_OWNER_ARTISTIC_REVIEW_PENDING",
   "artistic_review": "PENDING",
   "owner_approved": false,
   "published": false,
   "rights_commercial_italy": "PENDING",
-  "new_video_mp4_completed_confirmed": 0,
+  "new_video_mp4_completed_confirmed": 1,
   "github_run_id": 44981936474,
   "github_run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/44981936474",
   "github_trigger_commit": "39d99de4dab4bb4368a82e95fa2e4ea56b412278",
@@ -28,7 +28,7 @@
     "run_id": 42737588988,
     "artifact_name": "ARTVISION_OWNER_COLE_DESTRUCTION_NEW_CINEMA_REVIEW"
   },
-  "voice": "ElevenLabs eleven_v4 Marco Romeo, pending generation gate and included credits",
+  "voice": "ElevenLabs eleven_v4 Marco Romeo single take; SHA256 59729e9dff62c4fa98dabea6325cde8d333f656629df2675175f9d60e76fc1fd",
   "same_voice_standard_museum": true,
   "goal": "New Critico Standard variant of selected owner work, emotional spoken-language QA; prior Cinema/Cromatica untouched",
   "no_duplicate": "Do not dispatch another new voice post or rerender same variant unless this run is terminal and recovery path is verified",
@@ -37,5 +37,24 @@
     "run_id": 44981844607,
     "reason": "Python IndentationError before preflight; source photo SHA verified; ZERO TTS POST",
     "status": "NO_MP4"
+  },
+  "verified_at": "2026-11-22",
+  "delivery": {
+    "duration_seconds": 60.966667,
+    "hd": {
+      "artifact_id": 14738291113,
+      "artifact_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/44981936474/artifacts/14738291113",
+      "mp4_sha256": "35710cca3991dcde13f7da1b081a00d2e4f8789aba855ce7cc31b83b0d867008",
+      "zip_sha256": "c171f82e901cf0c77ecf77238e35e8de0924bea782a330bc060095a199f7ef51",
+      "resolution": "1080x1920"
+    },
+    "four_k": {
+      "artifact_id": 14737804534,
+      "artifact_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/44981936474/artifacts/14737804534",
+      "mp4_sha256": "bff09e9cb37ec27870e102a5bd3193a283fe95b74677322f853ca3fa01d6e82c",
+      "zip_sha256": "df9a597a55960e1d6a365a1111dde849ec1ba22604dc33cfdfb76e9859f5d90a",
+      "resolution": "2160x3840"
+    },
+    "verification": "GitHub jobs success; artifact ZIP CRC PASS; MP4 hashes and ffprobe verified locally; FFmpeg full decode PASS both"
   }
 }
