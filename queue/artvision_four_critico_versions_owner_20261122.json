@@ -4,7 +4,7 @@
   "owner_automation_id": "6adca191603c8191a90d5190901cd034",
   "intent": "Produce one new Critico d'Arte video variant for each of four recently owner-approved works; avoid duplicate already-produced formats; preserve existing approved masters",
   "target_count_new_mp4": 4,
-  "created_count_new_mp4": 1,
+  "created_count_new_mp4": 2,
   "policy": {
     "no_duplicate_tts": true,
     "no_extra_paid_credits": true,
@@ -45,14 +45,14 @@
       "target_variant": "Critico Standard",
       "reason": "Cinema Standard V352 already produced and owner approved; new narrated Critico Standard, describe actual reversible still-life painting, no invented facts",
       "existing_variant_checkpoint": "queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json",
-      "production_status": "VOICE_ONE_TAKE_READY_RENDER_RUNNING",
-      "review_status": "NOT_SUBMITTED",
+      "production_status": "NEW_HD_AND_ANDROID_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+      "review_status": "OWNER_ART_REVIEW_PENDING",
       "owner_approval_for_existing": "YES; prior Cinema approved",
       "new_workflow": ".github/workflows/artvision-arcimboldo-cook-critico-v358.yml",
       "new_script": "tools/artvision_critico_arcimboldo_cook_v358.py",
       "new_config": "config/artvision_critico_arcimboldo_cook_v358.json",
       "new_dispatch_file": "queue/artvision_arcimboldo_cook_critico_v358_dispatch.json",
-      "status_detail": "Preflight passed; one paid voice response verified SHA and stored artifact. HD render in progress; new MP4 count remains zero until validated.",
+      "status_detail": "Real NEW Critico Standard full-HD 69.3 s and Android variant verified, private owner art review pending; no auto-publish",
       "dispatch_run_id": 45033332603,
       "dispatch_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45033332603",
       "dispatch_commit": "4898b1f8954ed128206dbe00f7d9badbf435a17a",
@@ -71,7 +71,16 @@
       "preflight": {
         "status": "PASS",
         "asset_artifact_id": 14758881963
-      }
+      },
+      "new_checkpoint": "queue/artvision_arcimboldo_cook_critico_v358_checkpoint.json",
+      "mp4_fullhd_sha256": "93baee144289023a9d6093c5631d898f48a3b7df6eae5783e66cb6de88e1a948",
+      "mp4_android_sha256": "b30316134e91908def33df522fed10c43539925f437bbbf7f36836882a68143c",
+      "fullhd_artifact_id": 14758392964,
+      "duration_s": 69.3,
+      "zip_fullhd_sha256": "1937dccdea055e0dd9093eff345d724be43a84f3da899d8715a3bd6990539091",
+      "zip_android_sha256": "af515b4cc6710eee87e0d1b7722b06b7926fe4e4257a2ced10342cbfc819d44e",
+      "local_ffmpeg_full_decode": true,
+      "local_zip_crc_pass": true
     },
     {
       "priority": 3,
@@ -97,7 +106,7 @@
     }
   ],
   "note": "All slots are requested but NOT marked produced. Owners' approval of previous videos does not imply approval of any newly generated narrated versions. Check current LIVE checkpoints before lock/render and write produced MP4 SHA, source licenses, ZIP CRC, QA only after completion. Do not repurpose other separate ArtVision, La Storia Rivive, Cinema Reale tasks.",
-  "next_slot_priority": 2,
-  "next_action": "Execute V358 Arcimboldo preflight+one-time TTS+HD render; if blocked by source/credits/QA then next Gijsbrechts without extra TTS; do not claim video until QA",
+  "next_slot_priority": 3,
+  "next_action": "New Critico Standard The Reverse of a Framed Painting (Gijsbrechts); then Gabriel von Max. Check live new slots/credit balance and no duplicates.",
   "updated_date": "2026-11-22"
 }
