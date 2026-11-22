@@ -1,0 +1,71 @@
+name: "ArtVision V354 von Max · verified existing Android delivery"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-vonmax-v354-hd-delivery-only.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v354-delivery-only
+  cancel-in-progress: false
+jobs:
+  verified_split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the already rendered V354 master (never re-render)
+        run: |
+          set -euo pipefail
+          mkdir -p raw
+          gh run download 45011832052 -n ARTVISION_V354_VON_MAX_MONKEYS_NEW_CINEMA_PRIVATE -D raw
+      - name: Verify SHA from source QA and build downloadable Android archive
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,shutil,zipfile
+          from pathlib import Path
+          root=Path("raw");dest=Path("delivery");dest.mkdir(exist_ok=True)
+          found=[x for x in root.rglob("*") if x.is_file()]
+          def one(name):
+              a=[p for p in found if p.name==name]
+              assert len(a)==1,(name,a)
+              return a[0]
+          def sha(p):
+              h=hashlib.sha256()
+              with p.open("rb") as f:
+                  for b in iter(lambda:f.read(2**20),b""):h.update(b)
+              return h.hexdigest()
+          mp4=one("VON_MAX_MONKEYS_JUDGES_CINEMA_V354_FULLHD.mp4")
+          qa=json.loads(one("QA_V354.json").read_text())
+          assert qa["new_slot"]=="Gabriel von Max/Monkeys as Judges of Art/Cinema Standard"
+          assert qa["status"]=="TECH_QA_PASS__OWNER_ART_REVIEW_PENDING"
+          assert sha(mp4)==qa["videos"][mp4.name]["sha256"]
+          names=[mp4.name,"QA_V354.json","COVER_V354_9x16.jpg","COVER_V354_4x5.jpg",
+                 "FONTI_LICENZE_CREDITI.md","POST_INSTAGRAM.txt","POST_TIKTOK.txt",
+                 "POST_FACEBOOK.txt","POST_YOUTUBE.txt"]
+          for n in names:shutil.copy2(one(n),dest/n)
+          bundle=dest/"ARTVISION_VON_MAX_MONKEYS_V354_ANDROID_DOWNLOAD.zip"
+          with zipfile.ZipFile(bundle,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=1) as z:
+              for n in names:z.write(dest/n,n)
+          with zipfile.ZipFile(bundle) as z:
+              assert z.testzip() is None
+              assert hashlib.sha256(z.read(mp4.name)).hexdigest()==sha(mp4)
+          manifest={"master_run":45011832052,"artifact_id":14750257104,
+              "video_sha256":sha(mp4),"video_bytes":mp4.stat().st_size,
+              "zip_sha256":sha(bundle),"zip_crc":True,"no_rerender":True,
+              "owner_art_review":"PENDING","commercial_rights":"PENDING","published":False}
+          (dest/"DELIVERY_MANIFEST.json").write_text(json.dumps(manifest,indent=2))
+          print("V354_REAL_ANDROID_VERIFIED",json.dumps(manifest))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V354_VON_MAX_REAL_HD_ANDROID_DELIVERY
+          path: delivery/*
+          if-no-files-found: error
+          retention-days: 30
