@@ -1,0 +1,66 @@
+name: "ArtVision 19 | Leon Spilliaert | Owner-approved cinema"
+run-name: "19 ARTISTI | LEON SPILLIAERT | authentic museum IIIF | V2.1 approved direction"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_spilliaert_v1_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-19-spilliaert-owner-style
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install exact render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Validate film script and owner approval
+        run: |
+          python -m py_compile tools/artvision_spilliaert_v1_owner_style.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          q=json.loads(Path("queue/artvision_monografie_19_owner_20261122.json").read_text())
+          a=next(x for x in q["artists"] if x["name"]=="Odilon Redon")
+          b=next(x for x in q["artists"] if x["name"]=="Léon Spilliaert")
+          assert a["owner_approved_version"].startswith("V2.1") and a["approved"]
+          assert not b["delivered"] and not b["approved"]
+          assert not q["format"]["publish"]
+          launch=json.loads(Path("queue/artvision_spilliaert_v1_launch_20261122.json").read_text())
+          assert launch["approved_for_private_render"] and not launch["publish"]
+          source=Path("tools/artvision_spilliaert_v1_owner_style.py").read_text()
+          assert "artvision_monograph_renderer_v1" not in source
+          assert "SOURCE_PROOFS.json" in source and "ARTISTIC_QA_CONTACT.jpg" in source
+          PY
+      - name: Render Leon Spilliaert original artworks film
+        run: |
+          python -u tools/artvision_spilliaert_v1_owner_style.py
+      - name: Persist finished MP4 and review pack
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_SPILLIAERT_OWNER_APPROVED_STYLE_V1_PRIVATE
+          path: |
+            output/artvision_spilliaert_v1_owner_style/ARTVISION_SPILLIAERT_V1_*.mp4
+            output/artvision_spilliaert_v1_owner_style/ARTVISION_SPILLIAERT_V1_*.zip
+            output/artvision_spilliaert_v1_owner_style/COVER_*.jpg
+            output/artvision_spilliaert_v1_owner_style/ARTISTIC_QA_CONTACT.jpg
+            output/artvision_spilliaert_v1_owner_style/SHOTLIST_AND_MUSEUM_PROOFS.json
+            output/artvision_spilliaert_v1_owner_style/SOURCE_PROOFS.json
+            output/artvision_spilliaert_v1_owner_style/SOCIAL_POSTS_4.txt
+            output/artvision_spilliaert_v1_owner_style/SOURCES_LICENSES.txt
+            output/artvision_spilliaert_v1_owner_style/QA_REPORT.json
+            output/artvision_spilliaert_v1_owner_style/ENCODE_ERRORS.log
+          if-no-files-found: warn
+          retention-days: 30
