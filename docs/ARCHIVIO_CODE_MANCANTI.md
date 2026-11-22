@@ -84,6 +84,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_four_critico_versions_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_critico_versions_owner_20261122.json) | supporto | n.d. |
 | [queue/artvision_four_distinct_new_work_batch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_distinct_new_work_batch_20261122.json) | supporto | n.d. |
 | [queue/artvision_four_variants_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_variants_s01_20261028.json) | principale | 19 |
+| [queue/artvision_gerome_duel_critico_museum_v355_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gerome_duel_critico_museum_v355_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_gerome_duel_critico_v352_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gerome_duel_critico_v352_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_golden_stairs_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_golden_stairs_critico_v350_checkpoint.json) | checkpoint | n.d. |
