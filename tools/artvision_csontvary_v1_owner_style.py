@@ -140,7 +140,7 @@ def main():
       "Facebook":"Le opere autentiche di Tivadar Csontváry Kosztka diventano un film breve: un albero solitario, paesaggi, luce monumentale e silenzio. Fonti e crediti documentati.",
       "YouTube Shorts":"Tivadar Csontváry Kosztka | THE PAINTER OF IMPOSSIBLE LIGHT | ArtVision"
     }.items():
-        source,n=re.subn(r'(?m)^  "'+re.escape(platform)+r'":".*?"(?=,?$)',lambda m:'  "'+platform+'":'+json.dumps(body,ensure_ascii=False),source)
+        source,n=re.subn(r'(?m)^  "'+re.escape(platform)+r'":".*?"(?=[,}]?$)',lambda m:'  "'+platform+'":'+json.dumps(body,ensure_ascii=False),source)
         if n!=1:raise RuntimeError("Missing social label "+platform)
     namespace={"__name__":"artvision_csontvary_private","__file__":str(path)}
     exec(compile(source,str(path),"exec"),namespace)
