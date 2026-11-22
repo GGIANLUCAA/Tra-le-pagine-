@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Verify new Critico slot, existing approved Cinema untouched
+      - name: Verify entirely new Jurist Critico slot and preserve existing masters
         run: |
           python -m py_compile tools/artvision_critico_arcimboldo_jurist_v363.py
           python - <<'PY'
@@ -30,7 +30,7 @@ jobs:
           assert c['artwork']['accession']=='NMGrh 1227'
           assert len(c['paragraphs'])==6
           assert d['status']=='LOCKED_ONE_SHOT'
-          assert d['slot']=='Critico Standard' and d['artist']=='Gabriel Arcimboldo'
+          assert d['slot']=='Critico Standard' and d['artist']=='Giuseppe Arcimboldo'
           assert not d['tts_post_completed']
           PY
       - name: Install video/image dependencies
