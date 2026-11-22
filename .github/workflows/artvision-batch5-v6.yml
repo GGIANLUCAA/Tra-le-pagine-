@@ -1,5 +1,5 @@
-name: "ArtVision Cinema V6 - lotto 5 nuovi artisti"
-run-name: "Cinque artisti, cinque durate e cinque musiche"
+name: "ArtVision · Cinque nuove opere Open Access · Critico visivo V360"
+run-name: "5 nuovi soggetti museali · critico italiano testuale · no TTS"
 on:
   push:
     branches: [main]
@@ -8,40 +8,42 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
 jobs:
-  artvision:
-    name: "Cinema V6 — ${{ matrix.artist }}"
+  five_distinct_works:
+    name: "V360 · ${{ matrix.work }}"
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
-        artist: [klimt, vermeer, bosch, botticelli, mucha]
+        work: [ghost_story, sophonisba, twilight, redon, buckingham]
     steps:
-      - name: "Preserva repository e Gold Master"
-        uses: actions/checkout@v4
-      - name: "Python 3.11"
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: "FFmpeg e librerie video gratuite"
+      - name: "Open-source FFmpeg and image libraries; no paid APIs"
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          python -m pip install --disable-pip-version-check "Pillow>=10,<13" "numpy>=1.26,<3" "opencv-python-headless>=4.8,<5"
-          python -m py_compile modules/artvision/batch5_cinema_v6.py modules/artvision/director_cinema_v6.py modules/artvision/identita_visiva_v6.py
-      - name: "Fonti museali, regia e montaggio cinematografico"
-        run: python modules/artvision/batch5_cinema_v6.py --artist "${{ matrix.artist }}"
-      - name: "Consegna MP4 unico, copertina, fonti e report"
-        if: success()
+          command -v ffmpeg || sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check "Pillow>=10,<13"
+          python -m py_compile scripts/artvision_five_openaccess_critico_testuale_v360.py src/artvision_music_selector_v330.py
+      - name: "CMA original source, CC0 license, SHA and V330 real audio gate"
+        run: |
+          python -u scripts/artvision_five_openaccess_critico_testuale_v360.py --work "${{ matrix.work }}"
+      - name: "Save MP4, Android ZIP, covers, four social texts, sources and QA"
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: "ARTVISION_V6_5_${{ matrix.artist }}"
+          name: "ARTVISION_V360_${{ matrix.work }}_PRIVATE_REVIEW"
           path: |
-            output/artvision-batch5-cinema/${{ matrix.artist }}/film/*.mp4
-            output/artvision-batch5-cinema/${{ matrix.artist }}/film/*.jpg
-            output/artvision-batch5-cinema/${{ matrix.artist }}/film/*.json
-            output/artvision-batch5-cinema/${{ matrix.artist }}/film/*.txt
-          if-no-files-found: error
-          retention-days: 7
+            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.mp4
+            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.zip
+            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.jpg
+            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.json
+            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.txt
+          if-no-files-found: warn
+          retention-days: 30
