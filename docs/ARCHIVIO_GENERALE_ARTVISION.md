@@ -1,6 +1,6 @@
 # ArtVision — Archivio Generale
 
-Generato: 2026-11-22T20:56:20+00:00 · Verifica sito: live_api
+Generato: 2026-11-22T22:38:51+00:00 · Verifica sito: live_api
 
 Fonte: repository GitHub e catalogo pubblico Video Library Studio; nessuna modifica a video, code o sito.
 AVVERTENZA: un render documentato non significa file oggi scaricabile, QA artistico approvato o video pubblicato.
@@ -11,17 +11,17 @@ Un possibile abbinamento per nome non dimostra l'identità del file. Le lacune n
 | Opere censite | 108 |
 | Slot render documentati | 153 |
 | Slot mancanti / non documentati | 179 |
-| Elementi del catalogo sito | 592 |
-| Elementi Cloudflare | 581 |
+| Elementi del catalogo sito | 602 |
+| Elementi Cloudflare | 591 |
 | Elementi non disponibili | 11 |
-| Code JSON esaminate | 159 |
+| Code JSON esaminate | 160 |
 | Banca idee future (non coda) | 100 |
 | Future selezionate (non video finiti) | 30 |
 | Fascicoli di produzione indicizzati | 205 |
 | Review Museum storiche recuperate | 8 |
 | Opere in scope 4x1 | 83 |
-| Schede sito senza indizi artistici | 445 |
-| Schede sito con indizio solo artista | 116 |
+| Schede sito senza indizi artistici | 453 |
+| Schede sito con indizio solo artista | 118 |
 | Schede con possibile opera identificata | 31 |
 
 ## Documenti collegati
