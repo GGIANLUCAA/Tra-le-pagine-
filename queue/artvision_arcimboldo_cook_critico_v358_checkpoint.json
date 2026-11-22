@@ -1,0 +1,106 @@
+{
+  "schema": "artvision_v358_new_critico_standard_delivered_20261122",
+  "date": "2026-11-22",
+  "artist": "Giuseppe Arcimboldo",
+  "work": "The Cook",
+  "variant": "Critico Standard",
+  "new_video_slot_count": 1,
+  "prior_cinema_approved": true,
+  "prior_cinema_modified": false,
+  "run_id": 45033332603,
+  "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45033332603",
+  "workflow": ".github/workflows/artvision-arcimboldo-cook-critico-v358.yml",
+  "script": "tools/artvision_critico_arcimboldo_cook_v358.py",
+  "config": "config/artvision_critico_arcimboldo_cook_v358.json",
+  "source": {
+    "museum": "Nationalmuseum Stockholm",
+    "accession": "NM 6897",
+    "museum_url": "https://collection.nationalmuseum.se/en/collection/item/28335/",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Giuseppe_Arcimboldo-The_Cook-DSC6859.jpg",
+    "photo_license": "CC0 1.0",
+    "pixels": [
+      3532,
+      4214
+    ],
+    "bytes": 14270445,
+    "sha256": "a36fd0ffeaf1c064683475ade9b573a0dfd9e46a48a47d9ebc9ae5dde8cf9fcb",
+    "asset_artifact_id": 14758881963,
+    "source_proof": "GitHub preflight downloaded actual binary, SHA256 matched previous approved Cinema source; not video frame"
+  },
+  "music": {
+    "title": "Sneaky Snitch",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100772",
+    "license": "CC BY 4.0",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3",
+    "sha256": "db1710333d68a215277f77e4e17e1a64bf4ed38f87c70f8d0f56b16b6aa4f884",
+    "bytes": 5466943,
+    "duration_seconds": 136.620425
+  },
+  "voice": {
+    "service": "ElevenLabs",
+    "model": "eleven_v4",
+    "owner_voice": "Marco Romeo",
+    "tts_posts": 1,
+    "sha256": "bd9e50dbb7f3a3692f707705edc5831afd730274a60d1c2175afcb88a4be0bf3",
+    "duration_seconds": 64.48,
+    "artifact_id": 14757754415,
+    "before_used": 5275,
+    "after_used_immediate": 5275,
+    "account_charge_delta_may_be_delayed": true,
+    "no_repeat_tts": true,
+    "word_count": 169
+  },
+  "video_fullhd": {
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "codec": "H264/AAC",
+    "duration_seconds": 69.3,
+    "bytes": 137643790,
+    "sha256": "93baee144289023a9d6093c5631d898f48a3b7df6eae5783e66cb6de88e1a948",
+    "full_decode": "PASS local and GitHub",
+    "integrated_loudness_lufs": -16.5,
+    "true_peak_dbfs": -3.5,
+    "gallery_artifact_id": 14758392964
+  },
+  "video_android": {
+    "resolution": [
+      720,
+      1280
+    ],
+    "fps": 30,
+    "codec": "H264/AAC",
+    "duration_seconds": 69.301,
+    "bytes": 11240973,
+    "sha256": "b30316134e91908def33df522fed10c43539925f437bbbf7f36836882a68143c",
+    "full_decode": "PASS local"
+  },
+  "package_fullhd": {
+    "sha256": "1937dccdea055e0dd9093eff345d724be43a84f3da899d8715a3bd6990539091",
+    "bytes": 138896808,
+    "crc": "PASS",
+    "contents": "MP4, cover 9:16 and 4:5, source credits, 4 posts, narration script, SRT and QA"
+  },
+  "package_android": {
+    "sha256": "af515b4cc6710eee87e0d1b7722b06b7926fe4e4257a2ced10342cbfc819d44e",
+    "bytes": 12455936,
+    "crc": "PASS",
+    "contains_mp4": true
+  },
+  "qa": {
+    "technical": "PASS",
+    "visual": "12 preview first-7s frames and 8 additional mid/end checks; no source replacement, final same title+artist",
+    "emotional": "OWNER_ART_REVIEW_PENDING",
+    "music_vs_voice": "Separate mix targets -16 and -39 LUFS; final mixed -16.5 LUFS. Subjective owner listening pending",
+    "digital_audio_tail": "No unexpected silence found in EBU R128 tail check",
+    "rights_commercial": "PENDING",
+    "publication": false
+  },
+  "status": "NEW_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+  "auto_publish": false,
+  "distinct_from_existing_cinema": true,
+  "keep_approved_masters_unchanged": true
+}
