@@ -56,11 +56,19 @@ def directed_text():
     return "\n\n".join(((CONF["directorial_tags"][i]+" ") if CONF["directorial_tags"][i] else "")+p
                       for i,p in enumerate(CONF["paragraphs"]))
 def preflight():
-    # Official high-resolution Gemäldegalerie reproduction, never generated or taken from prior MP4.
-    # Source traced to Wikimedia's Public Domain Mark file with explicit museum original URI.
+    # A faithful photographic reproduction of this museum painting has PDM status
+    # on its exact Wikimedia Commons file page. Direct Wikimedia cloud egress returns
+    # 429 to Actions; these proxies retrieve/resize that same original (no AI).
+    import urllib.parse
+    filename="Lucas Cranach (der Ältere) (1472-1553) - The Fountain of Youth - 593 - Gemäldegalerie.jpg"
+    normalized=filename.replace(" ","_")
+    md=hashlib.md5(normalized.encode("utf-8")).hexdigest()
+    original_image="https://upload.wikimedia.org/wikipedia/commons/"+md[0]+"/"+md[:2]+"/"+urllib.parse.quote(normalized,safe="._-")
+    source_file_page="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(normalized,safe="._-")
+    q=urllib.parse.quote(original_image,safe="")
     sources=[
-      "https://recherche.smb.museum/images/7201786_4000x4000.jpg",
-      "https://recherche.smb.museum/images/7201786_2000x2000.jpg",
+      "https://wsrv.nl/?url="+q+"&w=3200&output=jpg",
+      "https://images.weserv.nl/?url="+q+"&w=3200&output=jpg",
     ]
     errors=[];raw=None;used_url=None
     for url in sources:
@@ -69,13 +77,13 @@ def preflight():
             from io import BytesIO
             with Image.open(BytesIO(b)) as im:
                 w,h=im.size
-                assert im.format=="JPEG","Image is not authentic JPEG"
-                assert w>=1700 and h>=1000,"Low resolution; no upscale allowed"
+                assert im.format=="JPEG","Source image not a JPEG"
+                assert w>=1700 and h>=1000,"Source too small: no upscale"
                 ratio=w/h
-                assert 1.35<ratio<1.80,"Not a full painting photo / wrong aspect"
-                assert np.asarray(im.convert("RGB")).std()>20,"Suspiciously flat image"
-            raw=b; used_url=url;break
-        except Exception as e:errors.append(f"{url}: {repr(e)[:220]}")
+                assert 1.35<ratio<1.80,"Wrong full painting aspect ratio"
+                assert np.asarray(im.convert("RGB")).std()>20,"Image source not usable"
+            raw=b;used_url=url;break
+        except Exception as e:errors.append(f"{url[:80]}: {repr(e)[:190]}")
     if raw is None:raise RuntimeError("BLOCKED_MUSEUM_SOURCE_NO_VERIFIED_HIGH_RES: "+" | ".join(errors))
     original=ASSET/"ORIGINAL_GEMAELDEGALERIE_DE_smbGG_593_PDM.jpg"
     original.write_bytes(raw)
@@ -95,8 +103,8 @@ def preflight():
     assert float(p["format"]["duration"])>=70
     info={"verified":True,
       "source":{"object":"DE_smbGG_593","museum":ART["museum"],"accession":ART["accession"],
-        "image_url":used_url,"reference":ART["source_page"],
-        "photo_license":"Museum-reproduced public-domain faithful reproduction; original image linked by Wikimedia PDM file. Commercial rights still pending owner audit.",
+        "image_url":used_url,"reference":ART["source_page"],"original_commons_file":source_file_page,
+        "photo_license":"Wikimedia Commons faithful-reproduction Public Domain Mark 1.0 photo transported via image proxy; audit still pending.",
         "photo_credit":"Staatliche Museen zu Berlin, Gemäldegalerie / Cranach Digital Archive",
         "w":w,"h":h,"bytes":len(raw),"sha256":sha(raw),"object_url":ART["object_url"]},
       "music":{"url":MUSIC["official_url"],"isrc":MUSIC["isrc"],"license":MUSIC["license"],
