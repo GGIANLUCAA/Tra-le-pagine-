@@ -1,0 +1,32 @@
+name: "ArtVision | 19 artisti | John Bauer Nationalmuseum IIIF preflight"
+run-name: "John Bauer | authentic museum source preflight, no invented imagery"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_john_bauer_source_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-19-john-bauer-sources-only
+  cancel-in-progress: false
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow>=10,<13"
+      - run: python -u tools/artvision_john_bauer_source_preflight.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_JOHN_BAUER_MUSEUM_PREFLIGHT_NOT_FILM
+          path: |
+            output/artvision_john_bauer_preflight/JOHN_BAUER_PREFLIGHT.json
+          retention-days: 15
+          if-no-files-found: warn
