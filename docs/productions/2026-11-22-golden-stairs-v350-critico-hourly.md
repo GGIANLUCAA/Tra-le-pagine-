@@ -20,3 +20,8 @@
 **Consegna e pubblicazione:** i file MP4/ZIP veri sono stati materializzati nella conversazione ChatGPT; GitHub conserva sorgenti di regia, codice, hashes, QA e artifact render (original HD `14738217248`), ma **non** URL pubblici di sito. Originale Cinema e V348 approvato intatti, V349 in review intatto. Il video V350 non è pubblicato, non è Gold né idoneità territoriale commerciale verificata. In ogni ciclo successivo **passare al prossimo slot** senza rifare questa variante.
 
 **Automazione:** l'automazione ArtVision 4×1 ID `6adca191603c8191a90d5190901cd034` ora usa `docs/ARTVISION_HANDOFF_PRODUZIONE_ORARIA_20261122.md` con frequenza oraria preesistente; `La Storia Rivive` e ricerca restano separate. Un ciclo orario non garantisce MP4 se i gate bloccano la coda.
+
+## Approvazione artistica OWNER — 22 novembre 2026
+L'utente ha visionato il nuovo **The Golden Stairs — Critico d'Arte Standard V350** e risposto **«Bello approvato»**. Stato aggiornato: **APPROVED_BY_OWNER** per il film narrato nelle versioni Full HD e Android consegnate in chat; i due MP4, il copione, la voce Marco Romeo, le cover e il mix musicale vanno preservati **senza modifiche**. Non ricreare questo slot nei cicli orari; passa direttamente al prossimo video nuovo della lista, consultando il checkpoint di produzione.
+
+L'approvazione artistica **non è pubblicazione**, non certifica diritti commerciali territoriali e non sostituisce la verifica tecnica separata dell'eventuale 4K ancora da completare. Nessuna nuova generazione vocale, nessuna nuova spesa o rendering ripetuto per aggiornare lo stato.

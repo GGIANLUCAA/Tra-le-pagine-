@@ -64,8 +64,8 @@
   },
   "delivery": {
     "completed_new_mp4": 1,
-    "status": "CRITICO_STANDARD_FULLHD_NEW_ARTWORK_VARIANT_WITH_2_PHYSICAL_ENCODINGS_TECH_QA_PASS_OWNER_REVIEW_PENDING",
-    "review": "OWNER_ARTISTIC_REVIEW_PENDING",
+    "status": "CRITICO_STANDARD_FULLHD_AND_ANDROID_TECH_QA_PASS_AND_OWNER_ARTISTIC_APPROVAL",
+    "review": "OWNER_APPROVED_2026-11-22",
     "published": false,
     "rights": "PENDING_TERRITORIAL",
     "cinema_master_untouched": true,
@@ -105,8 +105,15 @@
     },
     "technical_qa": "Independent local FFmpeg full audio/video decode PASS both MP4; FFprobe PASS; SHA256 true file readback; 12-frame full timeline contact inspected; ZIP CRC PASS",
     "link_note": "Files created and linked in 22 November ChatGPT conversation container; GitHub repo holds code/checkpoints, not a permanent public video URL. Independent GitHub artifact 14738217248 holds original HD master; do not infer public site upload.",
-    "owner_approval": "PENDING",
-    "publication": false
+    "owner_approval": "APPROVED_BY_OWNER",
+    "publication": false,
+    "owner_approved_date": "2026-11-22",
+    "owner_feedback": "Bello approvato",
+    "owner_approved_encodings": [
+      "FullHD",
+      "Android"
+    ],
+    "four_k_owner_review": "Same V350 direction; technical validation must succeed independently before delivery; no automatic approval of a differing cut or mix"
   },
-  "note": "One NEW Critico Standard ARTISTIC SLOT produced (FullHD + Android are 2 encodings of same new slot). No changes to old Cinema, approved V348 or V349. 4K in progress separately. Audio final +7dB from measured mixed -23.2 LUFS to -16.3 LUFS, voice/music ratio unchanged, no additional Eleven TTS."
+  "note": "One NEW Critico Standard ARTISTIC SLOT produced (FullHD + Android are 2 encodings of same new slot). No changes to old Cinema, approved V348 or V349. 4K in progress separately. Audio final +7dB from measured mixed -23.2 LUFS to -16.3 LUFS, voice/music ratio unchanged, no additional Eleven TTS. OWNER 2026-11-22: BELLO, APPROVATO. Preserve the delivered FullHD and Android masters byte-for-byte; skip this slot in subsequent hourly production. Does not constitute rights clearance or publication."
 }
