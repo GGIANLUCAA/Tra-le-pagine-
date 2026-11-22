@@ -1,0 +1,142 @@
+{
+  "schema": "artvision_critico_v358_arcimboldo_cook_new_standard",
+  "artwork": {
+    "title": "The Cook",
+    "artist": "Giuseppe Arcimboldo",
+    "year": "circa 1570",
+    "accession": "NM 6897",
+    "museum": "Nationalmuseum Stockholm",
+    "object_url": "https://collection.nationalmuseum.se/en/collection/item/28335/",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Giuseppe_Arcimboldo-The_Cook-DSC6859.jpg",
+    "source_file": "Giuseppe Arcimboldo-The Cook-DSC6859.jpg",
+    "sha256": "a36fd0ffeaf1c064683475ade9b573a0dfd9e46a48a47d9ebc9ae5dde8cf9fcb",
+    "source_size": [
+      3532,
+      4214
+    ],
+    "photo_license": "CC0 1.0 precise photo; verified in prior Cinema production",
+    "prior_approved_cinema": "queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "secret_key_name": "ELEVENLABS_API_KEY",
+    "voice_id_secret_name": "Voceromeomarco",
+    "stability": 0.42,
+    "similarity_boost": 0.75,
+    "one_post_only": true
+  },
+  "music": {
+    "title": "Sneaky Snitch",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100772",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100772"
+  },
+  "paragraphs": [
+    "A prima vista è soltanto un piatto di carne arrosto. Arcimboldo dipinge ogni pezzo con una precisione quasi appetitosa. Ma c'è qualcosa di strano nel modo in cui tutto è disposto.",
+    "La carne, i bordi del vassoio, le ombre: sono cose riconoscibili. Eppure non sembrano messe lì per raccontare una cena. Forse per capire bisogna cambiare posizione.",
+    "Il quadro si gira. E quel piatto diventa un volto. Non è un'immagine inventata dal video: Arcimboldo ha pensato davvero questa trasformazione, da vedere capovolgendo l'opera.",
+    "Guarda come cambiano i particolari. Un arrosto diventa parte del viso, una curva comincia a somigliare a un naso. La pittura è rimasta identica. Siamo noi a vedere qualcos'altro.",
+    "Si chiama The Cook e si trova al Nationalmuseum di Stoccolma. È un'opera del Cinquecento, creata intorno al millecinquecentosettanta. Il suo gioco funziona ancora dopo secoli.",
+    "Puoi rimettere tutto diritto e tornare a vedere soltanto un vassoio. Ma quel volto ormai lo conosci. È questa la sorpresa più bella: il dipinto non cambia. Cambia il nostro sguardo."
+  ],
+  "directorial_tags": [
+    "[curious, conversational]",
+    "",
+    "[genuinely surprised]",
+    "",
+    "",
+    "[warm, reflective]"
+  ],
+  "directing_visuals": [
+    {
+      "kind": "initial_observation",
+      "start": [
+        0.5,
+        0.52,
+        1.01
+      ],
+      "end": [
+        0.48,
+        0.45,
+        1.04
+      ],
+      "semantic": "original still life and platter"
+    },
+    {
+      "kind": "dishes_and_traces",
+      "start": [
+        0.46,
+        0.45,
+        1.1
+      ],
+      "end": [
+        0.55,
+        0.52,
+        1.04
+      ],
+      "semantic": "painting details genuine"
+    },
+    {
+      "kind": "original_image_rotation",
+      "start": [
+        0.5,
+        0.5,
+        null
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "180 degree rotation reveals original painting double image"
+    },
+    {
+      "kind": "reveal_eyes",
+      "start": [
+        0.47,
+        0.51,
+        0.97
+      ],
+      "end": [
+        0.52,
+        0.49,
+        1.03
+      ],
+      "semantic": "portrait in same original image inverted"
+    },
+    {
+      "kind": "provenance",
+      "start": [
+        0.5,
+        0.5,
+        null
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "whole painting, Nationalmuseum"
+    },
+    {
+      "kind": "finale_full",
+      "start": [
+        0.5,
+        0.51,
+        0.96
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "whole painting closing without black"
+    }
+  ],
+  "identity": "Critico V2 safe zone 12% margins, title at 61%, same intro outro",
+  "no_auto_publish": true
+}
