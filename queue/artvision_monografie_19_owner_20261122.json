@@ -88,7 +88,7 @@
     {
       "number": 5,
       "name": "Odilon Redon",
-      "status": "ARTISTIC_REJECT_OWNER_REMAKE_REQUIRED",
+      "status": "V2_1_COMPLETED_DELIVERED_FOR_OWNER_REVIEW",
       "rendered": true,
       "license_cleared": false,
       "portrait_verified": false,
@@ -118,7 +118,7 @@
       "video_sha256": "e4fe317dfdb27832fe94d1fd51e0ffe7bad5f9bc93800c59bb80ab80433dcf11",
       "artifact": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728/artifacts/14747263439",
       "rights_review": "Cleveland Museum of Art individual records CC0, music Kevin MacLeod CC BY 4.0 attribution; commercial release still needs editor signoff",
-      "artistic_review": "REJECTED owner 22/11/2026; frame-card slideshow, incorrect typography, monochrome lithographs mismatched with title, rigid cut pattern, poor finale",
+      "artistic_review": "PENDING owner; previous V1 REJECTED remains rejected",
       "delivery": "private review MP4 and ZIP successfully copied and SHA checked in current conversation; Android download user test outstanding",
       "approved": false,
       "count_towards_19_approved": false,
@@ -128,7 +128,27 @@
         "tools/artvision_cole_destruction_organic_v339.py",
         "tools/artvision_dulle_griet_organic_v341.py",
         "tools/artvision_critico_heart_andes_v348.py"
-      ]
+      ],
+      "delivered_for_review": true,
+      "current_version": "V2.1 edited 87.1s",
+      "current_render_GitHub_run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45010950897",
+      "current_render_artifact_id": 14749444304,
+      "source_selection": "9 authentic Odilon Redon works: 1 monochrome, 8 color from Met+Cleveland CC0",
+      "current_delivery": {
+        "format": "1080x1920 FullHD H264/AAC + 720x1280 Android",
+        "duration_seconds": 87.1,
+        "fullhd_file": "ARTVISION_REDON_V2_1_CINEMA_FULLHD.mp4",
+        "android_file": "ARTVISION_REDON_V2_1_ANDROID.mp4",
+        "fullhd_sha256": "0d2051170c35632a44e2303ee1053cbf10301b7d8be87faaf4c3d0cf831449e9",
+        "android_sha256": "71ce28f460f9ad20885a74ebd5d206634f51acbddbe22b8ffb905cf9a1fdc83a",
+        "ffmpeg_decode": "PASS both",
+        "ZIP_CRC": "PASS both",
+        "origin": "MP4 version 2 GitHub run 45010950897 revised editorial cut in ChatGPT 2026-11-22",
+        "opening_noir_duration": 4.6,
+        "contains_approved_title_preset": true,
+        "revision_script": "tools/artvision_redon_v2_approved_style.py",
+        "published": false
+      }
     },
     {
       "number": 6,
@@ -274,9 +294,13 @@
   "next_artist_name": "Léon Spilliaert",
   "last_cycle": {
     "artist": 5,
-    "result": "OWNER_ARTISTIC_REJECTION",
+    "result": "V2_1_REVISED_RENDER_DELIVERED_FOR_REVIEW",
+    "new_video_delivered_to_owner": true,
     "approved_new_mp4_count": 0,
-    "action": "Do not reuse V1; move to Léon Spilliaert with approved V339/V341 director; Redon V2 remake pending curated color sources",
+    "format": "1080p & 720p",
+    "duration_seconds": 87.1,
+    "works": 9,
+    "review": "PENDING",
     "published": false
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
