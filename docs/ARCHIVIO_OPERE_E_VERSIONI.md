@@ -33,6 +33,7 @@ Questi stati non implicano pubblicazione né playback.
 | Franz Sedlacek | The Strange Garden | verify exact year | — | — | — | — | Non abbinato |
 | Franz von Stuck | The Sin (Die Sünde) | c. 1912 | C | C | D | D | Non abbinato |
 | Frederic Edwin Church | Heart of the Andes | ? | — | — | — | — | Non abbinato |
+| Gabriel von Max | Monkeys as Judges of Art | 1889 | — | — | — | — | Non abbinato |
 | George Bellows | Cliff Dwellers | 1913 | — | — | D | — | Non abbinato |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | 1884-1886 | B | B | D | D | Non abbinato |
 | Giovanni Segantini | Le cattive madri (The Evil Mothers) | 1894 | — | — | — | — | Non abbinato |
@@ -382,6 +383,16 @@ Questi stati non implicano pubblicazione né playback.
 ### Frederic Edwin Church — Heart of the Andes
 
 - Anno: da verificare; Museo: The Metropolitan Museum of Art
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### Gabriel von Max — Monkeys as Judges of Art
+
+- Anno: 1889; Museo: Neue Pinakothek Munich
 - Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna

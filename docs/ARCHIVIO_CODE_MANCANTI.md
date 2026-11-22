@@ -21,6 +21,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Franz Sedlacek | The Strange Garden | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Franz von Stuck | The Sin (Die Sünde) | critico_standard, critico_museum | nuova_serie, checkpoint |
 | Frederic Edwin Church | Heart of the Andes | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Gabriel von Max | Monkeys as Judges of Art | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | George Bellows | Cliff Dwellers | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | critico_standard, critico_museum | storico_4x1, museum_scale, legacy_dual_format |
 | Giovanni Segantini | Le cattive madri (The Evil Mothers) | critico_standard, critico_museum, cinema_standard, cinema_museum | nuova_serie |
@@ -140,6 +141,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_redon_v2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_redon_v2_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json) | checkpoint | n.d. |
 | [queue/cane_olympic/cane-olympic-20261031-v3.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/cane_olympic/cane-olympic-20261031-v3.json) | supporto | n.d. |
 | [queue/cane_olympic/cane-olympic-20261031-v3b.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/cane_olympic/cane-olympic-20261031-v3b.json) | supporto | n.d. |
 | [queue/mariner_assets_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/mariner_assets_20261028.json) | supporto | n.d. |
