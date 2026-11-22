@@ -180,11 +180,26 @@
     {
       "number": 6,
       "name": "Jan Toorop",
-      "status": "pending_preflight",
+      "status": "render_in_progress_private_owner_review",
       "rendered": false,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false
+      "delivered": false,
+      "source_preflight": {
+        "museum": "Rijksmuseum Linked Art CC0/open collection",
+        "source_run": 45031269733,
+        "source_artifact_id": 14757354867,
+        "verified_original_files": 11,
+        "distinct_artworks_selected": 8,
+        "source_sha256_verified": true,
+        "commercial_release": "PENDING_PER_OBJECT",
+        "film_run": 45031852492
+      },
+      "last_runs": [
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031269733",
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031852492"
+      ],
+      "published": false
     },
     {
       "number": 7,
@@ -265,11 +280,16 @@
     {
       "number": 10,
       "name": "Jean Delville",
-      "status": "pending_preflight",
+      "status": "blocked_source_quality_or_rights",
       "rendered": false,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false
+      "delivered": false,
+      "block_reason": "CMA/Met/AIC institutional scout #45029100008: zero cleared files (Met HTTP 410). Official Belgian KIK-IRPA archival IIIF #45031507917: three licensed photo leads but all IIIF original requests HTTP 403. Fewer than four distinct high-res artworks, no MP4.",
+      "last_runs": [
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45029100008",
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031507917"
+      ]
     },
     {
       "number": 11,
@@ -374,15 +394,15 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 10,
-  "next_artist_name": "Jean Delville",
+  "next_artist_number": 6,
+  "next_artist_name": "Jan Toorop",
   "last_cycle": {
-    "artist": 1,
-    "artist_name": "Tivadar Csontváry Kosztka",
-    "result": "BLOCKED_SOURCE_QUALITY_OR_RIGHTS",
-    "run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45025623773",
-    "new_completed_mp4_count": 0,
-    "next_artist": "Jean Delville",
+    "artist": 6,
+    "artist_name": "Jan Toorop",
+    "result": "RUNNING_ACTUAL_ORIGINAL_FILM",
+    "run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031852492",
+    "new_verified_mp4_count": 0,
+    "source_issues": "Jean Delville KIK-IRPA HTTP 403; replaced dead MET 410/Chicago 403 with official Rijksmuseum original IIIF",
     "published": false
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
@@ -472,5 +492,14 @@
     ],
     "policy": "V357 official CMA, Met, AIC only; CC0 source downloads SHA256; no synthetic substitutions",
     "new_mp4": 0
+  },
+  "active_artist_render": {
+    "artist_number": 6,
+    "artist_name": "Jan Toorop",
+    "run_id": 45031852492,
+    "source_proof_artifact": 14757354867,
+    "phase": "GITHUB_ACTIONS_RENDERING_NOT_DELIVERED",
+    "published": false,
+    "editorial_approval": "PENDING"
   }
 }
