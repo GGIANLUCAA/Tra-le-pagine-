@@ -7,6 +7,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 |---|---|---|---|
 | Albert Bierstadt | The Last of the Buffalo | critico_standard, critico_museum | checkpoint |
 | Albert Pinkham Ryder | The Race Track (Death on a Pale Horse) | critico_standard, critico_museum | nuova_serie, checkpoint |
+| Cornelius Norbertus Gijsbrechts | The Reverse of a Framed Painting | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Edvard Munch | The Dead Mother and Child | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Edvard Munch | The Vampire | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Edward Burne-Jones | King Arthur in Avalon | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30 |
@@ -81,6 +82,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_extra_render_checkpoint_20261119_burnejones_love_song.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261119_burnejones_love_song.json) | checkpoint | n.d. |
 | [queue/artvision_four_distinct_new_work_batch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_distinct_new_work_batch_20261122.json) | supporto | n.d. |
 | [queue/artvision_four_variants_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_variants_s01_20261028.json) | principale | 19 |
+| [queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_golden_stairs_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_golden_stairs_critico_v350_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_herring_net_critico_v347_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_herring_net_critico_v347_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_monografie_19_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monografie_19_owner_20261122.json) | supporto | n.d. |

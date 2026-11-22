@@ -13,6 +13,7 @@ Questi stati non implicano pubblicazione né playback.
 | Briton Rivière | La risposta di Daniele al re | ? | D | D | D | D | Non abbinato |
 | Carel Fabritius | The Goldfinch | 1654 | D | D | D | D | Non abbinato |
 | Caspar David Friedrich | The Sea of Ice | ? | — | — | — | — | Non abbinato |
+| Cornelius Norbertus Gijsbrechts | The Reverse of a Framed Painting | 1668–1672 | — | — | — | — | Non abbinato |
 | Edvard Munch | The Dead Mother and Child | 1899 | — | — | D | — | Non abbinato |
 | Edvard Munch | The Vampire | ? | — | — | D | — | Non abbinato |
 | Edward Burne-Jones | King Arthur in Avalon | ? | — | — | — | — | Non abbinato |
@@ -182,6 +183,16 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: da verificare; Museo: da verificare
 - Code: cicli_v31
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### Cornelius Norbertus Gijsbrechts — The Reverse of a Framed Painting
+
+- Anno: 1668–1672; Museo: Statens Museum for Kunst, Copenhagen
+- Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
