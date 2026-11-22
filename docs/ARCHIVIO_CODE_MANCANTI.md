@@ -88,6 +88,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_golden_stairs_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_golden_stairs_critico_v350_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_herring_net_critico_v347_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_herring_net_critico_v347_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_john_bauer_source_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_john_bauer_source_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_monografie_19_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monografie_19_owner_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_martini_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_martini_launch_20261122.json) | supporto | n.d. |
