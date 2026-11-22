@@ -1,5 +1,5 @@
-name: "ArtVision · Cinque nuove opere Open Access · Critico visivo V360"
-run-name: "5 nuovi soggetti museali · critico italiano testuale · no TTS"
+name: "ArtVision · 5 Critico Standard narrati V362"
+run-name: "Remaster cinque V360 difettosi: Marco Romeo v4 · nuovi audio"
 on:
   push:
     branches: [main]
@@ -8,42 +8,46 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: artvision-owner-single-heavy-render
   cancel-in-progress: false
 jobs:
-  five_distinct_works:
-    name: "V360 · ${{ matrix.work }}"
+  acquire_five_verified_voice_sources:
+    name: "V362 · ${{ matrix.work }} · fonte + voce originale"
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
         work: [ghost_story, sophonisba, twilight, redon, buckingham]
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      OWNER_MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: "Open-source FFmpeg and image libraries; no paid APIs"
+      - name: "Install only free audio/source tools"
         run: |
           command -v ffmpeg || sudo apt-get install -y -qq ffmpeg
-          python -m pip install --disable-pip-version-check "Pillow>=10,<13"
-          python -m py_compile scripts/artvision_five_openaccess_critico_testuale_v360.py src/artvision_music_selector_v330.py
-      - name: "CMA original source, CC0 license, SHA and V330 real audio gate"
+          python -m pip install --disable-pip-version-check "Pillow>=10,<13" "requests>=2.31,<3"
+          python -m py_compile scripts/artvision_five_critico_standard_voice_v362.py src/artvision_music_selector_v330.py
+      - name: "Original verified CMA bytes + CC0 and music V330 verified, then one approved Eleven v4 voice POST if credits are available"
         run: |
-          python -u scripts/artvision_five_openaccess_critico_testuale_v360.py --work "${{ matrix.work }}"
-      - name: "Save MP4, Android ZIP, covers, four social texts, sources and QA"
+          python -u scripts/artvision_five_critico_standard_voice_v362.py --work "${{ matrix.work }}"
+      - name: "Preserve original photo, original licensed score, one voice take, exact transcript, character timings, SHA/credits proof"
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: "ARTVISION_V360_${{ matrix.work }}_PRIVATE_REVIEW"
+          name: "ARTVISION_V362_${{ matrix.work }}_VOICE_ASSETS_ONE_TAKE"
           path: |
-            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.mp4
-            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.zip
-            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.jpg
-            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.json
-            output/artvision-five-new-open-access-v360/${{ matrix.work }}/*.txt
+            output/artvision-five-critico-standard-v362/${{ matrix.work }}/*.mp3
+            output/artvision-five-critico-standard-v362/${{ matrix.work }}/*.jpg
+            output/artvision-five-critico-standard-v362/${{ matrix.work }}/*.json
+            output/artvision-five-critico-standard-v362/${{ matrix.work }}/*.txt
           if-no-files-found: warn
           retention-days: 30
