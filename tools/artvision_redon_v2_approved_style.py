@@ -196,7 +196,7 @@ def overlay_title(frame,alpha):
 def select_music(seconds):
  sys.path.insert(0,str(ROOT/"src"))
  from artvision_music_selector_v330 import select_music,acquire_recording,load_catalog
- result=select_music(title=TITLE,artist=ARTIST,moods=["mysterious","dreamlike","revelatory"],
+ result=select_music(title=TITLE,artist=ARTIST,moods=["dreamlike","mystical","tender"],
   pinned_track_id="dreams_become_real",duration=seconds,catalog=load_catalog())
  path,proof=acquire_recording(result["selected"],OUT/"music")
  if proof.get("license")!="CC BY 4.0" or proof.get("sha256")!=sha(path):
