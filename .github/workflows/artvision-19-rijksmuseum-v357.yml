@@ -1,0 +1,37 @@
+name: "ArtVision 19 | V357 independent Rijksmuseum IIIF originals"
+run-name: "ArtVision 19 | original high-res museum image recovery | source QA"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_19_rijks_v357_launch.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision19-rijks-original-scans
+  cancel-in-progress: false
+jobs:
+  original_sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image QA
+        run: python -m pip install "Pillow>=10,<13"
+      - name: Recover verified independent Rijksmuseum original artwork images
+        run: python -u tools/artvision_19_rijksmuseum_iiif_recover_v357.py
+      - name: Preserve real downloaded originals and evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V357_RIJKS_REAL_ORIGINALS_TOOROP_RESEARCH
+          path: |
+            output/artvision_19_rijks_v357/originals/*.jpg
+            output/artvision_19_rijks_v357/REPORT_FINAL.json
+            output/artvision_19_rijks_v357/REPORT_PARTIAL.json
+          if-no-files-found: warn
+          retention-days: 30
