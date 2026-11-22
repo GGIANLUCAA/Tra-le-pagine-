@@ -7,6 +7,8 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 |---|---|---|---|
 | Albert Bierstadt | The Last of the Buffalo | critico_standard, critico_museum | checkpoint |
 | Albert Pinkham Ryder | The Race Track (Death on a Pale Horse) | critico_standard, critico_museum | nuova_serie, checkpoint |
+| attributed to Pierre Guérin | The Death of Sophonisba | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Augustus Leopold Egg | The Life of Buckingham | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Cornelius Norbertus Gijsbrechts | The Reverse of a Framed Painting | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Edvard Munch | The Dead Mother and Child | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Edvard Munch | The Vampire | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -21,6 +23,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Franz Sedlacek | The Strange Garden | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Franz von Stuck | The Sin (Die Sünde) | critico_standard, critico_museum | nuova_serie, checkpoint |
 | Frederic Edwin Church | Heart of the Andes | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Frederic Edwin Church | Twilight in the Wilderness | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Gabriel von Max | Monkeys as Judges of Art | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | George Bellows | Cliff Dwellers | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | critico_standard, critico_museum | storico_4x1, museum_scale, legacy_dual_format |
@@ -40,6 +43,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Joseph Wright of Derby | The Alchemist | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Karl Bryullov | The Last Day of Pompeii | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Konstantin Flavitsky | Princess Tarakanova | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
+| Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Paul Klee | Fish Magic | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Peter Nicolai Arbo | The Wild Hunt of Odin | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Peter Paul Rubens | The Battle of the Amazons | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -54,6 +58,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Thomas Cole | The Titan's Goblet | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Thomas Cole | The Voyage of Life: Manhood | critico_standard, critico_museum, cinema_museum | checkpoint |
 | Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Walter MacEwen | The Ghost Story | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | William Holbrook Beard | The Bulls and Bears | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Winslow Homer | The Herring Net | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 
@@ -88,6 +93,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_evening_preflight.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_evening_preflight.json) | checkpoint | n.d. |
 | [queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_night_preflight.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_night_preflight.json) | checkpoint | n.d. |
 | [queue/artvision_extra_render_checkpoint_20261119_burnejones_love_song.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261119_burnejones_love_song.json) | checkpoint | n.d. |
+| [queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json) | checkpoint | 5 |
 | [queue/artvision_five_new_v361_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_five_new_v361_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_four_critico_versions_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_critico_versions_owner_20261122.json) | supporto | n.d. |
 | [queue/artvision_four_distinct_new_work_batch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_distinct_new_work_batch_20261122.json) | supporto | n.d. |
@@ -161,6 +167,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_toorop_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_toorop_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_v361_recovery2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v361_recovery2_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_vedder_delivery_repack_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vedder_delivery_repack_20261122.json) | supporto | n.d. |
 | [queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_vonmax_monkeys_critico_v360_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_critico_v360_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_vonmax_monkeys_critico_v360_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_critico_v360_dispatch.json) | supporto | n.d. |
