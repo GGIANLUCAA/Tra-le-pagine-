@@ -1,0 +1,77 @@
+name: "ArtVision V351 · Repackage VERIFIED existing MP4 · no rerender"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-v351-split-android-artifacts.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v351-split-existing-original-artifact-once
+  cancel-in-progress: false
+jobs:
+  split-previous-success:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg and ZIP
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg unzip
+      - name: Download V351 SUCCESS artifact — never render again
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_V351_SIRIN_ALKONOST_NEW_CINEMA_PRIVATE
+          run-id: "45003958306"
+          github-token: ${{ github.token }}
+          path: recovered
+      - name: Verify existing MP4/SHA/ZIP, then split into Android-sized artifacts (NO rendering)
+        run: |
+          set -euo pipefail
+          find recovered -type f -printf '%p %s bytes\n' | sort
+          P=$(find recovered -name 'VASNETSOV_SIRIN_ALKONOST_CINEMA_V351_FULLHD.mp4' -print -quit)
+          test -n "$P"
+          SRC=$(dirname "$P")
+          echo "5f4464b433c9173c6d15d4e6d1f39c662ae4fa46dacbed2369572ee388456f85  $SRC/VASNETSOV_SIRIN_ALKONOST_CINEMA_V351_FULLHD.mp4" | sha256sum -c -
+          echo "61ae208b40bc53410e59bd2e3ee57c7ab6f24f928791d9b78b85613ee9c4f39e  $SRC/VASNETSOV_SIRIN_ALKONOST_CINEMA_V351_4K_UPSCALED.mp4" | sha256sum -c -
+          echo "380ab954e12404ca9b2f32491bd5fe58078ce39ba6071a902d1e75eb047c168d  $SRC/ARTVISION_SIRIN_ALKONOST_V351_ANDROID_COMPLETO.zip" | sha256sum -c -
+          echo "e4e19f0e3abd923789554827aa3c68806da7a6826cebe55e05184cbd54651c99  $SRC/ARTVISION_SIRIN_ALKONOST_V351_4K_COMPLETO.zip" | sha256sum -c -
+          unzip -tq "$SRC/ARTVISION_SIRIN_ALKONOST_V351_ANDROID_COMPLETO.zip"
+          unzip -tq "$SRC/ARTVISION_SIRIN_ALKONOST_V351_4K_COMPLETO.zip"
+          ffmpeg -v error -xerror -i "$SRC/VASNETSOV_SIRIN_ALKONOST_CINEMA_V351_FULLHD.mp4" -f null -
+          ffmpeg -v error -xerror -i "$SRC/VASNETSOV_SIRIN_ALKONOST_CINEMA_V351_4K_UPSCALED.mp4" -f null -
+          mkdir -p split/hd split/4k split/4kzip
+          cp "$SRC/VASNETSOV_SIRIN_ALKONOST_CINEMA_V351_FULLHD.mp4" split/hd/
+          cp "$SRC/ARTVISION_SIRIN_ALKONOST_V351_ANDROID_COMPLETO.zip" split/hd/
+          cp "$SRC/VASNETSOV_SIRIN_ALKONOST_CINEMA_V351_4K_UPSCALED.mp4" split/4k/
+          cp "$SRC/ARTVISION_SIRIN_ALKONOST_V351_4K_COMPLETO.zip" split/4kzip/
+          for f in "$SRC"/COVER_V351_*.jpg "$SRC"/QA_V351.json "$SRC"/FONTI_LICENZE_CREDITI.md "$SRC"/POST_*.txt; do
+            cp "$f" split/hd/
+          done
+          cp "$SRC"/QA_V351.json "$SRC"/FONTI_LICENZE_CREDITI.md split/4k/
+          cp "$SRC"/QA_V351.json "$SRC"/FONTI_LICENZE_CREDITI.md split/4kzip/
+          echo "SPLIT_EXISTING_BYTES_VERIFIED_SUCCESS_NO_NEW_RENDER"
+      - name: Upload compact Full HD Android MP4 / ZIP / cover / posts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V351_ANDROID_HD_VERIFIED
+          path: split/hd/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload 4K MP4 alone (UPSCALING DISCLOSED)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V351_4K_MP4_VERIFIED
+          path: split/4k/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload 4K ZIP alone
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V351_4K_ZIP_VERIFIED
+          path: split/4kzip/*
+          if-no-files-found: error
+          retention-days: 30
