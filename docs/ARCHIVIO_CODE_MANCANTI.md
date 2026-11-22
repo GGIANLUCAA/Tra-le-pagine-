@@ -49,6 +49,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Thomas Cole | The Course of Empire: Destruction | critico_standard, critico_museum | selezione_30, checkpoint |
 | Thomas Cole | The Titan's Goblet | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Thomas Cole | The Voyage of Life: Manhood | critico_standard, critico_museum, cinema_museum | checkpoint |
+| Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | William Holbrook Beard | The Bulls and Bears | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Winslow Homer | The Herring Net | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 
@@ -130,6 +131,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_owner_museum_feedback_20261109.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_museum_feedback_20261109.json) | supporto | n.d. |
 | [queue/artvision_owner_selected_ten_20261102.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_selected_ten_20261102.json) | principale | 10 |
 | [queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json) | supporto | n.d. |
+| [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
 | [queue/cane_olympic/cane-olympic-20261031-v3.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/cane_olympic/cane-olympic-20261031-v3.json) | supporto | n.d. |
 | [queue/cane_olympic/cane-olympic-20261031-v3b.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/cane_olympic/cane-olympic-20261031-v3b.json) | supporto | n.d. |
 | [queue/mariner_assets_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/mariner_assets_20261028.json) | supporto | n.d. |

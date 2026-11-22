@@ -98,6 +98,7 @@ Questi stati non implicano pubblicazione né playback.
 | Thomas Cole | The Voyage of Life: Manhood | 1842 | B | B | D | C | Non abbinato |
 | Utagawa Hiroshige | Plum Garden at Kameido | ? | — | — | — | — | Non abbinato |
 | Utagawa Hiroshige; Vincent van Gogh | Japan Through Van Gogh | ? | — | — | — | — | Non abbinato |
+| Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | 1896 | — | — | — | — | Non abbinato |
 | William Blake | The Ghost of a Flea | 1819–1820 | D | D | D | D | Possibili 2 |
 | William Blake | The Great Red Dragon and the Woman Clothed with the Sun | ? | — | — | — | — | Non abbinato |
 | William Holbrook Beard | The Bulls and Bears | 1879 | — | — | — | — | Non abbinato |
@@ -1030,6 +1031,16 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: da verificare; Museo: da verificare
 - Code: cicli_v31
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### Viktor Vasnetsov — Sirin and Alkonost: The Birds of Joy and Sorrow
+
+- Anno: 1896; Museo: da verificare
+- Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
