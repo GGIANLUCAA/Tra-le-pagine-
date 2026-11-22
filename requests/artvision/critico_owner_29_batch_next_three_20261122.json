@@ -1,0 +1,197 @@
+{
+  "schema": "artvision-critico-owner-29-next-three-editorial-v1",
+  "created_at": "2026-11-22",
+  "source_selection": "research/artvision_owner_selected_29_critico_future_20261122.json",
+  "priority_queue": "queue/artvision_four_critico_versions_owner_20261122.json",
+  "owner_task_id": "6adca191603c8191a90d5190901cd034",
+  "status": "EDITORIAL_SCRIPT_AND_DIRECTION_ONLY_NOT_RENDERED",
+  "production_permission": "Use existing owner-approved voice provider within verified included credits only; zero unapproved costs, no publication.",
+  "priority": "Finish only missing Critico Standard slots in declared order; do not rerender existing owner-approved Cinema; no second TTS POST for uncertain result.",
+  "standards": [
+    "Current docs/REGOLE_ATTIVE.md V356 title-safe design, same intro and outro text within x/y safe area with measured pixels",
+    "Authentic licensed artwork, no invented visual details or moving painted subjects; natural camera direction not mechanical cuts",
+    "ElevenLabs Marco Romeo Italian naturally expressive, human breathing and organic pacing; one verified TTS POST after preflight",
+    "Dialogue-first musical mix target voice -16 LUFS and bed about -32 to -38 LUFS during speech with actual measurement",
+    "Show genuine whole work with harmonious continuous closing movement and English title + artist consistent with opening",
+    "Deliver verified MP4 H264/AAC, cover, one Android ZIP, four social post texts, sources, image/music/voice hashes, QA and separate SRT",
+    "All files private pending approval, no automatic social publishing or Gold claims",
+    "Lock each exact artwork+variant; max two lawful preflight retries then advance; never count editorial JSON as MP4"
+  ],
+  "slots": [
+    {
+      "order": 1,
+      "title": "The Cook",
+      "artist": "Giuseppe Arcimboldo",
+      "museum": "Nationalmuseum Stockholm",
+      "object_id": "NM 6897",
+      "target_variant": "Critico Standard",
+      "already_finished": "Cinema Standard V352, retain unmodified",
+      "source_checkpoint": "queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json",
+      "photo_reference": "https://commons.wikimedia.org/wiki/File:Giuseppe_Arcimboldo-The_Cook-DSC6859.jpg",
+      "image_rights_status": "CC0 claimed on previously approved Cinema source; verify exact downloaded bytes and territorial permission anew before new commercial render",
+      "direction": "The portrait appears only upon turning the actual still-life painting. Keep the turn legible and unhurried; never fake an animated face.",
+      "italian_spoken_paragraphs": [
+        "All'inizio sembra soltanto un vassoio di carne. Ci avviciniamo, riconosciamo i pezzi, il metallo, qualcosa di quotidiano. E pensiamo di avere già capito.",
+        "Ma Arcimboldo ha preparato una piccola trappola per i nostri occhi. Non è il cibo a cambiare. Siamo noi che dobbiamo cambiare posizione.",
+        "Basta rovesciare il dipinto. E quello che un momento prima era una natura morta diventa un volto. Un naso, una bocca, un'espressione. Sempre gli stessi ingredienti.",
+        "Fa sorridere, certo. Però il gioco è più sottile. Arcimboldo ci mostra quanto siamo pronti a riconoscere una persona dove prima vedevamo soltanto delle cose.",
+        "Poi proviamo a rimettere il quadro diritto. Il volto scompare, e il vassoio torna davanti a noi, come se non fosse successo niente.",
+        "È questo che rende speciale The Cook: non ci chiede soltanto di guardare un dipinto. Ci fa scoprire come guardiamo."
+      ],
+      "semantic_shots": [
+        {
+          "beat": 1,
+          "painting_only": true,
+          "focus": "full still-life orientation, readable platter and contents",
+          "purpose": "Let the viewer see real objects before the revelation"
+        },
+        {
+          "beat": 2,
+          "painting_only": true,
+          "focus": "actual arrangement of meat and metal in source",
+          "purpose": "Build visual understanding without revealing made-up details"
+        },
+        {
+          "beat": 3,
+          "painting_only": true,
+          "focus": "smooth authentic 180-degree rotation of painting as a single rigid planar image",
+          "purpose": "Reveal the famous reversible likeness; no AI morphing"
+        },
+        {
+          "beat": 4,
+          "painting_only": true,
+          "focus": "finished reversed painting face, realistic very slight hold",
+          "purpose": "Allow recognition; don't cheapen with repetition"
+        },
+        {
+          "beat": 5,
+          "painting_only": true,
+          "focus": "one gentle move from reversed orientation to normal original orientation",
+          "purpose": "Re-establish actual painting"
+        },
+        {
+          "beat": 6,
+          "painting_only": true,
+          "focus": "slow return to whole work and same bilingual-safe title layout only in English artwork and artist",
+          "purpose": "Human ending anchored in the trick"
+        }
+      ],
+      "music": "Quiet licensed original score, subdued during all spoken words. Reusing an approved recording from Cinema is possible only with exact documented license and original file hash.",
+      "production_status": "QUEUED_NOT_RENDERED"
+    },
+    {
+      "order": 2,
+      "title": "The Reverse of a Framed Painting",
+      "artist": "Cornelius Norbertus Gijsbrechts",
+      "museum": "Statens Museum for Kunst Copenhagen",
+      "object_id": "KMS1989",
+      "target_variant": "Critico Standard",
+      "already_finished": "Cinema Standard V353, retain unmodified",
+      "source_checkpoint": "queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json",
+      "photo_reference": "https://commons.wikimedia.org/wiki/File:Cornelius_Norbertus_Gijsbrechts,_Trompe_l%27oeil_Bagsiden_af_et_indrammet_maleri,_,KMS1989,_Statens_Museum_for_Kunst.jpg",
+      "image_rights_status": "SMK open reuse candidate; verify exact file license/bytes before new render",
+      "direction": "A painting of the rear of another painting; treat the real gallery illusion as a perceptual question, no synthetic flipping to fictional front.",
+      "italian_spoken_paragraphs": [
+        "Guardate questo dipinto. A prima vista non sembra neppure un dipinto. Sembra il retro di una cornice, appoggiata al muro per sbaglio.",
+        "Il nostro sguardo cerca subito la parte importante. Dov'è l'immagine? Dov'è il davanti? Vorremmo girarlo. Ma è proprio questo l'inganno.",
+        "Gijsbrechts non ha dimenticato di mostrarci il quadro. Ha dipinto il retro, e lo ha fatto con tanta precisione che per un attimo lo scambiamo per un oggetto vero.",
+        "È un gioco, ma contiene un'idea sorprendente: siamo abituati a pensare che l'arte sia qualcosa da ammirare frontalmente, qualcosa di già pronto a farsi guardare.",
+        "Qui invece l'artista ci costringe a notare un gesto piccolissimo. Prima ancora di osservare, decidiamo che cosa merita di essere visto.",
+        "Quando lo riguardiamo per intero, il trucco è ancora lì. E forse la cosa più bella è che ormai lo conosciamo, ma continuiamo ad avere voglia di girarlo."
+      ],
+      "semantic_shots": [
+        {
+          "beat": 1,
+          "focus": "full exact painting straight and steady",
+          "purpose": "Allow optical illusion to register naturally"
+        },
+        {
+          "beat": 2,
+          "focus": "genuine painting borders and apparent structure",
+          "purpose": "Prompt human instinct to turn it, without actual fictional front"
+        },
+        {
+          "beat": 3,
+          "focus": "actual fine details of the painted reverse",
+          "purpose": "Show technique and material illusion"
+        },
+        {
+          "beat": 4,
+          "focus": "balanced view from real image not virtual gallery fabrication",
+          "purpose": "Give reflection space"
+        },
+        {
+          "beat": 5,
+          "focus": "subtle detail to full",
+          "purpose": "Show expectation and visual hierarchy"
+        },
+        {
+          "beat": 6,
+          "focus": "whole work with English title and artist matching intro, no crop",
+          "purpose": "Harmonious return"
+        }
+      ],
+      "production_status": "QUEUED_NOT_RENDERED"
+    },
+    {
+      "order": 3,
+      "title": "Monkeys as Judges of Art",
+      "artist": "Gabriel von Max",
+      "museum": "Neue Pinakothek Munich",
+      "object_id": "7781",
+      "target_variant": "Critico Standard",
+      "already_finished": "Cinema Standard V354, retain unmodified",
+      "source_checkpoint": "queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json",
+      "photo_reference": "https://commons.wikimedia.org/wiki/File:Gabriel_von_Max_-_Affen_als_Kunstrichter_(1889).jpg",
+      "image_rights_status": "Commons PD-Art/PDM candidate, exact file and territorial commercial use still unverified",
+      "direction": "A quietly amused art critic, not mocking monkeys: make the artwork itself interrogate human artistic authority.",
+      "italian_spoken_paragraphs": [
+        "Vi siete mai chiesti chi decide se un quadro è bello? Qui la risposta è piuttosto imbarazzante: un gruppo di scimmie.",
+        "Guardatele. Sono raccolte davanti a un'opera d'arte con un'aria terribilmente seria. Una osserva, un'altra sembra pensierosa. Hanno tutta la gravità di una commissione di esperti.",
+        "Gabriel von Max non sta soltanto raccontando una scena buffa. Sta giocando con una nostra abitudine: quando giudichiamo qualcosa, ci piace pensare che il nostro sguardo sia più intelligente di quello degli altri.",
+        "E allora mette al nostro posto degli animali. Il risultato fa ridere, ma appena il sorriso passa rimane una domanda un po' scomoda.",
+        "Quanto dei nostri giudizi nasce davvero da ciò che vediamo? E quanto invece dal desiderio di sembrare competenti?",
+        "Forse è per questo che il dipinto funziona ancora. Le scimmie sono davanti al quadro. Ma, a pensarci bene, gli osservati siamo noi."
+      ],
+      "semantic_shots": [
+        {
+          "beat": 1,
+          "focus": "whole painting establishing monkeys as art judges",
+          "purpose": "Immediate human irony"
+        },
+        {
+          "beat": 2,
+          "focus": "actual documented monkey expressions and gestures only",
+          "purpose": "Look, don't anthropomorphize with AI animation"
+        },
+        {
+          "beat": 3,
+          "focus": "relation between group and object inspected",
+          "purpose": "Explore compositional joke"
+        },
+        {
+          "beat": 4,
+          "focus": "restraint and steady long hold where the painted scene is expressive",
+          "purpose": "Leave space for thesis"
+        },
+        {
+          "beat": 5,
+          "focus": "different authentic monkeys within same source as permitted by image resolution",
+          "purpose": "Question status-performance"
+        },
+        {
+          "beat": 6,
+          "focus": "whole image and title plus artist, same design as intro",
+          "purpose": "End on visual irony"
+        }
+      ],
+      "production_status": "QUEUED_NOT_RENDERED"
+    }
+  ],
+  "audit": {
+    "new_verified_mp4_produced_in_this_chat": 0,
+    "production_job_started_in_this_chat": false,
+    "new_music_or_voice_api_calls": 0,
+    "do_not_claim_delivered": true
+  }
+}
