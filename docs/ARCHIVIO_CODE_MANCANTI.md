@@ -65,6 +65,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_autoproduction_v31_state.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_autoproduction_v31_state.json) | supporto | 28 |
 | [queue/artvision_church_heart_andes_critico_v348_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_church_heart_andes_critico_v348_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_cole_destruction_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_destruction_critico_v350_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_csontvary_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_csontvary_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_dual_format_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_dual_format_s01_20261028.json) | supporto | n.d. |
 | [queue/artvision_ensor_intrigue_critico_v349_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_ensor_intrigue_critico_v349_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_extra_museum_checkpoint_20261118_delacroix_rebecca.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_museum_checkpoint_20261118_delacroix_rebecca.json) | checkpoint | n.d. |
