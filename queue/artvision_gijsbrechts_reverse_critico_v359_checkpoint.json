@@ -3,8 +3,8 @@
   "artist": "Cornelius Norbertus Gijsbrechts",
   "work": "The Reverse of a Framed Painting",
   "variant": "Critico Standard",
-  "status": "NEW_HD_AND_ANDROID_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
-  "owner_approval": false,
+  "status": "NEW_HD_AND_ANDROID_MP4_TECH_QA_PASS_OWNER_APPROVED",
+  "owner_approval": true,
   "published": false,
   "prior_approved_cinema_unchanged": true,
   "run_id": 45037341013,
@@ -95,13 +95,22 @@
   },
   "qa": {
     "technical": "PASS",
-    "artistic": "OWNER_ART_REVIEW_PENDING",
-    "music_voice_mix": "Separate targets -16 and -39 LUFS, independently mixed -16.7 LUFS; subjective owner approval pending",
+    "artistic": "OWNER_ART_APPROVED",
+    "music_voice_mix": "Separate targets -16 and -39 LUFS, final mixed -16.7 LUFS; owner artistic approval confirmed (2026-11-22)",
     "tail_silence": "No >=0.35 s silence under -70dB in last 7 seconds",
     "licences": "Photo faithful PD-Art and score CC BY4 verified; commercial territorial publication review still pending"
   },
   "new_complete_video_slots": 1,
   "do_not_repeat_tts": true,
   "do_not_rerender_approved_cinema": true,
-  "auto_publish": false
+  "auto_publish": false,
+  "owner_approval_record": {
+    "date": "2026-11-22",
+    "feedback": "Approvo tutto",
+    "scope": "4 Critico d'Arte quartet, confirming Gijsbrechts V359",
+    "artistic_approval": true,
+    "publication_authorized": false,
+    "commercial_rights": "PENDING",
+    "approved_master_unchanged": true
+  }
 }
