@@ -46,11 +46,34 @@
     {
       "number": 1,
       "name": "Tivadar Csontváry Kosztka",
-      "status": "pending_preflight",
+      "status": "blocked_source_quality_or_rights",
       "rendered": false,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false
+      "delivered": false,
+      "blocked_at": "2026-11-22",
+      "block_reason": "GitHub actual source preflight run #45025623773: Commons API uniformly HTTP 429; independent National Hungarian Digital Archive MaNDA CC BY-NC-ND (commercial reuse and derivative film prohibited); museum MNG reproduction site claims museum copyright; no original sources cleared. No MP4 made.",
+      "last_runs": [
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45025526336",
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45025623773"
+      ],
+      "source_recovery_v357": {
+        "attempts": [
+          {
+            "provider": "commons.wikimedia.org/w/api.php",
+            "result": "HTTP 429 all 8 expected artworks"
+          },
+          {
+            "provider": "MaNDA Hungarian National Digital Archive",
+            "result": "CC BY-NC-ND reproduction: not suitable for commercial social edit"
+          },
+          {
+            "provider": "Hungarian National Gallery direct reproduction",
+            "result": "museum image copyright statement; separate permission needed"
+          }
+        ],
+        "next_retry": "only if newly validated independent high-resolution originals or museum license are found"
+      }
     },
     {
       "number": 2,
@@ -351,17 +374,15 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 1,
-  "next_artist_name": "Tivadar Csontváry Kosztka",
+  "next_artist_number": 10,
+  "next_artist_name": "Jean Delville",
   "last_cycle": {
-    "artist": 8,
-    "artist_name": "Léon Spilliaert",
-    "result": "V1_1_REAL_FINAL_VIDEO_DELIVERED_FOR_OWNER_REVIEW",
-    "duration_seconds": 72.704,
-    "fullhd_mp4_bytes": 39768861,
-    "android_mp4_bytes": 10449565,
-    "technical_and_design_qa": "PASS",
-    "owner_approval": "PENDING",
+    "artist": 1,
+    "artist_name": "Tivadar Csontváry Kosztka",
+    "result": "BLOCKED_SOURCE_QUALITY_OR_RIGHTS",
+    "run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45025623773",
+    "new_completed_mp4_count": 0,
+    "next_artist": "Jean Delville",
     "published": false
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
