@@ -1,0 +1,72 @@
+name: "ArtVision V352 Cook · split Android HD from verified render"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-arcimboldo-cook-v352-delivery-only.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v352-cook-delivery-only
+  cancel-in-progress: false
+jobs:
+  split_verified_existing_mp4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download existing V352 successful artifact without re-render
+        run: |
+          set -euo pipefail
+          mkdir -p received
+          gh run download 45010660541 -n ARTVISION_V352_ARCIMBOLDO_THE_COOK_NEW_CINEMA_PRIVATE -D received
+      - name: Verify exact original SHA256 and package Android HD (no TTS, no render)
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import json,hashlib,zipfile,shutil
+          root=Path("received")
+          out=Path("deliver_hd");out.mkdir(exist_ok=True)
+          files=list(root.rglob("*"))
+          def one(name):
+              cand=[p for p in files if p.is_file() and p.name==name]
+              assert len(cand)==1,(name,cand)
+              return cand[0]
+          p=one("ARCIMBOLDO_THE_COOK_CINEMA_V352_FULLHD.mp4")
+          q=one("QA_V352.json")
+          qa=json.loads(q.read_text())
+          assert qa["status"]=="TECH_QA_PASS__OWNER_ART_REVIEW_PENDING"
+          assert qa["new_slot"]=="Giuseppe Arcimboldo/The Cook/Cinema Standard"
+          sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+          assert sha(p)==qa["videos"][p.name]["sha256"]
+          assert p.stat().st_size>2000000
+          print("PREEXISTING_NEW_MP4_SHA_PASS",sha(p),p.stat().st_size)
+          names=[p.name, q.name,"COVER_V352_9x16.jpg","COVER_V352_4x5.jpg",
+                "FONTI_LICENZE_CREDITI.md",
+                "POST_INSTAGRAM.txt","POST_TIKTOK.txt","POST_FACEBOOK.txt","POST_YOUTUBE.txt"]
+          for name in names:shutil.copy2(one(name),out/name)
+          android=out/"ARTVISION_ARCIMBOLDO_THE_COOK_V352_ANDROID_DOWNLOAD.zip"
+          with zipfile.ZipFile(android,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=1) as z:
+              for name in names:z.write(out/name,arcname=name)
+          with zipfile.ZipFile(android) as z:
+              assert z.testzip() is None
+              assert hashlib.sha256(z.read(p.name)).hexdigest()==sha(p)
+          manifest={"source_run":45010660541,"source_artifact_id":14749887096,"video":p.name,
+              "video_sha256":sha(p),"zip_sha256":sha(android),"video_bytes":p.stat().st_size,
+              "zip_crc_pass":True,"video_original_render_not_repeated":True,
+              "source_qa":qa["status"],"owner_art_review":"PENDING",
+              "commercial_rights":"PENDING","published":False}
+          (out/"DELIVERY_MANIFEST.json").write_text(json.dumps(manifest,indent=2))
+          print("V352_ANDROID_REAL_HD_DELIVERY_PASS",json.dumps(manifest))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V352_ARCIMBOLDO_COOK_HD_ANDROID_DELIVERY
+          path: deliver_hd/*
+          if-no-files-found: error
+          retention-days: 30
