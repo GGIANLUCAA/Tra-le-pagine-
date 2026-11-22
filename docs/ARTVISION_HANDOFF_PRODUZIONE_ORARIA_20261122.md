@@ -1,3 +1,11 @@
+## UPDATE 22/11/2026 — NUOVA CONSEGNA V352 CRITICO STANDARD, NON DUPLICARE
+
+**Nuovo slot fisicamente prodotto:** Jean-Léon Gérôme, *The Duel After the Masquerade*, Walters Art Museum 37.51, Critico d'Arte Standard **V352**, una voce originale ElevenLabs Marco Romeo e tre file MP4 davvero verificati (FULLHD 1080×1920, Android 720×1280, 4K 2160×3840; **69,067 s**). Identica pittura autentica da 8401×5760 e registrazione musicale *Darkest Child var A* CC BY 4.0. Il Cinema Standard della stessa opera era già stato prodotto e non è stato toccato. **Owner approval V352 PENDING; no publishing e diritti commerciali ancora da validare**.
+
+Checkpoint obbligatorio `queue/artvision_gerome_duel_critico_v352_checkpoint.json`, rapporto `docs/productions/2026-11-22-gerome-duel-critico-v352-hourly.md`. Il ciclo orario successivo DEVE SELEZIONARE UNO SLOT DIVERSO, MAI ricreare V352 come se fosse nuovo. *The Golden Stairs* V350 è già APPROVATO e inalterato. *Sirin and Alkonost* Cinema V351 è già APPROVATO. V348 approvato, V349 ancora da confermare. V352 registra **un solo nuovo Critico Standard**, non tre nuovi video o nuove opere.
+
+---
+
 # ArtVision — Handoff ufficiale per produzione e consegna automatica ORARIA
 **Direttiva owner:** 22 novembre 2026. **Per:** automazione già attiva “ArtVision 4×1 · Produzione seriale” (ID `6adca191603c8191a90d5190901cd034`). **Frequenza esistente:** ogni ora. **Nessuna nuova automazione.**
 
