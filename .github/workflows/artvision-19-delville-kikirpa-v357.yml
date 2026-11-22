@@ -1,0 +1,35 @@
+name: "ArtVision 19 | Jean Delville | official Belgian photo IIIF V357"
+run-name: "ArtVision 19 | Delville KIK-IRPA CC BY 4 original photographic sources"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_19_delville_kikirpa_launch.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: av19-delville-irpa-originals
+  cancel-in-progress: false
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow>=10,<13"
+      - name: Validate and download Belgian IIIF photographic originals
+        run: python -u tools/artvision_19_delville_kikirpa_v357.py
+      - name: Preserve genuine source bytes and per-photo rights evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ART_VISION_19_DELVILLE_IRPA_CC_BY4_SOURCE_PROOFS
+          path: |
+            output/artvision_19_delville_kikirpa_v357/originals/*.jpg
+            output/artvision_19_delville_kikirpa_v357/REPORT_*.json
+          retention-days: 30
+          if-no-files-found: warn
