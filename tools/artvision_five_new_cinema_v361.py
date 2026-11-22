@@ -91,30 +91,35 @@ EPISODES={
    ("serpent",7.5,(.59,.52,.84),(.50,.50,1.28),"Final return to the entire serpent coastline")],
   "min_sources":4
  },
- "stuck":{
-  "artist":"FRANZ VON STUCK","title":"A BEAUTIFUL DARKNESS","hero":"inferno",
-  "music":"darkest_child",
+ "burnejones":{
+  "artist":"SIR EDWARD BURNE-JONES","title":"THE LANGUAGE OF DREAMS","hero":"love",
+  "music":"calmant",
   "sources":[
-   ("inferno","M",749639,"Inferno"),
-   ("amazon","M",195720,"Mounted Amazon"),
-   ("centaur","M",231005,"Wounded Centaur"),
-   ("bacchanal","M",777914,"Bacchanal"),
-   ("trout","M",771493,"Trout Pond")],
+   ("love","M",435826,"The Love Song"),
+   ("passing","M",340951,"The Passing of Venus"),
+   ("march","M",340949,"The Month of March"),
+   ("gawaine","M",460054,"The Summons: Study for the Head of Gawaine"),
+   ("alice","M",727694,"Alice, la Belle Pèlerine"),
+   ("couple","M",334705,"A Seated Couple, Embracing"),
+   ("portrait","M",373859,"Portrait of a Young Girl"),
+   ("francis","M",340953,"Ascension of Christ: Study for Stained-glass Window")],
   "sequence":[
-   ("inferno",4.6,(.50,.49,1.18),(.50,.49,1.02),"Real painting, infernal scene from darkness"),
-   ("inferno",5.2,(.42,.37,.78),(.58,.43,.67),"Gaze into vivid figures"),
-   ("inferno",5.6,(.63,.54,.70),(.50,.50,1.26),"From infernal crowd to full painting"),
-   ("amazon",5.2,(.49,.51,1.03),(.53,.43,.77),"Warrior mounted figure"),
-   ("amazon",4.5,(.55,.43,.73),(.50,.50,1.22),"Compositional release"),
-   ("centaur",5.8,(.45,.48,.91),(.56,.51,.74),"Wounded mythic creature"),
-   ("centaur",4.6,(.55,.48,.76),(.50,.50,1.25),"Whole sculptural figure"),
-   ("bacchanal",5.3,(.50,.45,.79),(.52,.54,.69),"Human ritual and motion"),
-   ("trout",4.9,(.45,.48,.90),(.55,.48,.75),"Cool calm after tempest"),
-   ("inferno",7.9,(.54,.47,.74),(.50,.50,1.25),"Resolve onto the entire Inferno")],
-  "min_sources":3
+   ("love",4.6,(.50,.49,1.17),(.50,.49,1.05),"Intro: powerful mythic original oil"),
+   ("love",5.2,(.44,.41,.80),(.53,.45,.69),"A hand and the music around the figures"),
+   ("love",4.7,(.60,.53,.72),(.50,.50,1.30),"Reveal whole romantic composition"),
+   ("passing",5.9,(.46,.43,.81),(.56,.52,.70),"Venus passes before a world of leaves"),
+   ("passing",4.6,(.55,.50,.72),(.50,.50,1.26),"Whole passing scene"),
+   ("alice",5.1,(.52,.45,.85),(.48,.52,.73),"Alice on the pilgrimage"),
+   ("couple",5.8,(.50,.44,.79),(.54,.52,.71),"A private embrace"),
+   ("portrait",4.6,(.52,.42,.87),(.50,.50,1.27),"Portrait of a girl"),
+   ("gawaine",5.2,(.53,.44,.79),(.50,.48,.67),"A Arthurian face"),
+   ("march",5.1,(.43,.42,.80),(.55,.51,.74),"Spring panel"),
+   ("francis",4.6,(.50,.49,.86),(.50,.50,1.25),"Sacred light and quiet structure"),
+   ("love",7.6,(.53,.47,.78),(.50,.50,1.34),"Last whole original, dissolve title and score")],
+  "min_sources":4
  },
  "lafarge":{
-  "artist":"JOHN LA FARGE","title":"WHEN COLOUR BECOMES LIGHT","hero":"muse",
+  "artist":"JOHN LA FARGE","title":"WHEN COLOUR BECOMES LIGHT","hero":"portrait",
   "music":"aquarium",
   "sources":[
    ("muse","M",11379,"The Muse of Painting"),
@@ -135,8 +140,8 @@ EPISODES={
    ("window",4.6,(.52,.55,.75),(.50,.50,1.33),"Light flows across the whole work"),
    ("japan",5.1,(.50,.46,.88),(.52,.54,.72),"Encounter with Japanese art"),
    ("peonies",5.2,(.48,.47,.84),(.52,.56,.72),"Wind moves through peonies"),
-   ("muse",4.5,(.51,.49,.76),(.50,.50,1.29),"Return to the painted muse"),
-   ("muse",5.2,(.52,.45,.83),(.50,.50,1.30),"Full painting and matching closing title")],
+   ("window",4.5,(.51,.49,.76),(.50,.50,1.29),"Return to luminous stained glass"),
+   ("window",5.2,(.52,.45,.83),(.50,.50,1.30),"Full glass and matching closing title")],
   "min_sources":4
  }
 }
