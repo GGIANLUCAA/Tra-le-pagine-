@@ -180,11 +180,11 @@
     {
       "number": 6,
       "name": "Jan Toorop",
-      "status": "render_in_progress_private_owner_review",
-      "rendered": false,
+      "status": "V1_2_TECH_AND_VISUAL_QA_PASS_DELIVERED_FOR_OWNER_REVIEW",
+      "rendered": true,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false,
+      "delivered": true,
       "source_preflight": {
         "museum": "Rijksmuseum Linked Art CC0/open collection",
         "source_run": 45031269733,
@@ -197,9 +197,40 @@
       },
       "last_runs": [
         "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031269733",
-        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031852492"
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031852492",
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45032319998",
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45032810981"
       ],
-      "published": false
+      "published": false,
+      "delivered_for_review": true,
+      "approved": false,
+      "publication_status": "NOT_PUBLISHED_RIGHTS_PENDING",
+      "artistic_review": "OWNER_REVIEW_PENDING after private film delivery; 67s, authentic artworks, director V339/V341, V356 safe title, subtle source-derived soft full-art backgrounds. Wide reveals still small on mobile, user judgment pending",
+      "current_version": "V1.2 owner private review",
+      "render_run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45032810981",
+      "render_artifact_id": 14758652212,
+      "source_run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031269733",
+      "source_artifact_id": 14757354867,
+      "current_delivery": {
+        "format": "1080x1920 30fps H264 AAC + 720x1280 Android 30fps",
+        "duration_seconds": 67,
+        "distinct_authentic_works": 8,
+        "scene_count": 12,
+        "fullhd_mp4": "ARTVISION_TOOROP_V1_2_OWNER_REGIA_1080p.mp4",
+        "fullhd_bytes": 119478634,
+        "fullhd_sha256": "eb11a1859e3e59241942f7ab4061a79078a2620e7ba7361444057e9c50c1d580",
+        "android_mp4": "ARTVISION_TOOROP_V1_2_ANDROID_720p.mp4",
+        "android_bytes": 14633654,
+        "android_sha256": "99d84734e4b86fd96522a9b5316203b249952b1c5f0aabdbab1f0e10c9da0346",
+        "ffmpeg_full_decode": "PASS both",
+        "archive_crc": "PASS GitHub original, inner ZIP, Android ZIP, custom full pack",
+        "qa": "TECH_AND_VISUAL_PREVIEW_PASS_OWNERS_ART_REVIEW_PENDING",
+        "rights": "Rijksmuseum linked-art institutional originals documented, object-specific commercial rights clearance still pending",
+        "published": false,
+        "v1_rejected_reason": "Black full-art border areas",
+        "v1_1_rejected_reason": "Stretched letterbox edge pixels",
+        "v1_2": "Softly blurred source-derived margins, true artwork pixels and camera preserved"
+      }
     },
     {
       "number": 7,
@@ -394,16 +425,18 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 6,
-  "next_artist_name": "Jan Toorop",
+  "next_artist_number": 20,
+  "next_artist_name": "Sidney Sime",
   "last_cycle": {
     "artist": 6,
     "artist_name": "Jan Toorop",
-    "result": "RUNNING_ACTUAL_ORIGINAL_FILM",
-    "run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45031852492",
-    "new_verified_mp4_count": 0,
-    "source_issues": "Jean Delville KIK-IRPA HTTP 403; replaced dead MET 410/Chicago 403 with official Rijksmuseum original IIIF",
-    "published": false
+    "result": "V1_2_REAL_MP4_AND_ZIP_DELIVERED_PRIVATE_OWNER_REVIEW_PENDING",
+    "run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45032810981",
+    "new_verified_mp4_count": 1,
+    "new_artistically_approved_count": 0,
+    "rights": "PENDING_COMMERCIAL_RELEASE",
+    "published": false,
+    "next": "Sidney Sime"
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
   "owner_quality_rejection_20261122": {
@@ -496,9 +529,8 @@
   "active_artist_render": {
     "artist_number": 6,
     "artist_name": "Jan Toorop",
-    "run_id": 45031852492,
-    "source_proof_artifact": 14757354867,
-    "phase": "GITHUB_ACTIONS_RENDERING_NOT_DELIVERED",
+    "run_id": 45032810981,
+    "phase": "V1_2_REAL_MP4_AND_ZIP_VERIFIED_AND_DELIVERED_PRIVATE_OWNER_REVIEW_PENDING",
     "published": false,
     "editorial_approval": "PENDING"
   }
