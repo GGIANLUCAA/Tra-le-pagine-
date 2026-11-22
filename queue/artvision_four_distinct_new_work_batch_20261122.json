@@ -1,0 +1,57 @@
+{
+  "schema": "artvision-four-distinct-works-20261122",
+  "owner_request": "Produce four different new videos, lengths organic, no past re-deliveries; autonomous no-block production",
+  "automation_id": "6adca191603c8191a90d5190901cd034",
+  "no_concurrent_duplicate_renders": true,
+  "owner_approval_required": true,
+  "no_auto_publish": true,
+  "slots": [
+    {
+      "order": 1,
+      "work": "The Duel After the Masquerade",
+      "artist": "Jean-Léon Gérôme",
+      "format": "Critico Standard",
+      "status": "NEW_HD_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+      "run_id": 45010406103,
+      "hd_artifact_id": 14749417497,
+      "hd_sha256": "b42d6f21f69309e59e9eaec02df1d5c7d64fbe7bd26fda22abaaee714a376854",
+      "duration_seconds": 69.067,
+      "local_hd_ffmpeg_full_decode_pass": true,
+      "local_zip_crc_pass": true,
+      "private_only": true,
+      "rights_commercial_review": "PENDING"
+    },
+    {
+      "order": 2,
+      "work": "The Cook",
+      "artist": "Giuseppe Arcimboldo",
+      "format": "Cinema Standard",
+      "status": "NEW_SOURCE_GITHUB_RENDER_SUCCESS_SPLIT_DELIVERY_IN_PROGRESS",
+      "run_id": 45010660541,
+      "original_artifact_id": 14749887096,
+      "delivery_run_id": 45011031896,
+      "github_checkpoint": "queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json",
+      "private_only": true,
+      "rights_commercial_review": "PENDING"
+    },
+    {
+      "order": 3,
+      "work": "Melancholia",
+      "artist": "Jacek Malczewski",
+      "format": "Critico Standard",
+      "status": "NEW_CANDIDATE_PRELIGHT_NOT_YET_AUTHORIZED_TTS",
+      "next": "Verify exact museum object photo license pixels hash and prior Critico slot; prepare human emotional script and ElevenLab balance gate before one POST."
+    },
+    {
+      "order": 4,
+      "work": "The Reverse of a Framed Painting",
+      "artist": "Cornelius Gijsbrechts",
+      "format": "Cinema Standard",
+      "status": "NEW_CANDIDATE_SOURCE_PREFLIGHT_PENDING",
+      "museum": "Statens Museum for Kunst",
+      "accession": "KMS1989",
+      "next": "Verify image from SMK Open, license, SHA, soundtrack and no existing slot; vary camera work without AI redrawing."
+    }
+  ],
+  "policy": "Only increment completed count on actual newly rendered MP4 with verified SHA and QA. No publishing without owner and commercial rights clearance. Avoid artist duplications and no fake local links."
+}
