@@ -56,7 +56,7 @@ def directed_text():
     return "\n\n".join(((CONF["directorial_tags"][i]+" ") if CONF["directorial_tags"][i] else "")+p
                       for i,p in enumerate(CONF["paragraphs"]))
 def preflight():
-    # Exact original 3000x2356 Pinakothek 7781 image used for owner-approved V353 Cinema.
+    # Exact original 3000x2356 Pinakothek 7781 image used for owner-approved V354 Cinema.
     # Never obtain art imagery from MP4 frames.
     import urllib.parse
     filename="Gabriel von Max - Affen als Kunstrichter (1889).jpg"
@@ -66,7 +66,7 @@ def preflight():
     errors=[]
     raw=None
     try:
-        b=get(url,5000000)
+        b=get(url,500000)
         if sha(b)==ART["sha256"]:
             raw=b
         else:
@@ -265,7 +265,7 @@ def render(mode):
         im=Image.fromarray(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)).convert("RGBA")
         lay=Image.new("RGBA",(w,h),(0,0,0,0));d=ImageDraw.Draw(lay)
         ty=round(h*.58)
-        lines=[("MONKEYS AS",title_f,ty),("JUDGES OF ART",title_f,ty+round(70*style_scale)),("CORNELIUS NORBERTUS VONMAX",artist_f,ty+round(160*style_scale))]
+        lines=[("MONKEYS AS",title_f,ty),("JUDGES OF ART",title_f,ty+round(70*style_scale)),("GABRIEL VON MAX",artist_f,ty+round(160*style_scale))]
         bx=[]
         for string,font,y in lines:
             span=d.textbbox((0,0),string,font=font)
@@ -305,7 +305,7 @@ def render(mode):
         ff=ImageFont.truetype(title_font,round(width*.055))
         fa=ImageFont.truetype(artist_font,round(width*.043))
         y=int(height*.59)
-        for t,font in [("MONKEYS AS",ff),("JUDGES OF ART",ff),("CORNELIUS NORBERTUS VONMAX",fa)]:
+        for t,font in [("MONKEYS AS",ff),("JUDGES OF ART",ff),("GABRIEL VON MAX",fa)]:
             bb=d.textbbox((0,0),t,font=font);span=bb[2]-bb[0]
             if span>width*.76:
                 font=ImageFont.truetype(title_font if font==ff else artist_font,int(font.size*width*.76/span))
