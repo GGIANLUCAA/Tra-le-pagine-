@@ -7,8 +7,8 @@
   "variant": "Critico Museum",
   "prior_variant": "Critico Standard V352 owner-approved, unchanged",
   "new_slot_count": 1,
-  "status": "TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
-  "owner_artistic_approval": false,
+  "status": "TECH_QA_PASS_OWNER_APPROVED",
+  "owner_artistic_approval": true,
   "published": false,
   "commercial_rights": "PENDING",
   "source": {
@@ -89,8 +89,17 @@
     "ffprobe": "PASS H264/AAC 30 fps and durations",
     "zip_crc": "PASS",
     "audio_bitwise": "PASS original V352 and both V355 variants same AAC stream SHA256",
-    "contact_sheet": "Reviewed 11 timestamps; visual museum reconstruction unapproved by owner",
+    "contact_sheet": "Reviewed 11 timestamps; owner artistic approval received 2026-11-22 (digital gallery reconstruction remains labelled as reconstruction)",
     "silence_tail": "No silence detections >=0.4s at -75 dB from mixed track"
   },
-  "next_action": "Continue #2 Arcimboldo Critico Standard, then Gijsbrechts and von Max; do not rerender V355 or re-POST Gérôme voice; no auto-publication"
+  "next_action": "Approved museum master frozen; no rerender, no TTS repost. Continue genuinely new missing Critico slot from owner catalog; no auto publication.",
+  "owner_approval_record": {
+    "date": "2026-11-22",
+    "feedback": "Approvo tutto",
+    "scope": "4 Critico d'Arte quartet, including Gérôme Museum V355",
+    "artistic_approval": true,
+    "publication_authorized": false,
+    "commercial_rights": "PENDING",
+    "approved_master_unchanged": true
+  }
 }
