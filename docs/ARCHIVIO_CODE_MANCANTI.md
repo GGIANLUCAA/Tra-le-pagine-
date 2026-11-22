@@ -152,6 +152,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_spilliaert_v11_fix_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_spilliaert_v11_fix_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_spilliaert_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_spilliaert_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_title_safe_test_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_title_safe_test_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_toorop_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_toorop_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json) | checkpoint | n.d. |
 | [queue/cane_olympic/cane-olympic-20261031-v3.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/cane_olympic/cane-olympic-20261031-v3.json) | supporto | n.d. |
