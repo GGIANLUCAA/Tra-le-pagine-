@@ -1,0 +1,54 @@
+name: "ArtVision V352 · NEW Cinema Arcimboldo The Cook"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-arcimboldo-cook-cinema-v352.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  new_cinema_v352:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Preflight owner selection, no duplicate, no paid APIs
+        run: |
+          python -m py_compile tools/artvision_arcimboldo_cook_cinema_v352.py
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("research/artvision_owner_selected_29_critico_future_20261122.json")
+          works=json.loads(p.read_text())["works"]
+          assert any(x["title_as_chosen"]=="The Cook" and x["artist_as_chosen"]=="Giuseppe Arcimboldo" for x in works)
+          lock=json.loads(pathlib.Path("queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json").read_text())
+          assert lock["status"]=="DISPATCH_LOCKED_AWAIT_GITHUB_RUN" and not lock["video_complete"]
+          print("OWNER_NEW_SLOT_LOCK_PASS, NO_TTS")
+          PY
+      - name: Install image/video dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'Pillow>=10,<13' 'requests>=2.31,<3'
+      - name: Render original reversible artwork video and verify files
+        run: python -u tools/artvision_arcimboldo_cook_cinema_v352.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_V352_ARCIMBOLDO_THE_COOK_NEW_CINEMA_PRIVATE
+          path: |
+            output/artvision_arcimboldo_cook_cinema_v352/*.mp4
+            output/artvision_arcimboldo_cook_cinema_v352/*.zip
+            output/artvision_arcimboldo_cook_cinema_v352/*.jpg
+            output/artvision_arcimboldo_cook_cinema_v352/*.md
+            output/artvision_arcimboldo_cook_cinema_v352/*.json
+            output/artvision_arcimboldo_cook_cinema_v352/*.txt
+          if-no-files-found: warn
+          retention-days: 30
