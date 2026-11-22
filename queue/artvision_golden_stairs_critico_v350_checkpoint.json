@@ -57,16 +57,56 @@
     "branch": "feature/artvision-critico-v350-golden-stairs-20261122",
     "source_preflight": "PASS",
     "voice_one_take": "PASS",
-    "hd": "RENDER_IN_PROGRESS",
-    "four_k": "QUEUED"
+    "hd": "COMPLETED_SUCCESS_ARTIFACT_VERIFIED",
+    "four_k": "RENDER_IN_PROGRESS",
+    "preflight_original_run_id": 44981638922,
+    "render_only_run_id": 44981943781
   },
   "delivery": {
-    "completed_new_mp4": 0,
-    "status": "RENDER_IN_PROGRESS_NOT_DELIVERED",
+    "completed_new_mp4": 1,
+    "status": "CRITICO_STANDARD_FULLHD_NEW_ARTWORK_VARIANT_WITH_2_PHYSICAL_ENCODINGS_TECH_QA_PASS_OWNER_REVIEW_PENDING",
     "review": "OWNER_ARTISTIC_REVIEW_PENDING",
     "published": false,
-    "rights": "TERRITORIAL_COMMERCIAL_REUSE_REVIEW_PENDING",
-    "cinema_master_untouched": true
+    "rights": "PENDING_TERRITORIAL",
+    "cinema_master_untouched": true,
+    "video_fullhd": {
+      "filename": "GOLDEN_STAIRS_CRITICO_V350_FULLHD_VOCE_CHIARA.mp4",
+      "resolution": [
+        1080,
+        1920
+      ],
+      "duration_s": 73.473,
+      "fps": 30,
+      "codec": "H264",
+      "audio": "AAC",
+      "bytes": 38712926,
+      "sha256": "903be8844ba7622b45e43723f3b2e261992774b3f61efbc8ff4e0c78f97d4edb",
+      "final_integrated_lufs": -16.3,
+      "true_peak_dbfs": -2.5
+    },
+    "video_android": {
+      "filename": "GOLDEN_STAIRS_CRITICO_V350_ANDROID.mp4",
+      "resolution": [
+        720,
+        1280
+      ],
+      "duration_s": 73.473,
+      "fps": 30,
+      "codec": "H264",
+      "audio": "AAC",
+      "bytes": 25030682,
+      "sha256": "702aedef005cd70adfa882afbd91adb36e822964412fd54060f27c495947d774"
+    },
+    "complete_zip": {
+      "filename": "ARTVISION_GOLDEN_STAIRS_V350_COMPLETO_ANDROID_HD.zip",
+      "bytes": 65082954,
+      "sha256": "92ed7e22b2265c1822356a83dfa1303fcbae3e08dd152530f0a347d0dd809b95",
+      "zip_crc": "PASS"
+    },
+    "technical_qa": "Independent local FFmpeg full audio/video decode PASS both MP4; FFprobe PASS; SHA256 true file readback; 12-frame full timeline contact inspected; ZIP CRC PASS",
+    "link_note": "Files created and linked in 22 November ChatGPT conversation container; GitHub repo holds code/checkpoints, not a permanent public video URL. Independent GitHub artifact 14738217248 holds original HD master; do not infer public site upload.",
+    "owner_approval": "PENDING",
+    "publication": false
   },
-  "note": "Started as inline run-now of existing hourly owner ArtVision 4x1 automation after explicit request, not a new automation. Update this checkpoint ONLY after actual MP4/artifact full decode and file delivery."
+  "note": "One NEW Critico Standard ARTISTIC SLOT produced (FullHD + Android are 2 encodings of same new slot). No changes to old Cinema, approved V348 or V349. 4K in progress separately. Audio final +7dB from measured mixed -23.2 LUFS to -16.3 LUFS, voice/music ratio unchanged, no additional Eleven TTS."
 }
