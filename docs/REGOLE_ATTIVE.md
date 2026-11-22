@@ -1,3 +1,18 @@
+## DIRETTIVA OWNER — ACCETTAZIONE EDITORIALE PREDEFINITA DI TUTTI I VIDEO — 22/11/2026
+
+**Nuova regola prioritaria, confermata dall'owner:** «Come regola tutti i video sono ok, tranne che ti dico io il contrario che ha un difetto».
+
+1. **Accettazione per default:** qualsiasi VIDEO **realmente finito, consegnato e passato ai controlli tecnici obbligatori** di ArtVision (Critico, Cinema, Standard/Museum, monografie), La Storia Rivive e altre pipeline video del progetto si considera **accettato editorialmente salvo indicazione contraria** dell'owner. L'assenza di una risposta non va usata per fermare il flusso. Non chiedere sistematicamente «approvi?» e non aspettare un ok esplicito per cominciare il video successivo.
+2. **Un'eventuale critica governa il singolo video:** se l'owner segnala un difetto o lo respinge, segnare quello specifico prodotto `OWNER_DEFECT_REPORTED` / `REWORK_REQUIRED` con descrizione, risolverlo quando autorizzato e sottoporlo di nuovo; non estendere il difetto agli altri video, non impedire che i nuovi soggetti continuino in parallelo secondo capacità. Conservare sempre il master precedente.
+3. **Stati tracciabili e veritieri:** `TECH_QA_PASS_DEFAULT_ACCEPTED` significa accettazione editoriale tacita; `OWNER_EXPLICITLY_APPROVED` si usa solo con dichiarazione positiva effettiva; `OWNER_DEFECT_REPORTED` segnala eccezione. Non attribuire falsamente un'approvazione esplicita. Le approvazioni, i rifiuti e i difetti già registrati restano validi; questa direttiva non cancella segnalazioni passate.
+4. **Nessuna scorciatoia tecnica:** restano obbligatori verifiche fonte/licenze/diritti, qualità artistica autonoma, audio/voce/volumi, V356 titoli, FFmpeg decode, hash SHA256, integrità ZIP, copertine e file scaricabili. Un video fallito/mai renderizzato NON diventa buono per silenzio e NON va consegnato come MP4 valido.
+5. **Accettazione NON equivale a pubblicazione:** nessuna pubblicazione social/sito automatica né licenza commerciale implicita; conservare gli appositi gate sui diritti e sulle autorizzazioni di pubblicazione. Non aggiungere costi, nuovi abbonamenti o TTS duplicati.
+6. **Continuità produttiva:** dopo QA e consegna di un video senza difetti già noti, passare al prossimo nuovo slot; l'owner può comunicare in seguito un difetto e si interverrà sul video segnalato senza rifare quelli accettati.
+
+Questa regola prevale sui precedenti passaggi che richiedevano un'esplicita approvazione owner **per continuare la produzione**, ma non prevale sui controlli tecnici e sui vincoli di pubblicazione o sui difetti già denunciati.
+
+---
+
 ## V357 · RECUPERO AUTONOMO DELLE FONTI ORIGINALI — 22/11/2026
 
 **Conferma e precisazione della regola già esistente nello handoff orario, punto 7.** Un errore di download (Wikimedia 429, IIIF 403/404, timeout, proxy) NON blocca la produzione totale e NON autorizza materiale scadente. La regia approvata V339–V341, i titoli V356 e i controlli artistici restano intatti.
