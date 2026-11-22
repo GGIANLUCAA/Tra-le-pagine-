@@ -17,6 +17,10 @@ jobs:
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
+      - name: STOP — artistic template rejected by owner 22 Nov 2026
+        run: |
+          echo "::error::OWNER_REJECTED_ARTISTIC_STYLE — do not render old panel/slideshow template. Use approved V339/V341 Cinema directing and V2 title preset, then run tools/artvision_monograph_style_qa_gate_v1.py with a real shot plan before delivery."
+          exit 78
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
