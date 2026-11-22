@@ -2,7 +2,7 @@
 """ArtVision Critico V365: Arnold Böcklin, Ruin by the Sea (1881), new Standard Critico.
 
 Phases:
-  preflight: verify exact Cleveland Museum of Art Berlin 1979.57 original photographic SHA256 and licensed recorded music
+  preflight: verify exact The Cleveland Museum of Art 1979.57 original photographic SHA256 and licensed recorded music
   voice: one and only one owner-approved Marco Romeo ElevenLabs v4 POST, WITH timed alignment
   render: scene-by-paragraph semantic alignment + intro/outro V2 bookends + music duck + QA
 
@@ -410,7 +410,7 @@ Never publish automatically.
       "YOUTUBE":"Ruin by the Sea — Arnold Böcklin | Critico d'Arte Standard. Una lettura di luce, cipressi e rovine nel dipinto del 1881, Cleveland Museum of Art."
     }
     for plat,body in posts.items():
-        (place/f"POST_{plat}.txt").write_text(body+"\\n\\nMusica: Unseen Horrors — Kevin MacLeod (incompetech.com), CC BY 4.0. Immagine: Cleveland Museum of Art Berlin / Cleveland Museum of Art; immagine originale da verificare per monetizzazione. Uso privato fino a revisione diritti.\\n",encoding="utf-8")
+        (place/f"POST_{plat}.txt").write_text(body+"\\n\\nMusica: Unseen Horrors — Kevin MacLeod (incompetech.com), CC BY 4.0. Immagine: The Cleveland Museum of Art, CC0; immagine originale da verificare per monetizzazione. Uso privato fino a revisione diritti.\\n",encoding="utf-8")
     report={"title":ART["title"],"artist":ART["artist"],"year":"1881","format":"Critico d'Arte Standard V365, separate from Cinema",
      "status":"TECH_QA_PASS_OWNER_ARTISTIC_REVIEW_PENDING","format_out":mode,"source_sha256":preflight["source"]["sha256"],
      "source_pixels":[iw,ih],"video_pixels":[w,h],"total":total,"voice_dur":dur,"music_isrc":MUSIC["isrc"],
