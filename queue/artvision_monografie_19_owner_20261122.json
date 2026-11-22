@@ -47,11 +47,17 @@
     {
       "number": 2,
       "name": "Mikalojus Konstantinas Čiurlionis",
-      "status": "pending_preflight",
+      "status": "blocked_source_two_routes",
       "rendered": false,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false
+      "delivered": false,
+      "blocked_at": "2026-11-22",
+      "block_reason": "Wikimedia upload 429; secondary proxy weserv 404 for Rex; no MP4 produced",
+      "last_runs": [
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45001082006",
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45001223464"
+      ]
     },
     {
       "number": 3,
@@ -214,5 +220,14 @@
     "Sonata of the Sea — Finale (1908)",
     "Fairy Tale of Kings (1909)"
   ],
-  "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva."
+  "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
+  "next_artist_number": 7,
+  "next_artist_name": "Alberto Martini",
+  "last_cycle": {
+    "attempted_artist": 2,
+    "result": "blocked_source_two_routes",
+    "mp4_count": 0,
+    "new_artist_to_try": 7,
+    "unchanged_previous_automations": true
+  }
 }
