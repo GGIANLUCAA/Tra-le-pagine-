@@ -9,5 +9,9 @@
   "run_workflow": ".github/workflows/artvision-19-monographs-ciurlionis.yml",
   "source_manifest": "config/artvision_monograph_ciurlionis_20261122.json",
   "source_verified_status": "Commons individual landing pages checked, byte verification to run at GitHub Actions",
-  "output_needed": "MP4+two covers+4 posts+credits+checksum+ZIP"
+  "output_needed": "MP4+two covers+4 posts+credits+checksum+ZIP",
+  "attempt": 2,
+  "fallback": "source Commons PDM page + original upload, if 429 weserv image derivative with explicit provenance",
+  "previous_run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45001082006",
+  "previous_failure": "HTTP 429 from upload.wikimedia.org on historical portrait; no MP4 produced"
 }
