@@ -1,0 +1,58 @@
+name: "ArtVision - 19 Artist Monographs | First Authentic Film"
+run-name: "19 ARTISTI | Ciurlionis | premiere senza IA"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_monograph_launch_20261122.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: artvision-19-artists-first-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    name: "Verify real portrait, artworks, music; render social MP4"
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: "Install offline image editing tools and FFmpeg"
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "Pillow>=10,<13"
+      - name: "Check owner approval and no auto-publication"
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          c=json.loads(Path('config/artvision_monograph_ciurlionis_20261122.json').read_text())
+          assert c['approved_for_private_render'] is True and c['publish'] is False
+          q=json.loads(Path('queue/artvision_monografie_19_owner_20261122.json').read_text())
+          assert len(q['artists'])==19
+          assert any(a['name']==c['artist'] for a in q['artists'])
+          PY
+      - name: "Source-license preflight + artist-authentic cinema film + full decode + ZIP"
+        run: |
+          python tools/artvision_monograph_renderer_v1.py
+      - name: "Deliver actual private review MP4, cover, license and ZIP or failure proof"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_19_MONOGRAPHS_CIURLIONIS_FIRST_PRIVATE_REVIEW
+          path: |
+            output/artvision-monograph-ciurlionis/ARTVISION_*.mp4
+            output/artvision-monograph-ciurlionis/ARTVISION_*.zip
+            output/artvision-monograph-ciurlionis/COVER_*.jpg
+            output/artvision-monograph-ciurlionis/QA_AND_CHECKSUMS.json
+            output/artvision-monograph-ciurlionis/CREDITS_AND_RIGHTS.txt
+            output/artvision-monograph-ciurlionis/SOCIAL_4_PLATFORM.txt
+          if-no-files-found: warn
+          retention-days: 30
