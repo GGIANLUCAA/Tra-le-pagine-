@@ -1,0 +1,96 @@
+{
+  "schema": "artvision-v355-critico-museum-owner-four-20261122",
+  "production_date": "2026-11-22",
+  "owner_automation_id": "6adca191603c8191a90d5190901cd034",
+  "title": "The Duel After the Masquerade",
+  "artist": "Jean-Léon Gérôme",
+  "variant": "Critico Museum",
+  "prior_variant": "Critico Standard V352 owner-approved, unchanged",
+  "new_slot_count": 1,
+  "status": "TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+  "owner_artistic_approval": false,
+  "published": false,
+  "commercial_rights": "PENDING",
+  "source": {
+    "museum": "The Walters Art Museum",
+    "object_id": "37.51",
+    "date": "1857–1859",
+    "size_cm": [
+      56.3,
+      39.1
+    ],
+    "original_photo_sha256": "1d3bfa76cd6f9ccebdf1fdcb20a38aa0cb16397f865770587174e5760b2f7de3",
+    "original_photo_pixels": [
+      8401,
+      5760
+    ],
+    "origin": "Earlier verified Cinema GitHub artifact 13746163826, ORIGINAL_WALTERS_PD_ART.jpg, not an MP4 frame",
+    "photo_rights": "Commons PDM / PD-Art faithful artwork reproduction, territorial/commercial gate pending",
+    "gallery": "Digital gallery reconstruction; NOT depiction of actual Walters gallery or verified historical frame"
+  },
+  "audio": {
+    "source": "Original owner-approved V352 Critico Standard MP4, untouched audio AAC bitstream; voice Marco Romeo ElevenLabs eleven_v4",
+    "narration_original_sha256": "384d4d970fd40978568928ec1b1a7f821aee24c7abd91c69a4803ca11b4d9067",
+    "audio_elementary_stream_sha256": "d7e734741d6debb8fc01827d085c4715db61ad1fc5e2dfb9fee47f90b379b9ed",
+    "bitwise_identical_to_v352_audio": true,
+    "new_paid_tts_calls": 0,
+    "voice_music": "Existing V352 music Darkest Child var A by Kevin MacLeod CC BY 4.0"
+  },
+  "deliverables": {
+    "transport": "ChatGPT current-conversation sandbox files (download links only in conversation; NOT uploaded to GitHub or publicly hosted)",
+    "fullhd_mp4": {
+      "name": "GEROME_DUEL_CRITICO_MUSEUM_V355_FULLHD.mp4",
+      "pixels": [
+        1080,
+        1920
+      ],
+      "fps": 30,
+      "codec": "H264/AAC",
+      "duration_s": 69.067,
+      "bytes": 19551908,
+      "sha256": "106950dae6e9830496a1fac2bb56c3aa87d6d505d3f3e7c86b0b849e72717e02",
+      "full_decode": "PASS"
+    },
+    "android_mp4": {
+      "name": "GEROME_DUEL_CRITICO_MUSEUM_V355_ANDROID.mp4",
+      "pixels": [
+        720,
+        1280
+      ],
+      "fps": 30,
+      "codec": "H264/AAC",
+      "duration_s": 69.067,
+      "bytes": 6991782,
+      "sha256": "cb37d1735599886cc3ba5cabf986044f72841ecd717be023cf8761da151f2772",
+      "full_decode": "PASS"
+    },
+    "fullhd_zip": {
+      "name": "ARTVISION_GEROME_DUEL_CRITICO_MUSEUM_V355_FULLHD_COMPLETO.zip",
+      "sha256": "91ba22ed75690f533f6cce914073902262bce04b2a53e918807b0a839ab552ce",
+      "crc": "PASS"
+    },
+    "android_zip": {
+      "name": "ARTVISION_GEROME_DUEL_CRITICO_MUSEUM_V355_ANDROID_COMPLETO.zip",
+      "sha256": "3705c496356f582034da1d6c58602f5991ec6ed1b2795f1c8f727c5ab1c58ed4",
+      "crc": "PASS"
+    },
+    "contains": [
+      "separate cover 9:16 and 4:5",
+      "original approved Critico narration script",
+      "separate SRT",
+      "four social texts",
+      "source/rights/credits",
+      "artistic+technical QA manifest",
+      "visual contact sheet"
+    ]
+  },
+  "qa": {
+    "ffmpeg_full_decode": "PASS fullhd and android",
+    "ffprobe": "PASS H264/AAC 30 fps and durations",
+    "zip_crc": "PASS",
+    "audio_bitwise": "PASS original V352 and both V355 variants same AAC stream SHA256",
+    "contact_sheet": "Reviewed 11 timestamps; visual museum reconstruction unapproved by owner",
+    "silence_tail": "No silence detections >=0.4s at -75 dB from mixed track"
+  },
+  "next_action": "Continue #2 Arcimboldo Critico Standard, then Gijsbrechts and von Max; do not rerender V355 or re-POST Gérôme voice; no auto-publication"
+}
