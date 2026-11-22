@@ -74,6 +74,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_arcimboldo_cook_critico_v358_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_cook_critico_v358_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_arcimboldo_cook_critico_v358_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_cook_critico_v358_dispatch.json) | supporto | n.d. |
 | [queue/artvision_arcimboldo_jurist_critico_v363_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_jurist_critico_v363_dispatch.json) | supporto | n.d. |
+| [queue/artvision_arcimboldo_jurist_v363_blocked_report_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_jurist_v363_blocked_report_20261122.json) | supporto | n.d. |
 | [queue/artvision_autoproduction_v31_state.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_autoproduction_v31_state.json) | supporto | 28 |
 | [queue/artvision_church_heart_andes_critico_v348_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_church_heart_andes_critico_v348_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_cole_destruction_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_destruction_critico_v350_checkpoint.json) | checkpoint | n.d. |
