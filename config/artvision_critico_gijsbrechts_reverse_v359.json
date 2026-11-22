@@ -1,0 +1,143 @@
+{
+  "schema": "artvision_critico_v359_gijsbrechts_reverse_new_standard",
+  "artwork": {
+    "title": "The Reverse of a Framed Painting",
+    "artist": "Cornelius Norbertus Gijsbrechts",
+    "year": "1668–1672",
+    "accession": "KMS1989",
+    "museum": "Statens Museum for Kunst (SMK), Copenhagen",
+    "object_url": "https://open.smk.dk/en/artwork/image/KMS1989",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cornelius_Norbertus_Gijsbrechts,_Trompe_l%27oeil_Bagsiden_af_et_indrammet_maleri,_,KMS1989,_Statens_Museum_for_Kunst.jpg",
+    "source_file": "Cornelius Norbertus Gijsbrechts, Trompe l'oeil Bagsiden af et indrammet maleri, , KMS1989, Statens Museum for Kunst.jpg",
+    "sha256": "180b3cb86141770f8d7556df11b14448fd9c9155a84ed8448b899584e1a8b2b4",
+    "source_size": [
+      4404,
+      3396
+    ],
+    "photo_license": "SMK faithful original digital PD-Art; exact binary and commercial clearance gate",
+    "prior_approved_cinema": "queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "secret_key_name": "ELEVENLABS_API_KEY",
+    "voice_id_secret_name": "Voceromeomarco",
+    "stability": 0.42,
+    "similarity_boost": 0.75,
+    "one_post_only": true
+  },
+  "music": {
+    "title": "Investigations",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100646",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3",
+    "license": "CC BY 4.0",
+    "source": "https://music.kevin.macleod.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100646"
+  },
+  "paragraphs": [
+    "Questo quadro sembra appeso al contrario. Dov'è la pittura? Vediamo soltanto una tela grigia, dei listelli di legno e qualche chiodo. Viene voglia di voltarlo.",
+    "E invece siamo già davanti all'opera. Il retro è dipinto sul davanti del quadro. Gijsbrechts non ci nasconde una scena: mette in mostra proprio ciò che normalmente non guardiamo.",
+    "In alto a sinistra c'è un pezzetto di carta, tenuto fermo dalla ceralacca rossa. Sembra un'etichetta fissata alla vera tela. Eppure anche quella è pittura.",
+    "Il legno pare consumato, le ombre sembrano avere spessore. Ogni segno ci convince che lì ci sia una cornice. Ma tutta questa profondità è soltanto un'illusione.",
+    "L'opera è stata dipinta fra il milleseicentosessantotto e il milleseicentosettantadue. Oggi si trova allo Statens Museum for Kunst, a Copenaghen. È un piccolo inganno che attraversa i secoli.",
+    "Alla fine non serve girare il quadro. Quello che cercavamo dall'altra parte è già qui, davanti ai nostri occhi. Gijsbrechts ci ha fatto guardare la pittura proprio dove sembrava non esserci."
+  ],
+  "directorial_tags": [
+    "[curious, reflective]",
+    "",
+    "[quiet observation]",
+    "",
+    "",
+    "[warm, reflective]"
+  ],
+  "directing_visuals": [
+    {
+      "kind": "initial_whole_art",
+      "start": [
+        0.49,
+        0.52,
+        0.56
+      ],
+      "end": [
+        0.49,
+        0.5,
+        0.58
+      ],
+      "semantic": "viewers see reverse of painting, first reveal"
+    },
+    {
+      "kind": "illusion_edge",
+      "start": [
+        0.49,
+        0.48,
+        0.65
+      ],
+      "end": [
+        0.42,
+        0.34,
+        0.92
+      ],
+      "semantic": "show painted wood and upper corner"
+    },
+    {
+      "kind": "small_paper_label",
+      "start": [
+        0.25,
+        0.22,
+        1.12
+      ],
+      "end": [
+        0.28,
+        0.25,
+        1.09
+      ],
+      "semantic": "small paper label red sealing wax on upper left"
+    },
+    {
+      "kind": "wood_and_nails",
+      "start": [
+        0.67,
+        0.19,
+        0.98
+      ],
+      "end": [
+        0.77,
+        0.77,
+        0.92
+      ],
+      "semantic": "real painted wooden planks and nails; no new image"
+    },
+    {
+      "kind": "whole_provenance",
+      "start": [
+        0.5,
+        0.5,
+        0.51
+      ],
+      "end": [
+        0.5,
+        0.5,
+        0.48
+      ],
+      "semantic": "whole original composition, SMK KMS1989"
+    },
+    {
+      "kind": "final_reveal",
+      "start": [
+        0.37,
+        0.22,
+        0.85
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "single gentle pullback to complete painting and same V2 title"
+    }
+  ],
+  "identity": "Critico V2 safe x 12% and y 55-76.5%, 2-line English title opening and closing, no large black box",
+  "no_auto_publish": true,
+  "commercial_rights_pending": true
+}
