@@ -1,0 +1,36 @@
+{
+  "schema": "artvision_critico_v350_delivery_checkpoint_v1",
+  "created_at": "2026-11-22",
+  "work": "The Course of Empire: Destruction",
+  "artist": "Thomas Cole",
+  "year": 1836,
+  "museum": "New-York Historical",
+  "accession": "1858.4",
+  "variant": "critico_standard",
+  "status": "GH_ACTIONS_DISPATCH_CONFIRMED_MP4_NOT_YET_VERIFIED",
+  "artistic_review": "PENDING",
+  "owner_approved": false,
+  "published": false,
+  "rights_commercial_italy": "PENDING",
+  "new_video_mp4_completed_confirmed": 0,
+  "github_run_id": 44981844607,
+  "github_run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/44981844607",
+  "github_trigger_commit": "6c133f81833c6dbb785fa4a42324ff9c196c6843",
+  "pipeline": ".github/workflows/artvision-cole-critico-v350.yml",
+  "script": "tools/artvision_critico_cole_destruction_v350.py",
+  "config": "config/artvision_critico_cole_destruction_v350.json",
+  "source_sha256": "070c09253e7ff70639817a8790d10ea67b8de0f54f6020625e7b74b1be200cb9",
+  "source_pixels": [
+    8917,
+    5532
+  ],
+  "source_artifact": {
+    "run_id": 42737588988,
+    "artifact_name": "ARTVISION_OWNER_COLE_DESTRUCTION_NEW_CINEMA_REVIEW"
+  },
+  "voice": "ElevenLabs eleven_v4 Marco Romeo, pending generation gate and included credits",
+  "same_voice_standard_museum": true,
+  "goal": "New Critico Standard variant of selected owner work, emotional spoken-language QA; prior Cinema/Cromatica untouched",
+  "no_duplicate": "Do not dispatch another new voice post or rerender same variant unless this run is terminal and recovery path is verified",
+  "no_claims": "Production triggered only; no MP4, no checksum, no Gold, no publication claimed until GitHub artifact is verified"
+}
