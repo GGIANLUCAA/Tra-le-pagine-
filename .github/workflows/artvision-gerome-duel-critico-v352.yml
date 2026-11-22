@@ -1,0 +1,137 @@
+name: ArtVision · Critico V352 · Gérôme Duel After Masquerade · Voice-first + 4K
+on:
+  push:
+    branches:
+      - feature/artvision-critico-v352-gerome-duel-20261122
+    paths:
+      - .github/workflows/artvision-gerome-duel-critico-v352.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v352-once-gerome-duel-critico
+  cancel-in-progress: false
+jobs:
+  preflight-original-and-score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install no-fee research and video utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - name: Retrieve exact original Walters photograph from archived 2026 Cinema Gérôme
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_OWNER_DUEL_MASQUERADE_NEW_CINEMA_REVIEW
+          run-id: '42782307048'
+          github-token: ${{ github.token }}
+          path: prior-cinema
+      - name: Extract genuine original Walter's 8401px art from archived Cinema, not footage
+        run: |
+          set -euo pipefail
+          mkdir -p output/artvision_gerome_duel_critico_v352/assets
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import hashlib
+          old=Path("prior-cinema/REVIEW_PACKAGE.zip")
+          assert old.is_file(),str(old)
+          with ZipFile(old) as z:
+              assert z.testzip() is None
+              b=z.read("ORIGINAL_WALTERS_PD_ART.jpg")
+          assert len(b)==11659708
+          assert hashlib.sha1(b).hexdigest()=="71995210db9c17889e156ce2870e3211974fa4f8"
+          p=Path("output/artvision_gerome_duel_critico_v352/assets/ORIGINAL_WALTERS_PD_ART.jpg")
+          p.write_bytes(b)
+          print("V352_EXACT_WALTERS_ARTWORK_SHA1_PASS",len(b),hashlib.sha256(b).hexdigest())
+          PY
+      - name: Verify genuine Gérôme Walters original PD-Art image plus Dreams Become Real CC BY4 music BEFORE voice
+        run: python -u tools/artvision_critico_gerome_duel_v352.py --phase preflight
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_GEROME_DUEL_V352_VERIFIED_SOURCES
+          path: output/artvision_gerome_duel_critico_v352/assets/*
+          if-no-files-found: error
+          retention-days: 30
+  one-original-owner-voice:
+    needs: preflight-original-and-score
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      OWNER_MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio and alignment dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_GEROME_DUEL_V352_VERIFIED_SOURCES
+          path: output/artvision_gerome_duel_critico_v352/assets
+      - name: Verify single approved owner voice, included credits and execute at most ONE TTS POST
+        run: python -u tools/artvision_critico_gerome_duel_v352.py --phase voice
+      - name: Preserve voice even when post-credit readback is delayed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_GEROME_DUEL_V352_ONE_VOICE
+          path: output/artvision_gerome_duel_critico_v352/voice/*
+          if-no-files-found: warn
+          retention-days: 90
+  render-critic:
+    needs: [preflight-original-and-score, one-original-owner-voice]
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        output_mode: [hd,4k]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install verified cinematic render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_GEROME_DUEL_V352_VERIFIED_SOURCES
+          path: output/artvision_gerome_duel_critico_v352/assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_GEROME_DUEL_V352_ONE_VOICE
+          path: output/artvision_gerome_duel_critico_v352/voice
+      - name: Render ${{ matrix.output_mode }} genuine painting with semantic Eleven timestamps and bookend
+        run: python -u tools/artvision_critico_gerome_duel_v352.py --phase render --mode ${{ matrix.output_mode }}
+      - name: Upload verified MP4 with voice plus cover, credits, timeline and CRC-safe ZIP
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ARTVISION_GEROME_DUEL_V352_${{ matrix.output_mode }}
+          path: |
+            output/artvision_gerome_duel_critico_v352/deliver/${{ matrix.output_mode }}/*.mp4
+            output/artvision_gerome_duel_critico_v352/deliver/${{ matrix.output_mode }}/*.jpg
+            output/artvision_gerome_duel_critico_v352/deliver/${{ matrix.output_mode }}/*.json
+            output/artvision_gerome_duel_critico_v352/deliver/${{ matrix.output_mode }}/*.md
+            output/artvision_gerome_duel_critico_v352/deliver/${{ matrix.output_mode }}/*.txt
+            output/artvision_gerome_duel_critico_v352/deliver/${{ matrix.output_mode }}/*.srt
+          retention-days: 30
+          if-no-files-found: error
