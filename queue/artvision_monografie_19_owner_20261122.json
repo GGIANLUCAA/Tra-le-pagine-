@@ -88,11 +88,15 @@
     {
       "number": 5,
       "name": "Odilon Redon",
-      "status": "pending_preflight",
+      "status": "render_in_progress",
       "rendered": false,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false
+      "delivered": false,
+      "last_runs": [
+        "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728"
+      ],
+      "source_route": "Cleveland Museum of Art Open Access (Art Institute of Chicago fallback)"
     },
     {
       "number": 6,
@@ -234,14 +238,19 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 8,
-  "next_artist_name": "Léon Spilliaert",
+  "next_artist_number": 5,
+  "next_artist_name": "Odilon Redon",
   "last_cycle": {
-    "attempted_artist": 7,
-    "result": "blocked_source_two_routes",
+    "attempted_artist": 5,
+    "result": "github_action_started_in_progress",
     "mp4_count": 0,
-    "new_artist_to_try": 8,
-    "unchanged_previous_automations": true
+    "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728",
+    "artist_preflight": "runtime checks CC0 rights and asset binaries before rendering",
+    "previous_blocked": [
+      "Čiurlionis",
+      "Alberto Martini"
+    ],
+    "other_automations_unchanged": true
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo."
 }
