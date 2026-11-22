@@ -1,0 +1,62 @@
+name: "ArtVision Design QA | Safe titles 9:16 and 4:5"
+run-name: "Mandatory ArtVision subtitle and title safe-zone test"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_title_safe_test_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  typography:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install approved fonts and image checks
+        run: |
+          sudo apt-get install -y -qq fonts-dejavu-core
+          python -m pip install "Pillow>=10,<13" "numpy>=1.26,<3"
+      - name: Assert long ArtVision titles never clip at video dimensions
+        run: |
+          mkdir -p output/typography_qa
+          python -u tools/artvision_title_safe_v1.py output/typography_qa/SPILLIAERT_title
+          python - <<'PY'
+          import json,sys
+          import numpy as np
+          from pathlib import Path
+          from PIL import Image
+          sys.path.insert(0,str(Path.cwd()/"tools"))
+          from artvision_title_safe_v1 import layout,cover,SAFE_HORIZONTAL,SAFE_Y_TOP,SAFE_Y_BOTTOM
+          tests=[]
+          names=[("WHERE THE NIGHT MEETS THE SEA","LÉON SPILLIAERT"),("WHERE DREAMS BECOME COLOR","ODILON REDON"),("THE PRINCESS AND THE DARK FOREST","JOHN BAUER")]
+          for w,h in [(1080,1920),(720,1280)]:
+              for title,artist in names:
+                  z=layout(w,h,title,artist)
+                  assert z["footer_y"] < int(h*SAFE_Y_BOTTOM)
+                  assert len(z["lines"])<=2
+                  for row in z["lines"]:
+                      assert row["x"]>=w*SAFE_HORIZONTAL-1
+                      assert row["x"]+row["width"]<=w*(1-SAFE_HORIZONTAL)+1
+                  tests.append({"resolution":[w,h],"title":title,"rows":[x["text"] for x in z["lines"]],"artist":artist,"title_start_y":z["lines"][0]["y"],"text_bottom_y":z["footer_y"],"safe_pass":True})
+          neutral=np.full((1300,1000,3),40,dtype=np.uint8)
+          for h in (1920,1350):
+              o=Path("output/typography_qa")/f"SPILLIAERT_cover_{h}.jpg"
+              z=cover(neutral,1080,h,*names[0],o)
+              assert o.is_file() and o.stat().st_size>10000
+              tests.append({"resolution":[1080,h],"medium":"cover","safe_pass":True,"rows":[r["text"] for r in z["lines"]]})
+          (Path("output/typography_qa")/"QA_SAFE_TITLE_RESULTS.json").write_text(json.dumps(tests,indent=2,ensure_ascii=False))
+          print("SAFE_TITLES_ALL_TESTS_PASS",len(tests))
+          PY
+      - name: Preserve safe title previews and source report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_DESIGN_SAFE_TITLES_QA
+          path: output/typography_qa/
+          if-no-files-found: warn
+          retention-days: 30
