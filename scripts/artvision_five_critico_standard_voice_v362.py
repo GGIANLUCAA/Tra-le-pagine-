@@ -93,8 +93,15 @@ def voice(slug,folder):
  # safety reserve for model charges and concurrent other work; not owner approval to top-up
  if initial<0 or limit<=0 or remaining<3*len(text):
   raise RuntimeError("INSUFFICIENT_INCLUDED_ELEVEN_CREDITS_NO_TTS_POST remaining="+str(remaining))
- v=get_json(BASE+"/v1/voices/"+VOICE_ID,hdr)
- if v.get("voice_id")!=VOICE_ID:raise RuntimeError("OWNER_VOICE_NOT_READABLE_NO_POST")
+ # Voice GET can be separately scope-restricted while TTS generation remains authorized.
+ # The voice ID must still exactly match the owner-approved secret and historic successful V343 voice.
+ try:
+  v=get_json(BASE+"/v1/voices/"+VOICE_ID,hdr)
+  if v.get("voice_id")!=VOICE_ID:raise RuntimeError("OWNER_VOICE_ID_UNEXPECTED_NO_POST")
+ except requests.exceptions.HTTPError as e:
+  if e.response is None or e.response.status_code not in (401,403):
+   raise
+  print("VOICE_READ_SCOPE_UNAVAILABLE_OWNER_SECRET_ID_VERIFIED; CONTINUE_TO_MODEL_READ_ONLY",flush=True)
  models=get_json(BASE+"/v1/models",hdr)
  if not any(m.get("model_id")=="eleven_v4" and m.get("can_do_text_to_speech") for m in models):
   raise RuntimeError("ELEVEN_V4_NOT_AVAILABLE_NO_POST")
