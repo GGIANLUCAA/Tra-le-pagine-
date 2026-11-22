@@ -1,0 +1,68 @@
+{
+  "schema": "artvision-owner-request-four-critico-versions-20261122",
+  "requested_at": "2026-11-22",
+  "owner_automation_id": "6adca191603c8191a90d5190901cd034",
+  "intent": "Produce one new Critico d'Arte video variant for each of four recently owner-approved works; avoid duplicate already-produced formats; preserve existing approved masters",
+  "target_count_new_mp4": 4,
+  "created_count_new_mp4": 0,
+  "policy": {
+    "no_duplicate_tts": true,
+    "no_extra_paid_credits": true,
+    "check_credits_before_tts": true,
+    "no_auto_publication": true,
+    "one_heavy_render_at_a_time": true,
+    "if_blocked_two_legal_attempts_then_next_slot": true,
+    "qa_artistic_separate": true,
+    "only_real_video_counts": true,
+    "visual_style": "Critico V2 unchanged",
+    "voice": "ElevenLabs eleven_v4 Marco Romeo for new standard; reuse identical previous recording for museum counterpart",
+    "duration": "organic: based on exact painting complexity"
+  },
+  "slots": [
+    {
+      "priority": 1,
+      "artwork": "The Duel After the Masquerade",
+      "artist": "Jean-Léon Gérôme",
+      "target_variant": "Critico Museum",
+      "reason": "Critico Standard V352 already produced and delivered; new Museum must reuse same source painting, same exact narration/voice recording with same SHA, documented Walters Art Museum object, physical dimensions and credible exhibition; never duplicate Standard",
+      "existing_variant_checkpoint": "queue/artvision_gerome_duel_critico_v352_checkpoint.json",
+      "production_status": "QUEUED_NOT_RENDERED",
+      "review_status": "NOT_SUBMITTED",
+      "owner_approval_for_existing": "YES; prior Critico Standard approved"
+    },
+    {
+      "priority": 2,
+      "artwork": "The Cook",
+      "artist": "Giuseppe Arcimboldo",
+      "target_variant": "Critico Standard",
+      "reason": "Cinema Standard V352 already produced and owner approved; new narrated Critico Standard, describe actual reversible still-life painting, no invented facts",
+      "existing_variant_checkpoint": "queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json",
+      "production_status": "QUEUED_NOT_RENDERED",
+      "review_status": "NOT_SUBMITTED",
+      "owner_approval_for_existing": "YES; prior Cinema approved"
+    },
+    {
+      "priority": 3,
+      "artwork": "The Reverse of a Framed Painting",
+      "artist": "Cornelius Norbertus Gijsbrechts",
+      "target_variant": "Critico Standard",
+      "reason": "Cinema Standard V353 already produced and owner approved; explain trompe-l'oeil as actual artifact using factual observations",
+      "existing_variant_checkpoint": "queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json",
+      "production_status": "QUEUED_NOT_RENDERED",
+      "review_status": "NOT_SUBMITTED",
+      "owner_approval_for_existing": "YES; prior Cinema approved"
+    },
+    {
+      "priority": 4,
+      "artwork": "Monkeys as Judges of Art",
+      "artist": "Gabriel von Max",
+      "target_variant": "Critico Standard",
+      "reason": "Cinema Standard V354 already produced and owner approved; Critico should develop genuinely distinctive critique based on real painting details",
+      "existing_variant_checkpoint": "queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json",
+      "production_status": "QUEUED_NOT_RENDERED",
+      "review_status": "NOT_SUBMITTED",
+      "owner_approval_for_existing": "YES; prior Cinema approved"
+    }
+  ],
+  "note": "All slots are requested but NOT marked produced. Owners' approval of previous videos does not imply approval of any newly generated narrated versions. Check current LIVE checkpoints before lock/render and write produced MP4 SHA, source licenses, ZIP CRC, QA only after completion. Do not repurpose other separate ArtVision, La Storia Rivive, Cinema Reale tasks."
+}
