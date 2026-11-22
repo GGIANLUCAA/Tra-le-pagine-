@@ -398,5 +398,36 @@
     "fix": "shared safe title module and workflow test PASS; requires re-export of current MP4",
     "test_run": "45020283171",
     "dont_mark_fixed_mp4_until_rendered": true
+  },
+  "source_recovery_policy": {
+    "version": "V357",
+    "canonical_document": "docs/REGOLE_ATTIVE.md",
+    "trigger": "source_download_or_quality_or_rights_failure",
+    "automatic": true,
+    "max_independent_alternative_routes": 2,
+    "route_order": [
+      "official_museum_original_IIIF_or_open_API",
+      "other_museum_or_institutional_original",
+      "verified_licensed_public_library_or_SHA_locked_original_artifact",
+      "Wikimedia_Commons_single_verified_file"
+    ],
+    "require": [
+      "exact_artwork_and_inventory",
+      "original_binary_URL",
+      "rights_of_artwork_and_reproduction_for_social_commercial",
+      "bytes_SHA256_dimensions",
+      "enough_iconic_diverse_high_resolution_images"
+    ],
+    "forbid": [
+      "blind_retries_429",
+      "upscaled_lowres_fake_detail",
+      "AI_artwork",
+      "compressed_MP4_frame_or_screenshot_as_original",
+      "unverified_rights",
+      "quality_downgrade"
+    ],
+    "on_exhaustion": "mark_only_this_artist_BLOCKED_SOURCE_QUALITY_OR_RIGHTS_log_attempts_and_proceed_next_artist_same_cycle",
+    "publication": false,
+    "paid_topup": false
   }
 }
