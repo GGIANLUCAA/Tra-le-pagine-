@@ -1,0 +1,52 @@
+name: "ArtVision | 19 artisti | Odilon Redon CMA open access"
+run-name: "ArtVision 19 | Odilon Redon | verified museum CC0 sources"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_monograph_redon_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-redon-monograph-20261122-private
+  cancel-in-progress: false
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg fonts and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "Pillow>=10,<13"
+      - name: Confirm owner request and original work gate
+        run: |
+          python - <<'PY'
+          import json
+          q=json.load(open("queue/artvision_monografie_19_owner_20261122.json",encoding="utf8"))
+          assert len(q["artists"])==19 and q["format"]["publish"] is False
+          assert any(a["name"]=="Odilon Redon" and not a["delivered"] for a in q["artists"])
+          PY
+      - name: Create genuine Redon artist film with museum sources and music
+        run: |
+          python tools/artvision_monograph_redon_cma_v1.py
+      - name: Preserve verified private video and receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_REDON_19_PRIVATE_REVIEW_V1
+          path: |
+            output/artvision-redon-monograph/ARTVISION_*.mp4
+            output/artvision-redon-monograph/ARTVISION_*.zip
+            output/artvision-redon-monograph/COVER_*.jpg
+            output/artvision-redon-monograph/QA_AND_CHECKSUMS.json
+            output/artvision-redon-monograph/CREDITS_AND_RIGHTS.json
+            output/artvision-redon-monograph/SOCIAL_4_PLATFORM.txt
+          if-no-files-found: warn
+          retention-days: 30
