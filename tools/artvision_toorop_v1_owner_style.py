@@ -103,10 +103,13 @@ def main():
       ('OUT=ROOT/"output/artvision_redon_v2_owner_regia"','OUT=ROOT/"output/artvision_toorop_v1_owner_style"'),
       ('TITLE="WHERE DREAMS BECOME COLOR"',f'TITLE="{TITLE}"'),
       ('ARTIST="ODILON REDON"',f'ARTIST="{ARTIST}"'),
-      ('target=OUT/"ARTVISION_REDON_V2_REMAKE_OWNER_REGIA_1080p.mp4"','target=OUT/"ARTVISION_TOOROP_V1_OWNER_REGIA_1080p.mp4"'),
-      ('zipf=OUT/"ARTVISION_REDON_V2_COMPLETO.zip"','zipf=OUT/"ARTVISION_TOOROP_V1_COMPLETO.zip"'),
+      ('target=OUT/"ARTVISION_REDON_V2_REMAKE_OWNER_REGIA_1080p.mp4"','target=OUT/"ARTVISION_TOOROP_V1_1_OWNER_REGIA_1080p.mp4"'),
+      ('zipf=OUT/"ARTVISION_REDON_V2_COMPLETO.zip"','zipf=OUT/"ARTVISION_TOOROP_V1_1_COMPLETO.zip"'),
       ('make_cover(sources["pink"])','make_cover(sources["shell"])'),
       ('y0,y1=int(.745*H),int(.88*H)','y0,y1=int(.54*H),int(.79*H)'),
+      ('borderMode=cv2.BORDER_CONSTANT,borderValue=DARK','borderMode=cv2.BORDER_REPLICATE'),
+      ('"cover_from_authentic_met":True','"cover_from_authentic_rijksmuseum":True'),
+      ('"title_preset":"V341 approved"','"title_preset":"V341 exact + V356 safe title pixel QA"'),
       ('REDON_V2_RENDER_COMPLETE','TOOROP_V1_RENDER_COMPLETE'),
       ('for p in [target,OUT/"COVER_9x16.jpg"','for p in [target,OUT/"SOURCE_PROOFS.json",OUT/"COVER_9x16.jpg"')
     ]:
