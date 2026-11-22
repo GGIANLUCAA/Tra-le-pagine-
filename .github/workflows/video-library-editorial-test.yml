@@ -36,6 +36,8 @@ jobs:
           print('PASS: complete video dossier, post copy buttons, and both ZIP modes in the interface')
           PY
           node --check /tmp/video-library-editorial-front.js
+      - name: Verify video library public guest access and Range regression
+        run: node tests/test_vls_api_files_privacy.mjs
       - name: Video Library V55 - file originali e post nel dossier privato
         run: node tests/video-library-importer-v55.test.cjs
       - name: Test notes migration, editorial save, signed ZIP and streaming
