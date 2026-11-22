@@ -1,0 +1,143 @@
+{
+  "schema": "artvision_critico_v360_vonmax_monkeys_new_standard",
+  "artwork": {
+    "title": "Monkeys as Judges of Art",
+    "artist": "Gabriel von Max",
+    "year": "1889",
+    "accession": "7781",
+    "museum": "Bayerische Staatsgemäldesammlungen – Neue Pinakothek, München",
+    "object_url": "https://www.sammlung.pinakothek.de/de/artwork/PdxzY7A4w5",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Gabriel_von_Max_-_Affen_als_Kunstrichter_(1889).jpg",
+    "source_file": "Gabriel von Max - Affen als Kunstrichter (1889).jpg",
+    "sha256": "f5bba13c63a898d9d707ba831b4ba97f21ea9ba160678d419409db91d1d1119c",
+    "source_size": [
+      3000,
+      2356
+    ],
+    "photo_license": "PD-Art/PDM faithful reproduction, owner Cinema V354 already verified exact SHA; social territory rights to audit",
+    "prior_approved_cinema": "queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "secret_key_name": "ELEVENLABS_API_KEY",
+    "voice_id_secret_name": "Voceromeomarco",
+    "stability": 0.42,
+    "similarity_boost": 0.75,
+    "one_post_only": true
+  },
+  "music": {
+    "title": "Merry Go",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100731",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Merry%20Go.mp3",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100731"
+  },
+  "paragraphs": [
+    "Vi siete mai chiesti chi decide se un quadro è bello? Qui la risposta è piuttosto imbarazzante: un gruppo di scimmie. E sembrano prendere il loro compito molto sul serio.",
+    "Guardatele. Sono tutte raccolte davanti a un'opera che noi non possiamo vedere. Una si sporge in avanti, altre osservano in silenzio. Hanno l'aria solenne di una giuria.",
+    "Il pittore Gabriel von Max non sta soltanto mettendo in scena una battuta. Ci mette davanti a un'abitudine molto umana: quando giudichiamo l'arte, ci piace pensare di vedere più lontano degli altri.",
+    "Così prende il nostro posto, davanti al quadro, e lo affida a questi animali. La scena fa sorridere. Ma quello sguardo serio, quasi importante, comincia a somigliare un po' troppo al nostro.",
+    "Perché a volte non vogliamo soltanto capire un'opera. Vogliamo anche che gli altri si accorgano che siamo capaci di capirla. E non è proprio la stessa cosa.",
+    "Riguardatele un'ultima volta. Loro stanno giudicando un dipinto che resta nascosto. Noi, invece, stiamo guardando loro. E all'improvviso il giudizio sembra essersi capovolto."
+  ],
+  "directorial_tags": [
+    "[curious, warm, faint smile]",
+    "",
+    "[thoughtful, intimate]",
+    "",
+    "[gentle pause, reflective]",
+    "[quietly amused, reflective]"
+  ],
+  "directing_visuals": [
+    {
+      "kind": "whole_assembly",
+      "start": [
+        0.5,
+        0.5,
+        0.46
+      ],
+      "end": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "semantic": "show exact full painting and the monkey tribunal before any close-up"
+    },
+    {
+      "kind": "figures_and_gestures",
+      "start": [
+        0.18,
+        0.57,
+        0.78
+      ],
+      "end": [
+        0.43,
+        0.48,
+        0.83
+      ],
+      "semantic": "observe actual left and central monkeys, do not animate or invent faces"
+    },
+    {
+      "kind": "central_judge",
+      "start": [
+        0.57,
+        0.49,
+        0.86
+      ],
+      "end": [
+        0.66,
+        0.45,
+        0.9
+      ],
+      "semantic": "trace authentic central sitting monkeys, interpret social posture"
+    },
+    {
+      "kind": "left_to_group",
+      "start": [
+        0.41,
+        0.51,
+        0.84
+      ],
+      "end": [
+        0.71,
+        0.53,
+        0.8
+      ],
+      "semantic": "human mirror in different expressions within the same source"
+    },
+    {
+      "kind": "observing_faces",
+      "start": [
+        0.72,
+        0.35,
+        0.85
+      ],
+      "end": [
+        0.48,
+        0.59,
+        0.75
+      ],
+      "semantic": "contrast status, seriousness, insecurity in painted gazes"
+    },
+    {
+      "kind": "quiet_whole_return",
+      "start": [
+        0.45,
+        0.5,
+        0.73
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "one gentle pullback to whole painting with matching title outro"
+    }
+  ],
+  "identity": "Critico V2 safe x 12%-88%, y 55%-76.5%; two English title lines and artist at both ends, covers 9:16 and 4:5",
+  "no_auto_publish": true,
+  "commercial_rights_pending": true
+}
