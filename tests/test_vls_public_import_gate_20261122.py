@@ -29,7 +29,7 @@ class SiteImportGateTests(unittest.TestCase):
         names = {"contract_manifests", "publication_gate", "explicit_archive_block_reason"}
         funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
         assert {n.name for n in funcs} == names, "Expected production gate functions missing"
-        ns = {"hashlib": hashlib, "io": io, "zipfile": zipfile, "pathlib": pathlib}
+        ns = {"hashlib": hashlib, "io": io, "zipfile": zipfile, "pathlib": pathlib, "json": json}
         exec(compile(ast.Module(body=funcs, type_ignores=[]), str(WORKFLOW), "exec"), ns)
         cls.publication_gate = staticmethod(ns["publication_gate"])
         cls.explicit_block = staticmethod(ns["explicit_archive_block_reason"])
