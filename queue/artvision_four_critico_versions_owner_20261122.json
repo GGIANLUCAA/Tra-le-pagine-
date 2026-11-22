@@ -45,9 +45,14 @@
       "target_variant": "Critico Standard",
       "reason": "Cinema Standard V352 already produced and owner approved; new narrated Critico Standard, describe actual reversible still-life painting, no invented facts",
       "existing_variant_checkpoint": "queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json",
-      "production_status": "QUEUED_NOT_RENDERED",
+      "production_status": "SOURCE_AND_TTS_PREFLIGHT_LOCKED_RUN_NOT_YET_VERIFIED",
       "review_status": "NOT_SUBMITTED",
-      "owner_approval_for_existing": "YES; prior Cinema approved"
+      "owner_approval_for_existing": "YES; prior Cinema approved",
+      "new_workflow": ".github/workflows/artvision-arcimboldo-cook-critico-v358.yml",
+      "new_script": "tools/artvision_critico_arcimboldo_cook_v358.py",
+      "new_config": "config/artvision_critico_arcimboldo_cook_v358.json",
+      "new_dispatch_file": "queue/artvision_arcimboldo_cook_critico_v358_dispatch.json",
+      "status_detail": "One-shot GitHub push workflow authorized; new MP4 count stays 0 until actual artifacts verified"
     },
     {
       "priority": 3,
@@ -74,6 +79,6 @@
   ],
   "note": "All slots are requested but NOT marked produced. Owners' approval of previous videos does not imply approval of any newly generated narrated versions. Check current LIVE checkpoints before lock/render and write produced MP4 SHA, source licenses, ZIP CRC, QA only after completion. Do not repurpose other separate ArtVision, La Storia Rivive, Cinema Reale tasks.",
   "next_slot_priority": 2,
-  "next_action": "Produce Critico Standard for The Cook, then Gijsbrechts Reverse, then von Max Monkeys; verify credits and content gates and do not repeat V355 Museum or approved Cinema",
+  "next_action": "Execute V358 Arcimboldo preflight+one-time TTS+HD render; if blocked by source/credits/QA then next Gijsbrechts without extra TTS; do not claim video until QA",
   "updated_date": "2026-11-22"
 }
