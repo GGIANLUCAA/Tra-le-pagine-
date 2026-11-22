@@ -88,9 +88,9 @@
     {
       "number": 5,
       "name": "Odilon Redon",
-      "status": "tech_qa_pass_owner_art_review_pending",
+      "status": "rendered_technical_qa_pass_artistic_review_pending",
       "rendered": true,
-      "license_cleared": true,
+      "license_cleared": false,
       "portrait_verified": false,
       "delivered": false,
       "last_runs": [
@@ -107,7 +107,18 @@
         "artifact_zip": "ARTVISION_REDON_19_PRIVATE_REVIEW_V1",
         "qa": "full_ffmpeg_decode_pass_and_zip_crc_pass",
         "owner_review": "pending"
-      }
+      },
+      "work_count": 7,
+      "duration_s": 61,
+      "format": "1080x1920 vertical H264 AAC",
+      "technical_qa_pass": true,
+      "zip_crc_pass": true,
+      "full_av_decode_pass": true,
+      "video_sha256": "e4fe317dfdb27832fe94d1fd51e0ffe7bad5f9bc93800c59bb80ab80433dcf11",
+      "artifact": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728/artifacts/14747263439",
+      "rights_review": "Cleveland Museum of Art individual records CC0, music Kevin MacLeod CC BY 4.0 attribution; commercial release still needs editor signoff",
+      "artistic_review": "PENDING — seven monochrome Redon drawings/etchings; title 'Where Dreams Become Color' is not visually precise; consider improved color-work selection before publication",
+      "delivery": "private review MP4 and ZIP successfully copied and SHA checked in current conversation; Android download user test outstanding"
     },
     {
       "number": 6,
@@ -252,10 +263,14 @@
   "next_artist_number": 8,
   "next_artist_name": "Léon Spilliaert",
   "last_cycle": {
-    "attempted_artist": 5,
-    "result": "tech_qa_pass_owner_art_review_pending",
+    "artist": 5,
+    "artist_name": "Odilon Redon",
+    "result": "rendered_and_technical_qa_pass_private_review",
     "mp4_count": 1,
-    "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728",
+    "duration_s": 61,
+    "artifact": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728/artifacts/14747263439",
+    "art_review": "PENDING",
+    "published": false,
     "other_automations_unchanged": true
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo."
