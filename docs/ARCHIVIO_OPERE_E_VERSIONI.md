@@ -991,7 +991,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: 1836; Museo: New-York Historical
 - Code: selezione_30, checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: nessuna
+- critico_standard: non_documentato; prove: queue/artvision_cole_destruction_critico_v350_checkpoint.json [UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_owner_30_render_checkpoint_20261110_cole_destruction.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
 - cinema_museum: render_documentato; prove: queue/artvision_owner_30_museum_checkpoint_20261117_cole_destruction.json [RENDERED_TECH_QA_ARTISTIC_REVIEW_PENDING]
