@@ -388,27 +388,26 @@ def render(mode):
     srt="\n\n".join(f"{k+1}\n{tc(sh['audio_start'])} --> {tc(sh['audio_end'])}\n{sh['narration']}"
                     for k,sh in enumerate(shot_map))+"\n"
     (place/"SOTTOTITOLI_SEPARATI.srt").write_text(srt,encoding="utf-8")
-    refs=f"""ArtVision CRITICO D'ARTE V365 — genuine original Arnold Böcklin painting (1881).
-Ruin by the Sea, 1881, limewood panel 120.6×186.1 cm, Cleveland Museum of Art Berlin, 1979.57.
-Primary scholarly object: {ART['object_url']}
-Official museum catalog: {ART['museum_object_url']}
-Original image served via the museum source: {preflight['source']['image_url']}
-Source pixels: {iw}x{ih}, source SHA256: {preflight['source']['sha256']}.
-Rights: Böcklin painting public-domain; source faithful-reproduction image linked by Wikimedia PDM as originating at the Berlin museums. Cleveland Museum of Art's illustration section has CC BY 4.0; independent commercial reuse review pending.
-Attribution: Staatliche Museen zu Berlin / Cleveland Museum of Art; do not imply the CDA CC BY photo and museum file are identical.
-Music: Unseen Horrors, Kevin MacLeod, ISRC USUAN1400043, CC BY 4.0, {preflight['music']['url']}
-Required credit: "Unseen Horrors" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License https://creativecommons.org/licenses/by/4.0/
-Music SHA256 {preflight['music']['sha256']}.
-Voice: ElevenLabs eleven_v4 Marco Romeo single verified account TTS POST SHA256 {vreport['audio_sha256']}.
-No AI repaint. No nude close-up. Same Critico V2 typography and golden rule both bookends.
-This is a PRIVATE video for owner's viewing only, never automatically published; rights/commercial territory gate is pending.
+    refs=f"""ArtVision Critico V365 — ORIGINAL ARNOLD BÖCKLIN PAINTING.
+Ruin by the Sea (1881), Arnold Böcklin, 111 x 82 cm, Cleveland Museum of Art accession 1979.57.
+Original museum object: {ART['object_url']}
+Original image file: {preflight['source']['image_url']}
+Photographic license: The Cleveland Museum of Art Open Access CC0, matched exact accession in official API.
+Source pixels: {iw}x{ih}; SHA256: {preflight['source']['sha256']}.
+Music: Unseen Horrors — Kevin MacLeod (incompetech.com), ISRC USUAN1400043, CC BY 4.0.
+Music page: {MUSIC['source']}; exact MP3 SHA256 {preflight['music']['sha256']}.
+Required credit: "Unseen Horrors" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License https://creativecommons.org/licenses/by/4.0/
+Narration: ElevenLabs eleven_v4 Marco Romeo single owner-approved voice MP3 SHA256: {vreport['audio_sha256']}.
+Original painting only, no AI repaint, no false animation, no ghost transitions.
+Intro and outro same English title and same artist layout (Critico V2), private QA delivery.
+Never publish automatically.
 """
     (place/"FONTI_LICENZE_E_CREDITI.md").write_text(refs,encoding="utf-8")
     posts={
-      "FACEBOOK":"Una fontana promette di restituire la giovinezza. Ma Böcklin racconta molto più di un bagno miracoloso: segui le figure da sinistra a destra. Ruin by the Sea (1881), Cleveland Museum of Art di Berlino.",
-      "INSTAGRAM":"Prima la fatica del viaggio. Poi l'acqua, poi la festa. Un dipinto da leggere da sinistra a destra: Ruin by the Sea, Arnold Böcklin (1881). #ArtVision #Böcklin #StoriaDellArte",
-      "TIKTOK":"Entrano anziane. Escono giovani. Guarda il percorso dentro il dipinto di Böcklin: Ruin by the Sea, 1881. #arte #ArtTok #Böcklin",
-      "YOUTUBE":"Ruin by the Sea — Arnold Böcklin | Critico d'Arte Standard. Una lettura ravvicinata del grande dipinto del 1881 alla Cleveland Museum of Art di Berlino."
+      "FACEBOOK":"Tre cipressi piegati dal vento, una villa abbandonata e il mare scuro. Arnold Böcklin dà movimento a ciò che sembra morto. Ruin by the Sea, 1881, Cleveland Museum of Art.",
+      "INSTAGRAM":"Una casa deserta, uccelli nel cielo, la luce che sfiora le pietre. Ruin by the Sea — Arnold Böcklin (1881). #ArtVision #Bocklin #StoriaDellArte",
+      "TIKTOK":"Che cosa rende inquietante una casa vuota? Guarda il vento, le finestre e il mare in Ruin by the Sea di Arnold Böcklin. #ArtTok #arte",
+      "YOUTUBE":"Ruin by the Sea — Arnold Böcklin | Critico d'Arte Standard. Una lettura di luce, cipressi e rovine nel dipinto del 1881, Cleveland Museum of Art."
     }
     for plat,body in posts.items():
         (place/f"POST_{plat}.txt").write_text(body+"\\n\\nMusica: Unseen Horrors — Kevin MacLeod (incompetech.com), CC BY 4.0. Immagine: Cleveland Museum of Art Berlin / Cleveland Museum of Art; immagine originale da verificare per monetizzazione. Uso privato fino a revisione diritti.\\n",encoding="utf-8")
