@@ -88,6 +88,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_evening_preflight.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_evening_preflight.json) | checkpoint | n.d. |
 | [queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_night_preflight.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_night_preflight.json) | checkpoint | n.d. |
 | [queue/artvision_extra_render_checkpoint_20261119_burnejones_love_song.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_extra_render_checkpoint_20261119_burnejones_love_song.json) | checkpoint | n.d. |
+| [queue/artvision_five_new_v361_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_five_new_v361_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_four_critico_versions_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_critico_versions_owner_20261122.json) | supporto | n.d. |
 | [queue/artvision_four_distinct_new_work_batch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_distinct_new_work_batch_20261122.json) | supporto | n.d. |
 | [queue/artvision_four_variants_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_variants_s01_20261028.json) | principale | 19 |
