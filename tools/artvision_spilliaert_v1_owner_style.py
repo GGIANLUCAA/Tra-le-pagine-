@@ -175,25 +175,13 @@ def load_sources():
 # (see tools/artvision_dulle_griet_organic_v341.py::intro). No new card/panel design.
 TITLE_FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 ARTIST_FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+# ArtVision graphics hardening: SAME V341 family, with proper two-line safe layout.
+from artvision_title_safe_v1 import layer as _safe_title_layer, cover as _safe_cover, layout as _safe_layout
+
 def title_layer():
- overlay=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(overlay)
- f1=ImageFont.truetype(TITLE_FONT,round(35*W/720))
- f2=ImageFont.truetype(ARTIST_FONT,round(21*W/720))
- lines=[(TITLE,f1,round(.77*H)),(ARTIST,f2,round(.82*H))]
- for i,(word,f,y) in enumerate(lines):
-  bb=d.textbbox((0,0),word,font=f);tw=bb[2]-bb[0]
-  if tw>W-round(80*W/720):
-   new_size=int(f.size*(W-80*W/720)/tw)
-   f=ImageFont.truetype(TITLE_FONT if i==0 else ARTIST_FONT,new_size)
-   bb=d.textbbox((0,0),word,font=f);tw=bb[2]-bb[0]
-  x=(W-tw)//2
-  if i==0:
-   d.rounded_rectangle((x-round(21*W/720),y-round(8*W/720),
-    x+tw+round(21*W/720),y+round(51*W/720)),radius=round(6*W/720),
-    fill=(3,9,12,178))
-  d.text((x,y),word,font=f,fill=(249,247,239,250))
- b=np.asarray(overlay)
- return cv2.cvtColor(b[:,:,:3],cv2.COLOR_RGB2BGR),b[:,:,3:4].astype(np.float32)/255
+    _safe_layout(W,H,TITLE,ARTIST)
+    return _safe_title_layer(W,H,TITLE,ARTIST)
+
 TITLE_RGB,TITLE_ALPHA=title_layer()
 def ease(x):
  x=max(0,min(1,x));return x*x*(3-2*x)
@@ -213,14 +201,14 @@ def title_alpha(t,total):
  if t>total-4.7:return ease((t-(total-4.7))/.85)
  return 0.0
 def overlay_title(frame,alpha):
- if alpha<=.001:return frame
- # Crop to title area, not a full-screen re-render; retains genuine visible artwork.
- y0,y1=int(.745*H),int(.88*H)
- b=frame[y0:y1].astype(np.float32)
- o=TITLE_RGB[y0:y1].astype(np.float32)
- aa=TITLE_ALPHA[y0:y1]*alpha
- frame[y0:y1]=np.clip(b*(1-aa)+o*aa,0,255).astype(np.uint8)
- return frame
+    if alpha<=.001:return frame
+    # Strict artist/title safe zone sits above social controls, not at .77-.88H.
+    y0,y1=int(.535*H),int(.78*H)
+    b=frame[y0:y1].astype(np.float32)
+    o=TITLE_RGB[y0:y1].astype(np.float32)
+    aa=TITLE_ALPHA[y0:y1]*alpha
+    frame[y0:y1]=np.clip(b*(1-aa)+o*aa,0,255).astype(np.uint8)
+    return frame
 
 def select_music(seconds):
  sys.path.insert(0,str(ROOT/"src"))
@@ -249,27 +237,9 @@ def make_contact(frames):
   grid.paste(pil,(x,y));d.text((x+5,y+h+3),f"{tm:.1f} s",fill=(230,228,215))
  grid.save(OUT/"ARTISTIC_QA_CONTACT.jpg",quality=91)
 def make_cover(src):
- from PIL import ImageDraw
- ih,iw=src.shape[:2]
- art=Image.fromarray(src)
- for w,h,name in [(1080,1920,"COVER_9x16.jpg"),(1080,1350,"COVER_4x5.jpg")]:
-  canv=Image.new("RGB",(w,h),(12,18,24))
-  a=art.copy();a.thumbnail((int(w*.91),int(h*.62)),Image.Resampling.LANCZOS)
-  x=(w-a.width)//2;y=int(h*.12)
-  d=ImageDraw.Draw(canv)
-  d.rectangle((x-5,y-5,x+a.width+5,y+a.height+5),
-   outline=(212,184,116),width=max(2,w//500))
-  canv.paste(a,(x,y))
-  f1=ImageFont.truetype(TITLE_FONT,round(w*.051))
-  f2=ImageFont.truetype(ARTIST_FONT,round(w*.031))
-  for i,(word,f) in enumerate([(TITLE,f1),(ARTIST,f2)]):
-   bb=d.textbbox((0,0),word,font=f)
-   if bb[2]>w*.91:
-    f=ImageFont.truetype(TITLE_FONT if i==0 else ARTIST_FONT,int(f.size*w*.91/bb[2]))
-    bb=d.textbbox((0,0),word,font=f)
-   d.text(((w-bb[2])/2,h*.79+i*h*.06),word,font=f,fill=(246,243,228))
-  d.line((w*.2,h*.915,w*.8,h*.915),fill=(212,184,116),width=max(2,w//500))
-  canv.save(OUT/name,quality=94)
+    # The shared wrapper applies the same proven safe text rules to both cover ratios.
+    for w,h,name in [(1080,1920,"COVER_9x16.jpg"),(1080,1350,"COVER_4x5.jpg")]:
+        _safe_cover(src,w,h,TITLE,ARTIST,OUT/name)
 
 def main():
  q=json.loads((ROOT/"queue/artvision_monografie_19_owner_20261122.json").read_text(encoding="utf8"))
