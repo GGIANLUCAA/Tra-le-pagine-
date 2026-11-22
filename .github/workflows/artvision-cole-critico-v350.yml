@@ -1,0 +1,120 @@
+name: "ArtVision V350 · Critico Thomas Cole · Nuova narrazione emotiva"
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/artvision-cole-critico-v350.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v350-once-cole-destruction-critico
+  cancel-in-progress: false
+jobs:
+  preflight-original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image and soundtrack verification tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg unzip
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - name: Recover verified ORIGINAL artwork from pre-existing owner Cinema artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_OWNER_COLE_DESTRUCTION_NEW_CINEMA_REVIEW
+          run-id: "42737588988"
+          github-token: ${{ github.token }}
+          path: prior-approved-cole
+      - name: Extract ONLY untouched 8917px original scan, verify precise SHA256
+        run: |
+          mkdir -p output/artvision_cole_critico_v350/assets
+          unzip -p prior-approved-cole/CONSEGNA_DA_REVISIONARE.zip ORIGINAL_ARTWORK.jpg > output/artvision_cole_critico_v350/assets/ORIGINAL_ARTWORK.jpg
+          echo "070c09253e7ff70639817a8790d10ea67b8de0f54f6020625e7b74b1be200cb9  output/artvision_cole_critico_v350/assets/ORIGINAL_ARTWORK.jpg" | sha256sum -c
+          test "$(stat -c%s output/artvision_cole_critico_v350/assets/ORIGINAL_ARTWORK.jpg)" -eq 17561412
+      - name: Preflight original painting and licensed The Descent recording - no paid call
+        run: python -u tools/artvision_critico_cole_destruction_v350.py --phase preflight
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_COLE_DESTRUCTION_V350_VERIFIED_SOURCES
+          path: output/artvision_cole_critico_v350/assets/*
+          retention-days: 30
+          if-no-files-found: error
+  one-owner-voice:
+    needs: preflight-original
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      OWNER_MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install approved voice and source QA dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_COLE_DESTRUCTION_V350_VERIFIED_SOURCES
+          path: output/artvision_cole_critico_v350/assets
+      - name: One original ElevenLabs Marco Romeo take, included quota only, no retry
+        run: python -u tools/artvision_critico_cole_destruction_v350.py --phase voice
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_COLE_DESTRUCTION_V350_ONE_VOICE
+          path: output/artvision_cole_critico_v350/voice/*
+          retention-days: 90
+          if-no-files-found: warn
+  render-critico:
+    needs: [preflight-original, one-owner-voice]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        output_mode: [hd, 4k]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg + render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_COLE_DESTRUCTION_V350_VERIFIED_SOURCES
+          path: output/artvision_cole_critico_v350/assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_COLE_DESTRUCTION_V350_ONE_VOICE
+          path: output/artvision_cole_critico_v350/voice
+      - name: Render ${{ matrix.output_mode }} on authentic painting, QA full decode, covers, 4 posts and ZIP
+        run: python -u tools/artvision_critico_cole_destruction_v350.py --phase render --mode ${{ matrix.output_mode }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_COLE_DESTRUCTION_V350_${{ matrix.output_mode }}
+          path: |
+            output/artvision_cole_critico_v350/deliver/${{ matrix.output_mode }}/*.mp4
+            output/artvision_cole_critico_v350/deliver/${{ matrix.output_mode }}/*.jpg
+            output/artvision_cole_critico_v350/deliver/${{ matrix.output_mode }}/*.json
+            output/artvision_cole_critico_v350/deliver/${{ matrix.output_mode }}/*.md
+            output/artvision_cole_critico_v350/deliver/${{ matrix.output_mode }}/*.txt
+            output/artvision_cole_critico_v350/deliver/${{ matrix.output_mode }}/*.srt
+            output/artvision_cole_critico_v350/deliver/${{ matrix.output_mode }}/*.zip
+          if-no-files-found: error
+          retention-days: 30
