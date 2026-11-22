@@ -45,21 +45,25 @@
     },
     {
       "order": 3,
-      "work": "Melancholia",
-      "artist": "Jacek Malczewski",
-      "format": "Critico Standard",
-      "status": "NEW_CANDIDATE_PRELIGHT_NOT_YET_AUTHORIZED_TTS",
-      "next": "Verify exact museum object photo license pixels hash and prior Critico slot; prepare human emotional script and ElevenLab balance gate before one POST."
+      "work": "The Reverse of a Framed Painting",
+      "artist": "Cornelius Norbertus Gijsbrechts",
+      "format": "Cinema Standard",
+      "status": "NEW_WORK_GITHUB_RENDER_IN_PROGRESS",
+      "next": "Verify exact museum object photo license pixels hash and prior Critico slot; prepare human emotional script and ElevenLab balance gate before one POST.",
+      "run_id": 45011541584,
+      "checkpoint": "queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json",
+      "commercial_rights": "PENDING",
+      "published": false
     },
     {
       "order": 4,
-      "work": "The Reverse of a Framed Painting",
-      "artist": "Cornelius Gijsbrechts",
-      "format": "Cinema Standard",
-      "status": "NEW_CANDIDATE_SOURCE_PREFLIGHT_PENDING",
+      "work": "Melancholia",
+      "artist": "Jacek Malczewski",
+      "format": "Critico Standard",
+      "status": "NEXT_CANDIDATE_NEEDS_PREFLIGHT",
       "museum": "Statens Museum for Kunst",
       "accession": "KMS1989",
-      "next": "Verify image from SMK Open, license, SHA, soundtrack and no existing slot; vary camera work without AI redrawing."
+      "next": "Confirm exact source rights/license/pixels, no duplicate same slot, original emotionally grounded script and ElevenLabs credit gate before ONE TTS POST."
     }
   ],
   "policy": "Only increment completed count on actual newly rendered MP4 with verified SHA and QA. No publishing without owner and commercial rights clearance. Avoid artist duplications and no fake local links."
