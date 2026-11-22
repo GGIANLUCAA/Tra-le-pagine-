@@ -1,0 +1,142 @@
+{
+  "schema": "artvision_critico_v364_cranach_fountain_new_standard",
+  "artwork": {
+    "title": "The Fountain of Youth",
+    "artist": "Lucas Cranach the Elder",
+    "year": "1546",
+    "accession": "DE_smbGG_593",
+    "museum": "Staatliche Museen zu Berlin, Gemäldegalerie",
+    "object_url": "https://lucascranach.org/en/DE_smbGG_593/",
+    "museum_object_url": "https://search.smb.museum/object/obj-863713",
+    "source_page": "https://lucascranach.org/en/DE_smbGG_593/",
+    "image_name": "DE_smbGG_593_FR407_1999-04-23_Overall-001",
+    "source_base": "https://lucascranach.org/imageserver-2022/DE_smbGG_593_FR407/01_Overall/DE_smbGG_593_FR407_1999-04-23_Overall-001",
+    "photo_license": "CC BY 4.0, Cranach Digital Archive image download section",
+    "photo_credit": "Cranach Digital Archive / Staatliche Museen zu Berlin, Gemäldegalerie",
+    "image_source_expected": "authenticated source path and minimum 1600x1000 real source pixels; JPEG"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "secret_key_name": "ELEVENLABS_API_KEY",
+    "voice_id_secret_name": "Voceromeomarco",
+    "stability": 0.42,
+    "similarity_boost": 0.75,
+    "one_post_only": true
+  },
+  "music": {
+    "title": "Merry Go",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100731",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Merry%20Go.mp3",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100731"
+  },
+  "paragraphs": [
+    "Queste donne arrivano da sinistra. Alcune non riescono neppure a camminare e vengono trasportate fino all'acqua. Guardate cosa succede dall'altra parte della vasca.",
+    "Ne escono giovani. Cranach dipinge la trasformazione come una piccola storia da leggere con gli occhi, da sinistra a destra. E nel mezzo lascia tutto il tempo per osservare la fontana.",
+    "Non c'è nessuna spiegazione scientifica, naturalmente. Siamo nel millecinquecentoquarantasei. Un dipinto può immaginare ciò che nessun medico prometterebbe: ritrovare la giovinezza entrando in una piscina.",
+    "Ma guardiamo gli abiti, non soltanto l'acqua. A sinistra il viaggio è faticoso: carri, accompagnatori, persone che aspettano. A destra si viene accolte, vestite con eleganza, e la scena continua tra musica e festa.",
+    "Cranach organizza persino il paesaggio come un percorso. Le rocce sovrastano l'arrivo; oltre la vasca, prati e tavole imbandite allargano la scena. La fantasia ha una geografia precisa.",
+    "Riguardiamo il dipinto intero. La promessa di tornare giovani occupa il centro. Ma tutto il racconto vive ai suoi lati: la fatica dell'arrivo, e la leggerezza di chi riparte. È lì che Cranach ci tiene a guardare."
+  ],
+  "directorial_tags": [
+    "[observant, conversational]",
+    "[curious]",
+    "",
+    "[quiet, precise]",
+    "",
+    "[warm, thoughtful]"
+  ],
+  "directing_visuals": [
+    {
+      "kind": "arrival_left",
+      "start": [
+        0.21,
+        0.57,
+        0.72
+      ],
+      "end": [
+        0.21,
+        0.48,
+        0.77
+      ],
+      "semantic": "actual left-side elderly arrivals and companions, first image authentic painting"
+    },
+    {
+      "kind": "fountain_reveal",
+      "start": [
+        0.49,
+        0.59,
+        0.62
+      ],
+      "end": [
+        0.54,
+        0.53,
+        0.68
+      ],
+      "semantic": "the fountain and pool without closeups of unclothed bathers"
+    },
+    {
+      "kind": "painting_1546",
+      "start": [
+        0.5,
+        0.5,
+        0.41
+      ],
+      "end": [
+        0.5,
+        0.46,
+        0.43
+      ],
+      "semantic": "entire original painting and basin narrative, year attribution"
+    },
+    {
+      "kind": "clothing_right",
+      "start": [
+        0.81,
+        0.42,
+        0.7
+      ],
+      "end": [
+        0.8,
+        0.55,
+        0.83
+      ],
+      "semantic": "garments and elegantly dressed women at right, avoid body detail"
+    },
+    {
+      "kind": "landscape_left_to_right",
+      "start": [
+        0.2,
+        0.19,
+        0.8
+      ],
+      "end": [
+        0.81,
+        0.25,
+        0.77
+      ],
+      "semantic": "landscape visual geography from rocks at left to garden/table at right"
+    },
+    {
+      "kind": "final_whole",
+      "start": [
+        0.64,
+        0.52,
+        0.75
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "one smooth pullback to complete genuine painting with same title and artist bookend"
+    }
+  ],
+  "identity": "Critico V2: title in English 'The Fountain of Youth' and artist 'Lucas Cranach the Elder' both beginning and end; dark/gold V2 covers separate",
+  "no_auto_publish": true,
+  "commercial_rights_pending": true,
+  "special_restrictions": "Avoid close crops of nude figures. Narrate focus arrivals, the fountain, clothes, the landscape; frame remains genuine unedited painting."
+}
