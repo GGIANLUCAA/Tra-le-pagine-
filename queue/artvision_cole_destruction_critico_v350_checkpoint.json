@@ -7,15 +7,15 @@
   "museum": "New-York Historical",
   "accession": "1858.4",
   "variant": "critico_standard",
-  "status": "GH_ACTIONS_DISPATCH_CONFIRMED_MP4_NOT_YET_VERIFIED",
+  "status": "RETRY_DISPATCH_CONFIRMED_NO_MP4_VERIFIED_YET",
   "artistic_review": "PENDING",
   "owner_approved": false,
   "published": false,
   "rights_commercial_italy": "PENDING",
   "new_video_mp4_completed_confirmed": 0,
-  "github_run_id": 44981844607,
-  "github_run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/44981844607",
-  "github_trigger_commit": "6c133f81833c6dbb785fa4a42324ff9c196c6843",
+  "github_run_id": 44981936474,
+  "github_run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/44981936474",
+  "github_trigger_commit": "39d99de4dab4bb4368a82e95fa2e4ea56b412278",
   "pipeline": ".github/workflows/artvision-cole-critico-v350.yml",
   "script": "tools/artvision_critico_cole_destruction_v350.py",
   "config": "config/artvision_critico_cole_destruction_v350.json",
@@ -32,5 +32,10 @@
   "same_voice_standard_museum": true,
   "goal": "New Critico Standard variant of selected owner work, emotional spoken-language QA; prior Cinema/Cromatica untouched",
   "no_duplicate": "Do not dispatch another new voice post or rerender same variant unless this run is terminal and recovery path is verified",
-  "no_claims": "Production triggered only; no MP4, no checksum, no Gold, no publication claimed until GitHub artifact is verified"
+  "no_claims": "Production triggered only; no MP4, no checksum, no Gold, no publication claimed until GitHub artifact is verified",
+  "previous_failed_preflight_run": {
+    "run_id": 44981844607,
+    "reason": "Python IndentationError before preflight; source photo SHA verified; ZERO TTS POST",
+    "status": "NO_MP4"
+  }
 }
