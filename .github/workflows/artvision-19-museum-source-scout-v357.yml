@@ -1,0 +1,32 @@
+name: "ArtVision 19 | independent museum source scout V357"
+run-name: "ArtVision 19 | genuine original sources | next candidate"
+on:
+  push:
+    branches: [main]
+    paths: ["queue/artvision_19_source_scout_launch_20261122.json"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-19-museum-source-scout
+  cancel-in-progress: false
+jobs:
+  museum_sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow>=10,<13"
+      - name: Run institutional CMA Met Chicago original image preflight and checksums
+        run: python -u tools/artvision_19_independent_museum_source_scout.py
+      - name: Preserve preflight and source licenses for editorial decision
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_19_V357_INDEPENDENT_MUSEUM_SOURCE_SCOUT
+          path: output/artvision_19_museum_source_scout_20261122/*.json
+          retention-days: 30
+          if-no-files-found: warn
