@@ -55,7 +55,7 @@ def preflight(slug,folder):
  if not matched:raise RuntimeError("SOURCE_GATE_BYTES_SHA_OR_PIXELS_MISMATCH_"+slug)
  track_id=TRACKS[slug]
  picked=select_music(title=w["title"],artist=w["artist"],moods=w["moods"],pinned_track_id=track_id,
-                     duration=120,catalog=load_catalog())
+                     duration=80,catalog=load_catalog())
  music,proof=acquire_recording(picked["selected"])
  from shutil import copyfile
  copyfile(music,folder/"ORIGINAL_LICENSED_MUSIC.mp3")
