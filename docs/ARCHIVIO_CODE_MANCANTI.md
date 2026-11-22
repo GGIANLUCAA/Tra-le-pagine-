@@ -61,6 +61,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | File | Tipo | Numero record dichiarati |
 |---|---|---:|
 | [queue/alice_wonderland_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/alice_wonderland_20261028.json) | supporto | n.d. |
+| [queue/artvision_19_source_scout_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_source_scout_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_autoproduction_v31_state.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_autoproduction_v31_state.json) | supporto | 28 |
 | [queue/artvision_church_heart_andes_critico_v348_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_church_heart_andes_critico_v348_checkpoint.json) | checkpoint | n.d. |
