@@ -105,8 +105,9 @@
         "video_codec": "h264",
         "audio_codec": "aac",
         "artifact_zip": "ARTVISION_REDON_19_PRIVATE_REVIEW_V1",
-        "qa": "full_ffmpeg_decode_pass_and_zip_crc_pass",
-        "owner_review": "pending"
+        "qa": "TECH_ONLY_PASS_ARTISTIC_REJECT",
+        "owner_review": "REJECTED_OWNER_2026_11_22",
+        "count_as_finished": false
       },
       "work_count": 7,
       "duration_s": 61,
@@ -269,14 +270,13 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 5,
-  "next_artist_name": "Odilon Redon (REMAKE quality gate)",
+  "next_artist_number": 8,
+  "next_artist_name": "Léon Spilliaert",
   "last_cycle": {
     "artist": 5,
-    "result": "owner_artistic_rejection_redon_v1",
-    "mp4_count_technical": 1,
-    "mp4_count_approved": 0,
-    "action": "review + correct renderer from approved ArtVision; preserve old master as rejected",
+    "result": "OWNER_ARTISTIC_REJECTION",
+    "approved_new_mp4_count": 0,
+    "action": "Do not reuse V1; move to Léon Spilliaert with approved V339/V341 director; Redon V2 remake pending curated color sources",
     "published": false
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
@@ -288,5 +288,14 @@
     "gate": "PENDING_CORRECTED_RENDERER_VALIDATION",
     "report": "docs/ARTVISION_REDON_V1_ARTISTIC_REJECTION_20261122.md",
     "repeat_bad_style": false
+  },
+  "production_gate": {
+    "required": "approved V339/V341 Cinema director + identical title intro/outro + verified rights and musical mix + full decode + artistic frame comparison",
+    "forbidden_renderers": [
+      "tools/artvision_monograph_renderer_v1.py",
+      "tools/artvision_monograph_redon_cma_v1.py",
+      "tools/artvision_monograph_martini_v2.py"
+    ],
+    "owner_artistic_approval_required": true
   }
 }
