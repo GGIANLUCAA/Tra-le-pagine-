@@ -416,7 +416,7 @@ jobs:
                               cf('POST','/artifact-confirm',{'artifact':a['id']},json={'name':a['name'],'state':'private_review'})
                               audit['blocked_or_private']+=1
                               continue
-                          print('OWNER-APPROVED PUBLIC IMPORT:',a['name'],reason,flush=True)
+                          print('SITE_QA_RIGHTS_CLEARED_IMPORT:',a['name'],reason,flush=True)
                           downloaded+=1
                           for n in videos:
                               name=pathlib.PurePosixPath(n).name
