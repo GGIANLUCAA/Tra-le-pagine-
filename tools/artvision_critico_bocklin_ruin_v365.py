@@ -56,63 +56,55 @@ def directed_text():
     return "\n\n".join(((CONF["directorial_tags"][i]+" ") if CONF["directorial_tags"][i] else "")+p
                       for i,p in enumerate(CONF["paragraphs"]))
 def preflight():
-    # A faithful photographic reproduction of this museum painting has PDM status
-    # on its exact Wikimedia Commons file page. Direct Wikimedia cloud egress returns
-    # 429 to Actions; these proxies retrieve/resize that same original (no AI).
+    # Cleveland Museum of Art Open Access - exact accession CC0 photo.
     import urllib.parse
-    filename="Lucas Böcklin (der Ältere) (1472-1553) - Ruin by the Sea - 593 - Cleveland Museum of Art.jpg"
-    normalized=filename.replace(" ","_")
-    md=hashlib.md5(normalized.encode("utf-8")).hexdigest()
-    original_image="https://upload.wikimedia.org/wikipedia/commons/"+md[0]+"/"+md[:2]+"/"+urllib.parse.quote(normalized,safe="._-")
-    source_file_page="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(normalized,safe="._-")
-    q=urllib.parse.quote(original_image,safe="")
-    sources=[
-      "https://wsrv.nl/?url="+q+"&w=3200&output=jpg",
-      "https://images.weserv.nl/?url="+q+"&w=3200&output=jpg",
-    ]
-    errors=[];raw=None;used_url=None
-    for url in sources:
+    query=urllib.parse.urlencode({"q":ART["title"],"limit":100,"has_image":1})
+    api="https://openaccess-api.clevelandart.org/api/artworks/?"+query
+    result=session.get(api,timeout=45)
+    result.raise_for_status()
+    matches=[x for x in result.json().get("data",[]) if x.get("accession_number")==ART["accession"]]
+    assert len(matches)==1,"BLOCKED_CMA_ACCESSION_NOT_FOUND"
+    rec=matches[0]
+    assert rec.get("share_license_status")=="CC0","BLOCKED_CMA_RIGHTS_NOT_CC0"
+    assert rec.get("title")==ART["title"],"BLOCKED_CMA_TITLE_MISMATCH"
+    ims=rec.get("images") or {}
+    candidates=[(ims.get(k) or {}).get("url") for k in ("print","full","web")]
+    candidates=[u for u in candidates if u and u.startswith("https://openaccess-cdn.clevelandart.org/")]
+    candidates.append("https://openaccess-cdn.clevelandart.org/"+ART["accession"]+"/"+ART["accession"]+"_print.jpg")
+    raw=None; used_url=None;errors=[]
+    from io import BytesIO
+    for u in list(dict.fromkeys(candidates)):
         try:
-            b=get(url,450000,timeout=40)
-            from io import BytesIO
+            b=get(u,450000,timeout=65)
             with Image.open(BytesIO(b)) as im:
                 w,h=im.size
-                assert im.format=="JPEG","Source image not a JPEG"
-                assert w>=1700 and h>=1000,"Source too small: no upscale"
-                ratio=w/h
-                assert 1.35<ratio<1.80,"Wrong full painting aspect ratio"
-                assert np.asarray(im.convert("RGB")).std()>20,"Image source not usable"
-            raw=b;used_url=url;break
-        except Exception as e:errors.append(f"{url[:80]}: {repr(e)[:190]}")
-    if raw is None:raise RuntimeError("BLOCKED_MUSEUM_SOURCE_NO_VERIFIED_HIGH_RES: "+" | ".join(errors))
+                assert im.format=="JPEG","Not a JPEG"
+                assert w>=1600 and h>=2000,"Image too small for HQ"
+                assert w/h<0.95,"Wrong aspect for portrait artwork"
+                assert np.asarray(im.convert("RGB")).std()>20,"Image has insufficient detail"
+            raw=b;used_url=u;break
+        except Exception as e:
+            errors.append(u[:70]+": "+str(e)[:130])
+    if raw is None:raise RuntimeError("BLOCKED_CMA_VERIFIED_IMAGE_UNAVAILABLE: "+" | ".join(errors))
     original=ASSET/"ORIGINAL_CLEVELAND_1979_57_CC0.jpg"
     original.write_bytes(raw)
-    try:
-        music_bytes=get(MUSIC["official_url"],300000)
-    except Exception as official_error:
-        score_name="Unseen Horrors (ISRC USUAN1400043).mp3".replace(" ","_")
-        mdm=hashlib.md5(score_name.encode("utf-8")).hexdigest()
-        import urllib.parse
-        commons_score="https://upload.wikimedia.org/wikipedia/commons/"+mdm[0]+"/"+mdm[:2]+"/"+urllib.parse.quote(score_name,safe="._-")
-        try:music_bytes=get(commons_score,300000)
-        except Exception as commons_error:
-            raise RuntimeError(f"BLOCKED_MUSIC_OFFICIAL_AND_COMMONS: {official_error} | {commons_error}")
-    music=ASSET/SCORE_BASENAME;music.write_bytes(music_bytes)
+    audio=get(MUSIC["official_url"],300000,timeout=65)
+    music=ASSET/SCORE_BASENAME;music.write_bytes(audio)
     p=probe(music)
-    assert any(st.get("codec_name")=="mp3" for st in p["streams"])
-    assert float(p["format"]["duration"])>=70
+    assert any(x.get("codec_name")=="mp3" for x in p["streams"]),"Music not recorded MP3"
+    assert float(p["format"]["duration"])>=70,"Music too short"
     info={"verified":True,
       "source":{"object":"1979.57","museum":ART["museum"],"accession":ART["accession"],
-        "image_url":used_url,"reference":ART["source_page"],"original_commons_file":source_file_page,
-        "photo_license":"Wikimedia Commons faithful-reproduction Public Domain Mark 1.0 photo transported via image proxy; audit still pending.",
-        "photo_credit":"Staatliche Museen zu Berlin, Cleveland Museum of Art / Cleveland Museum of Art",
+        "image_url":used_url,"reference":ART["source_page"],
+        "photo_license":"CC0 — Cleveland Museum of Art Open Access",
+        "photo_credit":"The Cleveland Museum of Art",
         "w":w,"h":h,"bytes":len(raw),"sha256":sha(raw),"object_url":ART["object_url"]},
       "music":{"url":MUSIC["official_url"],"isrc":MUSIC["isrc"],"license":MUSIC["license"],
-        "title":MUSIC["title"],"sha256":sha(music_bytes),
-        "bytes":len(music_bytes),"duration":float(p["format"]["duration"])},
+        "title":MUSIC["title"],"sha256":sha(audio),"bytes":len(audio),
+        "duration":float(p["format"]["duration"])},
       "no_paid_calls_in_preflight":True,
-      "variant":"NEW Critico Standard V365; previous owners' masters untouched",
-      "sources":{"museum":ART["museum_object_url"],"cda":ART["object_url"],"score_license":MUSIC["source"]}}
+      "variant":"NEW Critico Standard V365, previous masters untouched",
+      "sources":{"museum":ART["object_url"],"score_license":MUSIC["source"]}}
     dump(ASSET/"PREFLIGHT.json",info)
     print("V365_BOCKLIN_RUIN_PREFLIGHT_PASS",w,h,len(raw),sha(raw),used_url,flush=True)
     return info
@@ -227,7 +219,7 @@ def render(mode):
     w,h=(1080,1920) if mode=="hd" else (2160,3840)
     preflight=json.loads((ASSET/"PREFLIGHT.json").read_text())
     vreport=json.loads((TTS/"VOICE_REPORT.json").read_text())
-    orig=ASSET/"ORIGINAL_CLEVELAND_1979.57_PDM.jpg";music=ASSET/SCORE_BASENAME
+    orig=ASSET/"ORIGINAL_CLEVELAND_1979_57_CC0.jpg";music=ASSET/SCORE_BASENAME
     wav=TTS/"MARCO_ROMEO_V365_ONE_TAKE.mp3"
     assert all(p.is_file() for p in (orig,music,wav))
     assert sha(orig.read_bytes())==preflight["source"]["sha256"]
