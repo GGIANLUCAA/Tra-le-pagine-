@@ -96,14 +96,29 @@
       "target_variant": "Critico Standard",
       "reason": "Cinema Standard V353 already produced and owner approved; explain trompe-l'oeil as actual artifact using factual observations",
       "existing_variant_checkpoint": "queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json",
-      "production_status": "V359_LOCKED_SOURCE_AND_VOICE_NOT_YET_RENDERED",
+      "production_status": "V359_VOICE_COMPLETE_HD_RENDER_IN_PROGRESS",
       "review_status": "NOT_SUBMITTED",
       "owner_approval_for_existing": "YES; prior Cinema approved",
       "new_workflow": ".github/workflows/artvision-gijsbrechts-reverse-critico-v359.yml",
       "new_config": "config/artvision_critico_gijsbrechts_reverse_v359.json",
       "new_script": "tools/artvision_critico_gijsbrechts_reverse_v359.py",
       "new_dispatch_file": "queue/artvision_gijsbrechts_reverse_critico_v359_dispatch.json",
-      "status_detail": "New source-authenticated Critico source and script ready; one-shot workflow push to be dispatched; NO MP4 counted yet"
+      "status_detail": "Preflight and 1 ElevenLabs voice success; MP4 rendering not yet verified; count stays 2.",
+      "run_id": 45037341013,
+      "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45037341013",
+      "voice": {
+        "speaker": "Marco Romeo",
+        "model": "eleven_v4",
+        "sha256": "b502ce57d2978f8476718a78518f0c1c5f42c60cff0520c9b93c7c70caf27976",
+        "duration_seconds": 62.72,
+        "artifact_id": 14760526064,
+        "tts_posts": 1,
+        "account_used_before": 5726,
+        "account_used_after_immediate": 5726,
+        "account_credits_may_post_later": true,
+        "no_more_tts_posts": true
+      },
+      "preflight_artifact_id": 14760177851
     },
     {
       "priority": 4,
