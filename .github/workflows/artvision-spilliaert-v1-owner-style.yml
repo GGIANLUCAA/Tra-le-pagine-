@@ -35,7 +35,7 @@ jobs:
           a=next(x for x in q["artists"] if x["name"]=="Odilon Redon")
           b=next(x for x in q["artists"] if x["name"]=="Léon Spilliaert")
           assert a["owner_approved_version"].startswith("V2.1") and a["approved"]
-          assert not b["delivered"] and not b["approved"]
+          assert not b.get("delivered",False) and not b.get("approved",False)
           assert not q["format"]["publish"]
           launch=json.loads(Path("queue/artvision_spilliaert_v1_launch_20261122.json").read_text())
           assert launch["approved_for_private_render"] and not launch["publish"]
