@@ -1,0 +1,37 @@
+name: "ArtVision V364 · Cranach official image preflight"
+on:
+  push:
+    branches: [main]
+    paths: ["queue/artvision_v364_cranach_probe_trigger.json"]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Direct official CDA photo source probe, zero credits
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error, io, struct, json, hashlib
+          root="https://lucascranach.org/imageserver-2022/DE_smbGG_593_FR407/01_Overall/DE_smbGG_593_FR407_1999-04-23_Overall-001"
+          roots=[root,root[:-4]]
+          candidates=[r+s+".jpg" for r in roots for s in ("-l","-m","-xl","-original","","-s")]
+          results=[]
+          for url in candidates:
+            try:
+              req=urllib.request.Request(url,headers={"User-Agent":"ArtVision-Research/1.0 (CC-BY-4.0 verified metadata)"})
+              with urllib.request.urlopen(req,timeout=12) as f:
+                head=f.read(65536)
+                typ=f.headers.get('Content-Type','')
+                size=f.headers.get('Content-Length','?')
+                status=f.status
+              out={"url":url,"status":status,"type":typ,"reported_size":size,"first64k":len(head),"sha_prefix":hashlib.sha256(head).hexdigest()[:16]}
+            except Exception as e:
+              out={"url":url,"error":str(e)[:180]}
+            results.append(out)
+            print("SOURCE_CANDIDATE",json.dumps(out),flush=True)
+          good=[x for x in results if 'error' not in x and 'image' in x['type'] and int(x['reported_size'] if x['reported_size'].isdigit() else '0')>400000]
+          print("PROBE_RESULT",json.dumps({"good":good,"count":len(good)}),flush=True)
+          PY
