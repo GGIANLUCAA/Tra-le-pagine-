@@ -45,17 +45,33 @@
       "target_variant": "Critico Standard",
       "reason": "Cinema Standard V352 already produced and owner approved; new narrated Critico Standard, describe actual reversible still-life painting, no invented facts",
       "existing_variant_checkpoint": "queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json",
-      "production_status": "SOURCE_AND_TTS_PREFLIGHT_LOCKED_RUN_NOT_YET_VERIFIED",
+      "production_status": "VOICE_ONE_TAKE_READY_RENDER_RUNNING",
       "review_status": "NOT_SUBMITTED",
       "owner_approval_for_existing": "YES; prior Cinema approved",
       "new_workflow": ".github/workflows/artvision-arcimboldo-cook-critico-v358.yml",
       "new_script": "tools/artvision_critico_arcimboldo_cook_v358.py",
       "new_config": "config/artvision_critico_arcimboldo_cook_v358.json",
       "new_dispatch_file": "queue/artvision_arcimboldo_cook_critico_v358_dispatch.json",
-      "status_detail": "GitHub Actions run 45033332603 in_progress, source and music preflight; no MP4 yet",
+      "status_detail": "Preflight passed; one paid voice response verified SHA and stored artifact. HD render in progress; new MP4 count remains zero until validated.",
       "dispatch_run_id": 45033332603,
       "dispatch_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45033332603",
-      "dispatch_commit": "4898b1f8954ed128206dbe00f7d9badbf435a17a"
+      "dispatch_commit": "4898b1f8954ed128206dbe00f7d9badbf435a17a",
+      "voice": {
+        "artifact_id": 14757754415,
+        "sha256": "bd9e50dbb7f3a3692f707705edc5831afd730274a60d1c2175afcb88a4be0bf3",
+        "duration_s": 64.48,
+        "tts_post_count": 1,
+        "model": "eleven_v4",
+        "speaker": "Marco Romeo",
+        "account_used_before": 5275,
+        "account_used_after_immediate": 5275,
+        "possible_delayed_charge": true,
+        "no_second_post": true
+      },
+      "preflight": {
+        "status": "PASS",
+        "asset_artifact_id": 14758881963
+      }
     },
     {
       "priority": 3,
