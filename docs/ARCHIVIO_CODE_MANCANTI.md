@@ -149,6 +149,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_owner_30_render_checkpoint_20261117_sadko_cinema_museum.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_30_render_checkpoint_20261117_sadko_cinema_museum.json) | checkpoint | n.d. |
 | [queue/artvision_owner_30_render_checkpoint_20261117_storm_spirits_cinema_museum.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_30_render_checkpoint_20261117_storm_spirits_cinema_museum.json) | checkpoint | n.d. |
 | [queue/artvision_owner_checkpoint_20261107_v210.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_checkpoint_20261107_v210.json) | checkpoint | n.d. |
+| [queue/artvision_owner_continuous_production_approval_policy_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_continuous_production_approval_policy_20261122.json) | supporto | n.d. |
 | [queue/artvision_owner_museum_feedback_20261109.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_museum_feedback_20261109.json) | supporto | n.d. |
 | [queue/artvision_owner_selected_ten_20261102.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_selected_ten_20261102.json) | principale | 10 |
 | [queue/artvision_redon_v2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_redon_v2_launch_20261122.json) | supporto | n.d. |
