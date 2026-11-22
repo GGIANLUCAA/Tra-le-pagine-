@@ -1,0 +1,72 @@
+{
+  "schema": "ArtVision_V350_Golden_Stairs_missing_critico_checkpoint",
+  "created_date": "2026-11-22",
+  "work": {
+    "artist": "Edward Burne-Jones",
+    "title": "The Golden Stairs",
+    "year": 1880,
+    "museum": "Tate Britain",
+    "accession": "N04005",
+    "position_owner_30": 12
+  },
+  "slot": "CRITICO_STANDARD_NEW_VARIANT",
+  "existing_cinema_standard_status": "ALREADY_RENDERED_DO_NOT_OVERWRITE",
+  "source": {
+    "photographer": "Sailko",
+    "license": "CC BY 3.0 attribution required",
+    "source": "https://commons.wikimedia.org/wiki/File:Edward_coley_burne-jones,_the_golden_stairs,_1880.jpg",
+    "archived_photo_from_prior_cinema_artifact_id": 13745888685,
+    "original_pixels": [
+      2658,
+      4986
+    ],
+    "sha256": "1aae2c1476ecf08f0dbf53b3d97d176dca34f1005ec1b32189b61907e346a108",
+    "original_bytes": 8259955
+  },
+  "music": {
+    "title": "Dreams Become Real",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1500027",
+    "license": "CC BY 4.0",
+    "sha256": "a8ea5df5f969ed8d898af7fe07eb4712233f03e9d83f7ebcc88d1c851f3171b0",
+    "recording_duration_s": 410.07
+  },
+  "voice": {
+    "engine": "ElevenLabs eleven_v4",
+    "voice": "Marco Romeo",
+    "one_post": true,
+    "sha256": "8c6ad669a8ca8c3132bdd0792f55b2217872cc456a7fa74dfe12b796bcb36fd0",
+    "duration_s": 68.64,
+    "character_use_before": 4018,
+    "after_immediate": 4018,
+    "delayed_usage": "NOT_YET_VERIFIED",
+    "reuse_for_museum": true
+  },
+  "direction": {
+    "script_words": 171,
+    "paragraph_count": 6,
+    "brief": "18 instrument-bearing figures on winding staircase, no fixed allegory; portrait artwork authentic",
+    "title_intro_outro": "same Critico V2 asset",
+    "voice_target_lufs": -16,
+    "music_target_lufs": -38,
+    "no_ghosting": true
+  },
+  "github": {
+    "run_id": 44981638922,
+    "workflow": ".github/workflows/artvision-golden-stairs-critico-v350.yml",
+    "branch": "feature/artvision-critico-v350-golden-stairs-20261122",
+    "source_preflight": "PASS",
+    "voice_one_take": "PASS",
+    "hd": "RENDER_IN_PROGRESS",
+    "four_k": "QUEUED"
+  },
+  "delivery": {
+    "completed_new_mp4": 0,
+    "status": "RENDER_IN_PROGRESS_NOT_DELIVERED",
+    "review": "OWNER_ARTISTIC_REVIEW_PENDING",
+    "published": false,
+    "rights": "TERRITORIAL_COMMERCIAL_REUSE_REVIEW_PENDING",
+    "cinema_master_untouched": true
+  },
+  "note": "Started as inline run-now of existing hourly owner ArtVision 4x1 automation after explicit request, not a new automation. Update this checkpoint ONLY after actual MP4/artifact full decode and file delivery."
+}
