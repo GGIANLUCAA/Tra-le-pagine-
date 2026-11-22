@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-22",
+  "source": "automation",
+  "next_artist": "Jean Delville",
+  "goal": "find six high-resolution museum originals under CC0, continue candidate fallback",
+  "no_publication": true,
+  "no_spend": true,
+  "checks": [
+    "institutional API artist matching",
+    "CC0 rights",
+    "actual downloaded bytes",
+    "image dimensions",
+    "SHA256"
+  ],
+  "notes": "Source scout only, no video count without full render"
+}
