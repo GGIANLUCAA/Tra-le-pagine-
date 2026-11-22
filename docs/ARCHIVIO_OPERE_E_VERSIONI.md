@@ -93,7 +93,7 @@ Questi stati non implicano pubblicazione né playback.
 | Salvator Rosa | Scenes of Witchcraft: Evening | c. 1645–49 | — | — | C | — | Non abbinato |
 | Salvator Rosa | Scenes of Witchcraft: Night | c. 1645–49 | — | — | C | — | Non abbinato |
 | Sir Edward Burne-Jones | The Love Song | 1868–1877 | — | — | C | — | Non abbinato |
-| Thomas Cole | The Course of Empire: Destruction | 1836 | — | — | D | D | Non abbinato |
+| Thomas Cole | The Course of Empire: Destruction | 1836 | C | — | D | D | Non abbinato |
 | Thomas Cole | The Titan's Goblet | 1833 | — | — | — | — | Non abbinato |
 | Thomas Cole | The Voyage of Life: Manhood | 1842 | B | B | D | C | Non abbinato |
 | Utagawa Hiroshige | Plum Garden at Kameido | ? | — | — | — | — | Non abbinato |
@@ -991,7 +991,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: 1836; Museo: New-York Historical
 - Code: selezione_30, checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: queue/artvision_cole_destruction_critico_v350_checkpoint.json [UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF]
+- critico_standard: in_coda_o_preflight; prove: queue/artvision_cole_destruction_critico_v350_checkpoint.json [TECH_QA_PASS_OWNER_ARTISTIC_REVIEW_PENDING]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_owner_30_render_checkpoint_20261110_cole_destruction.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
 - cinema_museum: render_documentato; prove: queue/artvision_owner_30_museum_checkpoint_20261117_cole_destruction.json [RENDERED_TECH_QA_ARTISTIC_REVIEW_PENDING]
