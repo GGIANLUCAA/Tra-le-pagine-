@@ -209,3 +209,4 @@ La dimensione indica il file di documentazione, non il video.
 | [docs/productions/2026-11-22-four-critico-next-scripts-preflight.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-22-four-critico-next-scripts-preflight.md) | .md | 5224 |
 | [docs/productions/2026-11-22-gerome-duel-critico-v352-hourly.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-22-gerome-duel-critico-v352-hourly.md) | .md | 5289 |
 | [docs/productions/2026-11-22-golden-stairs-v350-critico-hourly.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-22-golden-stairs-v350-critico-hourly.md) | .md | 4989 |
+| [docs/productions/2026-11-22-vonmax-critico-testuale-owner-approvazione.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-22-vonmax-critico-testuale-owner-approvazione.md) | .md | 1559 |
