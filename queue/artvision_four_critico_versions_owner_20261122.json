@@ -4,7 +4,7 @@
   "owner_automation_id": "6adca191603c8191a90d5190901cd034",
   "intent": "Produce one new Critico d'Arte video variant for each of four recently owner-approved works; avoid duplicate already-produced formats; preserve existing approved masters",
   "target_count_new_mp4": 4,
-  "created_count_new_mp4": 0,
+  "created_count_new_mp4": 1,
   "policy": {
     "no_duplicate_tts": true,
     "no_extra_paid_credits": true,
@@ -26,9 +26,17 @@
       "target_variant": "Critico Museum",
       "reason": "Critico Standard V352 already produced and delivered; new Museum must reuse same source painting, same exact narration/voice recording with same SHA, documented Walters Art Museum object, physical dimensions and credible exhibition; never duplicate Standard",
       "existing_variant_checkpoint": "queue/artvision_gerome_duel_critico_v352_checkpoint.json",
-      "production_status": "QUEUED_NOT_RENDERED",
-      "review_status": "NOT_SUBMITTED",
-      "owner_approval_for_existing": "YES; prior Critico Standard approved"
+      "production_status": "NEW_HD_ANDROID_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+      "review_status": "OWNER_ART_REVIEW_PENDING",
+      "owner_approval_for_existing": "YES; prior Critico Standard approved",
+      "new_checkpoint": "queue/artvision_gerome_duel_critico_museum_v355_checkpoint.json",
+      "sha256_fullhd": "106950dae6e9830496a1fac2bb56c3aa87d6d505d3f3e7c86b0b849e72717e02",
+      "sha256_android": "cb37d1735599886cc3ba5cabf986044f72841ecd717be023cf8761da151f2772",
+      "duration_seconds": 69.067,
+      "delivered_in_chat": true,
+      "artifact_availability": "CHAT_SANDBOX_ONLY_NO_PERMANENT_GITHUB_FILE",
+      "full_decode_and_zip_crc_pass": true,
+      "reused_v352_exact_aac_sha256": "d7e734741d6debb8fc01827d085c4715db61ad1fc5e2dfb9fee47f90b379b9ed"
     },
     {
       "priority": 2,
@@ -64,5 +72,8 @@
       "owner_approval_for_existing": "YES; prior Cinema approved"
     }
   ],
-  "note": "All slots are requested but NOT marked produced. Owners' approval of previous videos does not imply approval of any newly generated narrated versions. Check current LIVE checkpoints before lock/render and write produced MP4 SHA, source licenses, ZIP CRC, QA only after completion. Do not repurpose other separate ArtVision, La Storia Rivive, Cinema Reale tasks."
+  "note": "All slots are requested but NOT marked produced. Owners' approval of previous videos does not imply approval of any newly generated narrated versions. Check current LIVE checkpoints before lock/render and write produced MP4 SHA, source licenses, ZIP CRC, QA only after completion. Do not repurpose other separate ArtVision, La Storia Rivive, Cinema Reale tasks.",
+  "next_slot_priority": 2,
+  "next_action": "Produce Critico Standard for The Cook, then Gijsbrechts Reverse, then von Max Monkeys; verify credits and content gates and do not repeat V355 Museum or approved Cinema",
+  "updated_date": "2026-11-22"
 }
