@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "project": "Video Library Studio",
+  "updated_at": "2026-11-22T23:58:00Z",
+  "source_policy": "Existing monitoring automation remains every four hours. This register is a PR-only checkpoint, not proof of live deployment.",
+  "latest_live_evidence": {
+    "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45085984949",
+    "tested_from": "GitHub Actions runner, public unauthenticated HTTPS",
+    "observed_at": "2026-11-22T23:57:30Z",
+    "site_catalog_http": 200,
+    "samples": [
+      {
+        "key": "ARTVISION_LEON_SPILLIAERT_V1_1_FULLHD.mp4",
+        "listed_in_guest_catalog": true,
+        "guest_range_status": 206,
+        "content_range": "bytes 0-1023/39768861",
+        "sample_bytes_read": 1024,
+        "publication_clearance": "PENDING"
+      },
+      {
+        "key": "ARTVISION_KHNOPFF_V361_ANDROID.mp4",
+        "listed_in_guest_catalog": true,
+        "guest_range_status": 206,
+        "content_range": "bytes 0-1023/5935637",
+        "sample_bytes_read": 1024,
+        "publication_clearance": "PRIVATE_NOT_PUBLISHED"
+      }
+    ]
+  },
+  "previous_complete_inventory": {
+    "date": "2026-11-22",
+    "total_objects": 6607,
+    "mp4_objects": 775,
+    "jpeg_objects": 1089,
+    "mp4_not_hidden": 591,
+    "mp4_hidden": 184,
+    "note": "Previous full 7-page R2 scan; not re-measured for this commit."
+  },
+  "defects": [
+    {
+      "id": "VLS-P0-20261122-PUBLIC-PRIVATE-MP4",
+      "status": "OPEN",
+      "severity": "P0",
+      "first_detected": "2026-11-22",
+      "last_detected": "2026-11-22T23:57:30Z",
+      "component": "Guest /api/catalog, /api/files, /api/metadata, /watch, /media, /download and card/info routes",
+      "evidence": "Public runner returned 206 bytes 0-1023 for two not-cleared MP4, both listed in guest catalog. R2 manage.json lacks hidden flags for exact keys; site Worker deployment from 2026-11-12 has hidden-only access gate.",
+      "limitations": "Two positive samples prove exposure of those keys, not every private key. PR-only test PASS does not equal live protection.",
+      "root_cause": "Fail-open default for absent hidden/metadata/rights manifest and direct URL bypass.",
+      "attempts": 1,
+      "patch_branch": "fix/vls-api-files-guest-private-20261122",
+      "patch_commit": "1bab25495e3593b9e6987b9180136b6dc992b16e",
+      "pull_request": "https://github.com/GGIANLUCAA/Tra-le-pagine-/pull/384",
+      "issue": "https://github.com/GGIANLUCAA/Tra-le-pagine-/issues/383",
+      "tests": "Offline guest stream/list/watch/download/Range regression PASS in GitHub Actions #45085984949; live guest exposure PROVEN; no live change.",
+      "next_action": "Safely quarantine the exact unapproved video keys via reversible hidden flags with documented manifest backup, readback, rollback and public guest Range=404 tests; then review/test a minimal Worker rollout from #384 before deploy.",
+      "next_review_date": "2026-11-23"
+    },
+    {
+      "id": "VLS-P2-20261122-V361-UNENRICHED",
+      "status": "BLOCKED",
+      "severity": "P2",
+      "first_detected": "2026-11-22",
+      "last_detected": "2026-11-22",
+      "component": "Cloudflare R2 catalog/info.json; ArtVision 5 films V361 Android/FullHD",
+      "evidence": "10 authentic MP4 and corresponding JPEG exist in public bucket from importer run 45074274034, but 10 metadata entries are missing. Production manifest states PRIVATE_NOT_PUBLISHED.",
+      "limitations": "R2 physical existence and QA reports do not prove commercial/site-publication rights or usable player.",
+      "root_cause": "GitHub import path bypasses positive per-hash public release proof for recent artifacts.",
+      "attempts": 0,
+      "pull_request": "https://github.com/GGIANLUCAA/Tra-le-pagine-/pull/348",
+      "tests": "Fail-closed import gate CI PASS #45081014690; draft only.",
+      "next_action": "Secure current accidentally accessible files first, verify exact rights/license and QA, and only then run metadata enrich/release if authorized.",
+      "next_review_date": "2026-11-23"
+    },
+    {
+      "id": "VLS-P2-20261116-LIBRARY-FILE-EGRESS",
+      "status": "BLOCKED",
+      "severity": "P2",
+      "first_detected": "2026-11-16",
+      "last_detected": "2026-11-22",
+      "component": "ChatGPT Library-only MP4 -> Video Library Studio Import",
+      "evidence": "Issue #321 confirms BLOCKED_FILE_EGRESS; fake fileParams, Library ids and materialized file paths are rejected.",
+      "limitations": "300 recent Library video files had 278 nonexact R2 names; they include private reviews, alternative versions and source/provini, not 278 confirmed missing public films.",
+      "root_cause": "Platform file transfer boundary; not a GitHub artifact storage failure.",
+      "attempts": 0,
+      "issue": "https://github.com/GGIANLUCAA/Tra-le-pagine-/issues/321",
+      "tests": "Read-only comparison against R2 and some Drive/Dropbox matches; no upload.",
+      "next_action": "Use only genuine already-authorized copies from GitHub/Drive/Dropbox with exact SHA; do not retry fake fileParams. Report Library-only items as blocked.",
+      "next_review_date": "2026-11-23"
+    }
+  ]
+}
