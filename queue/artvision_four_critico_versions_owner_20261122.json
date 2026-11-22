@@ -4,7 +4,7 @@
   "owner_automation_id": "6adca191603c8191a90d5190901cd034",
   "intent": "Produce one new Critico d'Arte video variant for each of four recently owner-approved works; avoid duplicate already-produced formats; preserve existing approved masters",
   "target_count_new_mp4": 4,
-  "created_count_new_mp4": 3,
+  "created_count_new_mp4": 4,
   "policy": {
     "no_duplicate_tts": true,
     "no_extra_paid_credits": true,
@@ -96,8 +96,8 @@
       "target_variant": "Critico Standard",
       "reason": "Cinema Standard V353 already produced and owner approved; explain trompe-l'oeil as actual artifact using factual observations",
       "existing_variant_checkpoint": "queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json",
-      "production_status": "NEW_HD_AND_ANDROID_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
-      "review_status": "OWNER_ART_REVIEW_PENDING",
+      "production_status": "NEW_HD_AND_ANDROID_MP4_TECH_QA_PASS_OWNER_APPROVED",
+      "review_status": "OWNER_APPROVED",
       "owner_approval_for_existing": "YES; prior Cinema approved",
       "new_workflow": ".github/workflows/artvision-gijsbrechts-reverse-critico-v359.yml",
       "new_config": "config/artvision_critico_gijsbrechts_reverse_v359.json",
@@ -135,13 +135,18 @@
       "target_variant": "Critico Standard",
       "reason": "Cinema Standard V354 already produced and owner approved; Critico should develop genuinely distinctive critique based on real painting details",
       "existing_variant_checkpoint": "queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json",
-      "production_status": "QUEUED_NOT_RENDERED",
-      "review_status": "NOT_SUBMITTED",
-      "owner_approval_for_existing": "YES; prior Cinema approved"
+      "production_status": "NEW_FULLHD_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+      "review_status": "OWNER_ART_REVIEW_PENDING",
+      "owner_approval_for_existing": "YES; prior Cinema approved",
+      "new_variant_checkpoint": "queue/artvision_vonmax_monkeys_critico_v360_checkpoint.json",
+      "run_id": 45045149956,
+      "artifact_id": 14763144342,
+      "video_sha256": "9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05",
+      "delivery_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45045149956/artifacts/14763144342"
     }
   ],
-  "note": "All slots are requested but NOT marked produced. Owners' approval of previous videos does not imply approval of any newly generated narrated versions. Check current LIVE checkpoints before lock/render and write produced MP4 SHA, source licenses, ZIP CRC, QA only after completion. Do not repurpose other separate ArtVision, La Storia Rivive, Cinema Reale tasks.",
-  "next_slot_priority": 4,
-  "next_action": "Create NEW Gabriel von Max Monkeys as Judges of Art Critico Standard, from approved Cinema V354; verify original photo rights, included Eleven credits and title safe zone; no duplicates.",
+  "note": "All slots are requested but NOT marked produced. Owners' approval of previous videos does not imply approval of any newly generated narrated versions. Check current LIVE checkpoints before lock/render and write produced MP4 SHA, source licenses, ZIP CRC, QA only after completion. Do not repurpose other separate ArtVision, La Storia Rivive, Cinema Reale tasks.\nV360 Gabriel von Max Monkeys as Judges of Art Critico Standard completed on GitHub Actions run 45045149956 (69.3s, verified MP4 SHA256 9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05). Quartet now 4/4. Artistic reviews independent from next video production. Owner later approved Gijsbrechts V359.",
+  "next_slot_priority": null,
+  "next_action": "Owner quartet complete 4/4, NEVER rerender quartet masters. On next existing hourly cycle select a genuinely new missing Critico slot from research/artvision_owner_selected_29_critico_future_20261122.json (avoid completed/locked artist+work+variant), perform original photo rights, included voice credits and technical/artistic QA, produce real MP4; review of V360 pending does not block production. No auto-publishing or new automation.",
   "updated_date": "2026-11-22"
 }
