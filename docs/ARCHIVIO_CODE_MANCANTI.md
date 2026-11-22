@@ -83,6 +83,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_monografie_19_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monografie_19_owner_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_martini_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_martini_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_monograph_redon_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_redon_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_museum_scale_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_museum_scale_s01_20261028.json) | supporto | n.d. |
 | [queue/artvision_music20_gallery_two_real_audio_remixes_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_music20_gallery_two_real_audio_remixes_20261113.json) | supporto | n.d. |
 | [queue/artvision_new_series_20261114.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_new_series_20261114.json) | principale | 5 |
