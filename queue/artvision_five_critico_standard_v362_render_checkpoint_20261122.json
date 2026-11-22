@@ -1,0 +1,92 @@
+{
+  "schema": "artvision-five-critico-standard-rework-completed-v362",
+  "date": "2026-11-22",
+  "owner_request": "Rifare cinque precedenti V360/V3601 text-only come Critico d'Arte Standard, con voce già scelta e regole V343-V356",
+  "old_bad_versions": {
+    "status": "OWNER_DEFECT_REPORTED_REWORK_REQUIRED",
+    "note": "V360/V3601 textual were not the intended narrated Critico Standard, preserved and never counted as valid Standard"
+  },
+  "new_five": {
+    "format": "CRITICO_DARTE_STANDARD_NARRATED",
+    "voice": "ElevenLabs eleven_v4 Marco Romeo one original take per artwork",
+    "image": "original Cleveland Museum of Art CC0 verified pixels & SHA256 each",
+    "music": "real V330 licensed originals, subdued beneath speech",
+    "design": "Critico V2 genuine artwork beginning/end identical English title + artist, safe bounds, no descriptive text overlays",
+    "full_hd": "1080x1920 H264/AAC, natural camera work synchronized to actual narration",
+    "complete_count": 5,
+    "voice_acquisition_github_run_id": 45068502024,
+    "voice_assets_github_run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45068502024",
+    "voice_asset_ids": {
+      "ghost_story": 14772705820,
+      "sophonisba": 14772347344,
+      "twilight": 14772636267,
+      "redon": 14772706163,
+      "buckingham": 14771773992
+    },
+    "delivery": "CHAT_SANDBOX_ONLY",
+    "github_new_mp4_binary_storage": false,
+    "chatgpt_library_upload": "NOT_ATTEMPTED_V362_LIBRARY_FULL_PREVIOUS_RUN",
+    "published": false,
+    "gold": false,
+    "commercial_rights": "PENDING",
+    "android_real_device_test": "NOT_TESTED",
+    "owner_artistic_review": "PENDING",
+    "automations_or_schedule_created_or_changed": false,
+    "qa": "FULL_H264_AAC_FFMPEG_DECODE_PASS, EACH_ANDROID_ZIP_CRC_PASS, SHA256_VERIFIED, COVER_SAFEZONE_AND_CONTACT_SHEET_VISUAL_CHECK",
+    "works": [
+      {
+        "id": "ghost_story",
+        "title": "The Ghost Story",
+        "artist": "Walter MacEwen",
+        "seconds": 72,
+        "source_sha256": "dd0dca5210d5064d87ca883f444bd7cfe181a0593be4cf848b98e1a9cc2bb8e0",
+        "voice_sha256": "462902dfc74cc4b580e2df575e40591195f2c2194164ec1b421cd0fb65a2de6d",
+        "full_hd_mp4_sha256": "221c41345a5f9bde0bedb776b035d3a7c2e89873ae0ece3503dc311accfe1c8c"
+      },
+      {
+        "id": "sophonisba",
+        "title": "The Death of Sophonisba",
+        "artist": "attributed to Pierre Guérin",
+        "seconds": 67.25,
+        "source_sha256": "b02a5c220b50d97ae851ff46c8b90901be2a19fdacdc5b9cbfc391905d31203f",
+        "voice_sha256": "fea72dab50a1091f7502201ce4208b09c5948dcbe40d47d4779ff7ff9b9ab94d",
+        "full_hd_mp4_sha256": "5d8741bd567b7cfbbd2582c2b28fe23dd1d6aa71844da67887db335bb7480e2a"
+      },
+      {
+        "id": "twilight",
+        "title": "Twilight in the Wilderness",
+        "artist": "Frederic Edwin Church",
+        "seconds": 74.542,
+        "source_sha256": "6f8de26b3dbe8823fb70dc4d01d680607b11cf5ca628d951448429d0f5a78dbc",
+        "voice_sha256": "e5d8fd56ff8f3aad2ebe4f813892b5da493ec4b34bee8e2fa57ba9d39557a444",
+        "full_hd_mp4_sha256": "74f8bce2027012ce0a0ad35470d0129a8dad4e22695b040df849a161452667a7"
+      },
+      {
+        "id": "redon",
+        "title": "Below, I Saw the Vaporous Contours of a Human Form",
+        "artist": "Odilon Redon",
+        "seconds": 63.333,
+        "source_sha256": "f37d7ed1063e12c0b2bbb1b3336e9b30f081d336cdccd7245f5ea382a50f94c9",
+        "voice_sha256": "83e2158bbe13bdea00603172c140203a56a27ac204cce255bd065dc736200ccd",
+        "full_hd_mp4_sha256": "98aa976d8696ac525782d7fd6dd9b2793ad094b9d7193c2a8e150922f7c99386"
+      },
+      {
+        "id": "buckingham",
+        "title": "The Life of Buckingham",
+        "artist": "Augustus Leopold Egg",
+        "seconds": 80.542,
+        "source_sha256": "193eb6b3c32d37d3941bded1840922c127fed680af1bacb9d4e660170fc8da9a",
+        "voice_sha256": "df367987e8046d154ff0b2a45315cbf3eb883b007cca684eb14347048202372c",
+        "full_hd_mp4_sha256": "42b64a4a64ccd873745dd2e3736df533266776848e81ac49b092a36907c070da"
+      }
+    ],
+    "combined_chat_zip": {
+      "filename": "CINQUE_CRITICO_DARTE_STANDARD_V362_CONSEGNA_COMPLETA.zip",
+      "bytes": 228478071,
+      "sha256": "f8f51dffd5b67049966ea630ed277523b3f8ea3175fa360626dd25ed292b3734",
+      "zip_crc": "PASS",
+      "entries": 65
+    },
+    "note": "MP4s were made in ChatGPT tool runtime from original source images and exact authentic Eleven voice files retrieved from GitHub Actions; they are NOT present in GitHub Actions artifacts. Do not claim permanent GitHub/Library backup or website online. The download links are within the originating ChatGPT conversation. Fix of Redon title reused same voice recording, not a TTS retry."
+  }
+}
