@@ -1,0 +1,53 @@
+name: "ArtVision | V361 final two compact video deliveries"
+run-name: "ArtVision 5/5 | compact La Farge and Burne-Jones existing genuine MP4s"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_v361_recovery_two_compact_delivery_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [lafarge, burnejones]
+    steps:
+      - name: Obtain existing successful film artifact, no regeneration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p original deliver
+          gh run download 45058633527 --repo GGIANLUCAA/Tra-le-pagine- -n ARTVISION_V361_FINAL_${{ matrix.episode }} -D original
+          cp original/*.mp4 deliver/
+          cp original/COVER_*.jpg original/QA_CONTACT_SHEET.jpg original/QA.json original/SOCIAL_4.txt original/SOURCE_CREDITS.txt original/VERIFIED_MUSEUM_SOURCES.json deliver/
+          ls -l deliver
+      - name: Package exact two MP4s and artwork info without duplicate ZIP
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,zipfile
+          d=Path("deliver")
+          files=[x for x in d.iterdir() if x.is_file()]
+          assert len(list(d.glob("*.mp4")))==2
+          qa=json.loads((d/"QA.json").read_text())
+          assert qa["complete_ffmpeg_decode"] and qa["V356_title_layout"] and not qa["published"]
+          target=d/("ARTVISION_V361_"+qa["artist"].replace(" ","_").upper()+"_ANDROID_FULLHD.zip")
+          with zipfile.ZipFile(target,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+            for x in files:z.write(x,x.name)
+          with zipfile.ZipFile(target) as z: assert z.testzip() is None
+          assert target.stat().st_size<95_000_000,target.stat().st_size
+          print("V361_COMPACT_DELIVERY_PASS",target.stat().st_size,target.name)
+          PY
+      - name: Save compact package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V361_COMPACT_${{ matrix.episode }}
+          path: deliver/ARTVISION_V361_*.zip
+          retention-days: 30
+          if-no-files-found: error
