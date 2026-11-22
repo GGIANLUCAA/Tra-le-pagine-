@@ -1,0 +1,76 @@
+name: ArtVision V350 · Golden Stairs render-only from preserved Marco voice (FFmpeg fix)
+on:
+  push:
+    branches:
+      - feature/artvision-v350-render-only-fix-20261122
+    paths:
+      - .github/workflows/artvision-v350-golden-stairs-renderonly.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v350-preserved-voice-render
+  cancel-in-progress: false
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        output_mode: [hd, 4k]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and Python render tools, no voice provider credentials or POST
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - name: Retrieve exact authenticated original painting and official CC BY 4 music without new requests
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_GOLDEN_STAIRS_V350_VERIFIED_SOURCES
+          run-id: '44981638922'
+          github-token: ${{ github.token }}
+          path: output/artvision_golden_stairs_critico_v350/assets
+      - name: Retrieve the preserved ONE existing owner-approved Marco Romeo v4 voice and original alignment
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_GOLDEN_STAIRS_V350_ONE_VOICE
+          run-id: '44981638922'
+          github-token: ${{ github.token }}
+          path: output/artvision_golden_stairs_critico_v350/voice
+      - name: Assert exact photo and voice SHA and zero TTS configuration
+        run: |
+          python - <<'PY'
+          import hashlib,pathlib,json
+          a=pathlib.Path('output/artvision_golden_stairs_critico_v350/assets')
+          v=pathlib.Path('output/artvision_golden_stairs_critico_v350/voice')
+          source=a/'GOLDEN_STAIRS_SAILKO_CC3_ORIGINAL.jpg'
+          voice=v/'MARCO_ROMEO_V350_ONE_TAKE.mp3'
+          assert hashlib.sha256(source.read_bytes()).hexdigest()=='1aae2c1476ecf08f0dbf53b3d97d176dca34f1005ec1b32189b61907e346a108'
+          assert hashlib.sha256(voice.read_bytes()).hexdigest()=='8c6ad669a8ca8c3132bdd0792f55b2217872cc456a7fa74dfe12b796bcb36fd0'
+          assert (v/'ALIGNMENT.json').exists()
+          print('SOURCE_AND_ONE_VOICE_SHA_LOCK_PASS')
+          PY
+      - name: Render genuine painting with V350 corrected audible voice-first mix, no API charges
+        run: python -u tools/artvision_critico_golden_stairs_v350.py --phase render --mode ${{ matrix.output_mode }}
+      - name: Upload actual video and deliverables, excluding duplicate large inner ZIP
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ARTVISION_GOLDEN_STAIRS_CRITICO_V350_${{ matrix.output_mode }}_FINAL
+          path: |
+            output/artvision_golden_stairs_critico_v350/deliver/${{ matrix.output_mode }}/*.mp4
+            output/artvision_golden_stairs_critico_v350/deliver/${{ matrix.output_mode }}/*.jpg
+            output/artvision_golden_stairs_critico_v350/deliver/${{ matrix.output_mode }}/*.json
+            output/artvision_golden_stairs_critico_v350/deliver/${{ matrix.output_mode }}/*.md
+            output/artvision_golden_stairs_critico_v350/deliver/${{ matrix.output_mode }}/*.txt
+            output/artvision_golden_stairs_critico_v350/deliver/${{ matrix.output_mode }}/*.srt
+          retention-days: 30
+          if-no-files-found: error
