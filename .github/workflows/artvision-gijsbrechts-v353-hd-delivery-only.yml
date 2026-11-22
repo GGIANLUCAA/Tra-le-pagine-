@@ -1,0 +1,68 @@
+name: "ArtVision V353 Gijsbrechts · verified existing HD Android delivery"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-gijsbrechts-v353-hd-delivery-only.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-v353-delivery-only
+  cancel-in-progress: false
+jobs:
+  split_existing_verified:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch existing completed V353 original render (no new render)
+        run: |
+          set -euo pipefail
+          mkdir -p raw
+          gh run download 45011541584 -n ARTVISION_V353_GIJSBRECHTS_REVERSE_NEW_CINEMA_PRIVATE -D raw
+      - name: Extract original HD plus metadata and verify physical SHA and ZIP CRC
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,hashlib,zipfile,shutil
+          from pathlib import Path
+          root=Path("raw")
+          out=Path("deliver");out.mkdir(exist_ok=True)
+          items=[f for f in root.rglob("*") if f.is_file()]
+          def one(name):
+              a=[x for x in items if x.name==name];assert len(a)==1,(name,a);return a[0]
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          qa=json.loads(one("QA_V353.json").read_text())
+          assert qa["new_slot"]=="Cornelius Norbertus Gijsbrechts/The Reverse of a Framed Painting/Cinema Standard",qa.get("new_slot")
+          assert qa["status"]=="TECH_QA_PASS__OWNER_ART_REVIEW_PENDING"
+          v=one("GIJSBRECHTS_REVERSE_CINEMA_V353_FULLHD.mp4")
+          assert v.stat().st_size>2000000
+          assert sha(v)==qa["videos"][v.name]["sha256"]
+          names=[v.name,"QA_V353.json","COVER_V353_9x16.jpg","COVER_V353_4x5.jpg",
+                 "FONTI_LICENZE_CREDITI.md","POST_INSTAGRAM.txt","POST_TIKTOK.txt",
+                 "POST_FACEBOOK.txt","POST_YOUTUBE.txt"]
+          for n in names:shutil.copy2(one(n),out/n)
+          p=out/"ARTVISION_GIJSBRECHTS_REVERSE_V353_ANDROID_DOWNLOAD.zip"
+          with zipfile.ZipFile(p,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=1) as z:
+              for n in names:z.write(out/n,arcname=n)
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              assert hashlib.sha256(z.read(v.name)).hexdigest()==sha(v)
+          manifest={"source_run_id":45011541584,"source_artifact_id":14749818898,
+                    "title":"The Reverse of a Framed Painting","format":"Cinema Standard",
+                    "video_sha256":sha(v),"video_bytes":v.stat().st_size,
+                    "zip_sha256":sha(p),"zip_crc":True,
+                    "no_new_render":True,"owner_review":"PENDING","commercial_rights":"PENDING","published":False}
+          (out/"DELIVERY_MANIFEST.json").write_text(json.dumps(manifest,indent=2))
+          print("V353_VERIFIED_ANDROID_HD",json.dumps(manifest),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V353_GIJSBRECHTS_REAL_HD_ANDROID_DOWNLOAD
+          path: deliver/*
+          if-no-files-found: error
+          retention-days: 30
