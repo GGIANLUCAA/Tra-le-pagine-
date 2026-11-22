@@ -1,0 +1,67 @@
+name: "ArtVision | 5 NEW cinematic artist films | V361"
+run-name: "ArtVision 5 NEW films V361 | Böcklin Khnopff Vedder Stuck La Farge"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_five_new_v361_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-five-new-v361
+  cancel-in-progress: false
+jobs:
+  movies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        episode: [bocklin, khnopff, vedder, stuck, lafarge]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install original-film renderer and audio dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Validate five nonduplicated artist films and V356 title QA
+        run: |
+          python -m py_compile tools/artvision_five_new_cinema_v361.py tools/artvision_title_safe_v1.py
+          python -u tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          o=json.loads(Path("queue/artvision_five_new_v361_launch_20261122.json").read_text())
+          assert o["authorized"] and not o["publish"] and len(o["episodes"])==5
+          assert o["delivery"]=="Five real MP4+Android+ZIP+cover review packs"
+          q=json.loads(Path("queue/artvision_monografie_19_owner_20261122.json").read_text())
+          assert not q["format"]["publish"]
+          assert q["owner_latest_design_feedback"]["type"]=="TITLE_OUT_OF_SAFE_FRAME"
+          print("FIVE_FILMS_PREFLIGHT_OK")
+          PY
+      - name: Render fully authenticated unique film
+        run: |
+          python -u tools/artvision_five_new_cinema_v361.py --episode "${{ matrix.episode }}"
+      - name: Upload actual finished MP4s + covers + credits + QA even if other film fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V361_FILM_${{ matrix.episode }}
+          path: |
+            output/artvision_five_v361/${{ matrix.episode }}/*.mp4
+            output/artvision_five_v361/${{ matrix.episode }}/*.zip
+            output/artvision_five_v361/${{ matrix.episode }}/COVER_*.jpg
+            output/artvision_five_v361/${{ matrix.episode }}/QA_CONTACT_SHEET.jpg
+            output/artvision_five_v361/${{ matrix.episode }}/QA.json
+            output/artvision_five_v361/${{ matrix.episode }}/SOCIAL_4.txt
+            output/artvision_five_v361/${{ matrix.episode }}/SOURCE_CREDITS.txt
+            output/artvision_five_v361/${{ matrix.episode }}/VERIFIED_MUSEUM_SOURCES.json
+            output/artvision_five_v361/${{ matrix.episode }}/ENCODE.log
+          if-no-files-found: warn
+          retention-days: 30
