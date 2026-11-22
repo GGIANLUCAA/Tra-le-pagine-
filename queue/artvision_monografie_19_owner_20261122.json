@@ -88,11 +88,11 @@
     {
       "number": 5,
       "name": "Odilon Redon",
-      "status": "V2_1_COMPLETED_DELIVERED_FOR_OWNER_REVIEW",
+      "status": "V2_1_OWNER_ARTISTIC_APPROVED",
       "rendered": true,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false,
+      "delivered": true,
       "last_runs": [
         "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728"
       ],
@@ -118,10 +118,10 @@
       "video_sha256": "e4fe317dfdb27832fe94d1fd51e0ffe7bad5f9bc93800c59bb80ab80433dcf11",
       "artifact": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728/artifacts/14747263439",
       "rights_review": "Cleveland Museum of Art individual records CC0, music Kevin MacLeod CC BY 4.0 attribution; commercial release still needs editor signoff",
-      "artistic_review": "PENDING owner; previous V1 REJECTED remains rejected",
+      "artistic_review": "OWNER_APPROVED_2026_11_22 — user said 'Bello mi piace approvato' about delivered V2.1 87.1s",
       "delivery": "private review MP4 and ZIP successfully copied and SHA checked in current conversation; Android download user test outstanding",
-      "approved": false,
-      "count_towards_19_approved": false,
+      "approved": true,
+      "count_towards_19_approved": true,
       "bad_master_sha256": "e4fe317dfdb27832fe94d1fd51e0ffe7bad5f9bc93800c59bb80ab80433dcf11",
       "rejection_report": "docs/ARTVISION_REDON_V1_ARTISTIC_REJECTION_20261122.md",
       "allow_render_from_scripts": [
@@ -148,7 +148,11 @@
         "contains_approved_title_preset": true,
         "revision_script": "tools/artvision_redon_v2_approved_style.py",
         "published": false
-      }
+      },
+      "owner_approved_at": "2026-11-22",
+      "owner_approved_version": "V2.1 87.1s, not rejected V1",
+      "published": false,
+      "publication_status": "NOT_PUBLISHED — territorial/commercial rights still require signoff"
     },
     {
       "number": 6,
@@ -294,13 +298,10 @@
   "next_artist_name": "Léon Spilliaert",
   "last_cycle": {
     "artist": 5,
-    "result": "V2_1_REVISED_RENDER_DELIVERED_FOR_REVIEW",
-    "new_video_delivered_to_owner": true,
-    "approved_new_mp4_count": 0,
-    "format": "1080p & 720p",
-    "duration_seconds": 87.1,
-    "works": 9,
-    "review": "PENDING",
+    "result": "Redon V2.1 OWNER_ARTISTIC_APPROVED",
+    "approved_new_mp4_count": 1,
+    "approved_v2_1": true,
+    "next_artist": "Léon Spilliaert",
     "published": false
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
