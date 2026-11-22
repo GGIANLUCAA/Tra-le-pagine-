@@ -88,15 +88,26 @@
     {
       "number": 5,
       "name": "Odilon Redon",
-      "status": "render_in_progress",
-      "rendered": false,
-      "license_cleared": false,
+      "status": "tech_qa_pass_owner_art_review_pending",
+      "rendered": true,
+      "license_cleared": true,
       "portrait_verified": false,
       "delivered": false,
       "last_runs": [
         "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728"
       ],
-      "source_route": "Cleveland Museum of Art Open Access (Art Institute of Chicago fallback)"
+      "source_route": "Cleveland Museum of Art Open Access (Art Institute of Chicago fallback)",
+      "artifact_id": 14747263439,
+      "output": {
+        "mp4": "ARTVISION_ODILON_REDON_SOCIAL_MONOGRAPH_V1.mp4",
+        "duration_seconds": 61,
+        "resolution": "1080x1920",
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "artifact_zip": "ARTVISION_REDON_19_PRIVATE_REVIEW_V1",
+        "qa": "full_ffmpeg_decode_pass_and_zip_crc_pass",
+        "owner_review": "pending"
+      }
     },
     {
       "number": 6,
@@ -238,18 +249,13 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 5,
-  "next_artist_name": "Odilon Redon",
+  "next_artist_number": 8,
+  "next_artist_name": "Léon Spilliaert",
   "last_cycle": {
     "attempted_artist": 5,
-    "result": "github_action_started_in_progress",
-    "mp4_count": 0,
+    "result": "tech_qa_pass_owner_art_review_pending",
+    "mp4_count": 1,
     "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728",
-    "artist_preflight": "runtime checks CC0 rights and asset binaries before rendering",
-    "previous_blocked": [
-      "Čiurlionis",
-      "Alberto Martini"
-    ],
     "other_automations_unchanged": true
   },
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo."
