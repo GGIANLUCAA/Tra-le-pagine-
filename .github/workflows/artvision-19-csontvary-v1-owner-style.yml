@@ -1,0 +1,68 @@
+name: "ArtVision 19 | Csontvary | verified originals | approved Cinema V339-V341 V356"
+run-name: "19 ARTISTI | CSONTVARY | legal original art | full film private QA"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_csontvary_v1_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-19-csontvary-director
+  cancel-in-progress: false
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install original-image encoder and QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Owner source/lock/director and safe titles preflight
+        run: |
+          python -m py_compile tools/artvision_csontvary_v1_owner_style.py tools/artvision_title_safe_v1.py
+          python tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          q=json.loads(Path("queue/artvision_monografie_19_owner_20261122.json").read_text())
+          a=next(a for a in q["artists"] if a["number"]==1)
+          assert a["name"]=="Tivadar Csontváry Kosztka"
+          assert a.get("approved") is not True and not a.get("rendered",False)
+          assert not q["format"]["publish"]
+          assert q["source_recovery_policy"]["version"]=="V357"
+          launch=json.loads(Path("queue/artvision_csontvary_v1_launch_20261122.json").read_text())
+          assert launch["private_render"] and not launch["publish"]
+          src=Path("tools/artvision_csontvary_v1_owner_style.py").read_text()
+          assert "artvision_redon_v2_approved_style.py" in src
+          assert "safe_title_layer" in src and "SOURCE_PROOFS.json" in src
+          assert "artvision_monograph_renderer_v1" not in src
+          PY
+      - name: Produce actual new 30fps ArtVision film from verified original art
+        run: python -u tools/artvision_csontvary_v1_owner_style.py
+      - name: Preserve real MP4 and QA, or documented source failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CSONTVARY_V1_PRIVATE_OR_SOURCE_BLOCK_PROOFS
+          path: |
+            output/artvision_csontvary_v1_owner_regia/ARTVISION_CSONTVARY_V1_*.mp4
+            output/artvision_csontvary_v1_owner_regia/ARTVISION_CSONTVARY_V1_*.zip
+            output/artvision_csontvary_v1_owner_regia/COVER_*.jpg
+            output/artvision_csontvary_v1_owner_regia/ARTISTIC_QA_CONTACT.jpg
+            output/artvision_csontvary_v1_owner_regia/SHOTLIST_AND_MUSEUM_PROOFS.json
+            output/artvision_csontvary_v1_owner_regia/SOURCE_PROOFS.json
+            output/artvision_csontvary_v1_owner_regia/SOURCE_PREFLIGHT_ATTEMPTS.json
+            output/artvision_csontvary_v1_owner_regia/SOCIAL_POSTS_4.txt
+            output/artvision_csontvary_v1_owner_regia/SOURCES_LICENSES.txt
+            output/artvision_csontvary_v1_owner_regia/QA_REPORT.json
+            output/artvision_csontvary_v1_owner_regia/ENCODE_ERRORS.log
+          retention-days: 30
+          if-no-files-found: warn
