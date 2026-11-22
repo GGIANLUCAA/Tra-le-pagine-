@@ -338,7 +338,7 @@ def render(mode):
             if proc.poll() is None:proc.kill();proc.wait()
     # use real recorded music, ducked below the approved one-take narration
     aout=place/"AUDIO_MIX.m4a"
-    af=f"[0:a]adelay=300|300,volume=1.0,loudnorm=I=-16:TP=-1.5:LRA=8[v];[1:a]atrim=duration={total},asetpts=PTS-STARTPTS,loudnorm=I=-38:TP=-10:LRA=12,afade=t=in:st=0:d=1.0,afade=t=out:st={max(0,total-3.2)}:d=3.2[m];[m][v]amix=inputs=2:duration=first:dropout_transition=0,alimiter=limit=.94[a]"
+    af=f"[0:a]adelay=300|300,volume=1.0,loudnorm=I=-16:TP=-1.5:LRA=8[v];[1:a]atrim=duration={total},asetpts=PTS-STARTPTS,loudnorm=I=-38:TP=-8:LRA=12,afade=t=in:st=0:d=1.0,afade=t=out:st={max(0,total-3.2)}:d=3.2[m];[m][v]amix=inputs=2:duration=first:dropout_transition=0,alimiter=limit=.94[a]"
     run(["ffmpeg","-hide_banner","-v","error","-y","-i",str(wav),"-stream_loop","-1","-i",str(music),
          "-filter_complex",af,"-map","[a]","-c:a","aac","-b:a","160k",
          "-t",str(total),str(aout)])
