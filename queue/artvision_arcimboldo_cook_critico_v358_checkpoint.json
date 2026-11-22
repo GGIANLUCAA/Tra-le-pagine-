@@ -93,14 +93,22 @@
   "qa": {
     "technical": "PASS",
     "visual": "12 preview first-7s frames and 8 additional mid/end checks; no source replacement, final same title+artist",
-    "emotional": "OWNER_ART_REVIEW_PENDING",
+    "emotional": "OWNER_ART_APPROVED",
     "music_vs_voice": "Separate mix targets -16 and -39 LUFS; final mixed -16.5 LUFS. Subjective owner listening pending",
     "digital_audio_tail": "No unexpected silence found in EBU R128 tail check",
     "rights_commercial": "PENDING",
     "publication": false
   },
-  "status": "NEW_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+  "status": "NEW_MP4_TECH_QA_PASS_OWNER_APPROVED",
   "auto_publish": false,
   "distinct_from_existing_cinema": true,
-  "keep_approved_masters_unchanged": true
+  "keep_approved_masters_unchanged": true,
+  "owner_approval": {
+    "date": "2026-11-22",
+    "exact_feedback": "Bello codesto mi.piace bravo",
+    "applies_to": "The Cook — Giuseppe Arcimboldo — Critico Standard V358 as delivered",
+    "status": "APPROVED",
+    "edit_requested": false,
+    "publication_authorized": false
+  }
 }
