@@ -96,6 +96,35 @@ def replace_one(source,old,new):
     if source.count(old)!=1:raise RuntimeError("Official film preset changed unexpectedly: "+old[:70])
     return source.replace(old,new)
 
+def approved_soft_border_camera(rgb,cam):
+    """True V339-like source-derived soft atmospheric margins ONLY when whole artwork doesn't fill 9:16.
+    Original image pixels and camera path remain unchanged; no stretched pixels or artificial object details."""
+    import cv2,numpy as np
+    W,H=1080,1920
+    ih,iw=rgb.shape[:2]
+    cx,cy,hf=cam
+    scale=H/(ih*hf)
+    left=W/2-iw*cx*scale;top=H/2-ih*cy*scale
+    mat=np.array([[scale,0,left],[0,scale,top]],dtype=np.float32)
+    bgr=cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR)
+    fore=cv2.warpAffine(bgr,mat,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT,borderValue=(0,0,0))
+    # If real artwork already fully fills the video, preserve original V339/V341 output without manipulation.
+    if left<=-1 and top<=-1 and left+iw*scale>=W+1 and top+ih*scale>=H+1:
+        return fore
+    token=id(rgb)
+    if token not in _BACKGROUND_CACHE:
+        back=cv2.resize(bgr,(W,H),interpolation=cv2.INTER_AREA)
+        back=cv2.GaussianBlur(back,(0,0),sigmaX=95,sigmaY=115)
+        _BACKGROUND_CACHE[token]=cv2.addWeighted(back,.62,np.zeros_like(back),.38,12)
+    back=_BACKGROUND_CACHE[token]
+    # Use a soft boundary derived from original image coverage, not a frame/card/black bar.
+    coverage=cv2.warpAffine(np.full((ih,iw),255,dtype=np.uint8),mat,(W,H),
+                           flags=cv2.INTER_NEAREST,borderMode=cv2.BORDER_CONSTANT,borderValue=0)
+    alpha=cv2.GaussianBlur(coverage,(0,0),sigmaX=11).astype(np.float32)/255
+    blend=fore.astype(np.float32)*alpha[:,:,None]+back.astype(np.float32)*(1-alpha[:,:,None])
+    return np.clip(blend,0,255).astype(np.uint8)
+_BACKGROUND_CACHE={}
+
 def main():
     original=ROOT/"tools/artvision_redon_v2_approved_style.py"
     source=original.read_text(encoding="utf8")
@@ -103,11 +132,10 @@ def main():
       ('OUT=ROOT/"output/artvision_redon_v2_owner_regia"','OUT=ROOT/"output/artvision_toorop_v1_owner_style"'),
       ('TITLE="WHERE DREAMS BECOME COLOR"',f'TITLE="{TITLE}"'),
       ('ARTIST="ODILON REDON"',f'ARTIST="{ARTIST}"'),
-      ('target=OUT/"ARTVISION_REDON_V2_REMAKE_OWNER_REGIA_1080p.mp4"','target=OUT/"ARTVISION_TOOROP_V1_1_OWNER_REGIA_1080p.mp4"'),
-      ('zipf=OUT/"ARTVISION_REDON_V2_COMPLETO.zip"','zipf=OUT/"ARTVISION_TOOROP_V1_1_COMPLETO.zip"'),
+      ('target=OUT/"ARTVISION_REDON_V2_REMAKE_OWNER_REGIA_1080p.mp4"','target=OUT/"ARTVISION_TOOROP_V1_2_OWNER_REGIA_1080p.mp4"'),
+      ('zipf=OUT/"ARTVISION_REDON_V2_COMPLETO.zip"','zipf=OUT/"ARTVISION_TOOROP_V1_2_COMPLETO.zip"'),
       ('make_cover(sources["pink"])','make_cover(sources["shell"])'),
       ('y0,y1=int(.745*H),int(.88*H)','y0,y1=int(.54*H),int(.79*H)'),
-      ('borderMode=cv2.BORDER_CONSTANT,borderValue=DARK','borderMode=cv2.BORDER_REPLICATE'),
       ('"cover_from_authentic_met":True','"cover_from_authentic_rijksmuseum":True'),
       ('"title_preset":"V341 approved"','"title_preset":"V341 exact + V356 safe title pixel QA"'),
       ('REDON_V2_RENDER_COMPLETE','TOOROP_V1_RENDER_COMPLETE'),
@@ -137,5 +165,6 @@ def main():
         for w,h,name in [(1080,1920,"COVER_9x16.jpg"),(1080,1350,"COVER_4x5.jpg")]:
             safe_cover(Image.fromarray(src),w,h,TITLE,ARTIST,editor.OUT/name)
     env["make_cover"]=cover_make
+    env["camera_frame"]=approved_soft_border_camera
     env["main"]()
 if __name__=="__main__":main()
