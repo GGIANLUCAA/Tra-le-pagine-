@@ -1,3 +1,15 @@
+## V357 · RECUPERO AUTONOMO DELLE FONTI ORIGINALI — 22/11/2026
+
+**Conferma e precisazione della regola già esistente nello handoff orario, punto 7.** Un errore di download (Wikimedia 429, IIIF 403/404, timeout, proxy) NON blocca la produzione totale e NON autorizza materiale scadente. La regia approvata V339–V341, i titoli V356 e i controlli artistici restano intatti.
+
+1. **Fonti originali, in ordine:** museo/collezione ufficiale con record e immagini IIIF o API Open Access; altro museo o archivio istituzionale con file autenticato della stessa opera; biblioteca digitale o aggregatore che rimandi all'originale con provenienza verificabile; artifact precedenti SOLO se contengono i byte originali già validati. Wikimedia Commons ammesso per file singoli attribuiti e autorizzati, ma non come unica dipendenza.
+2. **Recupero automatico:** al primo errore verificato provare fino a **due vie lecite realmente indipendenti** (diverso host, museo, servizio o API); niente retry ciechi sullo stesso 429 né alias dello stesso server in errore. Proseguire senza chiedere intervento all'owner solo dopo preflight positivo.
+3. **Prova obbligatoria per ogni immagine:** identificazione esatta di artista/opera/data/esemplare/inventario, record museale, URL binario, diritti dell'opera E della sua fotografia/riproduzione (incluso possibile riuso commerciale/social), dimensione byte, SHA256, pixel e controlli visivi. Annotare gli errori e le fonti alternative tentate.
+4. **Qualità non negoziabile:** recuperare opere iconiche e visivamente varie, non riempire il film con bozzetti ripetitivi. Se la fonte è piccola per le inquadrature progettate, non spacciarla per HD/4K o inventare dettagli; niente artwork AI, watermark, screenshot, miniature stirate, frame di MP4 precedente o proxy che cambiano l'immagine.
+5. **Blocco locale, avanzamento globale:** se dopo due vie indipendenti non si ottengono opere e diritti adeguati, segnare solo quel soggetto BLOCKED_SOURCE_QUALITY_OR_RIGHTS, conservare le ragioni nel checkpoint, e passare **al prossimo candidato nello stesso ciclo**. Riprendere il blocco soltanto in presenza di una nuova fonte plausibile.
+6. **Consegna:** render e QA artistica+tecnica solo con fonti verificate; nessun MP4 dichiarato finito senza export reale, FFmpeg, controllo visivo/design e ZIP verificati. Nessun top-up, pubblicazione automatica, duplicazione o modifica ai master approvati; le altre pipeline restano inalterate.
+
+---
 ## V356 · CORREZIONE OWNER TITOLI TAGLIATI — SAFE ZONE TIPOGRAFICA OBBLIGATORIA (22 NOV 2026)
 
 **Feedback reale su Léon Spilliaert V1 (72,7 s):** opere, inquadrature e regia piacciono all'owner; **difetto grave nella grafica**: titolo troppo lungo, sfiora/taglia i bordi, testo piccolo e posizionato troppo in basso. Lo stesso errore era già successo: questa regola è un BLOCCO QUALITÀ per tutte le future produzioni, non un consiglio estetico opzionale. Spilliaert V1 rimane **DESIGN FIX REQUIRED**, non spacciarlo per video artisticamente approvato senza un master corretto. NON cambiare il racconto, le opere, le inquadrature, la musica e la durata solo per rimediare alla tipografia.
