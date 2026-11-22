@@ -38,6 +38,40 @@ jobs:
           node --check /tmp/video-library-editorial-front.js
       - name: Verify video library public guest access and Range regression
         run: node tests/test_vls_api_files_privacy.mjs
+      - name: Observe live guest security and Range without full video download
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error
+          root='https://video-library-studio.600led.workers.dev'
+          samples=[
+           'ARTVISION_LEON_SPILLIAERT_V1_1_FULLHD.mp4',
+           'ARTVISION_KHNOPFF_V361_ANDROID.mp4'
+          ]
+          report={}
+          def req(path, range_bytes=False):
+              headers={'User-Agent':'Mozilla/5.0 VLS-Live-Monitor/1.0'}
+              if range_bytes:headers['Range']='bytes=0-1023'
+              request=urllib.request.Request(root+path,headers=headers)
+              try:
+                  with urllib.request.urlopen(request,timeout=22) as response:
+                      # Bound response reads; never fetch complete videos.
+                      data=response.read(1024 if range_bytes else 600000)
+                      return response.status, data, response.headers.get('Content-Range')
+              except urllib.error.HTTPError as exc:
+                  return exc.code,b'',None
+          try:
+              status,body,_=req('/api/catalog')
+              report['catalog_status']=status
+              if status==200:
+                  items=json.loads(body).get('items',[])
+                  report['sample_in_guest_catalog']={k:any(x.get('key')==k for x in items) for k in samples}
+              for key in samples:
+                  status,body,rng=req('/media/'+key,True)
+                  report[key]={'guest_range_status':status,'content_range':rng,'sample_bytes_read':len(body),'private_exposure_candidate':status in (200,206)}
+          except Exception as e:
+              report['network_or_parse_error']=str(e)[:160]
+          print('OBSERVE_ONLY_LIVE_GUEST_SECURITY:',json.dumps(report,ensure_ascii=False))
+          PY
       - name: Video Library V55 - file originali e post nel dossier privato
         run: node tests/video-library-importer-v55.test.cjs
       - name: Test notes migration, editorial save, signed ZIP and streaming
