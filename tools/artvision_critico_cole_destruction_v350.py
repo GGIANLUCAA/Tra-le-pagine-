@@ -394,7 +394,7 @@ The artwork is a real photograph of the original painting; no AI-generated brush
 Newly produced CRITICO STANDARD slot; previous Cinema variants are unchanged.
 No automatic posting, not Gold, OWNER ARTISTIC REVIEW PENDING.
 """
-        (place/"FONTI_LICENZE_E_CREDITI.md").write_text(refs,encoding="utf-8")
+    (place/"FONTI_LICENZE_E_CREDITI.md").write_text(refs,encoding="utf-8")
     posts={
         "FACEBOOK": "Un impero in fiamme, una statua ancora in piedi e una folla intrappolata sul ponte. Thomas Cole ci porta al momento in cui la grandezza non protegge più nessuno. The Course of Empire: Destruction (1836). #ThomasCole #ArtVision #StoriaDellArte",
         "INSTAGRAM": "Una città immensa, persone piccolissime. In The Course of Empire: Destruction di Thomas Cole (1836), sono i gesti sul ponte a farci capire la misura del disastro. #ArtVision #ThomasCole #Arte",
