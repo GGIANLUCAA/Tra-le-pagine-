@@ -1,0 +1,66 @@
+name: "ArtVision | Recover final TWO of five V361"
+run-name: "ArtVision 5/5 | complete John La Farge + Sir Edward Burne-Jones"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_v361_recovery2_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-v361-recovery-final-two
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [lafarge, burnejones]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install actual movie dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Validate original cinematic style, title bounds and recovery source list
+        run: |
+          python -m py_compile tools/artvision_five_new_cinema_v361.py tools/artvision_title_safe_v1.py
+          python -u tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("queue/artvision_v361_recovery2_launch_20261122.json").read_text())
+          assert data["owner_authorized"] and not data["publish"]
+          assert data["approved_artists"]==["lafarge","burnejones"]
+          s=Path("tools/artvision_five_new_cinema_v361.py").read_text()
+          assert '"burnejones":{' in s
+          assert '"hero":"portrait"' in s
+          assert 'artvision_title_safe_v1' in s
+          print("TWO_RECOVERY_PREFLIGHT_PASS")
+          PY
+      - name: Produce cinema with authentic Met originals and licensed score
+        run: |
+          python -u tools/artvision_five_new_cinema_v361.py --episode "${{ matrix.episode }}"
+      - name: Deliver MP4 Android, FullHD, ZIP and artwork proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V361_FINAL_${{ matrix.episode }}
+          path: |
+            output/artvision_five_v361/${{ matrix.episode }}/*.mp4
+            output/artvision_five_v361/${{ matrix.episode }}/*.zip
+            output/artvision_five_v361/${{ matrix.episode }}/COVER_*.jpg
+            output/artvision_five_v361/${{ matrix.episode }}/QA_CONTACT_SHEET.jpg
+            output/artvision_five_v361/${{ matrix.episode }}/QA.json
+            output/artvision_five_v361/${{ matrix.episode }}/SOCIAL_4.txt
+            output/artvision_five_v361/${{ matrix.episode }}/SOURCE_CREDITS.txt
+            output/artvision_five_v361/${{ matrix.episode }}/VERIFIED_MUSEUM_SOURCES.json
+          if-no-files-found: warn
+          retention-days: 30
