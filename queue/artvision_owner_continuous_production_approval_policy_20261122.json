@@ -1,0 +1,22 @@
+{
+  "schema": "artvision-owner-continuous-production-policy-v1",
+  "date": "2026-11-22",
+  "owner_directive": "Artistic approval must NEVER gate the production of subsequent new video slots. Continue automatically whether last video is approved, pending review or rejected.",
+  "rules": {
+    "on_approved": "Record approval for the actual existing video; preserve master and continue to next new slot.",
+    "on_pending": "Keep owner_art_review=PENDING; continue to next new slot without waiting.",
+    "on_rejected": "Record owner feedback and issue; do not automatically re-render or loop; continue to another new slot, schedule corrections separately if explicitly authorized.",
+    "on_unrendered": "Do not mark a video technically completed or owner-approved without a real MP4. Approval of a concept or direction is not proof of a rendered deliverable.",
+    "publication": "Never auto-publish; commercial rights and publishing remain separate approval gates.",
+    "quality": "Technical QA, lawful source and included voice-credit preflight remain mandatory; no unapproved purchases.",
+    "dedup": "Use artwork+artist+variant checkpoints and a single heavy render lock; do not re-render previously delivered masters."
+  },
+  "next_priority": {
+    "artist": "Gabriel von Max",
+    "artwork": "Monkeys as Judges of Art",
+    "variant": "Critico Standard",
+    "cinema_v354": "Already approved; preserve",
+    "status_at_policy_creation": "QUEUED_NOT_RENDERED"
+  },
+  "automation": "Existing hourly ArtVision production only; do not create another automation"
+}
