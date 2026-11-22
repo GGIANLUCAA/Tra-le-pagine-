@@ -38,6 +38,8 @@ jobs:
           node --check /tmp/video-library-editorial-front.js
       - name: Video Library V55 - file originali e post nel dossier privato
         run: node tests/video-library-importer-v55.test.cjs
+      - name: Verify public site importer QA, exact SHA and rights fail-closed
+        run: python3 -m unittest discover -s tests -p 'test_vls_public_import_gate_20261122.py' -v
       - name: Test notes migration, editorial save, signed ZIP and streaming
         run: |
           node tests/video-library-editorial.test.cjs
