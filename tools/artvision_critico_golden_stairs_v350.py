@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""ArtVision Critico V350. Missing Critico Standard variant of owner-selected The Golden Stairs / TATE 1856; existing Cinema untouched.
+"""ArtVision Critico V350. Missing Critico Standard variant of owner-selected The Golden Stairs / Tate N04005; existing Cinema untouched.
 
 Phases:
-  preflight: verify exact KMSKA / Wikimedia Commons CC0 painting and actual recorded licensed score
+  preflight: verify exact Sailko CC BY3 authentic 2658×4986 photo and Tate N04005 and actual recorded licensed score
   voice: one and only one owner-approved Marco Romeo ElevenLabs v4 POST, WITH timed alignment
   render: scene-by-paragraph semantic alignment + intro/outro V2 bookends + music duck + QA
 
@@ -302,7 +302,7 @@ def render(mode):
     make_cover(1080,1350,place/"COVER_CRITICO_V2_4x5.jpg")
     mp4=place/f"GOLDEN_STAIRS_CRITICO_V350_{'4K' if mode=='4k' else 'FULLHD'}.mp4"
     silent=place/"V350_SILENT_INTERMEDIATE.mp4"
-    encoding=["-c:v","libx264","-preset","veryfast","-crf", "19" if mode=="hd" else "18","-pix_fmt","yuv420p"]
+    encoding=["-c:v","libx264","-preset","veryfast","-crf", "21" if mode=="hd" else "22","-pix_fmt","yuv420p"]
     args=["ffmpeg","-hide_banner","-nostdin","-v","warning","-y",
           "-f","rawvideo","-pixel_format","bgr24","-video_size",f"{w}x{h}","-framerate",str(FPS),"-i","pipe:0",
           *encoding,"-movflags","+faststart",str(silent)]
