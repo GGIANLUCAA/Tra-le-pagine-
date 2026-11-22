@@ -1,5 +1,5 @@
 name: "ArtVision 19 | Jan Toorop | authentic Rijksmuseum Cinema V356"
-run-name: "ArtVision 19 | JAN TOOROP | official museum original art | private real film"
+run-name: "ArtVision 19 | JAN TOOROP V1.1 | verified art | no letterbox bars | private film"
 on:
   push:
     branches: [main]
@@ -60,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ARTVISION_TOOROP_V1_RIJKS_MUSEUM_PRIVATE_FILM
+          name: ARTVISION_TOOROP_V1_1_NO_BLACK_BANDS_PRIVATE
           path: |
             output/artvision_toorop_v1_owner_style/ARTVISION_TOOROP_V1_*.mp4
             output/artvision_toorop_v1_owner_style/ARTVISION_TOOROP_V1_*.zip
