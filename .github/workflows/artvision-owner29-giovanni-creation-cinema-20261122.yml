@@ -1,0 +1,84 @@
+name: "ArtVision owner29 · Giovanni di Paolo · NEW Cinema Standard (private)"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-owner29-giovanni-creation-cinema-20261122.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: artvision-owner29-giovanni-creation-cinema-standard-unique
+  cancel-in-progress: false
+jobs:
+  render-private:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Preflight exactly one new selected slot; no duplicate, no paid APIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,pathlib,re
+          s=json.load(open('research/artvision_owner_selected_29_critico_future_20261122.json'))
+          def norm(x):return re.sub('[^a-z0-9]','',x.lower())
+          title='The Creation of the World and the Expulsion from Paradise'
+          artist='Giovanni di Paolo'
+          assert len([w for w in s['works'] if norm(w['title_as_chosen'])==norm(title) and norm(w['artist_as_chosen'])==norm(artist)])==1
+          gate=pathlib.Path('queue/artvision_giovanni_di_paolo_creation_cinema_20261122_checkpoint.json')
+          assert not gate.exists(), 'STOP: prior checkpoint exists; do not rerender this slot'
+          d=json.load(open('data/archivio-generale/opere.json'))
+          for w in d.get('works',[]):
+              if norm(w.get('title',''))==norm(title) and norm(w.get('artist',''))==norm(artist):
+                  state=w.get('variants',{}).get('cinema_standard',{}).get('state','')
+                  assert state not in ('render_documentato','pubblicato','completato'), 'STOP duplicate rendered cinema slot'
+          print('PREFLIGHT_NEW_SLOT_OK_NO_TTS_NO_PAID_API_NO_PUBLICATION')
+          PY
+      - name: Install deterministic local video renderer
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install --disable-pip-version-check "Pillow>=10,<13" "requests>=2.31,<3"
+          python -m py_compile tools/artvision_owner29_giovanni_creation_cinema_20261122.py
+      - name: Render original museum painting with licensed music and strict QA
+        run: |
+          set -euo pipefail
+          python -u tools/artvision_owner29_giovanni_creation_cinema_20261122.py
+      - name: Record actual QA checkpoint on branch main only if MP4 exists
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          p=output/artvision_owner29_giovanni_creation_cinema/CHECKPOINT.json
+          test -s "$p"
+          mkdir -p queue
+          cp "$p" queue/artvision_giovanni_di_paolo_creation_cinema_20261122_checkpoint.json
+          git config user.name "artvision-actions-bot"
+          git config user.email "artvision-actions-bot@users.noreply.github.com"
+          git add queue/artvision_giovanni_di_paolo_creation_cinema_20261122_checkpoint.json
+          git commit -m "artvision: checkpoint verified private Giovanni di Paolo Cinema Standard"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Preserve verified MP4, cover, ZIP, credits and QA screenshots (private)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_OWNER29_GIOVANNI_CREATION_NEW_CINEMA_PRIVATE
+          path: |
+            output/artvision_owner29_giovanni_creation_cinema/*.mp4
+            output/artvision_owner29_giovanni_creation_cinema/*.zip
+            output/artvision_owner29_giovanni_creation_cinema/COVER*.jpg
+            output/artvision_owner29_giovanni_creation_cinema/QA_AT_*.jpg
+            output/artvision_owner29_giovanni_creation_cinema/*.json
+            output/artvision_owner29_giovanni_creation_cinema/*DIRITTI.txt
+          if-no-files-found: warn
+          retention-days: 30
