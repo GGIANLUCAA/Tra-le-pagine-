@@ -36,6 +36,7 @@ Questi stati non implicano pubblicazione né playback.
 | Gabriel von Max | Monkeys as Judges of Art | 1889 | — | — | — | — | Non abbinato |
 | George Bellows | Cliff Dwellers | 1913 | — | — | D | — | Non abbinato |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | 1884-1886 | B | B | D | D | Non abbinato |
+| Giovanni di Paolo | The Creation of the World and the Expulsion from Paradise | ? | — | — | — | — | Non abbinato |
 | Giovanni Segantini | Le cattive madri (The Evil Mothers) | 1894 | — | — | — | — | Non abbinato |
 | Giuseppe Arcimboldo | The Cook | circa 1570 | — | — | — | — | Non abbinato |
 | Giuseppe Arcimboldo | Vertumnus | ? | — | — | — | — | Non abbinato |
@@ -419,6 +420,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_museum: bloccato; prove: queue/artvision_four_variants_s01_20261028.json [blocked]
 - cinema_standard: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
+
+### Giovanni di Paolo — The Creation of the World and the Expulsion from Paradise
+
+- Anno: da verificare; Museo: da verificare
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
 
 ### Giovanni Segantini — Le cattive madri (The Evil Mothers)
 

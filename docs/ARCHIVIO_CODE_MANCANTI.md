@@ -24,6 +24,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Gabriel von Max | Monkeys as Judges of Art | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | George Bellows | Cliff Dwellers | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | critico_standard, critico_museum | storico_4x1, museum_scale, legacy_dual_format |
+| Giovanni di Paolo | The Creation of the World and the Expulsion from Paradise | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Giovanni Segantini | Le cattive madri (The Evil Mothers) | critico_standard, critico_museum, cinema_standard, cinema_museum | nuova_serie |
 | Giuseppe Arcimboldo | The Cook | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Gustave Moreau | Oedipus and the Sphinx | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
@@ -61,6 +62,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | File | Tipo | Numero record dichiarati |
 |---|---|---:|
 | [queue/alice_wonderland_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/alice_wonderland_20261028.json) | supporto | n.d. |
+| [queue/artvision_19_delville_kikirpa_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_delville_kikirpa_launch.json) | supporto | n.d. |
 | [queue/artvision_19_rijks_v357_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_rijks_v357_launch.json) | supporto | n.d. |
 | [queue/artvision_19_source_scout_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_source_scout_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json) | checkpoint | n.d. |
@@ -90,6 +92,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_gerome_duel_critico_museum_v355_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gerome_duel_critico_museum_v355_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_gerome_duel_critico_v352_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gerome_duel_critico_v352_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_giovanni_di_paolo_creation_cinema_20261122_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_giovanni_di_paolo_creation_cinema_20261122_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_golden_stairs_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_golden_stairs_critico_v350_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_herring_net_critico_v347_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_herring_net_critico_v347_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_john_bauer_source_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_john_bauer_source_launch_20261122.json) | supporto | n.d. |
