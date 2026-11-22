@@ -1,0 +1,140 @@
+{
+  "schema": "artvision_critico_v365_bocklin_ruin_new_standard",
+  "artwork": {
+    "title": "Ruin by the Sea",
+    "artist": "Arnold Böcklin",
+    "year": "1881",
+    "accession": "1979.57",
+    "museum": "The Cleveland Museum of Art",
+    "object_url": "https://www.clevelandart.org/art/1979.57",
+    "source_page": "https://www.clevelandart.org/open-access",
+    "photo_license": "CC0 Cleveland Museum Open Access",
+    "photo_credit": "The Cleveland Museum of Art",
+    "identity_note": "Ruin near stormy sea, cypress trees, birds and cloud-filtered light; do not invent past residents"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "secret_key_name": "ELEVENLABS_API_KEY",
+    "voice_id_secret_name": "Voceromeomarco",
+    "stability": 0.42,
+    "similarity_boost": 0.75,
+    "one_post_only": true
+  },
+  "music": {
+    "title": "Unseen Horrors",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1400043",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Unseen%20Horrors.mp3",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400043"
+  },
+  "paragraphs": [
+    "Guardate i cipressi. Sono piegati tutti nella stessa direzione, come se il vento stesse attraversando il quadro. E accanto a loro c'è una casa quasi distrutta.",
+    "Le finestre sono vuote. Un arco apre la vista sul buio. Arnold Böcklin non ci mostra chi abbia vissuto qui, e non ci dice come sia finita.",
+    "Poi lo sguardo sale: alcuni uccelli sono fermi sul muro, altri volano sopra la rovina. È un piccolo movimento dentro un luogo che sembra immobile da secoli.",
+    "La luce arriva obliqua fra le nuvole. Accende per un momento le pietre, mentre in basso il mare rimane scuro. Il pittore ci fa sentire il vento e l'umidità senza dipingerne il rumore.",
+    "Nel milleottocentoottantuno Böcklin dipinge questo paesaggio come un ricordo di cui non conosciamo la storia. Nessuna figura umana, nessuna spiegazione. Solo ciò che resta.",
+    "Adesso torniamo al dipinto intero. Gli alberi si piegano, gli uccelli passano, il mare continua a muoversi. La costruzione, invece, è ferma. E sembra la cosa più fragile di tutte."
+  ],
+  "directorial_tags": [
+    "[observant, low and warm]",
+    "",
+    "",
+    "[thoughtful]",
+    "",
+    "[quietly reflective]"
+  ],
+  "directing_visuals": [
+    {
+      "kind": "cypress_and_ruin_whole",
+      "start": [
+        0.52,
+        0.5,
+        0.91
+      ],
+      "end": [
+        0.59,
+        0.49,
+        1.01
+      ],
+      "semantic": "first show authentic building and wind-bent trees"
+    },
+    {
+      "kind": "arch_windows",
+      "start": [
+        0.4,
+        0.54,
+        1.15
+      ],
+      "end": [
+        0.41,
+        0.45,
+        1.12
+      ],
+      "semantic": "abandoned arches and empty windows without invented interiors"
+    },
+    {
+      "kind": "birds",
+      "start": [
+        0.48,
+        0.21,
+        1.22
+      ],
+      "end": [
+        0.57,
+        0.19,
+        1.16
+      ],
+      "semantic": "birds on the ruined wall and flying"
+    },
+    {
+      "kind": "light_and_sea",
+      "start": [
+        0.21,
+        0.18,
+        1.12
+      ],
+      "end": [
+        0.18,
+        0.82,
+        1.14
+      ],
+      "semantic": "narrow atmospheric high sky light down to the dark sea"
+    },
+    {
+      "kind": "whole_silent",
+      "start": [
+        0.51,
+        0.51,
+        0.95
+      ],
+      "end": [
+        0.49,
+        0.5,
+        0.93
+      ],
+      "semantic": "stable true whole painting as context history 1881"
+    },
+    {
+      "kind": "outro_full",
+      "start": [
+        0.53,
+        0.46,
+        1.04
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "calm continuous return to whole painting matching title and artist at end"
+    }
+  ],
+  "identity": "Critico V2: RUIN BY THE SEA (English) and ARNOLD BÖCKLIN at intro/outro, dark elegant gold line, original photo from first frame",
+  "no_auto_publish": true,
+  "commercial_rights_pending": false,
+  "source_rights": "CMA CC0; music CC BY with credits; voice plan terms verify",
+  "dedup_master": "Not found in 108-work general registry generated 22 Nov 2026, and zero GitHub code production hits"
+}
