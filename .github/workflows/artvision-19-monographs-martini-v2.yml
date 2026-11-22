@@ -1,0 +1,54 @@
+name: "ArtVision - Alberto Martini | Authentic Social Monograph V2"
+run-name: "19 ARTISTI | Alberto Martini | titoli e finale armonico"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_monograph_martini_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-19-martini-private-review
+  cancel-in-progress: false
+jobs:
+  produce:
+    name: "License preflight, real works, film, QA and private ZIP"
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: "Install FFmpeg + Pillow"
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "Pillow>=10,<13"
+      - name: "Check owner authorization / artist identity / no publish"
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a=json.loads(Path("config/artvision_monograph_martini_20261122.json").read_text())
+          q=json.loads(Path("queue/artvision_monografie_19_owner_20261122.json").read_text())
+          assert a["approved_for_private_render"] and not a["publish"]
+          assert len(q["artists"])==19 and any(x["name"]==a["artist"] for x in q["artists"])
+          PY
+      - name: "Produce private review film with exact source-rights gates"
+        run: python tools/artvision_monograph_martini_v2.py
+      - name: "Save MP4 + ZIP if produced, else QA proof"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_19_MARTINI_PRIVATE_REVIEW_V2
+          path: |
+            output/artvision-monograph-martini/ARTVISION_*.mp4
+            output/artvision-monograph-martini/ARTVISION_*.zip
+            output/artvision-monograph-martini/COVER_*.jpg
+            output/artvision-monograph-martini/QA_AND_CHECKSUMS.json
+            output/artvision-monograph-martini/CREDITS_AND_RIGHTS.txt
+            output/artvision-monograph-martini/SOCIAL_4_PLATFORM.txt
+          if-no-files-found: warn
+          retention-days: 30
