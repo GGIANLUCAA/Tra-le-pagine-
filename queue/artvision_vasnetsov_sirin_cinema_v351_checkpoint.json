@@ -6,8 +6,8 @@
   "year": 1896,
   "slot": "Cinema Standard",
   "no_prior_archive_match_as_of": "2026-11-22",
-  "status": "RENDER_IN_PROGRESS_NOT_COMPLETED",
-  "produced_mp4_count": 0,
+  "status": "TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+  "produced_mp4_count": 1,
   "workflow_file": ".github/workflows/artvision-vasnetsov-sirin-cinema-v351.yml",
   "script": "tools/artvision_vasnetsov_sirin_cinema_v351.py",
   "sources": [
@@ -16,14 +16,43 @@
   ],
   "music": "Heartbreaking — Kevin MacLeod; ISRC USUAN1100208; CC BY 3.0",
   "no_paid_tts": true,
-  "artistic_review": "PENDING",
+  "artistic_review": "OWNER_PENDING",
   "public_release": false,
-  "commercial_rights_review": "PENDING",
+  "commercial_rights_review": "PENDING; private only",
   "approved_masters_unchanged": true,
-  "qa": "RUNNING_NOT_VERIFIED",
+  "qa": "GH Actions preflight PASS + ffprobe/FFmpeg -xerror full decode PASS HD and 4K + ZIP CRC PASS (run job logs)",
   "report_policy": "Count only after success + readback + checksum + real MP4.",
   "run_id": 45003958306,
   "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45003958306",
   "workflow_commit": "411919cf23b1ff3c511b0b3f5f2af90538d302c4",
-  "no_duplicate_dispatch": true
+  "no_duplicate_dispatch": true,
+  "artifact_id": 14747525415,
+  "artifact_size_bytes": 891751294,
+  "artifact_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45003958306/artifacts/14747525415",
+  "artwork_photo_sha256": "d69ff7d4e9eb1b59e4c40534d59298b21f6d7563a5d3d0aaf377cda5434a960a",
+  "artwork_photo_px": [
+    2500,
+    1346
+  ],
+  "music_sha256": "b888fa087b580959d5bd49e61340b44dc0b9f85cd3b4c2d35042d47edea77ae8",
+  "duration_s": 38,
+  "codec": "H264/AAC 30fps",
+  "hd_sha256": "5f4464b433c9173c6d15d4e6d1f39c662ae4fa46dacbed2369572ee388456f85",
+  "hd_bytes": 32622798,
+  "hd_res": [
+    1080,
+    1920
+  ],
+  "upscaled_4k_sha256": "61ae208b40bc53410e59bd2e3ee57c7ab6f24f928791d9b78b85613ee9c4f39e",
+  "upscaled_4k_bytes": 414010690,
+  "upscaled_4k_res": [
+    2160,
+    3840
+  ],
+  "zip_android_sha256": "380ab954e12404ca9b2f32491bd5fe58078ce39ba6071a902d1e75eb047c168d",
+  "zip_android_bytes": 33477648,
+  "zip_4k_sha256": "e4e19f0e3abd923789554827aa3c68806da7a6826cebe55e05184cbd54651c99",
+  "zip_4k_bytes": 412594053,
+  "duplicate_prevention_lock": "RENDER_COMPLETE_DO_NOT_REDISPATCH",
+  "local_download_issue": "Combined artifact 891751294 exceeds connector 536870912 max; repack smaller artifacts without rerender"
 }
