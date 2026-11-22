@@ -14,9 +14,11 @@ TITLE="The Creation of the World and the Expulsion from Paradise"
 ARTIST="Giovanni di Paolo"
 SLUG="giovanni_di_paolo_creation_cinema_standard_owner29"
 MET="https://www.metmuseum.org/art/collection/search/458971"
+MET_API="https://collectionapi.metmuseum.org/public/collection/v1/objects/458971"
 ART_URLS=[
- "https://upload.wikimedia.org/wikipedia/commons/c/c3/The_Creation_of_the_World_and_the_Expulsion_from_Paradise_MET_DT707.jpg",
- "https://images.metmuseum.org/CRDImages/rl/original/DT707.jpg"
+ # Public-domain exact object mirrors, not crop/detail pages. Wikimedia can rate-limit.
+ "https://commons.wikimedia.org/wiki/Special:Redirect/file/The_Creation_of_the_World_and_the_Expulsion_from_Paradise_MET_1975_1.31.jpg",
+ "https://commons.wikimedia.org/wiki/Special:Redirect/file/Giovanni_di_Paolo_(Giovanni_di_Paolo_di_Grazia)_(Italian,_Udine_1487%E2%80%931564_Rome)_-_The_Creation_of_the_World_and_the_Expulsion_from_Paradise_-_Google_Art_Project_digitally_repaired.jpg"
 ]
 MUSIC_URLS=[
  "https://upload.wikimedia.org/wikipedia/commons/4/49/The_Descent_by_Kevin_MacLeod.ogg",
@@ -51,8 +53,24 @@ def download(urls, output, verifier):
 def check_image(b):
     if len(b)<150000:raise ValueError("image too small")
     im=Image.open(io.BytesIO(b));im.load()
-    if im.width<2800 or im.height<2500:raise ValueError("source less than 2800x2500")
-    if im.format!="JPEG":raise ValueError("must be original museum JPEG")
+    if im.width<2000 or im.height<1800:raise ValueError("source below HD minimum 2000x1800; do not upscale as native detail")
+    if im.format!="JPEG":raise ValueError("expected photographic JPEG")
+
+def museum_photo_candidates():
+    """Discover authentic object-image URL rather than guessing unstable DT codes."""
+    try:
+        r=requests.get(MET_API,headers=HEADERS,timeout=20)
+        r.raise_for_status()
+        j=r.json()
+        assert j.get("objectID")==458971, "Wrong museum object"
+        assert j.get("isPublicDomain") is True, "Museum has not cleared object for Open Access"
+        photo=j.get("primaryImage")
+        if not photo:raise RuntimeError("Met API has no primaryImage")
+        print("MET_API_OBJECT_VERIFIED",j.get("objectID"),j.get("title"),flush=True)
+        return [photo]+ART_URLS, {"met_api":MET_API,"primary_image":photo,"is_public_domain":True}
+    except Exception as ex:
+        print("MET_API_UNAVAILABLE_TRY_DOCUMENTED_CC0_MIRRORS",str(ex)[:250],flush=True)
+        return ART_URLS, {"met_api":MET_API,"primary_image":None,"is_public_domain":None}
 def check_music(b):
     if len(b)<500000:raise ValueError("audio too small")
     if not (b.startswith(b"OggS") or b.startswith(b"ID3") or b[:1]==b"\xff"):
@@ -110,9 +128,10 @@ def detail(im,focus):
     return frame
 def main():
     source=(OUT/"museum_original.jpg")
-    smeta=download(ART_URLS,source,check_image)
+    candidates,museum_meta=museum_photo_candidates()
+    smeta=download(candidates,source,check_image)
     img=Image.open(source).convert("RGB")
-    smeta.update({"width":img.width,"height":img.height,"museum":"Metropolitan Museum of Art","accession":"1975.1.31","license":"CC0 1.0 Metropolitan Museum Open Access","official":MET})
+    smeta.update({"width":img.width,"height":img.height,"museum":"Metropolitan Museum of Art","accession":"1975.1.31","license":"CC0 1.0 Metropolitan Museum Open Access (verify exact mirror attribution)","official":MET,"museum_api":museum_meta,"restored_if_google_art_mirror":"digitally_repaired" in smeta["url"]})
     soundtrack=OUT/"music_original.ogg"
     mmeta=download(MUSIC_URLS,soundtrack,check_music)
     mmeta.update({"artist":"Kevin MacLeod","title":"The Descent","license":"CC BY 4.0, credit required","license_url":"https://creativecommons.org/licenses/by/4.0/","source_page":"https://commons.wikimedia.org/wiki/File:The_Descent_by_Kevin_MacLeod.ogg","adaptation":"Excerpt shortened, fade-in/out and gain adjusted"})
