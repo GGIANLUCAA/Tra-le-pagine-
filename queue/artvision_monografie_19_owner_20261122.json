@@ -88,7 +88,7 @@
     {
       "number": 5,
       "name": "Odilon Redon",
-      "status": "rendered_technical_qa_pass_artistic_review_pending",
+      "status": "ARTISTIC_REJECT_OWNER_REMAKE_REQUIRED",
       "rendered": true,
       "license_cleared": false,
       "portrait_verified": false,
@@ -117,8 +117,17 @@
       "video_sha256": "e4fe317dfdb27832fe94d1fd51e0ffe7bad5f9bc93800c59bb80ab80433dcf11",
       "artifact": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728/artifacts/14747263439",
       "rights_review": "Cleveland Museum of Art individual records CC0, music Kevin MacLeod CC BY 4.0 attribution; commercial release still needs editor signoff",
-      "artistic_review": "PENDING — seven monochrome Redon drawings/etchings; title 'Where Dreams Become Color' is not visually precise; consider improved color-work selection before publication",
-      "delivery": "private review MP4 and ZIP successfully copied and SHA checked in current conversation; Android download user test outstanding"
+      "artistic_review": "REJECTED owner 22/11/2026; frame-card slideshow, incorrect typography, monochrome lithographs mismatched with title, rigid cut pattern, poor finale",
+      "delivery": "private review MP4 and ZIP successfully copied and SHA checked in current conversation; Android download user test outstanding",
+      "approved": false,
+      "count_towards_19_approved": false,
+      "bad_master_sha256": "e4fe317dfdb27832fe94d1fd51e0ffe7bad5f9bc93800c59bb80ab80433dcf11",
+      "rejection_report": "docs/ARTVISION_REDON_V1_ARTISTIC_REJECTION_20261122.md",
+      "allow_render_from_scripts": [
+        "tools/artvision_cole_destruction_organic_v339.py",
+        "tools/artvision_dulle_griet_organic_v341.py",
+        "tools/artvision_critico_heart_andes_v348.py"
+      ]
     },
     {
       "number": 6,
@@ -260,18 +269,24 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 8,
-  "next_artist_name": "Léon Spilliaert",
+  "next_artist_number": 5,
+  "next_artist_name": "Odilon Redon (REMAKE quality gate)",
   "last_cycle": {
     "artist": 5,
-    "artist_name": "Odilon Redon",
-    "result": "rendered_and_technical_qa_pass_private_review",
-    "mp4_count": 1,
-    "duration_s": 61,
-    "artifact": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45006369728/artifacts/14747263439",
-    "art_review": "PENDING",
-    "published": false,
-    "other_automations_unchanged": true
+    "result": "owner_artistic_rejection_redon_v1",
+    "mp4_count_technical": 1,
+    "mp4_count_approved": 0,
+    "action": "review + correct renderer from approved ArtVision; preserve old master as rejected",
+    "published": false
   },
-  "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo."
+  "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
+  "owner_quality_rejection_20261122": {
+    "rejected_master": "Odilon Redon V1",
+    "status": "REJECTED",
+    "reason": "New non-approved renderer created flat slideshow; do not use for monographs",
+    "fix": "REUSE approved real ArtVision cinema direction V339–V341, and approved Critico V2 title identity where variant requires; film-level quality visual/artist QA, curated diverse works, artist-specific timing, meaningful ending",
+    "gate": "PENDING_CORRECTED_RENDERER_VALIDATION",
+    "report": "docs/ARTVISION_REDON_V1_ARTISTIC_REJECTION_20261122.md",
+    "repeat_bad_style": false
+  }
 }
