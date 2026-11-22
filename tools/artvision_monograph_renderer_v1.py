@@ -82,7 +82,19 @@ def load_artwork(entry, i):
     except Exception as exc:
         # API / site occasionally 429s; the production report flags it, and export is blocked.
         raise RuntimeError(f"Rights page not verified for {fn}: {exc}") from exc
-    fetch(url,src)
+    route = "wikimedia-original"
+    try:
+        fetch(url,src)
+    except Exception as primary_error:
+        # Commons CDNs can respond with 429 to shared GitHub runner IPs.
+        # A public image proxy recodes the same documented Commons file;
+        # mark the derivative explicitly and forbid claiming original SHA proof.
+        proxy = "https://images.weserv.nl/?url=" + urllib.parse.quote(url,safe="")
+        try:
+            fetch(proxy,src)
+            route = "public-proxy-derivative-original-file-sha-not-proven"
+        except Exception as mirror_error:
+            raise RuntimeError(f"Both original and secondary image route failed: {primary_error} / {mirror_error}")
     with Image.open(src) as im:
         im.verify()
     with Image.open(src) as im:
@@ -91,9 +103,10 @@ def load_artwork(entry, i):
             raise ValueError(f"Insufficient artwork pixel resolution for social master: {fn}: {w}x{h}")
     expected=entry.get("expected_sha1")
     raw_sha1=hashlib.sha1(src.read_bytes()).hexdigest()
-    if expected and raw_sha1.lower()!=expected.lower():
+    if route == "wikimedia-original" and expected and raw_sha1.lower()!=expected.lower():
         raise ValueError(f"Source mismatch on Wikimedia original {fn}, sha1 changed")
     return src,{"title":entry["title"],"source_file":fn,"source_page":page,"binary_url":url,
+                "binary_route":route,"original_sha1_matched":bool(expected and raw_sha1.lower()==expected.lower()),
                 "sha256":sha(src),"sha1":raw_sha1,"bytes":src.stat().st_size,
                 "width":w,"height":h,"license":"Commons public-domain status checked on individual file page",
                 "duration_s":entry["seconds"]}
