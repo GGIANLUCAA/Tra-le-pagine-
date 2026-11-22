@@ -160,6 +160,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_toorop_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_toorop_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_vonmax_monkeys_critico_v360_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_critico_v360_dispatch.json) | supporto | n.d. |
 | [queue/cane_olympic/cane-olympic-20261031-v3.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/cane_olympic/cane-olympic-20261031-v3.json) | supporto | n.d. |
 | [queue/cane_olympic/cane-olympic-20261031-v3b.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/cane_olympic/cane-olympic-20261031-v3b.json) | supporto | n.d. |
 | [queue/mariner_assets_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/mariner_assets_20261028.json) | supporto | n.d. |
