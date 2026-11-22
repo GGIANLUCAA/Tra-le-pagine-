@@ -238,7 +238,7 @@ Questi stati non implicano pubblicazione né playback.
 
 ### Edward Burne-Jones — The Golden Stairs
 
-- Anno: 1880; Museo: da verificare
+- Anno: 1880; Museo: Tate Britain
 - Code: selezione_30, checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
