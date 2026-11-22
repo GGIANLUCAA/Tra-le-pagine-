@@ -382,9 +382,9 @@ Museum: https://open.smk.dk/en/artwork/image/KMS1989
 Original photo: {preflight['source']['image_url']}
 Source dimensions: {iw}x{ih}; SHA256 {preflight['source']['sha256']}. Original photographic bytes, not MP4 frames.
 Photo rights: faithful photograph of public-domain 2D painting, SMK/Commons; commercial-territorial use still under review.
-Music: Investigations — Kevin MacLeod, ISRC USUAN1100646, CC BY 3.0;
+Music: Investigations — Kevin MacLeod, ISRC USUAN1100646, CC BY 4.0;
 source: {preflight['music']['url']}; SHA256 {preflight['music']['sha256']}.
-Attribution: Investigations — Kevin MacLeod, incompetech.com, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Attribution: Investigations — Kevin MacLeod, incompetech.com, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Voice: ElevenLabs eleven_v4 Marco Romeo, single verified account take SHA256 {vreport['audio_sha256']}.
 Image faithful: no invented details, no AI repaint, only original camera movement.
 Private owner artistic review; no publication or commercial rights claim.
@@ -397,7 +397,7 @@ Private owner artistic review; no publication or commercial rights claim.
       "YOUTUBE":"The Reverse of a Framed Painting | Cornelius Norbertus Gijsbrechts | Critico d'Arte. SMK, Copenhagen, KMS1989 (1668-1672): il trucco del fronte che finge di essere il retro."
     }
     for plat,body in posts.items():
-        (place/f"POST_{plat}.txt").write_text(body+"\\n\\nMusica: Investigations — Kevin MacLeod (incompetech.com), CC BY 3.0. Immagine SMK KMS1989, PD-Art. Uso privato fino a revisione diritti.\\n",encoding="utf-8")
+        (place/f"POST_{plat}.txt").write_text(body+"\\n\\nMusica: Investigations — Kevin MacLeod (incompetech.com), CC BY 4.0. Immagine SMK KMS1989, PD-Art. Uso privato fino a revisione diritti.\\n",encoding="utf-8")
     report={"title":ART["title"],"artist":ART["artist"],"year":"1668-1672","format":"Critico d'Arte Standard V359, separate from Cinema",
      "status":"TECH_QA_PASS_OWNER_ARTISTIC_REVIEW_PENDING","format_out":mode,"source_sha256":preflight["source"]["sha256"],
      "source_pixels":[iw,ih],"video_pixels":[w,h],"total":total,"voice_dur":dur,"music_isrc":MUSIC["isrc"],
