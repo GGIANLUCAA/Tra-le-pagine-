@@ -23,6 +23,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | George Bellows | Cliff Dwellers | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | critico_standard, critico_museum | storico_4x1, museum_scale, legacy_dual_format |
 | Giovanni Segantini | Le cattive madri (The Evil Mothers) | critico_standard, critico_museum, cinema_standard, cinema_museum | nuova_serie |
+| Giuseppe Arcimboldo | The Cook | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Gustave Moreau | Oedipus and the Sphinx | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Gustave Moreau | The Apparition | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Henry Meynell Rheam | Sleeping Beauty | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -58,6 +59,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | File | Tipo | Numero record dichiarati |
 |---|---|---:|
 | [queue/alice_wonderland_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/alice_wonderland_20261028.json) | supporto | n.d. |
+| [queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_cook_cinema_v352_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_autoproduction_v31_state.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_autoproduction_v31_state.json) | supporto | 28 |
 | [queue/artvision_church_heart_andes_critico_v348_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_church_heart_andes_critico_v348_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_cole_destruction_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_destruction_critico_v350_checkpoint.json) | checkpoint | n.d. |

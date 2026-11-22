@@ -35,6 +35,7 @@ Questi stati non implicano pubblicazione né playback.
 | George Bellows | Cliff Dwellers | 1913 | — | — | D | — | Non abbinato |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | 1884-1886 | B | B | D | D | Non abbinato |
 | Giovanni Segantini | Le cattive madri (The Evil Mothers) | 1894 | — | — | — | — | Non abbinato |
+| Giuseppe Arcimboldo | The Cook | circa 1570 | — | — | — | — | Non abbinato |
 | Giuseppe Arcimboldo | Vertumnus | ? | — | — | — | — | Non abbinato |
 | Gustav Klimt | The Kiss | 1908–1909 | D | D | D | D | Non abbinato |
 | Gustave Moreau | Jupiter and Semele | ? | — | — | — | — | Non abbinato |
@@ -401,6 +402,16 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1894; Museo: Belvedere, Vienna
 - Code: nuova_serie
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### Giuseppe Arcimboldo — The Cook
+
+- Anno: circa 1570; Museo: Nationalmuseum Stockholm
+- Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
