@@ -1,0 +1,76 @@
+name: "ArtVision 19 | Jan Toorop | authentic Rijksmuseum Cinema V356"
+run-name: "ArtVision 19 | JAN TOOROP | official museum original art | private real film"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_toorop_v1_launch_20261122.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-19-toorop-curated-owner-style
+  cancel-in-progress: false
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install real original museum cinematography tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Reuse actual verified Rijksmuseum original art files, not Wikimedia or compressed MP4 frames
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_V357_RIJKS_REAL_ORIGINALS_TOOROP_RESEARCH
+          run-id: 45031269733
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: output/artvision_19_rijks_v357
+      - name: Artist, legal original source, safe titles and editor preflight
+        run: |
+          python -m py_compile tools/artvision_toorop_v1_owner_style.py
+          python tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          queue=json.loads(Path("queue/artvision_monografie_19_owner_20261122.json").read_text())
+          artist=next(a for a in queue["artists"] if a["name"]=="Jan Toorop")
+          assert not artist.get("rendered",False) and not artist.get("approved",False)
+          assert not queue["format"]["publish"]
+          launch=json.loads(Path("queue/artvision_toorop_v1_launch_20261122.json").read_text())
+          assert launch["owner_review_only"] and not launch["publish"]
+          q=json.loads(Path("output/artvision_19_rijks_v357/REPORT_FINAL.json").read_text())
+          r=next(x for x in q["artists"] if x["artist"]=="Jan Toorop")
+          assert len(r["success"])>=8
+          s=Path("tools/artvision_toorop_v1_owner_style.py").read_text()
+          assert "artvision_redon_v2_approved_style.py" in s
+          assert "safe_title_layer" in s and "SOURCE_PROOFS.json" in s
+          assert "artvision_monograph_renderer_v1" not in s
+          PY
+      - name: Render genuine 30fps Toorop original film and verified real soundtrack
+        run: python -u tools/artvision_toorop_v1_owner_style.py
+      - name: Preserve real review MP4, cover, source and music credits and ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_TOOROP_V1_RIJKS_MUSEUM_PRIVATE_FILM
+          path: |
+            output/artvision_toorop_v1_owner_style/ARTVISION_TOOROP_V1_*.mp4
+            output/artvision_toorop_v1_owner_style/ARTVISION_TOOROP_V1_*.zip
+            output/artvision_toorop_v1_owner_style/COVER_*.jpg
+            output/artvision_toorop_v1_owner_style/ARTISTIC_QA_CONTACT.jpg
+            output/artvision_toorop_v1_owner_style/SOURCE_PROOFS.json
+            output/artvision_toorop_v1_owner_style/SHOTLIST_AND_MUSEUM_PROOFS.json
+            output/artvision_toorop_v1_owner_style/SOCIAL_POSTS_4.txt
+            output/artvision_toorop_v1_owner_style/SOURCES_LICENSES.txt
+            output/artvision_toorop_v1_owner_style/QA_REPORT.json
+            output/artvision_toorop_v1_owner_style/ENCODE_ERRORS.log
+          if-no-files-found: warn
+          retention-days: 30
