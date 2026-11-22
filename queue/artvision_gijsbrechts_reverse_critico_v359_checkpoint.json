@@ -1,0 +1,107 @@
+{
+  "schema": "artvision-critico-new-slot-v359-20261122",
+  "artist": "Cornelius Norbertus Gijsbrechts",
+  "work": "The Reverse of a Framed Painting",
+  "variant": "Critico Standard",
+  "status": "NEW_HD_AND_ANDROID_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
+  "owner_approval": false,
+  "published": false,
+  "prior_approved_cinema_unchanged": true,
+  "run_id": 45037341013,
+  "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45037341013",
+  "artifact_id": 14760188408,
+  "artifact_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45037341013/artifacts/14760188408",
+  "workflow": ".github/workflows/artvision-gijsbrechts-reverse-critico-v359.yml",
+  "script": "tools/artvision_critico_gijsbrechts_reverse_v359.py",
+  "config": "config/artvision_critico_gijsbrechts_reverse_v359.json",
+  "source": {
+    "museum": "Statens Museum for Kunst, Copenhagen",
+    "object": "KMS1989",
+    "museum_url": "https://open.smk.dk/en/artwork/image/KMS1989",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Cornelius_Norbertus_Gijsbrechts,_Trompe_l%27oeil_Bagsiden_af_et_indrammet_maleri,_,KMS1989,_Statens_Museum_for_Kunst.jpg",
+    "sha256": "180b3cb86141770f8d7556df11b14448fd9c9155a84ed8448b899584e1a8b2b4",
+    "bytes": 10499565,
+    "pixels": [
+      4404,
+      3396
+    ],
+    "license": "SMK faithful PD-Art, territorial commercial review pending",
+    "artifact_id": 14760177851,
+    "original_image_not_MP4": true
+  },
+  "music": {
+    "title": "Investigations",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100646",
+    "recording_sha256": "699f7a3cd227dfe5c1e88099b45af57202bfe9d56f86b8b43e4252b65dd96768",
+    "license": "CC BY 4.0 official incompetech",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3",
+    "duration_seconds": 93.5445
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "sha256": "b502ce57d2978f8476718a78518f0c1c5f42c60cff0520c9b93c7c70caf27976",
+    "duration_s": 62.72,
+    "artifact_id": 14760526064,
+    "tts_post_count": 1,
+    "account_used_before": 5726,
+    "account_used_after_immediate": 5726,
+    "account_posting_delayed_possible": true,
+    "no_autoretry": true
+  },
+  "video_fullhd": {
+    "filename": "GIJSBRECHTS_REVERSE_CRITICO_V359_FULLHD.mp4",
+    "sha256": "6e6dc0bf4e01cfc369f193e57da0f9baa5e679c25a4638f62ba4a86d69ae0728",
+    "bytes": 67568288,
+    "codec": "H264/AAC",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "duration_seconds": 67.533008,
+    "full_ffmpeg_decode": "PASS_LOCAL_AND_GITHUB",
+    "integrated_loudness_lufs": -16.7,
+    "true_peak_dbfs": -3.2,
+    "visual_qa": "8 checkpoints first/mid/end inspected; same 2-line title and artist intro/outro"
+  },
+  "video_android": {
+    "filename": "GIJSBRECHTS_REVERSE_CRITICO_V359_ANDROID.mp4",
+    "sha256": "13dbb65e2fbf62827799ae56fd113c7bc5d58ff30452a55ce5e5f4558be85793",
+    "bytes": 8143551,
+    "codec": "H264/AAC",
+    "resolution": [
+      720,
+      1280
+    ],
+    "fps": 30,
+    "duration_seconds": 67.533333,
+    "full_ffmpeg_decode": "PASS_LOCAL"
+  },
+  "package_fullhd": {
+    "filename": "ARTVISION_GIJSBRECHTS_REVERSE_CRITICO_V359_HD_COMPLETO.zip",
+    "sha256": "c0f5eb56dd3cb301a0bb66074d6c926768ca490f8d9c04db96861aca0d0cfde1",
+    "crc_pass": true,
+    "mp4_included": true
+  },
+  "package_android": {
+    "filename": "ARTVISION_GIJSBRECHTS_REVERSE_CRITICO_V359_ANDROID_COMPLETO.zip",
+    "sha256": "793939ddf89dac01f96b52cf2feca57ddbaccb543dae22a761fa64cd7fdc5189",
+    "bytes": 8644999,
+    "crc_pass": true,
+    "mp4_included": true
+  },
+  "qa": {
+    "technical": "PASS",
+    "artistic": "OWNER_ART_REVIEW_PENDING",
+    "music_voice_mix": "Separate targets -16 and -39 LUFS, independently mixed -16.7 LUFS; subjective owner approval pending",
+    "tail_silence": "No >=0.35 s silence under -70dB in last 7 seconds",
+    "licences": "Photo faithful PD-Art and score CC BY4 verified; commercial territorial publication review still pending"
+  },
+  "new_complete_video_slots": 1,
+  "do_not_repeat_tts": true,
+  "do_not_rerender_approved_cinema": true,
+  "auto_publish": false
+}
