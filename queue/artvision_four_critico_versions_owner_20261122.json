@@ -26,8 +26,8 @@
       "target_variant": "Critico Museum",
       "reason": "Critico Standard V352 already produced and delivered; new Museum must reuse same source painting, same exact narration/voice recording with same SHA, documented Walters Art Museum object, physical dimensions and credible exhibition; never duplicate Standard",
       "existing_variant_checkpoint": "queue/artvision_gerome_duel_critico_v352_checkpoint.json",
-      "production_status": "NEW_HD_ANDROID_MP4_TECH_QA_PASS_OWNER_ART_REVIEW_PENDING",
-      "review_status": "OWNER_ART_REVIEW_PENDING",
+      "production_status": "NEW_HD_ANDROID_MP4_TECH_QA_PASS_OWNER_APPROVED",
+      "review_status": "OWNER_APPROVED",
       "owner_approval_for_existing": "YES; prior Critico Standard approved",
       "new_checkpoint": "queue/artvision_gerome_duel_critico_museum_v355_checkpoint.json",
       "sha256_fullhd": "106950dae6e9830496a1fac2bb56c3aa87d6d505d3f3e7c86b0b849e72717e02",
@@ -36,7 +36,15 @@
       "delivered_in_chat": true,
       "artifact_availability": "CHAT_SANDBOX_ONLY_NO_PERMANENT_GITHUB_FILE",
       "full_decode_and_zip_crc_pass": true,
-      "reused_v352_exact_aac_sha256": "d7e734741d6debb8fc01827d085c4715db61ad1fc5e2dfb9fee47f90b379b9ed"
+      "reused_v352_exact_aac_sha256": "d7e734741d6debb8fc01827d085c4715db61ad1fc5e2dfb9fee47f90b379b9ed",
+      "latest_owner_confirmation": {
+        "date": "2026-11-22",
+        "feedback": "Approvo tutto",
+        "artistic_approval": true,
+        "applies_to": "This completed Critico variant only",
+        "does_not_authorize_publication": true,
+        "no_rerender": true
+      }
     },
     {
       "priority": 2,
@@ -87,6 +95,14 @@
         "published": false,
         "rights_commercial": "PENDING",
         "no_master_changes": true
+      },
+      "latest_owner_confirmation": {
+        "date": "2026-11-22",
+        "feedback": "Approvo tutto",
+        "artistic_approval": true,
+        "applies_to": "This completed Critico variant only",
+        "does_not_authorize_publication": true,
+        "no_rerender": true
       }
     },
     {
@@ -126,7 +142,15 @@
       "duration_s": 67.533,
       "local_ffmpeg_decode_pass": true,
       "local_zip_crc_pass": true,
-      "delivered_in_chat": true
+      "delivered_in_chat": true,
+      "latest_owner_confirmation": {
+        "date": "2026-11-22",
+        "feedback": "Approvo tutto",
+        "artistic_approval": true,
+        "applies_to": "This completed Critico variant only",
+        "does_not_authorize_publication": true,
+        "no_rerender": true
+      }
     },
     {
       "priority": 4,
@@ -146,11 +170,29 @@
       "owner_approval_statement": "Si ora lo vedo con audio video approvato",
       "owner_approval_date": "2026-11-22",
       "audio_repair_required": false,
-      "voice_confirmed_audible": true
+      "voice_confirmed_audible": true,
+      "latest_owner_confirmation": {
+        "date": "2026-11-22",
+        "feedback": "Approvo tutto",
+        "artistic_approval": true,
+        "applies_to": "This completed Critico variant only",
+        "does_not_authorize_publication": true,
+        "no_rerender": true
+      }
     }
   ],
   "note": "All slots are requested but NOT marked produced. Owners' approval of previous videos does not imply approval of any newly generated narrated versions. Check current LIVE checkpoints before lock/render and write produced MP4 SHA, source licenses, ZIP CRC, QA only after completion. Do not repurpose other separate ArtVision, La Storia Rivive, Cinema Reale tasks.\nV360 Gabriel von Max Monkeys as Judges of Art Critico Standard completed on GitHub Actions run 45045149956 (69.3s, verified MP4 SHA256 9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05). Quartet now 4/4. Artistic reviews independent from next video production. Owner later approved Gijsbrechts V359.",
   "next_slot_priority": null,
-  "next_action": "Owner quartet complete 4/4, NEVER rerender quartet masters. On next existing hourly cycle select a genuinely new missing Critico slot from research/artvision_owner_selected_29_critico_future_20261122.json (avoid completed/locked artist+work+variant), perform original photo rights, included voice credits and technical/artistic QA, produce real MP4; review of V360 pending does not block production. No auto-publishing or new automation.",
-  "updated_date": "2026-11-22"
+  "next_action": "Quartet 4/4 produced and 4/4 owner ART APPROVED. Stop re-rendering/re-voicing them; proceed with new selected owner work only after original source/licence/credit preflight and real MP4 QA. No auto-publish.",
+  "updated_date": "2026-11-22",
+  "owner_art_review_complete": 4,
+  "owner_approved_all": true,
+  "owner_last_confirmation": {
+    "date": "2026-11-22",
+    "feedback": "Approvo tutto",
+    "scope": "all four Critico variants in owner quartet",
+    "commercial_rights_review": "PENDING",
+    "publication": false,
+    "freeze_original_masters": true
+  }
 }
