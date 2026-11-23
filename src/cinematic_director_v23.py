@@ -4,13 +4,17 @@ No generation, no alteration of prior videos, no claim of aesthetic approval.
 Works offline, from Android via the existing GitHub Actions / V21 workflow.
 """
 from __future__ import annotations
-import argparse, json, math, re
+import argparse, html, json, math, re
 from pathlib import Path
+try:
+    from .narrative_variation_v38 import compose as compose_direction, PROFILES
+except ImportError:
+    from narrative_variation_v38 import compose as compose_direction, PROFILES
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "config" / "cinematic_techniques_v23.json"
 KINDS = {"artvision_critico","artvision_cinema","artvision_enigma",
-         "libri","controluce","visual_music","hyperlumen","other"}
+         "libri","controluce","visual_music","hyperlumen","other"} | set(PROFILES)
 BASICS = {
  "artvision_critico":["locked_hold","narration_anchor","nonforced_ending","camera_seasick_gate"],
  "artvision_cinema":["static_tableau","musical_phrase_cut","no_fake_art_motion","camera_seasick_gate"],
@@ -51,14 +55,16 @@ def load_catalog(path=CATALOG):
     return raw
 
 def kind_of(brief):
+    if brief.get("schema") == "artist-portrait-v1":return "artist_portrait"
     text=str(brief.get("format") or brief.get("video_format") or brief.get("series") or "").lower()
     if text in KINDS:return text
+    if brief.get("format"):return text
     if "critico" in text:return "artvision_critico"
     if "cinema" in text:return "artvision_cinema"
     if "enigma" in text:return "artvision_enigma"
     if "music" in text:return "visual_music"
     if "libri" in text:return "libri"
-    return "other"
+    return text or "other"
 
 def tags_of(brief, kind):
     explicit=brief.get("cinematic_tags",[])
@@ -143,6 +149,8 @@ def plan(brief,catalog=None):
     kind=kind_of(brief)
     tags=tags_of(brief,kind)
     entries=[x for x in lib["techniques"] if kind in x["formats"]]
+    if not entries:
+        entries=[x for x in lib["techniques"] if "other" in x["formats"]]
     byid={x["id"]:x for x in entries}
     selected=[];families=set()
     def add(x,why):
@@ -157,8 +165,8 @@ def plan(brief,catalog=None):
             if not isinstance(item, dict) or item.get('id') not in byid or not item.get('reason'):
                 raise ValueError('Mix esplicito non valido o incompatibile col format')
             add(byid[item['id']], item['reason'])
-    for id in ([] if explicit else BASICS[kind]):
-        if id in byid:add(byid[id],"Regola-base già approvata per "+kind)
+    for id in ([] if explicit else BASICS.get(kind, BASICS["other"])):
+        if id in byid:add(byid[id],("Regola-base già approvata per " if kind in BASICS else "Candidato generale da verificare nel profilo ")+kind)
     # Fill uncovered families first; score tags + useful relations, not random or a viral score.
     need=["opening","composition","editing","artwork","voice","music","genre","narrative"]
     for family in ([] if explicit else need):
@@ -175,8 +183,11 @@ def plan(brief,catalog=None):
         chosen=max(pool,key=lambda x:(score(x),-entries.index(x)))
         add(chosen,"Candidato per soggetto/tag "+", ".join(sorted(tags&set(chosen.get("tags",[]))))+
             "; da confermare guardando i materiali reali")
-    motion=motion_check(brief,kind,lib["safety"])
-    footage=brief.get("shots") or brief.get("scenes") or brief.get("beats") or []
+    direction=compose_direction(brief)
+    planned_brief=dict(brief)
+    if direction is not None:planned_brief["shots"]=direction["shots"]
+    motion=motion_check(planned_brief,kind,lib["safety"])
+    footage=planned_brief.get("shots") or brief.get("scenes") or brief.get("beats") or []
     warnings=[]
     if not footage:warnings.append("Nessuno storyboard: selezione di famiglia, non una regia eseguibile")
     if motion["plans_with_camera"]==0:
@@ -192,7 +203,7 @@ def plan(brief,catalog=None):
       "topic":str(brief.get("topic") or brief.get("artwork") or brief.get("title") or ""),
       "derived_tags_hypotheses":sorted(tags),
       "selected":selected,"number_selected":len(selected),
-      "camera_preflight":motion,"warnings":warnings,
+      "camera_preflight":motion,"adaptive_direction":direction,"warnings":warnings,
       "requires_real_preview_and_audio_listening":True,
       "autopublish":False,"modifies_master":False}
 
@@ -209,6 +220,30 @@ def export_plan(result, folder):
             "","## Limiti e QA richiesti"]
     lines+=["- "+x for x in result["warnings"]]
     (dest/"CINEMATOGRAPHY_NOTE_V23.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    direction=result.get("adaptive_direction")
+    if direction is not None:
+        (dest/"ADAPTIVE_DIRECTION.json").write_text(json.dumps(direction,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+        esc=lambda value: html.escape(str(value))
+        intent=direction["emotional_intent"]
+        parts=['<!doctype html><html lang="it"><meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Regia adattiva</title>',
+            '<style>body{font:18px/1.5 system-ui;max-width:760px;margin:auto;padding:20px;color:#202631;background:#faf8f3}',
+            'article{padding:14px;margin:16px 0;background:white;border:1px solid #ddd;border-radius:10px;overflow-wrap:anywhere}',
+            'h1{font-size:27px}h2{font-size:21px}small{font-size:15px}</style>',
+            '<h1>Regia adattiva · '+esc(direction["format"])+"</h1>",
+            '<p>'+esc(intent["viewer_promise"])+"</p>",
+            '<p>Stile: '+esc(intent["style"])+"</p>",
+            '<p>Apertura: '+esc(intent["opening"])+"<br>Sviluppo: "+esc(intent["development"])+"<br>Conclusione: "+esc(intent["ending"])+"</p>",
+            '<p>'+esc(direction["scene_count_observed"])+" inquadrature · "+esc(direction["distinct_assets_observed"])+" fonti selezionate. Quantità ricavate dai bisogni del racconto.</p>",
+            '<p>Tempi guidati da: '+esc(direction["timing_driver"])+". Tempi e sincronizzazione da verificare sul materiale reale.</p>"]
+        for n,shot in enumerate(direction["shots"],1):
+            parts += ['<article><h2>'+esc(n)+" · "+esc(shot["beat_id"])+"</h2>",
+                '<p>Fonte: '+esc(shot["asset_id"])+"<br>Visibile: "+esc(shot["description"])+"</p>",
+                '<p>Funzione: '+esc(shot["reason"])+"</p>"]
+            if shot.get("narration_anchor"):parts += ['<p>Frase: '+esc(shot["narration_anchor"])+"</p>"]
+            parts += ['<p>Raccordo: '+esc(direction["transitions"][n-1]["reason"])+"</p></article>"]
+        parts += ['<p><small>Storyboard compilato da annotazioni editoriali. Richiede visione e ascolto del vero video; emozione e qualità artistica restano da valutare.</small></p></html>']
+        (dest/"REGIA_ANDROID.html").write_text("\n".join(parts)+"\n",encoding="utf-8")
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

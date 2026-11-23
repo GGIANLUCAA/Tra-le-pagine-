@@ -1,0 +1,25 @@
+# Deployment recipe only. Do not deploy before reviewing the chosen code SHA,
+# private-bucket policy and current account quota. No paid Containers required.
+name = "artvision-control-preview"
+main = "../../output/control-center-preview/worker.js"
+compatibility_date = "2026-10-20"
+
+[vars]
+STUDIO_MODE = "github-actions"
+STUDIO_PUBLIC_ORIGIN = "https://artvision-control-preview.600led.workers.dev"
+STUDIO_EXECUTION_ENABLED = "false"
+# Set to the reviewed 40-character commit on the dedicated branch.
+STUDIO_CODE_SHA = "REPLACE_WITH_REVIEWED_COMMIT_SHA"
+
+[[services]]
+binding = "VIDEO_LIBRARY"
+service = "video-library-studio"
+
+[[r2_buckets]]
+binding = "STUDIO_STORE"
+bucket_name = "artvision-studio-private"
+
+# Set STUDIO_SESSION_SECRET as an encrypted Worker secret (>=32 random chars).
+# No GitHub PAT in vars: the owner signs in from Android; session is encrypted.
+# The private bucket MUST NOT have r2.dev or custom-domain public access, and
+# MUST NOT be bound to the existing public video import/library Workers.
