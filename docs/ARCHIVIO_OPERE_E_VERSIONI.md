@@ -90,6 +90,7 @@ Questi stati non implicano pubblicazione né playback.
 | Paul Klee | Fish Magic | 1925 | — | — | D | — | Non abbinato |
 | Peter Nicolai Arbo | The Wild Hunt of Odin | ? | — | — | D | — | Non abbinato |
 | Peter Paul Rubens | The Battle of the Amazons | circa 1618 | — | — | D | — | Non abbinato |
+| Piero di Cosimo | The Discovery of Honey | ? | — | — | — | — | Non abbinato |
 | Piero di Cosimo | The Forest Fire | ca. 1505 | — | — | D | — | Non abbinato |
 | Pieter Bruegel the Elder | Dulle Griet | 1563 | — | — | D | — | Non abbinato |
 | Pieter Bruegel the Elder | The Fall of the Rebel Angels | 1562 | D | D | D | D | Possibili 4 |
@@ -967,6 +968,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_owner_30_render_checkpoint_20261112_rubens_amazons.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
+- cinema_museum: non_documentato; prove: nessuna
+
+### Piero di Cosimo — The Discovery of Honey
+
+- Anno: da verificare; Museo: da verificare
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Piero di Cosimo — The Forest Fire
