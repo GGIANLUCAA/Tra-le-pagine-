@@ -1,0 +1,144 @@
+{
+  "schema": "artvision_critico_v367_john_linnell_noah_new_standard",
+  "artwork": {
+    "title": "Noah: The Eve of the Deluge",
+    "artist": "John Linnell",
+    "year": "1848",
+    "accession": "1972.119",
+    "museum": "The Cleveland Museum of Art",
+    "object_url": "https://www.clevelandart.org/art/1972.119",
+    "source_page": "https://www.clevelandart.org/open-access",
+    "photo_license": "CC0 Cleveland Museum Open Access",
+    "photo_credit": "The Cleveland Museum of Art",
+    "composition": "Horizontal 221x146cm oil painting with dark clouds, luminous horizon, two groups of people and a tiny procession of animals",
+    "physical_size": "Unframed 146 × 221 cm, oil on canvas"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo owner-voice kept from most recently approved Rosa V366",
+    "secret_key_name": "ELEVENLABS_API_KEY",
+    "voice_id_secret_name": "Voceromeomarco",
+    "stability": 0.67,
+    "similarity_boost": 0.8,
+    "one_post_only": true,
+    "voice_style": "no emotional tags; vivid natural Italian dialogue and a handful of meaningful quiet pauses from original one-take audio without revoice"
+  },
+  "music": {
+    "title": "Lightless Dawn",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100655",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100655",
+    "target_music_lufs": -42
+  },
+  "paragraphs": [
+    "Prima che inizi il diluvio, c'è una cosa che John Linnell vuole farci guardare: il cielo. È enorme, pesante. Ma la pioggia non è ancora caduta.",
+    "Solo dopo notiamo le figure. A sinistra un uomo indica la luce; dall'altra parte Noè è vicino all'arca. Nel fondovalle, una fila di animali si sta avvicinando.",
+    "È la vigilia del diluvio. E questa scelta cambia tutto. Linnell non ci mostra le onde che travolgono la terra. Ci mostra il momento in cui si può ancora partire.",
+    "Guardate quelle nuvole: sembrano avanzare in direzioni diverse. Sotto, la valle è quasi silenziosa. All'orizzonte rimane una striscia di luce calda, così bella da sembrare fuori posto.",
+    "Il quadro è del milleottocentoquarantotto. Linnell prende una storia antica, ma costruisce il paesaggio con l'attenzione di chi conosce davvero i campi e le colline. E questo lo rende sorprendentemente vicino.",
+    "Torniamo al dipinto intero. Le persone sembrano minuscole, eppure sono loro a dare un senso a tutto: stanno guardando il cielo, come noi. Solo che loro sanno cosa sta per succedere."
+  ],
+  "directorial_tags": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "directing_visuals": [
+    {
+      "kind": "initial_sky_without_fake_anim",
+      "start": [
+        0.52,
+        0.4,
+        0.46
+      ],
+      "end": [
+        0.48,
+        0.32,
+        0.65
+      ],
+      "semantic": "first frame genuine artwork, luminous horizon under cloud blanket; avoid smearing painting"
+    },
+    {
+      "kind": "human_left_to_right",
+      "start": [
+        0.17,
+        0.68,
+        0.92
+      ],
+      "end": [
+        0.81,
+        0.66,
+        0.95
+      ],
+      "semantic": "actual gesture at left, Noah with staff and the wooden ark to far right; smooth geographic pan"
+    },
+    {
+      "kind": "valley_animal_procession",
+      "start": [
+        0.52,
+        0.77,
+        1.02
+      ],
+      "end": [
+        0.52,
+        0.73,
+        0.93
+      ],
+      "semantic": "animal procession across valley, no made-up animation of animals"
+    },
+    {
+      "kind": "clouds_and_light",
+      "start": [
+        0.35,
+        0.23,
+        0.87
+      ],
+      "end": [
+        0.75,
+        0.34,
+        0.9
+      ],
+      "semantic": "ominous billowing clouds and startling warm horizon; a change in compositional balance not artificial motion"
+    },
+    {
+      "kind": "real_countryside_reveal",
+      "start": [
+        0.58,
+        0.63,
+        0.78
+      ],
+      "end": [
+        0.48,
+        0.46,
+        0.62
+      ],
+      "semantic": "human-scale land, hills and actual painting texture, smooth withdrawal"
+    },
+    {
+      "kind": "whole_original_final_title",
+      "start": [
+        0.48,
+        0.47,
+        0.62
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "single elegant zoom out to true entire 221cm-wide painting; same English title+artist as intro"
+    }
+  ],
+  "identity": "Critico V2 on artwork with identical intro and outro: NOAH: THE EVE / OF THE DELUGE, JOHN LINNELL. Fine gold line. First frame is authentic painting.",
+  "no_auto_publish": true,
+  "no_ghosting": true,
+  "no_ai_repaint": true,
+  "editorial_notes": "New owner-requested emotionally engaging Critico after approved Rosa Morning; not a religious sermon or trailer. Contrast monumental skies against tiny people and animals. Historical facts from official Cleveland Museum and composition only.",
+  "dedup_check": "Not registered in latest 110-artwork general index; no repository code matches exact painting"
+}
