@@ -74,6 +74,22 @@ jobs:
           assert public_status==206 and range_header and range_header.startswith('bytes 0-1023/') and len(payload)==1024,('Public Range regression',public_status,range_header,len(payload))
           assert not exposed,('Private files remain catalog-visible',exposed)
           print('PASS_LIVE_QUARANTINE:',json.dumps({'hidden_samples':len(samples),'guest_catalog_status':status,'private_range_statuses':range_checks,'known_public_range_status':public_status,'public_bytes_read':len(payload)},ensure_ascii=False))
+          # Metadata endpoints are read-only probes; current source may still disclose names.
+          disclosures={}
+          for endpoint in ('/api/files','/api/metadata'):
+              st,raw,_=req(endpoint)
+              response={}
+              if st==200:
+                  data=json.loads(raw)
+                  if endpoint.endswith('files'):
+                      keys=[x.get('key') for x in data] if isinstance(data,list) else []
+                  else:
+                      keys=list(data) if isinstance(data,dict) else []
+                  response={'status':st,'private_keys_listed':[k for k in samples if k in keys],'keys':len(keys)}
+              else:
+                  response={'status':st}
+              disclosures[endpoint]=response
+          print('LIVE_METADATA_DISCLOSURE_AUDIT:',json.dumps(disclosures,ensure_ascii=False))
           PY
       - name: Video Library V55 - file originali e post nel dossier privato
         run: node tests/video-library-importer-v55.test.cjs
