@@ -8,7 +8,7 @@ server FFmpeg sempre acceso o Cloudflare Containers. Il backend Python locale
 rimane utilizzabile; il design e le API principali restano gli stessi.
 
 **Il nuovo percorso è collaudato localmente, non ancora distribuito online.**
-Non è stata eseguita una run GitHub reale e non sono stati caricati materiali
+Non è stato avviato il nuovo job di produzione su GitHub reale e non sono stati caricati materiali
 nel cloud. Nessuna pubblicazione di video, acquisto, generazione API o merge.
 
 ## Cosa cambia per chi usa Android
@@ -138,3 +138,31 @@ sono letture; non costituiscono un avvio di Actions.
 Il codice non aggira il precedente divieto di deploy senza autorizzazione.
 La preparazione e i test sono concreti; l'attivazione pubblica non è stata
 dichiarata completata per deduzione dal successo del test locale.
+
+## Verifica successiva sul ramo remoto e correzione CI
+
+Il codice è stato caricato sul ramo dedicato, preservando il commit remoto
+`59a0de813f02d41f522e21ef2c7b2b81af5f90f6`, con commit
+`119b82d882c9c0d3f1d74a6c123c241ce0129531`. Il ramo aveva già la PR #277
+aperta: il push ha attivato dieci controlli `pull_request/synchronize`,
+anche se nessun trigger `push` corrispondeva ai file della consegna.
+Questo effetto della PR esistente non era compreso nel controllo iniziale.
+
+Cinema V23 run **45097914631**, 23/11/2026 ore 02:02 UTC: il controllo
+Node del centro è passato, mentre il test Python della CLI è fallito con
+`invalid choice: compose-direction`. Mancava nella consegna del ramo la
+dipendenza `src/video_director_v13.py`, già implementata e provata localmente.
+Aggiunta la dipendenza; il solo test CLI coinvolto è passato localmente.
+Nessun errore del renderer MP4 era implicato.
+
+Quattro workflow legacy (first five, next three, Evelyn De Morgan e Vrubel)
+renderizzavano interi filmati ad ogni sincronizzazione della PR. Per evitare
+ulteriori ripetizioni, conservano script, matrici, render e artefatti, ma ora
+la PR esegue soltanto compilazione Python. Il render è su `workflow_dispatch`,
+senza cron. I nuovi ingressi manuali di questi quattro workflow richiedono
+la registrazione del file sul ramo predefinito prima di essere richiamabili:
+non sono stati dichiarati già operativi e nessun merge è stato eseguito.
+Il centro usa invece Cinema V23, che esiste già su main.
+
+Questa correzione viene consegnata con commit separato e verificata sulla
+nuova CI. Non si tratta di un retry del job di produzione, che resta inattivo.

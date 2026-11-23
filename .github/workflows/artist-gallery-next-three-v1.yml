@@ -1,5 +1,6 @@
 name: "Gallery 2 | Bocklin Burne-Jones von Stuck | source locked"
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
@@ -12,7 +13,23 @@ concurrency:
   group: artist-gallery-next-three-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  offline-preflight:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate sources without downloading or rendering already-reviewed videos
+        run: |
+          python -m py_compile scripts/artist_gallery_first_five_v1.py
+          python -m py_compile scripts/artist_gallery_next_three_v1.py
   review-video:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
