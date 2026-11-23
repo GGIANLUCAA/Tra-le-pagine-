@@ -69,6 +69,7 @@ jobs:
           npm install --prefix /tmp/vls-editorial-ui --silent --no-audit --no-fund jsdom@26
           node tests/video-library-editorial-ui.test.cjs
           node tests/video-library-watch-dossier.test.mjs
+          node tests/test_vls_api_files_privacy.mjs
           node tests/video-library-boards-v34-ui.test.cjs
       - name: Verify live site still protects editorial information
         run: |
