@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Video Library Studio",
-  "updated_at": "2026-11-23T00:05:00Z",
+  "updated_at": "2026-11-23T03:07:00Z",
   "source_policy": "Existing monitoring automation remains every four hours. This register is a PR-only checkpoint, not proof of live deployment.",
   "latest_live_evidence": {
     "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45086443816",
@@ -116,6 +116,21 @@
       "tests": "Offline PR guest endpoint tests PASS #45086443816. Live observations #45086621675 prove names/data disclosure remains. No live Worker deploy.",
       "next_action": "Safely deploy minimal, preview-tested isolated endpoint fixes from PR #384 with exact live Worker version backup, preserved bindings, staged rollback; do NOT replace entire Worker blindly. Verify 0 hidden keys in guest /api/files and /api/metadata, preserve authorized catalog and public Range 206.",
       "next_review_date": "2026-11-23"
+    },
+    {
+      "id": "VLS-P0-20261123-UNVERIFIED-AUTOIMPORT-23",
+      "status": "OPEN",
+      "severity": "P0",
+      "first_detected": "2026-11-23T02:55:52Z",
+      "last_detected": "2026-11-23T03:06:00Z",
+      "component": "GitHub video-library-r2-import.yml direct site import -> Cloudflare R2",
+      "evidence": "Run 45102388555 success artifacts=23 new_files=44, 23 MP4 published without corresponding info.json keys; includes REDON_GALLERY_REVIEW, VON_STUCK_GALLERY_REVIEW, V366_SILENT_INTERMEDIATE and 20 V361/V368 variants. Live R2 manage readback confirms all 23 hidden:true; previous 283 entries unchanged.",
+      "cause": "Direct import bypasses verified publication metadata/rights; uploader success is not owner/rights approval",
+      "attempts": "23-key reversible live R2 hidden quarantine, backup and readback verified; no deletion or new job",
+      "pr": 384,
+      "tests": "R2 manifest readback PASS; guest HTTP Range test pending for this newly imported group. Earlier 12-key quarantine tested guest 404 in run 45086443816.",
+      "next_action": "Verify guest HTTP404 for new 23 and public 206 control, prevent re-import bypass in main via narrowly scoped tested patch, reconcile proof for legitimate V368 before unhide.",
+      "next_review_date": "2026-11-23"
     }
   ],
   "history": [
@@ -134,5 +149,29 @@
       "github_run": 45086621675,
       "remaining": "/api/files exposes all 12 hidden MP4 names; /api/metadata exposes Spilliaert V1.1 metadata, PR #384 not live"
     }
-  ]
+  ],
+  "latest_import_audit": {
+    "run": 45102388555,
+    "at": "2026-11-23T02:55:52Z",
+    "artifact_count": 23,
+    "new_files": 44,
+    "errors": 0,
+    "new_mp4": 23,
+    "rights_metadata_missing": 23,
+    "private_blocked": 69,
+    "recovery_deferred": 134,
+    "run_success_not_publication_approval": true
+  },
+  "latest_quarantine": {
+    "date": "2026-11-23T03:06:00Z",
+    "keys_count": 23,
+    "backup": "catalog/backups/manage-pre-newimport-20261123-0305-b1096d14.json",
+    "old_manifest_entries": 283,
+    "new_manifest_entries": 306,
+    "readback": true,
+    "old_keys_unchanged": true,
+    "live_guest_range_test": "PENDING",
+    "video_bytes_deleted": 0,
+    "reason": "Import job created 23 MP4 with no info metadata; includes explicit REVIEW and SILENT_INTERMEDIATE, rights unverified."
+  }
 }
