@@ -5,7 +5,7 @@ const AsyncFunction=Object.getPrototypeOf(async()=>{}).constructor;
 globalThis.crypto=require('node:crypto').webcrypto;
 const core=fs.readFileSync('site/video-library-editorial-core.js','utf8');
 const importerWorkflow=fs.readFileSync('.github/workflows/video-library-r2-import.yml','utf8');
-assert(importerWorkflow.includes("'SOCIAL_POSTS.json','SOCIAL_POSTS_4.json'"),
+assert(importerWorkflow.includes("'SOCIAL_POSTS.json','SOCIAL_POSTS_4.json','SOCIAL_POSTS_4.txt'"),
   'Artifact importer must retain original JSON captions as private sidecars');
 
 const writer=new AsyncFunction('req','env','u','readJSON','videoDetails','auth','json',core+"\nreturn new Response('Not found',{status:404});");
@@ -102,6 +102,27 @@ const request=async(path,method='GET',data)=>{
  const wrong=(await(await request('/api/editorial?key='+encodeURIComponent(wrongKey))).json());
  assert.equal(wrong.record.facebook,'','Foreign video sidecar must be refused');
  console.log('PASS: JSON social sidecars remain private, exact-key only, conflict/rights gated');
+
+ const txtVideo='ARTVISION_SOCIAL_TXT_TEST.mp4';add(txtVideo,binary);
+ const tp='production/files/'+encodeURIComponent(txtVideo)+'/';
+ const fourText=['TikTok: Un dettaglio incredibile di un dipinto autentico.',
+  'Instagram: L’opera nasconde dettagli narrativi e simbolici che vale la pena conoscere.',
+  'Facebook: Il racconto completo di quest’opera originale è nella sua composizione.',
+  'YouTube Shorts: Un viaggio nel quadro con un dettaglio reale da osservare.'].join('\n\n');
+ add(tp+'SOCIAL_POSTS_4.txt',fourText);
+ let four=(await(await request('/api/editorial?key='+encodeURIComponent(txtVideo))).json());
+ assert(four.record.tiktok.startsWith('Un dettaglio incredibile'));
+ assert(four.record.youtube.startsWith('Un viaggio nel quadro'));
+ assert.equal(four.socialSources.instagram.kind,'attachment');
+ assert.equal(four.record.publicationStatus,'bozza');
+ assert.equal(four.record.rightsStatus,'da_verificare');
+ // Do not assign partial sections or duplicated labels.
+ add(tp+'SOCIAL_POSTS_4.txt',fourText.replace('YouTube Shorts:','TikTok:'));
+ four=(await(await request('/api/editorial?key='+encodeURIComponent(txtVideo))).json());
+ assert.equal(four.record.facebook,'');
+ assert.equal(four.record.youtube,'');
+ console.log('PASS: four-platform TXT original read; missing/duplicate headings fail closed');
+
 
 
  const projectV13={schema:'video-project-v13',bibliography:{author:'Lewis Carroll',publication_year:'1865'},
