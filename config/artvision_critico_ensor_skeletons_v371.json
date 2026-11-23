@@ -1,0 +1,155 @@
+{
+  "schema": "artvision_owner_selected_ensor_skeletons_critico_v371_20261123",
+  "artwork": {
+    "title": "Skeletons Warming Themselves",
+    "artist": "James Ensor",
+    "year": "1889",
+    "museum": "Kimbell Art Museum",
+    "accession": "AP 1981.20",
+    "museum_url": "https://kimbellart.org/collection/ap-198120",
+    "wikidata_id": "Q133464779",
+    "image_primary_url": "https://secondhang.b-cdn.net/artworks/wiki-Q133464779/master.jpg",
+    "image_secondary_url": "https://ic.pics.livejournal.com/tanjand/44781189/16449361/16449361_original.jpg",
+    "image_tertiary_url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/James_Ensor%2C_Skeletons_Warming_Themselves%2C_1889.jpg",
+    "source_comparable": "https://commons.wikimedia.org/wiki/File:James_Ensor,_Skeletons_Warming_Themselves,_1889.jpg",
+    "secondary_source": "https://commons.wikimedia.org/wiki/File:James_Ensor_-_Skeletons_Trying_to_Warm_Themselves.jpg",
+    "photo_license": "Public Domain Mark for faithful 2-D reproduction per Wikimedia Commons (territorial restrictions may remain)",
+    "photo_credit": "James Ensor / Kimbell Art Museum; exact photographic source from preflight",
+    "expected_aspect": [
+      0.73,
+      0.88
+    ],
+    "min_width": 1100,
+    "min_height": 1350,
+    "minimum_visual_detail_preferred": [
+      1500,
+      1900
+    ],
+    "note": "Never claim native 4K from smaller photographic file; reject non-photo and wrong painting"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "model": "eleven_v4",
+    "voice": "Marco Romeo",
+    "secret_key_name": "ELEVENLABS_API_KEY",
+    "voice_id_secret_name": "Voceromeomarco",
+    "stability": 0.43,
+    "similarity_boost": 0.75,
+    "one_post_only": true
+  },
+  "music": {
+    "title": "Lightless Dawn",
+    "artist": "Kevin MacLeod",
+    "isrc": "USUAN1100655",
+    "official_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100655"
+  },
+  "paragraphs": [
+    "Tre scheletri si stringono intorno a una stufa. Sembrano cercare un po' di calore, proprio come faremmo noi. Ma sulla stufa c'è una scritta. E cambia tutto.",
+    "James Ensor dipinge questa scena nel milleottocentoottantanove. Sono scheletri vestiti, con cappelli e abiti quasi da festa. Hanno gesti così umani che, per un istante, ci dimentichiamo di chi siano.",
+    "Guardate la stufa: sopra c'è scritto «Pas de feu». Niente fuoco. E sotto, una domanda: ne troverete domani? È difficile non sorridere. Ma la battuta è anche piuttosto crudele.",
+    "Poi arrivano gli altri dettagli. Una tavolozza e un pennello, un violino, una lampada. Cose che parlano di pittura, musica, idee. Sono in una stanza che somiglia allo studio di un artista.",
+    "Non c'è un grande spettacolo. C'è la povertà di un ambiente spoglio e qualcuno che continua a cercare calore dove non ne resta. Ensor usa la morte per parlare, forse, di un bisogno ancora vivo.",
+    "E quando torniamo al quadro intero, quelle figure fanno quasi tenerezza. Non sanno scaldarsi. Però sono ancora tutte lì, vicine. È un'immagine assurda, e proprio per questo difficile da dimenticare."
+  ],
+  "directorial_tags": [
+    "[quiet wonder]",
+    "[human, dry smile]",
+    "[slow and precise]",
+    "[curious, attentive]",
+    "[softly reflective]",
+    "[warm and sincere]"
+  ],
+  "directing_visuals": [
+    {
+      "kind": "no_fire_message",
+      "start": [
+        0.5,
+        0.54,
+        1.12
+      ],
+      "end": [
+        0.5,
+        0.5,
+        1.08
+      ],
+      "semantic": "the stove central among three dressed skeletons; remain true to actual photo"
+    },
+    {
+      "kind": "three_figures",
+      "start": [
+        0.32,
+        0.43,
+        1.17
+      ],
+      "end": [
+        0.68,
+        0.44,
+        1.16
+      ],
+      "semantic": "the skeletons in different clothes and caps, original painting only"
+    },
+    {
+      "kind": "inscription_stove",
+      "start": [
+        0.51,
+        0.58,
+        1.28
+      ],
+      "end": [
+        0.5,
+        0.63,
+        1.23
+      ],
+      "semantic": "black stove and French inscription Pas de feu, avoid synthetic relettering"
+    },
+    {
+      "kind": "objects_art_music",
+      "start": [
+        0.28,
+        0.76,
+        1.2
+      ],
+      "end": [
+        0.74,
+        0.73,
+        1.13
+      ],
+      "semantic": "palette, paintbrush, violin and lamp, art/music/literature allusions"
+    },
+    {
+      "kind": "cold_studio",
+      "start": [
+        0.46,
+        0.41,
+        1
+      ],
+      "end": [
+        0.53,
+        0.55,
+        1.03
+      ],
+      "semantic": "sparse artist studio, three figures around unlit stove"
+    },
+    {
+      "kind": "return_whole",
+      "start": [
+        0.55,
+        0.52,
+        1.05
+      ],
+      "end": [
+        0.5,
+        0.5,
+        null
+      ],
+      "semantic": "entire authentic composition, slow final reveal"
+    }
+  ],
+  "identity": "Critico V2 original title ivory/gold with shared V356 safe zone, SAME intro/outro title and artist; 2 lines long title",
+  "no_auto_publish": true,
+  "no_extra_spend": true,
+  "commercial_territorial_rights_pending": true,
+  "anti_duplicate": "No artwork+artist+Critico variant already produced in repo at current preflight"
+}
