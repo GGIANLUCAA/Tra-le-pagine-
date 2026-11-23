@@ -44,7 +44,7 @@ const dom=new JSDOM(html,{url:SITE+'/watch/PUBLIC.mp4',runScripts:'dangerously',
    calls.push({url:String(url),auth:opts.headers?.Authorization});
    assert.equal(opts.headers?.Authorization,'Bearer '+'a'.repeat(64));
    if(String(url).startsWith('/api/editorial?'))return {ok:true,json:async()=>({
-    generated:false,record:{shortDescription:'Film sul dipinto',facebook:'PRIVATE_POST_UNIQUE',instagram:'IG testo',tiktok:'',youtube:'',rightsStatus:'da_verificare',publicationStatus:'bozza'},
+    generated:false,record:{shortDescription:'Film sul dipinto',facebook:'PRIVATE_POST_UNIQUE',instagram:'IG testo',tiktok:'',youtube:'',script:'Copione autentico di esempio',storyboard:'Scena iniziale',musicTitle:'Example Track',musicAuthor:'Compositore da verificare',rightsStatus:'da_verificare',publicationStatus:'bozza'},socialSources:{facebook:{kind:'saved',label:'Post salvato nel dossier — da revisionare'}},metadata:{key:'PUBLIC.mp4',version:'final',size:1256789,duration:72.5,width:1080,height:1920,available:true},
     missing:['musica da verificare'],assets:[{name:'CREDITI ORIGINALI.txt',size:200}]
    })};
    if(String(url)==='/api/social-package-link'){postCount++;return {ok:true,json:async()=>({url:SITE+'/api/social-package?key=PUBLIC.mp4&mode=light&sig=test'})}};
@@ -54,12 +54,21 @@ const dom=new JSDOM(html,{url:SITE+'/watch/PUBLIC.mp4',runScripts:'dangerously',
 await new Promise(r=>setTimeout(r,70));
 const d=dom.window.document;
 assert(d.getElementById('materiali').textContent.includes('PRIVATE_POST_UNIQUE'));
+assert.equal(d.querySelectorAll('#materiali details.group').length,4,'All dossier categories should be grouped');
+assert.equal(d.querySelectorAll('#materiali details.group .field').length,48,'Every supported editorial field should be available');
+assert(d.getElementById('materiali').textContent.includes('Post salvato nel dossier'),'Social provenance missing');
+assert(d.getElementById('technical').textContent.includes('72.5'),'Original technical metadata should be shown');
+
 assert(d.getElementById('missing').textContent.includes('YouTube'));
 assert(d.getElementById('missing').textContent.includes('musica da verificare'));
 assert(d.getElementById('allegati').textContent.includes('CREDITI ORIGINALI.txt'));
 assert(d.getElementById('studio').href.endsWith('/?dossier=PUBLIC.mp4'));
 assert(!d.getElementById('zip').hidden);
 assert(!d.getElementById('zipFull').hidden,'Owner must have an option for full MP4 ZIP');
+assert(!d.getElementById('copyDossier').hidden,'Full dossier JSON should be available to owner');
+d.getElementById('copyDossier').click();await new Promise(r=>setTimeout(r,20));
+const exported=JSON.parse(copied);assert.equal(exported.schema,'video-library-full-dossier-v1');assert.equal(exported.record.facebook,'PRIVATE_POST_UNIQUE');assert.equal(exported.metadata.size,1256789);assert.equal(exported.assets[0].name,'CREDITI ORIGINALI.txt');assert(exported.missing.includes('YouTube'));
+
 d.getElementById('copyPrompt').click();
 await new Promise(r=>setTimeout(r,20));
 assert(copied.includes('PUBLIC.mp4')&&copied.includes('PRIVATE_POST_UNIQUE'),'GPT prompt must include correct existing dossier');
