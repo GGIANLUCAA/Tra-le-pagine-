@@ -40,6 +40,8 @@ jobs:
         run: node tests/video-library-importer-v55.test.cjs
       - name: Verify SHA-scoped historical social copy recovery (no R2 writes)
         run: python3 -m unittest discover -s tests -p test_video_library_social_backfill_v1.py -v
+      - name: Verify guarded private social recovery runner (offline, no writes)
+        run: python3 -m unittest discover -s tests -p test_video_library_social_recovery_runner_v1.py -v
       - name: Test notes migration, editorial save, signed ZIP and streaming
         run: |
           node tests/video-library-editorial.test.cjs
