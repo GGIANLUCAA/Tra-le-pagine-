@@ -1,0 +1,109 @@
+name: "ArtVision | V372 Sascha Schneider | New authentic cinema MP4"
+run-name: "ArtVision V372 — SASCHA SCHNEIDER — THE LIGHT BEYOND SHADOW — Android/FullHD"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_sascha_v372_launch_20261123.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-sascha-schneider-original-v372
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 53
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install authentic cinema and full file-verification dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Preflight new artist and safe title design, rights not bypassed
+        run: |
+          python -m py_compile tools/artvision_sascha_schneider_v372.py tools/artvision_5_symbolist_v368_cinema.py tools/artvision_five_new_cinema_v361.py
+          python -u tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json,pathlib
+          p=json.loads(pathlib.Path("queue/artvision_sascha_v372_launch_20261123.json").read_text())
+          assert p["private_owner_authorized"] and not p["publish"] and p["artist"]=="Sascha Schneider"
+          assert p["video_type"]=="Cinema/Solo Visione"
+          q=json.loads(pathlib.Path("queue/artvision_monografie_19_owner_20261122.json").read_text())
+          a=next(a for a in q["artists"] if a["name"]=="Sascha Schneider")
+          assert not a.get("rendered"),"Do not render duplicate"
+          print("ARTVISION_SASCHA_NEW_ARTIST_AND_V356_TITLE_PASS")
+          PY
+      - name: Verify Commons source copyrights and quality then produce new original MP4 cinema
+        run: |
+          python -u tools/artvision_sascha_schneider_v372.py
+      - name: Validate video files and freeze Android/HD masters
+        run: |
+          mkdir -p deliver
+          cp output/artvision_five_v361/schneider/ARTVISION_SCHNEIDER_V361_ANDROID.mp4 deliver/ARTVISION_SASCHA_SCHNEIDER_V372_ANDROID.mp4
+          cp output/artvision_five_v361/schneider/ARTVISION_SCHNEIDER_V361_FULLHD.mp4 deliver/ARTVISION_SASCHA_SCHNEIDER_V372_FULLHD.mp4
+          cp output/artvision_five_v361/schneider/QA.json deliver/QA.json
+          cp output/artvision_five_v361/schneider/SOCIAL_4.txt deliver/SOCIAL_4.txt
+          cp output/artvision_five_v361/schneider/SOURCE_CREDITS.txt deliver/SOURCE_CREDITS.txt
+          cp output/artvision_five_v361/schneider/COVER_9x16.jpg deliver/COVER_9x16.jpg
+          cp output/artvision_five_v361/schneider/COVER_4x5.jpg deliver/COVER_4x5.jpg
+          cp output/artvision_five_v361/schneider/QA_CONTACT_SHEET.jpg deliver/QA_CONTACT_SHEET.jpg
+          cp output/artvision_five_v361/schneider/VERIFIED_MUSEUM_SOURCES.json deliver/VERIFIED_MUSEUM_SOURCES.json
+          cp output/artvision_v368_source_preflight/schneider/SOURCE_AUDIT.json deliver/SOURCE_AUDIT.json
+          ffmpeg -hide_banner -loglevel error -xerror -i deliver/ARTVISION_SASCHA_SCHNEIDER_V372_ANDROID.mp4 -f null -
+          ffmpeg -hide_banner -loglevel error -xerror -i deliver/ARTVISION_SASCHA_SCHNEIDER_V372_FULLHD.mp4 -f null -
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json,subprocess
+          d=Path("deliver")
+          p=json.loads((d/"QA.json").read_text())
+          a=json.loads((d/"SOURCE_AUDIT.json").read_text())
+          assert p["complete_ffmpeg_decode"] and p["V356_title_layout"] and p["scene_count"]>=10
+          assert a["source_pass"] and a["artwork_count"]>=6
+          for n,sha in [("ANDROID",p["android_sha256"]),("FULLHD",p["fullhd_sha256"])]:
+            f=d/("ARTVISION_SASCHA_SCHNEIDER_V372_"+n+".mp4")
+            assert f.is_file() and f.stat().st_size>200000
+            assert hashlib.sha256(f.read_bytes()).hexdigest()==sha
+            print("V372_REAL_MASTER_SHA_PASS",f.name,sha,f.stat().st_size)
+          print("ARTVISION_V372_FINISHED_ANDROID_FILE_READY",json.dumps({"duration_s":p["duration"],"verified_sources":a["artwork_count"],"artistic_review":"PENDING","published":False}))
+          PY
+      - name: Upload Android standalone MP4 (one video file)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_SASCHA_SCHNEIDER_V372_ANDROID
+          path: deliver/ARTVISION_SASCHA_SCHNEIDER_V372_ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 60
+      - name: Upload HD master and source QA, cover and social text
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_SASCHA_SCHNEIDER_V372_COMPLETE
+          path: |
+            deliver/ARTVISION_SASCHA_SCHNEIDER_V372_ANDROID.mp4
+            deliver/ARTVISION_SASCHA_SCHNEIDER_V372_FULLHD.mp4
+            deliver/QA.json
+            deliver/SOCIAL_4.txt
+            deliver/SOURCE_CREDITS.txt
+            deliver/COVER_9x16.jpg
+            deliver/COVER_4x5.jpg
+            deliver/QA_CONTACT_SHEET.jpg
+            deliver/VERIFIED_MUSEUM_SOURCES.json
+            deliver/SOURCE_AUDIT.json
+          if-no-files-found: error
+          retention-days: 60
+      - name: Save source proof even if rights verification blocks video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_SASCHA_SCHNEIDER_V372_SOURCE_AUDIT
+          path: output/artvision_v368_source_preflight/schneider/SOURCE_AUDIT.json
+          if-no-files-found: warn
+          retention-days: 60
