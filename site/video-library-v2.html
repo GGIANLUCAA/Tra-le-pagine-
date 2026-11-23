@@ -526,10 +526,10 @@ const posterURL=x=>x.cover?new URL(x.cover,location.origin).href:null;
 const shareCardData=x=>canShareVideo(x)?{
  title:x.viewTitle,project:x.viewProject||null,category:x.viewCategory||null,
  duration_seconds:Number.isFinite(Number(x.duration))&&Number(x.duration)>0?Number(x.duration):null,
- watch_url:shareURL(x),poster_url:posterURL(x),download_url:fullURL(x)
+ watch_url:shareURL(x),dossier_url:shareURL(x),owner_materials_require_login:true,poster_url:posterURL(x),download_url:fullURL(x)
 }:null;
 const shareCardText=x=>{const d=shareCardData(x);if(!d)return '';
- return [d.title,'Guarda sul sito: '+d.watch_url,d.poster_url?'Copertina originale: '+d.poster_url:'Copertina non disponibile','Scarica MP4: '+d.download_url].join('\n');
+ return [d.title,'Apri il fascicolo completo (video, materiali, descrizioni social e recupero GPT): '+d.dossier_url,'Nota: il materiale editoriale privato richiede accesso proprietario.',d.poster_url?'Copertina originale: '+d.poster_url:'Copertina non disponibile','Scarica MP4: '+d.download_url].join('\n');
 };
 async function copyShareCard(x){
  const text=shareCardText(x);if(!text){log('Solo i video pubblici e presenti sul sito hanno un collegamento condivisibile');return}
@@ -871,7 +871,7 @@ function draw(){
   const cardMeta='<div class="card-meta"><div class="card-uploaded"><span>Caricato</span>'+uploadedMarkup+'</div><span class="card-file-size">'+h(size(x.size))+'</span></div>';
   const isSelecting=g.admin&&g.studio&&g.selectionMode;
   const upper=isSelecting?'<button type="button" class="select-mark" data-act="select" aria-pressed="'+g.selectedKeys.has(x.key)+'" aria-label="Seleziona '+h(x.viewTitle)+'">'+(g.selectedKeys.has(x.key)?'✓':'☐')+'</button>':g.admin?'<button class="heart'+(x.favorite?' on':'')+'" data-act="fav" aria-label="Preferito">'+(x.favorite?'♥':'♡')+'</button>':'';
-  const shareMarkup=!isSelecting&&canShareVideo(x)?'<div class="video-share-row"><a href="'+h(shareURL(x))+'" target="_blank" rel="noopener noreferrer" aria-label="Apri link diretto di '+h(x.viewTitle)+'">↗ Apri link</a><button type="button" data-act="copy-share" aria-label="Copia link e copertina di '+h(x.viewTitle)+'">⧉ Copia link e poster</button></div>':'';
+  const shareMarkup=!isSelecting&&canShareVideo(x)?'<div class="video-share-row"><a href="'+h(shareURL(x))+'" target="_blank" rel="noopener noreferrer" aria-label="Apri il fascicolo completo di '+h(x.viewTitle)+'">↗ Fascicolo completo</a><button type="button" data-act="copy-share" aria-label="Copia link e copertina di '+h(x.viewTitle)+'">⧉ Copia link e poster</button></div>':'';
   const cardActions=isSelecting?'<button class="primary" data-act="select">'+(g.selectedKeys.has(x.key)?'✓ Selezionato':'☐ Seleziona')+'</button><button data-act="detail">Scheda</button>':x.available===false?'<button data-act="detail">☁ Dettagli ChatGPT</button>':'<button class="primary" data-act="play">▶ Guarda</button><button data-act="download">↓ Scarica</button><button data-act="detail">··· Altro</button>';
   card.innerHTML='<div class="poster"><span class="symbol">'+(x.viewCategory==='Libri raccontati'?'▤':x.viewCategory==='Musica e visual'?'♫':'✦')+'</span>'+cover+'<span class="badge">'+h(x.guess.kind)+'</span><span class="duration">'+(x.available===false&&!x.duration?'Solo GPT':h(dur(x.duration)))+'</span>'+upper+'</div>'+
     '<div class="cardbody"><div class="eyebrow">'+h(x.viewCategory)+'</div><h3>'+h(x.viewTitle)+'</h3>'+cardMeta+'<p>'+h(x.viewDescription)+'</p><div class="info">'+tags.join('')+'</div><div class="actions">'+cardActions+'</div>'+shareMarkup+
