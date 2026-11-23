@@ -57,7 +57,7 @@ async function jsonBody(request){
   try{return JSON.parse(new TextDecoder().decode(data));}catch{fail('Dati non validi');}
 }
 async function github(path,token,options={}){
-  return fetch('https://api.github.com'+path,{...options,redirect:'error',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'ArtVision-private-studio',Authorization:'Bearer '+token,'Content-Type':'application/json'}});
+  return fetch('https://api.github.com'+path,{...options,redirect:'manual',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'ArtVision-private-studio',Authorization:'Bearer '+token,'Content-Type':'application/json'}});
 }
 export function validateRunnerClaims(c,env){
   const now=Date.now()/1000;
@@ -71,7 +71,7 @@ async function runner(request,env){
     const parts=raw.split('.');if(parts.length!==3)fail('Identità non valida',403);
     const header=JSON.parse(new TextDecoder().decode(bytes64(parts[0])));if(header.alg!=='RS256'||typeof header.kid!=='string')fail('Identità non valida',403);
     if(!jwksCache||jwksCache.expires<Date.now()){
-      const r=await fetch(ISSUER+'/.well-known/jwks',{redirect:'error'});if(!r.ok)fail('Verifica del runner temporaneamente indisponibile',503);
+      const r=await fetch(ISSUER+'/.well-known/jwks',{redirect:'manual'});if(!r.ok)fail('Verifica del runner temporaneamente indisponibile',503);
       jwksCache={keys:(await r.json()).keys,expires:Date.now()+300000};
     }
     const jwk=jwksCache.keys.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!jwk)fail('Identità non valida',403);
@@ -189,7 +189,7 @@ async function runnerRoute(request,env,id,action){
     if(job.run_id&&(job.run_id!==String(c.run_id)||job.run_attempt!==String(c.run_attempt)))fail('Produzione già assegnata a un altro runner',409);
     // Bind the signed run identity to the exact dispatched studio input. A
     // valid OIDC token for another studio job is not enough to claim this one.
-    const response=await fetch('https://api.github.com/repos/'+REPOSITORY+'/actions/runs/'+c.run_id,{redirect:'error',headers:{Accept:'application/vnd.github+json','User-Agent':'ArtVision-private-studio'}});
+    const response=await fetch('https://api.github.com/repos/'+REPOSITORY+'/actions/runs/'+c.run_id,{redirect:'manual',headers:{Accept:'application/vnd.github+json','User-Agent':'ArtVision-private-studio'}});
     if(!response.ok)fail('Impossibile verificare la run GitHub',503);
     const run=await response.json();
     if(String(run.id)!==String(c.run_id)||String(run.run_attempt)!==String(c.run_attempt)||run.display_title!=='Studio studio-job:'+id||run.head_sha!==env.STUDIO_CODE_SHA||run.head_branch!==BRANCH||run.event!=='workflow_dispatch'||run.path!=='.github/workflows/'+WORKFLOW)fail('La run non corrisponde a questo progetto',403);

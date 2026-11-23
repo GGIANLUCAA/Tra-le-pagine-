@@ -6,7 +6,7 @@ import {PREFIX,base,environment,seed,jwt,claims,publicKey} from './studio_cloud_
 async function fixture(t,{ambiguous=false}={}){
   const env=environment();await seed(env);const original=globalThis.fetch;let posts=0,lastJob;
   globalThis.fetch=async(url,options={})=>{
-    const path=String(url);
+    const path=String(url);assert.equal(options.redirect,'manual','Workers requests must not use unsupported redirect:error');
     if(path.endsWith('/.well-known/jwks'))return Response.json({keys:[publicKey]});
     if(path.endsWith('/user'))return Response.json({login:'GGIANLUCAA'});
     if(path.endsWith('/dispatches')){const input=JSON.parse(options.body);assert.deepEqual(Object.keys(input.inputs),['brief_path']);assert.match(input.inputs.brief_path,/^studio-job:[a-f0-9]{32}$/);posts++;lastJob=input.inputs.brief_path.replace(/^studio-job:/,'');if(ambiguous)throw Error('connection lost after POST');return new Response(null,{status:204});}
@@ -85,4 +85,10 @@ test('Partial media uses exact byte ranges and remains unavailable to anonymous 
 test('Runner identity for a different dispatched job cannot claim a queued project',async t=>{
   const f=await fixture(t),first=await f.start(await f.create());await f.start(await f.create());
   assert.equal((await f.request('/api/runner/'+first.id+'/claim',{}, {Authorization:'Bearer '+await jwt()})).status,403);
+});
+
+test('GitHub login refuses a redirect without forwarding the credential',async t=>{
+  const f=await fixture(t),original=globalThis.fetch;let requests=0;
+  globalThis.fetch=async(url,options)=>{requests++;assert.equal(String(url),'https://api.github.com/user');assert.equal(options.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://elsewhere.example'}});};
+  const response=await f.request('/api/login',{password:'fixture-token'});assert.equal(response.status,401);assert.equal(response.headers.get('Set-Cookie'),null);assert.equal(requests,1);globalThis.fetch=original;
 });
