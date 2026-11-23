@@ -117,6 +117,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_golden_stairs_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_golden_stairs_critico_v350_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_herring_net_critico_v347_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_herring_net_critico_v347_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_john_bauer_source_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_john_bauer_source_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_linnell_noah_critico_v367_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_dispatch.json) | supporto | n.d. |
 | [queue/artvision_monografie_19_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monografie_19_owner_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_martini_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_martini_launch_20261122.json) | supporto | n.d. |
@@ -183,6 +184,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_v364_berlin_probe.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v364_berlin_probe.json) | supporto | n.d. |
 | [queue/artvision_v364_cranach_probe_trigger.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v364_cranach_probe_trigger.json) | supporto | n.d. |
 | [queue/artvision_v367_church_heade_recovery_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v367_church_heade_recovery_launch_20261123.json) | supporto | n.d. |
+| [queue/artvision_v368_five_social_source_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_source_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_vedder_delivery_repack_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vedder_delivery_repack_20261122.json) | supporto | n.d. |
 | [queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json) | checkpoint | n.d. |
