@@ -468,7 +468,9 @@ jobs:
                             'REVIEW_APERTURA.json','OPENING_REVIEW_V55.json',
                             'TECNICHE_REGIA.md','POST_EDITORIAL_RESEARCH.json'}
                           v55=any(pathlib.PurePosixPath(m).name in ('DELIVERY_MANIFEST_V55.json','ARTVISION_DELIVERY_V55.json') for m in z.namelist())
-                          text_items=[m for m in z.namelist() if pathlib.PurePosixPath(m).name in known and not m.endswith('/')]
+                          text_items=[m for m in z.namelist() if not m.endswith('/') and
+                            (pathlib.PurePosixPath(m).name in known or
+                             re.fullmatch(r'POST_(?:FACEBOOK|INSTAGRAM|TIKTOK|YOUTUBE)_[A-Za-z0-9_-]{1,55}\.txt',pathlib.PurePosixPath(m).name,re.I))]
                           if v55 and is_auto_archive:
                               missing=[social for social in ('POST_FACEBOOK.txt','POST_INSTAGRAM.txt','POST_TIKTOK.txt','POST_YOUTUBE.txt') if not any(pathlib.PurePosixPath(m).name==social for m in text_items)]
                               if missing: print('EDITORIAL DRAFT (MP4 already archived), missing:',missing,flush=True)
