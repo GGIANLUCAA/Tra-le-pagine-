@@ -130,11 +130,38 @@ async function v35FindProject(assets){
 }
 
 
-async function edOriginalPosts(assets){
- const posts={},sources={};
+async function edOriginalPosts(assets,videoKey){
+ const posts={},sources={},structured={};
+ // Recover original JSON social copy, only inside the authenticated per-video dossier.
+ // This never changes publication rights, curated saved copy, or original media.
+ const bundles=assets.filter(a=>a.size>0&&a.size<=100000&&a.extension==='json'
+  &&/^SOCIAL_POSTS(?:_4)?\.json$/i.test(a.name));
+ const aliases={
+  facebook:['facebook','Facebook'],instagram:['instagram','Instagram'],
+  tiktok:['tiktok','TikTok'],youtube:['youtube','youtube_shorts','YouTube','YouTube Shorts']
+ };
+ for(const a of bundles.slice(0,3)){
+  try{
+   const obj=await env.VIDEOS.get(a.key);if(!obj)continue;
+   const data=await obj.json();
+   if(!data||typeof data!=='object'||Array.isArray(data))continue;
+   if(data.video_key&&data.video_key!==videoKey)continue;
+   const nested=data.posts||data.social_posts||data.socials;
+   const fields=nested&&typeof nested==='object'&&!Array.isArray(nested)?nested:data;
+   for(const [platform,names] of Object.entries(aliases)){
+    for(const name of names){
+     const value=fields[name];
+     if(typeof value==='string'&&value.trim()&&value.length<=25000){
+      (structured[platform]??=[]).push({text:value.trim(),file:a.name});
+      break;
+     }
+    }
+   }
+  }catch(_err){/* Invalid/untrusted JSON is ignored, never guessed. */}
+ }
  for(const platform of Object.keys(edPublicPlatforms)){
   const candidates=assets.filter(a=>a.size>0&&a.size<=100000&&/^(txt|md)$/.test(a.extension)&&new RegExp(platform,'i').test(a.name)&&/post|caption|descrizion|testo/i.test(a.name));
-  const values=[];
+  const values=[...(structured[platform]||[])];
   for(const a of candidates.slice(0,8)){
    const obj=await env.VIDEOS.get(a.key);if(!obj)continue;
    const text=(await new Response(obj.body).text()).trim();
@@ -178,7 +205,7 @@ async function edLoad(k){
  const project=await v35FindProject(assets),derived=project?v35ProjectFields(project):{};
  const rec={...template,...linked,...(isSaved?saved:{}),key:k,schemaVersion:EDITORIAL_SCHEMA_VERSION};
  for(const [k,v] of Object.entries(derived))if(!rec[k]||(!isSaved&&k==='hook'))rec[k]=v;
- const originals=await edOriginalPosts(assets),socialSources={};
+ const originals=await edOriginalPosts(assets,k),socialSources={};
  for(const platform of Object.keys(edPublicPlatforms)){
   const savedHas=isSaved&&Object.prototype.hasOwnProperty.call(saved,platform);
   if(!rec[platform]&&!savedHas&&originals.posts[platform])rec[platform]=originals.posts[platform];
