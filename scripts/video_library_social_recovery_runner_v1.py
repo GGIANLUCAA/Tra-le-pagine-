@@ -15,7 +15,6 @@ import pathlib
 import tempfile
 import time
 import zipfile
-import requests
 from src.video_library_social_backfill_v1 import RecoveryBlocked, validate_bundle
 
 REPO="GGIANLUCAA/Tra-le-pagine-"
@@ -154,6 +153,7 @@ def restore_one(session,artifact,public_keys,apply=False):
 
 
 def main():
+    import requests
     p=argparse.ArgumentParser()
     p.add_argument("--apply",action="store_true",help="Explicitly enable limited text-only import")
     p.add_argument("--max-artifacts",type=int,default=2)
