@@ -1,31 +1,21 @@
 {
   "schema_version": 1,
   "project": "Video Library Studio",
-  "updated_at": "2026-11-22T23:58:00Z",
+  "updated_at": "2026-11-23T00:04:00Z",
   "source_policy": "Existing monitoring automation remains every four hours. This register is a PR-only checkpoint, not proof of live deployment.",
   "latest_live_evidence": {
-    "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45085984949",
-    "tested_from": "GitHub Actions runner, public unauthenticated HTTPS",
-    "observed_at": "2026-11-22T23:57:30Z",
+    "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45086443816",
+    "tested_from": "GitHub Actions runner, unauthenticated public HTTPS",
+    "observed_at": "2026-11-23T00:02:41Z",
     "site_catalog_http": 200,
-    "samples": [
-      {
-        "key": "ARTVISION_LEON_SPILLIAERT_V1_1_FULLHD.mp4",
-        "listed_in_guest_catalog": true,
-        "guest_range_status": 206,
-        "content_range": "bytes 0-1023/39768861",
-        "sample_bytes_read": 1024,
-        "publication_clearance": "PENDING"
-      },
-      {
-        "key": "ARTVISION_KHNOPFF_V361_ANDROID.mp4",
-        "listed_in_guest_catalog": true,
-        "guest_range_status": 206,
-        "content_range": "bytes 0-1023/5935637",
-        "sample_bytes_read": 1024,
-        "publication_clearance": "PRIVATE_NOT_PUBLISHED"
-      }
-    ]
+    "quarantine_verified": true,
+    "checked_private_mp4": 12,
+    "all_private_range_status": 404,
+    "public_control_key": "01_Klimt_Critico_Standard_Gacrux.mp4",
+    "public_control_status": 206,
+    "public_control_bytes_read": 1024,
+    "sample_bytes_read_per_check": 0,
+    "previous_exposure_evidence": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45085984949"
   },
   "previous_complete_inventory": {
     "date": "2026-11-22",
@@ -42,9 +32,9 @@
       "status": "OPEN",
       "severity": "P0",
       "first_detected": "2026-11-22",
-      "last_detected": "2026-11-22T23:57:30Z",
+      "last_detected": "2026-11-23T00:02:41Z",
       "component": "Guest /api/catalog, /api/files, /api/metadata, /watch, /media, /download and card/info routes",
-      "evidence": "Public runner returned 206 bytes 0-1023 for two not-cleared MP4, both listed in guest catalog. R2 manage.json lacks hidden flags for exact keys; site Worker deployment from 2026-11-12 has hidden-only access gate.",
+      "evidence": "Pre-fix guest HTTP206 on 2 unauthorized keys (run 45085984949). Live R2 catalog/manage.json now has hidden:true for exactly 12 rights-pending keys, readback PASS with all prior 271 entries unchanged; all 12 guest GET /media/ now return 404, and control public Klimt returns 206 (run 45086443816).",
       "limitations": "Two positive samples prove exposure of those keys, not every private key. PR-only test PASS does not equal live protection.",
       "root_cause": "Fail-open default for absent hidden/metadata/rights manifest and direct URL bypass.",
       "attempts": 1,
@@ -52,9 +42,21 @@
       "patch_commit": "1bab25495e3593b9e6987b9180136b6dc992b16e",
       "pull_request": "https://github.com/GGIANLUCAA/Tra-le-pagine-/pull/384",
       "issue": "https://github.com/GGIANLUCAA/Tra-le-pagine-/issues/383",
-      "tests": "Offline guest stream/list/watch/download/Range regression PASS in GitHub Actions #45085984949; live guest exposure PROVEN; no live change.",
-      "next_action": "Safely quarantine the exact unapproved video keys via reversible hidden flags with documented manifest backup, readback, rollback and public guest Range=404 tests; then review/test a minimal Worker rollout from #384 before deploy.",
-      "next_review_date": "2026-11-23"
+      "tests": "Real guest HTTPS range tests PASS run #45086443816: 12 private 404, 1 public 206, guest catalog 200 without 12 private keys. Repo PR #384 remains not deployed.",
+      "next_action": "Streaming and guest catalog quarantined/verified; pending independent live /api/files and /api/metadata verification (source remains fail-open). PR #384 must be safely deployed via versioned preview/rollback; no full Worker overwrite. Keep issue OPEN pending endpoint and wider rights audit.",
+      "next_review_date": "2026-11-23",
+      "mitigation_status": "LIVE_VIDEO_BYTES_BLOCKED_12_KEYS_VERIFIED",
+      "live_fix": {
+        "type": "catalog/manage.json hidden flags only",
+        "backup_key": "catalog/backups/manage-pre-p0-20261123-a298ffa8.json",
+        "backup_etag": "a298ffa8c0e0e7b7ac0da63e29bb28ba",
+        "current_etag": "b1096d1434617740462fff73d442d326",
+        "old_count": 271,
+        "new_count": 283,
+        "changed_exactly_12_private_keys": true,
+        "video_objects_deleted": 0,
+        "r2_video_bytes_changed": 0
+      }
     },
     {
       "id": "VLS-P2-20261122-V361-UNENRICHED",
@@ -63,7 +65,7 @@
       "first_detected": "2026-11-22",
       "last_detected": "2026-11-22",
       "component": "Cloudflare R2 catalog/info.json; ArtVision 5 films V361 Android/FullHD",
-      "evidence": "10 authentic MP4 and corresponding JPEG exist in public bucket from importer run 45074274034, but 10 metadata entries are missing. Production manifest states PRIVATE_NOT_PUBLISHED.",
+      "evidence": "10 authentic MP4 and corresponding JPEG exist in public bucket from importer run 45074274034, but 10 metadata entries are missing. Production manifest states PRIVATE_NOT_PUBLISHED. Live reversible hidden flag now set for all 10 V361 MP4, no deletes. Public streaming tested 404.",
       "limitations": "R2 physical existence and QA reports do not prove commercial/site-publication rights or usable player.",
       "root_cause": "GitHub import path bypasses positive per-hash public release proof for recent artifacts.",
       "attempts": 0,
@@ -87,6 +89,17 @@
       "tests": "Read-only comparison against R2 and some Drive/Dropbox matches; no upload.",
       "next_action": "Use only genuine already-authorized copies from GitHub/Drive/Dropbox with exact SHA; do not retry fake fileParams. Report Library-only items as blocked.",
       "next_review_date": "2026-11-23"
+    }
+  ],
+  "history": [
+    {
+      "time": "2026-11-23T00:02:41Z",
+      "action": "LIVE_R2_QUARANTINE_12_AND_GUEST_RANGE_VERIFIED",
+      "readback": true,
+      "changed_existing_keys": 0,
+      "backup": "catalog/backups/manage-pre-p0-20261123-a298ffa8.json",
+      "github_run": 45086443816,
+      "remaining": "Guest /api/files and /api/metadata route hardening not deployed"
     }
   ]
 }
