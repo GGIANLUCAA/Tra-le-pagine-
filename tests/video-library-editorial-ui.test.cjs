@@ -103,5 +103,12 @@ async function pause(){await new Promise(resolve=>setTimeout(resolve,900))}
  assert.equal(copied,'TESTO FACEBOOK AGGIORNATO','Copy-post action failed');
  assert(!errs.length,'Browser JavaScript errors '+errs.slice(0,2).join('; '));
  console.log('PASS UI: edit saved, original production metadata preserved, copy caption works');
+ // Owner deep link from /watch/<file>: opens this exact persisted dossier.
+ d.querySelector('#editorial').close();
+ dom.window.history.replaceState({},'', '/?dossier='+encodeURIComponent(key));
+ d.querySelector('#refresh').click();await pause();
+ assert(d.querySelector('#editorial').open,'Owner deep link should reopen exact dossier');
+ assert(d.querySelector('#editorialTitle').textContent.includes('Caravaggio'),'Deep link selected wrong film');
+ console.log('PASS UI: exact video dossier deep link after owner login');
  dom.window.close();
 })().catch(e=>{console.error(e);process.exit(1)});
