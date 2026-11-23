@@ -98,6 +98,16 @@ jobs:
               raise AssertionError('private editorial API unexpectedly public')
           except urllib.error.HTTPError as e:
               assert e.code==401,e.code
+          with opener.open(host+'/api/catalog',timeout=50) as r:
+              preview=json.load(r)
+          with opener.open('https://video-library-studio.600led.workers.dev/api/catalog',timeout=50) as r:
+              live=json.load(r)
+          pkeys={x['key'] for x in preview['items']}
+          lkeys={x['key'] for x in live['items']}
+          dropped=sorted(lkeys-pkeys)
+          print('Catalog comparison: live',len(lkeys),'preview',len(pkeys),'not carried forward',len(dropped))
+          print('First omitted keys', dropped[:8])
+          assert len(pkeys)>=len(lkeys)*0.9, 'Unexpected major loss of public catalog entries'
           print('PASS preview version 40: full dossier, public listing, MP4 Range and owner API protection')
           PY
       - name: Verify live site still protects editorial information
