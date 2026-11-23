@@ -55,13 +55,15 @@ async function pause(){await new Promise(resolve=>setTimeout(resolve,900))}
  assert.equal(watch.href,'https://video-library-studio.600led.workers.dev/watch/'+key);
  assert(!libraryCard.querySelector('.video-share-row'),'Library-only video must not expose a fake site link');
  copyCard.click();await pause();
- assert(copied.includes('Guarda sul sito: https://video-library-studio.600led.workers.dev/watch/'+key),'Direct link not copied');
+ assert(copied.includes('Apri il fascicolo completo (video, materiali, descrizioni social e recupero GPT): https://video-library-studio.600led.workers.dev/watch/'+key),'Complete dossier link not copied');
  assert(copied.includes('Copertina originale: https://video-library-studio.600led.workers.dev/cover/ARTVISION_CARAVAGGIO_CINEMA_V6'),'Actual cover link not copied');
  d.querySelector('#exportGPT').click();await pause();
  const exported=JSON.parse(copied);
  assert.equal(exported.schema,'video-library-gpt-share-v1');
  assert.equal(exported.count,1,'GPT export must exclude Library-only cards');
  assert.equal(exported.videos[0].watch_url,watch.href);
+ assert.equal(exported.videos[0].dossier_url,watch.href);
+ assert.equal(exported.videos[0].owner_materials_require_login,true);
  assert.equal(exported.videos[0].poster_url,'https://video-library-studio.600led.workers.dev/cover/ARTVISION_CARAVAGGIO_CINEMA_V6');
  assert(!copied.includes('PRIVATE_REVIEW'),'Hidden owner review leaked into GPT export');
  const archived=d.querySelector('#includeArchived');
