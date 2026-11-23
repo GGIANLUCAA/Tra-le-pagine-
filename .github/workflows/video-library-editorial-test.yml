@@ -76,22 +76,25 @@ jobs:
           python3 - <<'PY'
           import urllib.request, urllib.error, json
           host='https://1d631117-video-library-studio.600led.workers.dev'
+          agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36'
+          opener=urllib.request.build_opener()
+          opener.addheaders=[('User-Agent',agent)]
           key='01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4'
-          with urllib.request.urlopen(host+'/watch/'+key,timeout=40) as r:
+          with opener.open(host+'/watch/'+key,timeout=40) as r:
               assert r.status==200, r.status
               html=r.read().decode('utf-8')
               assert 'Materiali e dossier di questo video' in html
               assert 'Copia dossier integrale JSON' in html
               assert 'Recupera o ricrea i contenuti mancanti' in html
-          with urllib.request.urlopen(host+'/api/files',timeout=40) as r:
+          with opener.open(host+'/api/files',timeout=40) as r:
               files=json.load(r)
               assert isinstance(files,list) and len(files)>0
               assert all('ARTVISION_LEON_SPILLIAERT_V1_1' not in x['key'] for x in files)
-          with urllib.request.urlopen(urllib.request.Request(host+'/media/'+key,headers={'Range':'bytes=0-1023'}),timeout=40) as r:
+          with opener.open(urllib.request.Request(host+'/media/'+key,headers={'Range':'bytes=0-1023'}),timeout=40) as r:
               assert r.status==206, r.status
               assert len(r.read(1024))==1024
           try:
-              urllib.request.urlopen(host+'/api/editorial?key='+key,timeout=40)
+              opener.open(host+'/api/editorial?key='+key,timeout=40)
               raise AssertionError('private editorial API unexpectedly public')
           except urllib.error.HTTPError as e:
               assert e.code==401,e.code
