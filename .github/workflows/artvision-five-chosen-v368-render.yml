@@ -6,6 +6,7 @@ on:
     paths:
       - "queue/artvision_v368_five_social_render_launch_20261123.json"
       - "queue/artvision_v368_five_social_corrected_artifact_launch_20261123.json"
+      - "queue/artvision_v368_five_social_final_export_launch_20261123.json"
   workflow_dispatch:
 permissions:
   contents: read
@@ -58,8 +59,8 @@ jobs:
         if: success()
         run: |
           mkdir -p "deliver/${{ matrix.artist }}"
-          cp "output/artvision_five_v361/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V361_ANDROID.mp4" "deliver/${{ matrix.artist }}/*ANDROID.mp4"
-          cp "output/artvision_five_v361/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V361_FULLHD.mp4" "deliver/${{ matrix.artist }}/*FULLHD.mp4"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V361_ANDROID.mp4" "deliver/${{ matrix.artist }}/ARTVISION_${{ matrix.artist }}_V368_ANDROID.mp4"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V361_FULLHD.mp4" "deliver/${{ matrix.artist }}/ARTVISION_${{ matrix.artist }}_V368_FULLHD.mp4"
           cp "output/artvision_five_v361/${{ matrix.artist }}/COVER_9x16.jpg" "deliver/${{ matrix.artist }}/"
           cp "output/artvision_five_v361/${{ matrix.artist }}/COVER_4x5.jpg" "deliver/${{ matrix.artist }}/"
           cp "output/artvision_five_v361/${{ matrix.artist }}/QA_CONTACT_SHEET.jpg" "deliver/${{ matrix.artist }}/"
@@ -68,8 +69,8 @@ jobs:
           cp "output/artvision_five_v361/${{ matrix.artist }}/SOCIAL_4.txt" "deliver/${{ matrix.artist }}/"
           cp "output/artvision_five_v361/${{ matrix.artist }}/VERIFIED_MUSEUM_SOURCES.json" "deliver/${{ matrix.artist }}/"
           cp "output/artvision_v368_source_preflight/${{ matrix.artist }}/SOURCE_AUDIT.json" "deliver/${{ matrix.artist }}/"
-          ffmpeg -hide_banner -loglevel error -xerror -i "deliver/${{ matrix.artist }}/*ANDROID.mp4" -f null -
-          ffmpeg -hide_banner -loglevel error -xerror -i "deliver/${{ matrix.artist }}/*FULLHD.mp4" -f null -
+          ffmpeg -hide_banner -loglevel error -xerror -i "deliver/${{ matrix.artist }}/ARTVISION_${{ matrix.artist }}_V368_ANDROID.mp4" -f null -
+          ffmpeg -hide_banner -loglevel error -xerror -i "deliver/${{ matrix.artist }}/ARTVISION_${{ matrix.artist }}_V368_FULLHD.mp4" -f null -
           python - <<'PY'
           from pathlib import Path
           import zipfile,json
