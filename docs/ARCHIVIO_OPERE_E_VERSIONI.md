@@ -11,6 +11,7 @@ Questi stati non implicano pubblicazione né playback.
 | Arnold Böcklin | Isle of the Dead | 1883 | D | D | D | D | Possibili 1 |
 | Arnold Böcklin | Isle of the Dead (first version, 1880) | ? | — | — | — | — | Non abbinato |
 | Arnold Böcklin | Ruin by the Sea | ? | — | — | — | — | Non abbinato |
+| Arnold Böcklin | The Plague (Die Pest) | ? | — | — | — | — | Non abbinato |
 | attributed to Pierre Guérin | The Death of Sophonisba | ? | — | — | — | — | Non abbinato |
 | Augustus Leopold Egg | The Life of Buckingham | ? | — | — | — | — | Non abbinato |
 | Briton Rivière | La risposta di Daniele al re | ? | D | D | D | D | Non abbinato |
@@ -173,6 +174,16 @@ Questi stati non implicano pubblicazione né playback.
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Arnold Böcklin — Ruin by the Sea
+
+- Anno: da verificare; Museo: da verificare
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### Arnold Böcklin — The Plague (Die Pest)
 
 - Anno: da verificare; Museo: da verificare
 - Code: checkpoint

@@ -8,6 +8,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Albert Bierstadt | The Last of the Buffalo | critico_standard, critico_museum | checkpoint |
 | Albert Pinkham Ryder | The Race Track (Death on a Pale Horse) | critico_standard, critico_museum | nuova_serie, checkpoint |
 | Arnold Böcklin | Ruin by the Sea | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Arnold Böcklin | The Plague (Die Pest) | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | attributed to Pierre Guérin | The Death of Sophonisba | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Augustus Leopold Egg | The Life of Buckingham | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Cornelius Norbertus Gijsbrechts | The Reverse of a Framed Painting | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
@@ -82,6 +83,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_arcimboldo_jurist_critico_v363_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_jurist_critico_v363_dispatch.json) | supporto | n.d. |
 | [queue/artvision_arcimboldo_jurist_v363_blocked_report_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_arcimboldo_jurist_v363_blocked_report_20261122.json) | supporto | n.d. |
 | [queue/artvision_autoproduction_v31_state.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_autoproduction_v31_state.json) | supporto | 28 |
+| [queue/artvision_bocklin_plague_critico_v373_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_plague_critico_v373_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_bocklin_plague_critico_v373_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_plague_critico_v373_dispatch.json) | supporto | n.d. |
 | [queue/artvision_bocklin_ruin_critico_v365_complete_checkpoint_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_ruin_critico_v365_complete_checkpoint_20261122.json) | checkpoint | n.d. |
 | [queue/artvision_bocklin_ruin_critico_v365_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_ruin_critico_v365_dispatch.json) | supporto | n.d. |
