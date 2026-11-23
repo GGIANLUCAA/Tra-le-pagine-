@@ -11,7 +11,7 @@
   "owner_selected_29": true,
   "owner_feedback_previous_v370": "Bello",
   "prev_v370_checkpoint_owner_explicitly_approved": true,
-  "production_status": "NEW_REAL_MP4_720_1080_COMPLETED_IND_QA_PASS",
+  "production_status": "NEW_REAL_MP4_DIRECT_GITHUB_FULLHD_AND_ANDROID_COMPLETE_QA_PASS",
   "new_distinct_video_count": 1,
   "editorial_status": "TECH_QA_PASS_DEFAULT_ACCEPTED",
   "owner_explicitly_approved": false,
@@ -28,8 +28,14 @@
       "id": 14804702894,
       "expired": false
     },
-    "final_video_artifact": null,
-    "note": "GitHub render job was still installing video dependencies when independently completed locally. Never claim Github video artifact; sandbox delivery files verified."
+    "final_video_artifact": {
+      "id": 14806080977,
+      "artifact_name": "ARTVISION_ENSOR_SKELETONS_CRITICO_V371_FULLHD_PRIVATE",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45147389884/artifacts/14806080977",
+      "expired": false
+    },
+    "note": "GitHub installer delayed; same run 45147389884 eventually completed FullHD MP4 and QA successfully, independent local early fallback also passed. Final delivery prefers GitHub direct FullHD MP4 and Android downcode thereof; exactly ONE owner video slot, exactly ONE paid voice POST.",
+    "final_run_conclusion": "SUCCESS"
   },
   "saved_original_photo": {
     "image_url": "https://ic.pics.livejournal.com/tanjand/44781189/16449361/16449361_original.jpg",
@@ -65,10 +71,11 @@
         720,
         1280
       ],
+      "fps": 30,
       "codec": "H264/AAC",
-      "duration_sec": 75.166667,
-      "size_bytes": 27484537,
-      "sha256": "0076c62ee9ecfb846b0298f53dfce31e29a85f38eaa59d0d7dc29620d3ef74dc",
+      "duration_sec": 75.467,
+      "size_bytes": 16346385,
+      "sha256": "d2d635205952de0b3d9ee0c963ddc9dffa5069d2f037e1aa4867671360eac1cd",
       "full_ffmpeg_decode": "PASS"
     },
     "fullhd_mp4": {
@@ -77,21 +84,22 @@
         1080,
         1920
       ],
+      "fps": 30,
       "codec": "H264/AAC",
-      "duration_sec": 75.166667,
-      "size_bytes": 32220761,
-      "sha256": "3d42cea16433d427c066b330203c55879bc71fa2a2b44935a19a993d840fb973",
+      "duration_sec": 75.467,
+      "size_bytes": 29351349,
+      "sha256": "d3066a32422a538131125cfb291a3ddd3d9d542877e9f8148fad205c0bcc782e",
       "full_ffmpeg_decode": "PASS",
-      "note": "1080p is Lanczos upscale from 720p editor output because original photo is 1113×1415, not higher native detail"
+      "note": "Direct GitHub source renderer at FullHD 1080x1920 from genuine 1113x1415 photo; no native 4K source detail."
     },
     "android_zip": {
       "path": "/mnt/data/ARTVISION_ENSOR_SKELETONS_CRITICO_V371_ANDROID_COMPLETO.zip",
-      "sha256": "619f44116abbe55797129c6b187559aa560600b7f196c59085e851f7cf448013",
+      "sha256": "097fcf16f051d777ff31504cda23c8cb9c6f2729d71333e702531fb7cf6391a4",
       "crc": "PASS"
     },
     "hd_zip": {
       "path": "/mnt/data/ARTVISION_ENSOR_SKELETONS_CRITICO_V371_FULLHD_COMPLETO.zip",
-      "sha256": "3820e3c45cdae3ed2ea33c2d5bcb2181fe6ef8de261ef633b13b7076ae435d49",
+      "sha256": "ecb3a434ee51883ac3f67148b5805eda4ee74dabeab5cddb6cdc32b2fad52bff",
       "crc": "PASS"
     },
     "covers": [
@@ -108,13 +116,14 @@
     "intro_outro_same_english_title_artist": "PASS",
     "ffmpeg_full_decode": "PASS",
     "zip_crc": "PASS",
-    "audio_integrated_lufs": -16.64,
-    "audio_true_peak_dbfs": -0.58,
+    "audio_integrated_lufs": -16.63,
+    "audio_true_peak_dbfs": -3.45,
     "silencedetect_over_1_3s_below_minus_50dB": "NONE",
     "blackdetect_over_0_25s": "NONE",
     "headphone_or_physical_phone_subjective_listen": "NOT_AVAILABLE",
     "artwork_image_source_note": "Photograph 1113x1415; fullHD output contains upscaled pixels; no native 4K claimed",
-    "artist_review": "PASS_ON_VISUAL_AND_DIRECTORIAL_FRAMES"
+    "artist_review": "PASS_ON_VISUAL_AND_DIRECTORIAL_FRAMES",
+    "physical_phone_listen": "NOT_TESTED"
   },
   "no_auto_publish": true,
   "published": false,
