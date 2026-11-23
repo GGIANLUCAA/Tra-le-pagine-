@@ -1,0 +1,120 @@
+name: "ArtVision | 5 chosen RARE social artist films | V368"
+run-name: "ARTVISION V368 | John Bauer / Malczewski / Sime / Hablik / Schjerfbeck"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_v368_five_social_render_launch_20261123.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        artist: [bauer, malczewski, sime, hablik, schjerfbeck]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install cinema and source verifier dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Retrieve already downloaded authentic original museum artworks, no regenerate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "output/artvision_v368_source_preflight/${{ matrix.artist }}"
+          gh run download 45095926132 --repo GGIANLUCAA/Tra-le-pagine- -n ARTVISION_V368_SOURCE_${{ matrix.artist }} -D "output/artvision_v368_source_preflight/${{ matrix.artist }}"
+          ls -l "output/artvision_v368_source_preflight/${{ matrix.artist }}" | head -24
+          test -f "output/artvision_v368_source_preflight/${{ matrix.artist }}/SOURCE_AUDIT.json"
+      - name: Recover historically authentic portrait and newly available originals, verify image sizes and rights
+        run: |
+          python -u tools/artvision_5_symbolist_v368_source_recovery.py --artist "${{ matrix.artist }}"
+      - name: Validate new film artwork, title and owner authority
+        run: |
+          python -m py_compile tools/artvision_5_symbolist_v368_cinema.py tools/artvision_five_new_cinema_v361.py tools/artvision_title_safe_v1.py
+          python -u tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json,pathlib
+          launch=json.loads(pathlib.Path("queue/artvision_v368_five_social_render_launch_20261123.json").read_text())
+          assert launch["owner_authorized"] and not launch["publish"] and len(launch["five"])==5
+          assert set(launch["five"])=={"bauer","malczewski","sime","hablik","schjerfbeck"}
+          print("OWNER_FIVE_UNIQUE_ARTISTS_VALIDATED")
+          PY
+      - name: Render REAL unique cinematic art MP4 with V356 safe titles
+        run: |
+          python -u tools/artvision_5_symbolist_v368_cinema.py --artist "${{ matrix.artist }}"
+      - name: Verify QA metadata, full-decode source originals and provide proper V368 filename
+        if: success()
+        run: |
+          mkdir -p "deliver/${{ matrix.artist }}"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V361_ANDROID.mp4" "deliver/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_ANDROID.mp4"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V361_FULLHD.mp4" "deliver/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_FULLHD.mp4"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/COVER_9x16.jpg" "deliver/${{ matrix.artist }}/"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/COVER_4x5.jpg" "deliver/${{ matrix.artist }}/"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/QA_CONTACT_SHEET.jpg" "deliver/${{ matrix.artist }}/"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/QA.json" "deliver/${{ matrix.artist }}/"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/SOURCE_CREDITS.txt" "deliver/${{ matrix.artist }}/"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/SOCIAL_4.txt" "deliver/${{ matrix.artist }}/"
+          cp "output/artvision_five_v361/${{ matrix.artist }}/VERIFIED_MUSEUM_SOURCES.json" "deliver/${{ matrix.artist }}/"
+          cp "output/artvision_v368_source_preflight/${{ matrix.artist }}/SOURCE_AUDIT.json" "deliver/${{ matrix.artist }}/"
+          ffmpeg -hide_banner -loglevel error -xerror -i "deliver/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_ANDROID.mp4" -f null -
+          ffmpeg -hide_banner -loglevel error -xerror -i "deliver/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_FULLHD.mp4" -f null -
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile,json
+          d=Path("deliver/${{ matrix.artist }}")
+          r=json.loads((d/"QA.json").read_text())
+          assert r["complete_ffmpeg_decode"] and r["V356_title_layout"] and r["version"]=="V368"
+          assert r["verified_original_images"]>=3 and not r["published"]
+          f=d/"ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_ANDROID_E_FULLHD_COVER_POST.zip"
+          with zipfile.ZipFile(f,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+             for p in d.iterdir():
+                if p.is_file() and p!=f:z.write(p,p.name)
+          with zipfile.ZipFile(f) as z:assert z.testzip() is None
+          print("V368_FULL_USER_DELIVERY_PASS",f.stat().st_size)
+          PY
+      - name: Upload isolated Android MP4 for chat delivery (one real movie file)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V368_ANDROID_${{ matrix.artist }}
+          path: deliver/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_ANDROID.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 60
+      - name: Upload HD, Android, covers, social texts and QA package
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V368_COMPLETE_${{ matrix.artist }}
+          path: |
+            deliver/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_ANDROID.mp4
+            deliver/${{ matrix.artist }}/ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_FULLHD.mp4
+            deliver/${{ matrix.artist }}/COVER_9x16.jpg
+            deliver/${{ matrix.artist }}/COVER_4x5.jpg
+            deliver/${{ matrix.artist }}/QA_CONTACT_SHEET.jpg
+            deliver/${{ matrix.artist }}/QA.json
+            deliver/${{ matrix.artist }}/SOURCE_CREDITS.txt
+            deliver/${{ matrix.artist }}/SOCIAL_4.txt
+            deliver/${{ matrix.artist }}/VERIFIED_MUSEUM_SOURCES.json
+            deliver/${{ matrix.artist }}/SOURCE_AUDIT.json
+          if-no-files-found: error
+          retention-days: 60
+      - name: Upload source-verification report even if film fails, no fake film attached
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V368_SOURCE_POST_RECOVERY_${{ matrix.artist }}
+          path: output/artvision_v368_source_preflight/${{ matrix.artist }}/SOURCE_AUDIT.json
+          if-no-files-found: warn
+          retention-days: 60
