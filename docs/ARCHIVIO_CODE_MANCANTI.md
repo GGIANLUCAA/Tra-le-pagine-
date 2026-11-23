@@ -64,6 +64,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Walter MacEwen | The Ghost Story | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | William Holbrook Beard | The Bulls and Bears | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
+| William Holman Hunt | The Awakening Conscience | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Winslow Homer | The Herring Net | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 
 ## Tutti i JSON delle code
@@ -118,6 +119,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_giovanni_di_paolo_creation_cinema_20261122_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_giovanni_di_paolo_creation_cinema_20261122_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_golden_stairs_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_golden_stairs_critico_v350_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_herring_net_critico_v347_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_herring_net_critico_v347_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_hunt_awakening_critico_v370_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_hunt_awakening_critico_v370_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_hunt_awakening_critico_v370_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_hunt_awakening_critico_v370_dispatch.json) | supporto | n.d. |
 | [queue/artvision_john_bauer_source_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_john_bauer_source_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json) | checkpoint | n.d. |

@@ -1,6 +1,6 @@
 # Tutto il catalogo pubblico di Video Library Studio
 
-Generato: 2026-11-23T08:51:39+00:00; fonte: live_api.
+Generato: 2026-11-23T08:59:05+00:00; fonte: live_api.
 Indizio solo artista non identifica un quadro né una variante; mai usarlo per concludere che un MP4 è pubblicato.
 Le voci con autore da_verificare non contengono dati sufficienti per identificarlo. Nessuna prova individuale di playback.
 
@@ -36,8 +36,8 @@ Le voci con autore da_verificare non contengono dati sufficienti per identificar
 | [06_SUNSET_ON_SEA_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/06_SUNSET_ON_SEA_ARTVISION_REEL.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-21T02:22:26.829Z | 8515109 | True |
 | [02_DADD_FAIRY_FELLER_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/02_DADD_FAIRY_FELLER_META_SENZA_MUSICA.mp4) | non indicato | Richard Dadd | da_verificare | Musica e visual | 2026-11-21T02:22:17.995Z | 21173134 | True |
 | [02_DADD_FAIRY_FELLER_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/02_DADD_FAIRY_FELLER_ARTVISION_REEL.mp4) | non indicato | Richard Dadd | da_verificare | Artisti e pittura | 2026-11-21T02:22:15.533Z | 22275804 | True |
-| [01_ARBO_WILD_HUNT_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/01_ARBO_WILD_HUNT_META_SENZA_MUSICA.mp4) | non indicato | Peter Nicolai Arbo | da_verificare | Musica e visual | 2026-11-21T02:22:05.740Z | 4840113 | True |
-| [01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4) | non indicato | Peter Nicolai Arbo | da_verificare | Artisti e pittura | 2026-11-21T02:22:04.211Z | 5949360 | True |
+| [01_ARBO_WILD_HUNT_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/01_ARBO_WILD_HUNT_META_SENZA_MUSICA.mp4) | non indicato | da_verificare | da_verificare | Musica e visual | 2026-11-21T02:22:05.740Z | 4840113 | True |
+| [01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-21T02:22:04.211Z | 5949360 | True |
 | [03_REPIN_SADKO_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/03_REPIN_SADKO_META_SENZA_MUSICA.mp4) | non indicato | Ilya Repin | Sadko | Musica e visual | 2026-11-21T02:21:57.267Z | 8080504 | True |
 | [03_REPIN_SADKO_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/03_REPIN_SADKO_ARTVISION_REEL.mp4) | non indicato | Ilya Repin | Sadko | Artisti e pittura | 2026-11-21T02:21:55.634Z | 9219373 | True |
 | [04_PRINCESS_TARAKANOVA_ARTVISION_REEL.mp4](https://video-library-studio.600led.workers.dev/video/04_PRINCESS_TARAKANOVA_ARTVISION_REEL.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-21T02:21:48.146Z | 14030951 | True |

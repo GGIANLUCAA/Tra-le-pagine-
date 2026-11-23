@@ -115,6 +115,7 @@ Questi stati non implicano pubblicazione né playback.
 | William Blake | The Ghost of a Flea | 1819–1820 | D | D | D | D | Possibili 2 |
 | William Blake | The Great Red Dragon and the Woman Clothed with the Sun | ? | — | — | — | — | Non abbinato |
 | William Holbrook Beard | The Bulls and Bears | 1879 | — | — | — | — | Non abbinato |
+| William Holman Hunt | The Awakening Conscience | 1853 | — | — | — | — | Non abbinato |
 | Winslow Homer | The Gulf Stream | 1899; reworked by 1906 | D | D | D | D | Non abbinato |
 | Winslow Homer | The Herring Net | 1885 | — | — | — | — | Non abbinato |
 
@@ -1214,6 +1215,16 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1879; Museo: New-York Historical Society
 - Code: selezione_30, nuova_serie
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### William Holman Hunt — The Awakening Conscience
+
+- Anno: 1853; Museo: Tate Britain, London
+- Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
