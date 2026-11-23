@@ -11,7 +11,7 @@ const expected=[
   "Libri narrati","Racconti e fiabe","Artisti e pittura","Critica d’arte",
   "La Storia Rivive","Restauri storici","Musica e visual","WOW LAB",
   "Cinema e cortometraggi","Documentari e curiosità","Cronaca e attualità",
-  "Provini e backstage","Altri progetti"
+  "Provini e backstage","Da classificare","Altri progetti"
 ];
 test('Original site JavaScript parses with the new category navigation',()=>{
   assert.equal(scripts.length,1);
@@ -21,7 +21,7 @@ test('Original site JavaScript parses with the new category navigation',()=>{
   assert.match(html,/id="controlCenterFrame"/);
   assert.match(app,/function renderMuseum/);
 });
-test('All 13 categories are in taxonomy and admin menu, without a home eight-card cap',()=>{
+test('All 14 categories are in taxonomy and admin menu, without a home eight-card cap',()=>{
   const taxonomy=app.slice(app.indexOf('const CATEGORY_WORLDS='),app.indexOf('let initialCategoryApplied='));
   for(const name of expected){
     assert.ok(taxonomy.includes('"'+name+'"'),'Missing catalogue world '+name);
@@ -41,7 +41,7 @@ test('Book categories normalize legacy values without modifying server metadata'
   assert.equal(fn("Libri narrati"),"Libri narrati");
   assert.equal(fn("Racconti e fiabe"),"Racconti e fiabe");
   assert.equal(fn("Critica d’arte"),"Critica d’arte");
-  assert.equal(fn(null),"Altri progetti");
+  assert.equal(fn(null),"Da classificare");
   assert.match(app,/x\.viewCategory=categoryLabel\(x\.category\|\|x\.guess\.category\)/);
 });
 test('Inference recognizes narrated books, fairy tales, historical films and tests',()=>{
