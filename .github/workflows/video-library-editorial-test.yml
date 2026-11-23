@@ -38,39 +38,42 @@ jobs:
           node --check /tmp/video-library-editorial-front.js
       - name: Verify video library public guest access and Range regression
         run: node tests/test_vls_api_files_privacy.mjs
-      - name: Observe live guest security and Range without full video download
+      - name: Verify live guest quarantine and public Range without full downloads
         run: |
           python3 - <<'PY'
           import json, urllib.request, urllib.error
           root='https://video-library-studio.600led.workers.dev'
           samples=[
            'ARTVISION_LEON_SPILLIAERT_V1_1_FULLHD.mp4',
-           'ARTVISION_KHNOPFF_V361_ANDROID.mp4'
+           'ARTVISION_LEON_SPILLIAERT_V1_1_ANDROID.mp4',
+           *['ARTVISION_'+a+'_V361_'+v+'.mp4'
+             for a in ('BOCKLIN','BURNEJONES','KHNOPFF','LAFARGE','VEDDER')
+             for v in ('FULLHD','ANDROID')]
           ]
-          report={}
+          public='01_Klimt_Critico_Standard_Gacrux.mp4'
           def req(path, range_bytes=False):
-              headers={'User-Agent':'Mozilla/5.0 VLS-Live-Monitor/1.0'}
+              headers={'User-Agent':'Mozilla/5.0 VLS-Guest-Quarantine-Verify/1.0','Cache-Control':'no-cache'}
               if range_bytes:headers['Range']='bytes=0-1023'
               request=urllib.request.Request(root+path,headers=headers)
               try:
                   with urllib.request.urlopen(request,timeout=22) as response:
-                      # Bound response reads; never fetch complete videos.
                       data=response.read(1024 if range_bytes else 600000)
-                      return response.status, data, response.headers.get('Content-Range')
+                      return response.status,data,response.headers.get('Content-Range')
               except urllib.error.HTTPError as exc:
                   return exc.code,b'',None
-          try:
-              status,body,_=req('/api/catalog')
-              report['catalog_status']=status
-              if status==200:
-                  items=json.loads(body).get('items',[])
-                  report['sample_in_guest_catalog']={k:any(x.get('key')==k for x in items) for k in samples}
-              for key in samples:
-                  status,body,rng=req('/media/'+key,True)
-                  report[key]={'guest_range_status':status,'content_range':rng,'sample_bytes_read':len(body),'private_exposure_candidate':status in (200,206)}
-          except Exception as e:
-              report['network_or_parse_error']=str(e)[:160]
-          print('OBSERVE_ONLY_LIVE_GUEST_SECURITY:',json.dumps(report,ensure_ascii=False))
+          status,body,_=req('/api/catalog')
+          assert status==200,('Catalog unavailable',status)
+          items=json.loads(body).get('items',[])
+          exposed=[k for k in samples if any(x.get('key')==k for x in items)]
+          range_checks={}
+          for key in samples:
+              st,payload,rng=req('/media/'+key,True)
+              range_checks[key]=st
+              assert st==404 and len(payload)==0,('Private file still exposed',key,st)
+          public_status,payload,range_header=req('/media/'+public,True)
+          assert public_status==206 and range_header and range_header.startswith('bytes 0-1023/') and len(payload)==1024,('Public Range regression',public_status,range_header,len(payload))
+          assert not exposed,('Private files remain catalog-visible',exposed)
+          print('PASS_LIVE_QUARANTINE:',json.dumps({'hidden_samples':len(samples),'guest_catalog_status':status,'private_range_statuses':range_checks,'known_public_range_status':public_status,'public_bytes_read':len(payload)},ensure_ascii=False))
           PY
       - name: Video Library V55 - file originali e post nel dossier privato
         run: node tests/video-library-importer-v55.test.cjs
