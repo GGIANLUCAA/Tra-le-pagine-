@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Video Library Studio",
-  "updated_at": "2026-11-23T00:04:00Z",
+  "updated_at": "2026-11-23T00:05:00Z",
   "source_policy": "Existing monitoring automation remains every four hours. This register is a PR-only checkpoint, not proof of live deployment.",
   "latest_live_evidence": {
     "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45086443816",
@@ -15,7 +15,17 @@
     "public_control_status": 206,
     "public_control_bytes_read": 1024,
     "sample_bytes_read_per_check": 0,
-    "previous_exposure_evidence": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45085984949"
+    "previous_exposure_evidence": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45085984949",
+    "metadata_audit": {
+      "run": 45086621675,
+      "guest_files_status": 200,
+      "guest_files_mp4_keys": 775,
+      "guest_files_lists_12_quarantined": true,
+      "guest_metadata_status": 200,
+      "guest_metadata_keys": 782,
+      "guest_metadata_exposes_2_spilliaert": true,
+      "metadata_hidden_info_r2_crosscheck": 186
+    }
   },
   "previous_complete_inventory": {
     "date": "2026-11-22",
@@ -89,6 +99,23 @@
       "tests": "Read-only comparison against R2 and some Drive/Dropbox matches; no upload.",
       "next_action": "Use only genuine already-authorized copies from GitHub/Drive/Dropbox with exact SHA; do not retry fake fileParams. Report Library-only items as blocked.",
       "next_review_date": "2026-11-23"
+    },
+    {
+      "id": "VLS-P1-20261123-GUEST-METADATA-DISCLOSURE",
+      "status": "OPEN",
+      "severity": "P1",
+      "first_detected": "2026-11-23T00:04:42Z",
+      "last_detected": "2026-11-23T00:04:42Z",
+      "component": "Guest GET /api/files and /api/metadata on video-library-studio Worker",
+      "evidence": "Live unauthenticated GitHub runner #45086621675: /api/files HTTP200 lists ALL 775 MP4 names including all 12 hidden quarantined keys; /api/metadata HTTP200 includes both hidden Spilliaert V1.1 metadata keys. R2 crosscheck 186 hidden MP4 have info records, potentially also readable at /api/metadata. Private MP4 byte URLs separately give HTTP404.",
+      "limitations": "/api/metadata bulk response was read up to 600000 bytes (enough for observed 782 keys); private-key set overlap includes at least two sampled Spilliaert, not a full 186-key HTTPS differential.",
+      "root_cause": "Deployed /api/files source enumerates physical R2 objects and ignores manage.hidden/deleted; /api/metadata exports catalog/info.json unfiltered. Existing Worker deployment from Nov 12 predates PR #384.",
+      "attempts": 0,
+      "issue": "https://github.com/GGIANLUCAA/Tra-le-pagine-/issues/383",
+      "pull_request": "https://github.com/GGIANLUCAA/Tra-le-pagine-/pull/384",
+      "tests": "Offline PR guest endpoint tests PASS #45086443816. Live observations #45086621675 prove names/data disclosure remains. No live Worker deploy.",
+      "next_action": "Safely deploy minimal, preview-tested isolated endpoint fixes from PR #384 with exact live Worker version backup, preserved bindings, staged rollback; do NOT replace entire Worker blindly. Verify 0 hidden keys in guest /api/files and /api/metadata, preserve authorized catalog and public Range 206.",
+      "next_review_date": "2026-11-23"
     }
   ],
   "history": [
@@ -100,6 +127,12 @@
       "backup": "catalog/backups/manage-pre-p0-20261123-a298ffa8.json",
       "github_run": 45086443816,
       "remaining": "Guest /api/files and /api/metadata route hardening not deployed"
+    },
+    {
+      "time": "2026-11-23T00:04:42Z",
+      "action": "LIVE_GUEST_METADATA_LEAK_CONFIRMED",
+      "github_run": 45086621675,
+      "remaining": "/api/files exposes all 12 hidden MP4 names; /api/metadata exposes Spilliaert V1.1 metadata, PR #384 not live"
     }
   ]
 }
