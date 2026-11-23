@@ -1,0 +1,87 @@
+name: "ArtVision EXTRA | Field | First Born | one private cinema slot"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-field-first-born-cinema-v1.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: New work anti-duplicate gate
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          p=pathlib.Path("queue/artvision_extra_field_first_born_cinema_v1_checkpoint.json")
+          assert not p.exists(),"Already checkpointed; do not repeat"
+          norm=lambda s:re.sub(r"[^a-z0-9]","",str(s).lower())
+          reg=json.loads(pathlib.Path("data/archivio-generale/opere.json").read_text())
+          for w in reg.get("works",[]):
+              assert not ("erastussalisburyfield" in norm(w.get("artist","")) and "deathofthefirstborn" in norm(w.get("title",""))),"Duplicate in archive"
+          print("NEW_EXTRA_SLOT_ONLY_NO_TTS_NO_PUBLICATION")
+          PY
+      - name: Free local tools
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pip install --disable-pip-version-check 'Pillow>=10,<13' 'requests>=2.31,<3'
+          python -m py_compile tools/artvision_field_first_born_cinema_v1.py
+      - name: Verify sources and render new MP4
+        run: python -u tools/artvision_field_first_born_cinema_v1.py
+      - name: Preserve one mobile video
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_FIELD_FIRST_BORN_V1_ANDROID
+          path: output/artvision_field_first_born_cinema_v1/*ANDROID.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 60
+      - name: Preserve full package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_FIELD_FIRST_BORN_V1_COMPLETE
+          path: |
+            output/artvision_field_first_born_cinema_v1/*FULLHD.mp4
+            output/artvision_field_first_born_cinema_v1/*ANDROID.zip
+            output/artvision_field_first_born_cinema_v1/COVER*.jpg
+            output/artvision_field_first_born_cinema_v1/QA*.json
+            output/artvision_field_first_born_cinema_v1/QA_CONTACT_SHEET.jpg
+            output/artvision_field_first_born_cinema_v1/SOURCE_PROOF.json
+            output/artvision_field_first_born_cinema_v1/MUSIC_PROOF.json
+            output/artvision_field_first_born_cinema_v1/SOCIAL_4.json
+            output/artvision_field_first_born_cinema_v1/CREDITS.txt
+            output/artvision_field_first_born_cinema_v1/STORYBOARD.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 60
+      - name: Save exact completed checkpoint
+        run: |
+          set -euo pipefail
+          cp output/artvision_field_first_born_cinema_v1/CHECKPOINT.json queue/artvision_extra_field_first_born_cinema_v1_checkpoint.json
+          git config user.name "artvision-actions-bot"
+          git config user.email "artvision-actions-bot@users.noreply.github.com"
+          git add queue/artvision_extra_field_first_born_cinema_v1_checkpoint.json
+          git commit -m "ArtVision: checkpoint one real Field Cinema V1, private QA"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Preserve source failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_FIELD_FIRST_BORN_V1_DIAGNOSTICS
+          path: |
+            output/artvision_field_first_born_cinema_v1/BLOCKED_SOURCE.json
+            output/artvision_field_first_born_cinema_v1/SOURCE_PROOF.json
+            output/artvision_field_first_born_cinema_v1/MUSIC_PROOF.json
+            output/artvision_field_first_born_cinema_v1/QA.json
+          if-no-files-found: warn
