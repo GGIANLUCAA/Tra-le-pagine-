@@ -30,7 +30,7 @@ jobs:
           assert c['artwork']['accession']=='1937.76'
           assert len(c['paragraphs'])==6
           assert d['status']=='LOCKED_ONE_SHOT'
-          assert d['slot']=='Critico Standard' and d['artist']=='Giuseppe Piero di Cosimo'
+          assert d['slot']=='Critico Standard' and d['artist']=='Piero di Cosimo'
           assert not d['tts_post_completed']
           PY
       - name: Install video/image dependencies
