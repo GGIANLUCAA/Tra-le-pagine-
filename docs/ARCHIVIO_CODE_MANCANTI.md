@@ -187,6 +187,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_v364_cranach_probe_trigger.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v364_cranach_probe_trigger.json) | supporto | n.d. |
 | [queue/artvision_v367_church_heade_recovery_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v367_church_heade_recovery_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_v368_five_social_corrected_artifact_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_corrected_artifact_launch_20261123.json) | supporto | n.d. |
+| [queue/artvision_v368_five_social_final_export_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_final_export_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_v368_five_social_render_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_render_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_v368_five_social_source_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_source_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
