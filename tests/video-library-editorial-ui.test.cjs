@@ -44,6 +44,26 @@ async function pause(){await new Promise(resolve=>setTimeout(resolve,900))}
 (async()=>{
  await pause();
  assert(d.querySelectorAll('.card').length===2,'Catalog cards missing');
+ // New guest-safe per-video site link + real poster sharing on desktop and Android.
+ const publicCard=d.querySelector('.card[data-video-key="'+key+'"]');
+ const libraryCard=d.querySelector('.card[data-video-key="'+fkey+'"]');
+ assert(publicCard&&libraryCard,'Expected public and ChatGPT-only cards');
+ const watch=publicCard.querySelector('.video-share-row a');
+ const copyCard=publicCard.querySelector('[data-act="copy-share"]');
+ assert(watch&&copyCard,'Public card must provide direct watch link and poster copy');
+ assert.equal(watch.href,'https://video-library-studio.600led.workers.dev/watch/'+key);
+ assert(!libraryCard.querySelector('.video-share-row'),'Library-only video must not expose a fake site link');
+ copyCard.click();await pause();
+ assert(copied.includes('Guarda sul sito: https://video-library-studio.600led.workers.dev/watch/'+key),'Direct link not copied');
+ assert(copied.includes('Copertina originale: https://video-library-studio.600led.workers.dev/cover/ARTVISION_CARAVAGGIO_CINEMA_V6'),'Actual cover link not copied');
+ d.querySelector('#exportGPT').click();await pause();
+ const exported=JSON.parse(copied);
+ assert.equal(exported.schema,'video-library-gpt-share-v1');
+ assert.equal(exported.count,1,'GPT export must exclude Library-only cards');
+ assert.equal(exported.videos[0].watch_url,watch.href);
+ assert.equal(exported.videos[0].poster_url,'https://video-library-studio.600led.workers.dev/cover/ARTVISION_CARAVAGGIO_CINEMA_V6');
+ console.log('PASS UI: direct watch link, authentic poster, GPT export, Library-only excluded');
+
  d.querySelector('#heroStudio').click();
  const dossier=d.querySelector('[data-act="dossier"]');assert(dossier,'Dossier button not present in Studio');
  dossier.click();await pause();
