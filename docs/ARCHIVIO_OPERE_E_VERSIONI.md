@@ -62,6 +62,7 @@ Questi stati non implicano pubblicazione né playback.
 | J. M. W. Turner | The Shipwreck | 1805 | — | — | D | D | Non abbinato |
 | Jacek Malczewski | Błędne koło (Il circolo vizioso) | 1897 | D | D | D | D | Non abbinato |
 | Jacques Louis David | The Death of Socrates | 1787 | D | D | D | D | Non abbinato |
+| James Ensor | Skeletons Warming Themselves | ? | — | — | — | — | Non abbinato |
 | James Ensor | The Intrigue | 1890 | — | — | D | — | Non abbinato |
 | Jan van Eyck | The Arnolfini Portrait — The Secret in the Mirror | ? | — | — | — | — | Non abbinato |
 | Jean-Léon Gérôme | The Duel After the Masquerade | ? | — | — | D | — | Non abbinato |
@@ -690,6 +691,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_standard: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
+
+### James Ensor — Skeletons Warming Themselves
+
+- Anno: da verificare; Museo: Kimbell Art Museum
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
 
 ### James Ensor — The Intrigue
 

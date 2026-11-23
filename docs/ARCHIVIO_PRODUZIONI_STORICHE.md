@@ -210,5 +210,6 @@ La dimensione indica il file di documentazione, non il video.
 | [docs/productions/2026-11-22-gerome-duel-critico-v352-hourly.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-22-gerome-duel-critico-v352-hourly.md) | .md | 5289 |
 | [docs/productions/2026-11-22-golden-stairs-v350-critico-hourly.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-22-golden-stairs-v350-critico-hourly.md) | .md | 4989 |
 | [docs/productions/2026-11-22-vonmax-critico-testuale-owner-approvazione.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-22-vonmax-critico-testuale-owner-approvazione.md) | .md | 1559 |
+| [docs/productions/2026-11-23-ensor-skeletons-critico-v371.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-23-ensor-skeletons-critico-v371.md) | .md | 2974 |
 | [docs/productions/2026-11-23-hunt-awakening-critico-v370.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-23-hunt-awakening-critico-v370.md) | .md | 2178 |
 | [docs/productions/2026-11-23-piero-honey-critico-v369.md](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-23-piero-honey-critico-v369.md) | .md | 2501 |
