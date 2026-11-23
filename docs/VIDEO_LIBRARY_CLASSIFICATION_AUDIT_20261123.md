@@ -53,3 +53,27 @@ La pagina del catalogo inserisce `Da classificare` come categoria predefinita pe
 Su **814 fascicoli editoriali R2**, **764** JSON restano inferiori a 500 byte (indicatore di scheda scarna, non prova di contenuto errato). **507** di questi corrispondono a schede non nascoste con informazioni tecniche sul video nel catalogo. **183** delle schede scarne visibili appartengono a `Artisti e pittura` o `Critica d’arte`; oltre a queste vanno affrontati documentari, restauri e libri. L'audit sopra contiene priorità e chiavi precise.
 
 **Divieti/gate invariati:** non inventare credits, titoli, scene o stato diritti; non modificare master, non cancellare, nessuna pubblicazione automatica. Nuovi post social sono bozze e richiedono verifica contro il video e l'audio. Il controllo HTTP/Android del Worker live non è stato dimostrato dal browser disponibile, pertanto **la presenza dei dati in R2 non è una prova di render live pubblico**. Le modifiche alla UI PR #392 sono integrate nel sorgente ma il deploy live va verificato separatamente. Il task quadrorario esistente deve proseguire partendo dall'indice senza creare un cron nuovo.
+
+## Terzo checkpoint — 13 fascicoli arricchiti in archivio, 23/11/2026
+
+### Conferme effettive Cloudflare R2
+- **8 opere puntuali** con nuovo testo specifico verificato contro **schede di musei o fondazioni** e 4 bozze social dedicate ciascuna: `ARTVISION_BOTTICELLI_VENERE.mp4`, `ARTVISION_LEONARDO_GIOCONDA.mp4`, `ARTVISION_KLIMT_BACIO.mp4`, `ARTVISION_PICASSO_GUERNICA_CRITICO_V1.mp4`, `ARTVISION_MUNCH_L_URLO_CRITICO_BREVE_V1.mp4`, `ARTVISION_VERMEER_PERLA_CRITICO_BREVE_V1.mp4`, `ARTVISION_CRITICO_GERICAULT_LA_ZATTERA_V23.mp4`, `ARTVISION_CRITICO_GOYA_IL_3_MAGGIO_V23.mp4`.
+- **Caravaggio Cinema V6**: `ARTVISION_CARAVAGGIO_CINEMA_V6.mp4` arricchito da storyboard e regia originali verificati in `modules/artvision/director_caravaggio_v6.py`: 57 inquadrature base e inserti, 18 titoli d'opera nel piano, cinque atti. Nei documenti del codice musica prevista **Darkest Child — Kevin MacLeod (CC BY 4.0)**, ma **verifica della colonna sonora del master non eseguita**. Salvati quattro post in bozza e non sono stati modificati MP4 e copertine.
+- **4 opere meno comuni** con fonti museali e social specifici: `isle_of_the_dead_museum.mp4` (Böcklin), `the_wounded_angel_museum.mp4` (Simberg), `the_ghost_of_a_flea_museum.mp4` (Blake), `WATERHOUSE_THE_LADY_OF_SHALOTT_CINEMA_V155_REVIEW.mp4` (Waterhouse). Le varianti Museum/Review restano tali.
+- **Totale terzo checkpoint: 13 video, 52 testi social, 13 descrizioni di catalogo** effettivamente salvati e verificati in R2, con backup separati; nessuna pubblicazione social, nessun master/cover sostituito, nessuna licenza commerciale certificata. Questi numeri NON si sommano come nuovi MP4 prodotti.
+
+### Nuovi audit e backup
+- `catalog/audits/editorial-four-museum-sources-20261123.json`
+- `catalog/audits/editorial-four-critic-museum-sources-20261123.json`
+- `catalog/audits/caravaggio-director-recovery-20261123.json`
+- `catalog/audits/editorial-rare-four-20261123.json`
+- **Nuovo indice di coda:** `catalog/audits/editorial-backlog-index-20261123-pass2.json` — priorità per **100 schede** con titolo documentato e file tecnico presente, escludendo prove anonime o bloccate. Contiene anche un prompt di recupero fonte per fonte, non un permesso di generare metadati falsi. Nessun cron nuovo.
+- Backup individuali in `catalog/backups/editorial-four-primary-museum-sources-20261123.json`, `catalog/backups/editorial-four-critic-museum-sources-20261123.json`, `catalog/backups/caravaggio-original-director-captions-20261123.json` e `catalog/backups/editorial-four-rare-artworks-20261123.json`.
+
+### Conteggio finale verificato dopo le scritture
+- **814** fascicoli editoriali; **752** con JSON sotto 500 byte (indicatore di scheda scarna), contro **764** al checkpoint precedente: miglioramento netto **12**, poiché una delle 13 schede aggiornate era già oltre soglia.
+- **512 schede scarne non nascoste** in tutte le categorie; **495** di queste hanno anche un record tecnico in catalog/info.json (definizione più restrittiva usata nel check precedente). Molte sono provini e non vanno presentate come film social pubblicabili.
+- `Artisti e pittura`: 152 scarne, 140 visibili; `Critica d’arte`: 31 scarne, 31 visibili; `Documentari e curiosità`: 29 scarne/visibili; `Libri narrati`: 53 scarne, 52 visibili.
+
+### Avvertenze
+Le descrizioni derivano dal **soggetto verificato dell'opera**, non dall'analisi diretta del filmato; il catalogo include i campi e le nuove caption in bozza, ma **l'endpoint HTTP live e la visualizzazione Android non sono stati controllati con successo dal tool web**. Non dichiarare complete le licenze audio, le licenze delle riproduzioni o il QA tecnico/artistico a partire da questi contenuti. Le modifiche UX nel repository richiedono un deployment Worker verificato a parte.
