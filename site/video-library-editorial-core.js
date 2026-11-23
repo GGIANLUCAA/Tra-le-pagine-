@@ -159,6 +159,25 @@ async function edOriginalPosts(assets,videoKey){
    }
   }catch(_err){/* Invalid/untrusted JSON is ignored, never guessed. */}
  }
+ // Social copy from legacy four-platform TXT packages, without guessing headings.
+ for(const a of assets.filter(a=>a.size>0&&a.size<=100000&&/^SOCIAL_POSTS_4\.txt$/i.test(a.name))){
+  try{
+   const obj=await env.VIDEOS.get(a.key);if(!obj)continue;
+   const raw=await new Response(obj.body).text();
+   const headings=[...raw.matchAll(/^(Facebook|Instagram|TikTok|YouTube(?: Shorts)?):[ \t]*/gim)];
+   const keyOf=s=>s.toLowerCase().startsWith('youtube')?'youtube':s.toLowerCase();
+   if(headings.length!==4||new Set(headings.map(h=>keyOf(h[1]))).size!==4)continue;
+   const extracted={};
+   for(let i=0;i<headings.length;i++){
+    const h=headings[i],end=i+1<headings.length?headings[i+1].index:raw.length;
+    const copy=raw.slice(h.index+h[0].length,end).trim();
+    if(copy.length<10||copy.length>25000)throw Error('Incomplete social section');
+    extracted[keyOf(h[1])]=copy;
+   }
+   for(const [platform,copy] of Object.entries(extracted))
+    (structured[platform]??=[]).push({text:copy,file:a.name});
+  }catch(_err){/* Missing, duplicate or malformed TXT headings stay pending. */}
+ }
  for(const platform of Object.keys(edPublicPlatforms)){
   const candidates=assets.filter(a=>a.size>0&&a.size<=100000&&/^(txt|md)$/.test(a.extension)&&new RegExp(platform,'i').test(a.name)&&/post|caption|descrizion|testo/i.test(a.name));
   const values=[...(structured[platform]||[])];
