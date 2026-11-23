@@ -1,0 +1,118 @@
+name: "ArtVision V370 · NEW Critico Hunt The Awakening Conscience"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_hunt_awakening_critico_v370_dispatch.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  preflight_source_and_music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify new Critico slot, existing approved Cinema untouched
+        run: |
+          python -m py_compile tools/artvision_critico_hunt_awakening_v370.py
+          python - <<'PY'
+          import json
+          c=json.load(open('config/artvision_critico_hunt_awakening_v370.json'))
+          d=json.load(open('queue/artvision_hunt_awakening_critico_v370_dispatch.json'))
+          assert c['artwork']['accession']=='T02075'
+          assert len(c['paragraphs'])==6
+          assert d['status']=='LOCKED_ONE_SHOT'
+          assert d['slot']=='Critico Standard' and d['artist']=='William Holman Hunt'
+          assert not d['tts_post_completed']
+          PY
+      - name: Install video/image dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - name: Tate verified two independent hosts and CC BY licensed score preflight (zero paid calls)
+        run: python -u tools/artvision_critico_hunt_awakening_v370.py --phase preflight
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_HUNT_AWAKENING_V370_PREFLIGHT
+          path: output/artvision_hunt_awakening_critico_v370/assets/*
+          retention-days: 30
+          if-no-files-found: warn
+  one_owner_voice:
+    needs: preflight_source_and_music
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      OWNER_MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_HUNT_AWAKENING_V370_PREFLIGHT
+          path: output/artvision_hunt_awakening_critico_v370/assets
+      - name: Quota included only and exactly one owner Marco Romeo voice POST
+        run: python -u tools/artvision_critico_hunt_awakening_v370.py --phase voice
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_HUNT_AWAKENING_V370_ONE_VOICE
+          path: output/artvision_hunt_awakening_critico_v370/voice/*
+          retention-days: 90
+          if-no-files-found: warn
+  render_new_critico_hd:
+    needs: [preflight_source_and_music, one_owner_voice]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install video tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --disable-pip-version-check 'requests>=2.31,<3' 'pillow>=10,<13' 'numpy>=1.26,<3' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_HUNT_AWAKENING_V370_PREFLIGHT
+          path: output/artvision_hunt_awakening_critico_v370/assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_HUNT_AWAKENING_V370_ONE_VOICE
+          path: output/artvision_hunt_awakening_critico_v370/voice
+      - name: Render NEW V370 original artwork film with voice, title-safe bookends and full ffmpeg decode
+        run: python -u tools/artvision_critico_hunt_awakening_v370.py --phase render --mode hd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_HUNT_AWAKENING_CRITICO_V370_FULLHD_PRIVATE
+          path: |
+            output/artvision_hunt_awakening_critico_v370/deliver/hd/*.mp4
+            output/artvision_hunt_awakening_critico_v370/deliver/hd/*.zip
+            output/artvision_hunt_awakening_critico_v370/deliver/hd/*.jpg
+            output/artvision_hunt_awakening_critico_v370/deliver/hd/*.txt
+            output/artvision_hunt_awakening_critico_v370/deliver/hd/*.md
+            output/artvision_hunt_awakening_critico_v370/deliver/hd/*.json
+            output/artvision_hunt_awakening_critico_v370/deliver/hd/*.srt
+          retention-days: 30
+          if-no-files-found: warn
