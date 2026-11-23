@@ -47,7 +47,11 @@ ARTISTS={
 ]},
 "hablik":{"title":"ARCHITECTURES OF THE FUTURE","artist":"WENZEL HABLIK","hero":"castle","min_count":4,
 "files":[
-("portrait","Wenzel Hablik.jpg"),
+("portrait","Wenzel Hablik, Selbstporträt 1927.jpg"),
+("towers","Wenzel Hablik.jpg"),
+("wave","Wenzel Hablik Auftürmende Welle.jpg"),
+("harbour","Wenzel Hablik Hafenbauten-Hochhäuser.jpg"),
+("winter","Wenzel Hablik Winterwald 1915.jpg"),
 ("castle","Wenzel Hablik, Křišťálový zámek v moři, 1914, Národní galerie v Praze.jpg"),
 ("castle2","Wenzel Hablik - Crystal Castle in the Sea - O 4302 - National Gallery Prague.jpg"),
 ("trees","Wenzel Hablik Da wohnen Menschen auf kristallnen Bäumen.jpg"),
