@@ -85,7 +85,8 @@ def main(code):
  "malczewski":[4.6,6.1,5.1,5.8,5.5,5.6,5.4,5.0,5.1,5.6,7.1],
  "sime":[4.6,5.6,5.2,6.0,5.3,5.3,6.0,5.4,5.1,5.3,7.1],
  "hablik":[4.6,5.9,5.5,6.0,5.8,5.3,5.8,5.2,5.8,7.1],
- "schjerfbeck":[4.6,5.9,5.1,5.8,5.3,5.3,5.9,5.2,5.8,7.2]}
+ "schjerfbeck":[4.6,5.9,5.1,5.8,5.3,5.3,5.9,5.2,5.8,7.2],
+ "schneider":[4.6,5.7,5.1,5.4,5.7,5.0,5.7,4.8,5.2,5.6,7.0]}
  for i,key in enumerate(order):
   dur=durations[code][min(i,len(durations[code])-1)]
   g=gestures[min(i,len(gestures)-1)]
