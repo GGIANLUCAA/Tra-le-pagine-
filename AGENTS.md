@@ -1,3 +1,9 @@
+## DIRETTIVA OWNER 23/11/2026 — LINK DIRETTI E PICCOLI POSTER REALI PER OGNI VIDEO SUL SITO
+
+Per ogni video **realmente disponibile e condivisibile** su Video Library Studio, ChatGPT deve fornire **titolo e variante, collegamento diretto /watch/<file> e piccolo poster autentico**, recuperato dal JPEG originale del sito, non da una nuova immagine generica. L'interfaccia deve presentare «Apri link» e «Copia link e poster» su ogni scheda condivisibile e offrire un indice filtrato per ChatGPT. Leggere `docs/VIDEO_LIBRARY_GPT_LINK_POSTER_20261123.md`. Non creare link fittizi né mostrare file nascosti, tombstone, provini bocciati o master con diritti/pubblicazione non verificati. La disponibilità R2 non prova da sola il player; una verifica 206 è distinta da QA/diritti. Nessun costo, cron o pubblicazione social aggiuntivi.
+
+---
+
 # DIRETTIVA PRIORITARIA V345 — NUOVI CRITICI (21/11/2026)
 
 L'owner ha apprezzato la versione Critico Social *The Storm* V344 (~44 s, durata proporzionata a due persone), ma chiede in modo permanente per **TUTTI** i Critici d'arte: (1) **finale più fluido e armonico**, con ritorno motivato al dipinto intero, senza salto di scala/jump cut; (2) **stesso titolo inglese dell'opera e stesso nome dell'artista in chiusura COME all'apertura**, identica tipografia/colori/oro Critico V2, comparsa e scomparsa morbide, senza cover statica diversa; (3) **voce ElevenLabs più naturalmente espressiva** mediante script parlato umano, pochi Audio Tags Eleven v4 quando utili e stabilità lievemente ridotta solo dopo verifica di qualità, mai eccesso teatrale. Il video finisce sul quadro leggibile, con musica che si risolve in morbido fade dopo la frase conclusiva, senza schermo nero, CTA parlata o flash. Verificare ultimi 12/7/5/3/1/0 s.
