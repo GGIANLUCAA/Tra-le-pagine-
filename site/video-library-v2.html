@@ -521,7 +521,7 @@ const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCas
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mediaURL=x=>location.origin+'/media/'+encodeURIComponent(x.key);const shareURL=x=>location.origin+'/watch/'+encodeURIComponent(x.key);
 const fullURL=x=>location.origin+'/download/'+encodeURIComponent(x.key);
-const canShareVideo=x=>x&&x.available!==false&&!x.hidden&&/^[\\w ().-]{1,190}\\.(mp4|m4v|mov)$/i.test(x.key);
+const canShareVideo=x=>x&&x.available!==false&&!x.hidden&&/^[\w ().-]{1,190}\.(mp4|m4v|mov)$/i.test(x.key);
 const posterURL=x=>x.cover?new URL(x.cover,location.origin).href:null;
 const shareCardData=x=>canShareVideo(x)?{
  title:x.viewTitle,project:x.viewProject||null,category:x.viewCategory||null,
@@ -529,7 +529,7 @@ const shareCardData=x=>canShareVideo(x)?{
  watch_url:shareURL(x),poster_url:posterURL(x),download_url:fullURL(x)
 }:null;
 const shareCardText=x=>{const d=shareCardData(x);if(!d)return '';
- return [d.title,'Guarda sul sito: '+d.watch_url,d.poster_url?'Copertina originale: '+d.poster_url:'Copertina non disponibile','Scarica MP4: '+d.download_url].join('\\n');
+ return [d.title,'Guarda sul sito: '+d.watch_url,d.poster_url?'Copertina originale: '+d.poster_url:'Copertina non disponibile','Scarica MP4: '+d.download_url].join('\n');
 };
 async function copyShareCard(x){
  const text=shareCardText(x);if(!text){log('Solo i video pubblici e presenti sul sito hanno un collegamento condivisibile');return}
