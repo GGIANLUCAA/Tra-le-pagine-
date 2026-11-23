@@ -1,6 +1,6 @@
 # ArtVision — Archivio Generale
 
-Generato: 2026-11-23T09:44:38+00:00 · Verifica sito: live_api
+Generato: 2026-11-23T10:56:33+00:00 · Verifica sito: live_api
 
 Fonte: repository GitHub e catalogo pubblico Video Library Studio; nessuna modifica a video, code o sito.
 AVVERTENZA: un render documentato non significa file oggi scaricabile, QA artistico approvato o video pubblicato.
@@ -20,9 +20,9 @@ Un possibile abbinamento per nome non dimostra l'identità del file. Le lacune n
 | Fascicoli di produzione indicizzati | 208 |
 | Review Museum storiche recuperate | 8 |
 | Opere in scope 4x1 | 89 |
-| Schede sito senza indizi artistici | 446 |
-| Schede sito con indizio solo artista | 114 |
-| Schede con possibile opera identificata | 31 |
+| Schede sito senza indizi artistici | 430 |
+| Schede sito con indizio solo artista | 117 |
+| Schede con possibile opera identificata | 44 |
 
 ## Documenti collegati
 

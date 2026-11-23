@@ -8,7 +8,7 @@ Questi stati non implicano pubblicazione né playback.
 | Albert Bierstadt | The Last of the Buffalo | ? | B | B | D | D | Non abbinato |
 | Albert Pinkham Ryder | The Race Track (Death on a Pale Horse) | c. 1896-1908 | — | — | D | D | Non abbinato |
 | Albrecht Altdorfer | The Battle of Alexander at Issus | ? | — | — | — | — | Non abbinato |
-| Arnold Böcklin | Isle of the Dead | 1883 | D | D | D | D | Non abbinato |
+| Arnold Böcklin | Isle of the Dead | 1883 | D | D | D | D | Possibili 1 |
 | Arnold Böcklin | Isle of the Dead (first version, 1880) | ? | — | — | — | — | Non abbinato |
 | Arnold Böcklin | Ruin by the Sea | ? | — | — | — | — | Non abbinato |
 | attributed to Pierre Guérin | The Death of Sophonisba | ? | — | — | — | — | Non abbinato |
@@ -51,14 +51,14 @@ Questi stati non implicano pubblicazione né playback.
 | Henry Meynell Rheam | Sleeping Beauty | ? | — | — | D | — | Possibili 2 |
 | Hieronymus Bosch | The Garden of Earthly Delights | circa 1490–1500 | D | D | D | D | Non abbinato |
 | Hugo Simberg | The Garden of Death | 1896 | D | D | D | D | Possibili 2 |
-| Hugo Simberg | The Wounded Angel | ? | — | — | — | — | Non abbinato |
+| Hugo Simberg | The Wounded Angel | ? | — | — | — | — | Possibili 1 |
 | Hugo Simberg | The Wounded Angel — A Quiet Procession | ? | — | — | — | — | Non abbinato |
 | Hugo Simberg; Jan van Eyck; Arnold Böcklin | The Witness — three historic gazes | ? | — | — | — | — | Non abbinato |
 | Ilya Repin | Sadko | 1876 | — | — | D | D | Possibili 2 |
 | Ivan Aivazovsky | The Ninth Wave | ? | — | — | — | — | Non abbinato |
 | Ivan Aivazovsky; Caspar David Friedrich; Arnold Böcklin | The Sea Between Us | ? | — | — | — | — | Non abbinato |
 | Ivan Aivazovsky; Utagawa Hiroshige; Evelyn De Morgan | The Shape of the Wind | ? | — | — | — | — | Non abbinato |
-| J. M. W. Turner | The Fighting Temeraire | 1839 | D | D | D | D | Non abbinato |
+| J. M. W. Turner | The Fighting Temeraire | 1839 | D | D | D | D | Possibili 1 |
 | J. M. W. Turner | The Shipwreck | 1805 | — | — | D | D | Non abbinato |
 | Jacek Malczewski | Błędne koło (Il circolo vizioso) | 1897 | D | D | D | D | Non abbinato |
 | Jacques Louis David | The Death of Socrates | 1787 | D | D | D | D | Non abbinato |
@@ -82,14 +82,14 @@ Questi stati non implicano pubblicazione né playback.
 | Jules Bastien-Lepage | Giovanna d'Arco | ? | D | D | D | D | Non abbinato |
 | Karl Bryullov | The Last Day of Pompeii | 1833 | — | — | D | — | Non abbinato |
 | Katsushika Hokusai | The Great Wave | circa 1830–1832 | D | D | D | D | Non abbinato |
-| Konstantin Flavitsky | Princess Tarakanova | ? | — | — | D | — | Non abbinato |
+| Konstantin Flavitsky | Princess Tarakanova | ? | — | — | D | — | Possibili 2 |
 | Mikhail Vrubel | The Demon Seated | ? | — | — | — | — | Non abbinato |
 | Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | ? | — | — | — | — | Non abbinato |
 | Odilon Redon | The Cyclops | ? | — | — | — | — | Non abbinato |
 | Odilon Redon; Evelyn De Morgan; Hugo Simberg | The Other Side of Beauty | ? | — | — | — | — | Non abbinato |
 | Odilon Redon; Gustave Moreau; Arnold Böcklin | Visions of Symbolism | ? | — | — | — | — | Non abbinato |
 | Paul Klee | Fish Magic | 1925 | — | — | D | — | Non abbinato |
-| Peter Nicolai Arbo | The Wild Hunt of Odin | ? | — | — | D | — | Non abbinato |
+| Peter Nicolai Arbo | The Wild Hunt of Odin | ? | — | — | D | — | Possibili 2 |
 | Peter Paul Rubens | The Battle of the Amazons | circa 1618 | — | — | D | — | Non abbinato |
 | Piero di Cosimo | The Discovery of Honey | ? | — | — | — | — | Non abbinato |
 | Piero di Cosimo | The Forest Fire | ca. 1505 | — | — | D | — | Non abbinato |
@@ -97,8 +97,8 @@ Questi stati non implicano pubblicazione né playback.
 | Pieter Bruegel the Elder | The Fall of the Rebel Angels | 1562 | D | D | D | D | Possibili 4 |
 | Pieter Bruegel the Elder | The Tower of Babel | 1563 | D | D | D | D | Possibili 4 |
 | Pieter Bruegel the Elder | The Triumph of Death | 1562–1563 | D | D | D | D | Possibili 2 |
-| Rembrandt van Rijn | The Night Watch | 1642 | D | D | D | D | Non abbinato |
-| Richard Dadd | The Fairy Feller's Master-Stroke | 1855-1864 | — | — | D | D | Non abbinato |
+| Rembrandt van Rijn | The Night Watch | 1642 | D | D | D | D | Possibili 1 |
+| Richard Dadd | The Fairy Feller's Master-Stroke | 1855-1864 | — | — | D | D | Possibili 2 |
 | Rosa Bonheur | La fiera dei cavalli | ? | D | D | D | D | Non abbinato |
 | Salvador Dalí | The Temptation of St. Anthony | 1946 | — | — | — | — | ESCLUSO |
 | Salvator Rosa | Scenes of Witchcraft: Day | c. 1645–49 | — | — | C | — | Non abbinato |
@@ -107,13 +107,13 @@ Questi stati non implicano pubblicazione né playback.
 | Salvator Rosa | Scenes of Witchcraft: Night | c. 1645–49 | — | — | C | — | Non abbinato |
 | Sir Edward Burne-Jones | The Love Song | 1868–1877 | — | — | C | — | Non abbinato |
 | Thomas Cole | The Course of Empire: Destruction | 1836 | C | — | D | D | Non abbinato |
-| Thomas Cole | The Titan's Goblet | 1833 | — | — | — | — | Non abbinato |
+| Thomas Cole | The Titan's Goblet | 1833 | — | — | — | — | Possibili 2 |
 | Thomas Cole | The Voyage of Life: Manhood | 1842 | B | B | D | C | Non abbinato |
 | Utagawa Hiroshige | Plum Garden at Kameido | ? | — | — | — | — | Non abbinato |
 | Utagawa Hiroshige; Vincent van Gogh | Japan Through Van Gogh | ? | — | — | — | — | Non abbinato |
 | Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | 1896 | — | — | — | — | Non abbinato |
 | Walter MacEwen | The Ghost Story | ? | — | — | — | — | Non abbinato |
-| William Blake | The Ghost of a Flea | 1819–1820 | D | D | D | D | Possibili 2 |
+| William Blake | The Ghost of a Flea | 1819–1820 | D | D | D | D | Possibili 3 |
 | William Blake | The Great Red Dragon and the Woman Clothed with the Sun | ? | — | — | — | — | Non abbinato |
 | William Holbrook Beard | The Bulls and Bears | 1879 | — | — | — | — | Non abbinato |
 | William Holman Hunt | The Awakening Conscience | 1853 | — | — | — | — | Non abbinato |
@@ -156,7 +156,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1883; Museo: Alte Nationalgalerie, Staatliche Museen zu Berlin
 - Code: storico_4x1
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): isle_of_the_dead_museum.mp4
 - critico_standard: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - critico_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_standard: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
@@ -586,7 +586,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: da verificare; Museo: da verificare
 - Code: cicli_v31
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): the_wounded_angel_museum.mp4
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
@@ -656,7 +656,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1839; Museo: National Gallery London
 - Code: storico_4x1, legacy_dual_format
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): ARTVISION_TURNER_CINEMA_STANDARD_V55_REVIEW.mp4
 - critico_standard: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - critico_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_standard: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
@@ -896,7 +896,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: da verificare; Museo: da verificare
 - Code: selezione_30, checkpoint
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): 04_PRINCESS_TARAKANOVA_ARTVISION_REEL.mp4, 04_PRINCESS_TARAKANOVA_META_SENZA_MUSICA.mp4
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_owner_30_render_checkpoint_20261112_princess_tarakanova.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
@@ -966,7 +966,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: da verificare; Museo: da verificare
 - Code: selezione_30, checkpoint
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): 01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4, 01_ARBO_WILD_HUNT_META_SENZA_MUSICA.mp4
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_owner_30_render_checkpoint_20261111_arbo_wild_hunt.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
@@ -1046,7 +1046,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1642; Museo: Rijksmuseum
 - Code: selezione_10
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): REMBRANDT_THE_NIGHT_WATCH_CRITICO_STANDARD_V149_REVIEW.mp4
 - critico_standard: render_documentato; prove: queue/artvision_owner_selected_ten_20261102.json#critico_standard_v149 [REAL_MP4_SOURCE_OFFICIAL_RIJKSMUSEUM_IIIF_PJEZO_SHA_ZIP_CRC_FULL_]
 - critico_museum: render_documentato; prove: queue/artvision_owner_selected_ten_20261102.json#critico_museum_v179 [non dichiarato]
 - cinema_standard: render_documentato; prove: queue/artvision_owner_selected_ten_20261102.json#new_cinema_standard_v132 [rendered_needs_review_one_real_MP4_not_4x1]
@@ -1056,7 +1056,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1855-1864; Museo: da verificare
 - Code: selezione_30, checkpoint, cicli_v31
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): 02_DADD_FAIRY_FELLER_ARTVISION_REEL.mp4, 02_DADD_FAIRY_FELLER_META_SENZA_MUSICA.mp4
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_owner_30_render_checkpoint_20261112_fairy_feller.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
@@ -1146,7 +1146,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1833; Museo: The Metropolitan Museum of Art
 - Code: checkpoint
-- Candidati sul sito (nome compatibile soltanto): nessuno
+- Candidati sul sito (nome compatibile soltanto): 01_TITANS_GOBLET_ARTVISION_REEL.mp4, 01_TITANS_GOBLET_META_SENZA_MUSICA.mp4
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
@@ -1206,7 +1206,7 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: 1819–1820; Museo: Tate Britain
 - Code: selezione_10, review_storica
-- Candidati sul sito (nome compatibile soltanto): BLAKE_THE_GHOST_OF_A_FLEA_CINEMA_V158_REVIEW.mp4, BLAKE_THE_GHOST_OF_A_FLEA_CRITICO_STANDARD_V159_REVIEW.mp4
+- Candidati sul sito (nome compatibile soltanto): BLAKE_THE_GHOST_OF_A_FLEA_CINEMA_V158_REVIEW.mp4, BLAKE_THE_GHOST_OF_A_FLEA_CRITICO_STANDARD_V159_REVIEW.mp4, the_ghost_of_a_flea_museum.mp4
 - critico_standard: render_documentato; prove: queue/artvision_owner_selected_ten_20261102.json#critico_standard_v159 [REAL_NATURAL_CRITICO_MP4_SHA_FFMPEG_ALL_STREAMS_AND_ZIP_CRC_INDEP]
 - critico_museum: render_documentato; prove: docs/productions/2026-11-08-artvision-blake-ghost-flea-v221-critico-museum.md [RENDERED_TECH_REVIEW_ONLY_ARTISTIC_PENDING_NOT_GOLD]
 - cinema_standard: render_documentato; prove: queue/artvision_owner_selected_ten_20261102.json#cinema_standard_v158 [REAL_48S_MP4_INDEPENDENTLY_FFMPEG_SHA256_ZIP_CRC_VERIFIED]
