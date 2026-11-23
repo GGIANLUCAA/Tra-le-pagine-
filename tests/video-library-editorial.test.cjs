@@ -74,6 +74,32 @@ const request=async(path,method='GET',data)=>{
  assert.equal((await request('/api/editorial','POST',{key:attachmentVideo,data:{category:'Categoria diversa'}})).status,409);
  console.log('PASS: exact-video posts recovered, conflicts exposed, curated copy and new fields persist');
 
+ const jsonVideo='ARTVISION_SOCIAL_JSON_TEST.mp4';add(jsonVideo,binary);
+ const jp='production/files/'+encodeURIComponent(jsonVideo)+'/';
+ const jsonPosts={video_key:jsonVideo,publication:'DRAFT_ONLY_RIGHTS_REVIEW_PENDING',
+  facebook:'Facebook originale per il video corretto, non un testo generico.',
+  instagram:'Instagram originale dedicato al video.',tiktok:'TikTok originale dedicato al video.',
+  youtube_shorts:'YouTube Shorts originale dedicato al video.'};
+ add(jp+'SOCIAL_POSTS.json',JSON.stringify(jsonPosts));
+ let recovered=(await(await request('/api/editorial?key='+encodeURIComponent(jsonVideo))).json());
+ assert.equal(recovered.record.facebook,jsonPosts.facebook);
+ assert.equal(recovered.record.youtube,jsonPosts.youtube_shorts);
+ assert.equal(recovered.socialSources.youtube.kind,'attachment');
+ assert.equal(recovered.record.rightsStatus,'da_verificare');
+ assert.equal(recovered.record.publicationStatus,'bozza');
+ // A conflicting TXT must not be selected silently.
+ add(jp+'POST_FACEBOOK.txt','Testo Facebook differente, da esaminare prima del recupero.');
+ recovered=(await(await request('/api/editorial?key='+encodeURIComponent(jsonVideo))).json());
+ assert.equal(recovered.record.facebook,'');
+ assert.equal(recovered.socialSources.facebook.kind,'conflict');
+ const wrongKey='ARTVISION_SIDECAR_WRONG_KEY.mp4';add(wrongKey,binary);
+ add('production/files/'+encodeURIComponent(wrongKey)+'/SOCIAL_POSTS.json',
+   JSON.stringify({...jsonPosts,video_key:'UNRELATED_VIDEO.mp4'}));
+ const wrong=(await(await request('/api/editorial?key='+encodeURIComponent(wrongKey))).json());
+ assert.equal(wrong.record.facebook,'','Foreign video sidecar must be refused');
+ console.log('PASS: JSON social sidecars remain private, exact-key only, conflict/rights gated');
+
+
  const projectV13={schema:'video-project-v13',bibliography:{author:'Lewis Carroll',publication_year:'1865'},
   editorial_metadata:{series:'Classici che parlano ancora',themes:'Fantasia e logica'},business:{audience:'Adulti e ragazzi'},
   editorial_plan:{subject_insight:'Un classico di grande ricchezza visiva',mix_reason:'Illustrazioni narrative e movimenti delicati',
