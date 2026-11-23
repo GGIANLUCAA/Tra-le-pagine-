@@ -753,7 +753,7 @@ jobs:
           complete=[]
           for key in keys:
               file=mapping[key]
-              object_key=f"ARTVISION_{key.upper()}_V368_ANDROID.mp4"
+              object_key=f"ARTVISION_{key}_V368_ANDROID.mp4"
               artifact_id=int(file["android_artifact_id"])
               meta=session.get(f"https://api.github.com/repos/{owner}/actions/artifacts/{artifact_id}",headers=ghheaders,timeout=30)
               meta.raise_for_status()
