@@ -7,6 +7,8 @@ const core=fs.readFileSync('site/video-library-editorial-core.js','utf8');
 const importerWorkflow=fs.readFileSync('.github/workflows/video-library-r2-import.yml','utf8');
 assert(importerWorkflow.includes("'SOCIAL_POSTS.json','SOCIAL_POSTS_4.json','SOCIAL_POSTS_4.txt'"),
   'Artifact importer must retain original JSON captions as private sidecars');
+assert(importerWorkflow.includes("POST_(?:FACEBOOK|INSTAGRAM|TIKTOK|YOUTUBE)_[A-Za-z0-9_-]"),
+  'Artifact importer must retain versioned original POST_<platform>_<version>.txt sidecars');
 
 const writer=new AsyncFunction('req','env','u','readJSON','videoDetails','auth','json',core+"\nreturn new Response('Not found',{status:404});");
 const base='https://video-library-studio.600led.workers.dev',video='ARTVISION_TEST_EDITORIAL.mp4';
