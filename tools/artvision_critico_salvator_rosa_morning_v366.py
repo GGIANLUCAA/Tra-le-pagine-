@@ -213,6 +213,67 @@ def word_timing():
         raise RuntimeError(f"Bad timing relative to duration: {times}, {duration}")
     return times,duration
 
+def pace_without_revoicing(voice_mp3, original_starts, dest):
+    """Insert only measured quiet pauses in the ORIGINAL one-take audio; no TTS regenerate.
+    This is an audible pacing edit, not synthesized breaths or a new performance."""
+    import wave
+    decoded=dest/"ONE_TAKE_DECODED_TEMP.wav"
+    run(["ffmpeg","-hide_banner","-v","error","-y","-i",str(voice_mp3),
+        "-ar","44100","-ac","1","-c:a","pcm_s16le",str(decoded)])
+    with wave.open(str(decoded),"rb") as f:
+        sr=f.getframerate(); ch=f.getnchannels(); samp=f.getsampwidth()
+        pcm=np.frombuffer(f.readframes(f.getnframes()),dtype="<i2").copy()
+    decoded.unlink()
+    if sr!=44100 or ch!=1 or samp!=2:raise RuntimeError("PACING_CODEC_MISMATCH")
+    # Deliberately uneven conversational pauses after paragraph boundaries.
+    requests=[0.0,0.29,0.55,0.37,0.22,0.57]
+    p90=max(100.,float(np.percentile(np.abs(pcm.astype(np.float32)),90)))
+    intervals=[]; edits=[];cursor=0;shift=0.
+    new_starts=[float(original_starts[0])]
+    for i in range(1,len(original_starts)):
+        boundary=float(original_starts[i])
+        best=None
+        # Find a naturally quiet point BEFORE the next paragraph starts.
+        start=max(cursor+sr//5,int((boundary-.48)*sr))
+        end=min(len(pcm)-sr//20,int((boundary-.045)*sr))
+        for sample in range(start,end,max(220,sr//70)):
+            left=max(0,sample-sr//65);right=min(len(pcm),sample+sr//65)
+            rms=float(np.sqrt(np.mean(pcm[left:right].astype(np.float64)**2)))
+            if best is None or rms<best[0]:best=(rms,sample)
+        pause=float(requests[i])
+        if best is None or best[0]>p90*.45:
+            pause=0.
+            sample=max(cursor,min(len(pcm),int((boundary-.10)*sr)))
+        else:sample=best[1]
+        intervals.append(pcm[cursor:sample])
+        if pause>0:
+            intervals.append(np.zeros(int(sr*pause),dtype=np.int16))
+        cursor=sample
+        shift+=pause
+        new_starts.append(boundary+shift)
+        edits.append({"before_paragraph":i+1,"pause_inserted_seconds":pause,
+                      "splice_rms_vs_p90":round((best[0]/p90 if best else 1.),3)})
+    intervals.append(pcm[cursor:])
+    new_samples=np.concatenate(intervals)
+    voice_out=dest/"VOCE_MARCO_ROMEO_CADENZA_EDIT.wav"
+    with wave.open(str(voice_out),"wb") as f:
+        f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr)
+        f.writeframes(new_samples.tobytes())
+    new_duration=len(new_samples)/sr
+    if not all(x<y for x,y in zip(new_starts,new_starts[1:])):
+        raise RuntimeError("PACING_ALIGNMENT_NOT_MONOTONIC")
+    if new_duration<=0 or new_duration>120 or shift>3.0:
+        raise RuntimeError("PACING_DURATION_OUT_OF_RANGE")
+    dump(dest/"REPORT_PAUSE_E_CADENZA.json",{
+      "original_voice_sha256":sha(voice_mp3.read_bytes()),
+      "paced_voice_sha256":sha(voice_out.read_bytes()),
+      "voice_only_pacing_edit":True,"no_synthetic_breaths_or_new_performance":True,
+      "inserted_total_seconds":round(shift,3),"edits":edits,
+      "speech_start_times_adjusted":new_starts,
+      "audio_duration_seconds":round(new_duration,3),
+      "no_extra_api_charge_for_edit":True})
+    return voice_out,new_starts,new_duration,edits
+
 def val(p,whole):return [whole if z is None else z for z in p]
 def eased(p):
     p=max(0.,min(1.,p));return p*p*(3-2*p)
@@ -231,7 +292,10 @@ def render(mode):
     ih,iw=src.shape[:2];fill=max(w/iw,h/ih);fit=min(w/iw,h/ih);whole=fit/fill
     cam=CONF["directing_visuals"]
     times,dur=word_timing()
-    # Audio starts with a 0.3 sec natural lead and ends with 4.5s musical air.
+    place=DELIVER/mode;place.mkdir(parents=True,exist_ok=True)
+    paced_wav,times,dur,pacing_edits=pace_without_revoicing(wav,times,place)
+    # The camera uses the ACTUAL adjusted voice paragraph onsets, not equal-time template.
+    # Audio starts with a 0.3 sec lead and ends with 4.5s musical air.
     lead=.3;total=math.ceil((dur+lead+MUSIC_TAIL)*FPS)/FPS
     vtimes=[t+lead for t in times]
     bounds=[0.0]+vtimes[1:]+[total]
@@ -356,7 +420,7 @@ def render(mode):
     # use real recorded music, ducked below the approved one-take narration
     aout=place/"AUDIO_MIX.m4a"
     af=f"[0:a]adelay=300|300,volume=1.0,loudnorm=I=-16:TP=-2.0:LRA=8[v];[1:a]atrim=duration={total},asetpts=PTS-STARTPTS,loudnorm=I=-43:TP=-10:LRA=12,afade=t=in:st=0:d=1.0,afade=t=out:st={max(0,total-3.2)}:d=3.2[m];[m][v]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=.9[a]"
-    run(["ffmpeg","-hide_banner","-v","error","-y","-i",str(wav),"-stream_loop","-1","-i",str(music),
+    run(["ffmpeg","-hide_banner","-v","error","-y","-i",str(paced_wav),"-stream_loop","-1","-i",str(music),
          "-filter_complex",af,"-map","[a]","-c:a","aac","-b:a","160k",
          "-t",str(total),str(aout)])
     run(["ffmpeg","-hide_banner","-v","error","-y","-i",str(silent),"-i",str(aout),
@@ -416,7 +480,7 @@ Private owner review only; no automatic publication. Existing series masters pre
     report={"title":ART["title"],"artist":ART["artist"],"year":"1645–49","format":"Critico d'Arte Standard V366, separate from Cinema",
      "status":"TECH_QA_PASS_OWNER_ARTISTIC_REVIEW_PENDING","format_out":mode,"source_sha256":preflight["source"]["sha256"],
      "source_pixels":[iw,ih],"video_pixels":[w,h],"total":total,"voice_dur":dur,"music_isrc":MUSIC["isrc"],
-     "single_voice_sha256":vreport["audio_sha256"],"voice_from_verified_one_post":True,
+     "single_voice_sha256":vreport["audio_sha256"],"paced_voice_sha256":sha(paced_wav.read_bytes()),"voice_from_verified_one_post":True,"editorial_pauses_seconds":round(sum(x["pause_inserted_seconds"] for x in pacing_edits),3),"zero_extra_tts_posts_on_pacing_edit":True,
      "paragraph_onset_times_actual":vtimes,"number_shots":len(cam),"zero_ghost_fade":True,"voice_loudnorm_target_LUFS":-16,"music_loudnorm_target_LUFS":-43,"gain_gap_lu_target":27,"actual_audio_must_be_measured":True,
      "identical_intro_outro_overlay":True,"original_painting_only":True,
      "full_ffmpeg_decode":"PASS","video_sha256":sha(mp4.read_bytes()),
