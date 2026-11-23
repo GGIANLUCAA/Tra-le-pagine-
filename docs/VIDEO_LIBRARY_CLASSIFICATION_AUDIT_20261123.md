@@ -101,3 +101,33 @@ La prossima coda di 100 candidati è salvata in `catalog/audits/editorial-backlo
 
 ### Verifica struttura del sito (sorgente GitHub, non collaudo live)
 `integrations/video_library_laboratorio/workspace-base.mjs` contiene la rotta `/watch/<chiave-mp4>`, che presenta copertina, video, download, metadati, sezione **Materiali e dossier di questo video** e il prompt GPT specifico. La sezione dossier tenta `GET /api/editorial?key=<chiave-mp4>` con token proprietario; pertanto senza accesso non sono visibili i campi completi. `site/video-library-v2.html` apre gli stessi dossier dallo Studio con autenticazione. La sola lettura del sorgente **non prova che il Worker live mostri già il codice aggiornato**, né la corretta visione Android: collaudo live ancora necessario. Le nuove caption sono bozze documentate, non trascrizioni del filmato né verifiche dei diritti.
+
+## Quinto checkpoint — recupero 12 fascicoli per opera e singola variante (23/11/2026)
+
+### Modifiche realmente completate su Cloudflare R2
+Sono state individuate, archiviate e rilettte le schede esatte dei **12 MP4**, senza modificare video o copertine:
+1. *La caduta degli angeli ribelli* — Bruegel: Critico Standard V144, V330 e V331. Tre angolazioni editoriali differenti (caduta, creature, luce); 12 post social **nuovi in bozza**. Nel fascicolo V331 riportata una fonte di pipeline `src/artvision_rebel_critico_regia_v331.py`, con regia e musica sintetica previste e ricetta `modules/artvision_critico/production_series/bruegel_rebel_angels_v144.json`. I dati della pipeline NON attestano che la musica e la voce effettive nell'MP4 siano state ora ascoltate.
+2. *La torre di Babele* — Bruegel: Critico Standard V138 e Critico Museum V138. Focus differenti su operai/attività costruttiva e scala architettonica, 8 post nuovi. Fonte KHM Vienna (opera del 1563), attenzione a non confondere con la versione di Rotterdam.
+3. *La dama di Shalott* — John William Waterhouse: Critico Standard V156 e Critico Museum V164. Fonti vere `src/artvision_waterhouse_shalott_critico_v156.py` e `src/artvision_lady_shalott_critico_museum_v164.py`; audio Gacrux e AAC riutilizzato secondo il rapporto del renderer, foto incorniciata Sailko CC BY 3.0 per Museum (non filmato originale Tate). 8 post nuovi, dati tecnici riportati con provenienza storica e specifica nota "hash attuale R2 non verificato".
+4. *L'isola dei morti* — Arnold Böcklin, **terza versione del 1883** NG 2/80: Critico Standard e Museum V102. Relazione `docs/productions/2026-10-31-artvision-bocklin-v103-quattro-mp4-completi-verificati.md` con durata 110,65 s, SHA storici, full FFmpeg storico PASS, voce Gacrux condivisa e SALA DIGITALE ricostruita, non museo reale. 8 post nuovi. In R2 fisico i due MP4 misurano **5.554.975 e 6.222.614 byte**, esattamente come il rapporto, ma SHA non ricalcolato oggi.
+5. **Socrate Critico Standard e Museum V67**: risolto titolo errato "opera da verificare" → **La morte di Socrate — Jacques-Louis David (1787)**, corrispondenza garantita dai due file esatti `docs/productions/2026-10-29-socrates-critico-{standard,museum}-v67/ARCHIVE_STAGING_V55.json` e scheda MET 436105. Sono stati **recuperati e salvati senza riscriverli gli otto post ORIGINALI**, non generati di nuovo. Recuperati licenza musicale dichiarata **Water Lily — Kevin MacLeod, CC BY 4.0**, voce unica Google Gacrux, fonti Met Open Access PD, foto incorniciata e sala composita Museum **CC BY-SA 4.0** con obblighi da verificare, SHA e rapporti QA storici. Il progetto dichiara album, ZIP e full decode storici, NON approvazione V25: originali `review_state=rendered_needs_review`. In R2 gli MP4 + poster sono fisici e le dimensioni sono identiche ai manifest: **15.575.097** e **53.582.121** byte; SHA dei due MP4 attualmente in R2 non ricalcolato. Gli originali V67 Museum e la successiva revisione V90R3 restano opere/varianti distinte e non vanno confusi o sostituiti automaticamente.
+6. *La lotta tra Carnevale e Quaresima* — Pieter Bruegel il Vecchio, versione Critico Comico: nuove descrizione e quattro post dal tema e dalla fonte KHM; non era disponibile un pacchetto originale di caption esatte, quindi i testi sono esplicitamente **bozze nuove** e non recuperi falsamente etichettati.
+
+**Totale di questa esecuzione:** **12 dossier**, 40 post social **nuovi in bozza**, più **8 POST ORIGINALI recuperati** per Socrate. Tutti e nove i primi video Bruegel/Waterhouse/Böcklin hanno esistenza fisica MP4 + poster verificata su R2, i due Socrate originali idem; i dati non sono una garanzia della decodifica nel player attuale, delle licenze attuali o dell'integrità bit a bit senza SHA.
+
+### Audit e backup, con rilettura dopo le PUT
+- `catalog/audits/five-bruegel-critico-dossiers-20261123.json` + backup `catalog/backups/five-bruegel-critic-dossiers-before-20261123.json`.
+- `catalog/audits/waterhouse-bocklin-originals-20261123.json` + backup `catalog/backups/waterhouse-bocklin-four-before-20261123.json`.
+- `catalog/audits/socrates-original-V55-posts-restored-20261123.json` + backup `catalog/backups/socrates-original-V55-posts-before-20261123.json`.
+- `catalog/audits/bruegel-carnival-critic-social-20261123.json` + backup `catalog/backups/bruegel-carnival-critic-before-20261123.json`.
+- **Coda prioritaria v5:** `catalog/audits/editorial-backlog-index-20261123-pass5.json`, generata dopo le modifiche ed escludendo gli interventi già completati.
+
+### Conteggi finali ricavati dall'inventario R2
+- Totale **814** fascicoli; **733** JSON sotto 500 B, contro 745 del precedente checkpoint e 769 del primo inventario.
+- **493** schede scarne non nascoste, incluso molto materiale tecnico da non trasformare in pubblicabile.
+- **Critica d'arte**: 41 fascicoli, **12** JSON ancora scarni, contro 24 nel checkpoint precedente.
+- **89** candidati nella nuova coda con titolo, categoria, poster e riferimento tecnico sufficienti per il passaggio successivo. Tra le prossime priorità: *L'ultimo giorno di Pompei* di Bryullov e *L'incubo* di Füssli; tutti i nomi vaghi, duplicati e varianti rifiutate richiedono un controllo di identità individuale.
+
+### Integrità e prudenza
+Non sono stati modificati MP4, JPEG, badge V25, `hidden`, approvazioni, Worker o permessi di pubblicazione. `/watch/<chiave-mp4>` è la rotta di dettaglio documentata nel codice della Worker e mostra per l'owner autenticato i campi di `/api/editorial`, ma **non è stato eseguito un test HTTP/browser conclusivo del Worker live e della resa su Android**; l'apertura tramite web tool è risultata inaccessibile. Ogni post nuovo non verificato sul video resta **bozza**. L'attestazione da metadati R2 non prova i diritti né il playback.
+
