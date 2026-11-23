@@ -56,7 +56,7 @@ def directed_text():
     return "\n\n".join(((CONF["directorial_tags"][i]+" ") if CONF["directorial_tags"][i] else "")+p
                       for i,p in enumerate(CONF["paragraphs"]))
 def preflight():
-    # Cleveland Museum of Art Open Access - exact accession CC0 photo.
+    # Cleveland Museum of Art Open Access - exact accession CC0 photo of circular oil painting.
     import urllib.parse
     query=urllib.parse.urlencode({"q":ART["title"],"limit":100,"has_image":1})
     api="https://openaccess-api.clevelandart.org/api/artworks/?"+query
@@ -67,6 +67,7 @@ def preflight():
     rec=matches[0]
     assert rec.get("share_license_status")=="CC0","BLOCKED_CMA_RIGHTS_NOT_CC0"
     assert rec.get("title")==ART["title"],"BLOCKED_CMA_TITLE_MISMATCH"
+    assert "Salvator Rosa" in str(rec.get("creators",[])),"BLOCKED_CMA_WRONG_ARTIST"
     ims=rec.get("images") or {}
     candidates=[(ims.get(k) or {}).get("url") for k in ("print","full","web")]
     candidates=[u for u in candidates if u and u.startswith("https://openaccess-cdn.clevelandart.org/")]
@@ -79,8 +80,8 @@ def preflight():
             with Image.open(BytesIO(b)) as im:
                 w,h=im.size
                 assert im.format=="JPEG","Not a JPEG"
-                assert w>=1600 and h>=2000,"Image too small for HQ"
-                assert w/h<0.95,"Wrong aspect for portrait artwork"
+                assert min(w,h)>=1650,"Museum image too small for genuine detail"
+                assert 0.83<=w/h<=1.17,"Wrong square aspect for circular painting"
                 assert np.asarray(im.convert("RGB")).std()>20,"Image has insufficient detail"
             raw=b;used_url=u;break
         except Exception as e:
@@ -103,7 +104,7 @@ def preflight():
         "title":MUSIC["title"],"sha256":sha(audio),"bytes":len(audio),
         "duration":float(p["format"]["duration"])},
       "no_paid_calls_in_preflight":True,
-      "variant":"NEW Critico Standard V366, previous masters untouched",
+      "variant":"NEW unique Scenes of Witchcraft: Morning Critico Standard V366; existing Day/Evening/Night untouched",
       "sources":{"museum":ART["object_url"],"score_license":MUSIC["source"]}}
     dump(ASSET/"PREFLIGHT.json",info)
     print("V366_ROSA_WITCHCRAFT_MORNING_PREFLIGHT_PASS",w,h,len(raw),sha(raw),used_url,flush=True)
@@ -354,7 +355,7 @@ def render(mode):
             if proc.poll() is None:proc.kill();proc.wait()
     # use real recorded music, ducked below the approved one-take narration
     aout=place/"AUDIO_MIX.m4a"
-    af=f"[0:a]adelay=300|300,volume=1.0,loudnorm=I=-16:TP=-2.0:LRA=8[v];[1:a]atrim=duration={total},asetpts=PTS-STARTPTS,loudnorm=I=-39:TP=-8:LRA=12,afade=t=in:st=0:d=1.0,afade=t=out:st={max(0,total-3.2)}:d=3.2[m];[m][v]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=.9[a]"
+    af=f"[0:a]adelay=300|300,volume=1.0,loudnorm=I=-16:TP=-2.0:LRA=8[v];[1:a]atrim=duration={total},asetpts=PTS-STARTPTS,loudnorm=I=-43:TP=-10:LRA=12,afade=t=in:st=0:d=1.0,afade=t=out:st={max(0,total-3.2)}:d=3.2[m];[m][v]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=.9[a]"
     run(["ffmpeg","-hide_banner","-v","error","-y","-i",str(wav),"-stream_loop","-1","-i",str(music),
          "-filter_complex",af,"-map","[a]","-c:a","aac","-b:a","160k",
          "-t",str(total),str(aout)])
@@ -388,34 +389,35 @@ def render(mode):
     srt="\n\n".join(f"{k+1}\n{tc(sh['audio_start'])} --> {tc(sh['audio_end'])}\n{sh['narration']}"
                     for k,sh in enumerate(shot_map))+"\n"
     (place/"SOTTOTITOLI_SEPARATI.srt").write_text(srt,encoding="utf-8")
-    refs=f"""ArtVision Critico V366 — ORIGINAL SALVATOR ROSA PAINTING.
-Scenes of Witchcraft: Morning (1645–49), Salvator Rosa, 111 x 82 cm, Cleveland Museum of Art accession 1977.37.1.
-Original museum object: {ART['object_url']}
-Original image file: {preflight['source']['image_url']}
-Photographic license: The Cleveland Museum of Art Open Access CC0, matched exact accession in official API.
-Source pixels: {iw}x{ih}; SHA256: {preflight['source']['sha256']}.
+    refs=f"""ARTVISION CRITICO V366 — REAL SALVATOR ROSA PAINTING
+Scenes of Witchcraft: Morning, c. 1645–1649, Salvator Rosa.
+Circular oil on canvas, 54.5 cm diameter, accession 1977.37.1 at the Cleveland Museum of Art.
+Museum record, object commentary and CC0 declaration: {ART['object_url']}
+Exact authenticated Open Access original photo: {preflight['source']['image_url']}
+Photographic license: CMA Open Access CC0 (verified from exact official API accession).
+Source dimensions: {iw} × {ih}, SHA256: {preflight['source']['sha256']}.
 Music: Dark Walk — Kevin MacLeod (incompetech.com), ISRC USUAN1100468, CC BY 4.0.
-Music page: {MUSIC['source']}; exact MP3 SHA256 {preflight['music']['sha256']}.
-Required credit: "Dark Walk" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License https://creativecommons.org/licenses/by/4.0/
-Narration: ElevenLabs eleven_v4 Marco Romeo single owner-approved voice MP3 SHA256: {vreport['audio_sha256']}.
-Original painting only, no AI repaint, no false animation, no ghost transitions.
-Intro and outro same English title and same artist layout (Critico V2), private QA delivery.
-Never publish automatically.
+Score page: {MUSIC['source']}; MP3 SHA256: {preflight['music']['sha256']}.
+Required music credit: "Dark Walk" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License https://creativecommons.org/licenses/by/4.0/
+Voice: ElevenLabs eleven_v4 owner voice Marco Romeo, original single take SHA256: {vreport['audio_sha256']}; no emotion/acting audio tags. Intonation guided by human Italian prose, with editorially meaningful quiet pauses inserted once without a second TTS call.
+Source unchanged: no invented painterly strokes, false movement or AI repaints. Continuity across camera moves, no doubled ghost fades.
+Critico V2/ArtVision V6 graphical family, identical English title+artist intro/outro, no burn-in subtitles.
+Private owner review only; no automatic publication. Existing series masters preserved.
 """
     (place/"FONTI_LICENZE_E_CREDITI.md").write_text(refs,encoding="utf-8")
     posts={
-      "FACEBOOK":"Tre cipressi piegati dal vento, una villa abbandonata e il mare scuro. Salvator Rosa dà movimento a ciò che sembra morto. Scenes of Witchcraft: Morning, 1645–49, Cleveland Museum of Art.",
-      "INSTAGRAM":"Una casa deserta, uccelli nel cielo, la luce che sfiora le pietre. Scenes of Witchcraft: Morning — Salvator Rosa (1645–49). #ArtVision #Bocklin #StoriaDellArte",
-      "TIKTOK":"Che cosa rende inquietante una casa vuota? Guarda il vento, le finestre e il mare in Scenes of Witchcraft: Morning di Salvator Rosa. #ArtTok #arte",
-      "YOUTUBE":"Scenes of Witchcraft: Morning — Salvator Rosa | Critico d'Arte Standard. Una lettura di luce, cipressi e rovine nel dipinto del 1645–49, Cleveland Museum of Art."
+      "FACEBOOK":"La giovane strega tiene la lama ferma. Sopra di lei si agitano creature impossibili, ma lei sembra impassibile. Salvator Rosa dipinse questo Mattino a metà Seicento. Scenes of Witchcraft: Morning, Cleveland Museum of Art.",
+      "INSTAGRAM":"Un volto tranquillo in mezzo alla stregoneria. Osserva la mano, poi gli uccelli, e infine l'intero cerchio. Salvator Rosa, Scenes of Witchcraft: Morning. #ArtVision #SalvatorRosa #ArtHistory",
+      "TIKTOK":"Guarda prima il volto della ragazza. Poi la sua mano. Che cosa sta facendo? Salvator Rosa dipinse questa scena intorno al 1645–1649. #ArtTok #arte #pittura",
+      "YOUTUBE":"Scenes of Witchcraft: Morning | Salvator Rosa | Critico d'Arte. Una lettura concreta della figura apparentemente calma, della lama e delle creature fantastiche nel dipinto a tondo al Cleveland Museum of Art."
     }
     for plat,body in posts.items():
-        (place/f"POST_{plat}.txt").write_text(body+"\\n\\nMusica: Dark Walk — Kevin MacLeod (incompetech.com), CC BY 4.0. Immagine: The Cleveland Museum of Art, CC0; immagine originale da verificare per monetizzazione. Uso privato fino a revisione diritti.\\n",encoding="utf-8")
+        (place/f"POST_{plat}.txt").write_text(body+"\\n\\nMusica: Dark Walk — Kevin MacLeod (incompetech.com), CC BY 4.0. Immagine: The Cleveland Museum of Art, Open Access CC0. Non pubblicato automaticamente.\\n",encoding="utf-8")
     report={"title":ART["title"],"artist":ART["artist"],"year":"1645–49","format":"Critico d'Arte Standard V366, separate from Cinema",
      "status":"TECH_QA_PASS_OWNER_ARTISTIC_REVIEW_PENDING","format_out":mode,"source_sha256":preflight["source"]["sha256"],
      "source_pixels":[iw,ih],"video_pixels":[w,h],"total":total,"voice_dur":dur,"music_isrc":MUSIC["isrc"],
      "single_voice_sha256":vreport["audio_sha256"],"voice_from_verified_one_post":True,
-     "paragraph_onset_times_actual":vtimes,"number_shots":len(cam),"zero_ghost_fade":True,"voice_loudnorm_target_LUFS":-16,"music_loudnorm_target_LUFS":-39,"gain_gap_lu_target":23,"actual_audio_must_be_measured":True,
+     "paragraph_onset_times_actual":vtimes,"number_shots":len(cam),"zero_ghost_fade":True,"voice_loudnorm_target_LUFS":-16,"music_loudnorm_target_LUFS":-43,"gain_gap_lu_target":27,"actual_audio_must_be_measured":True,
      "identical_intro_outro_overlay":True,"original_painting_only":True,
      "full_ffmpeg_decode":"PASS","video_sha256":sha(mp4.read_bytes()),
      "video_bytes":mp4.stat().st_size,"original_art_not_regenerated":True,
