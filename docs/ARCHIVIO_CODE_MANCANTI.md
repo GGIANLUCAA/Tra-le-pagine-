@@ -172,6 +172,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_owner_continuous_production_approval_policy_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_continuous_production_approval_policy_20261122.json) | supporto | n.d. |
 | [queue/artvision_owner_museum_feedback_20261109.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_museum_feedback_20261109.json) | supporto | n.d. |
 | [queue/artvision_owner_selected_ten_20261102.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_selected_ten_20261102.json) | principale | 10 |
+| [queue/artvision_piero_honey_critico_v369_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_piero_honey_critico_v369_dispatch.json) | supporto | n.d. |
 | [queue/artvision_redon_v2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_redon_v2_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_salvator_rosa_morning_critico_v366_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_complete_checkpoint_20261123.json) | checkpoint | n.d. |
 | [queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json) | supporto | n.d. |
