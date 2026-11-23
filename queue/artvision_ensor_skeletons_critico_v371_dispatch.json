@@ -22,5 +22,13 @@
     "V359",
     "V360"
   ],
-  "workflow": ".github/workflows/artvision-ensor-skeletons-critico-v371.yml"
+  "workflow": ".github/workflows/artvision-ensor-skeletons-critico-v371.yml",
+  "preflight_correction": {
+    "failed_run_id": 45147038035,
+    "issue": "one_voice source.object serialized 'AP 1981.20' vs stale assertion AP1981_20",
+    "fixed_script_commit": "fc7c43bb17aeb2fa846f439d5bb38b330f162ef8",
+    "verified_tts_calls_in_failed_run": 0,
+    "retry_number": 2,
+    "source_asset_reused_on_recheck": "fresh preflight only; no paid voice repetition"
+  }
 }
