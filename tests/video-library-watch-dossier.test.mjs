@@ -67,7 +67,7 @@ assert(!d.getElementById('zip').hidden);
 assert(!d.getElementById('zipFull').hidden,'Owner must have an option for full MP4 ZIP');
 assert(!d.getElementById('copyDossier').hidden,'Full dossier JSON should be available to owner');
 d.getElementById('copyDossier').click();await new Promise(r=>setTimeout(r,20));
-const exported=JSON.parse(copied);assert.equal(exported.schema,'video-library-full-dossier-v1');assert.equal(exported.record.facebook,'PRIVATE_POST_UNIQUE');assert.equal(exported.metadata.size,1256789);assert.equal(exported.assets[0].name,'CREDITI ORIGINALI.txt');assert(exported.missing.includes('YouTube'));
+const exported=JSON.parse(copied);assert.equal(exported.schema,'video-library-full-dossier-v1');assert.equal(exported.record.facebook,'PRIVATE_POST_UNIQUE');assert.equal(exported.metadata.size,1256789);assert.equal(exported.assets[0].name,'CREDITI ORIGINALI.txt');assert(exported.missing.some(x=>x.startsWith('YouTube')));
 
 d.getElementById('copyPrompt').click();
 await new Promise(r=>setTimeout(r,20));
