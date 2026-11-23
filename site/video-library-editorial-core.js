@@ -130,11 +130,57 @@ async function v35FindProject(assets){
 }
 
 
-async function edOriginalPosts(assets){
- const posts={},sources={};
+async function edOriginalPosts(assets,videoKey){
+ const posts={},sources={},structured={};
+ // Recover original JSON social copy, only inside the authenticated per-video dossier.
+ // This never changes publication rights, curated saved copy, or original media.
+ const bundles=assets.filter(a=>a.size>0&&a.size<=100000&&a.extension==='json'
+  &&/^SOCIAL_POSTS(?:_4)?\.json$/i.test(a.name));
+ const aliases={
+  facebook:['facebook','Facebook'],instagram:['instagram','Instagram'],
+  tiktok:['tiktok','TikTok'],youtube:['youtube','youtube_shorts','YouTube','YouTube Shorts']
+ };
+ for(const a of bundles.slice(0,3)){
+  try{
+   const obj=await env.VIDEOS.get(a.key);if(!obj)continue;
+   const data=await obj.json();
+   if(!data||typeof data!=='object'||Array.isArray(data))continue;
+   if(data.video_key&&data.video_key!==videoKey)continue;
+   const nested=data.posts||data.social_posts||data.socials;
+   const fields=nested&&typeof nested==='object'&&!Array.isArray(nested)?nested:data;
+   for(const [platform,names] of Object.entries(aliases)){
+    for(const name of names){
+     const value=fields[name];
+     if(typeof value==='string'&&value.trim()&&value.length<=25000){
+      (structured[platform]??=[]).push({text:value.trim(),file:a.name});
+      break;
+     }
+    }
+   }
+  }catch(_err){/* Invalid/untrusted JSON is ignored, never guessed. */}
+ }
+ // Social copy from legacy four-platform TXT packages, without guessing headings.
+ for(const a of assets.filter(a=>a.size>0&&a.size<=100000&&/^SOCIAL_POSTS_4\.txt$/i.test(a.name))){
+  try{
+   const obj=await env.VIDEOS.get(a.key);if(!obj)continue;
+   const raw=await new Response(obj.body).text();
+   const headings=[...raw.matchAll(/^(Facebook|Instagram|TikTok|YouTube(?: Shorts)?):[ \t]*/gim)];
+   const keyOf=s=>s.toLowerCase().startsWith('youtube')?'youtube':s.toLowerCase();
+   if(headings.length!==4||new Set(headings.map(h=>keyOf(h[1]))).size!==4)continue;
+   const extracted={};
+   for(let i=0;i<headings.length;i++){
+    const h=headings[i],end=i+1<headings.length?headings[i+1].index:raw.length;
+    const copy=raw.slice(h.index+h[0].length,end).trim();
+    if(copy.length<10||copy.length>25000)throw Error('Incomplete social section');
+    extracted[keyOf(h[1])]=copy;
+   }
+   for(const [platform,copy] of Object.entries(extracted))
+    (structured[platform]??=[]).push({text:copy,file:a.name});
+  }catch(_err){/* Missing, duplicate or malformed TXT headings stay pending. */}
+ }
  for(const platform of Object.keys(edPublicPlatforms)){
   const candidates=assets.filter(a=>a.size>0&&a.size<=100000&&/^(txt|md)$/.test(a.extension)&&new RegExp(platform,'i').test(a.name)&&/post|caption|descrizion|testo/i.test(a.name));
-  const values=[];
+  const values=[...(structured[platform]||[])];
   for(const a of candidates.slice(0,8)){
    const obj=await env.VIDEOS.get(a.key);if(!obj)continue;
    const text=(await new Response(obj.body).text()).trim();
@@ -178,13 +224,25 @@ async function edLoad(k){
  const project=await v35FindProject(assets),derived=project?v35ProjectFields(project):{};
  const rec={...template,...linked,...(isSaved?saved:{}),key:k,schemaVersion:EDITORIAL_SCHEMA_VERSION};
  for(const [k,v] of Object.entries(derived))if(!rec[k]||(!isSaved&&k==='hook'))rec[k]=v;
- const originals=await edOriginalPosts(assets),socialSources={};
+ const originals=await edOriginalPosts(assets,k),socialSources={};
+ // A text newly drafted from an authentic script is useful, but must never be
+ // mislabeled as a recovered original post or as publication authorization.
+ let draftFromCopione=false;
+ const recipeAsset=assets.find(a=>a.name==='VIDEO_RECIPE_V13.json'&&a.size>0&&a.size<=100000);
+ if(recipeAsset)try{
+  const obj=await env.VIDEOS.get(recipeAsset.key);
+  const data=obj&&await obj.json();
+  draftFromCopione=typeof data?.social_provenance==='string'&&
+    data.social_provenance.startsWith('NEW_DRAFT_');
+ }catch(_err){/* Metadata is optional; missing recipe does not grant rights. */}
  for(const platform of Object.keys(edPublicPlatforms)){
   const savedHas=isSaved&&Object.prototype.hasOwnProperty.call(saved,platform);
   if(!rec[platform]&&!savedHas&&originals.posts[platform])rec[platform]=originals.posts[platform];
   socialSources[platform]=savedHas?{kind:saved[platform]?'saved':'missing',label:saved[platform]?'Testo salvato nel dossier — da revisionare':'Testo mancante'}:
    old['social'+platform[0].toUpperCase()+platform.slice(1)]?{kind:'legacy',label:'Post originale dallo Studio — da revisionare'}:
-   originals.sources[platform]||{kind:'missing',label:'Testo mancante'};
+   (draftFromCopione&&originals.sources[platform]?.kind==='attachment'
+    ?{...originals.sources[platform],kind:'draft',label:'Bozza creata dal copione — da revisionare'}
+    :originals.sources[platform])||{kind:'missing',label:'Testo mancante'};
  }
  // Archive is the authority for category; historical dossier values stay in storage.
  rec.category=meta.genre;

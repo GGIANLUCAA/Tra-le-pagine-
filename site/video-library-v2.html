@@ -859,7 +859,50 @@ function draw(){
  node.append(frag);updateSelectionPanel();
 }
 function play(x){if(x.available===false){log('Video presente solo in ChatGPT: trasferimento non ancora disponibile');return}g.selected=x;$('#playerTitle').textContent=x.viewTitle;$('#playerInfo').textContent=dur(x.duration)+' · '+size(x.size)+' · '+x.viewCategory;$('#video').src=mediaURL(x);if(x.cover)$('#video').poster=x.cover;else $('#video').removeAttribute('poster');if(!$('#player').open)$('#player').showModal();$('#video').play().catch(()=>{});}
-function details(x){g.selected=x;$('#detailTitle').textContent=x.viewTitle;const root=$('#detailBody');const rows=[['Titolo',x.viewTitle],['Categoria',x.viewCategory],['Progetto',x.viewProject],['Tipologia',x.guess.kind],['Durata',dur(x.duration)],['Risoluzione',x.width&&x.height?x.width+' × '+x.height:'Da rilevare'],['Dimensione',size(x.size)],['Creazione ChatGPT',x.gptCreatedAt?fmtDate(x.gptCreatedAt):'Data non disponibile'],['Caricamento nel catalogo',fmtUpload(x)],['Versione',({final:'Versione finale',draft:'Bozza / provino',variant:'Seconda versione / variante',unknown:'Non verificata'})[x.viewVersion]||'Non verificata'],['Possibili varianti',String(x.variants)],['Copie con stessa impronta',x.sameContent?.length?x.sameContent.join(' · '):'Nessuna rilevata'],['File originale',x.name||x.key],['Disponibilità',x.available===false?'Solo ChatGPT — trasferimento mancante':'Riproducibile e scaricabile dal sito']];root.replaceChildren();const desc=document.createElement('p');desc.className='modalinfo';desc.textContent=x.viewDescription;root.append(desc);const table=document.createElement('div');table.style.cssText='display:grid;grid-template-columns:125px 1fr;gap:8px 12px;font-size:13px;word-break:break-word';for(const pair of rows){const k=document.createElement('span');k.style.color='#91a5c1';k.textContent=pair[0];const v=document.createElement('span');v.textContent=pair[1];table.append(k,v)}root.append(table);if(x.variants){const p=document.createElement('p');p.className='notice';p.textContent='Possibili altre versioni: '+x.variantGroup.filter(n=>n!==x.key).join(' · ')+'. Il sistema non può ancora confermare che siano identiche.';root.append(p)}
+// Owner-only social copy inside video details. Read-only and no file download.
+function vlsSocialInline(x,root){
+ const section=document.createElement('section');
+ section.style.cssText='margin:16px 0;padding:14px;border:1px solid rgba(143,164,194,.35);border-radius:12px;background:rgba(20,35,58,.4);max-width:100%;box-sizing:border-box';
+ const heading=document.createElement('h3');heading.textContent='Descrizione e testi social';heading.style.cssText='font-size:16px;margin:0 0 8px';
+ section.append(heading);
+ const progress=document.createElement('p');progress.className='modalinfo';progress.textContent='Caricamento dei testi salvati nel sito...';section.append(progress);
+ root.append(section);
+ (async()=>{
+  try{
+   if(!g.admin||!g.token)throw Error('Accedi come amministratore per vedere i testi.');
+   const res=await fetch('/api/editorial?key='+encodeURIComponent(x.key),{headers:{'Authorization':'Bearer '+g.token},cache:'no-store'});
+   if(!res.ok)throw Error('Dossier non disponibile ('+res.status+').');
+   const data=await res.json(),rec=data.record||{};
+   if(!g.admin||g.selected!==x||!section.isConnected)return;
+   progress.remove();
+   const description=String(rec.shortDescription||'').trim();
+   if(description){
+    const label=document.createElement('strong');label.textContent='Descrizione del video';section.append(label);
+    const p=document.createElement('p');p.textContent=description;p.style.cssText='font-size:14px;line-height:1.5;margin:6px 0 13px';section.append(p);
+   }
+   const entries=[['facebook','Facebook'],['instagram','Instagram'],['tiktok','TikTok'],['youtube','YouTube Shorts']];
+   let present=0;
+   for(const [key,label] of entries){
+    const copy=typeof rec[key]==='string'?rec[key].trim():'';
+    if(!copy)continue;
+    present++;
+    const group=document.createElement('div');group.style.cssText='margin:10px 0;max-width:100%';
+    const top=document.createElement('div');top.style.cssText='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px';
+    const name=document.createElement('strong');name.textContent=label;
+    const copyButton=document.createElement('button');copyButton.type='button';copyButton.className='ghost';copyButton.textContent='Copia testo '+label;
+    const field=document.createElement('textarea');field.readOnly=true;field.value=copy;field.rows=4;field.setAttribute('aria-label','Testo '+label);
+    field.style.cssText='width:100%;max-width:100%;box-sizing:border-box;resize:vertical;overflow-wrap:anywhere;font-size:13px;line-height:1.5';
+    copyButton.onclick=async()=>{try{await navigator.clipboard.writeText(field.value);copyButton.textContent='Copiato ✓'}catch{field.focus();field.select();copyButton.textContent='Testo selezionato: copia dal telefono'}};
+    top.append(name,copyButton);group.append(top,field);section.append(group);
+   }
+   if(!description&&!present){const p=document.createElement('p');p.className='notice';p.textContent='Nessun testo disponibile per questo video. Recupero in corso.';section.append(p)}
+   else if(present<4){const p=document.createElement('p');p.className='modalinfo';p.textContent='Post social disponibili: '+present+'/4. Gli altri devono ancora essere recuperati.';section.append(p)}
+   const note=document.createElement('p');note.className='modalinfo';note.textContent='Materiale privato da controllare prima di ogni pubblicazione. Nessuna pubblicazione automatica.';note.style.fontSize='12px';section.append(note);
+  }catch(err){if(g.selected===x&&section.isConnected)progress.textContent=err.message||'Impossibile caricare i testi.'}
+ })();
+}
+
+function details(x){g.selected=x;$('#detailTitle').textContent=x.viewTitle;const root=$('#detailBody');const rows=[['Titolo',x.viewTitle],['Categoria',x.viewCategory],['Progetto',x.viewProject],['Tipologia',x.guess.kind],['Durata',dur(x.duration)],['Risoluzione',x.width&&x.height?x.width+' × '+x.height:'Da rilevare'],['Dimensione',size(x.size)],['Creazione ChatGPT',x.gptCreatedAt?fmtDate(x.gptCreatedAt):'Data non disponibile'],['Caricamento nel catalogo',fmtUpload(x)],['Versione',({final:'Versione finale',draft:'Bozza / provino',variant:'Seconda versione / variante',unknown:'Non verificata'})[x.viewVersion]||'Non verificata'],['Possibili varianti',String(x.variants)],['Copie con stessa impronta',x.sameContent?.length?x.sameContent.join(' · '):'Nessuna rilevata'],['File originale',x.name||x.key],['Disponibilità',x.available===false?'Solo ChatGPT — trasferimento mancante':'Riproducibile e scaricabile dal sito']];root.replaceChildren();const desc=document.createElement('p');desc.className='modalinfo';desc.textContent=x.viewDescription;root.append(desc);const table=document.createElement('div');table.style.cssText='display:grid;grid-template-columns:125px 1fr;gap:8px 12px;font-size:13px;word-break:break-word';for(const pair of rows){const k=document.createElement('span');k.style.color='#91a5c1';k.textContent=pair[0];const v=document.createElement('span');v.textContent=pair[1];table.append(k,v)}root.append(table);if(g.admin&&x.available!==false)vlsSocialInline(x,root);if(x.variants){const p=document.createElement('p');p.className='notice';p.textContent='Possibili altre versioni: '+x.variantGroup.filter(n=>n!==x.key).join(' · ')+'. Il sistema non può ancora confermare che siano identiche.';root.append(p)}
 const buttons=document.createElement('div');buttons.className='modalactions';buttons.innerHTML=(x.available===false?'<span class="pill alert">☁ Video da trasferire dalla libreria ChatGPT</span>':'<button class="btn primary" data-d="play">▶ Guarda</button><button class="btn" data-d="download">↓ Scarica</button><button class="btn" data-d="info">↓ Scheda TXT</button><button class="btn" data-d="share">↗ Condividi</button>')+(g.admin?'<button class="btn primary" data-d="dossier">📁 Dossier completo / ZIP social</button><button class="ghost" data-d="edit">✎ Modifica / archivia</button>':'');buttons.onclick=e=>{const a=e.target.closest('[data-d]')?.dataset.d;if(!a)return;if(a==='play'){$('#detail').close();play(x)}if(a==='download'&&x.available!==false)location.href=fullURL(x);if(a==='info'&&x.available!==false)location.href='/info/'+encodeURIComponent(x.key);if(a==='share'&&x.available!==false)share(x);if(a==='edit'){$('#detail').close();edit(x)}if(a==='dossier'){$('#detail').close();openEditorial(x)}};root.append(buttons);
 if(x.available===false){const msg=document.createElement('p');msg.className='notice';msg.textContent='Questo video è individuato nella libreria ChatGPT, ma il suo MP4 non è ancora stato caricato su Cloudflare. Lo puoi cercare in ChatGPT con questo nome: '+x.name;root.append(msg);$('#detail').showModal();return}const url=encodeURIComponent(shareURL(x)),txt=encodeURIComponent(x.viewTitle+' — '+shareURL(x));const links=document.createElement('div');links.className='share-links';links.innerHTML='<a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+txt+'">WhatsApp</a><a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u='+url+'">Facebook</a><a target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url='+url+'&text='+encodeURIComponent(x.viewTitle)+'">Telegram</a><a target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text='+encodeURIComponent(x.viewTitle)+'&url='+url+'">X</a>';root.append(links);$('#detail').showModal()}
 async function share(x){const link=shareURL(x);if(navigator.share){try{await navigator.share({title:x.viewTitle,text:x.viewDescription,url:link});log('Condiviso il link. Per il post completo usa Prepara pubblicazione.');return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(link);log('Link del video copiato')}catch{prompt('Copia il collegamento',link)}}

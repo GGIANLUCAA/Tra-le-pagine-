@@ -4,6 +4,12 @@ const fs=require('node:fs');
 const AsyncFunction=Object.getPrototypeOf(async()=>{}).constructor;
 globalThis.crypto=require('node:crypto').webcrypto;
 const core=fs.readFileSync('site/video-library-editorial-core.js','utf8');
+const importerWorkflow=fs.readFileSync('.github/workflows/video-library-r2-import.yml','utf8');
+assert(importerWorkflow.includes("'SOCIAL_POSTS.json','SOCIAL_POSTS_4.json','SOCIAL_POSTS_4.txt'"),
+  'Artifact importer must retain original JSON captions as private sidecars');
+assert(importerWorkflow.includes("POST_(?:FACEBOOK|INSTAGRAM|TIKTOK|YOUTUBE)_[A-Za-z0-9_-]"),
+  'Artifact importer must retain versioned original POST_<platform>_<version>.txt sidecars');
+
 const writer=new AsyncFunction('req','env','u','readJSON','videoDetails','auth','json',core+"\nreturn new Response('Not found',{status:404});");
 const base='https://video-library-studio.600led.workers.dev',video='ARTVISION_TEST_EDITORIAL.mp4';
 const binary=new Uint8Array(2*1024*1024+19).fill(71);binary[0]=0;binary[1]=0;binary[2]=0;binary[3]=24;
@@ -73,6 +79,62 @@ const request=async(path,method='GET',data)=>{
  assert.equal(reloaded.socialSources.facebook.kind,'saved');
  assert.equal((await request('/api/editorial','POST',{key:attachmentVideo,data:{category:'Categoria diversa'}})).status,409);
  console.log('PASS: exact-video posts recovered, conflicts exposed, curated copy and new fields persist');
+
+ const jsonVideo='ARTVISION_SOCIAL_JSON_TEST.mp4';add(jsonVideo,binary);
+ const jp='production/files/'+encodeURIComponent(jsonVideo)+'/';
+ const jsonPosts={video_key:jsonVideo,publication:'DRAFT_ONLY_RIGHTS_REVIEW_PENDING',
+  facebook:'Facebook originale per il video corretto, non un testo generico.',
+  instagram:'Instagram originale dedicato al video.',tiktok:'TikTok originale dedicato al video.',
+  youtube_shorts:'YouTube Shorts originale dedicato al video.'};
+ add(jp+'SOCIAL_POSTS.json',JSON.stringify(jsonPosts));
+ let recovered=(await(await request('/api/editorial?key='+encodeURIComponent(jsonVideo))).json());
+ assert.equal(recovered.record.facebook,jsonPosts.facebook);
+ assert.equal(recovered.record.youtube,jsonPosts.youtube_shorts);
+ assert.equal(recovered.socialSources.youtube.kind,'attachment');
+ assert.equal(recovered.record.rightsStatus,'da_verificare');
+ assert.equal(recovered.record.publicationStatus,'bozza');
+ // A conflicting TXT must not be selected silently.
+ add(jp+'POST_FACEBOOK.txt','Testo Facebook differente, da esaminare prima del recupero.');
+ recovered=(await(await request('/api/editorial?key='+encodeURIComponent(jsonVideo))).json());
+ assert.equal(recovered.record.facebook,'');
+ assert.equal(recovered.socialSources.facebook.kind,'conflict');
+ const wrongKey='ARTVISION_SIDECAR_WRONG_KEY.mp4';add(wrongKey,binary);
+ add('production/files/'+encodeURIComponent(wrongKey)+'/SOCIAL_POSTS.json',
+   JSON.stringify({...jsonPosts,video_key:'UNRELATED_VIDEO.mp4'}));
+ const wrong=(await(await request('/api/editorial?key='+encodeURIComponent(wrongKey))).json());
+ assert.equal(wrong.record.facebook,'','Foreign video sidecar must be refused');
+ const draftedVideo='ARTVISION_DRAFT_FROM_COPIONE_TEST.mp4';add(draftedVideo,binary);
+ const dp='production/files/'+encodeURIComponent(draftedVideo)+'/';
+ add(dp+'POST_FACEBOOK.txt','Post Facebook scritto ex novo usando informazioni documentate nel copione.');
+ add(dp+'VIDEO_RECIPE_V13.json',JSON.stringify({social_provenance:'NEW_DRAFT_BASED_ON_VERIFIED_ORIGINAL_COPIONE_NOT_IN_ORIGINAL_ZIP'}));
+ const drafted=(await(await request('/api/editorial?key='+encodeURIComponent(draftedVideo))).json());
+ assert.equal(drafted.socialSources.facebook.kind,'draft');
+ assert.equal(drafted.record.publicationStatus,'bozza');
+ assert.equal(drafted.record.rightsStatus,'da_verificare');
+ console.log('PASS: newly drafted posts are distinguishable from true historical originals and remain unpublished');
+ console.log('PASS: JSON social sidecars remain private, exact-key only, conflict/rights gated');
+
+ const txtVideo='ARTVISION_SOCIAL_TXT_TEST.mp4';add(txtVideo,binary);
+ const tp='production/files/'+encodeURIComponent(txtVideo)+'/';
+ const fourText=['TikTok: Un dettaglio incredibile di un dipinto autentico.',
+  'Instagram: L’opera nasconde dettagli narrativi e simbolici che vale la pena conoscere.',
+  'Facebook: Il racconto completo di quest’opera originale è nella sua composizione.',
+  'YouTube Shorts: Un viaggio nel quadro con un dettaglio reale da osservare.'].join('\n\n');
+ add(tp+'SOCIAL_POSTS_4.txt',fourText);
+ let four=(await(await request('/api/editorial?key='+encodeURIComponent(txtVideo))).json());
+ assert(four.record.tiktok.startsWith('Un dettaglio incredibile'));
+ assert(four.record.youtube.startsWith('Un viaggio nel quadro'));
+ assert.equal(four.socialSources.instagram.kind,'attachment');
+ assert.equal(four.record.publicationStatus,'bozza');
+ assert.equal(four.record.rightsStatus,'da_verificare');
+ // Do not assign partial sections or duplicated labels.
+ add(tp+'SOCIAL_POSTS_4.txt',fourText.replace('YouTube Shorts:','TikTok:'));
+ four=(await(await request('/api/editorial?key='+encodeURIComponent(txtVideo))).json());
+ assert.equal(four.record.facebook,'');
+ assert.equal(four.record.youtube,'');
+ console.log('PASS: four-platform TXT original read; missing/duplicate headings fail closed');
+
+
 
  const projectV13={schema:'video-project-v13',bibliography:{author:'Lewis Carroll',publication_year:'1865'},
   editorial_metadata:{series:'Classici che parlano ancora',themes:'Fantasia e logica'},business:{audience:'Adulti e ragazzi'},

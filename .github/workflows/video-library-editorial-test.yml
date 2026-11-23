@@ -38,6 +38,12 @@ jobs:
           node --check /tmp/video-library-editorial-front.js
       - name: Video Library V55 - file originali e post nel dossier privato
         run: node tests/video-library-importer-v55.test.cjs
+      - name: Verify SHA-scoped historical social copy recovery (no R2 writes)
+        run: python3 -m unittest discover -s tests -p test_video_library_social_backfill_v1.py -v
+      - name: Verify guarded private social recovery runner (offline, no writes)
+        run: python3 -m unittest discover -s tests -p test_video_library_social_recovery_runner_v1.py -v
+      - name: Verify one real source-based Kroyer social draft package (dry-run only)
+        run: python3 src/video_library_dossier_sync_v55.py --dry-run docs/productions/2026-11-23-kroyer-social-recovery/ARCHIVE_STAGING_V55.json
       - name: Test notes migration, editorial save, signed ZIP and streaming
         run: |
           node tests/video-library-editorial.test.cjs
