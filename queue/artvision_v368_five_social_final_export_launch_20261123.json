@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-23",
+  "user_goal": "Deliver the 5 real finished V368 selected social art films after quality-approved rendering",
+  "retry_type": "ARTIFACT_BASENAME_ONLY",
+  "owned_artists": [
+    "bauer",
+    "malczewski",
+    "sime",
+    "hablik",
+    "schjerfbeck"
+  ],
+  "owner_authorized": true,
+  "errors_fixed": [
+    "Original movie render true, upload used unexpanded shell substitution in artifact path",
+    "Retry used shell-quoted asterisk as actual output filename invalid on NTFS"
+  ],
+  "corrective_action": "Use literal real output filename ARTVISION_<artist>_V368_ANDROID.mp4 in cp and ffmpeg; use wildcard only as upload-artifact path glob; validate zip CRC and QA, then preserve Android MP4 artifact",
+  "original_movie_success_run": 45096564561,
+  "prior_upload_retry": 45096751946,
+  "source_audit_verified": true,
+  "publish": false,
+  "spending_external_apis": false
+}
