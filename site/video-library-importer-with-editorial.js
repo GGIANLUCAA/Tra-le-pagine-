@@ -60,7 +60,7 @@ export default{async fetch(request,env){
   }
   const checked=await Promise.all(files.map(async f=>{
    const o=await env.VIDEOS.head(f.key);
-   return {key:f.key,expected_size:f.size,present:!!o,size_matches:!!o&&o.size===f.size};
+   return {key:f.key,expected_size:f.size,source_sha256_claimed:f.sha256||null,present:!!o,size_matches:!!o&&o.size===f.size};
   }));
   const verified=checked.every(x=>x.size_matches);
   return resp({artifact_id:aid,state:verified?'uploaded_verified':'missing_or_size_mismatch',
