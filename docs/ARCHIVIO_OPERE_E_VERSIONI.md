@@ -100,6 +100,7 @@ Questi stati non implicano pubblicazione né playback.
 | Salvador Dalí | The Temptation of St. Anthony | 1946 | — | — | — | — | ESCLUSO |
 | Salvator Rosa | Scenes of Witchcraft: Day | c. 1645–49 | — | — | C | — | Non abbinato |
 | Salvator Rosa | Scenes of Witchcraft: Evening | c. 1645–49 | — | — | C | — | Non abbinato |
+| Salvator Rosa | Scenes of Witchcraft: Morning | ? | — | — | — | — | Non abbinato |
 | Salvator Rosa | Scenes of Witchcraft: Night | c. 1645–49 | — | — | C | — | Non abbinato |
 | Sir Edward Burne-Jones | The Love Song | 1868–1877 | — | — | C | — | Non abbinato |
 | Thomas Cole | The Course of Empire: Destruction | 1836 | C | — | D | D | Non abbinato |
@@ -1065,6 +1066,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: in_coda_o_preflight; prove: queue/artvision_extra_render_checkpoint_20261117_salvator_rosa_evening_preflight.json [ONE_REAL_NEW_EXTRA_CINEMA_STANDARD_TECH_PASS_ART_REVIEW_PENDING_L]
+- cinema_museum: non_documentato; prove: nessuna
+
+### Salvator Rosa — Scenes of Witchcraft: Morning
+
+- Anno: da verificare; Museo: Cleveland Museum of Art
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Salvator Rosa — Scenes of Witchcraft: Night

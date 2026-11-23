@@ -53,6 +53,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Richard Dadd | The Fairy Feller's Master-Stroke | critico_standard, critico_museum | selezione_30, checkpoint, cicli_v31 |
 | Salvator Rosa | Scenes of Witchcraft: Day | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Salvator Rosa | Scenes of Witchcraft: Evening | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Salvator Rosa | Scenes of Witchcraft: Morning | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Salvator Rosa | Scenes of Witchcraft: Night | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Sir Edward Burne-Jones | The Love Song | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Thomas Cole | The Course of Empire: Destruction | critico_standard, critico_museum | selezione_30, checkpoint |
@@ -168,6 +169,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_owner_museum_feedback_20261109.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_museum_feedback_20261109.json) | supporto | n.d. |
 | [queue/artvision_owner_selected_ten_20261102.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_owner_selected_ten_20261102.json) | principale | 10 |
 | [queue/artvision_redon_v2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_redon_v2_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_salvator_rosa_morning_critico_v366_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_complete_checkpoint_20261123.json) | checkpoint | n.d. |
 | [queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json) | supporto | n.d. |
 | [queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json) | supporto | n.d. |
 | [queue/artvision_spilliaert_v11_fix_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_spilliaert_v11_fix_launch_20261122.json) | supporto | n.d. |
@@ -179,6 +181,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_v361_recovery_two_compact_delivery_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v361_recovery_two_compact_delivery_20261122.json) | supporto | n.d. |
 | [queue/artvision_v364_berlin_probe.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v364_berlin_probe.json) | supporto | n.d. |
 | [queue/artvision_v364_cranach_probe_trigger.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v364_cranach_probe_trigger.json) | supporto | n.d. |
+| [queue/artvision_v367_church_heade_recovery_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v367_church_heade_recovery_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_vedder_delivery_repack_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vedder_delivery_repack_20261122.json) | supporto | n.d. |
 | [queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json) | checkpoint | n.d. |
