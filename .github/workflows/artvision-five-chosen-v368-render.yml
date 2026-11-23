@@ -76,7 +76,7 @@ jobs:
           r=json.loads((d/"QA.json").read_text())
           assert r["complete_ffmpeg_decode"] and r["V356_title_layout"] and r["version"]=="V368"
           assert r["verified_original_images"]>=3 and not r["published"]
-          f=d/"ARTVISION_$(echo '${{ matrix.artist }}' | tr '[:lower:]' '[:upper:]')_V368_ANDROID_E_FULLHD_COVER_POST.zip"
+          f=d/("ARTVISION_"+"${{ matrix.artist }}".upper()+"_V368_ANDROID_E_FULLHD_COVER_POST.zip")
           with zipfile.ZipFile(f,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
              for p in d.iterdir():
                 if p.is_file() and p!=f:z.write(p,p.name)
