@@ -1,0 +1,37 @@
+name: "ArtVision 5 rare social artists | REAL SOURCE QA V368"
+run-name: "V368 source qualification | Bauer Malczewski Sime Hablik Schjerfbeck"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_v368_five_social_source_launch_20261123.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        artist: [bauer, malczewski, sime, hablik, schjerfbeck]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image verification
+        run: python -m pip install "Pillow>=10,<13"
+      - name: Verify exact original Wikimedia art, resolution, license and hash
+        run: |
+          python -u tools/artvision_5_symbolist_v368_source_audit.py --artist "${{ matrix.artist }}"
+      - name: Persist actual image proofs and source audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V368_SOURCE_${{ matrix.artist }}
+          path: output/artvision_v368_source_preflight/${{ matrix.artist }}/
+          if-no-files-found: warn
+          retention-days: 35
