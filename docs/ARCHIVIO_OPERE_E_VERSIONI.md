@@ -66,6 +66,7 @@ Questi stati non implicano pubblicazione né playback.
 | Jan van Eyck | The Arnolfini Portrait — The Secret in the Mirror | ? | — | — | — | — | Non abbinato |
 | Jean-Léon Gérôme | The Duel After the Masquerade | ? | — | — | D | — | Non abbinato |
 | John Everett Millais | La ragazza cieca | ? | D | D | D | D | Non abbinato |
+| John Linnell | Noah: The Eve of the Deluge | 1848 | — | — | — | — | Non abbinato |
 | John Martin | The Country of the Iguanodon | ? | — | — | — | — | Non abbinato |
 | John William Waterhouse | Circe Invidiosa | ? | — | — | — | — | Non abbinato |
 | John William Waterhouse | The Lady of Shalott | 1888 | D | D | D | D | Possibili 3 |
@@ -727,6 +728,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_standard: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
 - cinema_museum: render_documentato; prove: queue/artvision_four_variants_s01_20261028.json [rendered_needs_review]
+
+### John Linnell — Noah: The Eve of the Deluge
+
+- Anno: 1848; Museo: The Cleveland Museum of Art
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
 
 ### John Martin — The Country of the Iguanodon
 

@@ -38,6 +38,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | J. M. W. Turner | The Shipwreck | critico_standard, critico_museum | selezione_30, checkpoint |
 | James Ensor | The Intrigue | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint, cicli_v31 |
 | Jean-Léon Gérôme | The Duel After the Masquerade | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
+| John Linnell | Noah: The Eve of the Deluge | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | John William Waterhouse | The Mermaid | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | John William Waterhouse | Ulysses and the Sirens | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Joseph Mallord William Turner | The Burning of the Houses of Lords and Commons, 16 October 1834 | critico_standard, critico_museum, cinema_museum | checkpoint |
@@ -117,6 +118,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_golden_stairs_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_golden_stairs_critico_v350_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_herring_net_critico_v347_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_herring_net_critico_v347_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_john_bauer_source_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_john_bauer_source_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json) | checkpoint | n.d. |
 | [queue/artvision_linnell_noah_critico_v367_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_dispatch.json) | supporto | n.d. |
 | [queue/artvision_monografie_19_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monografie_19_owner_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_launch_20261122.json) | supporto | n.d. |
@@ -184,6 +186,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_v364_berlin_probe.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v364_berlin_probe.json) | supporto | n.d. |
 | [queue/artvision_v364_cranach_probe_trigger.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v364_cranach_probe_trigger.json) | supporto | n.d. |
 | [queue/artvision_v367_church_heade_recovery_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v367_church_heade_recovery_launch_20261123.json) | supporto | n.d. |
+| [queue/artvision_v368_five_social_render_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_render_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_v368_five_social_source_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_source_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_vedder_delivery_repack_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vedder_delivery_repack_20261122.json) | supporto | n.d. |
