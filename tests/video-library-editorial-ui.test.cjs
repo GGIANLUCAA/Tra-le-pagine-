@@ -4,7 +4,8 @@ const html=fs.readFileSync('site/video-library-v2.html','utf8');
 const key='ARTVISION_CARAVAGGIO_CINEMA_V6.mp4',fkey='gpt:Fur_Elise_Music_Motion.mp4';
 const catalog={admin:true,items:[
  {key,name:key,size:25000000,uploaded:'2026-10-24T12:00:00.000Z',cover:'/cover/ARTVISION_CARAVAGGIO_CINEMA_V6',title:'Caravaggio — viaggio nelle opere',description:'Opera e dettagli.',category:'Artisti e pittura',version:'final',duration:120,width:1920,height:1080,available:true,favorite:false,hidden:false},
- {key:fkey,name:'Fur_Elise_Music_Motion.mp4',size:2200000,uploaded:null,cover:null,description:null,category:'Musica e visual',version:'draft',available:false,favorite:false,hidden:false}
+ {key:fkey,name:'Fur_Elise_Music_Motion.mp4',size:2200000,uploaded:null,cover:null,description:null,category:'Musica e visual',version:'draft',available:false,favorite:false,hidden:false},
+ {key:'PRIVATE_REVIEW.mp4',name:'PRIVATE_REVIEW.mp4',size:1200000,uploaded:'2026-11-22T12:00:00.000Z',cover:'/cover/PRIVATE_REVIEW',title:'Bozza riservata',category:'Artisti e pittura',version:'draft',available:true,favorite:false,hidden:true}
 ]};
 const record={schemaVersion:1,key,publicTitle:'Caravaggio — viaggio nelle opere',category:'Artisti e pittura',project:'ArtVision',language:'it',shortDescription:'Viaggio nelle opere',
  facebook:'POST FACEBOOK AUTENTICO DAL PROGETTO',instagram:'IG ORIGINAL',tiktok:'TIKTOK ORIGINAL',youtube:'YOUTUBE ORIGINAL',
@@ -62,6 +63,17 @@ async function pause(){await new Promise(resolve=>setTimeout(resolve,900))}
  assert.equal(exported.count,1,'GPT export must exclude Library-only cards');
  assert.equal(exported.videos[0].watch_url,watch.href);
  assert.equal(exported.videos[0].poster_url,'https://video-library-studio.600led.workers.dev/cover/ARTVISION_CARAVAGGIO_CINEMA_V6');
+ assert(!copied.includes('PRIVATE_REVIEW'),'Hidden owner review leaked into GPT export');
+ const archived=d.querySelector('#includeArchived');
+ assert(archived,'Owner archive filter missing');
+ archived.checked=true;archived.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await pause();
+ const privateCard=d.querySelector('.card[data-video-key="PRIVATE_REVIEW.mp4"]');
+ assert(privateCard,'Private card must be visible only to admin when archive is enabled');
+ assert(!privateCard.querySelector('.video-share-row'),'Private card must not expose a watch/share link');
+ d.querySelector('#exportGPT').click();await pause();
+ const withArchive=JSON.parse(copied);
+ assert.equal(withArchive.count,1,'Owner archive mode must not export hidden or Library-only MP4');
+ archived.checked=false;archived.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await pause();
  console.log('PASS UI: direct watch link, authentic poster, GPT export, Library-only excluded');
 
  d.querySelector('#heroStudio').click();
