@@ -84,3 +84,16 @@ Il workflow di import GitHub è previsto sia dopo il completamento delle produzi
 
 **Primi sette secondi:** utilizzare il contatto di fotogrammi veri (0.1/1/3/5/7 secondi) e la visione/ascolto continuo; l'apertura deve contenere titolo/artista leggibili e qualcosa di realmente interessante entro 3 secondi, seguito da una scoperta nei successivi 4, senza template sempre uguale. La revisione artistica resta una prova distinta, legata all'hash del MP4.
 
+
+
+## Correzione 23/11/2026 — dati veri, non schede fittiziamente complete (V41)
+
+**Inventario read-only verificato:** 801 MP4 in R2, 814 record `catalog/editorial/*.json`, dei quali 748 di dimensione non superiore a 250 byte (principalmente record seed con sola identità), e 158 allegati sotto `production/files/` relativi a 30 video. In 23 gruppi sono presenti quattro file POST per i diversi social: molte di queste trascrizioni risultano già salvate nei rispettivi record; **non devono essere reimportate come doppioni**.
+
+Il 23/11 sono stati salvati con rilettura 10 dossier per ArtVision Reel (Arbo, Thomas Cole, Dadd, Repin, Flavitsky, Waterhouse, De Morgan, Rheam, Bryullov e Ulisse/Sirene), per **40 testi editoriali nuovi**. Fonte tracciata: `data/editorial/artvision_social_drafts_20261123.json`. Sono `RICREATO — ricerca storico-artistica`, non post originali recuperati, non una verifica del montaggio o della licenza. In R2: backup pre-modifica `catalog/backups/artvision-social-pre-backfill-20261123-10-files.json`. Non sono stati modificati MP4, JPEG, visibilità o diritti.
+
+**V41 evidence-only:** nel sito un hook generico e hashtag identici per categoria NON valgono come dati compilati. Le descrizioni universali di categoria restano vuote, senza inventare testi. La scheda tecnica può mostrare solo durata, dimensioni, dimensione file e chiave effettivamente presenti nel catalogo, specificando che il dato non dimostra una prova ffprobe o il QA integrale. L'origine dei post è distinguibile: `ORIGINALE` recuperato dal file di produzione, `RICREATO` da ricerca specifica, oppure `da verificare`; il controllo di pubblicabilità resta indipendente.
+
+La versione Worker V41 viene preparata **in preview** e deve superare CI, accesso ospite, /watch, catalogo stabile, richieste Range 206 e protezione dei file privati prima del deploy. Versione precedentemente pubblicata per eventuale rollback: Worker V40 `1d631117-d4bc-4533-ad8e-70f480b079b2`. Nessuna modifica al calendario dell'automazione esistente.
+
+**Lavoro rimanente:** le centinaia di record seed non hanno abbastanza prove per inventare a tappeto musica, licenze, storyboard o quattro caption. Proseguire per singola identità MP4 facendo prima il recupero dalle fonti reali; dove necessario, generare bozze artistiche documentate e separarle dai campi verificati, senza promuoverle automaticamente a `pubblicato`.

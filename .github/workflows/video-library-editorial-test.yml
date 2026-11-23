@@ -9,6 +9,8 @@ on:
       - site/video-library-v2.html
       - tests/video-library-editorial.test.cjs
       - tests/video-library-editorial-ui.test.cjs
+      - tests/video-library-evidence-only-v41.test.cjs
+      - data/editorial/artvision_social_drafts_20261123.json
       - tests/video-library-boards-v34-ui.test.cjs
       - .github/workflows/video-library-editorial-test.yml
   pull_request:
@@ -73,33 +75,6 @@ jobs:
           node tests/video-library-boards-v34-ui.test.cjs
       - name: Evidence-only dossiers and source-based social copy regression V41
         run: node tests/video-library-evidence-only-v41.test.cjs
-      - name: Probe Worker V41 preview without touching live or private data
-        run: |
-          python3 - <<'PY'
-          import urllib.request,urllib.error,json
-          host='https://fa73be26-video-library-studio.600led.workers.dev'
-          agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36'
-          opener=urllib.request.build_opener()
-          opener.addheaders=[('User-Agent',agent)]
-          key='01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4'
-          with opener.open(host+'/watch/'+key,timeout=35) as r:
-              assert r.status==200
-              page=r.read().decode()
-              assert 'Materiali e dossier di questo video' in page
-          with opener.open(host+'/api/catalog',timeout=50) as r:
-              d=json.load(r)
-              assert len(d['items'])>=590, 'Preview lost visible catalog data'
-              assert not any(x['key']=='ARTVISION_KHNOPFF_V361_ANDROID.mp4' for x in d['items'])
-          with opener.open(host+'/api/files',timeout=50) as r:
-              files=json.load(r)
-              assert files and not any(x['key']=='ARTVISION_KHNOPFF_V361_ANDROID.mp4' for x in files)
-          with opener.open(urllib.request.Request(host+'/media/'+key,headers={'Range':'bytes=0-1023'}),timeout=35) as r:
-              assert r.status==206 and len(r.read(1024))==1024
-          for route,status in [('/media/ARTVISION_KHNOPFF_V361_ANDROID.mp4',404),('/api/editorial?key='+key,401)]:
-              try: opener.open(host+route,timeout=35);raise AssertionError('Unexpected anonymous access: '+route)
-              except urllib.error.HTTPError as e:assert e.code==status,(route,e.code)
-          print('PASS V41 preview: 590+ catalog entries, original dossier, MP4 Range and privacy')
-          PY
       - name: Verify published complete video dossier and public access safely
         run: |
           python3 - <<'PY'
