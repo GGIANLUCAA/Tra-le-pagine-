@@ -4,6 +4,10 @@ const fs=require('node:fs');
 const AsyncFunction=Object.getPrototypeOf(async()=>{}).constructor;
 globalThis.crypto=require('node:crypto').webcrypto;
 const core=fs.readFileSync('site/video-library-editorial-core.js','utf8');
+const importerWorkflow=fs.readFileSync('.github/workflows/video-library-r2-import.yml','utf8');
+assert(importerWorkflow.includes("'SOCIAL_POSTS.json','SOCIAL_POSTS_4.json'"),
+  'Artifact importer must retain original JSON captions as private sidecars');
+
 const writer=new AsyncFunction('req','env','u','readJSON','videoDetails','auth','json',core+"\nreturn new Response('Not found',{status:404});");
 const base='https://video-library-studio.600led.workers.dev',video='ARTVISION_TEST_EDITORIAL.mp4';
 const binary=new Uint8Array(2*1024*1024+19).fill(71);binary[0]=0;binary[1]=0;binary[2]=0;binary[3]=24;
