@@ -1,0 +1,123 @@
+{
+  "schema": "artvision-v371-ensor-skeletons-realtime-complete-local-fallback",
+  "date": "2026-11-23",
+  "artist": "James Ensor",
+  "work": "Skeletons Warming Themselves",
+  "painting_year": 1889,
+  "museum": "Kimbell Art Museum",
+  "accession": "AP 1981.20",
+  "format": "Critico d'Arte Standard",
+  "slot_id": "ensor+skeletons_warming_themselves+critico_standard",
+  "owner_selected_29": true,
+  "owner_feedback_previous_v370": "Bello",
+  "prev_v370_checkpoint_owner_explicitly_approved": true,
+  "production_status": "NEW_REAL_MP4_720_1080_COMPLETED_IND_QA_PASS",
+  "new_distinct_video_count": 1,
+  "editorial_status": "TECH_QA_PASS_DEFAULT_ACCEPTED",
+  "owner_explicitly_approved": false,
+  "owner_defect_reported": false,
+  "github_runs": {
+    "free_assertion_failed_before_tts": 45147038035,
+    "corrected_source_and_one_voice_pass_then_github_install_stalled": 45147389884,
+    "no_paid_retries": true,
+    "source_artifact": {
+      "id": 14804063658,
+      "expired": false
+    },
+    "voice_artifact": {
+      "id": 14804702894,
+      "expired": false
+    },
+    "final_video_artifact": null,
+    "note": "GitHub render job was still installing video dependencies when independently completed locally. Never claim Github video artifact; sandbox delivery files verified."
+  },
+  "saved_original_photo": {
+    "image_url": "https://ic.pics.livejournal.com/tanjand/44781189/16449361/16449361_original.jpg",
+    "evidence": "https://commons.wikimedia.org/wiki/File:James_Ensor,_Skeletons_Warming_Themselves,_1889.jpg",
+    "photo_pixels": [
+      1113,
+      1415
+    ],
+    "source_sha256": "e7773fef631cb98fe1c453d4770e7432ac706ce3377a24976902edb3cbd1c42f",
+    "genuine_art_only": true,
+    "commercial_territorial_rights": "PENDING"
+  },
+  "voice": {
+    "provider": "ElevenLabs eleven_v4",
+    "voice": "Marco Romeo",
+    "voice_duration_sec": 70.64,
+    "audio_sha256": "cb934d174f2e790c033b0cb05d46d3fb63409598e2c3c82695d093b39425ef25",
+    "elevenlabs_api_posts_this_video": 1,
+    "no_duplicate_tts": true,
+    "voice_saved_artifact": 14804702894
+  },
+  "music": {
+    "title": "Lightless Dawn",
+    "composer": "Kevin MacLeod",
+    "isrc": "USUAN1100655",
+    "license": "CC BY 4.0",
+    "attribution_required": true
+  },
+  "files": {
+    "android_mp4": {
+      "path": "/mnt/data/ARTVISION_ENSOR_V371_DELIVERY/ARTVISION_ENSOR_SKELETONS_CRITICO_V371_ANDROID_720P.mp4",
+      "pixels": [
+        720,
+        1280
+      ],
+      "codec": "H264/AAC",
+      "duration_sec": 75.166667,
+      "size_bytes": 27484537,
+      "sha256": "0076c62ee9ecfb846b0298f53dfce31e29a85f38eaa59d0d7dc29620d3ef74dc",
+      "full_ffmpeg_decode": "PASS"
+    },
+    "fullhd_mp4": {
+      "path": "/mnt/data/ARTVISION_ENSOR_V371_DELIVERY/ARTVISION_ENSOR_SKELETONS_CRITICO_V371_FULLHD.mp4",
+      "pixels": [
+        1080,
+        1920
+      ],
+      "codec": "H264/AAC",
+      "duration_sec": 75.166667,
+      "size_bytes": 32220761,
+      "sha256": "3d42cea16433d427c066b330203c55879bc71fa2a2b44935a19a993d840fb973",
+      "full_ffmpeg_decode": "PASS",
+      "note": "1080p is Lanczos upscale from 720p editor output because original photo is 1113×1415, not higher native detail"
+    },
+    "android_zip": {
+      "path": "/mnt/data/ARTVISION_ENSOR_SKELETONS_CRITICO_V371_ANDROID_COMPLETO.zip",
+      "sha256": "619f44116abbe55797129c6b187559aa560600b7f196c59085e851f7cf448013",
+      "crc": "PASS"
+    },
+    "hd_zip": {
+      "path": "/mnt/data/ARTVISION_ENSOR_SKELETONS_CRITICO_V371_FULLHD_COMPLETO.zip",
+      "sha256": "3820e3c45cdae3ed2ea33c2d5bcb2181fe6ef8de261ef633b13b7076ae435d49",
+      "crc": "PASS"
+    },
+    "covers": [
+      "/mnt/data/ARTVISION_ENSOR_V371_DELIVERY/COVER_ARTVISION_V371_9X16.jpg",
+      "/mnt/data/ARTVISION_ENSOR_V371_DELIVERY/COVER_ARTVISION_V371_4X5.jpg"
+    ],
+    "post_files": 4,
+    "subtitles": true,
+    "license_manifest": true
+  },
+  "qa": {
+    "visual_original_art": "PASS",
+    "title_safe_v356": "PASS",
+    "intro_outro_same_english_title_artist": "PASS",
+    "ffmpeg_full_decode": "PASS",
+    "zip_crc": "PASS",
+    "audio_integrated_lufs": -16.64,
+    "audio_true_peak_dbfs": -0.58,
+    "silencedetect_over_1_3s_below_minus_50dB": "NONE",
+    "blackdetect_over_0_25s": "NONE",
+    "headphone_or_physical_phone_subjective_listen": "NOT_AVAILABLE",
+    "artwork_image_source_note": "Photograph 1113x1415; fullHD output contains upscaled pixels; no native 4K claimed",
+    "artist_review": "PASS_ON_VISUAL_AND_DIRECTORIAL_FRAMES"
+  },
+  "no_auto_publish": true,
+  "published": false,
+  "commercial_rights_cleared": false,
+  "anti_duplicate_note": "Never regenerate already produced Ensor Skeletons Critico V371; do not repeat Marco Romeo; do not modify prior approved V369 V370 or quartet."
+}
