@@ -1,0 +1,88 @@
+name: "ArtVision | 5 new artists V367 | cinema Android FullHD"
+run-name: "V367 | 5 new cinematic artist films Ryder Inness Moran Homer Cassatt"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_five_more_v367_launch_20261123.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-five-more-v367
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        episode: [ryder, inness, moran, homer, cassatt]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install museum-cinema renderer environment
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Preflight V356 approved title safety, no duplicate owner approval
+        run: |
+          python -m py_compile tools/artvision_five_new_cinema_v361.py tools/artvision_five_more_cinema_v367.py tools/artvision_title_safe_v1.py
+          python -u tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json, pathlib
+          l=json.loads(pathlib.Path("queue/artvision_five_more_v367_launch_20261123.json").read_text())
+          assert l["authorized_for_private_render"] and not l["publish"] and len(l["episodes"])==5
+          assert len(set(l["episodes"]))==5
+          earlier=json.loads(pathlib.Path("queue/artvision_v361_five_delivered_20261122.json").read_text())
+          assert set(l["episodes"]).isdisjoint(e["episode"] for e in earlier["episodes"])
+          print("NON_DUPLICATION_V367_PASS")
+          PY
+      - name: Produce five distinct new original museum film episodes (single matrix film)
+        run: |
+          python -u tools/artvision_five_more_cinema_v367.py --episode "${{ matrix.episode }}"
+      - name: Verify Android MP4 direct file exists and preserve format as individual artifact
+        run: |
+          python - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path("output/artvision_five_v361/${{ matrix.episode }}")
+          r=json.loads((p/"QA.json").read_text())
+          assert r["complete_ffmpeg_decode"] and r["V356_title_layout"] and not r["published"]
+          assert r["sources_count"]>=3
+          for f in p.glob("*.mp4"):
+              calc=hashlib.sha256(f.read_bytes()).hexdigest()
+              assert calc==r["android_sha256"] if "ANDROID" in f.name else calc==r["fullhd_sha256"]
+              print("VIDEO_VALID",f.name,f.stat().st_size,calc)
+          PY
+      - name: Upload SINGLE Android movie artifact (one MP4, not nested ZIP)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V367_ANDROID_${{ matrix.episode }}
+          path: output/artvision_five_v361/${{ matrix.episode }}/*ANDROID.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 40
+      - name: Upload verified finished HD + Android + covers QA and rights (without nested duplicated ZIP)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_V367_COMPLETE_${{ matrix.episode }}
+          path: |
+            output/artvision_five_v361/${{ matrix.episode }}/*FULLHD.mp4
+            output/artvision_five_v361/${{ matrix.episode }}/*ANDROID.mp4
+            output/artvision_five_v361/${{ matrix.episode }}/COVER_*.jpg
+            output/artvision_five_v361/${{ matrix.episode }}/QA_CONTACT_SHEET.jpg
+            output/artvision_five_v361/${{ matrix.episode }}/QA.json
+            output/artvision_five_v361/${{ matrix.episode }}/SOCIAL_4.txt
+            output/artvision_five_v361/${{ matrix.episode }}/SOURCE_CREDITS.txt
+            output/artvision_five_v361/${{ matrix.episode }}/VERIFIED_MUSEUM_SOURCES.json
+            output/artvision_five_v361/${{ matrix.episode }}/ENCODE.log
+          compression-level: 0
+          if-no-files-found: warn
+          retention-days: 40
