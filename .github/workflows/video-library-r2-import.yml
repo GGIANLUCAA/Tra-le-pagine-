@@ -48,7 +48,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'push' || !contains(github.event.head_commit.message, 'deliver five verified V368 MP4 directly'))
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -700,4 +700,93 @@ jobs:
                       if not verified.get("exists") or verified.get("size") != target.stat().st_size:
                           raise RuntimeError(f"Final R2 verification failed: {filename}")
           print("TARGETED BACKFILL COMPLETE: 8 exact owner masters", flush=True)
+          PY
+
+  deliver_v368_five_android_only:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, 'deliver five verified V368 MP4 directly')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer five authenticated standalone Android MP4s, without ZIPs or source clips
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OIDC_AUDIENCE: vls-gh-import-2026
+          WORKER_ROOT: https://video-library-import.600led.workers.dev
+          DIRECT_SITE: https://video-library-studio.600led.workers.dev
+        run: |
+          python -m pip install -q requests
+          python - <<'PY'
+          import hashlib,io,json,os,time,urllib.parse,zipfile
+          from pathlib import Path
+          import requests
+          owner="GGIANLUCAA/Tra-le-pagine-"
+          manifest=json.loads(Path("queue/artvision_v368_five_social_done_20261123.json").read_text())
+          keys=["bauer","malczewski","sime","hablik","schjerfbeck"]
+          mapping={f["key"]:f for f in manifest["films"]}
+          assert sorted(mapping)==sorted(keys)
+          session=requests.Session()
+          ghheaders={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}
+          cache=[None,0]
+          def token():
+              if cache[0] and time.time()-cache[1]<120:return cache[0]
+              url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+              rr=session.get(url,headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]},
+                             params={"audience":os.environ["OIDC_AUDIENCE"]},timeout=30)
+              rr.raise_for_status()
+              value=rr.json()["value"]
+              cache[:]=[value,time.time()]
+              return value
+          def worker(method,route,key,data=None):
+              u=os.environ["WORKER_ROOT"]+route
+              for i in range(3):
+                  r=session.request(method,u,headers={"Authorization":"Bearer "+token()},
+                             params={"key":key},data=data,timeout=180)
+                  if r.status_code in [429,502,503,504] and i<2:
+                      time.sleep(2**i);continue
+                  r.raise_for_status()
+                  return r.json()
+          complete=[]
+          for key in keys:
+              file=mapping[key]
+              object_key=f"ARTVISION_{key.upper()}_V368_ANDROID.mp4"
+              artifact_id=int(file["android_artifact_id"])
+              meta=session.get(f"https://api.github.com/repos/{owner}/actions/artifacts/{artifact_id}",headers=ghheaders,timeout=30)
+              meta.raise_for_status()
+              a=meta.json()
+              assert not a.get("expired") and a.get("name")==f"ARTVISION_V368_ANDROID_{key}"
+              if worker("GET","/status",object_key).get("exists"):
+                  present=worker("GET","/status",object_key)
+                  print("DIRECT_MP4_ALREADY_PRESENT",object_key,present.get("size"),flush=True)
+              else:
+                  ar=session.get(f"https://api.github.com/repos/{owner}/actions/artifacts/{artifact_id}/zip",headers=ghheaders,timeout=170)
+                  ar.raise_for_status()
+                  with zipfile.ZipFile(io.BytesIO(ar.content)) as z:
+                      names=[n for n in z.namelist() if n.lower().endswith(".mp4") and not n.endswith("/")]
+                      assert len(names)==1,(key,names)
+                      assert names[0].split("/")[-1]==object_key,(key,names[0])
+                      data=z.read(names[0])
+                  assert len(data)>2_000_000
+                  actual=hashlib.sha256(data).hexdigest()
+                  assert actual==file["android_sha256"],(key,"SHA mismatch")
+                  uploaded=worker("POST","/single",object_key,data)
+                  assert uploaded.get("size")==len(data), (object_key,uploaded)
+                  print("DIRECT_MP4_TRANSFERRED",object_key,len(data),actual,flush=True)
+              check=worker("GET","/status",object_key)
+              assert check.get("exists") and int(check["size"])>2_000_000,check
+              u=os.environ["DIRECT_SITE"]+"/download/"+urllib.parse.quote(object_key,safe="")
+              verify=session.get(u,headers={"Range":"bytes=0-15","Accept":"video/mp4"},timeout=55,stream=True)
+              assert verify.status_code in (200,206),(object_key,verify.status_code)
+              assert "video/mp4" in verify.headers.get("content-type",""),(object_key,verify.headers)
+              content=next(verify.iter_content(16))
+              verify.close()
+              assert len(content)>=8 and b"ftyp" in content,(object_key,content)
+              print("V368_DIRECT_DOWNLOAD_VERIFIED",object_key,u,"bytes",check["size"],"status",verify.status_code,flush=True)
+              complete.append({"key":object_key,"url":u,"size":check["size"],"sha256":file["android_sha256"]})
+          assert len(complete)==5
+          print("ALL_FIVE_DIRECT_MP4_ACTIVE",json.dumps(complete,ensure_ascii=False),flush=True)
           PY
