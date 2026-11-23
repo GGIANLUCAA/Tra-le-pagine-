@@ -191,6 +191,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_v368_five_social_final_export_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_final_export_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_v368_five_social_render_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_render_launch_20261123.json) | supporto | n.d. |
 | [queue/artvision_v368_five_social_source_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_five_social_source_launch_20261123.json) | supporto | n.d. |
+| [queue/artvision_v368_private_link_host_probe_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v368_private_link_host_probe_20261123.json) | supporto | n.d. |
 | [queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vasnetsov_sirin_cinema_v351_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_vedder_delivery_repack_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vedder_delivery_repack_20261122.json) | supporto | n.d. |
 | [queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_vonmax_monkeys_cinema_v354_checkpoint.json) | checkpoint | n.d. |
