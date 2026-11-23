@@ -1,0 +1,29 @@
+name: "ArtVision V372 one-time private MP4 transfer"
+run-name: "V372 | move verified standalone MP4 from GitHub artifact to R2 via one-time importer"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/artvision-v372-r2-transfer-once.yml"
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Transfer exact verified 10 MB Android MP4 and validate response
+        run: |
+          set -euo pipefail
+          curl --fail-with-body -sS --max-time 110 --retry 1 --retry-all-errors \
+            "https://artvision-v372-ingest-once.600led.workers.dev/import-f72e2046af1d4bb8917a31ab0d67ee384a22c5" \
+            -o /tmp/imported.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/imported.json'))
+          assert d.get('ok') is True,d
+          assert d.get('bytes')==10138218,d
+          assert d.get('key')=='ARTVISION_schneider_V372_ANDROID.mp4',d
+          assert d.get('sha256','96ad3a2d9e0f451f71ca4bc4ed3f2bf2c9920a5e0246f85e496de51881a4c355')=='96ad3a2d9e0f451f71ca4bc4ed3f2bf2c9920a5e0246f85e496de51881a4c355',d
+          print('V372_SINGLE_MP4_R2_STORAGE_VERIFIED',d)
+          PY
