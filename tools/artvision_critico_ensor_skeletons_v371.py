@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""ArtVision Critico V371. NEW missing Critico Standard for James Ensor, Tate AP1981_20; older Cinema untouched.
+"""ArtVision Critico V371. NEW missing Critico Standard for James Ensor, Kimbell AP 1981.20; older Cinema untouched.
 
 Phases:
-  preflight: verify only genuine faithful Tate AP1981_20 public-domain-marked photography and actual recorded licensed score
+  preflight: verify only genuine faithful Kimbell AP 1981.20 public-domain-marked photography and actual recorded licensed score
   voice: one and only one owner-approved Marco Romeo ElevenLabs v4 POST, WITH timed alignment
   render: scene-by-paragraph semantic alignment + intro/outro V2 bookends + music duck + QA
 
@@ -112,7 +112,7 @@ def preflight():
 def one_voice():
     if not (ASSET/"PREFLIGHT.json").exists():raise RuntimeError("Artwork+music must pass first")
     info=json.loads((ASSET/"PREFLIGHT.json").read_text())
-    assert info["verified"] and info["source"]["object"]=="AP1981_20"
+    assert info["verified"] and info["source"]["object"]=="AP 1981.20"
     key=os.getenv("ELEVENLABS_API_KEY","")
     vid=os.getenv("OWNER_MARCO_VOICE_ID","")
     if not key or vid!=OWNER_MARCO_ID:raise RuntimeError("Owner Eleven key or voice ID missing/mismatch: ZERO paid calls")
