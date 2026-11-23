@@ -193,6 +193,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json) | supporto | n.d. |
 | [queue/artvision_spilliaert_v11_fix_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_spilliaert_v11_fix_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_spilliaert_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_spilliaert_v1_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_stabrowski_v1_delivered_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_stabrowski_v1_delivered_20261123.json) | supporto | n.d. |
 | [queue/artvision_title_safe_test_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_title_safe_test_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_toorop_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_toorop_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_v361_five_delivered_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v361_five_delivered_20261122.json) | supporto | n.d. |
