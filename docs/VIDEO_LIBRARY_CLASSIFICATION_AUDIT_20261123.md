@@ -77,3 +77,27 @@ Su **814 fascicoli editoriali R2**, **764** JSON restano inferiori a 500 byte (i
 
 ### Avvertenze
 Le descrizioni derivano dal **soggetto verificato dell'opera**, non dall'analisi diretta del filmato; il catalogo include i campi e le nuove caption in bozza, ma **l'endpoint HTTP live e la visualizzazione Android non sono stati controllati con successo dal tool web**. Non dichiarare complete le licenze audio, le licenze delle riproduzioni o il QA tecnico/artistico a partire da questi contenuti. Le modifiche UX nel repository richiedono un deployment Worker verificato a parte.
+
+## Quarto checkpoint — sette Critico d'Arte recuperati (23/11/2026, ore 22:12 CET)
+
+### Modifiche R2 confermate, senza toccare file video
+- `BLAKE_THE_GHOST_OF_A_FLEA_CRITICO_STANDARD_V159_REVIEW.mp4` — Il fantasma di una pulce, William Blake. Fonte: Tate N05889.
+- `BOSCH_GIARDINO_DELLE_DELIZIE_CRITICO_V21.mp4` — Il giardino delle delizie, Hieronymus Bosch. Fonte: Museo Nacional del Prado, trittico.
+- `BRUEGEL_THE_TRIUMPH_OF_DEATH_CRITICO_STANDARD_V151_REVIEW.mp4` — Il trionfo della morte, Pieter Bruegel il Vecchio. Fonte: Museo Nacional del Prado.
+- `WATERHOUSE_THE_MAGIC_CIRCLE_CRITICO_STANDARD_V159_REVIEW.mp4` — Il cerchio magico, J. W. Waterhouse. Fonte: Tate N01572.
+- `REMBRANDT_THE_NIGHT_WATCH_CRITICO_STANDARD_V149_REVIEW.mp4` — La ronda di notte, Rembrandt van Rijn. Fonte: Rijksmuseum.
+- `DELACROIX_THE_DEATH_OF_SARDANAPALUS_CRITICO_MUSEUM_V171_REVIEW.mp4` — La morte di Sardanapalo, Eugène Delacroix. Fonte: Louvre; particolare attenzione a nudità artistica/violenza nella copertina e nei ritagli social.
+- `SIMBERG_THE_GARDEN_OF_DEATH_CRITICO_STANDARD_V146_REVIEW.mp4` — Il giardino della morte, Hugo Simberg. Fonte: Finnish National Gallery/Ateneum.
+
+In ciascuna scheda: una descrizione dell'opera specifica, un hook, quattro **bozze nuove** per Facebook/Instagram/TikTok/YouTube con copy diverso, fonte della scheda storico-artistica, annotazioni sulle lacune e prompt puntuale per recuperare i dati effettivamente mancanti. Le descrizioni pubbliche del `catalog/manage.json` sono state aggiornate; gli originali `catalog/editorial/*.json` erano privi di testi social e sono stati rispettati. Scritture R2 lette dopo la PUT; nessuna modifica dei MP4, della cover, dei diritti, della pubblicazione o del QA.
+
+**Backup verificati**: `catalog/backups/editorial-critic-source-pass3-20261123.json` e `catalog/backups/editorial-critic-source-pass4-20261123.json`.
+**Audit**: `catalog/audits/editorial-critic-source-pass3-20261123.json`, `catalog/audits/editorial-critic-source-pass4-20261123.json`.
+
+### Misura finale e coda
+Il censimento Cloudflare dopo questi interventi conferma **814** dossier editoriali, **745** JSON ancora inferiori a 500 B (prima 752). Sono **505** i JSON scarni non nascosti tra tutte le categorie; non significa che siano 505 video pubblicabili, dato che numerosi appartengono a `Provini e backstage`. Nell'area `Critica d’arte` sono 41 fascicoli, di cui **24** scarni, rispetto a 31 prima.
+
+La prossima coda di 100 candidati è salvata in `catalog/audits/editorial-backlog-index-20261123-pass3.json`; evitare di ripetere i sette recuperati. Tra i successivi: Bruegel (Angeli ribelli, Torre di Babele), Waterhouse (Dama di Shalott), Böcklin (Isola dei morti); saltare titoli/identità ambigui, video non autorizzati o schede già curate.
+
+### Verifica struttura del sito (sorgente GitHub, non collaudo live)
+`integrations/video_library_laboratorio/workspace-base.mjs` contiene la rotta `/watch/<chiave-mp4>`, che presenta copertina, video, download, metadati, sezione **Materiali e dossier di questo video** e il prompt GPT specifico. La sezione dossier tenta `GET /api/editorial?key=<chiave-mp4>` con token proprietario; pertanto senza accesso non sono visibili i campi completi. `site/video-library-v2.html` apre gli stessi dossier dallo Studio con autenticazione. La sola lettura del sorgente **non prova che il Worker live mostri già il codice aggiornato**, né la corretta visione Android: collaudo live ancora necessario. Le nuove caption sono bozze documentate, non trascrizioni del filmato né verifiche dei diritti.
