@@ -1,0 +1,31 @@
+name: "ArtVision | private MP4 delivery host reachability only"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "queue/artvision_v368_private_link_host_probe_20261123.json"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe video download host, without any download credential
+        run: |
+          python3 - <<'PY'
+          import requests
+          domains=[
+            "https://artvision-v368-direct-mp4.600led.workers.dev/unlisted-health-check",
+            "https://video-library-studio.600led.workers.dev/"
+          ]
+          for u in domains:
+            try:
+              r=requests.get(u,timeout=20,stream=True)
+              print("HOST_PROBE",u,r.status_code,r.headers.get("content-type"),r.url,flush=True)
+              assert r.status_code<500
+              r.close()
+            except Exception as e:
+              print("HOST_PROBE_ERROR",u,str(e)[:240],flush=True)
+              raise
+          PY
