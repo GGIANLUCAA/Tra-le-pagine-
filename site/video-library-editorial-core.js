@@ -225,12 +225,24 @@ async function edLoad(k){
  const rec={...template,...linked,...(isSaved?saved:{}),key:k,schemaVersion:EDITORIAL_SCHEMA_VERSION};
  for(const [k,v] of Object.entries(derived))if(!rec[k]||(!isSaved&&k==='hook'))rec[k]=v;
  const originals=await edOriginalPosts(assets,k),socialSources={};
+ // A text newly drafted from an authentic script is useful, but must never be
+ // mislabeled as a recovered original post or as publication authorization.
+ let draftFromCopione=false;
+ const recipeAsset=assets.find(a=>a.name==='VIDEO_RECIPE_V13.json'&&a.size>0&&a.size<=100000);
+ if(recipeAsset)try{
+  const obj=await env.VIDEOS.get(recipeAsset.key);
+  const data=obj&&await obj.json();
+  draftFromCopione=typeof data?.social_provenance==='string'&&
+    data.social_provenance.startsWith('NEW_DRAFT_');
+ }catch(_err){/* Metadata is optional; missing recipe does not grant rights. */}
  for(const platform of Object.keys(edPublicPlatforms)){
   const savedHas=isSaved&&Object.prototype.hasOwnProperty.call(saved,platform);
   if(!rec[platform]&&!savedHas&&originals.posts[platform])rec[platform]=originals.posts[platform];
   socialSources[platform]=savedHas?{kind:saved[platform]?'saved':'missing',label:saved[platform]?'Testo salvato nel dossier — da revisionare':'Testo mancante'}:
    old['social'+platform[0].toUpperCase()+platform.slice(1)]?{kind:'legacy',label:'Post originale dallo Studio — da revisionare'}:
-   originals.sources[platform]||{kind:'missing',label:'Testo mancante'};
+   (draftFromCopione&&originals.sources[platform]?.kind==='attachment'
+    ?{...originals.sources[platform],kind:'draft',label:'Bozza creata dal copione — da revisionare'}
+    :originals.sources[platform])||{kind:'missing',label:'Testo mancante'};
  }
  // Archive is the authority for category; historical dossier values stay in storage.
  rec.category=meta.genre;
