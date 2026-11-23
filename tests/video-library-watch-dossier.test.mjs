@@ -59,6 +59,7 @@ assert(d.getElementById('missing').textContent.includes('musica da verificare'))
 assert(d.getElementById('allegati').textContent.includes('CREDITI ORIGINALI.txt'));
 assert(d.getElementById('studio').href.endsWith('/?dossier=PUBLIC.mp4'));
 assert(!d.getElementById('zip').hidden);
+assert(!d.getElementById('zipFull').hidden,'Owner must have an option for full MP4 ZIP');
 d.getElementById('copyPrompt').click();
 await new Promise(r=>setTimeout(r,20));
 assert(copied.includes('PUBLIC.mp4')&&copied.includes('PRIVATE_POST_UNIQUE'),'GPT prompt must include correct existing dossier');
