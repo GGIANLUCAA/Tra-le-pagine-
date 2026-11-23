@@ -31,3 +31,25 @@ La pagina del catalogo inserisce `Da classificare` come categoria predefinita pe
 - **Non è ancora un catalogo editorialmente completo**: il controllo delle dimensioni mostra 814 fascicoli editoriali e 769 JSON sotto 500 byte, quindi molte informazioni autentiche restano da recuperare o ricercare. La grandezza non equivale di per sé a qualità/completamento.
 - La PR #392 è stata integrata in `main` dopo sette workflow CI conclusi con successo. La pagina sorgente ora segnala `Da classificare` anziché attribuire automaticamente `Altri progetti`; il Worker live resta alla versione V41 con deploy datato 23/11/2026 ore 17:55 UTC: questa modifica di codice **non è stata pubblicata sul Worker** e richiede pipeline sicura multi-modulo, non copia HTML isolata.
 - L'automazione esistente `Video Library · Sorveglianza e miglioramenti` è attiva ogni quattro ore, senza automazioni duplicate; i successivi cicli dovranno consultare gli audit e non ripetere scritture già verificate.
+
+## Secondo checkpoint operativo — recupero fascicoli e sicurezza (23/11/2026)
+
+### Interventi R2 verificati con backup e rilettura
+- **Van Gogh Cinema V6:** `ArtVision_CINEMA_V6_FINALE_150s.mp4` non è sconosciuto. Il riferimento approvato `modules/artvision/VERSIONE_APPROVATA_CINEMA_V6.md` identifica con precisione il file di consegna; corretto in `catalog/manage.json` il titolo **Vincent van Gogh — Cinema V6 · 150 secondi**. Recuperati nel fascicolo storyboard di regia, riferimenti a 19 opere, documentazione del master e crediti musicali (Dreams Become Real — Kevin MacLeod, licenza indicata CC BY 4.0). Quattro **nuove bozze social** differenziate, non vecchi post originali.
+- **La novella degli scacchi:** il video `la_novella_degli_scacchi_montaggio_rivisto.mp4` ha ora titolo **La novella degli scacchi — Stefan Zweig**, descrizione visibile e fascicolo con copione originale, storyboard e guida CapCut già negli allegati; creati quattro testi social distinti **in bozza** basati sul copione. Una guida storica parla di 2:00–2:20, mentre il video nel catalogo dura 160 secondi: non confondere i piani con QA finale.
+- **Thomas Cole:** `ARTVISION_THOMAS_COLE_CINEMA_V6.mp4` arricchito con altri 16 campi estratti dal vero `PROJECT_V13.json` e dal `QUALITY_REPORT_V17.json`: sei asset dichiarati con fonti, autore e licenza musicale del piano, regia e stato QA. **21 avvisi** di inquadrature consecutive troppo simili, stato `needs_review_with_warnings`; `published=false`. Non promuovere il film a “QA completo”.
+- **Tre quadri con fonti ufficiali:** `ARTVISION_BOTTICELLI_PRIMAVERA.mp4`, `ARTVISION_HOKUSAI_GRANDE_ONDA.mp4`, `ARTVISION_RAFFAELLO_SCUOLA_ATENE.mp4`. Salvati descrizioni specifiche e quattro post social ciascuno, con fonti rispettive `https://www.uffizi.it/opere/botticelli-primavera`, `https://www.metmuseum.org/art/collection/search/45434` e `https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/stanze-di-raffaello/stanza-della-segnatura/scuola-di-atene.html`. Sono **testi editoriali nuovi basati su musei**, non certificazioni degli asset del video né prove dei diritti.
+- **25 file tecnici/non approvati/non finali** precedentemente non nascosti, fra cui `SOURCE_24S_*NOT_FINAL` e `BRUEGEL_*NOT_APPROVED`, ora `hidden:true` in gestione. Nessun file cancellato, operazione reversibile, backup conservato. Questo nasconde dalla navigazione normale; **non certifica che eventuali endpoint pubblici espongano correttamente le protezioni**, tema della PR sicurezza dedicata.
+
+### Audit R2 e indice progressi
+- `catalog/audits/van-gogh-scacchi-originals-20261123.json`
+- `catalog/audits/cole-project-qa-sourcebackfill-20261123.json`
+- `catalog/audits/museum-sourced-editorial-three-20261123.json`
+- `catalog/audits/guest-catalog-not-final-exclusion-20261123.json`
+- `catalog/audits/editorial-backlog-index-20261123.json` — **80 video prioritari** con titolo/cover/durata presenti ma fascicoli scarni, da revisionare senza duplicare i recuperi.
+- Backup R2 per ciascun intervento in `catalog/backups/`.
+
+### Stato ancora incompleto, misurato dopo gli interventi
+Su **814 fascicoli editoriali R2**, **764** JSON restano inferiori a 500 byte (indicatore di scheda scarna, non prova di contenuto errato). **507** di questi corrispondono a schede non nascoste con informazioni tecniche sul video nel catalogo. **183** delle schede scarne visibili appartengono a `Artisti e pittura` o `Critica d’arte`; oltre a queste vanno affrontati documentari, restauri e libri. L'audit sopra contiene priorità e chiavi precise.
+
+**Divieti/gate invariati:** non inventare credits, titoli, scene o stato diritti; non modificare master, non cancellare, nessuna pubblicazione automatica. Nuovi post social sono bozze e richiedono verifica contro il video e l'audio. Il controllo HTTP/Android del Worker live non è stato dimostrato dal browser disponibile, pertanto **la presenza dei dati in R2 non è una prova di render live pubblico**. Le modifiche alla UI PR #392 sono integrate nel sorgente ma il deploy live va verificato separatamente. Il task quadrorario esistente deve proseguire partendo dall'indice senza creare un cron nuovo.
