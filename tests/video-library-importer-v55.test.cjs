@@ -56,6 +56,17 @@ async function main(){
  assert((await response.json()).exists);
  response=await request(link(video,'PROJECT_V13.json',hash),content);
  assert.equal(response.status,200);
+ const artifact=12740000000,shaVideo=crypto.createHash('sha256').update(data.get(video)).digest('hex');
+ data.set('sync/gh/'+artifact+'.json',Buffer.from(JSON.stringify({
+  id:String(artifact),state:'complete',files:[{key:video,size:data.get(video).length,sha256:shaVideo}]
+ })));
+ const proof=await request('https://example.test/artifact-proof?artifact='+artifact,undefined,'GET');
+ assert.equal(proof.status,200);
+ const p=await proof.json();
+ assert.equal(p.verified,true);
+ assert.equal(p.files[0].source_sha256_claimed,shaVideo);
+ assert.equal(p.verification,'R2_HEAD_AND_BYTE_LENGTH');
+ console.log('PASS: OIDC-only artifact proof carries recorded source SHA claim, distinct from R2 hash verification');
  console.log('PASS: V55 attachments hash-checked, scoped to MP4 and conflict-safe (mock auth only)');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
