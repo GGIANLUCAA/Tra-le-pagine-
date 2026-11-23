@@ -1,0 +1,43 @@
+name: Malczewski source and voice recovery (one shot)
+on:
+  push:
+    branches: [feature/malczewski-voice-locked-remake-20261124]
+    paths: ['.github/workflows/malczewski-voice-locked-source-recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Recover exact historic source and unmodified voice
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p historic recovered
+          gh run download 41260215643 --repo GGIANLUCAA/Tra-le-pagine- -n ARTVISION_MALCZEWSKI_MNP_FR56_V110_TRUE_MP4_REVIEW -D historic
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, shutil, zipfile
+          wanted={'0ff83e09be9465a696b8956065f93ddd78f9fb3c1f1e8ebd87b98bc792cad5b9':'artwork.jpg','18fe7ae45e1fcc403014dc105be1a2f2c1fc1b2a087818e24b17c262568d2f21':'voice.wav'}
+          for p in Path('historic').rglob('*'):
+              if not p.is_file(): continue
+              if p.suffix.lower() in ('.jpg','.jpeg','.png','.wav'):
+                  h=hashlib.sha256(p.read_bytes()).hexdigest()
+                  if h in wanted: shutil.copyfile(p,Path('recovered')/wanted[h])
+              if p.suffix.lower()=='.zip':
+                  with zipfile.ZipFile(p) as z:
+                      for n in z.namelist():
+                          if Path(n).suffix.lower() not in ('.jpg','.jpeg','.png','.wav'): continue
+                          b=z.read(n); h=hashlib.sha256(b).hexdigest()
+                          if h in wanted: (Path('recovered')/wanted[h]).write_bytes(b)
+          assert (Path('recovered')/'artwork.jpg').exists(), 'Original painting not found'
+          for p in Path('recovered').iterdir(): print(p, hashlib.sha256(p.read_bytes()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MALCZEWSKI_EXACT_ARTWORK_AND_VOICE
+          path: recovered/
+          if-no-files-found: error
+          retention-days: 14
