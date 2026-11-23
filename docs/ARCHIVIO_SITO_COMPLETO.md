@@ -1,23 +1,11 @@
 # Tutto il catalogo pubblico di Video Library Studio
 
-Generato: 2026-11-22T22:58:25+00:00; fonte: live_api.
+Generato: 2026-11-23T00:02:47+00:00; fonte: live_api.
 Indizio solo artista non identifica un quadro né una variante; mai usarlo per concludere che un MP4 è pubblicato.
 Le voci con autore da_verificare non contengono dati sufficienti per identificarlo. Nessuna prova individuale di playback.
 
 | Nome file | Titolo indicato | Autore candidato | Opera candidata | Categoria | Caricamento UTC | Byte | API disponibile |
 |---|---|---|---|---|---|---:|---|
-| [ARTVISION_KHNOPFF_V361_ANDROID.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_KHNOPFF_V361_ANDROID.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T21:51:13.920Z | 5935637 | True |
-| [ARTVISION_KHNOPFF_V361_FULLHD.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_KHNOPFF_V361_FULLHD.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T21:51:12.652Z | 26587501 | True |
-| [ARTVISION_BOCKLIN_V361_FULLHD.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_BOCKLIN_V361_FULLHD.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T21:51:03.826Z | 34096394 | True |
-| [ARTVISION_BOCKLIN_V361_ANDROID.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_BOCKLIN_V361_ANDROID.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T21:50:59.143Z | 7160643 | True |
-| [ARTVISION_VEDDER_V361_FULLHD.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_VEDDER_V361_FULLHD.mp4) | non indicato | Elihu Vedder | da_verificare | Artisti e pittura | 2026-11-22T21:50:52.337Z | 52174653 | True |
-| [ARTVISION_VEDDER_V361_ANDROID.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_VEDDER_V361_ANDROID.mp4) | non indicato | Elihu Vedder | da_verificare | Artisti e pittura | 2026-11-22T21:50:46.555Z | 10415550 | True |
-| [ARTVISION_LAFARGE_V361_FULLHD.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_LAFARGE_V361_FULLHD.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T21:50:39.231Z | 55251642 | True |
-| [ARTVISION_LAFARGE_V361_ANDROID.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_LAFARGE_V361_ANDROID.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T21:50:33.769Z | 15829097 | True |
-| [ARTVISION_BURNEJONES_V361_FULLHD.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_BURNEJONES_V361_FULLHD.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T21:50:24.495Z | 63519257 | True |
-| [ARTVISION_BURNEJONES_V361_ANDROID.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_BURNEJONES_V361_ANDROID.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T21:50:17.135Z | 15261917 | True |
-| [ARTVISION_LEON_SPILLIAERT_V1_1_FULLHD.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_LEON_SPILLIAERT_V1_1_FULLHD.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T13:21:27.425Z | 39768861 | True |
-| [ARTVISION_LEON_SPILLIAERT_V1_1_ANDROID.mp4](https://video-library-studio.600led.workers.dev/video/ARTVISION_LEON_SPILLIAERT_V1_1_ANDROID.mp4) | non indicato | da_verificare | da_verificare | Artisti e pittura | 2026-11-22T13:21:19.564Z | 10449565 | True |
 | [LUMIERE_SMILES_1895_1905_13P5S_ORIGINAL_MOTION.mp4](https://video-library-studio.600led.workers.dev/video/LUMIERE_SMILES_1895_1905_13P5S_ORIGINAL_MOTION.mp4) | non indicato | da_verificare | da_verificare | Musica e visual | 2026-11-21T23:24:43.876Z | 3807508 | True |
 | [BIG_SWALLOW_AUTHENTIC_MOVING_EXCERPT.mp4](https://video-library-studio.600led.workers.dev/video/BIG_SWALLOW_AUTHENTIC_MOVING_EXCERPT.mp4) | non indicato | da_verificare | da_verificare | Altri progetti | 2026-11-21T23:24:32.819Z | 13387741 | True |
 | [09_WATERHOUSE_ULYSSES_SIRENS_META_SENZA_MUSICA.mp4](https://video-library-studio.600led.workers.dev/video/09_WATERHOUSE_ULYSSES_SIRENS_META_SENZA_MUSICA.mp4) | non indicato | John William Waterhouse | Ulysses and the Sirens | Musica e visual | 2026-11-21T11:11:37.070Z | 14403980 | True |
