@@ -38,6 +38,11 @@ on:
         required: false
         type: boolean
         default: false
+      social_docs_only:
+        description: 'Only recover original social text attachments, never videos; explicit safety gate required'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -47,8 +52,28 @@ concurrency:
   group: video-library-studio-direct-import-v2
   cancel-in-progress: false
 jobs:
+  # No extra cron: this optional branch of the EXISTING importer is manual and
+  # does not transfer MP4s, mutate permissions or publish social content.
+  social_docs_only:
+    if: github.event_name == 'workflow_dispatch' && inputs.social_docs_only == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover only original texts matched to existing public MP4 SHA claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VLS_SOCIAL_RESTORE_ENABLED: ${{ vars.VLS_SOCIAL_RESTORE_ENABLED }}
+        run: |
+          python3 -m pip -q install requests
+          python3 -m scripts.video_library_social_recovery_runner_v1 --apply --max-artifacts 2 --max-probes 35
   upload:
-    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'push' || !contains(github.event.head_commit.message, 'deliver five verified V368 MP4 directly'))
+    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'push' || !contains(github.event.head_commit.message, 'deliver five verified V368 MP4 directly')) && (github.event_name != 'workflow_dispatch' || inputs.social_docs_only != true)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
