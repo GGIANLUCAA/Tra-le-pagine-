@@ -68,7 +68,39 @@ jobs:
         run: |
           npm install --prefix /tmp/vls-editorial-ui --silent --no-audit --no-fund jsdom@26
           node tests/video-library-editorial-ui.test.cjs
+          node tests/video-library-watch-dossier.test.mjs
+          node tests/test_vls_api_files_privacy.mjs
           node tests/video-library-boards-v34-ui.test.cjs
+      - name: Verify published complete video dossier and public access safely
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json
+          host='https://video-library-studio.600led.workers.dev'
+          agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36'
+          opener=urllib.request.build_opener()
+          opener.addheaders=[('User-Agent',agent)]
+          key='01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4'
+          with opener.open(host+'/watch/'+key,timeout=40) as r:
+              assert r.status==200
+              html=r.read().decode('utf-8')
+              for phrase in ('Materiali e dossier di questo video','Copia dossier integrale JSON','Recupera o ricrea i contenuti mancanti','Poster originale'):
+                  assert phrase in html, phrase
+          with opener.open(host+'/api/files',timeout=40) as r:
+              files=json.load(r)
+              assert isinstance(files,list) and len(files)>0
+          with opener.open(host+'/api/catalog',timeout=50) as r:
+              catalog=json.load(r)
+              assert len(catalog['items'])>=500, 'Unexpected visible catalog loss'
+          with opener.open(urllib.request.Request(host+'/media/'+key,headers={'Range':'bytes=0-1023'}),timeout=40) as r:
+              assert r.status==206
+              assert len(r.read(1024))==1024
+          try:
+              opener.open(host+'/api/editorial?key='+key,timeout=40)
+              raise AssertionError('Private dossier endpoint unexpectedly public')
+          except urllib.error.HTTPError as e:
+              assert e.code==401,e.code
+          print('PASS published full dossier, original poster,',len(catalog['items']),'catalog records, MP4 Range and private editorial API')
+          PY
       - name: Verify live site still protects editorial information
         run: |
           python3 - <<'PY'
