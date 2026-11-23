@@ -165,3 +165,31 @@ La navigazione web ha verificato che le pagine **mostrano ora la descrizione ver
 - `catalog/audits/critic-fuseli-pompeii-social-20261123.json`
 - `catalog/audits/john-martin-v6-social-20261123.json`
 Tutti con backup `catalog/backups/*` e letture post-scrittura. Automazione **esistente** `Video Library · Sorveglianza e miglioramenti` aggiornata, frequenza 4 ore invariata: i passaggi futuri devono verificare i **due campi** (scheda privata + descrizione pubblica) e, quando le caption mancano davvero, recuperare prima gli originali o costruire bozze personalizzate dai fatti documentati, non generiche. **Nessun rilascio di dati riservati ai guest** e nessun deploy del Worker effettuato in questo intervento.
+
+## Sesto checkpoint — 9 dossier reali con 36 post, 23/11/2026 (sito R2 LIVE)
+
+L'owner ha chiesto di continuare a eliminare sezioni fittizie e testi social vuoti. In questa sessione sono state effettuate **scritture dirette R2** a nove dossier `catalog/editorial/*.json` con backup prima delle modifiche, rilettura per ogni JSON e aggiornamento delle descrizioni in `catalog/manage.json`.
+
+### 4×1 MALCZEWSKI — recupero originale accurato
+- **Opera vera:** Jacek Malczewski, *Błędne koło / Il circolo vizioso* (1895–1897), Museo Nazionale di Poznań, MNP FR 56. **Fonte originale privata:** file `/ArtVision/Malczewski/V111_QUATTRO_VIDEO_REVIEW/SOCIAL_BOZZE.txt` letto direttamente: 16 **brevi appunti originali** (4 per variante), **NON** 16 post pubblicabili completi. Altri originali `LEGGIMI_V111.md`, `QA_V111.json` e rapporto GitHub `docs/productions/2026-11-01-artvision-malczewski-v111-quattro-mp4-android-library-readback.md`.
+- **Quattro MP4 in R2 fisicamente presenti con JPG**, byte uguali ai manifest: Critico Standard V111 (9.292.892), Critico Museum V111 (9.252.608), Cinema Standard V111 (5.456.682), Cinema Museum V111 (6.047.307). Hash storici conservati in dossier, ma hash correnti non ricalcolati. Nessuna risintesi Gacrux: stessa voce e AAC bit-identico tra Critico storici. Cinema senza narrazione. Musica originale sintetizzata dal renderer; per Museum la sala è digitale, non il museo autentico. Gold V25 e revisione integrale restano PENDING.
+- **Scritti 16 testi social completi NUOVI**, differenti per Facebook/Instagram/TikTok/YouTube e varianti, ricavati dalle 16 note originali. Le note sono salvate separatamente in `legacyNotes` e provenienza segnata `RICREATO`; non scambiare gli appunti per i nuovi post.
+- **Quattro titoli pubblici corretti**: tutti indicano *Il circolo vizioso — Jacek Malczewski*, evitando la precedente categoria generica `Jacek Malczewski — video d'arte`. Testo descrittivo specifico visibile per ogni video.
+- Audit `catalog/audits/malczewski-v111-editorial-four-20261123.json`; backup `catalog/backups/malczewski-v111-four-editorial-before-20261123.json` e `catalog/backups/malczewski-v111-before-title-fix-20261123.json`.
+
+### Cinque film Cinema V134–V158 — stessi originali precisi
+- **William Blake, *The Ghost of a Flea*** — `BLAKE_THE_GHOST_OF_A_FLEA_CINEMA_V158_REVIEW.mp4`, fonte `src/artvision_blake_ghost_flea_cinema_v158.py`, Tate N05889, IMG Wikimedia originale, audio ambientale sintetizzato.
+- **Pieter Bruegel, *The Tower of Babel* (Vienna 1563)** — `BRUEGEL_THE_TOWER_OF_BABEL_CINEMA_V136_REVIEW.mp4`, fonte `src/artvision_babel_v136.py`, Kunsthistorisches Museum inv. GG 1026, versione non confusa con Rotterdam.
+- **Pieter Bruegel, *The Triumph of Death*** — `BRUEGEL_THE_TRIUMPH_OF_DEATH_CINEMA_V150_REVIEW.mp4`, fonte `src/artvision_bruegel_triumph_cinema_v150.py`, Prado P001393.
+- **Hugo Simberg, *The Garden of Death*** — `SIMBERG_THE_GARDEN_OF_DEATH_CINEMA_V134_REVIEW.mp4`, `src/artvision_garden_v134.py`, Ateneum A II 968:16.
+- **J. W. Waterhouse, *The Magic Circle*** — `WATERHOUSE_THE_MAGIC_CIRCLE_CINEMA_V158_REVIEW.mp4`, fonte `src/artvision_waterhouse_magic_circle_cinema_v158.py`, Tate N01572.
+- Per i cinque renderer sono stati verificati i riferimenti esatti nel codice GitHub, fonte Commons/museo e musica originale sintetizzata senza campioni esterni **dichiarata nel codice**, non la registrazione dell'MP4 corrente. **20 nuovi testi social in bozza**, cinque descrizioni visibili, dati source-backed e status diritti `da_verificare` mantenuto. Audit `catalog/audits/five-cinema-dossiers-20261123.json`, backup `catalog/backups/five-cinema-original-renderers-before-20261123.json`.
+
+### Risultato inventario e HTTPS
+- **814** JSON editoriali, **720** ancora sotto 500 byte (prima 729): **9 schede** migliorate sopra soglia. Per il formato **Critico d'Arte: 6 scarni su 41** (prima 8). Per **Artisti e pittura: 145 scarni su 188** (133 visibili con record tecnico, parte sono provini/varianti).
+- Dall'endpoint HTTPS in produzione testata visualizzazione effettiva di titolo+descrizione su `/watch/MALCZEWSKI_CRITICO_STANDARD_V111_ANDROID_REVIEW.mp4`, `/watch/MALCZEWSKI_CINEMA_MUSEUM_V111_ANDROID_REVIEW.mp4`, `/watch/BLAKE_THE_GHOST_OF_A_FLEA_CINEMA_V158_REVIEW.mp4`, `/watch/BRUEGEL_THE_TOWER_OF_BABEL_CINEMA_V136_REVIEW.mp4` e `/watch/WATERHOUSE_THE_MAGIC_CIRCLE_CINEMA_V158_REVIEW.mp4`.
+- I quattro testi per le piattaforme SONO nel dossier R2 ma restano **visibili solo all'owner autenticato**, tramite `/api/editorial`. Il test da browser esterno anonimo non può dimostrare la visibilità delle sezioni protette con token su Android; non dichiararle collaudate.
+- Audit cumulativo `catalog/audits/editorial-backlog-20261123-after-malczewski-and-cinema.json`. Nessun video o copertina cambiato, nessuna approvazione, nessuna pubblicazione, licenze/diritti commerciali ancora da verificare.
+
+### Prossimi passi operativi
+Continuare con video identificabili da opere specifiche e **renderer esatti**; non riempire nomi ambigui con dati arbitrari. Dare priorità ai 6 Critico d'Arte ancora scarni quando identità esatta provata, poi alle nuove opere/serie Cinema. Cercare prima le bozze e i post originali in Library, `production/files/<key>/`, GitHub e archivio fonti; mantenere origine breve vs nuovo testo ben distinta. Per ogni variazione: backup prima, stato corrente non mutato, scrittura minima, readback, audit, verifica HTTPS che la descrizione appaia, test owner autenticato quando disponibile. Non confondere presenza del JSON con diritti/autorizzazione o approvazione Gold V25.
