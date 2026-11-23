@@ -103,6 +103,15 @@ const request=async(path,method='GET',data)=>{
    JSON.stringify({...jsonPosts,video_key:'UNRELATED_VIDEO.mp4'}));
  const wrong=(await(await request('/api/editorial?key='+encodeURIComponent(wrongKey))).json());
  assert.equal(wrong.record.facebook,'','Foreign video sidecar must be refused');
+ const draftedVideo='ARTVISION_DRAFT_FROM_COPIONE_TEST.mp4';add(draftedVideo,binary);
+ const dp='production/files/'+encodeURIComponent(draftedVideo)+'/';
+ add(dp+'POST_FACEBOOK.txt','Post Facebook scritto ex novo usando informazioni documentate nel copione.');
+ add(dp+'VIDEO_RECIPE_V13.json',JSON.stringify({social_provenance:'NEW_DRAFT_BASED_ON_VERIFIED_ORIGINAL_COPIONE_NOT_IN_ORIGINAL_ZIP'}));
+ const drafted=(await(await request('/api/editorial?key='+encodeURIComponent(draftedVideo))).json());
+ assert.equal(drafted.socialSources.facebook.kind,'draft');
+ assert.equal(drafted.record.publicationStatus,'bozza');
+ assert.equal(drafted.record.rightsStatus,'da_verificare');
+ console.log('PASS: newly drafted posts are distinguishable from true historical originals and remain unpublished');
  console.log('PASS: JSON social sidecars remain private, exact-key only, conflict/rights gated');
 
  const txtVideo='ARTVISION_SOCIAL_TXT_TEST.mp4';add(txtVideo,binary);
