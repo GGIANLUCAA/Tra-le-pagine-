@@ -38,6 +38,8 @@ jobs:
           node --check /tmp/video-library-editorial-front.js
       - name: Video Library V55 - file originali e post nel dossier privato
         run: node tests/video-library-importer-v55.test.cjs
+      - name: Owner inline social copy safety (no public access or downloads)
+        run: node tests/video-library-owner-inline-social.test.cjs
       - name: Test notes migration, editorial save, signed ZIP and streaming
         run: |
           node tests/video-library-editorial.test.cjs
