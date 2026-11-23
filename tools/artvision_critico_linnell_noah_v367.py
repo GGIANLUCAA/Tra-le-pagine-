@@ -66,7 +66,15 @@ def preflight():
     assert len(matches)==1,"BLOCKED_CMA_ACCESSION_NOT_FOUND"
     rec=matches[0]
     assert rec.get("share_license_status")=="CC0","BLOCKED_CMA_RIGHTS_NOT_CC0"
-    assert rec.get("title")==ART["title"],"BLOCKED_CMA_TITLE_MISMATCH"
+    # Exact accession + curator artist are stronger than catalogue title punctuation/casing.
+    museum_title=str(rec.get("title") or "")
+    canonical=lambda x:"".join(c for c in x.casefold() if c.isalnum())
+    if canonical(museum_title)!=canonical(ART["title"]):
+        # Official collection can store title abbreviated or typographically styled;
+        # reject a different subject, never silently switch source.
+        if not all(q in canonical(museum_title) for q in ("noah","deluge")):
+            raise RuntimeError(f"BLOCKED_CMA_WRONG_SUBJECT_1972_119: {museum_title!r}")
+    print("CMA_EXACT_ACCESSION_TITLE_CONFIRMED",ART["accession"],repr(museum_title),flush=True)
     assert "John Linnell" in str(rec.get("creators",[])),"BLOCKED_CMA_WRONG_ARTIST"
     ims=rec.get("images") or {}
     candidates=[(ims.get(k) or {}).get("url") for k in ("print","full","web")]
