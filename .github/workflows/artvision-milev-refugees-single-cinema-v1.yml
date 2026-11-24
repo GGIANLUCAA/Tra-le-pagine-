@@ -1,0 +1,114 @@
+name: "ArtVision | Refugees | Single artwork Cinema V1"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-milev-refugees-single-cinema-v1.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-milev-refugees-single-cinema-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Guard new standalone artwork and title layout
+        run: |
+          python tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          q=json.load(open("queue/artvision_monografie_19_owner_20261122.json"))
+          a=next(a for a in q["artists"] if a["name"]=="Ivan Milev")
+          assert not a.get("rendered") and not a.get("delivered")
+          assert not q["format"]["publish"]
+          assert not Path("queue/artvision_refugees_single_v1_delivered.json").exists()
+          PY
+      - name: Verified original and standalone Cinema render
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,urllib.parse,urllib.request,shutil,zipfile
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,"tools")
+          import artvision_five_new_cinema_v361 as v
+          import artvision_5_symbolist_v368_source_audit as s
+          out=Path("output/artvision_refugees_single_v1");out.mkdir(parents=True,exist_ok=True)
+          name="Иван-Милев-Бежанци-1926.jpg"
+          page="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(name.replace(" ","_"))
+          req=urllib.request.Request(page,headers={"User-Agent":s.UA,"Accept":"text/html"})
+          with urllib.request.urlopen(req,timeout=30) as r:h=r.read(3_000_000).decode("utf8","replace")
+          assert "faithful photographic reproduction" in h.lower() and "creativecommons.org/publicdomain/mark/1.0" in h and "Ivan Milev" in h
+          url=s.urls(name)[0];raw=s.fetch(url,30_000_000)
+          with Image.open(io.BytesIO(raw)) as im:im.verify()
+          with Image.open(io.BytesIO(raw)) as im:
+            assert im.size==(3573,2510) and len(raw)>=5000000
+            arr=np.array(im.convert("RGB"))
+          digest=hashlib.sha256(raw).hexdigest()
+          (out/"ORIGINAL_REFUGEES.jpg").write_bytes(raw)
+          proof={"refugees":{"title":"Refugees (1926)","artist":"Ivan Milev","commons_page":page,"original_url":url,"pixels_original":[3573,2510],"bytes_source":len(raw),"sha256_source":digest,"license":"PD-Art / PDM","license_url":"https://creativecommons.org/publicdomain/mark/1.0/","photo_credit":"Faithful reproduction uploaded by Iliev; original file record","changes":"camera reframing and resizing; no AI","license_page_sha256":hashlib.sha256(h.encode()).hexdigest(),"commercial_release":"PENDING territorial and editorial review"}}
+          (out/"SOURCE_AUDIT.json").write_text(json.dumps({"source_pass":True,"source":proof,"format":"single_artwork_cinema","monograph_completed":False},ensure_ascii=False,indent=2))
+          print("REFUGEES_ORIGINAL_PASS",digest,flush=True)
+          def prep(cfg,folder):
+            (folder/"VERIFIED_MUSEUM_SOURCES.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2))
+            return {"refugees":arr},proof
+          v.source_prep=prep
+          v.EPISODES["refugees_single"]={"artist":"IVAN MILEV","title":"REFUGEES","hero":"refugees","music":"myst_on_the_moor","sources":[],"min_sources":1,"sequence":[
+            ("refugees",7.2,(.5,.5,1.2),(.42,.49,.87),"Reveal the original composition and approach the group"),
+            ("refugees",8.9,(.42,.49,.87),(.29,.43,.66),"Observe the figures and the weight of their movement"),
+            ("refugees",8.1,(.29,.43,.66),(.54,.47,.75),"Follow the painted procession from left toward the center"),
+            ("refugees",9.6,(.54,.47,.75),(.68,.51,.81),"Let the remaining figures and landscape enter the view"),
+            ("refugees",10.5,(.68,.51,.81),(.5,.5,1.2),"Return to the complete unaltered painting and matching closing title")
+          ]}
+          v.main("refugees_single")
+          src=Path("output/artvision_five_v361/refugees_single");d=Path("deliver_refugees_single");d.mkdir()
+          for kind in ("ANDROID","FULLHD"):
+            shutil.copy2(src/f"ARTVISION_REFUGEES_SINGLE_V361_{kind}.mp4",d/f"ARTVISION_REFUGEES_SINGLE_V1_{kind}.mp4")
+          for n in ("QA.json","VERIFIED_MUSEUM_SOURCES.json","QA_CONTACT_SHEET.jpg","COVER_9x16.jpg","COVER_4x5.jpg"):
+            shutil.copy2(src/n,d/n)
+          shutil.copy2(out/"SOURCE_AUDIT.json",d/"SOURCE_AUDIT.json")
+          qa=json.loads((d/"QA.json").read_text())
+          assert qa["complete_ffmpeg_decode"] and qa["V356_title_layout"] and qa["sources_count"]==1
+          qa.update(version="V1",content_type="single_artwork_cinema_sole_vision",monograph_completed=False,commercial_release="PENDING",artistic_review="PENDING",published=False)
+          (d/"QA.json").write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credit="Refugees (1926) — Ivan Milev. Faithful reproduction PD-Art/PDM: "+page+" https://creativecommons.org/publicdomain/mark/1.0/. Camera reframing and resize only; no AI. Music: "+qa["music"]["title"]+" — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Private review only; territorial release rights pending."
+          (d/"SOURCE_CREDITS.txt").write_text(credit)
+          caps=["Un gruppo di persone in cammino, il peso dell'esilio: Refugees (1926), di Ivan Milev, attraverso la pittura originale.","La forza della pittura di Ivan Milev in una delle sue opere del 1926.","Refugees | Ivan Milev. Un dipinto da osservare con attenzione.","Una regia dedicata alle figure, al ritmo e ai colori dell'opera originale di Ivan Milev."]
+          (d/"SOCIAL_4.txt").write_text("\n\n".join(p+": "+c+" #ArtVision #IvanMilev #Refugees #ArtHistory #Arte\n"+credit for p,c in zip(["Facebook","Instagram","TikTok","YouTube Shorts"],caps)))
+          for kind,field in (("ANDROID","android_sha256"),("FULLHD","fullhd_sha256")):
+            assert hashlib.sha256((d/f"ARTVISION_REFUGEES_SINGLE_V1_{kind}.mp4").read_bytes()).hexdigest()==qa[field]
+          zpath=d/"ARTVISION_REFUGEES_SINGLE_V1_COMPLETE.zip"
+          with zipfile.ZipFile(zpath,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+            for p in d.iterdir():
+              if p!=zpath:z.write(p,p.name)
+          with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+          print("REFUGEES_SINGLE_NEW_MP4_TECH_PASS",qa["duration"],qa["android_sha256"],flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_REFUGEES_SINGLE_V1_ANDROID
+          path: deliver_refugees_single/ARTVISION_REFUGEES_SINGLE_V1_ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_REFUGEES_SINGLE_V1_COMPLETE
+          path: deliver_refugees_single/
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_REFUGEES_SINGLE_V1_SOURCE_AUDIT
+          path: output/artvision_refugees_single_v1/SOURCE_AUDIT.json
+          if-no-files-found: warn
