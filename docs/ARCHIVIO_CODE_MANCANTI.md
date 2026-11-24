@@ -26,6 +26,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Franz von Stuck | The Sin (Die Sünde) | critico_standard, critico_museum | nuova_serie, checkpoint |
 | Frederic Edwin Church | Heart of the Andes | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Frederic Edwin Church | Twilight in the Wilderness | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Frederic Leighton | The Garden of the Hesperides | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Gabriel von Max | Monkeys as Judges of Art | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | George Bellows | Cliff Dwellers | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | critico_standard, critico_museum | storico_4x1, museum_scale, legacy_dual_format |
@@ -130,6 +131,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_hunt_awakening_critico_v370_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_hunt_awakening_critico_v370_dispatch.json) | supporto | n.d. |
 | [queue/artvision_hunt_shalott_critico_v371_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_hunt_shalott_critico_v371_dispatch.json) | supporto | n.d. |
 | [queue/artvision_john_bauer_source_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_john_bauer_source_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_leighton_hesperides_critico_v375_lh_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_leighton_hesperides_critico_v375_lh_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_leighton_hesperides_critico_v375_lh_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_leighton_hesperides_critico_v375_lh_dispatch.json) | supporto | n.d. |
 | [queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json) | checkpoint | n.d. |
 | [queue/artvision_linnell_noah_critico_v367_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_dispatch.json) | supporto | n.d. |

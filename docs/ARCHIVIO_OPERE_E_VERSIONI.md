@@ -38,6 +38,7 @@ Questi stati non implicano pubblicazione né playback.
 | Franz von Stuck | The Sin (Die Sünde) | c. 1912 | C | C | D | D | Non abbinato |
 | Frederic Edwin Church | Heart of the Andes | ? | — | — | — | — | Non abbinato |
 | Frederic Edwin Church | Twilight in the Wilderness | ? | — | — | — | — | Non abbinato |
+| Frederic Leighton | The Garden of the Hesperides | ? | — | — | — | — | Non abbinato |
 | Gabriel von Max | Monkeys as Judges of Art | 1889 | — | — | — | — | Non abbinato |
 | George Bellows | Cliff Dwellers | 1913 | — | — | D | — | Non abbinato |
 | Georges Seurat | A Sunday on La Grande Jatte—1884 | 1884-1886 | B | B | D | D | Non abbinato |
@@ -444,6 +445,16 @@ Questi stati non implicano pubblicazione né playback.
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Frederic Edwin Church — Twilight in the Wilderness
+
+- Anno: da verificare; Museo: da verificare
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### Frederic Leighton — The Garden of the Hesperides
 
 - Anno: da verificare; Museo: da verificare
 - Code: checkpoint
