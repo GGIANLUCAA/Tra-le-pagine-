@@ -1,0 +1,136 @@
+name: "ArtVision | Ciurlionis | When Stars Become Music V1"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-ciurlionis-stars-recovery-v1.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-ciurlionis-stars-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Duplicate guard and V356
+        run: |
+          python tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json
+          q=json.load(open("queue/artvision_monografie_19_owner_20261122.json"))
+          a=next(a for a in q["artists"] if a["name"]=="Mikalojus Konstantinas Čiurlionis")
+          assert not a.get("rendered") and not a.get("delivered")
+          assert not q["format"]["publish"]
+          PY
+      - name: Original source gate and cinema render
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,urllib.parse,urllib.request,shutil,zipfile
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,"tools")
+          import artvision_five_new_cinema_v361 as v
+          import artvision_5_symbolist_v368_source_audit as s
+          out=Path("output/artvision_ciurlionis_stars_v1");out.mkdir(parents=True,exist_ok=True)
+          rows=[["stars","Sonata No. 6 (Sonata of the Stars). Allegro.jpeg","Sonata of the Stars — Allegro",2689,3134],["andante","Sonata No. 6 (Sonata of the Stars). Andante.jpeg","Sonata of the Stars — Andante",2600,3060],["kings","Mikalojus Konstantinas Ciurlionis - FAIRY TALE (FAIRY TALE OF KINGS) - 1909.jpg","Fairy Tale of the Kings",2309,2167],["altar","Mikalojus Konstantinas Ciurlionis - THE ALTAR - 1909.jpg","The Altar",1980,1978],["rex","Mikalojus Konstantinas Ciurlionis - REX - 1909.jpg","Rex",1425,1600],["pyramids","Mikalojus Konstantinas Ciurlionis - ALLEGRO - 1909.jpg","Allegro",1962,2546],["sun","Mikalojus Konstantinas Ciurlionis - FINALE (Sonata I) - 1907, Druskininkai.jpg","Sonata I — Finale",1836,1942],["serpent","Žalčio sonata 1 - Allegro.jpg","Sonata of the Serpent — Allegro",2048,1757],["castle","Mikalojus Konstantinas Ciurlionis - FAIRY TALE (CASTLE FAIRY TALE) - 1909.jpg","Castle Fairy Tale",2000,1479],["forest","Mikalojus Konstantinas Ciurlionis - Oh, Forest, Forest - 1909.jpg","Oh, Forest, Forest",2005,1292]]
+          originals={};proof={};errors=[]
+          for key,name,title,ew,eh in rows:
+            try:
+              page="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(name.replace(" ","_"))
+              req=urllib.request.Request(page,headers={"User-Agent":s.UA,"Accept":"text/html"})
+              with urllib.request.urlopen(req,timeout=25) as r:html=r.read(3_000_000).decode("utf-8","replace")
+              htm=html.lower()
+              assert ("ciurlionis" in htm or "čiurlionis" in htm)
+              assert "public domain" in htm and "creativecommons.org/publicdomain/mark/1.0" in htm
+              assert ("faithful photographic reproduction" in htm or "free of known restrictions" in htm)
+              url=s.urls(name)[0]
+              raw=s.fetch(url,125_000_000)
+              with Image.open(io.BytesIO(raw)) as im:im.verify()
+              with Image.open(io.BytesIO(raw)) as im:
+                w,h=im.size
+                assert (w,h)==(ew,eh) and min(w,h)>=1000 and max(w,h)>=1600 and len(raw)>=120000
+                digest=hashlib.sha256(raw).hexdigest()
+                assert digest not in {x["sha256_source"] for x in proof.values()}
+                originals[key]=np.array(im.convert("RGB"))
+              proof[key]={"title":title,"artist":"Mikalojus Konstantinas Čiurlionis","commons_page":page,"original_url":url,"pixels_original":[w,h],"bytes_source":len(raw),"sha256_source":digest,"license":"PDM / PD-Art","license_url":"https://creativecommons.org/publicdomain/mark/1.0/","license_page_sha256":hashlib.sha256(html.encode()).hexdigest(),"commercial_release":"PENDING territorial rights review","changes":"camera reframing only; no AI"}
+              print("SOURCE_ORIGINAL_PASS",key,w,h,digest,flush=True)
+            except Exception as e:
+              errors.append({"file":name,"error":str(e)[:500] or type(e).__name__})
+              print("SOURCE_SKIP",key,errors[-1]["error"],flush=True)
+          hero=next((k for k in ("stars","kings") if k in originals),None)
+          passed=bool(hero and len(originals)>=6 and sum(k in originals for k in ("kings","altar","rex","castle","forest"))>=2 and sum(k in originals for k in ("stars","andante","pyramids","sun","serpent"))>=2)
+          (out/"SOURCE_AUDIT.json").write_text(json.dumps({"artist":"Mikalojus Konstantinas Čiurlionis","source_pass":passed,"verified_assets":proof,"errors":errors,"published":False},ensure_ascii=False,indent=2))
+          assert passed,"BLOCKED_SOURCE_QUALITY_OR_RIGHTS"
+          shots=[
+            (hero,5.2,(.5,.5,1.2),(.5,.43,.83),"Constellations and visual rhythm"),
+            (hero,4.7,(.5,.43,.83),(.54,.37,.72),"Observe the central motif"),
+            ("andante",6.7,(.47,.46,.85),(.5,.5,1.2),"Quieter second movement"),
+            ("serpent",5.4,(.4,.51,.8),(.6,.48,.75),"Repeating forms"),
+            ("forest",5.1,(.45,.5,.9),(.58,.5,.75),"Rhythm of trees"),
+            ("castle",6.3,(.5,.5,1.2),(.5,.46,.83),"A castle in a dream"),
+            ("kings",7.1,(.5,.46,.83),(.5,.5,1.2),"Tiny luminous world of the kings"),
+            ("altar",5.5,(.48,.55,.82),(.5,.38,.75),"The altar rises"),
+            ("pyramids",5.8,(.48,.5,.85),(.5,.5,1.2),"Architectural rhythm"),
+            ("sun",5.4,(.5,.46,.8),(.5,.5,1.2),"The sun sonata"),
+            ("rex",6.5,(.5,.5,1.2),(.5,.42,.85),"Cosmic sovereignty"),
+            (hero,7.2,(.54,.37,.8),(.5,.5,1.3),"Return to entire opening work")
+          ]
+          seq=[x for x in shots if x[0] in originals]
+          assert len({x[0] for x in seq})>=6 and sum(x[1] for x in seq)>=42
+          def prep(cfg,folder):
+            (folder/"VERIFIED_MUSEUM_SOURCES.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2))
+            return originals,proof
+          v.source_prep=prep
+          v.EPISODES["ciurlionis"]={"artist":"M. K. ČIURLIONIS","title":"WHEN STARS BECOME MUSIC","hero":hero,"music":"myst_on_the_moor","sources":[],"min_sources":6,"sequence":seq}
+          v.main("ciurlionis")
+          src=Path("output/artvision_five_v361/ciurlionis");d=Path("deliver_ciurlionis");d.mkdir()
+          for kind in ("ANDROID","FULLHD"):
+            shutil.copy2(src/f"ARTVISION_CIURLIONIS_V361_{kind}.mp4",d/f"ARTVISION_CIURLIONIS_V1_{kind}.mp4")
+          for n in ("QA.json","VERIFIED_MUSEUM_SOURCES.json","QA_CONTACT_SHEET.jpg","COVER_9x16.jpg","COVER_4x5.jpg"):
+            shutil.copy2(src/n,d/n)
+          shutil.copy2(out/"SOURCE_AUDIT.json",d/"SOURCE_AUDIT.json")
+          qa=json.loads((d/"QA.json").read_text())
+          assert qa["complete_ffmpeg_decode"] and qa["V356_title_layout"] and qa["sources_count"]>=6
+          qa.update(version="V1",commercial_release="PENDING",artistic_review="PENDING",published=False)
+          (d/"QA.json").write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credits="M. K. Čiurlionis — When Stars Become Music. Original reproductions; camera movement only.\n"+"\n".join(p["title"]+" | "+p["license"]+" "+p["license_url"]+" | "+p["commons_page"] for p in proof.values())+"\nMusic: "+qa["music"]["title"]+" — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Private review only."
+          (d/"SOURCE_CREDITS.txt").write_text(credits)
+          caps=["E se un quadro potesse essere ascoltato? Čiurlionis trasforma la musica in stelle e sogni.","Un viaggio nelle sonate dipinte di Čiurlionis: il cielo diventa musica.","When Stars Become Music. Le visioni autentiche di un pittore e compositore lituano.","Tra fiabe, costellazioni e silenzi: scopri Čiurlionis attraverso le sue opere."]
+          (d/"SOCIAL_4.txt").write_text("\n\n".join(p+": "+c+" #ArtVision #Ciurlionis #Symbolism #ArtHistory #Arte" for p,c in zip(["Facebook","Instagram","TikTok","YouTube Shorts"],caps))+"\n\n"+credits)
+          for kind,field in (("ANDROID","android_sha256"),("FULLHD","fullhd_sha256")):
+            assert hashlib.sha256((d/f"ARTVISION_CIURLIONIS_V1_{kind}.mp4").read_bytes()).hexdigest()==qa[field]
+          zpath=d/"ARTVISION_CIURLIONIS_V1_COMPLETE.zip"
+          with zipfile.ZipFile(zpath,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+            for p in d.iterdir():
+              if p!=zpath:z.write(p,p.name)
+          with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+          print("CIURLIONIS_NEW_MP4_TECH_PASS",qa["duration"],qa["android_sha256"],flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CIURLIONIS_V1_ANDROID
+          path: deliver_ciurlionis/ARTVISION_CIURLIONIS_V1_ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CIURLIONIS_V1_COMPLETE
+          path: deliver_ciurlionis/
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CIURLIONIS_V1_SOURCE_AUDIT
+          path: output/artvision_ciurlionis_stars_v1/SOURCE_AUDIT.json
+          if-no-files-found: warn
