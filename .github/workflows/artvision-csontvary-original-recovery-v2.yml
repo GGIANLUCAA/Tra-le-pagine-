@@ -1,0 +1,153 @@
+name: "ArtVision | Csontvary | new direct original recovery V2"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-csontvary-original-recovery-v2.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-csontvary-original-recovery-v2
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Guard against duplicate and verify V356
+        run: |
+          python tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json
+          q=json.load(open("queue/artvision_monografie_19_owner_20261122.json"))
+          a=next(a for a in q["artists"] if a["name"]=="Tivadar Csontváry Kosztka")
+          assert not a.get("rendered") and not a.get("delivered")
+          assert not q["format"]["publish"]
+          PY
+      - name: Verify newly curated original assets and render private monograph only on pass
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,urllib.parse,urllib.request,shutil,zipfile
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,"tools")
+          import artvision_five_new_cinema_v361 as v
+          import artvision_5_symbolist_v368_source_audit as s
+          Image.MAX_IMAGE_PIXELS=300_000_000
+          out=Path("output/artvision_csontvary_recovery_v2");out.mkdir(parents=True,exist_ok=True)
+          # New exact original file names from museum collection pages; no metadata API retry.
+          # Previous institutional MaNDA route remains excluded (NC-ND).
+          rows=[
+            ("portrait","Csontváry, self-portrait, c 1893.jpg","Self-portrait (c. 1893)","Hungarian National Gallery; photo Szilas","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",1634,1939),
+            ("cedar","The Lonely Cedar.jpg","The Lonely Cedar (1907), inv. 2005.6T","Hungarian National Gallery, Csontváry Museum","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",3162,2519),
+            ("pilgrimage","Csontváry Kosztka, Tivadar - Pilgrimage to the Cedars of Lebanon - Google Art Project.jpg","Pilgrimage to the Cedars of Lebanon (1907)","Hungarian National Gallery / Google Art Project","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",1653,1656),
+            ("ruins","Csontváry Kosztka, Tivadar - Ruins of the Greek Theatre at Taormina - Google Art Project.jpg","Ruins of the Greek Theatre at Taormina","Hungarian National Gallery / Google Art Project","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",3169,1650),
+            ("moon","Full Moon over Taormina.jpg","Full Moon over Taormina (1901)","Private collection; photo Szilas","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",3562,1675),
+            ("jajce","Electricity Works of Jajce at Night.jpg","Electricity Works of Jajce at Night","Csontváry Museum Pécs; photo Szilas","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",3455,2146),
+            ("storm","Storm on the Great Hortobágy, 1903.jpg","Storm on the Great Hortobágy (1903)","Csontváry Museum Pécs; photo Szilas","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",3429,1755),
+            ("trogir","Csontváry - Traui látkép naplemente idején.jpg","View of Trogir at Sunset","Photo Szilas; collection documented in source","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",4029,2028)
+          ]
+          originals={};proof={};errors=[]
+          for key,name,title,institution,lic,license_url,ew,eh in rows:
+            try:
+              page="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(name.replace(" ","_"))
+              req=urllib.request.Request(page,headers={"User-Agent":s.UA,"Accept":"text/html"})
+              with urllib.request.urlopen(req,timeout=20) as r:html=r.read(3_000_000).decode("utf-8","replace").lower()
+              assert "public domain" in html and "faithful photographic reproduction" in html and "creativecommons.org/publicdomain/mark/1.0" in html
+              assert ("csontv" in html or "q613125" in html)
+              url=s.urls(name)[0]
+              raw=s.fetch(url,125_000_000)
+              with Image.open(io.BytesIO(raw)) as img:img.verify()
+              with Image.open(io.BytesIO(raw)) as img:
+                w,h=img.size
+                assert (w,h)==(ew,eh),(w,h,ew,eh)
+                assert min(w,h)>=1000 and len(raw)>=120000
+                digest=hashlib.sha256(raw).hexdigest()
+                assert digest not in {x["sha256_source"] for x in proof.values()}
+                # Preserve original hash before any resize; only use a faithful bounded-resolution copy in camera renderer.
+                img.thumbnail((5000,5000),Image.Resampling.LANCZOS)
+                originals[key]=np.array(img.convert("RGB"))
+              proof[key]={"title":title,"artist":"Tivadar Csontváry Kosztka","institution_or_photo_credit":institution,"commons_page":page,"original_url":url,"pixels_original":[w,h],"bytes_source":len(raw),"sha256_source":digest,"license":lic,"license_url":license_url,"license_page_sha256":hashlib.sha256(html.encode()).hexdigest(),"changes":"camera reframing, resize; no AI; no retouch","commercial_release":"PENDING territorial and editorial rights review"}
+              print("SOURCE_ORIGINAL_PASS",key,w,h,digest,flush=True)
+            except Exception as e:
+              errors.append({"key":key,"file":name,"error":str(e)[:500] or type(e).__name__})
+              print("SOURCE_SKIP",key,errors[-1]["error"],flush=True)
+          hero=next((k for k in ("cedar","pilgrimage") if k in originals),None)
+          landscapes=sum(k in originals for k in ("cedar","pilgrimage","ruins","moon","jajce","storm","trogir"))
+          passed=bool(hero and landscapes>=5 and len(originals)>=5)
+          audit={"artist":"Tivadar Csontváry Kosztka","source_pass":passed,"artwork_count":len(originals),"hero":hero,"verified_assets":proof,"errors":errors,"published":False,"commercial_release":"PENDING","prior_block":"Commons API 429; MaNDA NC-ND excluded; new direct exact-file route"}
+          (out/"SOURCE_AUDIT.json").write_text(json.dumps(audit,ensure_ascii=False,indent=2))
+          assert passed,"BLOCKED_SOURCE_QUALITY_OR_RIGHTS"
+          # A sequence with distinct movements, keeping original artwork proportions.
+          shotlist=[
+            ("portrait",4.8,(0.5,0.5,1.2),(0.5,0.42,0.85),"Self-portrait of the painter, if available"),
+            (hero,6.1,(0.5,0.5,1.2),(0.45,0.46,0.85),"The emblematic cedar in its landscape"),
+            (hero,5.3,(0.45,0.46,0.85),(0.53,0.43,0.7),"The singular tree and its crown"),
+            ("storm",5.6,(0.4,0.55,0.85),(0.6,0.48,0.74),"The turbulent Hungarian plain"),
+            ("jajce",6.3,(0.45,0.5,0.82),(0.55,0.48,0.72),"Night illuminated by electricity"),
+            ("trogir",5.4,(0.42,0.51,0.85),(0.58,0.47,0.72),"Sunset over the Adriatic"),
+            ("moon",6.2,(0.5,0.5,1.2),(0.46,0.43,0.79),"Moonlight over Taormina"),
+            ("ruins",5.7,(0.42,0.48,0.78),(0.5,0.5,1.2),"Ruins opening onto the distant landscape"),
+            ("pilgrimage",6.2,(0.47,0.47,0.82),(0.5,0.5,1.2),"The ritual beneath the cedars"),
+            (hero,7.5,(0.53,0.43,0.78),(0.5,0.5,1.3),"Return to complete iconic cedar and matching title")
+          ]
+          seq=[x for x in shotlist if x[0] in originals]
+          assert len({x[0] for x in seq})>=5 and sum(x[1] for x in seq)>=42
+          def prep(cfg,folder):
+            (folder/"VERIFIED_MUSEUM_SOURCES.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2))
+            return originals,proof
+          v.source_prep=prep
+          v.EPISODES["csontvary"]={"artist":"TIVADAR CSONTVÁRY KOSZTKA","title":"THE LIGHT OF DISTANT WORLDS","hero":hero,"music":"myst_on_the_moor","sources":[],"min_sources":5,"sequence":seq}
+          v.main("csontvary")
+          src=Path("output/artvision_five_v361/csontvary");d=Path("deliver_csontvary");d.mkdir()
+          for kind in ("ANDROID","FULLHD"):
+            shutil.copy2(src/f"ARTVISION_CSONTVARY_V361_{kind}.mp4",d/f"ARTVISION_CSONTVARY_V2_{kind}.mp4")
+          for n in ("QA.json","VERIFIED_MUSEUM_SOURCES.json","QA_CONTACT_SHEET.jpg","COVER_9x16.jpg","COVER_4x5.jpg"):
+            shutil.copy2(src/n,d/n)
+          shutil.copy2(out/"SOURCE_AUDIT.json",d/"SOURCE_AUDIT.json")
+          qa=json.loads((d/"QA.json").read_text())
+          assert qa["complete_ffmpeg_decode"] and qa["V356_title_layout"] and qa["sources_count"]>=5
+          qa.update(version="V2",commercial_release="PENDING",artistic_review="PENDING",published=False)
+          (d/"QA.json").write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credits="Tivadar Csontváry Kosztka — The Light of Distant Worlds. Original reproductions; camera movement and resizing only.\n"+"\n".join(p["title"]+" | "+p["institution_or_photo_credit"]+" | "+p["license"]+" "+p["license_url"]+" | "+p["commons_page"] for p in proof.values())+"\nMusic: "+qa["music"]["title"]+" — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Private review only, no public or commercial release."
+          (d/"SOURCE_CREDITS.txt").write_text(credits)
+          caps=["Un albero solitario, il mare, una luce che sembra arrivare da un altro mondo. Scopri Tivadar Csontváry Kosztka.","Dalla pianura ungherese alla Sicilia e al Libano: il viaggio visionario di Csontváry.","The Light of Distant Worlds: un paesaggio non è soltanto ciò che vediamo.","Tivadar Csontváry Kosztka | Le opere autentiche di un pittore della luce."]
+          (d/"SOCIAL_4.txt").write_text("\n\n".join(p+": "+c+" #ArtVision #Csontvary #Symbolism #ArtHistory #Arte" for p,c in zip(["Facebook","Instagram","TikTok","YouTube Shorts"],caps))+"\n\n"+credits)
+          for kind,field in (("ANDROID","android_sha256"),("FULLHD","fullhd_sha256")):
+            f=d/f"ARTVISION_CSONTVARY_V2_{kind}.mp4"
+            assert hashlib.sha256(f.read_bytes()).hexdigest()==qa[field]
+          zpath=d/"ARTVISION_CSONTVARY_V2_COMPLETE.zip"
+          with zipfile.ZipFile(zpath,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+            for p in d.iterdir():
+              if p!=zpath:z.write(p,p.name)
+          with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+          print("CSONTVARY_NEW_MP4_TECH_PASS",qa["duration"],qa["android_sha256"],flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CSONTVARY_V2_ANDROID
+          path: deliver_csontvary/ARTVISION_CSONTVARY_V2_ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CSONTVARY_V2_COMPLETE
+          path: deliver_csontvary/
+          if-no-files-found: error
+          retention-days: 60
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_CSONTVARY_V2_SOURCE_AUDIT
+          path: output/artvision_csontvary_recovery_v2/SOURCE_AUDIT.json
+          if-no-files-found: warn
