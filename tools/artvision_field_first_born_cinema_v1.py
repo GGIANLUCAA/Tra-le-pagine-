@@ -16,22 +16,47 @@ def run(a):return subprocess.check_output(a,stderr=subprocess.STDOUT)
 def get(u):r=requests.get(u,headers=UA,timeout=35);r.raise_for_status();return r
 def write(n,x): (P/n).write_text(json.dumps(x,ensure_ascii=False,indent=2)+"\n")
 # Require exact record and open access; try official primary and exact IIIF as two paths.
-record=get(API).json()
-assert record["objectID"]==10878 and record["objectNumber"]=="66.242.24" and record["isPublicDomain"] is True
-assert record["artistDisplayName"]==ARTIST and record["title"]==TITLE
-source=P/"original.jpg"; errors=[]
-for u in [record.get("primaryImage"),"https://collectionapi.metmuseum.org/api/collection/v1/iiif/10878/13937/main-image"]:
-    if not u:continue
+# Recovery attempt 2: museum object page independently confirms accession when API omits fields.
+source=P/"original.jpg"; errors=[]; record={}
+try:
+    record=get(API).json()
+    if record.get("objectID") not in (None,10878):
+        raise ValueError("Unexpected object ID")
+    if record.get("objectNumber") not in (None,"66.242.24"):
+        raise ValueError("Unexpected accession")
+except Exception as e:
+    errors.append({"stage":"api_metadata","error":str(e)[:300]})
+    record={}
+api_ok=(record.get("objectID")==10878 and record.get("objectNumber")=="66.242.24" and record.get("isPublicDomain") is True and record.get("artistDisplayName")==ARTIST and record.get("title")==TITLE)
+official_image="https://collectionapi.metmuseum.org/api/collection/v1/iiif/10878/13937/main-image"
+if not api_ok:
+    try:
+        page=get(MUSEUM).text
+        assert all(x.lower() in page.lower() for x in (TITLE,ARTIST,"66.242.24","public domain","10878/13937/main-image")), "Official record metadata incomplete"
+    except Exception as e:
+        errors.append({"stage":"official_record","error":str(e)[:300]})
+        write("BLOCKED_SOURCE.json",errors)
+        raise RuntimeError("No independently confirmed museum record") from e
+    print("MET_OFFICIAL_OBJECT_PAGE_VERIFIED_API_INCOMPLETE",flush=True)
+# Museum-hosted full image and independently hosted CC0 Met donation (same accession).
+# Do not lower original 2500 x 1800 gate if available file is smaller.
+commons_page="https://commons.wikimedia.org/wiki/File:The_Death_of_the_First_Born_MET_APS1945.jpg"
+commons_image="https://commons.wikimedia.org/wiki/Special:Redirect/file/The_Death_of_the_First_Born_MET_APS1945.jpg"
+candidates=[record.get("primaryImage") if api_ok and record.get("primaryImage") else official_image,commons_image]
+for u in candidates:
     try:
         b=get(u).content
+        if u==commons_image:
+            assert hashlib.sha1(b).hexdigest()=="55ecb592815f7c12f3cf6298c290ad5a809b6984","Met donation bytes mismatch"
         with Image.open(io.BytesIO(b)) as test:
             test.verify()
         with Image.open(io.BytesIO(b)) as test:
-            assert test.width>=2500 and test.height>=1800 and len(b)>150000
+            assert test.width>=2500 and test.height>=1800 and len(b)>150000, f"Source too small: {test.size}"
         source.write_bytes(b);break
-    except Exception as e:errors.append({"url":u,"error":str(e)[:300]})
+    except Exception as e:
+        errors.append({"url":u,"error":str(e)[:300]})
 else:
-    write("BLOCKED_SOURCE.json",errors);raise RuntimeError("Source resolution/download gate failed")
+    write("BLOCKED_SOURCE.json",errors);raise RuntimeError("Source resolution/download gate failed; no further automatic retry")
 im=Image.open(source).convert("RGB")
 proof={"museum":"Metropolitan Museum of Art","object_id":10878,"accession":"66.242.24","museum_url":MUSEUM,"api":API,"image_url":u,"license":"Met Open Access CC0","pixels":list(im.size),"bytes":source.stat().st_size,"sha256":sha(source),"failed_attempts":errors}
 write("SOURCE_PROOF.json",proof)
