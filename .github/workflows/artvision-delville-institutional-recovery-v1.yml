@@ -1,0 +1,162 @@
+name: "ArtVision | Delville | institutional originals recovery V1"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-delville-institutional-recovery-v1.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-delville-institutional-recovery-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Guard against duplicate and verify V356
+        run: |
+          python tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json
+          q=json.load(open("queue/artvision_monografie_19_owner_20261122.json"))
+          a=next(a for a in q["artists"] if a["name"]=="Jean Delville")
+          assert not a.get("rendered") and not a.get("delivered")
+          assert not q["format"]["publish"]
+          PY
+      - name: Verify newly curated original assets and render private monograph only on pass
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,urllib.parse,urllib.request,shutil,zipfile
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,"tools")
+          import artvision_five_new_cinema_v361 as v
+          import artvision_5_symbolist_v368_source_audit as s
+          Image.MAX_IMAGE_PIXELS=300_000_000
+          out=Path("output/artvision_delville_recovery_v1");out.mkdir(parents=True,exist_ok=True)
+          # Exact file names, dimensions and individual licenses inspected on Commons 2026-11-24.
+          # Institutional holdings KMSKA, KBR, Musea Brugge plus photographer Sailko CC BY.
+          # No repeated blocked KIK-IRPA IIIF or Commons metadata API calls.
+          rows=[
+            ("angel","Jean delville, l'angelo dello splendore, 1894.jpg","The Angel of Splendours (1894)","Fin-de-Siècle Museum; photograph Sailko","CC BY 3.0","https://creativecommons.org/licenses/by/3.0/",2352,2092),
+            ("love","Jean delville, l'amore delle anime, 1900.jpg","The Love of Souls (1900)","Museum of Ixelles; photograph Sailko","CC BY 3.0","https://creativecommons.org/licenses/by/3.0/",1888,2800),
+            ("wheel","La roue du monde (1940) - Jean Delville.tif","The Wheel of the World (1940), inv. 2607","Royal Museum of Fine Arts Antwerp, Flemish Community","CC0","https://creativecommons.org/publicdomain/zero/1.0/",5142,6732),
+            ("homme","L-Homme Dieu - Jean Delville - Musea Brugge - 1.jpg","L'Homme Dieu, inv. 1993.GRO0017.II","Musea Brugge; Matthias Desmet, Art in Flanders","PDM","https://creativecommons.org/publicdomain/mark/1.0/",2000,1902),
+            ("prometheus","Prometheus, print by Jean Delville, 1907, Prints Department of the Royal Library of Belgium, S.III 31465.jpg","Prometheus (1907), S.III 31465","Royal Library of Belgium (KBR)","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",8931,13537),
+            ("plato","The school of Plato, print by Jean Delville, 1898, Prints Department of the Royal Library of Belgium, S.II 131537.jpg","The School of Plato (1898), S.II 131537","Royal Library of Belgium (KBR)","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",13742,7068),
+            ("burial","Burial of a child, drawing by Jean Delville, 1890, Prints Department of the Royal Library of Belgium, S.III 41960.jpg","Burial of a Child (1890), S.III 41960","Royal Library of Belgium (KBR)","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",7576,5232),
+            ("genius","The victorious genius, print by Jean Delville, s.d., Prints Department of the Royal Library of Belgium, S.I 62949.jpg","The Victorious Genius, S.I 62949","Royal Library of Belgium (KBR)","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",4878,6595),
+            ("idol","L’Idole de la Perversité (1891) - Jean Delville.jpg","The Idol of Perversity (1891)","Brendan Cole art-historical source; faithful reproduction","PD-Art","https://creativecommons.org/publicdomain/mark/1.0/",1643,2833)
+          ]
+          originals={};proof={};errors=[]
+          for key,name,title,institution,lic,license_url,ew,eh in rows:
+            try:
+              page="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(name.replace(" ","_"))
+              req=urllib.request.Request(page,headers={"User-Agent":s.UA,"Accept":"text/html"})
+              with urllib.request.urlopen(req,timeout=20) as r:html=r.read(3_000_000).decode("utf-8","replace").lower()
+              if lic=="CC BY 3.0":
+                assert "creativecommons.org/licenses/by/3.0" in html and "sailko" in html
+              elif lic=="CC0":
+                assert "creativecommons.org/publicdomain/zero/1.0" in html and ("kmska" in html or "antwerp" in html)
+              else:
+                assert "public domain" in html and ("faithful photographic reproduction" in html or "publicdomain/mark/1.0" in html)
+                if "Royal Library" in institution:assert "royal library of belgium" in html
+              url=s.urls(name)[0]
+              raw=s.fetch(url,125_000_000)
+              with Image.open(io.BytesIO(raw)) as img:img.verify()
+              with Image.open(io.BytesIO(raw)) as img:
+                w,h=img.size
+                assert (w,h)==(ew,eh),(w,h,ew,eh)
+                assert min(w,h)>=1000 and len(raw)>=120000
+                digest=hashlib.sha256(raw).hexdigest()
+                assert digest not in {x["sha256_source"] for x in proof.values()}
+                # Preserve original hash before any resize; only use a faithful bounded-resolution copy in camera renderer.
+                img.thumbnail((5000,5000),Image.Resampling.LANCZOS)
+                originals[key]=np.array(img.convert("RGB"))
+              proof[key]={"title":title,"artist":"Jean Delville","institution_or_photo_credit":institution,"commons_page":page,"original_url":url,"pixels_original":[w,h],"bytes_source":len(raw),"sha256_source":digest,"license":lic,"license_url":license_url,"license_page_sha256":hashlib.sha256(html.encode()).hexdigest(),"changes":"camera reframing, resize; no AI; no retouch","commercial_release":"PENDING territorial and editorial rights review"}
+              print("SOURCE_ORIGINAL_PASS",key,w,h,digest,flush=True)
+            except Exception as e:
+              errors.append({"key":key,"file":name,"error":str(e)[:500] or type(e).__name__})
+              print("SOURCE_SKIP",key,errors[-1]["error"],flush=True)
+          hero=next((k for k in ("angel","wheel","idol") if k in originals),None)
+          primary=sum(k in originals for k in ("angel","love","wheel","homme","idol"))
+          institutional=sum(k in originals for k in ("wheel","homme","prometheus","plato","burial","genius"))
+          passed=bool(hero and len(originals)>=5 and primary>=2 and institutional>=2)
+          audit={"artist":"Jean Delville","source_pass":passed,"artwork_count":len(originals),"hero":hero,"verified_assets":proof,"errors":errors,"published":False,"commercial_release":"PENDING","prior_block":"KIK-IRPA IIIF 403; new curated originals from independent holdings"}
+          (out/"SOURCE_AUDIT.json").write_text(json.dumps(audit,ensure_ascii=False,indent=2))
+          assert passed,"BLOCKED_SOURCE_QUALITY_OR_RIGHTS"
+          # A sequence with distinct movements, keeping original artwork proportions.
+          shotlist=[
+            (hero,5.4,(.5,.5,1.2),(.5,.44,.84),"Iconic symbol opens the world of Delville"),
+            (hero,5.1,(.5,.44,.84),(.5,.36,.71),"Slow observation of the central motif"),
+            ("idol",6.2,(.5,.42,.9),(.5,.36,.77),"The enigmatic gaze"),
+            ("plato",6.1,(.45,.5,1.2),(.57,.5,.78),"The symbolic dialogue of the School of Plato"),
+            ("homme",5.8,(.48,.49,.83),(.5,.5,1.2),"Human form and transcendence"),
+            ("burial",5.9,(.43,.51,.82),(.57,.51,.74),"Earthly grief"),
+            ("prometheus",6.2,(.5,.55,.84),(.5,.45,.73),"Prometheus as a symbol of creative fire"),
+            ("genius",5.2,(.5,.5,.88),(.5,.5,1.2),"The triumphant figure in full"),
+            ("love",6.4,(.5,.46,.82),(.5,.5,1.2),"The desire for spiritual unity"),
+            ("wheel",6.8,(.5,.48,.8),(.5,.5,1.2),"The wheel of the world"),
+            (hero,7.5,(.5,.44,.82),(.5,.5,1.3),"Return to the complete opening work and same title")
+          ]
+          seq=[x for x in shotlist if x[0] in originals]
+          assert len({x[0] for x in seq})>=5 and sum(x[1] for x in seq)>=42
+          def prep(cfg,folder):
+            (folder/"VERIFIED_MUSEUM_SOURCES.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2))
+            return originals,proof
+          v.source_prep=prep
+          v.EPISODES["delville"]={"artist":"JEAN DELVILLE","title":"THE FIRE BEYOND FORM","hero":hero,"music":"myst_on_the_moor","sources":[],"min_sources":5,"sequence":seq}
+          v.main("delville")
+          src=Path("output/artvision_five_v361/delville");d=Path("deliver_delville");d.mkdir()
+          for kind in ("ANDROID","FULLHD"):
+            shutil.copy2(src/f"ARTVISION_DELVILLE_V361_{kind}.mp4",d/f"ARTVISION_DELVILLE_V1_{kind}.mp4")
+          for n in ("QA.json","VERIFIED_MUSEUM_SOURCES.json","QA_CONTACT_SHEET.jpg","COVER_9x16.jpg","COVER_4x5.jpg"):
+            shutil.copy2(src/n,d/n)
+          shutil.copy2(out/"SOURCE_AUDIT.json",d/"SOURCE_AUDIT.json")
+          qa=json.loads((d/"QA.json").read_text())
+          assert qa["complete_ffmpeg_decode"] and qa["V356_title_layout"] and qa["sources_count"]>=5
+          qa.update(version="V1",commercial_release="PENDING",artistic_review="PENDING",published=False)
+          (d/"QA.json").write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credits="Jean Delville — The Fire Beyond Form. Original reproductions; camera movement and resizing only.\n"+"\n".join(p["title"]+" | "+p["institution_or_photo_credit"]+" | "+p["license"]+" "+p["license_url"]+" | "+p["commons_page"] for p in proof.values())+"\nMusic: "+qa["music"]["title"]+" — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Private review only, no public or commercial release."
+          (d/"SOURCE_CREDITS.txt").write_text(credits)
+          caps=["Tra la materia e lo spirito, Jean Delville cerca la luce. The Fire Beyond Form: un viaggio nelle sue opere autentiche.","Non tutti i simboli si lasciano spiegare. Le visioni di Jean Delville, tra mistero, bellezza e trascendenza.","Da Prometeo al mondo delle allegorie: scopri il simbolismo di Jean Delville attraverso l'arte originale.","The Fire Beyond Form | Jean Delville. Un minuto tra le visioni di un artista simbolista."]
+          (d/"SOCIAL_4.txt").write_text("\n\n".join(p+": "+c+" #ArtVision #JeanDelville #Symbolism #ArtHistory #Arte" for p,c in zip(["Facebook","Instagram","TikTok","YouTube Shorts"],caps))+"\n\n"+credits)
+          for kind,field in (("ANDROID","android_sha256"),("FULLHD","fullhd_sha256")):
+            f=d/f"ARTVISION_DELVILLE_V1_{kind}.mp4"
+            assert hashlib.sha256(f.read_bytes()).hexdigest()==qa[field]
+          zpath=d/"ARTVISION_DELVILLE_V1_COMPLETE.zip"
+          with zipfile.ZipFile(zpath,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+            for p in d.iterdir():
+              if p!=zpath:z.write(p,p.name)
+          with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+          print("DELVILLE_NEW_MP4_TECH_PASS",qa["duration"],qa["android_sha256"],flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_DELVILLE_V1_ANDROID
+          path: deliver_delville/ARTVISION_DELVILLE_V1_ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_DELVILLE_V1_COMPLETE
+          path: deliver_delville/
+          if-no-files-found: error
+          retention-days: 60
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_DELVILLE_V1_SOURCE_AUDIT
+          path: output/artvision_delville_recovery_v1/SOURCE_AUDIT.json
+          if-no-files-found: warn
