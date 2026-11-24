@@ -191,6 +191,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_piero_honey_critico_v369_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_piero_honey_critico_v369_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_piero_honey_critico_v369_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_piero_honey_critico_v369_dispatch.json) | supporto | n.d. |
 | [queue/artvision_redon_v2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_redon_v2_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_refugees_single_v1_delivered.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_refugees_single_v1_delivered.json) | supporto | n.d. |
 | [queue/artvision_salvator_rosa_morning_critico_v366_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_complete_checkpoint_20261123.json) | checkpoint | n.d. |
 | [queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json) | supporto | n.d. |
 | [queue/artvision_sascha_v372_delivered_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_sascha_v372_delivered_20261123.json) | supporto | n.d. |
