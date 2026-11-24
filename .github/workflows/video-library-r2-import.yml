@@ -76,6 +76,9 @@ jobs:
           include_legacy=os.getenv('INCLUDE_LEGACY','false').lower()=='true'
           fresh_since='2026-11-02T09:00:00Z'
           assert '2026-11-02T09:01:00Z'>=fresh_since and not ('2026-11-01T23:59:59Z'>=fresh_since)
+          # Owner 2026-11-24: website inclusion is independent of social publication.
+          # A historical published=false / NOT_PUBLISHED status is not a rights denial.
+          # Keep explicit rights restrictions, technical/source exclusion and tombstones.
           # Private archive receives finished production MP4s, not source footage or test cuts.
           # This protects the owner without reintroducing an artistic-review gate.
           def archive_candidate(member, artifact_name=''):
@@ -150,13 +153,13 @@ jobs:
                               '"PUBLICATION": FALSE','"PUBLICATION":FALSE',
                               'NOT YET CLEARED FOR PUBLICATION','DO NOT PUBLISH','NON PUBBLICARE',
                               '"PUBLICATION_AUTHORIZED": FALSE','"PUBLICATION_AUTHORIZED":FALSE',
-                              'PUBLICATION_AUTHORIZED: FALSE','"PUBLISHED": FALSE','"PUBLISHED":FALSE',
+                              'PUBLICATION_AUTHORIZED: FALSE',
                               '"COMMERCIAL_DISTRIBUTION_AUTHORIZED": FALSE',
                               '"COMMERCIAL_DISTRIBUTION_AUTHORIZED":FALSE',
                               'COMMERCIAL_DISTRIBUTION_AUTHORIZED: FALSE',
                               'PRIVATE REVIEW ONLY','PRIVATE ONLY',
                               'NO SITE/SOCIAL PUBLICATION',
-                              'NOT AUTHORIZED TO PUBLISH','NOT_PUBLISHED','NOT PUBLISHED')
+                              'NOT AUTHORIZED TO PUBLISH')
               for label,text in documents:
                   hit=next((token for token in blocked_tokens if token in text),None)
                   if hit:return label+' explicitly blocks archive publication: '+hit
@@ -190,6 +193,7 @@ jobs:
                   ('SOURCES_RIGHTS.json',{'publication_authorized':False,'rights_status':'PENDING'}),
                   ('SOURCE_MANIFEST.json',{'status':'TECHNICAL_PASS_ARTISTIC_PENDING',
                                            'rights':'individual image-page license checks before publication',
+                                           'publication_authorized':False,
                                            'published':False}),
                   ('SOURCE_AND_RIGHTS.json',{'commercial_use_review':'PENDING; no site/social publication'}),
                   ('SOURCES_RIGHTS.json',{'statement':'Photograph requires review; PRIVATE ONLY.'}),
@@ -199,6 +203,10 @@ jobs:
                   denied=bundle({'VIDEO_ANDROID.mp4':b'owner',manifest:json.dumps(rights)})
                   with zipfile.ZipFile(denied) as test:
                       assert explicit_archive_block_reason(test,manifest),manifest
+              # Publication history alone cannot block the owner website.
+              status_only=bundle({'OWNER_REVIEW.mp4':b'owner','QA_REPORT.JSON':json.dumps({'published':False,'status':'NOT_PUBLISHED'})})
+              with zipfile.ZipFile(status_only) as test:
+                  assert explicit_archive_block_reason(test,'OWNER_STATUS_ONLY') is None
               permitted=bundle({'OWNER_REVIEW.mp4':b'owner','SOURCE_AND_RIGHTS.json':
                   json.dumps({'license':'PD-Art','commercial_use_authorized':True})})
               with zipfile.ZipFile(permitted) as test:
@@ -377,13 +385,17 @@ jobs:
                       if proof.get('verified'):
                           audit['r2_verified']+=1
                           continue
-                      if proof.get('state') in ('blocked_rights','private_review','owner_deleted'):
+                      # Exact five owner-requested packages previously blocked by a status-only marker.
+                      # Re-evaluate original manifests once per requested recheck; never override a true denial.
+                      retry_status_only={14938226100,14957150400,14957025318,14943840464,14955877865}
+                      retry_today=(a['id'] in retry_status_only and os.environ['EVENT']=='push' and proof.get('state')=='blocked_rights')
+                      if proof.get('state') in ('blocked_rights','private_review','owner_deleted') and not retry_today:
                           audit['blocked_or_private']+=1
                           continue
                       if proof.get('state')=='no_video':
                           audit['no_video']+=1
                           continue
-                      if not recent:
+                      if not recent and not retry_today:
                           if recovery_left<=0:
                               audit['recovery_deferred']+=1
                               continue
