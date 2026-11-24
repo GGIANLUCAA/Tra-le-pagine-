@@ -430,11 +430,15 @@
     {
       "number": 18,
       "name": "Ivan Milev",
-      "status": "pending_preflight",
+      "status": "blocked_source_quality_or_rights",
       "rendered": false,
       "license_cleared": false,
       "portrait_verified": false,
-      "delivered": false
+      "delivered": false,
+      "verified_artworks": 1,
+      "source_audit_pass": false,
+      "source_audit_artifact_id": 14871590788,
+      "block_reason": "Only Refugees 1926 passed original quality and PD checks in run 45284268331; independent museum routes did not yield qualified files."
     },
     {
       "number": 19,
@@ -489,11 +493,27 @@
     {
       "number": 24,
       "name": "Karl Wilhelm Diefenbach",
-      "status": "pending_preflight",
-      "rendered": false,
+      "status": "V1_REAL_CINEMA_MP4_DIRECT_ANDROID_DELIVERED_TECH_QA_PASS_DEFAULT_ACCEPTED",
+      "rendered": true,
       "license_cleared": false,
-      "portrait_verified": false,
-      "delivered": false
+      "portrait_verified": true,
+      "delivered": true,
+      "approved": false,
+      "owner_review": "ACCEPTED_BY_DEFAULT_UNLESS_OWNER_FLAGS_DEFECT",
+      "film_title": "The Silence Beyond the Sea",
+      "version": "V1",
+      "duration_seconds": 52.7,
+      "originals_verified": 7,
+      "source_audit_pass": true,
+      "video_sha256": "a6f4a6895ffe1c1259d67648ab5d0af4666f065a43bb05f1ab945308b39ed3ba",
+      "android_mp4": "ARTVISION_DIEFENBACH_V1_ANDROID.mp4",
+      "github_run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45284268331",
+      "github_android_artifact_id": 14870449341,
+      "github_complete_artifact_id": 14871580846,
+      "github_source_audit_artifact_id": 14871590788,
+      "published": false,
+      "do_not_rerender_without_defect": true,
+      "source_rights": "PD source audit; commercial clearance pending"
     },
     {
       "number": 27,
@@ -547,19 +567,9 @@
     "Fairy Tale of Kings (1909)"
   ],
   "caution": "L'identità e la fonte dei ritratti richiedono controllo del file e dei diritti. Non interpretare pending_preflight come video pronto; Hablik ritratto mancante. Se bloccato passa al prossimo. Non sovrascrivere master 4×1. Nessuna pubblicazione automatica e nessuna spesa aggiuntiva.",
-  "next_artist_number": 11,
-  "next_artist_name": "Sascha Schneider",
-  "last_cycle": {
-    "artist": 6,
-    "artist_name": "Jan Toorop",
-    "result": "V1_2_REAL_MP4_AND_ZIP_DELIVERED_PRIVATE_OWNER_REVIEW_PENDING",
-    "run": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/45032810981",
-    "new_verified_mp4_count": 1,
-    "new_artistically_approved_count": 0,
-    "rights": "PENDING_COMMERCIAL_RELEASE",
-    "published": false,
-    "next": "Sidney Sime"
-  },
+  "next_artist_number": null,
+  "next_artist_name": null,
+  "last_cycle": "Diefenbach delivered in chat; Milev blocked; remaining candidates require new qualified institutional sources.",
   "owner_latest_direction_20261122": "Producimi bei video: riprendi stile, copertine e grafica dei titoli degli altri ArtVision approvati; titolo inglese + artista ALL'INIZIO e ALLA FINE identici nel design, con finale armonico; durata giusta per il materiale senza allungare o correre; prima scelta autoritratto verificato dell'artista; SE NON ESISTE o non è legalmente/tecnicamente reperibile usa subito un quadro famoso e autentico dello stesso artista all'apertura, senza bloccare il ciclo.",
   "owner_quality_rejection_20261122": {
     "rejected_master": "Odilon Redon V1",
