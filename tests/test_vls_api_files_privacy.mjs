@@ -70,3 +70,37 @@ for(const path of ['/api/files','/api/catalog','/api/metadata','/media/PUBLIC.mp
  assert.equal(bad.status,503,path);
 }
 console.log('PASS VLS guest catalog, direct media, download, watch and Range privacy');
+
+ 
+// Owner-only playback regression: freshly imported MP4 has no public info yet.
+const ownerKey='test-owner-token-not-a-real-secret-1234567890';
+const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ownerKey))),x=>x.toString(16).padStart(2,'0')).join('');
+const ownerEnv={...makeEnv(),ADMIN_KEY_SHA256:digest};
+const session=(headers={},method='POST')=>worker.fetch(new Request('https://vls.example/api/owner-playback-session',{method,headers}),ownerEnv);
+assert.equal((await session()).status,401);
+assert.equal((await session({Authorization:'Bearer '+ownerKey,Origin:'https://other.example'})).status,403);
+const issued=await session({Authorization:'Bearer '+ownerKey,Origin:'https://vls.example'});
+assert.equal(issued.status,200);
+const setCookie=issued.headers.get('set-cookie');
+assert.match(setCookie,/HttpOnly/);assert.match(setCookie,/Secure/);assert.match(setCookie,/SameSite=Strict/);
+assert(!setCookie.includes(ownerKey));
+const cookie=setCookie.split(';')[0];
+const privateRange=await test('/media/UNREGISTERED.mp4',ownerEnv,{Cookie:cookie,Range:'bytes=0-7'});
+assert.equal(privateRange.status,206);
+assert.equal(privateRange.headers.get('cache-control'),'private, no-store');
+assert.equal(privateRange.headers.get('content-range'),'bytes 0-7/8');
+assert.deepEqual([...new Uint8Array(await privateRange.arrayBuffer())],[...mediaBytes]);
+assert.equal((await test('/download/UNREGISTERED.mp4',ownerEnv,{Cookie:cookie,Range:'bytes=0-7'})).status,206);
+assert.equal((await test('/media/UNREGISTERED.mp4',ownerEnv)).status,404);
+const forged=cookie.slice(0,-1)+(cookie.endsWith('a')?'b':'a');
+assert.equal((await test('/media/UNREGISTERED.mp4',ownerEnv,{Cookie:forged})).status,404);
+for(const k of ['HIDDEN.mp4','DELETED.mp4',spill,pending])assert.equal((await test('/media/'+k,ownerEnv,{Cookie:cookie})).status,404,k);
+const expired='__Host-vls-owner-play='+String(Date.now()-1000)+'.'+'a'.repeat(64);
+assert.equal((await test('/media/UNREGISTERED.mp4',ownerEnv,{Cookie:expired})).status,404);
+assert.equal((await test('/media/UNREGISTERED.mp4',{...makeEnv({get:async()=>null}),ADMIN_KEY_SHA256:digest},{Cookie:cookie})).status,503);
+const ownerCatalog=await test('/api/catalog',ownerEnv,{Authorization:'Bearer '+ownerKey});
+assert((await ownerCatalog.json()).items.some(x=>x.key==='UNREGISTERED.mp4'));
+const guestCatalog=await test('/api/catalog',ownerEnv,{Cookie:cookie});
+assert(!(await guestCatalog.json()).items.some(x=>x.key==='UNREGISTERED.mp4'));
+assert.match((await session({Origin:'https://vls.example'},'DELETE')).headers.get('set-cookie'),/Max-Age=0/);
+console.log('PASS owner playback: authenticated range, no guest release, no cache, hidden/deleted/private quarantine intact');
