@@ -1,0 +1,17 @@
+# Recupero blocchi ArtVision — 24/11/2026
+Stato osservato, non dichiarazione di completamento. Nessuna nuova automazione, nessuna nuova TTS, nessuna pubblicazione, master storici intatti.
+
+## Registro e priorità
+Il censimento main 45307397638 riporta 115 opere, 153 slot documentati, 207 non documentati (non equivale a 207 blocchi), 11 elementi sito non disponibili. Otto varianti Critico sono esplicitamente bloccate: Bierstadt Last of the Buffalo, Seurat La Grande Jatte, Turner Parliament Fire Cleveland, Cole Manhood (Standard e Museum ciascuno). Verificare prima eventuale voce esatta già registrata, copione/hash identico e licenza; non ripetere TTS e non cambiare voce in autonomia. Museum richiede anche gate autonomi. The Dryad Critico è respinto per voce gTTS: preservare rifiuto, non riclassificarlo come completato. Per i nuovi recuperi vale il vincolo di voce impartito dall'owner nel task, nessun costo extra.
+
+## Field — The Death of the First Born
+Met 10878, 66.242.24, 1865–80, 88.9 × 116.8 cm. https://www.metmuseum.org/art/collection/search/10878 — Public Domain. Il run 45282718210 ha fallito prima dell'immagine: KeyError objectNumber. Il codice è stato corretto con verifica indipendente scheda museale e due fonti binarie, mantenendo il gate 2500×1800. Commit 8f1c16e7aea13c9e2de87a135fabc45bf75e3ed4. Run recupero 45352208548, non ancora concluso al momento del registro. Fonte museo https://collectionapi.metmuseum.org/api/collection/v1/iiif/10878/13937/main-image ; fonte indipendente donazione Met CC0 https://commons.wikimedia.org/wiki/File:The_Death_of_the_First_Born_MET_APS1945.jpg (dichiarati 2301×1755, 1023648 bytes, SHA1 55ecb592815f7c12f3cf6298c290ad5a809b6984; sotto soglia, non spacciare per HD verificato). Se fallisce stop a ulteriori retry automatici invariati.
+
+## Arcimboldo — The Jurist
+https://collection.nationalmuseum.se/en/collection/item/15897/ ; NMGrh 1227, 1566, 64×51 cm. Due fotografie PDM, Hans Thorwid e Cecilia Heisser, distinte: https://collection.nationalmuseum.se/multimedia/2/multimedia-1030382.large.jpg e https://collection.nationalmuseum.se/multimedia/0/multimedia-436690.large.jpg . Entrambe 403 nel controllo web corrente; bytes/hash non verificati. Non ripetere la pipeline Wikimedia 429; non generare voce prima della fonte. Nessuna modifica al Critico V363.
+
+## Malczewski — Il circolo vizioso
+Run 45286580418 / artifact 14871772188 recuperato realmente, ZIP CRC PASS. artwork.jpg 2,902,760 bytes, 5026×3557, SHA256 0ff83e09be9465a696b8956065f93ddd78f9fb3c1f1e8ebd87b98bc792cad5b9. voice.wav 3,769,004 bytes, 78.52 s, SHA256 18fe7ae45e1fcc403014dc105be1a2f2c1fc1b2a087818e24b17c262568d2f21. Match con hash del run storico; sono asset, non MP4 finito. Branch feature/malczewski-voice-locked-remake-20261124 esistente; coordinarsi, non avviare un secondo remake. Conservare voce immutata; verifica diritti e musica ancora necessaria.
+
+## Altri
+Segantini Le cattive madri: preservare blocco Belvedere 403 e Commons 429; cercare nuova istituzione senza retry identico. Handoff fonte 45313404397 è solo candidato Bruegel, non autorizza render, 0 MP4. Run Delville 45351969473 in corso: non duplicare. Priorità ai master già esistenti con file recuperabili prima di ricostruire; non confondere file mancante dal sito con render inesistente. Copertine da immagini reali, senza ArtVision/VisioneVideo, titolo ben contrastato. Nessun nuovo MP4 certificato nel presente audit.
