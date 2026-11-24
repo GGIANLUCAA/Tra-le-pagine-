@@ -1,0 +1,134 @@
+name: "ArtVision | Martini | The Shapes of Night V1"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-martini-shadows-v1.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-martini-shadows-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Duplicate guard and V356
+        run: |
+          python tools/artvision_title_safe_v1.py
+          python - <<'PY'
+          import json
+          q=json.load(open("queue/artvision_monografie_19_owner_20261122.json"))
+          a=next(a for a in q["artists"] if a["name"]=="Alberto Martini")
+          assert not a.get("rendered") and not a.get("delivered")
+          assert not q["format"]["publish"]
+          PY
+      - name: Original source gate and cinema render
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,urllib.parse,urllib.request,shutil,zipfile
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,"tools")
+          import artvision_five_new_cinema_v361 as v
+          import artvision_5_symbolist_v368_source_audit as s
+          out=Path("output/artvision_martini_shadows_v1");out.mkdir(parents=True,exist_ok=True)
+          rows=[["kiss","Alberto Martini - Il Bacio.jpg","Il Bacio (1915), Pinacoteca Alberto Martini, Oderzo",1300,1730],["spell","Alberto Martini - Incantesimo (o Felina).jpg","Incantesimo (1914–15), Biblioteca Civica Verona",1390,1772],["witch","Alberto Martini - Strega.jpg","Strega",1320,1772],["hans","Alberto Martini - L'impareggiabile avventura di un certo Hans Pfaall.jpg","The Unparalleled Adventure of One Hans Pfaall (1905)",1300,1796],["valdemar","Alberto Martini - La vérité sur le cas de M. Valdemar.jpg","The Facts in the Case of M. Valdemar",1300,1871],["pest","Alberto Martini - Le Roi peste.jpg","King Pest",1300,1782]]
+          originals={};proof={};errors=[]
+          for key,name,title,ew,eh in rows:
+            try:
+              page="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(name.replace(" ","_"))
+              req=urllib.request.Request(page,headers={"User-Agent":s.UA,"Accept":"text/html"})
+              with urllib.request.urlopen(req,timeout=25) as r:html=r.read(3_000_000).decode("utf-8","replace")
+              htm=html.lower()
+              assert "alberto martini" in htm
+              assert "public domain" in htm and "creativecommons.org/publicdomain/mark/1.0" in htm
+              assert "faithful photographic reproduction" in htm and "before january 1, 1931" in htm
+              assert "it is not permitted to upload this file at facebook" not in htm and "further authorizations required" not in htm
+              url=s.urls(name)[0]
+              raw=s.fetch(url,125_000_000)
+              with Image.open(io.BytesIO(raw)) as im:im.verify()
+              with Image.open(io.BytesIO(raw)) as im:
+                w,h=im.size
+                assert (w,h)==(ew,eh) and min(w,h)>=1000 and max(w,h)>=1600 and len(raw)>=120000
+                digest=hashlib.sha256(raw).hexdigest()
+                assert digest not in {x["sha256_source"] for x in proof.values()}
+                originals[key]=np.array(im.convert("RGB"))
+              proof[key]={"title":title,"artist":"Alberto Martini","commons_page":page,"original_url":url,"pixels_original":[w,h],"bytes_source":len(raw),"sha256_source":digest,"license":"PDM / PD-Art","license_url":"https://creativecommons.org/publicdomain/mark/1.0/","license_page_sha256":hashlib.sha256(html.encode()).hexdigest(),"commercial_release":"PENDING territorial rights review","changes":"camera reframing only; no AI"}
+              print("SOURCE_ORIGINAL_PASS",key,w,h,digest,flush=True)
+            except Exception as e:
+              errors.append({"file":name,"error":str(e)[:500] or type(e).__name__})
+              print("SOURCE_SKIP",key,errors[-1]["error"],flush=True)
+          hero=next((k for k in ("kiss","spell") if k in originals),None)
+          passed=bool(hero and len(originals)>=5 and sum(k in originals for k in ("kiss","spell","witch"))>=2 and sum(k in originals for k in ("hans","valdemar","pest"))>=2)
+          (out/"SOURCE_AUDIT.json").write_text(json.dumps({"artist":"Alberto Martini","source_pass":passed,"verified_assets":proof,"errors":errors,"published":False},ensure_ascii=False,indent=2))
+          assert passed,"BLOCKED_SOURCE_QUALITY_OR_RIGHTS"
+          shots=[
+            (hero,5.8,(.5,.5,1.15),(.5,.46,.91),"Intimate forms reveal a mystery"),
+            (hero,4.3,(.5,.46,.91),(.5,.44,.84),"Quiet observation"),
+            ("spell",6.6,(.5,.5,1.1),(.5,.43,.88),"From intimacy into enchantment"),
+            ("witch",6.2,(.5,.49,.92),(.5,.5,1.15),"An unsettling apparition"),
+            ("hans",7.1,(.5,.5,1.1),(.5,.43,.86),"The impossible voyage"),
+            ("pest",6.3,(.48,.51,.92),(.5,.5,1.12),"Poe and the grotesque"),
+            ("valdemar",6.4,(.5,.5,1.12),(.5,.47,.9),"Between waking and dreaming"),
+            ("spell",5.1,(.5,.43,.92),(.5,.5,1.2),"Echo of the mysterious encounter"),
+            (hero,7.5,(.5,.44,.9),(.5,.5,1.3),"Return to the entire opening work")
+          ]
+          seq=[x for x in shots if x[0] in originals]
+          assert len({x[0] for x in seq})>=5 and sum(x[1] for x in seq)>=42
+          def prep(cfg,folder):
+            (folder/"VERIFIED_MUSEUM_SOURCES.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2))
+            return originals,proof
+          v.source_prep=prep
+          v.EPISODES["martini"]={"artist":"ALBERTO MARTINI","title":"THE SHAPES OF NIGHT","hero":hero,"music":"myst_on_the_moor","sources":[],"min_sources":5,"sequence":seq}
+          v.main("martini")
+          src=Path("output/artvision_five_v361/martini");d=Path("deliver_martini");d.mkdir()
+          for kind in ("ANDROID","FULLHD"):
+            shutil.copy2(src/f"ARTVISION_MARTINI_V361_{kind}.mp4",d/f"ARTVISION_MARTINI_V1_{kind}.mp4")
+          for n in ("QA.json","VERIFIED_MUSEUM_SOURCES.json","QA_CONTACT_SHEET.jpg","COVER_9x16.jpg","COVER_4x5.jpg"):
+            shutil.copy2(src/n,d/n)
+          shutil.copy2(out/"SOURCE_AUDIT.json",d/"SOURCE_AUDIT.json")
+          qa=json.loads((d/"QA.json").read_text())
+          assert qa["complete_ffmpeg_decode"] and qa["V356_title_layout"] and qa["sources_count"]>=5
+          qa.update(version="V1",commercial_release="PENDING",artistic_review="PENDING",published=False)
+          (d/"QA.json").write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credits="Alberto Martini — The Shapes of Night. Original reproductions; camera movement only.\n"+"\n".join(p["title"]+" | "+p["license"]+" "+p["license_url"]+" | "+p["commons_page"] for p in proof.values())+"\nMusic: "+qa["music"]["title"]+" — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Private review only."
+          (d/"SOURCE_CREDITS.txt").write_text(credits)
+          caps=["Tra il bacio e l’incubo, Alberto Martini trasforma il mistero in immagini. Scopri le sue opere autentiche.","Dalle litografie alle illustrazioni di Edgar Allan Poe: il mondo visionario di Alberto Martini.","The Shapes of Night. Un viaggio tra simboli, sogni e ombre.","Alberto Martini: quando la fantasia diventa un’immagine impossibile da dimenticare."]
+          (d/"SOCIAL_4.txt").write_text("\n\n".join(p+": "+c+" #ArtVision #Martini #Symbolism #ArtHistory #Arte" for p,c in zip(["Facebook","Instagram","TikTok","YouTube Shorts"],caps))+"\n\n"+credits)
+          for kind,field in (("ANDROID","android_sha256"),("FULLHD","fullhd_sha256")):
+            assert hashlib.sha256((d/f"ARTVISION_MARTINI_V1_{kind}.mp4").read_bytes()).hexdigest()==qa[field]
+          zpath=d/"ARTVISION_MARTINI_V1_COMPLETE.zip"
+          with zipfile.ZipFile(zpath,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+            for p in d.iterdir():
+              if p!=zpath:z.write(p,p.name)
+          with zipfile.ZipFile(zpath) as z:assert z.testzip() is None
+          print("MARTINI_NEW_MP4_TECH_PASS",qa["duration"],qa["android_sha256"],flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_MARTINI_V1_ANDROID
+          path: deliver_martini/ARTVISION_MARTINI_V1_ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_MARTINI_V1_COMPLETE
+          path: deliver_martini/
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_MARTINI_V1_SOURCE_AUDIT
+          path: output/artvision_martini_shadows_v1/SOURCE_AUDIT.json
+          if-no-files-found: warn
