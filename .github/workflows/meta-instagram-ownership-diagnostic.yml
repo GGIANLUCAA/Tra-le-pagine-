@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Inspect only owned assets without printing tokens or unrelated identities
         env:
-          META_USER_ACCESS_TOKEN: ${{ secrets.META_USER_ACCESS_TOKEN }}
+          META_USER_ACCESS_TOKEN: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
           META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
         run: |
           python3 - <<'PY'
@@ -62,6 +62,10 @@ jobs:
               return out,False
           def status(match,complete):
               return "YES" if match else ("NO" if complete else "UNVERIFIED")
+          me=get("me",{"fields":"id"})
+          if not me or not me.get("id") or str(me.get("id"))==target_page:
+              sys.exit("BLOCKED: user identity not confirmed")
+          print("USER_TOKEN: READ_OK")
           businesses,complete=ids("me/businesses")
           print("TARGET_PORTFOLIO_ACCESS:",status(target_business in businesses,complete))
           owned,ok=ids(target_business+"/owned_instagram_assets")
