@@ -8,35 +8,52 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Verify Page identity without publishing
+      - name: Verify both token identities without publishing
         env:
-          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          META_PAGE_ACCESS_TOKEN1: ${{ secrets.META_PAGE_ACCESS_TOKEN1 }}
+          META_USER_ACCESS_TOKEN: ${{ secrets.META_USER_ACCESS_TOKEN }}
           META_PAGE_ID: ${{ vars.META_PAGE_ID }}
           META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
         run: |
           python3 - <<'PY'
-          import os, re, json, sys
+          import os, re, json, sys, hmac
           from urllib.request import Request, build_opener, HTTPRedirectHandler
           from urllib.error import HTTPError, URLError
           class NoRedirect(HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
                   return None
-          token = os.environ.get("META_PAGE_ACCESS_TOKEN", "")
           page = os.environ.get("META_PAGE_ID", "")
           version = os.environ.get("META_GRAPH_API_VERSION", "")
-          if not token or page != "1510949542095441" or not re.fullmatch(r"v[0-9]+\.[0-9]+", version):
-              sys.exit("BLOCKED: missing token, invalid version or unexpected Page ID.")
-          req = Request(f"https://graph.facebook.com/{version}/me?fields=id,name",
-                        headers={"Authorization": "Bearer " + token, "Accept": "application/json"}, method="GET")
-          try:
-              with build_opener(NoRedirect()).open(req, timeout=20) as response:
-                  data = json.loads(response.read(65536))
-          except HTTPError as exc:
-              sys.exit(f"BLOCKED: Meta returned HTTP {exc.code}.")
-          except (URLError, OSError, ValueError):
-              sys.exit("BLOCKED: transport or response error.")
-          if not isinstance(data, dict) or str(data.get("id", "")) != page:
-              sys.exit("BLOCKED: Page identity does not match.")
-          print("PASS: expected Facebook Page identity confirmed.")
-          print("No publication performed. Write permissions and monetization not verified.")
+          tokens = [( "PAGE", os.environ.get("META_PAGE_ACCESS_TOKEN1", ""), page), ("USER", os.environ.get("META_USER_ACCESS_TOKEN", ""), "122106758715553089")]
+          if page != "1510949542095441" or not re.fullmatch(r"v[0-9]+\.[0-9]+", version):
+              sys.exit("BLOCKED: invalid Page ID or API version")
+          ok = True
+          for label, token, expected in tokens:
+              if not token:
+                  print(label + ": MISSING")
+                  ok = False
+                  continue
+              print(label + ": PRESENT")
+              try:
+                  req = Request(f"https://graph.facebook.com/{version}/me?fields=id", headers={"Authorization": "Bearer " + token, "Accept": "application/json"}, method="GET")
+                  with build_opener(NoRedirect()).open(req, timeout=15) as response:
+                      data = json.loads(response.read(65536))
+                  matched = isinstance(data, dict) and str(data.get("id", "")) == expected
+                  print(label + (": IDENTITY_MATCH" if matched else ": IDENTITY_MISMATCH"))
+                  ok = ok and matched
+              except HTTPError as exc:
+                  print(f"{label}: HTTP_ERROR_{exc.code}")
+                  ok = False
+              except (URLError, OSError, ValueError, TypeError):
+                  print(label + ": REQUEST_FAILED")
+                  ok = False
+          if all(t[1] for t in tokens):
+              different = not hmac.compare_digest(tokens[0][1].encode(), tokens[1][1].encode())
+              print("TOKENS: DIFFERENT" if different else "TOKENS: IDENTICAL")
+              ok = ok and different
+          else:
+              print("TOKENS: COMPARISON_UNAVAILABLE")
+              ok = False
+          print("No publication performed. Expiry and write permissions not verified.")
+          sys.exit(0 if ok else 1)
           PY
