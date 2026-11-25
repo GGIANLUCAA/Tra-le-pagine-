@@ -1,0 +1,122 @@
+name: "ArtVision EXTRA | Monet | The Red Kerchief"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-monet-red-kerchief-cinema-v1.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-monet-red-kerchief-cinema-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check archive and existing artifact before rendering
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,os,urllib.request
+          from pathlib import Path
+          norm=lambda s:re.sub(r'[^a-z0-9]','',str(s).lower())
+          j=json.loads(Path('data/archivio-generale/opere.json').read_text())
+          assert not any('monet' in norm(w.get('artist','')) and 'redkerchief' in norm(w.get('title','')) for w in j['works'])
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_MONET_RED_KERCHIEF_V1_ANDROID&per_page=100',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=30) as r: assert not json.load(r)['artifacts'],'Existing artifact, do not duplicate'
+          assert not json.loads(Path('queue/artvision_monografie_19_owner_20261122.json').read_text())['format']['publish']
+          PY
+      - name: Free video tools
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Verify institutional original and render distinct silent Cinema
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,zipfile
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,'tools')
+          import artvision_five_new_cinema_v361 as v
+          code='monet_red_kerchief'
+          source_out=Path('output/artvision_monet_kerchief_source');source_out.mkdir(parents=True,exist_ok=True)
+          errors=[]
+          try:
+              m=v.cma('1958.39')
+              assert 'claude monet' in m['artist'].lower() and 'the red kerchief' in m['title'].lower() in m['title'].lower()
+              assert m['rights']=='CMA CC0; share_license_status=CC0'
+              urls=list(dict.fromkeys([m['image_url'],'https://openaccess-cdn.clevelandart.org/1958.39/1958.39_print.jpg']))
+              for url in urls[:2]:
+                  try:
+                      raw=v.get(url,75000000)
+                      with Image.open(io.BytesIO(raw)) as im: im.verify()
+                      with Image.open(io.BytesIO(raw)) as im:
+                          w,h=im.size
+                          assert min(w,h)>=1800 and max(w,h)>=2500 and len(raw)>150000
+                          image=np.array(im.convert('RGB'))
+                      m.update(image_url=url,image_size=[w,h],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='CC0',source_gate='PASS')
+                      break
+                  except Exception as e: errors.append(str(e)[:350])
+              else: raise RuntimeError('All institution original candidates failed')
+          except Exception as e:
+              (source_out/'SOURCE_AUDIT.json').write_text(json.dumps({'status':'BLOCKED','errors':errors+[str(e)],'published':False}))
+              raise
+          (source_out/'SOURCE_AUDIT.json').write_text(json.dumps(m,indent=2))
+          def prep(cfg,folder):
+              (folder/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'storm':m},indent=2))
+              return {'storm':image},{'storm':m}
+          v.source_prep=prep
+          v.EPISODES[code]={'artist':'CLAUDE MONET','title':'THE RED KERCHIEF','hero':'storm','music':'calmant','sources':[],'min_sources':1,'sequence':[
+              ('storm',8.0,(.50,.48,1.25),(.50,.48,1.25),'Open on the entire snowy scene, red as visual anchor'),
+              ('storm',12.0,(.50,.48,1.25),(.54,.38,.78),'A slow continuous approach through the window toward Camille'),
+              ('storm',10.0,(.54,.38,.78),(.54,.38,.78),'Hold the fleeting glance and Impressionist brushwork'),
+              ('storm',14.0,(.54,.38,.78),(.50,.50,1.25),'Let the encounter recede into the whole snowy composition')]}
+          v.main(code)
+          out=Path('output/artvision_five_v361')/code
+          qa=json.loads((out/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['sources_count']==1 and qa['scene_count']==4
+          qa.update(version='V1',content_type='single_artwork_cinema_standard',artistic_review='PENDING',commercial_release='PENDING_FINAL_REVIEW',published=False)
+          (out/'QA.json').write_text(json.dumps(qa,indent=2))
+          # No brand text on covers, only title and artist: shared V356 layout; regenerate no paintings.
+          credits=f"The Red Kerchief — Claude Monet, c. 1868–73. Oil on fabric, Cleveland Museum of Art, 1958.39. Original reproduction CC0: {m['object_url']}. Music: {qa['music']['title']} — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Camera crops and audio edits only. Private review."
+          (out/'SOURCE_CREDITS.txt').write_text(credits)
+          captions={'Facebook':'Camille Monet passa davanti alle porte vetrate in una giornata di neve. Il rosso del suo mantello accende il paesaggio bianco. Monet conservò il dipinto per tutta la vita.','Instagram':'Uno sguardo attraverso il vetro, un accento rosso nella neve. Claude Monet, circa 1868–73.','TikTok':'Bastano poche pennellate per fermare uno sguardo. The Red Kerchief, Claude Monet.','YouTube Shorts':'The Red Kerchief — Claude Monet, c. 1868–73. Opera originale del Cleveland Museum of Art.'}
+          (out/'SOCIAL_4.txt').write_text('\n\n'.join(k+': '+v+' #Arte #ArtHistory #ClaudeMonet #Impressionism' for k,v in captions.items())+'\n\n'+credits)
+          android=out/'ARTVISION_MONET_RED_KERCHIEF_V361_ANDROID.mp4'
+          full=out/'ARTVISION_MONET_RED_KERCHIEF_V361_FULLHD.mp4'
+          assert v.sha(android)==qa['android_sha256'] and v.sha(full)==qa['fullhd_sha256']
+          zpath=out/'ARTVISION_MONET_RED_KERCHIEF_V1_COMPLETE.zip'
+          with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+              for p in (android,full,*[out/n for n in ['COVER_9x16.jpg','COVER_4x5.jpg','QA_CONTACT_SHEET.jpg','QA.json','SOURCE_CREDITS.txt','SOCIAL_4.txt','VERIFIED_MUSEUM_SOURCES.json']]): z.write(p,p.name)
+          with zipfile.ZipFile(zpath) as z: assert z.testzip() is None
+          print('MONET_REAL_MP4_TECH_PASS',json.dumps({'duration':qa['duration'],'sha256':qa['android_sha256'],'zip_sha256':v.sha(zpath),'run':__import__('os').environ['GITHUB_RUN_ID']}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_MONET_RED_KERCHIEF_V1_ANDROID
+          path: output/artvision_five_v361/monet_red_kerchief/*ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_MONET_RED_KERCHIEF_V1_COMPLETE
+          path: output/artvision_five_v361/monet_red_kerchief/*V1_COMPLETE.zip
+          compression-level: 0
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_MONET_RED_KERCHIEF_V1_SOURCE_QA
+          path: |
+            output/artvision_monet_kerchief_source/SOURCE_AUDIT.json
+            output/artvision_five_v361/monet_red_kerchief/QA.json
+            output/artvision_five_v361/monet_red_kerchief/QA_CONTACT_SHEET.jpg
+          if-no-files-found: warn
