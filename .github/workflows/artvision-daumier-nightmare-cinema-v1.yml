@@ -1,0 +1,128 @@
+name: "ArtVision EXTRA | Daumier | The Nightmare"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-daumier-nightmare-cinema-v1.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-daumier-nightmare-cinema-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check archive and existing artifact before rendering
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,os,urllib.request
+          from pathlib import Path
+          norm=lambda s:re.sub(r'[^a-z0-9]','',str(s).lower())
+          j=json.loads(Path('data/archivio-generale/opere.json').read_text())
+          assert not any('daumier' in norm(w.get('artist','')) and 'thenightmare' in norm(w.get('title','')) for w in j['works'])
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_DAUMIER_NIGHTMARE_V1_ANDROID&per_page=100',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=30) as r: assert not json.load(r)['artifacts'],'Existing artifact, do not duplicate'
+          assert not json.loads(Path('queue/artvision_monografie_19_owner_20261122.json').read_text())['format']['publish']
+          PY
+      - name: Free video tools
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Verify institutional original and render distinct silent Cinema
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,zipfile
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,'tools')
+          import artvision_five_new_cinema_v361 as v
+          code='daumier_nightmare'
+          source_out=Path('output/artvision_daumier_source');source_out.mkdir(parents=True,exist_ok=True)
+          errors=[]
+          try:
+              m=v.cma('1929.874')
+              assert 'daumier' in m['artist'].lower() and m['title'].lower()=='the nightmare'
+              assert m['rights']=='CMA CC0; share_license_status=CC0'
+              urls=list(dict.fromkeys([m['image_url'],'https://openaccess-cdn.clevelandart.org/1929.874/1929.874_print.jpg']))
+              for url in urls[:2]:
+                  try:
+                      raw=v.get(url,75000000)
+                      with Image.open(io.BytesIO(raw)) as im: im.verify()
+                      with Image.open(io.BytesIO(raw)) as im:
+                          w,h=im.size
+                          assert min(w,h)>=1800 and max(w,h)>=2500 and len(raw)>150000
+                          image=np.array(im.convert('RGB'))
+                      m.update(image_url=url,image_size=[w,h],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='CC0',source_gate='PASS')
+                      break
+                  except Exception as e: errors.append(str(e)[:350])
+              else: raise RuntimeError('All institution original candidates failed')
+          except Exception as e:
+              (source_out/'SOURCE_AUDIT.json').write_text(json.dumps({'status':'BLOCKED','errors':errors+[str(e)],'published':False}))
+              raise
+          (source_out/'SOURCE_AUDIT.json').write_text(json.dumps(m,indent=2))
+          def prep(cfg,folder):
+              (folder/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'storm':m},indent=2))
+              return {'storm':image},{'storm':m}
+          v.source_prep=prep
+          v.EPISODES[code]={'artist':'HONORE DAUMIER','title':'THE NIGHTMARE','hero':'storm','music':'myst_on_the_moor','sources':[],'min_sources':1,'sequence':[
+              ('storm',4.0,(.50,.50,1.25),(.50,.50,1.25),'Reveal the entire satirical lithograph'),
+              ('storm',4.5,(.50,.50,1.25),(.48,.48,.81),'Move from the composition toward the reclining figure'),
+              ('storm',4.0,(.48,.48,.81),(.38,.43,.72),'Explore the sleeping figure and patterned sofa'),
+              ('storm',5.0,(.38,.43,.72),(.55,.51,.70),'Follow the unexpected weight of the pear'),
+              ('storm',4.0,(.55,.51,.70),(.55,.51,.70),'Hold on the visual absurdity'),
+              ('storm',5.0,(.55,.51,.70),(.45,.72,.80),'Inspect the lower half of the scene'),
+              ('storm',4.0,(.45,.72,.80),(.50,.75,.92),'Let the original printed caption enter the frame'),
+              ('storm',4.5,(.50,.75,.92),(.50,.28,.90),'Contrast the background with the quiet figure'),
+              ('storm',5.0,(.50,.28,.90),(.50,.48,.83),'Return to the central political metaphor'),
+              ('storm',6.0,(.50,.48,.83),(.50,.50,1.25),'Finish on the whole print with the matching title')]}
+          v.main(code)
+          out=Path('output/artvision_five_v361')/code
+          qa=json.loads((out/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['sources_count']==1 and qa['scene_count']==10
+          qa.update(version='V1',content_type='single_artwork_cinema_standard',artistic_review='PENDING',commercial_release='PENDING_FINAL_REVIEW',published=False)
+          (out/'QA.json').write_text(json.dumps(qa,indent=2))
+          # No brand text on covers, only title and artist: shared V356 layout; regenerate no paintings.
+          credits=f"The Nightmare — Honoré Daumier, 1832. Lithograph, published by Aubert in La Caricature, Cleveland Museum of Art, 1929.874. CC0: {m['object_url']}. Music: {qa['music']['title']} — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Original art and camera crops only. Private review."
+          (out/'SOURCE_CREDITS.txt').write_text(credits)
+          captions={'Facebook':'Un uomo dorme con una gigantesca pera sul petto. Nel 1832 Daumier trasforma il difficile rapporto tra Lafayette e Luigi Filippo in una satira visiva.','Instagram':'Un incubo politico raccontato con una pera. Honoré Daumier, 1832.','TikTok':'Perché una pera diventa il simbolo di un re? La satira di Daumier.','YouTube Shorts':'The Nightmare — Honoré Daumier, 1832. Una litografia satirica della collezione del Cleveland Museum of Art.'}
+          (out/'SOCIAL_4.txt').write_text('\n\n'.join(k+': '+v+' #Arte #ArtHistory #Daumier #Satire' for k,v in captions.items())+'\n\n'+credits)
+          android=out/'ARTVISION_DAUMIER_NIGHTMARE_V361_ANDROID.mp4'
+          full=out/'ARTVISION_DAUMIER_NIGHTMARE_V361_FULLHD.mp4'
+          assert v.sha(android)==qa['android_sha256'] and v.sha(full)==qa['fullhd_sha256']
+          zpath=out/'ARTVISION_DAUMIER_NIGHTMARE_V1_COMPLETE.zip'
+          with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+              for p in (android,full,*[out/n for n in ['COVER_9x16.jpg','COVER_4x5.jpg','QA_CONTACT_SHEET.jpg','QA.json','SOURCE_CREDITS.txt','SOCIAL_4.txt','VERIFIED_MUSEUM_SOURCES.json']]): z.write(p,p.name)
+          with zipfile.ZipFile(zpath) as z: assert z.testzip() is None
+          print('DAUMIER_REAL_MP4_TECH_PASS',json.dumps({'duration':qa['duration'],'sha256':qa['android_sha256'],'zip_sha256':v.sha(zpath),'run':__import__('os').environ['GITHUB_RUN_ID']}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_DAUMIER_NIGHTMARE_V1_ANDROID
+          path: output/artvision_five_v361/daumier_nightmare/*ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_DAUMIER_NIGHTMARE_V1_COMPLETE
+          path: output/artvision_five_v361/daumier_nightmare/*V1_COMPLETE.zip
+          compression-level: 0
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_DAUMIER_NIGHTMARE_V1_SOURCE_QA
+          path: |
+            output/artvision_daumier_source/SOURCE_AUDIT.json
+            output/artvision_five_v361/daumier_nightmare/QA.json
+            output/artvision_five_v361/daumier_nightmare/QA_CONTACT_SHEET.jpg
+          if-no-files-found: warn
