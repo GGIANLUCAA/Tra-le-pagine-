@@ -19,6 +19,9 @@ jobs:
       META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install video verification tools
+        run: |
+          command -v ffprobe && command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Download exact approved batch candidate and verify bytes
         shell: bash
         run: |
