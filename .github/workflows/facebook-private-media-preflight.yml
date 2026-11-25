@@ -1,0 +1,20 @@
+name: Facebook - private media preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTVISION_R2_READ_CREDENTIALS: ${{ secrets.ARTVISION_R2_READ_CREDENTIALS }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate exact private files without any Meta write
+        run: |
+          python3 -m py_compile tools/facebook_private_media_read_v3.py
+          python3 -m pip install --quiet boto3
+          python3 -u tools/facebook_private_media_read_v3.py preflight
