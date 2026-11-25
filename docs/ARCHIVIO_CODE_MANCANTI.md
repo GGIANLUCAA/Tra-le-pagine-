@@ -145,6 +145,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_john_bauer_source_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_john_bauer_source_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_leighton_hesperides_critico_v375_lh_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_leighton_hesperides_critico_v375_lh_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_leighton_hesperides_critico_v375_lh_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_leighton_hesperides_critico_v375_lh_dispatch.json) | supporto | n.d. |
+| [queue/artvision_leighton_wang_couture_direct_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_leighton_wang_couture_direct_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json) | checkpoint | n.d. |
 | [queue/artvision_linnell_noah_critico_v367_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_dispatch.json) | supporto | n.d. |
 | [queue/artvision_martin_ruins_v1_private_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_martin_ruins_v1_private_delivery_20261125.json) | supporto | n.d. |
