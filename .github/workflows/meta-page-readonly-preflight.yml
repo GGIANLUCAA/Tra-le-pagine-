@@ -30,7 +30,7 @@ jobs:
           p = os.environ.get("META_PAGE_ACCESS_TOKEN1", "")
           u = os.environ.get("META_USER_ACCESS_TOKEN2", "") or os.environ.get("META_USER_ACCESS_TOKEN", "")
           print("USER_TOKEN_SOURCE: "+("TOKEN2" if os.environ.get("META_USER_ACCESS_TOKEN2") else "ORIGINAL"))
-          if page != "1510949542095441" or not re.fullmatch(r"v[0-9]+\.[0-9]+", version) or not p or not u or hmac.compare_digest(p.encode(),u.encode()):
+          if page != "1510949542095441" or not re.fullmatch(r"v[0-9]+\.[0-9]+", version) or not u:
               sys.exit("BLOCKED: missing or inconsistent settings.")
           def get(label, path, auth, params):
               try:
@@ -46,6 +46,20 @@ jobs:
               except (URLError,OSError,ValueError,TypeError):
                   print(label+": REQUEST_FAILED")
               return {}
+          # Resolve the authorized Page token server-side; never print or persist it.
+          accounts = get("USER_ACCOUNTS","me/accounts",u,{"fields":"id,access_token,tasks","limit":"100"})
+          matches = [x for x in accounts.get("data",[]) if isinstance(x,dict) and str(x.get("id","")) == page]
+          derived = matches[0].get("access_token","") if len(matches)==1 else ""
+          print("USER_ACCOUNTS_PAGE: "+("MATCH" if len(matches)==1 else "NOT_VERIFIED"))
+          if isinstance(derived,str) and derived:
+              p=derived
+              print("PAGE_TOKEN_SOURCE: DERIVED_FROM_USER")
+              tasks=matches[0].get("tasks",[])
+              print("PAGE_CONTENT_TASK: "+("PRESENT" if isinstance(tasks,list) and any(t in tasks for t in ("CREATE_CONTENT","MANAGE","PROFILE_PLUS_CREATE_CONTENT","PROFILE_PLUS_FULL_CONTROL")) else "UNVERIFIED"))
+          else:
+              print("PAGE_TOKEN_SOURCE: EXISTING_SECRET")
+          if not p:
+              sys.exit("BLOCKED: no Page token available.")
           ident = get("PAGE_ID","me",p,{"fields":"id"})
           if str(ident.get("id","")) != page:
               sys.exit("BLOCKED: wrong Page identity or invalid Page token.")
