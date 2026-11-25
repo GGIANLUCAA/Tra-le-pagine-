@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Verify both token identities without publishing
+      - name: Verify Meta token scope, expiry and Page read access
         env:
           META_PAGE_ACCESS_TOKEN1: ${{ secrets.META_PAGE_ACCESS_TOKEN1 }}
           META_USER_ACCESS_TOKEN: ${{ secrets.META_USER_ACCESS_TOKEN }}
@@ -16,7 +16,9 @@ jobs:
           META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
         run: |
           python3 - <<'PY'
-          import os, re, json, sys, hmac
+          import os, re, json, sys, hmac, time
+          from datetime import datetime, timezone
+          from urllib.parse import urlencode
           from urllib.request import Request, build_opener, HTTPRedirectHandler
           from urllib.error import HTTPError, URLError
           class NoRedirect(HTTPRedirectHandler):
@@ -24,36 +26,54 @@ jobs:
                   return None
           page = os.environ.get("META_PAGE_ID", "")
           version = os.environ.get("META_GRAPH_API_VERSION", "")
-          tokens = [( "PAGE", os.environ.get("META_PAGE_ACCESS_TOKEN1", ""), page), ("USER", os.environ.get("META_USER_ACCESS_TOKEN", ""), "122106758715553089")]
-          if page != "1510949542095441" or not re.fullmatch(r"v[0-9]+\.[0-9]+", version):
-              sys.exit("BLOCKED: invalid Page ID or API version")
-          ok = True
-          for label, token, expected in tokens:
-              if not token:
-                  print(label + ": MISSING")
-                  ok = False
-                  continue
-              print(label + ": PRESENT")
+          p = os.environ.get("META_PAGE_ACCESS_TOKEN1", "")
+          u = os.environ.get("META_USER_ACCESS_TOKEN", "")
+          if page != "1510949542095441" or not re.fullmatch(r"v[0-9]+\.[0-9]+", version) or not p or not u or hmac.compare_digest(p.encode(),u.encode()):
+              sys.exit("BLOCKED: missing or inconsistent settings.")
+          def get(label, path, auth, params):
               try:
-                  req = Request(f"https://graph.facebook.com/{version}/me?fields=id", headers={"Authorization": "Bearer " + token, "Accept": "application/json"}, method="GET")
-                  with build_opener(NoRedirect()).open(req, timeout=15) as response:
-                      data = json.loads(response.read(65536))
-                  matched = isinstance(data, dict) and str(data.get("id", "")) == expected
-                  print(label + (": IDENTITY_MATCH" if matched else ": IDENTITY_MISMATCH"))
-                  ok = ok and matched
+                  req = Request(f"https://graph.facebook.com/{version}/{path}?"+urlencode(params), headers={"Authorization":"Bearer "+auth,"Accept":"application/json"}, method="GET")
+                  with build_opener(NoRedirect()).open(req,timeout=12) as response:
+                      data = json.loads(response.read(1048576))
+                  if not isinstance(data,dict) or "error" in data:
+                      print(label+": INVALID_RESPONSE")
+                      return {}
+                  return data
               except HTTPError as exc:
-                  print(f"{label}: HTTP_ERROR_{exc.code}")
-                  ok = False
-              except (URLError, OSError, ValueError, TypeError):
-                  print(label + ": REQUEST_FAILED")
-                  ok = False
-          if all(t[1] for t in tokens):
-              different = not hmac.compare_digest(tokens[0][1].encode(), tokens[1][1].encode())
-              print("TOKENS: DIFFERENT" if different else "TOKENS: IDENTICAL")
-              ok = ok and different
-          else:
-              print("TOKENS: COMPARISON_UNAVAILABLE")
-              ok = False
-          print("No publication performed. Expiry and write permissions not verified.")
-          sys.exit(0 if ok else 1)
+                  print(f"{label}: HTTP_{exc.code}")
+              except (URLError,OSError,ValueError,TypeError):
+                  print(label+": REQUEST_FAILED")
+              return {}
+          ident = get("PAGE_ID","me",p,{"fields":"id"})
+          if str(ident.get("id","")) != page:
+              sys.exit("BLOCKED: wrong Page identity or invalid Page token.")
+          print("PAGE_ID: MATCH")
+          required={"pages_show_list","pages_manage_posts","pages_read_engagement","read_insights"}
+          ok=True
+          for label, token, expected in [("PAGE",p,"PAGE"),("USER",u,"USER")]:
+              dbg=get(label+"_DEBUG","debug_token",u,{"input_token":token}).get("data",{})
+              if not isinstance(dbg,dict):
+                  dbg={}
+              valid=dbg.get("is_valid") is True and str(dbg.get("app_id",""))=="1684414079853867" and dbg.get("type")==expected
+              print(label+"_DEBUG: "+("VALID_APP_AND_TYPE" if valid else "UNVERIFIED"))
+              scopes=dbg.get("scopes",[])
+              scopes=set(x for x in scopes if isinstance(x,str)) if isinstance(scopes,list) else set()
+              for scope in sorted(required):
+                  print(label+"_SCOPE_"+scope+": "+("GRANTED" if scope in scopes else "UNVERIFIED"))
+              if label=="PAGE":
+                  ok=ok and valid and required.issubset(scopes)
+              for field in ["expires_at","data_access_expires_at"]:
+                  v=dbg.get(field)
+                  if type(v) is int and v==0:
+                      print(label+"_"+field+": NO_FIXED_EXPIRY_REPORTED")
+                  elif type(v) is int and 0<v<4102444800:
+                      print(label+"_"+field+": "+datetime.fromtimestamp(v,timezone.utc).isoformat())
+                      if label=="PAGE" and v<=time.time(): ok=False
+                  else:
+                      print(label+"_"+field+": UNVERIFIED")
+          posts=get("PAGE_POSTS",page+"/published_posts",p,{"fields":"id","limit":"1"})
+          reads=isinstance(posts.get("data"),list)
+          print("PAGE_POSTS: "+("READ_OK" if reads else "UNVERIFIED"))
+          print("No write calls made. Public visibility, write access and monetization remain untested.")
+          sys.exit(0 if ok and reads else 1)
           PY
