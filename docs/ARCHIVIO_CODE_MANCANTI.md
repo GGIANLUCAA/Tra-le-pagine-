@@ -101,6 +101,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_cole_manhood_critico_v380_cm_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_manhood_critico_v380_cm_dispatch.json) | supporto | n.d. |
 | [queue/artvision_cole_titans_goblet_critico_v379_tc_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_titans_goblet_critico_v379_tc_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_cole_titans_goblet_critico_v379_tc_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_titans_goblet_critico_v379_tc_dispatch.json) | supporto | n.d. |
+| [queue/artvision_couture_pierrot_v1_private_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_couture_pierrot_v1_private_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_cranach_fountain_critico_v364_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cranach_fountain_critico_v364_dispatch.json) | supporto | n.d. |
 | [queue/artvision_csontvary_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_csontvary_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_dual_format_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_dual_format_s01_20261028.json) | supporto | n.d. |
