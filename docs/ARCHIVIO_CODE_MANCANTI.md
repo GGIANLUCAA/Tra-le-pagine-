@@ -38,6 +38,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Henry Meynell Rheam | Sleeping Beauty | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Ilya Repin | Sadko | critico_standard, critico_museum | selezione_30, checkpoint |
 | J. M. W. Turner | The Shipwreck | critico_standard, critico_museum | selezione_30, checkpoint |
+| Jakub Schikaneder | Murder in the House | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | James Ensor | Skeletons Warming Themselves | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | James Ensor | The Intrigue | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint, cicli_v31 |
 | Jean-Léon Gérôme | The Duel After the Masquerade | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -202,6 +203,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json) | supporto | n.d. |
 | [queue/artvision_sascha_v372_delivered_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_sascha_v372_delivered_20261123.json) | supporto | n.d. |
 | [queue/artvision_sascha_v372_launch_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_sascha_v372_launch_20261123.json) | supporto | n.d. |
+| [queue/artvision_schikaneder_murder_cinema_v1_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_schikaneder_murder_cinema_v1_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_schikaneder_murder_v1_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_schikaneder_murder_v1_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json) | supporto | n.d. |
 | [queue/artvision_spilliaert_v11_fix_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_spilliaert_v11_fix_launch_20261122.json) | supporto | n.d. |
