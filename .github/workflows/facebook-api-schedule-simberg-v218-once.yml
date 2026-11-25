@@ -32,9 +32,21 @@ jobs:
           for name,dest,size,sha in [
               ('02_Simberg_Facebook.mp4','reel.mp4',22139644,'571514c40f7a7c67d76634b1cd1ffefa85b7787ab1811ae7dba9084f500a7071'),
               ('02_Simberg_cover.jpg','cover.jpg',1009717,'15f1b48a363f003105fdc93fa8e7d814592a4e7dafa0034729b8a53177216515')]:
-              req=urllib.request.Request(base+name,headers={'Authorization':'Bearer '+token})
-              with urllib.request.urlopen(req,timeout=90) as r:
-                  data=r.read(size+1)
+              def download(key, max_size):
+                  req=urllib.request.Request(base+key,headers={'Authorization':'Bearer '+token})
+                  with urllib.request.urlopen(req,timeout=90) as r:
+                      return r.read(max_size+1)
+              if name.endswith('.mp4'):
+                  parts=[]
+                  for i in range(13):
+                      expected=1800000 if i<12 else 539644
+                      part=download('simberg-parts/part-%03d'%i,expected)
+                      if len(part)!=expected:
+                          raise SystemExit('Part size mismatch: '+str(i))
+                      parts.append(part)
+                  data=b''.join(parts)
+              else:
+                  data=download(name,size)
               if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha:
                   raise SystemExit('Exact private export checksum mismatch')
               Path('stage',dest).write_bytes(data)
