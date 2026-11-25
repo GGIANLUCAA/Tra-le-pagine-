@@ -1,6 +1,9 @@
 name: Facebook API - reconcile selected Reels (read only)
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/facebook-api-reconcile-selected-reels.yml']
 permissions:
   contents: read
 jobs:
