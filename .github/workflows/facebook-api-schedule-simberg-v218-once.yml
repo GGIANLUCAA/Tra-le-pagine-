@@ -1,0 +1,183 @@
+name: Facebook API - schedule Simberg V218 once
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/facebook-api-schedule-simberg-v218-once.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-facebook-simberg-v218-20261126
+  cancel-in-progress: false
+jobs:
+  schedule:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
+    steps:
+      - name: Retrieve exact private Facebook export and approved cover
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          python3 - <<'PY'
+          import os, urllib.request, hashlib
+          from pathlib import Path
+          token=os.environ['CLOUDFLARE_API_TOKEN']
+          base='https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/facebook-staging/20261125/'
+          for name,dest,size,sha in [
+              ('02_Simberg_Facebook.mp4','reel.mp4',22139644,'571514c40f7a7c67d76634b1cd1ffefa85b7787ab1811ae7dba9084f500a7071'),
+              ('02_Simberg_cover.jpg','cover.jpg',1009717,'15f1b48a363f003105fdc93fa8e7d814592a4e7dafa0034729b8a53177216515')]:
+              req=urllib.request.Request(base+name,headers={'Authorization':'Bearer '+token})
+              with urllib.request.urlopen(req,timeout=90) as r:
+                  data=r.read(size+1)
+              if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha:
+                  raise SystemExit('Exact private export checksum mismatch')
+              Path('stage',dest).write_bytes(data)
+          PY
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 -m pip install --quiet requests pillow
+          ffmpeg -v error -xerror -i stage/reel.mp4 -map 0 -f null -
+          ffprobe -v error -show_streams -show_format -of json stage/reel.mp4 > stage/probe.json
+          python3 - <<'PY'
+          import json
+          from PIL import Image
+          p=json.load(open('stage/probe.json'))
+          v=[x for x in p['streams'] if x['codec_type']=='video']
+          a=[x for x in p['streams'] if x['codec_type']=='audio']
+          assert len(v)==len(a)==1 and v[0]['codec_name']=='h264' and a[0]['codec_name']=='aac'
+          assert v[0]['width']*16==v[0]['height']*9 and 118<float(p['format']['duration'])<120
+          with Image.open('stage/cover.jpg') as im:
+              assert im.width*16==im.height*9
+              im.verify()
+          PY
+      - name: Verify and schedule exact Simberg only
+        run: |
+          python3 -u - <<'PY'
+          import os,re,json,time,hashlib
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from urllib.parse import urlparse
+          import requests
+          from PIL import Image, ImageOps, ImageDraw, ImageFont
+          P='1510949542095441'
+          W=datetime(2026,11,26,18,30,tzinfo=ZoneInfo('Europe/Rome'))
+          ts=int(W.timestamp())
+          stage=Path('stage')
+          rec={'artist':'Hugo Simberg','requested_time':W.isoformat(),'state':'PREFLIGHT','video_id':None,'schedule_verified':False,'owner_rights_confirmation':True}
+          def save(state):
+              rec['state']=state
+              (stage/'receipt.json').write_text(json.dumps(rec,indent=2))
+              print('STATE',state,flush=True)
+          def stop(reason):
+              rec['blocker']=reason
+              save(rec['state'])
+              raise SystemExit(1)
+          save('PREFLIGHT')
+          version=os.environ.get('META_GRAPH_API_VERSION','')
+          user=os.environ.get('META_USER_ACCESS_TOKEN2','')
+          if os.environ.get('META_PAGE_ID')!=P or not user or not re.fullmatch(r'v\d+\.\d+',version):
+              stop('Configuration missing')
+          if ts-time.time()<900:
+              stop('Scheduled time too close or passed')
+          def graph(method,path,token,**kwargs):
+              try:
+                  r=requests.request(method,'https://graph.facebook.com/'+version+'/'+path,headers={'Authorization':'Bearer '+token},timeout=50,allow_redirects=False,**kwargs)
+                  j=r.json()
+                  if not r.ok or 'error' in j:
+                      e=j.get('error',{})
+                      print('API_ERROR',path,r.status_code,e.get('code'),e.get('error_subcode'))
+                      return None
+                  return j
+              except (requests.RequestException,ValueError):
+                  print('API_TRANSPORT_ERROR',path)
+                  return None
+          a=graph('GET','me/accounts',user,params={'fields':'id,access_token','limit':100})
+          matches=[x for x in (a or {}).get('data',[]) if str(x.get('id'))==P and x.get('access_token')]
+          if len(matches)!=1: stop('Page token unavailable')
+          token=matches[0]['access_token']
+          print('::add-mask::'+token)
+          if str((graph('GET','me',token,params={'fields':'id'}) or {}).get('id'))!=P: stop('Page identity mismatch')
+          def scan(edge):
+              cursor=None
+              found=[]
+              for _ in range(10):
+                  args={'fields':'id,message,created_time,scheduled_publish_time','limit':100}
+                  if cursor: args['after']=cursor
+                  data=graph('GET',P+'/'+edge,token,params=args)
+                  if not data or not isinstance(data.get('data'),list): return None
+                  for p in data['data']:
+                      msg=str(p.get('message','')).casefold()
+                      if 'hugo simberg' in msg or 'garden of death' in msg: found.append(p)
+                  pg=data.get('paging',{})
+                  if not pg.get('next'): return found
+                  cursor=pg.get('cursors',{}).get('after')
+                  if not cursor: return None
+              return None
+          for edge in ('scheduled_posts','published_posts'):
+              rows=scan(edge)
+              if rows is None: stop('Duplicate check incomplete: '+edge)
+              if rows:
+                  rec['existing_post_ids']=[p.get('id') for p in rows]
+                  stop('Existing matching content; no upload')
+          rec['sha256_export']=hashlib.sha256((stage/'reel.mp4').read_bytes()).hexdigest()
+          rec['cover_sha256']=hashlib.sha256((stage/'cover.jpg').read_bytes()).hexdigest()
+          desc="La morte che cura i fiori. Un giardino silenzioso, dove Hugo Simberg immagina qualcosa di sorprendentemente delicato. Un dipinto minuscolo che invita a guardare la morte con occhi diversi.\n\nThe Garden of Death (1896), Hugo Simberg — Finnish National Gallery. Scenografia museale editoriale, non allestimento originale. Foto ambiente: Daniel Naber, CC BY 4.0, adattata: https://commons.wikimedia.org/wiki/File:Museum_Barberini_Innenraum_leer.jpg — https://creativecommons.org/licenses/by/4.0/. Voce narrante sintetica.\n\n#HugoSimberg #ArtHistory #Arte #Simbolismo #VisioneVideo"
+          save('START_REQUEST')
+          a=graph('POST',P+'/video_reels',token,data={'upload_phase':'start'})
+          if not a: stop('Start uncertain; do not rerun')
+          vid=str(a.get('video_id','')); url=str(a.get('upload_url',''))
+          if not vid.isdecimal() or urlparse(url).scheme!='https' or urlparse(url).hostname!='rupload.facebook.com': stop('Unexpected upload target')
+          rec['video_id']=vid
+          save('UPLOAD_SESSION_CREATED')
+          try:
+              with (stage/'reel.mp4').open('rb') as f:
+                  r=requests.post(url,headers={'Authorization':'OAuth '+token,'offset':'0','file_size':str((stage/'reel.mp4').stat().st_size),'Content-Type':'application/octet-stream'},data=f,timeout=180,allow_redirects=False)
+                  ok=r.ok and r.json().get('success')
+          except (requests.RequestException,ValueError): stop('Upload uncertain; do not rerun')
+          if not ok: stop('Upload not accepted')
+          save('MP4_UPLOAD_ACCEPTED')
+          for _ in range(18):
+              s=(graph('GET',vid,token,params={'fields':'status'}) or {}).get('status',{})
+              if isinstance(s,dict):
+                  proc=s.get('processing_phase',{})
+                  if s.get('video_status')=='error' or proc.get('status')=='error': stop('Processing error')
+                  if s.get('video_status')=='ready' or proc.get('status')=='complete': break
+              time.sleep(5)
+          with (stage/'cover.jpg').open('rb') as f:
+              c=graph('POST',vid+'/thumbnails',token,data={'is_preferred':'true'},files={'source':('cover.jpg',f,'image/jpeg')})
+          thumbs=graph('GET',vid+'/thumbnails',token,params={'fields':'id,is_preferred','limit':100}) if c else None
+          if not c or not (c.get('success') or c.get('id')) or not any(t.get('is_preferred') and (not c.get('id') or str(t.get('id'))==str(c.get('id'))) for t in (thumbs or {}).get('data',[])):
+              stop('Cover not independently verified; retain video ID, no finish')
+          rec['cover']='PREFERRED_CONFIRMED'
+          if ts-time.time()<600: stop('Requested time no longer valid')
+          save('FINISH_REQUEST_SCHEDULED')
+          f=graph('POST',P+'/video_reels',token,data={'upload_phase':'finish','video_id':vid,'video_state':'SCHEDULED','scheduled_publish_time':str(ts),'title':"The Garden of Death — Hugo Simberg",'description':desc})
+          if not f or not f.get('success'): stop('Finish uncertain; inspect ID before any further write')
+          save('META_SCHEDULED_ACCEPTED')
+          for _ in range(12):
+              rows=scan('scheduled_posts')
+              for p in rows or []:
+                  try: actual=int(p.get('scheduled_publish_time',0))
+                  except (ValueError,TypeError): continue
+                  if actual==ts:
+                      rec['post_id']=p.get('id')
+                      rec['schedule_verified']=True
+                      save('SCHEDULE_CONFIRMED')
+                      raise SystemExit(0)
+              time.sleep(5)
+          stop('Meta accepted; independent schedule readback unconfirmed; no retry')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: META_FACEBOOK_SIMBERG_V218_RECEIPT
+          path: |
+            stage/receipt.json
+            stage/cover.jpg
+          if-no-files-found: ignore
