@@ -1,0 +1,118 @@
+name: "ArtVision | Tanner | Museum Cinema V1 private"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-tanner-museum-cinema-v1.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-tanner-museum-cinema-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+          python tools/artvision_title_safe_v1.py
+      - name: Original source gate and distinct private cinema
+        run: |
+          python -u - <<'PY'
+          import hashlib,io,json,sys,zipfile,re
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,"tools")
+          import artvision_five_new_cinema_v361 as v
+          key="tanner_museum"
+          audit=Path("output/tanner_preflight");audit.mkdir(parents=True,exist_ok=True)
+          assert not Path("queue/artvision_tanner_museum_v1_delivered.json").exists()
+          registry=json.loads(Path("data/archivio-generale/opere.json").read_text())
+          assert not any("tanner" in str(w.get("artist","")).casefold() for w in registry["works"])
+          q=json.loads(Path("queue/artvision_monografie_19_owner_20261122.json").read_text())
+          assert not q["format"]["publish"]
+          entries=[
+            ("angel","Angels Appearing before the Shepherds","ca. 1910","angels-appearing-shepherds-23638","1983.95.195","SAAM-1983.95.195_1"),
+            ("atlas","The Good Shepherd (Atlas Mountains, Morocco)","ca. 1930","good-shepherd-atlas-mountains-morocco-23656","1983.95.198","SAAM-1983.95.198_1"),
+            ("hay","Haystacks","ca. 1930","haystacks-23658","1983.95.214","SAAM-1983.95.214_1"),
+            ("emmaus","And He Disappeared out of Their Sight","ca. 1898","and-he-disappeared-out-their-sight-23637","1983.95.200","SAAM-1983.95.200_2")
+          ]
+          originals={};proofs={};errors={}
+          for k,title,date,slug,inv,asset in entries:
+            page="https://americanart.si.edu/artwork/"+slug
+            try:
+              html=v.get(page,5000000).decode("utf8","replace")
+              assert "Henry Ossawa Tanner" in html and inv in html and asset in html
+              assert re.search(r"Free\s+to\s+use",html,re.I) or "CC0" in html
+              url="https://ids.si.edu/ids/deliveryService?id="+asset+"&max=4000"
+              raw=v.get(url,30000000)
+              with Image.open(io.BytesIO(raw)) as im: im.verify()
+              with Image.open(io.BytesIO(raw)) as im:
+                assert min(im.size)>=1700 and max(im.size)>=2500, str(im.size)
+                arr=np.array(im.convert("RGB"))
+              (audit/(k+".jpg")).write_bytes(raw)
+              proofs[k]={"artist":"Henry Ossawa Tanner","title":title,"date":date,"museum":"Smithsonian American Art Museum","object_id":inv,"object_url":page,"image_url":url,"image_size":[arr.shape[1],arr.shape[0]],"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"rights":"Museum record Free to use / Smithsonian Open Access; commercial release review pending","record_sha256":hashlib.sha256(html.encode()).hexdigest(),"local_name":k+".jpg"}
+              originals[k]=arr
+              print("SOURCE_PASS",k,proofs[k],flush=True)
+            except Exception as e:
+              errors[k]=str(e)
+              print("SOURCE_BLOCKED",k,str(e),flush=True)
+          (audit/"SOURCE_AUDIT.json").write_text(json.dumps({"source_pass":len(originals)==4,"sources":proofs,"errors":errors},ensure_ascii=False,indent=2))
+          assert len(originals)==4,"Four distinct museum paintings required; no low-resolution fallback"
+          def prep(cfg,out):
+            (out/"VERIFIED_MUSEUM_SOURCES.json").write_text(json.dumps(proofs,ensure_ascii=False,indent=2))
+            return originals,proofs
+          v.source_prep=prep
+          v.EPISODES[key]={"artist":"HENRY OSSAWA TANNER","title":"BETWEEN LIGHT AND SILENCE","hero":"angel","music":"calmant","sources":[],"min_sources":4,"sequence":[
+            ("angel",6.2,(.50,.50,1.2),(.50,.50,1.2),"Opening: entire moonlit composition"),
+            ("angel",6.8,(.30,.51,.86),(.25,.50,.79),"Pale angel against the blue hillside"),
+            ("angel",5.6,(.73,.65,.92),(.82,.78,.75),"Small group of shepherds in the lower right"),
+            ("atlas",7.4,(.50,.50,1.2),(.53,.48,1.2),"Expanse of the Atlas mountains"),
+            ("atlas",5.7,(.73,.66,.90),(.76,.70,.78),"Tiny figure and mountain scale"),
+            ("hay",6.2,(.50,.50,1.2),(.43,.48,.85),"Lavender sky and rounded haystack"),
+            ("hay",4.8,(.43,.48,.85),(.50,.50,1.2),"Quiet return to the entire field"),
+            ("emmaus",6.7,(.50,.50,1.2),(.52,.52,.83),"A lit table amid shadow and color"),
+            ("angel",8.1,(.50,.50,.90),(.50,.50,1.2),"Closing return to complete original and matching title")
+          ]}
+          v.main(key)
+          out=Path("output/artvision_five_v361")/key
+          qa=json.loads((out/"QA.json").read_text())
+          assert qa["complete_ffmpeg_decode"] and qa["V356_title_layout"] and qa["sources_count"]==4
+          qa.update(status="TECH_PASS_ARTISTIC_QA_PENDING",commercial_release="PENDING",published=False)
+          (out/"QA.json").write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credit="Henry Ossawa Tanner. All four authentic paintings: Smithsonian American Art Museum, free to use per individual object records. See VERIFIED_MUSEUM_SOURCES.json for exact inventories and hashes. "+ "Music: "+qa["music"]["title"]+" — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Private review only."
+          (out/"SOURCE_CREDITS.txt").write_text(credit)
+          posts={"Facebook":"Quattro dipinti, quattro modi di far emergere la luce dal silenzio. Henry Ossawa Tanner, tra paesaggi e scene intime.","Instagram":"Il blu della notte, il lilla dei campi, il chiarore di una tavola. Henry Ossawa Tanner e la sua luce.","TikTok":"Il colore cambia, la luce resta. Quattro opere autentiche di Henry Ossawa Tanner.","YouTube Shorts":"Between Light and Silence — un viaggio nella pittura di Henry Ossawa Tanner attraverso quattro originali dello Smithsonian."}
+          (out/"SOCIAL_4.txt").write_text("\n\n".join(p+": "+t+" #HenryOssawaTanner #ArtVision #ArtHistory #Arte\n"+credit for p,t in posts.items()))
+          pack=out/"ARTVISION_TANNER_MUSEUM_V1_COMPLETE.zip"
+          with zipfile.ZipFile(pack,"w",zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+            for f in out.iterdir():
+              if f.is_file() and f.suffix in [".mp4",".txt",".jpg",".json"]: z.write(f,f.name)
+          with zipfile.ZipFile(pack) as z: assert z.testzip() is None
+          print("TANNER_TECH_PASS",qa["android_sha256"],flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_TANNER_MUSEUM_V1_ANDROID
+          path: output/artvision_five_v361/tanner_museum/ARTVISION_TANNER_MUSEUM_V361_ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_TANNER_MUSEUM_V1_COMPLETE
+          path: output/artvision_five_v361/tanner_museum/
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_TANNER_MUSEUM_V1_SOURCE_AUDIT
+          path: output/tanner_preflight/SOURCE_AUDIT.json
+          if-no-files-found: warn
