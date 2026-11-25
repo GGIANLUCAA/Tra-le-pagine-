@@ -1,0 +1,32 @@
+const {planDayWithGate}=require('../tools/meta_social_daily_plan.cjs');
+function tests(planDay) {
+  const done=[];
+  const check=(ok,name)=>{if(!ok)throw Error(name);done.push(name)};
+  const gate=(c,l)=>({eligible:c.review===true&&!l.entries.some(e=>e.page_id===c.page_id&&["published","scheduled","in_flight","uncertain"].includes(e.status)&&(e.work_id===c.work_id||e.sha256===c.sha256)),errors:["fixture_rejected"]});
+  const day="2026-11-25";
+  const candidate=(i)=>({page_id:"123",work_id:"w"+i,sha256:String(i).repeat(64),variant:"Critico",key:"v"+i+".mp4",review:true});
+  const base={page_id:"123",limit:3,paused:false,page_health:"VERIFIED_OK",day,candidates:[1,2,3,4].map(candidate),ledger:{complete:true,entries:[]}};
+  const entry=(i,status,rome_day=day)=>({...candidate(i),status,rome_day});
+  const run=(patch={})=>planDay({...base,...patch},gate);
+  check(run().planned.length===3,"daily cap");
+  check(run({limit:2}).planned.length===2,"lower cap");
+  check(run({limit:4}).state==="BLOCKED","reject higher cap");
+  check(run({paused:true}).state==="BLOCKED","pause");
+  check(run({page_health:"UNKNOWN"}).state==="BLOCKED","unknown page health");
+  check(run({day:"2026-02-31"}).state==="BLOCKED","invalid calendar date");
+  check(run({ledger:{complete:false,entries:[]}}).state==="BLOCKED","incomplete ledger");
+  check(run({ledger:{complete:true,entries:[{}]}}).state==="BLOCKED","invalid entry");
+  check(run({ledger:{complete:true,entries:[entry(5,"published")]}}).planned.length===2,"published quota");
+  check(run({ledger:{complete:true,entries:[entry(5,"scheduled")]}}).planned.length===2,"scheduled quota");
+  check(run({ledger:{complete:true,entries:[entry(5,"uncertain","2026-11-24")]}}).state==="BLOCKED","uncertain from prior day");
+  check(run({ledger:{complete:true,entries:[entry(5,"in_flight")]}}).state==="BLOCKED","in flight");
+  check(run({ledger:{complete:true,entries:[entry(1,"published","2026-11-24")]}}).planned.every(x=>x.work_id!=="w1"),"past work duplicate");
+  check(run({candidates:[candidate(1),{...candidate(2),work_id:"w1"},candidate(3),candidate(4)]}).planned.map(x=>x.work_id).join(",")==="w1,w3,w4","within plan duplicate");
+  check(run({candidates:[{...candidate(1),page_id:"999"},candidate(2)]}).planned.length===1,"wrong page");
+  check(run({candidates:[{...candidate(1),review:false},candidate(2)]}).planned.length===1,"gate rejection");
+  check(run({ledger:{complete:true,entries:[entry(5,"published"),entry(6,"published"),entry(7,"scheduled")]}}).planned.length===0,"no remaining slots");
+  check(planDay(base,()=>{throw Error("fixture")}).state==="BLOCKED","gate exception");
+  return done;
+}
+const passed=tests(planDayWithGate);
+console.log(`${passed.length} planner unit tests passed (mock candidate gate)`);
