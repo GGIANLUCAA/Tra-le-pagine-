@@ -49,7 +49,10 @@ jobs:
           ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of json stage/reel.mp4
           ffmpeg -v error -xerror -i stage/reel.mp4 -map 0 -f null -
       - name: Schedule one Facebook Reel only after duplicate and cover checks
-        run: python3 -u tools/meta_facebook_reel_schedule_v1.py
+        run: |
+          python3 -m pip install --quiet requests pillow
+          python3 -m py_compile tools/meta_facebook_reel_schedule_v1.py
+          python3 -u tools/meta_facebook_reel_schedule_v1.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
