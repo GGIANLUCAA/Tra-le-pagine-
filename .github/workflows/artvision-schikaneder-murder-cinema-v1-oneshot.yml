@@ -13,7 +13,7 @@ concurrency:
 jobs:
   cinema:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,7 +38,8 @@ jobs:
           PY
       - name: Install existing renderer dependencies
         run: |
-          command -v ffmpeg
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -version | head -n 1
           python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
       - name: Verify exact original and licensed music before rendering
         run: |
