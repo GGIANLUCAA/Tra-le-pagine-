@@ -185,13 +185,14 @@ jobs:
                   else:
                       facts['cover']=name.rsplit('.',1)[0]+'.jpg'
                   if facts:metadata[name]=facts;count+=1
+                  # Guest metadata is filtered. It is not a complete R2 manifest.
+                  # Do not replace canonical metadata with this snapshot.
                   if count and count%5==0:
-                      api('POST','/manifest',data=json.dumps(metadata,ensure_ascii=False).encode('utf-8'))
-                      print('Metadata checkpoint:',count,flush=True)
+                      print('Metadata candidate checkpoint (read-only):',count,flush=True)
               except Exception as e:
                   failures+=1
                   print('WARNING processing',name,repr(e)[:200],flush=True)
-          print('Manifest:',api('POST','/manifest',data=json.dumps(metadata,ensure_ascii=False).encode('utf-8')),flush=True)
+          print('METADATA_WRITE_BLOCKED: guest snapshot is filtered; authenticated conditional merge required. No canonical manifest write.',flush=True)
           print('SUMMARY',{'processed':count,'failed':failures,'remaining':len(assets)-len(metadata),'metadata':len(metadata)},flush=True)
           if failures and not count:sys.exit(1)
           PY
