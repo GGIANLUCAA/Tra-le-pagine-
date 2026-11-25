@@ -1,0 +1,129 @@
+# One private render only, no schedule, no TTS, no publish.
+name: "ArtVision | Schikaneder | Murder in the House | one-shot Cinema"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-schikaneder-murder-cinema-v1-oneshot.yml"]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check owner selection and prevent duplicate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,os,urllib.request
+          from pathlib import Path
+          norm=lambda s:re.sub('[^a-z0-9]','',str(s).lower())
+          q=json.loads(Path('research/artvision_owner_selected_29_critico_future_20261122.json').read_text())
+          assert any(w.get('owner_selected') and norm(w.get('artist_as_chosen'))=='jakubschikaneder' and norm(w.get('title_as_chosen'))=='murderinthehouse' for w in q['works'])
+          reg=json.loads(Path('data/archivio-generale/opere.json').read_text())
+          assert not any('schikaneder' in norm(w.get('artist')) and 'murderinthehouse' in norm(w.get('title')) for w in reg['works']), 'Already recorded'
+          assert not list(Path('queue').glob('*schikaneder*murder*checkpoint*'))
+          u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_SCHIKANEDER_MURDER_V1_COMPLETE&per_page=100'
+          req=urllib.request.Request(u,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=25) as f: assert not json.load(f)['artifacts'],'Existing package'
+          PY
+      - name: Install existing renderer dependencies
+        run: |
+          command -v ffmpeg
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Verify exact original and licensed music before rendering
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,urllib.request,io,zipfile
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          sys.path.insert(0,'tools')
+          import artvision_five_new_cinema_v361 as v
+          code='schikaneder_murder'
+          root=Path('output/artvision_five_v361')/code
+          root.mkdir(parents=True,exist_ok=True)
+          page='https://commons.wikimedia.org/wiki/File:Jakub_Schikaneder_-_Murder_in_the_House.JPG'
+          url='https://upload.wikimedia.org/wikipedia/commons/8/86/Jakub_Schikaneder_-_Murder_in_the_House.JPG'
+          try:
+              req=urllib.request.Request(url,headers={'User-Agent':v.UA})
+              with urllib.request.urlopen(req,timeout=100) as f: raw=f.read(75000001)
+              assert len(raw)==70110261 and hashlib.sha1(raw).hexdigest()=='9f4745d96692ed357e8d2d6c454582d3b372003b','Original bytes mismatch'
+              Image.MAX_IMAGE_PIXELS=200000000
+              with Image.open(io.BytesIO(raw)) as im:
+                  assert im.size==(17212,10761)
+                  im.verify()
+              with Image.open(io.BytesIO(raw)) as im:
+                  im.thumbnail((6500,6500),Image.Resampling.LANCZOS)
+                  image=np.array(im.convert('RGB'))
+              proof={'title':'Murder in the House','artist':'Jakub Schikaneder','date':1890,'museum':'National Gallery Prague','object_id':'O 5736','dimensions_cm':[321,203],'object_url':'https://sbirky.ngprague.cz/en/dielo/CZE:NG.O_5736','source_page':page,'image_url':url,'image_size':[17212,10761],'working_pixels':[image.shape[1],image.shape[0]],'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'rights':'Artwork public domain; photograph explicitly dedicated to public domain by uploader Ophelia2 per file page, worldwide; private review only','source_gate':'PASS'}
+              (root/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'murder':proof},indent=2))
+              selected=v.select_music(title='Murder in the House',artist='Jakub Schikaneder',moods=['mysterious','somber'],pinned_track_id='the_descent',duration=46,catalog=v.load_catalog())
+              audio,mp=v.acquire_recording(selected['selected'],root/'soundtrack')
+              assert mp.get('license')=='CC BY 4.0' and mp.get('sha256')==v.sha(audio)
+              v.acquire_recording=lambda *args,**kwargs:(audio,mp)
+          except Exception as e:
+              (root/'BLOCKED_SOURCE_OR_MUSIC.json').write_text(json.dumps({'status':'BLOCKED','reason':str(e),'rendered':False,'published':False}))
+              raise
+          v.source_prep=lambda cfg,out:({'murder':image},{'murder':proof})
+          v.EPISODES[code]={'artist':'JAKUB SCHIKANEDER','title':'MURDER IN THE HOUSE','hero':'murder','music':'the_descent','sources':[],'min_sources':1,'sequence':[
+          ('murder',5.1,(.5,.5,1.25),(.5,.5,1.2),'Establish entire enclosed courtyard'),
+          ('murder',6.7,(.24,.44,.98),(.34,.51,.78),'Left side, gathering and architecture'),
+          ('murder',4.9,(.40,.59,.79),(.47,.62,.68),'Quiet inspection of the foreground'),
+          ('murder',6.4,(.52,.45,.82),(.60,.51,.70),'Across the gathering'),
+          ('murder',5.8,(.73,.52,.78),(.78,.58,.64),'Right-hand side and reactions'),
+          ('murder',5.2,(.72,.34,.84),(.58,.38,.96),'Architecture closes around the scene'),
+          ('murder',5.4,(.48,.63,.78),(.53,.58,.86),'Return to central foreground'),
+          ('murder',7.8,(.5,.5,1.02),(.5,.5,1.3),'Return to full painting with matching title')]}
+          v.main(code)
+          qa=json.loads((root/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['sources_count']==1
+          qa.update(version='V1',content_type='single_artwork_cinema_standard',artistic_review='PENDING',commercial_release='PENDING_FINAL_REVIEW',published=False)
+          (root/'QA.json').write_text(json.dumps(qa,indent=2))
+          credits=f"Jakub Schikaneder — Murder in the House (1890), National Gallery Prague O 5736. Artwork and photographic source public domain; photograph attribution: Ophelia2, {page}. Music: {mp['title']} — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Crops and audio edits only. Private review."
+          (root/'SOURCE_CREDITS.txt').write_text(credits)
+          posts={'Facebook':'Un cortile, un gruppo di persone e un silenzio che pesa. Nel dipinto di Schikaneder la composizione guida lo sguardo attraverso le reazioni umane.','Instagram':'Ombre, architettura, volti: un racconto dipinto nel 1890. Osserva i dettagli di Jakub Schikaneder.','TikTok':'Una scena immobile, tanti sguardi diversi: scopri come Schikaneder costruisce la tensione con la pittura.','YouTube Shorts':'Murder in the House — Jakub Schikaneder (1890). Esplorazione cinematografica della tela della National Gallery Prague.'}
+          (root/'SOCIAL_4.txt').write_text('\n\n'.join(k+': '+p+' #ArtVision #ArtHistory #Schikaneder #Arte' for k,p in posts.items())+'\n\n'+credits)
+          full=root/'ARTVISION_SCHIKANEDER_MURDER_V361_FULLHD.mp4'
+          android=root/'ARTVISION_SCHIKANEDER_MURDER_V361_ANDROID.mp4'
+          assert qa['fullhd_sha256']==v.sha(full) and qa['android_sha256']==v.sha(android)
+          extras=[root/n for n in ['COVER_9x16.jpg','COVER_4x5.jpg','QA_CONTACT_SHEET.jpg','QA.json','SOURCE_CREDITS.txt','SOCIAL_4.txt','VERIFIED_MUSEUM_SOURCES.json']]
+          for name,files in [('ARTVISION_SCHIKANEDER_MURDER_V1_ANDROID.zip',[android,*extras]),('ARTVISION_SCHIKANEDER_MURDER_V1_COMPLETE.zip',[full,android,*extras])]:
+              with zipfile.ZipFile(root/name,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+                  for p in files:z.write(p,p.name)
+              with zipfile.ZipFile(root/name) as z: assert z.testzip() is None
+          print('NEW_PRIVATE_MP4',json.dumps({'duration':qa['duration'],'android_sha256':v.sha(android),'fullhd_sha256':v.sha(full),'zip_crc':'PASS','no_tts':True,'published':False}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_SCHIKANEDER_MURDER_V1_ANDROID
+          path: output/artvision_five_v361/schikaneder_murder/*ANDROID.mp4
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_SCHIKANEDER_MURDER_V1_COMPLETE
+          path: |
+            output/artvision_five_v361/schikaneder_murder/*V1_COMPLETE.zip
+            output/artvision_five_v361/schikaneder_murder/*V1_ANDROID.zip
+          if-no-files-found: error
+          retention-days: 30
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_SCHIKANEDER_MURDER_V1_QA
+          path: |
+            output/artvision_five_v361/schikaneder_murder/QA.json
+            output/artvision_five_v361/schikaneder_murder/QA_CONTACT_SHEET.jpg
+            output/artvision_five_v361/schikaneder_murder/VERIFIED_MUSEUM_SOURCES.json
+            output/artvision_five_v361/schikaneder_murder/BLOCKED_SOURCE_OR_MUSIC.json
+          if-no-files-found: warn
