@@ -215,6 +215,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_stabrowski_v1_delivered_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_stabrowski_v1_delivered_20261123.json) | supporto | n.d. |
 | [queue/artvision_title_safe_test_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_title_safe_test_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_toorop_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_toorop_v1_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_turner_cleveland_fire_critico_v381_tf_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_turner_cleveland_fire_critico_v381_tf_dispatch.json) | supporto | n.d. |
 | [queue/artvision_v361_five_delivered_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v361_five_delivered_20261122.json) | supporto | n.d. |
 | [queue/artvision_v361_recovery2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v361_recovery2_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_v361_recovery_two_compact_delivery_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v361_recovery_two_compact_delivery_20261122.json) | supporto | n.d. |
