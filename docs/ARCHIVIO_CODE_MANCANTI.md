@@ -91,6 +91,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_bellows_cliff_critico_v378_bc_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bellows_cliff_critico_v378_bc_dispatch.json) | supporto | n.d. |
 | [queue/artvision_bierstadt_buffalo_critico_v382_bb_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bierstadt_buffalo_critico_v382_bb_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_bierstadt_buffalo_critico_v382_bb_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bierstadt_buffalo_critico_v382_bb_dispatch.json) | supporto | n.d. |
+| [queue/artvision_bierstadt_buffalo_v382_bb_direct_delivery_20261126.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bierstadt_buffalo_v382_bb_direct_delivery_20261126.json) | supporto | n.d. |
 | [queue/artvision_bierstadt_buffalo_v382_bb_private_delivery_20261126.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bierstadt_buffalo_v382_bb_private_delivery_20261126.json) | supporto | n.d. |
 | [queue/artvision_bocklin_plague_critico_v373_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_plague_critico_v373_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_bocklin_plague_critico_v373_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_plague_critico_v373_dispatch.json) | supporto | n.d. |
