@@ -1,7 +1,7 @@
 {
   "date": "2026-11-25",
-  "status": "ARTIFACT_ONLY_PRIVATE_PREVIEW_LINKS_PROVIDED",
-  "technical_evidence": "Renderer logs report full decode and ZIP CRC PASS; independent local inspection unavailable this cycle",
+  "status": "DIRECT_ANDROID_MP4_DELIVERED_PRIVATE_CHAT",
+  "technical_evidence": "Independent local SHA256 matches all 3 renderer manifests; ZIP CRC and complete FFmpeg audio/video decode pass all three, 720x1280 H264 AAC 30fps.",
   "artistic_review": "PENDING",
   "commercial_release": "PENDING",
   "published": false,
@@ -13,7 +13,12 @@
       "android_artifact_id": 15026096868,
       "complete_artifact_id": 15026571572,
       "duration_s": 48.4,
-      "android_sha256": "3ce49726214f130b04c2fbcbcabb555e92289891735e50b7d708946e7cf8462b"
+      "android_sha256": "3ce49726214f130b04c2fbcbcabb555e92289891735e50b7d708946e7cf8462b",
+      "android_bytes": 10316292,
+      "direct_mp4_delivered": true,
+      "technical_qa_pass": true,
+      "permanent_r2_verified": false,
+      "do_not_rerender_without_defect": true
     },
     {
       "artist": "Eugène Boudin",
@@ -22,7 +27,12 @@
       "android_artifact_id": 15026621267,
       "complete_artifact_id": 15026781160,
       "duration_s": 43.1,
-      "android_sha256": "2fe393d02e4d96b7028a081c325297744e6b5011bd96b532277aa238c41cada7"
+      "android_sha256": "2fe393d02e4d96b7028a081c325297744e6b5011bd96b532277aa238c41cada7",
+      "android_bytes": 5103138,
+      "direct_mp4_delivered": true,
+      "technical_qa_pass": true,
+      "permanent_r2_verified": false,
+      "do_not_rerender_without_defect": true
     },
     {
       "artist": "Ferdinand Hodler",
@@ -32,7 +42,12 @@
       "complete_artifact_id": 15029543239,
       "duration_s": 43.3,
       "android_sha256": "315c1c55524c92b4f2ae9d36db1ee8037a6e033be3bdc23ae15f431009481a12",
-      "social_nudity_review": "REQUIRED"
+      "social_nudity_review": "REQUIRED",
+      "android_bytes": 6744650,
+      "direct_mp4_delivered": true,
+      "technical_qa_pass": true,
+      "permanent_r2_verified": false,
+      "do_not_rerender_without_defect": true
     }
   ]
 }
