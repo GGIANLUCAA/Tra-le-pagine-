@@ -1,0 +1,21 @@
+# Facebook / visionevideo — controllo obbligatorio prima della pubblicazione (25/11/2026)
+
+Scope: solo Facebook, pagina 1510949542095441. Nessun nuovo cron, nessuna spesa, niente Instagram. Non confondere upload riuscito, finish accettato, programmazione verificata, pubblicazione e riproduzione pubblica.
+
+## Gate editoriali e tecnici
+- Usare solo MP4 esatto verificato con SHA-256, decodifica completa, audio/video, verticale 9:16, titolo/artist/anno corretti, fonti autentiche. Per il nuovo export Facebook preferire 1080x1920 H.264 yuv420p/AAC, 24–30 fps, faststart; verificare i limiti effettivi dell'API prima dell'invio. Non forzare una durata artistica unica.
+- Apertura 0–3 s: opera riconoscibile, dettaglio significativo; evitare intro con quadro piccolo e cornici nere eccessive per la variante social. Sottotitoli italiani corretti per i narrati, ove supportati; non alterare master.
+- Audio misurato e ascoltato: riferimento iniziale -16/-18 LUFS integrati, picco reale <= -1 dBTP, non un requisito ufficiale Facebook. Voce e regia originali preservate.
+- Copertina autentica separata 9:16, titolo/artist/anno leggibili anche in griglia, senza marchio, verificare effettivo thumbnail preferito e anteprima nel player.
+- Conservare origine, licenza esatta e commerciale, attribuzione completa e modifiche di immagine/audio; nessuna pubblicazione con PENDING o fonti musicali non documentate. CC0 e CC BY non garantiscono assenza di falsi claim Meta. Verificare eventuali limitazioni e nudità. Dichiarare AI realistico quando richiesto; non omettere disclosure.
+- Descrizioni naturali specifiche per opera, parole chiave e massimo 5 hashtag tematici come test iniziale; mantenere i link obbligatori per attribuzione. No engagement bait, hashtag generici a cascata, promozioni a pagamento o watermark.
+- Prima di inviare: controllo duplicati, audience pubblica solo se autorizzata, nessuna restrizione involontaria, corretto fuso Europe/Rome, verifica in bozza e riproduzione reale quando possibile. Non finalizzare SCHEDULED se processing non confermato. Dopo l'operazione leggere il post e il video per ID, verificare la data effettiva e lo stato nella Planner; nessun retry cieco.
+- Dopo pubblicazione confrontare a 24h/72h/7gg reach, visualizzazioni, secondi medi, retention, condivisioni, follower e indicatori di monetizzazione disponibili. Nessun valore inventato. Frequenza target 3/giorno solo se QA superato.
+
+## Audit batch
+- Dadd Cinema V2: originale 49.29 s 720x1280 24 fps, -29.6 LUFS; copia di revisione privata -16.6 LUFS, picco -7.9 dBTP. Foto Sailko CC BY 3.0; registro territoriale PENDING. Non pubblicare finché gate non chiuso.
+- Simberg Critico Museum V218: 118.85 s 720x1280 20 fps, -26.5 LUFS; copia privata -17.4 LUFS, picco -1.4 dBTP. Apertura museo debole per social; scena non Ateneum, foto Daniel Naber CC BY 4.0, voce Gacrux; provenienza/licenza soundtrack del master non conclusa. Museo nazionale offre fonte CC0 alternativa, non prova che il master usi quei medesimi byte. Preferire variante breve Standard dopo clearance e export verificato.
+- Le Sidaner Cinema V1: 46 s 1080x1920 30 fps, -16.5 LUFS, -2.1 dBTP; CMA 2011.73 CC0, Calmant Kevin MacLeod CC BY 4.0 con crediti. Primo piano orizzontale piccolo nei primi secondi: miglioramento editoriale futuro. Upload e finish SCHEDULED accettati in run 45607712526, readback orario non confermato. Planner mostra post 1619070130021724, ore 06:54 senza fuso, stato Adesso, anteprima non riproducibile; non interpretare come 20:45 confermato o pubblicato. HOLD su ulteriore invio fino a riconciliazione.
+- Le copie audio sono nel workspace chat, non ancora distribuite né sincronizzate su GitHub. Audit visivo a fotogrammi campione; nessun claim di ascolto integrale o QA umano completo.
+
+Fonti: https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/ ; https://about.fb.com/ltam/news/2025/07/combatiendo-el-contenido-no-original-para-proteger-y-potenciar-a-los-creadores-en-facebook/ ; https://developers.facebook.com/docs/graph-api/reference/page/video_reels/ ; https://www.clevelandart.org/art/2011.73 ; https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100859 ; https://www.finna.fi/Record/kansallisgalleria.0A48459FA177256B62CC6FD2D340317E .
