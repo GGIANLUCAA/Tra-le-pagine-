@@ -71,7 +71,7 @@ jobs:
               with Image.open(io.BytesIO(raw)) as im: image=np.array(im.convert('RGB'))
               proof={**config['artwork'],'source_page':config['artwork']['secondary_page'],'image_url':url,'image_size':checkpoint['source']['pixels'],'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'rights':config['artwork']['photo_license'],'source_gate':'PASS'}
               (root/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'garden':proof},indent=2))
-              selected=v.select_music(title='The Garden of the Hesperides',artist='Frederic Leighton',moods=['dreamlike','serene'],pinned_track_id='calmant',duration=48,catalog=v.load_catalog())
+              selected=v.select_music(title='The Garden of the Hesperides',artist='Frederic Leighton',moods=['dreamlike','mysterious'],pinned_track_id='calmant',duration=48,catalog=v.load_catalog())
               audio,mp=v.acquire_recording(selected['selected'],root/'soundtrack')
               assert mp.get('license')=='CC BY 4.0' and mp.get('sha256')==v.sha(audio)
               v.acquire_recording=lambda *args,**kwargs:(audio,mp)
