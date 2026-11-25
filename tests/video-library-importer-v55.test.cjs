@@ -56,6 +56,19 @@ async function main(){
  assert((await response.json()).exists);
  response=await request(link(video,'PROJECT_V13.json',hash),content);
  assert.equal(response.status,200);
+ const canonicalKey='catalog/info.json';
+ const canonical=Buffer.from(JSON.stringify({[video]:{duration:42,cover:'test.jpg'},'PRIVATE_REVIEW.mp4':{duration:55,rightsStatus:'pending'}}));
+ data.set(canonicalKey,canonical);
+ for(const snapshot of [{[video]:{duration:42}}, {}, {'NEW_UNVERIFIED.mp4':{duration:42}}]){
+   response=await request('https://example.test/manifest',JSON.stringify(snapshot));
+   assert.equal(response.status,409,'Legacy snapshot must be rejected');
+   assert.equal((await response.json()).code,'METADATA_REPLACEMENT_BLOCKED');
+   assert.deepEqual(data.get(canonicalKey),canonical,'Canonical manifest must remain byte-identical');
+ }
+ response=await request('https://example.test/manifest','not JSON');
+ assert.equal(response.status,400);
+ assert.deepEqual(data.get(canonicalKey),canonical);
+ console.log('PASS: incomplete, empty and unverified manifest replacements rejected; existing bytes preserved');
  console.log('PASS: V55 attachments hash-checked, scoped to MP4 and conflict-safe (mock auth only)');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
