@@ -96,6 +96,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_bruegel_saul_critico_v377_bs_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bruegel_saul_critico_v377_bs_dispatch.json) | supporto | n.d. |
 | [queue/artvision_church_heart_andes_critico_v348_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_church_heart_andes_critico_v348_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_cole_destruction_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_destruction_critico_v350_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_cole_titans_goblet_critico_v379_tc_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_titans_goblet_critico_v379_tc_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_cole_titans_goblet_critico_v379_tc_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_titans_goblet_critico_v379_tc_dispatch.json) | supporto | n.d. |
 | [queue/artvision_cranach_fountain_critico_v364_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cranach_fountain_critico_v364_dispatch.json) | supporto | n.d. |
 | [queue/artvision_csontvary_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_csontvary_v1_launch_20261122.json) | supporto | n.d. |
