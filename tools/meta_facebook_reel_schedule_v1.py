@@ -32,6 +32,9 @@ def stop(reason):
     save()
     raise SystemExit(1)
 save()
+# Owner prepublication audit: one existing Meta post requires reconciliation.
+# This fixed batch must never send a second upload or finish request.
+stop("HOLD: existing Facebook post 1619070130021724; reconcile visibility, playback and schedule before any further writes")
 version=os.environ.get("META_GRAPH_API_VERSION","")
 user=os.environ.get("META_USER_ACCESS_TOKEN2","")
 if os.environ.get("META_PAGE_ID")!=PAGE or not re.fullmatch(r"v\d+\.\d+",version) or not user:
