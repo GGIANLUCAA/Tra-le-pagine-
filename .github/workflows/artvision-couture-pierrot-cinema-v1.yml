@@ -1,0 +1,124 @@
+name: "ArtVision EXTRA | Couture | Pierrot in Criminal Court"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-couture-pierrot-cinema-v1.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-couture-pierrot-cinema-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check archive and existing artifact before rendering
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,os,urllib.request
+          from pathlib import Path
+          norm=lambda s:re.sub(r'[^a-z0-9]','',str(s).lower())
+          j=json.loads(Path('data/archivio-generale/opere.json').read_text())
+          assert not any('couture' in norm(w.get('artist','')) and 'pierrotincriminalcourt' in norm(w.get('title','')) for w in j['works'])
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_COUTURE_PIERROT_V1_ANDROID&per_page=100',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=30) as r: assert not json.load(r)['artifacts'],'Existing artifact, do not duplicate'
+          assert not json.loads(Path('queue/artvision_monografie_19_owner_20261122.json').read_text())['format']['publish']
+          PY
+      - name: Free video tools
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Verify institutional original and render distinct silent Cinema
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,zipfile
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,'tools')
+          import artvision_five_new_cinema_v361 as v
+          code='couture_pierrot'
+          source_out=Path('output/artvision_couture_source');source_out.mkdir(parents=True,exist_ok=True)
+          errors=[]
+          try:
+              m=v.cma('1980.250')
+              assert 'couture' in m['artist'].lower() and 'pierrot in criminal court' in m['title'].lower()
+              assert m['rights']=='CMA CC0; share_license_status=CC0'
+              urls=list(dict.fromkeys([m['image_url'],'https://openaccess-cdn.clevelandart.org/1980.250/1980.250_print.jpg']))
+              for url in urls[:2]:
+                  try:
+                      raw=v.get(url,75000000)
+                      with Image.open(io.BytesIO(raw)) as im: im.verify()
+                      with Image.open(io.BytesIO(raw)) as im:
+                          w,h=im.size
+                          assert min(w,h)>=1800 and max(w,h)>=2500 and len(raw)>150000
+                          image=np.array(im.convert('RGB'))
+                      m.update(image_url=url,image_size=[w,h],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='CC0',source_gate='PASS')
+                      break
+                  except Exception as e: errors.append(str(e)[:350])
+              else: raise RuntimeError('All institution original candidates failed')
+          except Exception as e:
+              (source_out/'SOURCE_AUDIT.json').write_text(json.dumps({'status':'BLOCKED','errors':errors+[str(e)],'published':False}))
+              raise
+          (source_out/'SOURCE_AUDIT.json').write_text(json.dumps(m,indent=2))
+          def prep(cfg,folder):
+              (folder/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'storm':m},indent=2))
+              return {'storm':image},{'storm':m}
+          v.source_prep=prep
+          v.EPISODES[code]={'artist':'THOMAS COUTURE','title':'PIERROT IN CRIMINAL COURT','hero':'storm','music':'myst_on_the_moor','sources':[],'min_sources':1,'sequence':[
+              ('storm',5.2,(.45,.58,.75),(.45,.58,.75),'Open on dejected Pierrot in white'),
+              ('storm',7.8,(.45,.58,.75),(.73,.46,.68),'Follow the theatrical gesture of Harlequin'),
+              ('storm',5.6,(.54,.75,.65),(.41,.80,.63),'Examine the evidence scattered across the courtroom floor'),
+              ('storm',8.4,(.40,.76,.70),(.49,.27,.66),'Ascend from the evidence toward the sleepy judges'),
+              ('storm',6.1,(.49,.27,.66),(.30,.48,.72),'Contrast the judges with the accusers'),
+              ('storm',10.3,(.45,.58,.75),(.50,.50,1.25),'Return from Pierrot to the entire satirical scene')]}
+          v.main(code)
+          out=Path('output/artvision_five_v361')/code
+          qa=json.loads((out/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['sources_count']==1 and qa['scene_count']==6
+          qa.update(version='V1',content_type='single_artwork_cinema_standard',artistic_review='PENDING',commercial_release='PENDING_FINAL_REVIEW',published=False)
+          (out/'QA.json').write_text(json.dumps(qa,indent=2))
+          # No brand text on covers, only title and artist: shared V356 layout; regenerate no paintings.
+          credits=f"Pierrot in Criminal Court — Thomas Couture, c. 1864–70. Cleveland Museum of Art, 1980.250. Original reproduction CC0: {m['object_url']}. Music: {qa['music']['title']} — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Camera crops and audio edits only. Private review."
+          (out/'SOURCE_CREDITS.txt').write_text(credits)
+          captions={'Facebook':'Pierrot è accusato di aver rubato del cibo. Arlecchino lo difende, mentre i giudici dormono. Thomas Couture trasforma un tribunale in una satira della giustizia.','Instagram':'Un Pierrot sconsolato, un avvocato teatrale e due giudici assopiti. Thomas Couture, circa 1864–70.','TikTok':'Guardate i giudici sullo sfondo: la satira di Couture è tutta lì.','YouTube Shorts':'Pierrot in Criminal Court — Thomas Couture, c. 1864–70. La satira teatrale del Cleveland Museum of Art.'}
+          (out/'SOCIAL_4.txt').write_text('\n\n'.join(k+': '+v+' #Arte #ArtHistory #ThomasCouture #Pierrot' for k,v in captions.items())+'\n\n'+credits)
+          android=out/'ARTVISION_COUTURE_PIERROT_V361_ANDROID.mp4'
+          full=out/'ARTVISION_COUTURE_PIERROT_V361_FULLHD.mp4'
+          assert v.sha(android)==qa['android_sha256'] and v.sha(full)==qa['fullhd_sha256']
+          zpath=out/'ARTVISION_COUTURE_PIERROT_V1_COMPLETE.zip'
+          with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+              for p in (android,full,*[out/n for n in ['COVER_9x16.jpg','COVER_4x5.jpg','QA_CONTACT_SHEET.jpg','QA.json','SOURCE_CREDITS.txt','SOCIAL_4.txt','VERIFIED_MUSEUM_SOURCES.json']]): z.write(p,p.name)
+          with zipfile.ZipFile(zpath) as z: assert z.testzip() is None
+          print('COUTURE_REAL_MP4_TECH_PASS',json.dumps({'duration':qa['duration'],'sha256':qa['android_sha256'],'zip_sha256':v.sha(zpath),'run':__import__('os').environ['GITHUB_RUN_ID']}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_COUTURE_PIERROT_V1_ANDROID
+          path: output/artvision_five_v361/couture_pierrot/*ANDROID.mp4
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_COUTURE_PIERROT_V1_COMPLETE
+          path: output/artvision_five_v361/couture_pierrot/*V1_COMPLETE.zip
+          compression-level: 0
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_COUTURE_PIERROT_V1_SOURCE_QA
+          path: |
+            output/artvision_couture_source/SOURCE_AUDIT.json
+            output/artvision_five_v361/couture_pierrot/QA.json
+            output/artvision_five_v361/couture_pierrot/QA_CONTACT_SHEET.jpg
+          if-no-files-found: warn
