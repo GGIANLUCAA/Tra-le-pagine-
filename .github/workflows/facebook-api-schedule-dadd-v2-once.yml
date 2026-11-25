@@ -1,0 +1,174 @@
+name: Facebook API - schedule Dadd V2 once
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/facebook-api-schedule-dadd-v2-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-facebook-dadd-v2-20261126
+  cancel-in-progress: false
+jobs:
+  schedule:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
+    steps:
+      - name: Retrieve exact existing Dadd V2 master
+        run: |
+          mkdir -p stage
+          gh run download 43179536522 --repo "$GITHUB_REPOSITORY" --name ARTVISION_OWNER_DADD_FAIRY_FELLER_FRAMEFREE_V2 --dir stage
+          echo 'e4b3ac240cbb04f039f66b9d64f278890b2e28fb35102b4fdd337bc44dd966bb  stage/VIDEO_REVIEW.mp4' | sha256sum -c -
+          echo '6fcd75dcd552a6f6455e43c718f869b5fce63752a53fa54252b6e3742dd42889  stage/ORIGINAL_ARTWORK.jpg' | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python3 -m pip install --quiet requests pillow
+          ffmpeg -v error -xerror -i stage/VIDEO_REVIEW.mp4 -map 0 -f null -
+          ffmpeg -v error -i stage/VIDEO_REVIEW.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -movflags +faststart stage/reel.mp4
+          ffmpeg -v error -xerror -i stage/reel.mp4 -map 0 -f null -
+      - name: Verify and schedule exact Dadd only
+        run: |
+          python3 -u - <<'PY'
+          import os,re,json,time,hashlib
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from urllib.parse import urlparse
+          import requests
+          from PIL import Image, ImageOps, ImageDraw, ImageFont
+          P='1510949542095441'
+          W=datetime(2026,11,26,12,30,tzinfo=ZoneInfo('Europe/Rome'))
+          ts=int(W.timestamp())
+          stage=Path('stage')
+          rec={'artist':'Richard Dadd','requested_time':W.isoformat(),'state':'PREFLIGHT','video_id':None,'schedule_verified':False,'owner_rights_confirmation':True}
+          def save(state):
+              rec['state']=state
+              (stage/'receipt.json').write_text(json.dumps(rec,indent=2))
+              print('STATE',state,flush=True)
+          def stop(reason):
+              rec['blocker']=reason
+              save(rec['state'])
+              raise SystemExit(1)
+          save('PREFLIGHT')
+          version=os.environ.get('META_GRAPH_API_VERSION','')
+          user=os.environ.get('META_USER_ACCESS_TOKEN2','')
+          if os.environ.get('META_PAGE_ID')!=P or not user or not re.fullmatch(r'v\d+\.\d+',version):
+              stop('Configuration missing')
+          if ts-time.time()<900:
+              stop('Scheduled time too close or passed')
+          def graph(method,path,token,**kwargs):
+              try:
+                  r=requests.request(method,'https://graph.facebook.com/'+version+'/'+path,headers={'Authorization':'Bearer '+token},timeout=50,allow_redirects=False,**kwargs)
+                  j=r.json()
+                  if not r.ok or 'error' in j:
+                      e=j.get('error',{})
+                      print('API_ERROR',path,r.status_code,e.get('code'),e.get('error_subcode'))
+                      return None
+                  return j
+              except (requests.RequestException,ValueError):
+                  print('API_TRANSPORT_ERROR',path)
+                  return None
+          a=graph('GET','me/accounts',user,params={'fields':'id,access_token','limit':100})
+          matches=[x for x in (a or {}).get('data',[]) if str(x.get('id'))==P and x.get('access_token')]
+          if len(matches)!=1: stop('Page token unavailable')
+          token=matches[0]['access_token']
+          print('::add-mask::'+token)
+          if str((graph('GET','me',token,params={'fields':'id'}) or {}).get('id'))!=P: stop('Page identity mismatch')
+          def scan(edge):
+              cursor=None
+              found=[]
+              for _ in range(10):
+                  args={'fields':'id,message,created_time,scheduled_publish_time','limit':100}
+                  if cursor: args['after']=cursor
+                  data=graph('GET',P+'/'+edge,token,params=args)
+                  if not data or not isinstance(data.get('data'),list): return None
+                  for p in data['data']:
+                      msg=str(p.get('message','')).casefold()
+                      if 'richard dadd' in msg or 'fairy feller' in msg: found.append(p)
+                  pg=data.get('paging',{})
+                  if not pg.get('next'): return found
+                  cursor=pg.get('cursors',{}).get('after')
+                  if not cursor: return None
+              return None
+          for edge in ('scheduled_posts','published_posts'):
+              rows=scan(edge)
+              if rows is None: stop('Duplicate check incomplete: '+edge)
+              if rows:
+                  rec['existing_post_ids']=[p.get('id') for p in rows]
+                  stop('Existing matching content; no upload')
+          rec['sha256_export']=hashlib.sha256((stage/'reel.mp4').read_bytes()).hexdigest()
+          # Real source photo, painting-only crop; no generative image or logo.
+          with Image.open(stage/'ORIGINAL_ARTWORK.jpg') as source:
+              art=source.convert('RGB').crop((420,488,2610,3370))
+          cover=ImageOps.fit(art,(1080,1920),Image.Resampling.LANCZOS,centering=(.5,.5))
+          d=ImageDraw.Draw(cover)
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          for label,y,size in [('THE FAIRY FELLER',230,69),("’S MASTER-STROKE",318,62),('Richard Dadd',425,46),('1855–1864',490,34)]:
+              f=ImageFont.truetype(font,size)
+              b=d.textbbox((0,0),label,font=f)
+              width=b[2]-b[0]; height=b[3]-b[1]
+              x=(1080-width)//2
+              d.rounded_rectangle((x-22,y-12,x+width+22,y+height+12),radius=9,fill='#161616')
+              d.text((x,y-b[1]),label,font=f,fill='#ffffff')
+          cover.save(stage/'cover.jpg',quality=94)
+          desc="Un mondo minuscolo, popolato da creature che sembrano nascondersi tra ogni filo d’erba. Richard Dadd lavorò per anni a questo dipinto senza completarlo. Più lo osservi, più emergono dettagli inattesi.\n\nThe Fairy Feller’s Master-Stroke (1855–1864), Richard Dadd — Tate Britain, T00598. Foto Sailko, CC BY 3.0, ritaglio e montaggio: https://commons.wikimedia.org/wiki/File:Richard_dadd,_il_colpo_da_maestro_del_cantastorie,_1855-64,_01.jpg — https://creativecommons.org/licenses/by/3.0/ . Musica originale sintetizzata nel progetto.\n\n#RichardDadd #ArtHistory #Arte #Pittura #VisioneVideo"
+          save('START_REQUEST')
+          a=graph('POST',P+'/video_reels',token,data={'upload_phase':'start'})
+          if not a: stop('Start uncertain; do not rerun')
+          vid=str(a.get('video_id','')); url=str(a.get('upload_url',''))
+          if not vid.isdecimal() or urlparse(url).scheme!='https' or urlparse(url).hostname!='rupload.facebook.com': stop('Unexpected upload target')
+          rec['video_id']=vid
+          save('UPLOAD_SESSION_CREATED')
+          try:
+              with (stage/'reel.mp4').open('rb') as f:
+                  r=requests.post(url,headers={'Authorization':'OAuth '+token,'offset':'0','file_size':str((stage/'reel.mp4').stat().st_size),'Content-Type':'application/octet-stream'},data=f,timeout=180,allow_redirects=False)
+                  ok=r.ok and r.json().get('success')
+          except (requests.RequestException,ValueError): stop('Upload uncertain; do not rerun')
+          if not ok: stop('Upload not accepted')
+          save('MP4_UPLOAD_ACCEPTED')
+          for _ in range(18):
+              s=(graph('GET',vid,token,params={'fields':'status'}) or {}).get('status',{})
+              if isinstance(s,dict):
+                  proc=s.get('processing_phase',{})
+                  if s.get('video_status')=='error' or proc.get('status')=='error': stop('Processing error')
+                  if s.get('video_status')=='ready' or proc.get('status')=='complete': break
+              time.sleep(5)
+          with (stage/'cover.jpg').open('rb') as f:
+              c=graph('POST',vid+'/thumbnails',token,data={'is_preferred':'true'},files={'source':('cover.jpg',f,'image/jpeg')})
+          thumbs=graph('GET',vid+'/thumbnails',token,params={'fields':'id,is_preferred','limit':100}) if c else None
+          if not c or not (c.get('success') or c.get('id')) or not any(t.get('is_preferred') and (not c.get('id') or str(t.get('id'))==str(c.get('id'))) for t in (thumbs or {}).get('data',[])):
+              stop('Cover not independently verified; retain video ID, no finish')
+          rec['cover']='PREFERRED_CONFIRMED'
+          if ts-time.time()<600: stop('Requested time no longer valid')
+          save('FINISH_REQUEST_SCHEDULED')
+          f=graph('POST',P+'/video_reels',token,data={'upload_phase':'finish','video_id':vid,'video_state':'SCHEDULED','scheduled_publish_time':str(ts),'title':"The Fairy Feller's Master-Stroke — Richard Dadd",'description':desc})
+          if not f or not f.get('success'): stop('Finish uncertain; inspect ID before any further write')
+          save('META_SCHEDULED_ACCEPTED')
+          for _ in range(12):
+              rows=scan('scheduled_posts')
+              for p in rows or []:
+                  try: actual=int(p.get('scheduled_publish_time',0))
+                  except (ValueError,TypeError): continue
+                  if actual==ts:
+                      rec['post_id']=p.get('id')
+                      rec['schedule_verified']=True
+                      save('SCHEDULE_CONFIRMED')
+                      raise SystemExit(0)
+              time.sleep(5)
+          stop('Meta accepted; independent schedule readback unconfirmed; no retry')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: META_FACEBOOK_DADD_V2_RECEIPT
+          path: |
+            stage/receipt.json
+            stage/cover.jpg
+          if-no-files-found: ignore
