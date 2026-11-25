@@ -95,6 +95,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_bruegel_saul_critico_v377_bs_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bruegel_saul_critico_v377_bs_dispatch.json) | supporto | n.d. |
 | [queue/artvision_church_heart_andes_critico_v348_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_church_heart_andes_critico_v348_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_cole_destruction_critico_v350_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_destruction_critico_v350_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_cole_titans_goblet_critico_v379_tc_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cole_titans_goblet_critico_v379_tc_dispatch.json) | supporto | n.d. |
 | [queue/artvision_cranach_fountain_critico_v364_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cranach_fountain_critico_v364_dispatch.json) | supporto | n.d. |
 | [queue/artvision_csontvary_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_csontvary_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_dual_format_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_dual_format_s01_20261028.json) | supporto | n.d. |
@@ -140,6 +141,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_leighton_hesperides_critico_v375_lh_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_leighton_hesperides_critico_v375_lh_dispatch.json) | supporto | n.d. |
 | [queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_complete_checkpoint_20261123.json) | checkpoint | n.d. |
 | [queue/artvision_linnell_noah_critico_v367_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_linnell_noah_critico_v367_dispatch.json) | supporto | n.d. |
+| [queue/artvision_martin_ruins_v1_private_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_martin_ruins_v1_private_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_monografie_19_owner_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monografie_19_owner_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_monograph_martini_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_monograph_martini_launch_20261122.json) | supporto | n.d. |
