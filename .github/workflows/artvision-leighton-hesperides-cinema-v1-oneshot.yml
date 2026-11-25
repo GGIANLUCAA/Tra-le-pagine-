@@ -1,0 +1,132 @@
+# One private render only, no schedule, no TTS, no publish.
+name: "ArtVision | Leighton | The Garden of the Hesperides | one-shot Cinema"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-leighton-hesperides-cinema-v1-oneshot.yml"]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check owner selection and prevent duplicate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,os,urllib.request
+          from pathlib import Path
+          norm=lambda s:re.sub('[^a-z0-9]','',str(s).lower())
+          q=json.loads(Path('research/artvision_owner_selected_29_critico_future_20261122.json').read_text())
+          assert any(w.get('owner_selected') and norm(w.get('artist_as_chosen'))=='fredericleighton' and norm(w.get('title_as_chosen'))=='thegardenofthehesperides' for w in q['works'])
+          reg=json.loads(Path('data/archivio-generale/opere.json').read_text())
+          for w in reg['works']:
+              if 'leighton' in norm(w.get('artist')) and 'hesperides' in norm(w.get('title')):
+                  assert w['variants']['cinema_standard']['state']=='non_documentato' and not w['variants']['cinema_standard']['evidence'], 'Cinema already documented'
+          assert not list(Path('queue').glob('*leighton*hesperides*cinema*checkpoint*'))
+          u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_LEIGHTON_HESPERIDES_V1_COMPLETE&per_page=100'
+          req=urllib.request.Request(u,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=25) as f: assert not json.load(f)['artifacts'],'Existing package'
+          PY
+      - name: Install existing renderer dependencies
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -version | head -n 1
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Verify exact original and licensed music before rendering
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,urllib.request,io,zipfile
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          sys.path.insert(0,'tools')
+          import artvision_five_new_cinema_v361 as v
+          code='leighton_hesperides'
+          root=Path('output/artvision_five_v361')/code
+          root.mkdir(parents=True,exist_ok=True)
+          page='https://commons.wikimedia.org/wiki/File:Frederic_Leighton_-_The_Garden_of_the_Hesperides,_1892.jpg'
+          url='https://secondhang.b-cdn.net/artworks/wiki-Q21772611/master.jpg?download=the-garden-of-the-hesperides-frederic-leighton.jpg'
+          try:
+              checkpoint=json.loads(Path('queue/artvision_leighton_hesperides_critico_v375_lh_checkpoint.json').read_text())
+              config=json.loads(Path('config/artvision_critico_leighton_hesperides_v375_lh.json').read_text())
+              assert checkpoint['source']['sha256']=='9f0bcf3ac86541212d26718690c622b9f2a6111d72cd28a468dec36df868c515'
+              req=urllib.request.Request(url,headers={'User-Agent':v.UA})
+              with urllib.request.urlopen(req,timeout=100) as f: raw=f.read(20000001)
+              assert hashlib.sha256(raw).hexdigest()==checkpoint['source']['sha256'],'Original photo differs from verified checkpoint'
+              with Image.open(io.BytesIO(raw)) as im:
+                  assert list(im.size)==checkpoint['source']['pixels']
+                  im.verify()
+              with Image.open(io.BytesIO(raw)) as im: image=np.array(im.convert('RGB'))
+              proof={**config['artwork'],'source_page':config['artwork']['secondary_page'],'image_url':url,'image_size':checkpoint['source']['pixels'],'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'rights':config['artwork']['photo_license'],'source_gate':'PASS'}
+              (root/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'garden':proof},indent=2))
+              selected=v.select_music(title='The Garden of the Hesperides',artist='Frederic Leighton',moods=['dreamlike','serene'],pinned_track_id='calmant',duration=48,catalog=v.load_catalog())
+              audio,mp=v.acquire_recording(selected['selected'],root/'soundtrack')
+              assert mp.get('license')=='CC BY 4.0' and mp.get('sha256')==v.sha(audio)
+              v.acquire_recording=lambda *args,**kwargs:(audio,mp)
+          except Exception as e:
+              (root/'BLOCKED_SOURCE_OR_MUSIC.json').write_text(json.dumps({'status':'BLOCKED','reason':str(e),'rendered':False,'published':False}))
+              raise
+          v.source_prep=lambda cfg,out:({'garden':image},{'garden':proof})
+          v.EPISODES[code]={'artist':'FREDERIC LEIGHTON','title':'THE GARDEN OF THE HESPERIDES','hero':'garden','music':'calmant','sources':[],'min_sources':1,'sequence':[
+          ('garden',6.4,(.5,.5,1.3),(.5,.5,1.15),'The circular composition and enclosure'),
+          ('garden',6.1,(.62,.25,.78),(.66,.20,.70),'Branches and golden fruit'),
+          ('garden',7.2,(.32,.45,.80),(.30,.43,.72),'Musician and quiet gesture'),
+          ('garden',5.7,(.68,.43,.83),(.72,.42,.72),'Serpent and folds of fabric, no isolated nudity'),
+          ('garden',6.8,(.56,.52,.92),(.45,.45,.83),'Flow of color and fabric across figures'),
+          ('garden',7.0,(.5,.5,1.03),(.5,.5,1.22),'Circular rhythm reassembled'),
+          ('garden',8.3,(.5,.5,1.22),(.5,.5,1.35),'Whole painting and closing title')]}
+          v.main(code)
+          qa=json.loads((root/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['sources_count']==1
+          qa.update(version='V1',content_type='single_artwork_cinema_standard',artistic_review='PENDING',social_nudity_review='REQUIRED_PRIVATE_ONLY',commercial_release='PENDING_FINAL_REVIEW',published=False)
+          (root/'QA.json').write_text(json.dumps(qa,indent=2))
+          credits=f"Frederic Leighton — The Garden of the Hesperides (1892), Lady Lever Art Gallery LL3319. Exact reproduction matched to existing preflight SHA; Public Domain Mark claim, territorial commercial clearance pending: {proof['source_page']}. Music: {mp['title']} — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Private review only."
+          (root/'SOURCE_CREDITS.txt').write_text(credits)
+          posts={'Facebook':'Nel giardino delle Esperidi la pace convive con un serpente custode. Scopri la composizione circolare di Leighton.','Instagram':'Oro, foglie e stoffe: un giardino fuori dal tempo.','TikTok':'Un serpente custodisce le mele d’oro. Guarda come il pittore lo integra nella composizione.','YouTube Shorts':'The Garden of the Hesperides — Frederic Leighton (1892). Viaggio cinematografico nell’opera originale.'}
+          (root/'SOCIAL_4.txt').write_text('\n\n'.join(k+': '+p+' #ArtVision #ArtHistory #Leighton #Arte' for k,p in posts.items())+'\n\n'+credits)
+          full=root/'ARTVISION_LEIGHTON_HESPERIDES_V361_FULLHD.mp4'
+          android=root/'ARTVISION_LEIGHTON_HESPERIDES_V361_ANDROID.mp4'
+          assert qa['fullhd_sha256']==v.sha(full) and qa['android_sha256']==v.sha(android)
+          extras=[root/n for n in ['COVER_9x16.jpg','COVER_4x5.jpg','QA_CONTACT_SHEET.jpg','QA.json','SOURCE_CREDITS.txt','SOCIAL_4.txt','VERIFIED_MUSEUM_SOURCES.json']]
+          for name,files in [('ARTVISION_LEIGHTON_HESPERIDES_V1_ANDROID.zip',[android,*extras]),('ARTVISION_LEIGHTON_HESPERIDES_V1_COMPLETE.zip',[full,android,*extras])]:
+              with zipfile.ZipFile(root/name,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+                  for p in files:z.write(p,p.name)
+              with zipfile.ZipFile(root/name) as z: assert z.testzip() is None
+          print('NEW_PRIVATE_MP4',json.dumps({'duration':qa['duration'],'android_sha256':v.sha(android),'fullhd_sha256':v.sha(full),'zip_crc':'PASS','no_tts':True,'published':False}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_LEIGHTON_HESPERIDES_V1_ANDROID
+          path: output/artvision_five_v361/leighton_hesperides/*ANDROID.mp4
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_LEIGHTON_HESPERIDES_V1_COMPLETE
+          path: |
+            output/artvision_five_v361/leighton_hesperides/*V1_COMPLETE.zip
+            output/artvision_five_v361/leighton_hesperides/*V1_ANDROID.zip
+          if-no-files-found: error
+          retention-days: 30
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_LEIGHTON_HESPERIDES_V1_QA
+          path: |
+            output/artvision_five_v361/leighton_hesperides/QA.json
+            output/artvision_five_v361/leighton_hesperides/QA_CONTACT_SHEET.jpg
+            output/artvision_five_v361/leighton_hesperides/VERIFIED_MUSEUM_SOURCES.json
+            output/artvision_five_v361/leighton_hesperides/BLOCKED_SOURCE_OR_MUSIC.json
+          if-no-files-found: warn
