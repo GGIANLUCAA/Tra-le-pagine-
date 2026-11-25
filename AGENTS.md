@@ -1,3 +1,9 @@
+## 25/11/2026 — FACEBOOK: RECUPERO AUTONOMO MEDIA E CONTINUITÀ
+
+Per ogni pubblicazione Facebook già autorizzata seguire `docs/FACEBOOK_PUBLISHING_RECOVERY_20261125.md`: preflight credenziali e byte prima del POST; fonte privata alternativa verificata se la prima fallisce; niente TinyFish, costi aggiuntivi o master privati nel repository pubblico; preservare versione, copertina, diritti e orari. Riconciliare duplicati e leggere conferma Meta dopo l'invio. Blocco locale, non globale. Non dichiarare il workflow riparato o un Reel programmato senza prova. Questa regola non amplia le autorizzazioni di pubblicazione.
+
+---
+
 ## DIRETTIVA OWNER 23/11/2026 — LINK DIRETTI E PICCOLI POSTER REALI PER OGNI VIDEO SUL SITO
 
 Per ogni video **realmente disponibile e condivisibile** su Video Library Studio, ChatGPT deve fornire **titolo e variante, collegamento diretto /watch/<file> e piccolo poster autentico**, recuperato dal JPEG originale del sito, non da una nuova immagine generica. L'interfaccia deve presentare «Apri link» e «Copia link e poster» su ogni scheda condivisibile e offrire un indice filtrato per ChatGPT. Leggere `docs/VIDEO_LIBRARY_GPT_LINK_POSTER_20261123.md`. Non creare link fittizi né mostrare file nascosti, tombstone, provini bocciati o master con diritti/pubblicazione non verificati. La disponibilità R2 non prova da sola il player; una verifica 206 è distinta da QA/diritti. Nessun costo, cron o pubblicazione social aggiuntivi.
