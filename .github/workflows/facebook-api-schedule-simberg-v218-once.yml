@@ -1,9 +1,12 @@
 name: Facebook API - schedule Simberg V218 once
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['requests/meta/simberg-v218-20261126-oidc-once.json']
 permissions:
   contents: read
   actions: read
+  id-token: write
 concurrency:
   group: meta-facebook-simberg-v218-20261126
   cancel-in-progress: false
@@ -12,51 +15,53 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
-      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
-      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
     steps:
       - name: Retrieve exact private Facebook export and approved cover
         run: |
           set -euo pipefail
           mkdir -p stage
           python3 - <<'PY'
-          import os, urllib.request, hashlib
+          import os, urllib.request, urllib.parse, urllib.error, hashlib, json
           from pathlib import Path
-          token=os.environ.get('CLOUDFLARE_API_TOKEN','').strip()
-          if not token:
-              raise SystemExit('BLOCKED_MEDIA_ACCESS: missing CLOUDFLARE_API_TOKEN; no Meta request attempted')
-          base='https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/facebook-staging/20261125/'
-          for name,dest,size,sha in [
-              ('02_Simberg_Facebook.mp4','reel.mp4',22139644,'571514c40f7a7c67d76634b1cd1ffefa85b7787ab1811ae7dba9084f500a7071'),
-              ('02_Simberg_cover.jpg','cover.jpg',1009717,'15f1b48a363f003105fdc93fa8e7d814592a4e7dafa0034729b8a53177216515')]:
-              def download(key, max_size):
-                  req=urllib.request.Request(base+key,headers={'Authorization':'Bearer '+token})
-                  with urllib.request.urlopen(req,timeout=90) as r:
-                      return r.read(max_size+1)
-              if name.endswith('.mp4'):
-                  try:
-                      data=download(name,size)
-                      if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha:
-                          raise ValueError('full object integrity mismatch')
-                      print('SOURCE_FULL_OBJECT_OK')
-                  except (OSError, ValueError) as exc:
-                      print('Full object unavailable; checking existing verified-size parts',type(exc).__name__)
-                      parts=[]
-                      for i in range(13):
-                          expected=1800000 if i<12 else 539644
-                          part=download('simberg-parts/part-%03d'%i,expected)
-                          if len(part)!=expected:
-                              raise SystemExit('Part size mismatch: '+str(i))
-                          parts.append(part)
-                      data=b''.join(parts)
-              else:
-                  data=download(name,size)
+          base='https://artvision-meta-transfer-simberg-v218.600led.workers.dev'
+          audience='artvision-meta-simberg-v218-private-transfer'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  return None
+          opener=urllib.request.build_opener(NoRedirect())
+          for route in ('/video','/cover'):
+              try:
+                  with opener.open(base+route,timeout=30):
+                      raise SystemExit('SECURITY_FAIL: anonymous media access')
+              except urllib.error.HTTPError as e:
+                  if e.code not in (401,403):
+                      raise SystemExit('Bridge anonymous check HTTP '+str(e.code))
+          print('ANONYMOUS_ACCESS_DENIED')
+          endpoint=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
+          u=urllib.parse.urlsplit(endpoint)
+          if u.scheme!='https' or not u.hostname.endswith('.actions.githubusercontent.com'):
+              raise SystemExit('Unexpected GitHub identity service')
+          query=urllib.parse.parse_qsl(u.query,keep_blank_values=True)+[('audience',audience)]
+          endpoint=urllib.parse.urlunsplit((u.scheme,u.netloc,u.path,urllib.parse.urlencode(query),''))
+          try:
+              req=urllib.request.Request(endpoint,headers={'Authorization':'Bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              with opener.open(req,timeout=30) as r:
+                  token=json.load(r)['value']
+          except Exception as e:
+              raise SystemExit('GitHub OIDC issuance failed: '+type(e).__name__)
+          for route,dest,size,sha in [
+              ('/video','reel.mp4',22139644,'571514c40f7a7c67d76634b1cd1ffefa85b7787ab1811ae7dba9084f500a7071'),
+              ('/cover','cover.jpg',1009717,'15f1b48a363f003105fdc93fa8e7d814592a4e7dafa0034729b8a53177216515')]:
+              req=urllib.request.Request(base+route,headers={'Authorization':'Bearer '+token})
+              try:
+                  with opener.open(req,timeout=120) as r:
+                      data=r.read(size+1)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit('OIDC bridge HTTP '+str(e.code))
               if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha:
                   raise SystemExit('Exact private export checksum mismatch')
               Path('stage',dest).write_bytes(data)
+              print('PRIVATE_TRANSFER_SHA256_OK',dest)
           PY
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
           python3 -m pip install --quiet requests pillow
@@ -75,6 +80,10 @@ jobs:
               im.verify()
           PY
       - name: Verify and schedule exact Simberg only
+        env:
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
         run: |
           python3 -u - <<'PY'
           import os,re,json,time,hashlib
@@ -196,7 +205,5 @@ jobs:
         if: always()
         with:
           name: META_FACEBOOK_SIMBERG_V218_RECEIPT
-          path: |
-            stage/receipt.json
-            stage/cover.jpg
+          path: stage/receipt.json
           if-no-files-found: ignore
