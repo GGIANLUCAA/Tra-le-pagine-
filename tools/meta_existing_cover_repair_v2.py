@@ -75,16 +75,11 @@ out["video_status"]=s.get("video_status")
 out["processing_status"]=s.get("processing_phase",{}).get("status")
 save("META_READBACK")
 if s.get("video_status")!="ready": fail("VIDEO_NOT_READY_NO_COVER_WRITE")
-cf=os.environ.get("CLOUDFLARE_API_TOKEN","")
-if not cf: fail("MISSING_CLOUDFLARE_API_TOKEN")
+from facebook_private_media_read_v3 import read_verified
 try:
-    response=requests.get(f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT}/r2/buckets/artvision-studio-private/objects/{CF_KEY}",headers={"Authorization":"Bearer "+cf},timeout=45,allow_redirects=False)
-    if response.status_code!=200:
-        out["r2_http"]=response.status_code
-        fail("R2_READ_FAILED")
-    jpg=response.content
-except requests.RequestException:
-    fail("R2_TRANSPORT_FAILED")
+    jpg=read_verified("03_Le_Sidaner_cover.jpg")
+except RuntimeError:
+    fail("PRIVATE_COVER_READ_FAILED")
 if hashlib.sha256(jpg).hexdigest()!=SHA: fail("EXACT_JPG_SHA_MISMATCH")
 try:
     im=Image.open(io.BytesIO(jpg)); im.verify()
