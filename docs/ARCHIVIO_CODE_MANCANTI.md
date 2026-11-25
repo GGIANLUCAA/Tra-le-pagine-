@@ -205,6 +205,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_piero_honey_critico_v369_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_piero_honey_critico_v369_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_piero_honey_critico_v369_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_piero_honey_critico_v369_dispatch.json) | supporto | n.d. |
 | [queue/artvision_private_preview_delivery_20261125_hodler_boudin_carriere.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_private_preview_delivery_20261125_hodler_boudin_carriere.json) | supporto | n.d. |
+| [queue/artvision_private_preview_delivery_20261125_neureuther_kingsley_puvis.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_private_preview_delivery_20261125_neureuther_kingsley_puvis.json) | supporto | n.d. |
 | [queue/artvision_redon_v2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_redon_v2_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_refugees_single_v1_delivered.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_refugees_single_v1_delivered.json) | supporto | n.d. |
 | [queue/artvision_rousseau_fontainebleau_v1_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_rousseau_fontainebleau_v1_delivery_20261125.json) | supporto | n.d. |
