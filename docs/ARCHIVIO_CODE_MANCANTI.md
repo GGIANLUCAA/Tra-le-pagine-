@@ -89,6 +89,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_autoproduction_v31_state.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_autoproduction_v31_state.json) | supporto | 28 |
 | [queue/artvision_bellows_cliff_critico_v378_bc_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bellows_cliff_critico_v378_bc_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_bellows_cliff_critico_v378_bc_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bellows_cliff_critico_v378_bc_dispatch.json) | supporto | n.d. |
+| [queue/artvision_bierstadt_buffalo_critico_v382_bb_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bierstadt_buffalo_critico_v382_bb_dispatch.json) | supporto | n.d. |
 | [queue/artvision_bocklin_plague_critico_v373_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_plague_critico_v373_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_bocklin_plague_critico_v373_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_plague_critico_v373_dispatch.json) | supporto | n.d. |
 | [queue/artvision_bocklin_ruin_critico_v365_complete_checkpoint_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_bocklin_ruin_critico_v365_complete_checkpoint_20261122.json) | checkpoint | n.d. |
@@ -105,6 +106,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_couture_pierrot_v1_private_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_couture_pierrot_v1_private_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_cranach_fountain_critico_v364_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_cranach_fountain_critico_v364_dispatch.json) | supporto | n.d. |
 | [queue/artvision_csontvary_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_csontvary_v1_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_daumier_nightmare_v1_private_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_daumier_nightmare_v1_private_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_dual_format_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_dual_format_s01_20261028.json) | supporto | n.d. |
 | [queue/artvision_ensor_intrigue_critico_v349_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_ensor_intrigue_critico_v349_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_ensor_skeletons_critico_v371_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_ensor_skeletons_critico_v371_checkpoint.json) | checkpoint | n.d. |
