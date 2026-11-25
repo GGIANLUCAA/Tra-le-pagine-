@@ -1,8 +1,6 @@
 name: Facebook API - schedule Simberg V218 once
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/facebook-api-schedule-simberg-v218-once.yml']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
@@ -27,7 +25,9 @@ jobs:
           python3 - <<'PY'
           import os, urllib.request, hashlib
           from pathlib import Path
-          token=os.environ['CLOUDFLARE_API_TOKEN']
+          token=os.environ.get('CLOUDFLARE_API_TOKEN','').strip()
+          if not token:
+              raise SystemExit('BLOCKED_MEDIA_ACCESS: missing CLOUDFLARE_API_TOKEN; no Meta request attempted')
           base='https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/facebook-staging/20261125/'
           for name,dest,size,sha in [
               ('02_Simberg_Facebook.mp4','reel.mp4',22139644,'571514c40f7a7c67d76634b1cd1ffefa85b7787ab1811ae7dba9084f500a7071'),
@@ -37,14 +37,21 @@ jobs:
                   with urllib.request.urlopen(req,timeout=90) as r:
                       return r.read(max_size+1)
               if name.endswith('.mp4'):
-                  parts=[]
-                  for i in range(13):
-                      expected=1800000 if i<12 else 539644
-                      part=download('simberg-parts/part-%03d'%i,expected)
-                      if len(part)!=expected:
-                          raise SystemExit('Part size mismatch: '+str(i))
-                      parts.append(part)
-                  data=b''.join(parts)
+                  try:
+                      data=download(name,size)
+                      if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha:
+                          raise ValueError('full object integrity mismatch')
+                      print('SOURCE_FULL_OBJECT_OK')
+                  except (OSError, ValueError) as exc:
+                      print('Full object unavailable; checking existing verified-size parts',type(exc).__name__)
+                      parts=[]
+                      for i in range(13):
+                          expected=1800000 if i<12 else 539644
+                          part=download('simberg-parts/part-%03d'%i,expected)
+                          if len(part)!=expected:
+                              raise SystemExit('Part size mismatch: '+str(i))
+                          parts.append(part)
+                      data=b''.join(parts)
               else:
                   data=download(name,size)
               if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha:
