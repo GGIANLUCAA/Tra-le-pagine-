@@ -37,6 +37,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Gustave Moreau | The Apparition | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Henry Meynell Rheam | Sleeping Beauty | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Ilya Repin | Sadko | critico_standard, critico_museum | selezione_30, checkpoint |
+| J. M. W. Turner | The Burning of the Houses of Lords and Commons | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | J. M. W. Turner | The Shipwreck | critico_standard, critico_museum | selezione_30, checkpoint |
 | Jakub Schikaneder | Murder in the House | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | James Ensor | Skeletons Warming Themselves | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
@@ -204,6 +205,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_redon_v2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_redon_v2_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_refugees_single_v1_delivered.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_refugees_single_v1_delivered.json) | supporto | n.d. |
 | [queue/artvision_rousseau_fontainebleau_v1_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_rousseau_fontainebleau_v1_delivery_20261125.json) | supporto | n.d. |
+| [queue/artvision_rousseau_fontainebleau_v1_private_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_rousseau_fontainebleau_v1_private_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_salvator_rosa_morning_critico_v366_complete_checkpoint_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_complete_checkpoint_20261123.json) | checkpoint | n.d. |
 | [queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_salvator_rosa_morning_critico_v366_dispatch.json) | supporto | n.d. |
 | [queue/artvision_sascha_v372_delivered_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_sascha_v372_delivered_20261123.json) | supporto | n.d. |
@@ -216,6 +218,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_stabrowski_v1_delivered_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_stabrowski_v1_delivered_20261123.json) | supporto | n.d. |
 | [queue/artvision_title_safe_test_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_title_safe_test_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_toorop_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_toorop_v1_launch_20261122.json) | supporto | n.d. |
+| [queue/artvision_turner_cleveland_fire_critico_v381_tf_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_turner_cleveland_fire_critico_v381_tf_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_turner_cleveland_fire_critico_v381_tf_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_turner_cleveland_fire_critico_v381_tf_dispatch.json) | supporto | n.d. |
 | [queue/artvision_v361_five_delivered_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v361_five_delivered_20261122.json) | supporto | n.d. |
 | [queue/artvision_v361_recovery2_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_v361_recovery2_launch_20261122.json) | supporto | n.d. |

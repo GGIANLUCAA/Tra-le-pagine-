@@ -60,6 +60,7 @@ Questi stati non implicano pubblicazione né playback.
 | Ivan Aivazovsky | The Ninth Wave | ? | — | — | — | — | Non abbinato |
 | Ivan Aivazovsky; Caspar David Friedrich; Arnold Böcklin | The Sea Between Us | ? | — | — | — | — | Non abbinato |
 | Ivan Aivazovsky; Utagawa Hiroshige; Evelyn De Morgan | The Shape of the Wind | ? | — | — | — | — | Non abbinato |
+| J. M. W. Turner | The Burning of the Houses of Lords and Commons | ? | — | — | — | — | Non abbinato |
 | J. M. W. Turner | The Fighting Temeraire | 1839 | D | D | D | D | Possibili 1 |
 | J. M. W. Turner | The Shipwreck | 1805 | — | — | D | D | Non abbinato |
 | Jacek Malczewski | Błędne koło (Il circolo vizioso) | 1897 | D | D | D | D | Non abbinato |
@@ -669,6 +670,16 @@ Questi stati non implicano pubblicazione né playback.
 
 - Anno: da verificare; Museo: da verificare
 - Code: cicli_v31
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### J. M. W. Turner — The Burning of the Houses of Lords and Commons
+
+- Anno: da verificare; Museo: da verificare
+- Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
