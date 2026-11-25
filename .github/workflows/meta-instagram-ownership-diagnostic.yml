@@ -1,0 +1,93 @@
+name: Meta - Instagram ownership diagnostic
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect only owned assets without printing tokens or unrelated identities
+        env:
+          META_USER_ACCESS_TOKEN: ${{ secrets.META_USER_ACCESS_TOKEN }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, sys
+          from urllib.parse import urlencode
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError, URLError
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          token = os.environ.get("META_USER_ACCESS_TOKEN","")
+          version = os.environ.get("META_GRAPH_API_VERSION","")
+          if not token or not re.fullmatch(r"v[0-9]+\.[0-9]+", version):
+              sys.exit("BLOCKED: missing token or invalid API version")
+          target_business="1202082005824304"
+          target_ig="17841446405549041"
+          target_page="1510949542095441"
+          root="https://graph.facebook.com/"+version+"/"
+          def get(path,params):
+              try:
+                  req=Request(root+path+"?"+urlencode(params),headers={"Authorization":"Bearer "+token,"Accept":"application/json"},method="GET")
+                  with build_opener(NoRedirect()).open(req,timeout=10) as r:
+                      d=json.loads(r.read(1048576))
+                  return d if isinstance(d,dict) and "error" not in d else None
+              except HTTPError as e:
+                  try:
+                      x=json.loads(e.read(65536)).get("error",{})
+                      nums=[str(x.get(k)) for k in ("code","error_subcode") if type(x.get(k)) is int]
+                      print("API_ERROR: HTTP",e.code,"CODES",",".join(nums))
+                  except Exception:
+                      print("API_ERROR: HTTP",e.code)
+              except (URLError,OSError,ValueError,TypeError):
+                  print("API_ERROR: transport")
+              return None
+          def ids(path):
+              out=set()
+              after=None
+              for i in range(3):
+                  p={"fields":"id","limit":100}
+                  if after:p["after"]=after
+                  d=get(path,p)
+                  if not d or not isinstance(d.get("data"),list):return out,False
+                  out.update(str(v.get("id")) for v in d["data"] if isinstance(v,dict) and v.get("id"))
+                  paging=d.get("paging",{})
+                  if not paging.get("next"):return out,True
+                  new=paging.get("cursors",{}).get("after")
+                  if not new or new==after:return out,False
+                  after=new
+              return out,False
+          def status(match,complete):
+              return "YES" if match else ("NO" if complete else "UNVERIFIED")
+          businesses,complete=ids("me/businesses")
+          print("TARGET_PORTFOLIO_ACCESS:",status(target_business in businesses,complete))
+          owned,ok=ids(target_business+"/owned_instagram_assets")
+          print("TARGET_IG_OWNED_IN_PORTFOLIO:",status(target_ig in owned,ok))
+          shared,ok2=ids(target_business+"/client_instagram_assets")
+          print("TARGET_IG_SHARED_IN_PORTFOLIO:",status(target_ig in shared,ok2))
+          pages,ok3=ids(target_business+"/owned_pages")
+          print("TARGET_FB_PAGE_OWNED_IN_PORTFOLIO:",status(target_page in pages,ok3))
+          found=False
+          other_complete=complete and len(businesses)<=8
+          for bid in sorted(businesses-{target_business})[:7]:
+              if not re.fullmatch(r"[0-9]{5,30}",bid):
+                  other_complete=False
+                  continue
+              aset,good=ids(bid+"/owned_instagram_assets")
+              found=found or target_ig in aset
+              other_complete=other_complete and good
+          print("TARGET_IG_OWNED_BY_OTHER_ACCESSIBLE_PORTFOLIO:",status(found,other_complete))
+          p=get(target_page,{"fields":"id,instagram_business_account"})
+          if p is None or str(p.get("id",""))!=target_page:
+              print("FACEBOOK_PAGE_IG_LINK: UNVERIFIED")
+          elif "instagram_business_account" not in p or not p["instagram_business_account"]:
+              print("FACEBOOK_PAGE_IG_LINK: NOT_RETURNED")
+          elif str(p["instagram_business_account"].get("id",""))==target_ig:
+              print("FACEBOOK_PAGE_IG_LINK: TARGET_MATCH")
+          else:
+              print("FACEBOOK_PAGE_IG_LINK: DIFFERENT_ID_OR_ID_NAMESPACE")
+          print("READ_ONLY: no changes or publications. Absence of an ID is not proof of no access if scope, ID namespace or pagination is incomplete.")
+          PY
