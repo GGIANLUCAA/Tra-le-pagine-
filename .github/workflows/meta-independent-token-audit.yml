@@ -1,0 +1,76 @@
+name: Meta - independent verification of all existing Facebook tokens
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/meta-independent-token-audit.yml]
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test every configured credential independently, read only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_PAGE_ACCESS_TOKEN1: ${{ secrets.META_PAGE_ACCESS_TOKEN1 }}
+          META_USER_ACCESS_TOKEN: ${{ secrets.META_USER_ACCESS_TOKEN }}
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+        run: |
+          python3 - <<'PY'
+          import os,re,requests
+          page="1510949542095441"
+          version=os.environ.get("META_GRAPH_API_VERSION","")
+          class Stop(Exception):pass
+          def get(path,token,params):
+              r=requests.get("https://graph.facebook.com/"+version+"/"+path,headers={"Authorization":"Bearer "+token},params=params,timeout=18,allow_redirects=False)
+              if r.status_code!=200:
+                  try:
+                      e=r.json().get("error",{});c=int(e.get("code",0));s=int(e.get("error_subcode",0))
+                  except Exception:c=s=0
+                  raise Stop("HTTP_"+str(r.status_code)+"_CODE_"+str(c)+"_SUB_"+str(s))
+              d=r.json()
+              if not isinstance(d,dict) or "error" in d:raise Stop("SCHEMA")
+              return d
+          def report(name,stage,code):
+              ctx="meta/token-audit/"+name+"/"+stage+"/"+code
+              assert re.fullmatch(r"[A-Za-z0-9_/-]+",ctx)
+              r=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"]},json={"state":"success" if code=="PASS" else "failure","context":ctx,"description":"Independent read-only test"},timeout=15)
+              print(name,stage,code,r.status_code)
+          for name in ("META_PAGE_ACCESS_TOKEN1","META_USER_ACCESS_TOKEN","META_USER_ACCESS_TOKEN2"):
+              t=os.environ.get(name,"")
+              if not t:report(name,"presence","NOT_CONFIGURED");continue
+              if not re.fullmatch(r"v\d+\.\d+",version):report(name,"config","VERSION_MISSING");continue
+              stage="identity"
+              try:
+                  d=get("me",t,{"fields":"id"})
+                  if not d.get("id"):raise Stop("IDENTITY_MISSING")
+                  report(name,stage,"PASS")
+                  stage="page_access"
+                  if str(d["id"])==page:p=t
+                  else:
+                      cursor=None;p=None
+                      for i in range(5):
+                          params={"fields":"id,access_token","limit":100}
+                          if cursor:params["after"]=cursor
+                          a=get("me/accounts",t,params)
+                          matches=[x for x in a.get("data",[]) if str(x.get("id"))==page]
+                          if len(matches)==1 and matches[0].get("access_token"):p=matches[0]["access_token"];break
+                          if not a.get("paging",{}).get("next"):break
+                          cursor=a.get("paging",{}).get("cursors",{}).get("after")
+                          if not cursor:raise Stop("PAGING")
+                      if not p:raise Stop("PAGE_NOT_FOUND")
+                  if str(get("me",p,{"fields":"id"}).get("id"))!=page:raise Stop("PAGE_MISMATCH")
+                  report(name,stage,"PASS")
+              except Stop as e:report(name,stage,str(e));continue
+              except Exception:report(name,stage,"UNAVAILABLE");continue
+              for edge in ("published_posts","scheduled_posts"):
+                  try:
+                      d=get(page+"/"+edge,p,{"fields":"id","limit":1})
+                      if not isinstance(d.get("data"),list):raise Stop("LIST_SCHEMA")
+                      report(name,edge,"PASS")
+                  except Stop as e:report(name,edge,str(e))
+                  except Exception:report(name,edge,"UNAVAILABLE")
+          PY
