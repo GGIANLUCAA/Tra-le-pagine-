@@ -27,16 +27,25 @@ jobs:
           import { planWeek } from './integrations/zernio/weekly-plan-v1.mjs';
           const sample={contentId:'test1',workId:'work1',title:'Test',caption:'Test',videoSha256:'a'.repeat(64),coverSha256:'b'.repeat(64),publicationAuthorized:true,rightsVerified:true,qaPassed:true,coverVerified:true,coverWidth:1080,coverHeight:1920,coverMime:'image/jpeg',coverBytes:1000,durationSeconds:119};
           const input={startDate:'2026-11-27',now:'2026-11-26T14:00:00Z',checkedAt:'2026-11-26T13:59:00Z',liveAuditComplete:true,providerAuditComplete:true,items:[sample,{...sample,contentId:'test2'},{...sample,contentId:'test3',workId:'work3',videoSha256:'c'.repeat(64),publicationAuthorized:false}]};
-          const a=planWeek(input), b=planWeek({...input,perDay:10});
+          const a=planWeek({...input,perDay:5}), b=planWeek({...input,perDay:10});
+          assert.equal(planWeek(input).slots.length,21);
+          assert.equal(planWeek(input).slots[0].local,'2026-11-27T08:30');
+          assert.equal(planWeek({...input,customTimes:['09:00','13:30','21:00']}).slots[0].local,'2026-11-27T09:00');
+          assert.throws(()=>planWeek({...input,customTimes:['09:00','09:15','21:00']}));
           assert.equal(a.slots.length,35);assert.equal(b.slots.length,70);
           assert.equal(a.assigned,1);assert.equal(a.rejected[0].reason,'DUPLICATE');assert.equal(a.rejected[1].reason,'PUBLICATION_GATE');
           assert.equal(a.slots[0].content.route,'feed_video');assert.equal(a.slots[0].scheduledFor,'2026-11-27T07:00:00.000Z');
           assert.equal(planWeek({...input,items:[{...sample,coverWidth:720}]}).assigned,0);
           assert.throws(()=>planWeek({...input,liveAuditComplete:false}));
           assert.throws(()=>planWeek({...input,checkedAt:'2026-11-26T13:00:00Z'}));
-          const summer=planWeek({...input,startDate:'2027-07-01'});
+          const summer=planWeek({...input,startDate:'2027-07-01',perDay:5});
           assert.equal(summer.slots[0].scheduledFor,'2027-07-01T06:00:00.000Z');
-          console.log('CALENDAR_OFFLINE_PASS');
+          const {selectMaster}=await import('./integrations/zernio/select-master-v1.mjs');
+          const master={contentId:'t',version:'1',source:'drive',sha256:'a'.repeat(64),bytes:10,hashVerified:true,fullDecode:true,visualAudioQa:true,rightsVerified:true,publicationAuthorized:true,nativeWidth:1080,nativeHeight:1920,width:1080,height:1920,durationSeconds:60,generationLoss:0,videoBitrate:10000000,codec:'h264'};
+          const fake={...master,source:'site',nativeWidth:720,nativeHeight:1280,width:2160,height:3840,generationLoss:1};
+          assert.equal(selectMaster([fake,master],{contentId:'t',version:'1'}).selected.source,'drive');
+          assert.equal(selectMaster([{...master,hashVerified:false}],{contentId:'t',version:'1'}).selected,null);
+          console.log('CALENDAR_AND_MASTER_OFFLINE_PASS');
           JS
       - name: Verify configured Zernio key and Page permission (GET only)
         env:
