@@ -1,0 +1,41 @@
+name: Zernio Simberg exact draft only
+on:
+  push:
+    branches: [feature/zernio-facebook-feed-cover-20261126]
+    paths: ['.github/workflows/zernio-facebook-simberg-draft-v1.yml']
+permissions:
+  contents: read
+concurrency:
+  group: zernio-simberg-v218-one-draft
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve and verify exact private assets
+        env:
+          ARTVISION_R2_READ_CREDENTIALS: ${{ secrets.ARTVISION_R2_READ_CREDENTIALS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -e
+          python3 -m pip install --quiet boto3 requests pillow
+          python3 -u tools/facebook_private_media_read_v3.py simberg
+          ffmpeg -v error -xerror -i stage/reel.mp4 -map 0 -f null -
+          python3 - <<'PY'
+          from PIL import Image
+          with Image.open('stage/cover.jpg') as im:
+              assert im.size==(1080,1920) and im.format=='JPEG'
+              im.verify()
+          PY
+      - name: Upload exact files and create one Zernio draft only
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: python3 -u integrations/zernio/simberg-draft-github-v1.py
+      - name: Clean private files
+        if: always()
+        run: rm -rf stage
