@@ -1,0 +1,131 @@
+# One private render only, no schedule, no TTS, no publish.
+name: "ArtVision | Hunt | The Awakening Conscience | one-shot Cinema"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/artvision-hunt-awakening-cinema-v1-oneshot.yml"]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check owner selection and prevent duplicate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,os,urllib.request
+          from pathlib import Path
+          norm=lambda s:re.sub('[^a-z0-9]','',str(s).lower())
+          q=json.loads(Path('research/artvision_owner_selected_29_critico_future_20261122.json').read_text())
+          assert any(w.get('owner_selected') and norm(w.get('artist_as_chosen'))=='williamholmanhunt' and norm(w.get('title_as_chosen'))=='theawakeningconscience' for w in q['works'])
+          reg=json.loads(Path('data/archivio-generale/opere.json').read_text())
+          for w in reg['works']:
+              if 'hunt' in norm(w.get('artist')) and 'awakeningconscience' in norm(w.get('title')):
+                  assert w['variants']['cinema_standard']['state']=='non_documentato' and not w['variants']['cinema_standard']['evidence'], 'Cinema already documented'
+          assert not list(Path('queue').glob('*hunt*awakening*cinema*checkpoint*'))
+          u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_HUNT_AWAKENING_V1_COMPLETE&per_page=100'
+          req=urllib.request.Request(u,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=25) as f: assert not json.load(f)['artifacts'],'Existing package'
+          PY
+      - name: Install existing renderer dependencies
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -version | head -n 1
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+      - name: Verify exact original and licensed music before rendering
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,urllib.request,io,zipfile
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          sys.path.insert(0,'tools')
+          import artvision_five_new_cinema_v361 as v
+          code='hunt_awakening'
+          root=Path('output/artvision_five_v361')/code
+          root.mkdir(parents=True,exist_ok=True)
+          try:
+              checkpoint=json.loads(Path('queue/artvision_hunt_awakening_critico_v370_checkpoint.json').read_text())
+              config=json.loads(Path('config/artvision_critico_hunt_awakening_v370.json').read_text())
+              url=checkpoint['image']['source_url']
+              assert checkpoint['image']['sha256']=='e0337cbdb58fbd3ec321a56bc61153bb5a763bb311e46f310a6646ae9da3f564'
+              req=urllib.request.Request(url,headers={'User-Agent':v.UA})
+              with urllib.request.urlopen(req,timeout=100) as f: raw=f.read(20000001)
+              assert hashlib.sha256(raw).hexdigest()==checkpoint['image']['sha256'],'Original differs from verified photo'
+              with Image.open(io.BytesIO(raw)) as im:
+                  assert list(im.size)==checkpoint['image']['original_pixels']
+                  im.verify()
+              with Image.open(io.BytesIO(raw)) as im: image=np.array(im.convert('RGB'))
+              proof={**config['artwork'],'source_page':config['artwork']['commons_page'],'image_url':url,'image_size':checkpoint['image']['original_pixels'],'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'rights':config['artwork']['image_license'],'source_gate':'PASS'}
+              (root/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'hunt':proof},indent=2))
+              selected=v.select_music(title='The Awakening Conscience',artist='William Holman Hunt',moods=['dreamlike','mysterious'],pinned_track_id='calmant',duration=48,catalog=v.load_catalog())
+              audio,mp=v.acquire_recording(selected['selected'],root/'soundtrack')
+              assert mp.get('license')=='CC BY 4.0' and mp.get('sha256')==v.sha(audio)
+              v.acquire_recording=lambda *args,**kwargs:(audio,mp)
+          except Exception as e:
+              (root/'BLOCKED_SOURCE_OR_MUSIC.json').write_text(json.dumps({'status':'BLOCKED','reason':str(e),'rendered':False,'published':False}))
+              raise
+          v.source_prep=lambda cfg,out:({'hunt':image},{'hunt':proof})
+          v.EPISODES[code]={'artist':'WILLIAM HOLMAN HUNT','title':'THE AWAKENING CONSCIENCE','hero':'hunt','music':'calmant','sources':[],'min_sources':1,'sequence':[
+          ('hunt',5.8,(.5,.43,1.05),(.5,.39,.82),'The woman rising, gaze and expression'),
+          ('hunt',6.7,(.5,.5,1.22),(.5,.5,1.12),'The full room and relationship'),
+          ('hunt',5.2,(.48,.59,.83),(.50,.49,.78),'The gesture of the hands and rising figure'),
+          ('hunt',6.8,(.55,.24,.82),(.55,.18,.75),'Reflection and garden light'),
+          ('hunt',6.2,(.38,.78,.87),(.46,.76,.79),'Floor details and symbols'),
+          ('hunt',7.0,(.5,.41,.79),(.5,.43,1.03),'Return to the gaze, then the seated man'),
+          ('hunt',10.0,(.5,.5,1.13),(.5,.5,1.3),'Whole painting with closing title')]}
+          v.main(code)
+          qa=json.loads((root/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['sources_count']==1
+          qa.update(version='V1',content_type='single_artwork_cinema_standard',artistic_review='PENDING',commercial_release='PENDING_FINAL_REVIEW',published=False)
+          (root/'QA.json').write_text(json.dumps(qa,indent=2))
+          credits=f"William Holman Hunt — The Awakening Conscience (1853), Tate Britain T02075. Exact photograph matched to approved preflight SHA. Public Domain Mark claim; territorial commercial clearance pending: {proof['source_page']}. Music: {mp['title']} — Kevin MacLeod, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Private review only."
+          (root/'SOURCE_CREDITS.txt').write_text(credits)
+          posts={'Facebook':'Un gesto cambia il significato di una stanza. Scopri i dettagli della tela di William Holman Hunt.','Instagram':'Uno sguardo lontano, una stanza piena di indizi: The Awakening Conscience.','TikTok':'Osserva il riflesso nello specchio e il gesto della donna.','YouTube Shorts':'The Awakening Conscience — William Holman Hunt (1853). Viaggio cinematografico nella composizione originale.'}
+          (root/'SOCIAL_4.txt').write_text('\n\n'.join(k+': '+p+' #ArtVision #ArtHistory #Hunt #Arte' for k,p in posts.items())+'\n\n'+credits)
+          full=root/'ARTVISION_HUNT_AWAKENING_V361_FULLHD.mp4'
+          android=root/'ARTVISION_HUNT_AWAKENING_V361_ANDROID.mp4'
+          assert qa['fullhd_sha256']==v.sha(full) and qa['android_sha256']==v.sha(android)
+          extras=[root/n for n in ['COVER_9x16.jpg','COVER_4x5.jpg','QA_CONTACT_SHEET.jpg','QA.json','SOURCE_CREDITS.txt','SOCIAL_4.txt','VERIFIED_MUSEUM_SOURCES.json']]
+          for name,files in [('ARTVISION_HUNT_AWAKENING_V1_ANDROID.zip',[android,*extras]),('ARTVISION_HUNT_AWAKENING_V1_COMPLETE.zip',[full,android,*extras])]:
+              with zipfile.ZipFile(root/name,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+                  for p in files:z.write(p,p.name)
+              with zipfile.ZipFile(root/name) as z: assert z.testzip() is None
+          print('NEW_PRIVATE_MP4',json.dumps({'duration':qa['duration'],'android_sha256':v.sha(android),'fullhd_sha256':v.sha(full),'zip_crc':'PASS','no_tts':True,'published':False}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_HUNT_AWAKENING_V1_ANDROID
+          path: output/artvision_five_v361/hunt_awakening/*ANDROID.mp4
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_HUNT_AWAKENING_V1_COMPLETE
+          path: |
+            output/artvision_five_v361/hunt_awakening/*V1_COMPLETE.zip
+            output/artvision_five_v361/hunt_awakening/*V1_ANDROID.zip
+          if-no-files-found: error
+          retention-days: 30
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_HUNT_AWAKENING_V1_QA
+          path: |
+            output/artvision_five_v361/hunt_awakening/QA.json
+            output/artvision_five_v361/hunt_awakening/QA_CONTACT_SHEET.jpg
+            output/artvision_five_v361/hunt_awakening/VERIFIED_MUSEUM_SOURCES.json
+            output/artvision_five_v361/hunt_awakening/BLOCKED_SOURCE_OR_MUSIC.json
+          if-no-files-found: warn
