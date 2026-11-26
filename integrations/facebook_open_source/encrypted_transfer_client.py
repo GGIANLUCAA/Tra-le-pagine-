@@ -22,7 +22,7 @@ def run():
     e=rsa.generate_private_key(public_exponent=65537,key_size=2048)
     p=Path("requests/facebook-transfer")/(rid+".json")
     p.parent.mkdir(parents=True,exist_ok=True)
-    p.write_text(json.dumps({"run_id":rid,"head_sha":sha,"scope":"simberg-v218-transfer-only","expires":int(time.time())+600,"signing":jwk(s),"encryption":jwk(e)}))
+    p.write_text(json.dumps({"run_id":rid,"head_sha":sha,"scope":"simberg-v218-transfer-only","expires":int(time.time())+480,"signing":jwk(s),"encryption":jwk(e)}))
     for args in [["git","config","user.name","github-actions[bot]"],["git","config","user.email","41898282+github-actions[bot]@users.noreply.github.com"],["git","add",str(p)],["git","commit","-m","Temporary public key for encrypted media transfer"],["git","push","origin","HEAD:refs/heads/feature/facebook-graphpost-mcp-v1"]]:
         subprocess.run(args,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     print("PUBLIC_KEY_REGISTERED",flush=True)
@@ -35,14 +35,14 @@ def run():
             for i in range((size+CHUNK-1)//CHUNK):
                 path=f"/v1/{rid}/{asset}/{i}"
                 # Only reads; a retry cannot create a post.
-                for attempt in range(3):
+                for attempt in range(45):
                     stamp=str(int(time.time()));aad=("GET|"+path+"|"+stamp).encode()
                     sig=s.sign(aad,padding.PSS(mgf=padding.MGF1(hashes.SHA256()),salt_length=32),hashes.SHA256())
                     r=requests.get(BASE+path,headers={"X-Transfer-Time":stamp,"X-Transfer-Signature":b64(sig)},timeout=30,allow_redirects=False)
                     if r.status_code==200: break
                     print("TRANSFER_HTTP",r.status_code,r.headers.get("X-Artvision-Transfer-Status","no-diagnostic"),flush=True)
                     if r.status_code not in (403,429,503):break
-                    time.sleep(4)
+                    time.sleep(5)
                 if r.status_code!=200 or r.headers.get("X-Artvision-Transfer-Status")!="encrypted":raise RuntimeError("Encrypted transfer blocked")
                 key=e.decrypt(unb64(r.headers["X-Wrapped-Key"]),padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
                 data=AESGCM(key).decrypt(unb64(r.headers["X-Transfer-IV"]),r.content,aad)
