@@ -37,7 +37,7 @@ jobs:
               receipt("meta/stable-auth","success","Primary and derived Page token valid; required scopes checked")
               rows=audit_calendar(version,token)
               print("Native calendar:",len(rows["published_posts"]),"published;",len(rows["scheduled_posts"]),"scheduled")
-              receipt("meta/native-calendar","success","Published "+str(len(rows["published_posts"]))+"; scheduled "+str(len(rows["scheduled_posts"])))
+              receipt("meta/native-calendar/published-"+str(len(rows["published_posts"]))+"/scheduled-"+str(len(rows["scheduled_posts"])),"success","Complete native calendar scan")
               warning=any(v for k in ("user","page") for field,v in info[k].items() if field.endswith("_warning"))
               receipt("meta/expiry-health","failure" if warning else "success","Authorization expires within 14 days" if warning else "No expiry within 14 days")
               if warning: raise SystemExit(1)
