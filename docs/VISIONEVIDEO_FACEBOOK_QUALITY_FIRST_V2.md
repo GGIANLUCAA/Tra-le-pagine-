@@ -1,3 +1,7 @@
+# BLOCCO PRIORITARIO AUDIO — 26/11/2026
+
+Applicare obbligatoriamente [AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md](AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md). Quarantena Calmant e Kevin MacLeod/Incompetech per social fino a bonifica/clearance; nuova versione audio verificata prima di riprogrammare. La cadenza non supera mai il gate.
+
 # DIRETTIVA OWNER — qualità e crescita VisioneVideo V2
 
 Prevale sulle frequenze V1: **3 video/giorno, 21 a settimana**, non 5 o 10 finché l'owner non decide l'aumento. Calendario scorrevole 7 giorni, orari iniziali sperimentali Europe/Rome 08:30,13:00,20:30, modificabili (customTimes) con almeno 60 minuti tra slot. Nessun orario universale garantito. Rivedere ogni 7 giorni con dati Insights; confronti omogenei per format/durata e finestra 24h/72h/7g, reach, watch time, retention, condivisioni, follower, dove disponibili. Non cambiare tutti i parametri insieme; dati insufficienti = mantenere orari. Nessun aumento automatico.
