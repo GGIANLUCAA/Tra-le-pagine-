@@ -45,9 +45,10 @@ async function run(env){
   attempted=true;
   const v=await upload(env,FILES[0],video),c=await upload(env,FILES[1],cover);
   await save(env,"ZERNIO_MEDIA_SHA256_VERIFIED");
+  // Simberg is 118.85 seconds. Use the documented Facebook feed-video route (omit contentType); do not truncate the source.
   // Never publish or schedule automatically from this initial draft-only worker.
-  const result=await api(env,"/posts","POST",{content:CAPTION,mediaItems:[{type:"video",url:v,thumbnail:c}],platforms:[{platform:"facebook",accountId:ACCOUNT,platformSpecificData:{contentType:"reel",title:TITLE,pageId:PAGE}}],isDraft:true,publishNow:false,timezone:"Europe/Rome"},{"Idempotency-Key":"artvision-simberg-v218-facebook-draft-20261126","x-request-id":"f3fd8b0c-86f1-4cf9-bd45-80e5cd312618"});
-  const id=String(result.post?._id||result.post?.id||result.existingPost?._id||"");
+  const result=await api(env,"/posts","POST",{content:CAPTION,mediaItems:[{type:"video",url:v,thumbnail:c}],platforms:[{platform:"facebook",accountId:ACCOUNT,platformSpecificData:{pageId:PAGE}}],isDraft:true,publishNow:false,timezone:"Europe/Rome"},{"Idempotency-Key":"artvision-simberg-v218-facebook-draft-20261126","x-request-id":"f3fd8b0c-86f1-4cf9-bd45-80e5cd312618"});
+  const id=String(result.post?._id||result.post?.id||result.existingPost?._id||result.existingPost?.id||"");
   if(!/^[a-f0-9]{24}$/i.test(id))throw Error("DRAFT_ID_UNVERIFIED");
   await save(env,"DRAFT_CREATE_ACCEPTED",{postId:id});
   const got=await api(env,"/posts/"+id);const post=got.post||got;
