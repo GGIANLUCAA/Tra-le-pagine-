@@ -31,15 +31,27 @@ jobs:
           out=pathlib.Path('natale')
           out.mkdir(exist_ok=True)
           # Only select documented Italian library voices. Adding shared voices needs a free voice slot.
-          own=get('/voices').get('voices',[])
+          try:
+              own=get('/voices').get('voices',[])
+          except urllib.error.HTTPError as e:
+              print('List own voices failed:',e.code, e.read(500).decode(errors='replace'))
+              own=[]
           targets=[('05','MarcoTrox'),('06','Antonio Farina')]
           for number,name in targets:
               matches=[v for v in own if name.lower() in v.get('name','').lower()]
               if matches:
                   vid=matches[0]['voice_id']
               else:
-                  q=urllib.parse.urlencode({'search':name,'language':'it','page_size':20})
-                  shared=get('/shared-voices?'+q).get('voices',[])
+                  q=urllib.parse.urlencode({'search':name,'language':'it','page_size':20,'include_custom_rates':'false'})
+                  try:
+                      shared=get('/shared-voices?'+q).get('voices',[])
+                  except urllib.error.HTTPError as e:
+                      print('Authenticated shared voice search failed:',e.code,e.read(500).decode(errors='replace'))
+                      try:
+                          req=urllib.request.Request(root+'/shared-voices?'+q,headers={'User-Agent':'StudioVoce/1.0','Accept':'application/json'})
+                          with urllib.request.urlopen(req,timeout=25) as x: shared=json.load(x).get('voices',[])
+                      except urllib.error.HTTPError as e:
+                          print('Public shared voice search failed:',e.code); continue
                   matches=[v for v in shared if name.lower() in v.get('name','').lower()]
                   if not matches:
                       print('Voice not found:',name); continue
@@ -54,7 +66,7 @@ jobs:
                   (out/(number+'.mp3')).write_bytes(audio)
                   print('Generated:',name,len(audio))
               except urllib.error.HTTPError as e:
-                  print('Generation not completed:',name,e.code)
+                  print('Generation not completed:',name,e.code,e.read(500).decode(errors='replace'))
           if len(list(out.glob('*.mp3')))!=2: sys.exit('Two completed audio files not available')
           PY
       - uses: actions/upload-artifact@v4
