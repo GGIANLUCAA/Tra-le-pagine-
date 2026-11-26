@@ -1,0 +1,66 @@
+name: Studio Voce Natale - two alternative Italian voices
+on:
+  push:
+    branches:
+      - feature/studio-voce-natale-eleven-20261126
+    paths:
+      - .github/workflows/studio-voce-natale-eleven.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - name: Generate exactly two Italian readings
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request, urllib.parse, pathlib, sys
+          key=os.environ.get('ELEVENLABS_API_KEY')
+          if not key: sys.exit('ElevenLabs secret missing')
+          root='https://api.elevenlabs.io/v1'
+          headers={'xi-api-key':key,'Content-Type':'application/json'}
+          def get(path):
+              req=urllib.request.Request(root+path,headers=headers)
+              with urllib.request.urlopen(req,timeout=25) as r: return json.load(r)
+          text=urllib.request.urlopen('https://studio-voce-audio-lab.600led.workers.dev/copione.txt',timeout=15).read().decode()
+          assert 500<len(text)<1800 and 'Martini Renzo' in text
+          out=pathlib.Path('natale')
+          out.mkdir(exist_ok=True)
+          # Only select documented Italian library voices. Adding shared voices needs a free voice slot.
+          own=get('/voices').get('voices',[])
+          targets=[('05','MarcoTrox'),('06','Antonio Farina')]
+          for number,name in targets:
+              matches=[v for v in own if name.lower() in v.get('name','').lower()]
+              if matches:
+                  vid=matches[0]['voice_id']
+              else:
+                  q=urllib.parse.urlencode({'search':name,'language':'it','page_size':20})
+                  shared=get('/shared-voices?'+q).get('voices',[])
+                  matches=[v for v in shared if name.lower() in v.get('name','').lower()]
+                  if not matches:
+                      print('Voice not found:',name); continue
+                  v=matches[0]
+                  # Do not add a library voice automatically if this requires account configuration.
+                  vid=v['voice_id']
+              data={'text':text,'model_id':'eleven_multilingual_v2','voice_settings':{'stability':0.70,'similarity_boost':0.83,'style':0,'use_speaker_boost':True,'speed':0.98}}
+              req=urllib.request.Request(root+'/text-to-speech/'+vid+'?output_format=mp3_44100_128',data=json.dumps(data).encode(),headers=headers|{'Accept':'audio/mpeg'},method='POST')
+              try:
+                  with urllib.request.urlopen(req,timeout=75) as r: audio=r.read()
+                  if len(audio)<10000: raise ValueError('invalid audio')
+                  (out/(number+'.mp3')).write_bytes(audio)
+                  print('Generated:',name,len(audio))
+              except urllib.error.HTTPError as e:
+                  print('Generation not completed:',name,e.code)
+          if len(list(out.glob('*.mp3')))!=2: sys.exit('Two completed audio files not available')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Studio-Voce-Natale-ElevenLabs
+          path: natale/*.mp3
+          if-no-files-found: warn
+          retention-days: 7
