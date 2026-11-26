@@ -1,3 +1,9 @@
+## DIRETTIVA OWNER PRIORITARIA — PUBBLICAZIONE SOLO SU RICHIESTA (26/11/2026)
+
+Per i prossimi giorni e fino a nuova disposizione esplicita dell'owner, sospendere qualsiasi programmazione o pubblicazione social autonoma, inclusi task GPT orari e cron di pubblicazione. Non attivare nuovi task né integrare la pubblicazione automatica in quelli esistenti. L'owner deciderà di volta in volta quali video mettere in programmazione; solo dopo sua richiesta esplicita eseguire tramite Zernio il caricamento/programmazione dei video autorizzati, con tutti i gate audio, diritti, QA, copertina, descrizione e duplicati invariati. Nessun recupero automatico di slot saltati. Conservare Thomas Cole in bozza HOLD e la lista audio in revisione; non cancellare post o master. Continuare le attività esistenti di produzione, ricerca, preparazione privata, controllo qualità e manutenzione della Library senza modificare cadenza. La soglia 3/giorno è un obiettivo futuro, non un'autorizzazione attuale. Questa direttiva prevale su ogni precedente istruzione di autopubblicazione.
+
+---
+
 # BLOCCO PRIORITARIO AUDIO — 26/11/2026
 
 Applicare obbligatoriamente [AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md](AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md). Quarantena Calmant e Kevin MacLeod/Incompetech per social fino a bonifica/clearance; nuova versione audio verificata prima di riprogrammare. La cadenza non supera mai il gate.
