@@ -35,10 +35,11 @@ save()
 # Owner prepublication audit: one existing Meta post requires reconciliation.
 # This fixed batch must never send a second upload or finish request.
 stop("HOLD: existing Facebook post 1619070130021724; reconcile visibility, playback and schedule before any further writes")
-version=os.environ.get("META_GRAPH_API_VERSION","")
-user=os.environ.get("META_USER_ACCESS_TOKEN2","")
-if os.environ.get("META_PAGE_ID")!=PAGE or not re.fullmatch(r"v\d+\.\d+",version) or not user:
-    stop("Missing approved Page or token configuration")
+from meta_page_auth_v3 import resolve_page_token, MetaAuthError
+try:
+    version,token,auth_report=resolve_page_token()
+except MetaAuthError as e:
+    stop("AUTH_BLOCKED_"+str(e))
 if WHEN.timestamp()-time.time()<600: stop("Requested date or time no longer schedulable; no write")
 video=stage/"reel.mp4"
 if hashlib.sha256(video.read_bytes()).hexdigest()!="e6d16084df5fbc8e0a02baf3a0bd5980b34e1e66e604fe487acb21bcd95a8555":
@@ -72,13 +73,6 @@ def graph(method,path,token,**kwargs):
     except (requests.RequestException,ValueError):
         print("API_TRANSPORT_ERROR",path,flush=True)
         return None
-a=graph("GET","me/accounts",user,params={"fields":"id,access_token,tasks","limit":100})
-matches=[x for x in (a or {}).get("data",[]) if str(x.get("id"))==PAGE]
-if len(matches)!=1 or not matches[0].get("access_token"): stop("Page token not obtained")
-token=matches[0]["access_token"]
-print("::add-mask::"+token,flush=True)
-me=graph("GET","me",token,params={"fields":"id"})
-if str((me or {}).get("id"))!=PAGE: stop("Page identity mismatch")
 # Read both visible and future posts before starting. Do not follow arbitrary URLs.
 for edge in ("published_posts","scheduled_posts"):
     cursor=None
