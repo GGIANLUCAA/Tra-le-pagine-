@@ -1,3 +1,9 @@
+## DIRETTIVA OWNER PRIORITARIA — AUDIO SOCIAL QUALITY & RIGHTS (26/11/2026)
+
+Applicare [AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md](AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md) a tutte le pipeline. Quarantena precauzionale Calmant e Kevin MacLeod/Incompetech per nuovi export social, revisione retroattiva per singolo master, qualità e ascolto integrale, diritti e rischio piattaforma separati. Sostituire esclusivamente audio a rischio e crediti correlati, conservare master/voce/regia, non cancellare Reel pubblicati. Nessun programma social prima dei gate. Questa direttiva prevale sui preset musicali precedenti.
+
+---
+
 ## DIRETTIVA OWNER — ACCETTAZIONE EDITORIALE PREDEFINITA DI TUTTI I VIDEO — 22/11/2026
 
 **Nuova regola prioritaria, confermata dall'owner:** «Come regola tutti i video sono ok, tranne che ti dico io il contrario che ha un difetto».
