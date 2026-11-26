@@ -1,0 +1,47 @@
+name: Meta - diagnose second user token read only
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/meta-token2-diagnostic.yml]
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Identify permission or app restrictions without exposing credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+        run: |
+          python3 - <<'PY'
+          import os,re,requests
+          t=os.environ.get("META_USER_ACCESS_TOKEN2","");v=os.environ.get("META_GRAPH_API_VERSION","")
+          assert t and re.fullmatch(r"v\d+\.\d+",v)
+          for label,path,params in [
+            ("identity","me",{"fields":"id"}),
+            ("permissions","me/permissions",{}),
+            ("accounts","me/accounts",{"fields":"id,tasks","limit":100}),
+            ("target_page","1510949542095441",{"fields":"id"})]:
+              try:
+                  r=requests.get("https://graph.facebook.com/"+v+"/"+path,params=params,headers={"Authorization":"Bearer "+t},timeout=15,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code==200 and "error" not in j:
+                      result="PASS"
+                      if label=="permissions":
+                          granted={x.get("permission") for x in j.get("data",[]) if x.get("status")=="granted"}
+                          result="PASS" if {"pages_show_list","pages_read_engagement","pages_manage_posts"}<=granted else "MISSING_PAGE_PERMISSIONS"
+                      if label=="accounts" and not any(str(x.get("id"))=="1510949542095441" for x in j.get("data",[])):result="TARGET_NOT_LISTED"
+                  else:
+                      e=j.get("error",{});msg=" ".join(str(e.get(k,"")) for k in ("message","error_user_title","error_user_msg")).lower()
+                      rules=[("APP_DISABLED",r"app.{0,30}(disabled|inactive|not active|deactivated)"),("APP_MODE",r"development mode|live mode|app mode"),("APP_REVIEW",r"app review|advanced access|standard access"),("BUSINESS_RESTRICTED",r"business.{0,30}(restricted|verification|disabled)"),("SESSION_EXPIRED",r"expired|session has"),("CHECKPOINT",r"checkpoint|security check|confirm your identity"),("MISSING_PERMISSION",r"permission|not authorized"),("DATA_ACCESS",r"data access"),("FEATURE_RESTRICTED",r"feature.{0,30}(restricted|unavailable|not available)")]
+                      tag=next((key for key,regex in rules if re.search(regex,msg)),"UNCLASSIFIED")
+                      result="HTTP_"+str(r.status_code)+"_CODE_"+str(int(e.get("code",0)))+"_SUB_"+str(int(e.get("error_subcode",0)))+"_"+tag
+              except Exception:result="UNAVAILABLE"
+              ctx="meta/token2-diagnostic/"+label+"/"+result
+              rr=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"]},json={"state":"success" if result=="PASS" else "failure","context":ctx,"description":"Read-only diagnostic, redacted"},timeout=15)
+              print(label,result,rr.status_code)
+          PY
