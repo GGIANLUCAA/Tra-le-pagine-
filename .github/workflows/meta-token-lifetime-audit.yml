@@ -1,0 +1,63 @@
+name: Meta token lifetime inspection
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/meta-token-lifetime-audit.yml]
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect expiry without exposing tokens or personal identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_PAGE_ACCESS_TOKEN1: ${{ secrets.META_PAGE_ACCESS_TOKEN1 }}
+          META_USER_ACCESS_TOKEN: ${{ secrets.META_USER_ACCESS_TOKEN }}
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+        run: |
+          python3 - <<'PY'
+          import os,re,requests
+          from datetime import datetime,timezone
+          v=os.environ.get("META_GRAPH_API_VERSION","")
+          assert re.fullmatch(r"v\d+\.\d+",v)
+          t=os.environ.get("META_USER_ACCESS_TOKEN2","")
+          assert t
+          base="https://graph.facebook.com/"+v+"/"
+          def get(path,params):
+              r=requests.get(base+path,params=params,headers={"Authorization":"Bearer "+t},timeout=15,allow_redirects=False)
+              j=r.json()
+              if r.status_code!=200 or "error" in j:
+                  e=j.get("error",{})
+                  return None,"HTTP_"+str(r.status_code)+"_CODE_"+str(int(e.get("code",0)))
+              return j,"PASS"
+          def report(name,code):
+              assert re.fullmatch(r"[A-Za-z0-9_/-]+",code)
+              r=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"]},json={"state":"success","context":"meta/lifetime/"+name+"/"+code,"description":"Sanitized read-only token lifetime inspection"},timeout=15)
+              print(name,code,r.status_code)
+          def stamp(v):
+              if type(v) is not int:return "UNKNOWN"
+              if v==0:return "NO_FIXED_EXPIRY"
+              if 0<v<4102444800:return datetime.fromtimestamp(v,timezone.utc).strftime("%Y%m%dT%H%MZ")
+              return "UNKNOWN"
+          def inspect(name,token):
+              if not token:report(name,"NOT_CONFIGURED");return
+              j,err=get("debug_token",{"input_token":token})
+              if not j:report(name,err);return
+              d=j.get("data",{})
+              kind=d.get("type","UNKNOWN")
+              if kind not in ("USER","PAGE","SYSTEM_USER","APP"):kind="OTHER"
+              report(name,kind+"_"+("VALID" if d.get("is_valid") is True else "INVALID")+"/EXP_"+stamp(d.get("expires_at"))+"/DATA_"+stamp(d.get("data_access_expires_at"))+"/ISSUED_"+stamp(d.get("issued_at")))
+          for name in ("META_PAGE_ACCESS_TOKEN1","META_USER_ACCESS_TOKEN","META_USER_ACCESS_TOKEN2"):
+              try:inspect(name,os.environ.get(name,""))
+              except Exception:report(name,"INSPECTION_UNAVAILABLE")
+          try:
+              j,err=get("me/accounts",{"fields":"id,access_token","limit":100})
+              rows=[x for x in (j or {}).get("data",[]) if str(x.get("id"))=="1510949542095441"]
+              if len(rows)==1 and rows[0].get("access_token"):inspect("DERIVED_PAGE",rows[0]["access_token"])
+              else:report("DERIVED_PAGE","NOT_RESOLVED")
+          except Exception:report("DERIVED_PAGE","INSPECTION_UNAVAILABLE")
+          PY
