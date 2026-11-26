@@ -111,6 +111,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_csontvary_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_csontvary_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_daumier_nightmare_v1_private_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_daumier_nightmare_v1_private_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_dual_format_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_dual_format_s01_20261028.json) | supporto | n.d. |
+| [queue/artvision_eakins_biglin_private_delivery_20261126.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_eakins_biglin_private_delivery_20261126.json) | supporto | n.d. |
 | [queue/artvision_ensor_intrigue_critico_v349_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_ensor_intrigue_critico_v349_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_ensor_skeletons_critico_v371_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_ensor_skeletons_critico_v371_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_ensor_skeletons_critico_v371_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_ensor_skeletons_critico_v371_dispatch.json) | supporto | n.d. |
