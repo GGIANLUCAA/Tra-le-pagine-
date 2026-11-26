@@ -1,0 +1,87 @@
+name: Cole - schedule existing verified draft once
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/zernio-cole-schedule-20261127.yml]
+permissions:
+  contents: read
+  statuses: write
+concurrency:
+  group: cole-v2-draft-update
+  cancel-in-progress: false
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Promote existing verified draft only, no new posts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re, requests
+          from datetime import datetime,timezone
+          from urllib.parse import urlparse
+          postid="6b087d913eb1fde53b4bb984"
+          account="6b07d305a87a2348c79997b8"
+          when="2026-11-27T07:30:00Z"
+          # Owner confirmed slot; owner screenshot at 22:17 local Nov 26 shows Nov 27-29 empty in native Meta planner.
+          vsha="32ad6d7139b16702a83458e4cc1a94f2092d00f1ccec72d67626257356572137"
+          csha="ab0c7fc216548da780130031fe10100cc51e0d90ce0005ad36e30fa82a9bce9e"
+          attempted=False
+          class Hold(Exception):pass
+          def need(v,code):
+              if not v:raise Hold(code)
+          def api(method,path,body=None):
+              r=requests.request(method,"https://zernio.com/api/v1"+path,headers={"Authorization":"Bearer "+os.environ["ZERNIO_API_KEY"]},json=body,timeout=40,allow_redirects=False)
+              need(200<=r.status_code<300,"API_HTTP_"+str(r.status_code));return r.json()
+          def read():
+              q=api("GET","/posts/"+postid);return q.get("post") or q
+          def acct(x):
+              v=x.get("accountId");return str(v.get("_id") or v.get("id")) if isinstance(v,dict) else str(v)
+          def check(p,state):
+              need(p.get("status")==state,"STATE_"+state.upper())
+              need(str(p.get("_id") or p.get("id"))==postid,"ID")
+              need(len(p.get("platforms",[]))==1 and p["platforms"][0].get("platform")=="facebook" and acct(p["platforms"][0])==account,"TARGET")
+              need("The Titan's Goblet (1833)" in p.get("content","") and "USUAN1500027" in p["content"] and "creativecommons.org/licenses/by/4.0" in p["content"],"TEXT")
+              m=p.get("mediaItems",[]);need(len(m)==1 and m[0].get("type")=="video" and m[0].get("thumbnail"),"MEDIA")
+              for url,digest,n in [(m[0]["url"],vsha,19430946),(m[0]["thumbnail"],csha,693390)]:
+                  u=urlparse(url);need(u.scheme=="https" and u.hostname=="media.zernio.com" and not u.username and not u.password,"HOST")
+                  with requests.get(url,stream=True,timeout=60,allow_redirects=False) as r:
+                      need(r.status_code==200,"MEDIA_HTTP")
+                      h=hashlib.sha256();size=0
+                      for b in r.iter_content(1048576):
+                          size+=len(b);need(size<=n,"MEDIA_SIZE");h.update(b)
+                      need(size==n and h.hexdigest()==digest,"MEDIA_SHA")
+          def stamp(t):
+              return datetime.fromisoformat(t.replace("Z","+00:00"))
+          code="UNAVAILABLE"
+          try:
+              need((stamp(when)-datetime.now(timezone.utc)).total_seconds()>900,"TIME_PAST")
+              p=read()
+              if p.get("status")=="scheduled":
+                  check(p,"scheduled");need(stamp(p["scheduledFor"])==stamp(when),"SCHEDULE_TIME");code="PASS"
+              else:
+                  check(p,"draft")
+                  h=api("GET","/accounts/"+account+"/health")
+                  need(h.get("status")=="healthy" and h.get("tokenStatus",{}).get("valid") is True and h.get("permissions",{}).get("canPost") is True,"HEALTH")
+                  for path in ("/posts?limit=50&accountId="+account,"/accounts/"+account+"/posts?limit=25"):
+                      d=api("GET",path);rows=d.get("posts");need(isinstance(rows,list),"LIST_SCHEMA")
+                      pag=d.get("pagination") or {};need(not (pag.get("hasMore") or pag.get("nextCursor") or pag.get("nextPage") or (pag.get("total") or 0)>len(rows) or (d.get("total") or 0)>len(rows)),"PAGING")
+                      for x in rows:
+                          ident=str(x.get("_id") or x.get("id") or "")
+                          if ident==postid:continue
+                          msg=" ".join(str(x.get(k,"")) for k in ("content","message","caption","title","text"))
+                          need(not re.search(r"titan.s goblet|calice del titano",msg,re.I),"DUPLICATE")
+                          if x.get("status")=="scheduled" and x.get("scheduledFor"):
+                              need(abs((stamp(x["scheduledFor"])-stamp(when)).total_seconds())>=3600,"SLOT_CONFLICT")
+                  attempted=True
+                  api("PUT","/posts/"+postid,{"isDraft":False,"publishNow":False,"scheduledFor":when,"timezone":"Europe/Rome"})
+                  p=read();check(p,"scheduled");need(stamp(p["scheduledFor"])==stamp(when),"SCHEDULE_TIME");code="PASS"
+          except Hold as e:code=("RECONCILE_" if attempted else "HOLD_")+str(e)
+          except Exception:code="RECONCILE_UNKNOWN" if attempted else "HOLD_UNKNOWN"
+          r=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"]},json={"state":"success" if code=="PASS" else "failure","context":"zernio/cole-schedule/"+code,"description":"Existing post scheduled 27 Nov 08:30 Rome" if code=="PASS" else "Do not blindly retry"},timeout=30)
+          print(code,"receipt",r.status_code)
+          if code!="PASS" or r.status_code!=201:raise SystemExit(1)
+          PY
