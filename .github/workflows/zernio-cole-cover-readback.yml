@@ -45,18 +45,23 @@ jobs:
               need(re.fullmatch(r"[a-fA-F0-9]{24}",ident),"DRAFT_ID")
               q=api("/posts/"+ident); p=q.get("post") or q
               need(p.get("status")=="draft","DRAFT_STATUS")
-              need(any(x.get("platform")=="facebook" and str(x.get("accountId"))==account for x in p.get("platforms",[])),"FACEBOOK_TARGET")
+              def acct(x):
+                  v=x.get("accountId")
+                  return str(v.get("_id") or v.get("id") or "") if isinstance(v,dict) else str(v)
+              need(any(x.get("platform")=="facebook" and acct(x)==account for x in p.get("platforms",[])),"FACEBOOK_TARGET")
               m=[x for x in p.get("mediaItems",[]) if x.get("type")=="video"]
               need(len(m)==1 and m[0].get("thumbnail"),"THUMBNAIL_MISSING")
-              verify(m[0]["thumbnail"],"163fc065fe65c8bcaee8aaf0f43ad360253698faa747a46c87471b16c1e03a91",286276)
-              verify(m[0]["url"],"32ad6d7139b16702a83458e4cc1a94f2092d00f1ccec72d67626257356572137",19430946)
+              try: verify(m[0]["thumbnail"],"163fc065fe65c8bcaee8aaf0f43ad360253698faa747a46c87471b16c1e03a91",286276)
+              except ValueError as e: raise ValueError("COVER_"+str(e))
+              try: verify(m[0]["url"],"32ad6d7139b16702a83458e4cc1a94f2092d00f1ccec72d67626257356572137",19430946)
+              except ValueError as e: raise ValueError("VIDEO_"+str(e))
               state="success"; desc="Original MP4 and custom JPG SHA256 match in Zernio draft"
           except ValueError as e:
               code=str(e)
               desc=code if re.fullmatch(r"[A-Z0-9_]+",code) else "Readback schema or media check failed"
           except Exception:
               desc="Readback unavailable"
-          r=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"},json={"state":state,"context":"zernio/cole-draft-cover-readback","description":desc},timeout=30)
+          r=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"},json={"state":state,"context":"zernio/cole-draft-cover-readback/"+("PASS" if state=="success" else (desc if re.fullmatch(r"[A-Z0-9_]+",desc) else "UNAVAILABLE")),"description":desc},timeout=30)
           print(state,desc,"status receipt HTTP",r.status_code)
           if state!="success" or r.status_code!=201: raise SystemExit(1)
           PY
