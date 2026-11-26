@@ -2,7 +2,7 @@
   "date": "2026-11-26",
   "policy": "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md",
   "complete": false,
-  "scope": "Initial 25 documentary associations, not an exhaustive library or actual MP4 audit. No new audio render or clearance claimed.",
+  "scope": "39 documentary associations and version-specific review entries; not an exhaustive library or actual MP4 audit. No new audio render or clearance claimed.",
   "published_caution": "Dadd live caption says project original synthesized music; archival Cromatica candidate differs. Waterhouse live caption has no soundtrack credit; exact live version unknown. No deletions/reposts.",
   "items": [
     {
@@ -245,6 +245,136 @@
       "track": "Dreams Become Real",
       "evidence": "config/artvision_critico_v32_posts.json",
       "status": "AUDIO_HOLD_TRACK_REVIEW"
+    },
+    {
+      "title": "The Fairy Feller's Master-Stroke",
+      "artist": "Richard Dadd",
+      "variant": "Cinema V2 / Facebook live version to reconcile",
+      "track": null,
+      "evidence": "docs/FACEBOOK_REEL_PREPUBBLICAZIONE_QA_20261125.md; live caption differs from Cromatica recipe",
+      "status": "AUDIO_UNKNOWN",
+      "priority": 0,
+      "note": "Territorial clearance pending; check original project music provenance, exact post ID and master SHA. Separate from Cromatica entry."
+    },
+    {
+      "title": "The Wounded Angel",
+      "artist": "Hugo Simberg",
+      "variant": "Critico Museum V218",
+      "track": null,
+      "evidence": "docs/FACEBOOK_REEL_PREPUBBLICAZIONE_QA_20261125.md",
+      "status": "AUDIO_UNKNOWN",
+      "priority": 1,
+      "note": "Soundtrack provenance/licence not concluded in audit; preserve Gacrux stem. Verify exact artwork/title in master."
+    },
+    {
+      "title": "A Mermaid",
+      "artist": "John William Waterhouse",
+      "variant": "Facebook live version (exact version unconfirmed)",
+      "track": null,
+      "evidence": "Existing queue published_caution: live caption has no soundtrack credit",
+      "status": "AUDIO_UNKNOWN",
+      "priority": 0,
+      "note": "Do not assume published post uses Serene; retrieve exact post and master, then check audio."
+    },
+    {
+      "artist": "Hokusai",
+      "title": "La grande onda",
+      "track": "Calmant",
+      "evidence": "modules/artvision/batch3_cinema_v6.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Amedeo Modigliani",
+      "title": "Monografia – candidate",
+      "track": "Calmant",
+      "evidence": "modules/artvision/batch5_lotto4_v6.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Sandro Botticelli",
+      "title": "Monografia – candidate",
+      "track": "Calmant",
+      "evidence": "modules/artvision/batch5_cinema_v6.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Odilon Redon",
+      "title": "Monografia / dark lotto 6 candidate",
+      "track": "Calmant",
+      "evidence": "modules/artvision/artvision_dark_lotto6.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Edvard Munch",
+      "title": "Monografia – candidate",
+      "track": "Calmant",
+      "evidence": "modules/artvision/batch5_ottobre21_v6.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Edward Burne-Jones",
+      "title": "The Language of Dreams",
+      "track": "Calmant",
+      "evidence": "tools/artvision_five_new_cinema_v361.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Odilon Redon",
+      "title": "Monografia V2 – candidate",
+      "track": "Dreams Become Real",
+      "evidence": "tools/artvision_redon_v2_approved_style.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Théodore Géricault",
+      "title": "Monografia – candidate",
+      "track": "Dreams Become Real",
+      "evidence": "modules/artvision/artvision_dark_lotto6.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Thomas Cole",
+      "title": "The Course of Empire – candidate",
+      "track": "Dreams Become Real",
+      "evidence": "modules/artvision/thomas_cole_course_v6.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "William Blake",
+      "title": "Visioni oltre il velo",
+      "track": "Dreams Become Real",
+      "evidence": "modules/artvision/wow7_four_shortfilms_v6.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
+    },
+    {
+      "artist": "Gustav Klimt",
+      "title": "Second pilot Cinema V69 – candidate",
+      "track": "Dreams Become Real",
+      "evidence": "src/artvision_klimt_second_pilot_cinema_v69.py",
+      "status": "AUDIO_HOLD_TRACK_REVIEW",
+      "priority": 2,
+      "note": "Recipe/code association only; verify delivered MP4, exact version, manifest and audio SHA before rework. Not a confirmed platform warning."
     }
-  ]
+  ],
+  "owner_update": "26/11/2026: Mandatory public credits, worldwide commercial and monetization clearance per destination, voice license evidence, no new scheduling on uncertainty. Prioritize actual warned/scheduled/live versions; check screenshot notification detail because adjacent caption may belong to another reel. No deletion/repost."
 }
