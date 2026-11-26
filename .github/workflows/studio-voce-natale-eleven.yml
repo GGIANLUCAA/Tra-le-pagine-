@@ -26,7 +26,7 @@ jobs:
           def get(path):
               req=urllib.request.Request(root+path,headers=headers)
               with urllib.request.urlopen(req,timeout=25) as r: return json.load(r)
-          text=urllib.request.urlopen('https://studio-voce-audio-lab.600led.workers.dev/copione.txt',timeout=15).read().decode()
+          text=urllib.request.urlopen(urllib.request.Request('https://studio-voce-audio-lab.600led.workers.dev/copione.txt',headers={'User-Agent':'Mozilla/5.0 (compatible; StudioVoce/1.0)','Accept':'text/plain'}),timeout=15).read().decode()
           assert 500<len(text)<1800 and 'Martini Renzo' in text
           out=pathlib.Path('natale')
           out.mkdir(exist_ok=True)
