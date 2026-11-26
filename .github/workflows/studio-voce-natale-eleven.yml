@@ -1,4 +1,4 @@
-name: Studio Voce Natale - recover original Christmas voice
+name: Studio Voce Natale - two readings of original Christmas voice
 on:
   push:
     branches:
@@ -15,7 +15,7 @@ jobs:
     env:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
     steps:
-      - name: Identify and regenerate exact original voice
+      - name: Generate two readings of owner-confirmed voice
         run: |
           python - <<'PY'
           import json, os, urllib.request, urllib.parse, pathlib, sys
@@ -30,34 +30,10 @@ jobs:
           assert 500<len(text)<1800 and 'Buone feste da Pasticceria Martini Renzo' in text
           out=pathlib.Path('natale')
           out.mkdir(exist_ok=True)
-          # Only use a positively identified voice from this project, never a generic repository default.
-          targets=[]
-          def norm(s):
-              return ''.join(ch for ch in str(s).casefold() if ch.isalnum())
-          expected={'signoredeicofetti','signoredeiconfetti'}
-          try:
-              v=get('/voices').get('voices',[])
-              for item in v:
-                  if norm(item.get('name','')) in expected:
-                      targets.append(('16','Voce originale',item['voice_id']))
-          except urllib.error.HTTPError as e:
-              print('Voice lookup unavailable:',e.code)
-          if not targets:
-              try:
-                  import datetime
-                  dt=datetime.datetime(2026,11,26,tzinfo=datetime.timezone.utc)
-                  q=urllib.parse.urlencode({'search':'Avevamo detto','date_after_unix':int(dt.timestamp()),'date_before_unix':int((dt+datetime.timedelta(hours=18,minutes=19)).timestamp()),'page_size':30,'source':'TTS'})
-                  for item in get('/history?'+q).get('history',[]):
-                      if norm(item.get('voice_name','')) in expected and item.get('voice_id') and 'martini renzo' in item.get('text','').casefold():
-                          targets.append(('16','Voce originale',item['voice_id']))
-              except urllib.error.HTTPError as e:
-                  print('History lookup unavailable:',e.code)
-          unique={t[2]:t for t in targets}
-          if len(unique)!=1:
-              sys.exit('Original voice not uniquely identifiable with the available permissions; no paid generation attempted')
-          targets=list(unique.values())
-          for number,name,vid in targets:
-              data={'text':text,'model_id':'eleven_multilingual_v2','voice_settings':{'stability':0.80,'similarity_boost':0.90,'style':0,'use_speaker_boost':True,'speed':0.97}}
+          # Owner-confirmed Voice ID, not an API credential.
+          targets=[('16','Originale naturale','mud5VrpK5aTeJGIqRmeI',0.72,0.98),('17','Originale composta','mud5VrpK5aTeJGIqRmeI',0.83,0.96)]
+          for number,name,vid,stability,speed in targets:
+              data={'text':text,'model_id':'eleven_multilingual_v2','voice_settings':{'stability':stability,'similarity_boost':0.90,'style':0,'use_speaker_boost':True,'speed':speed}}
               req=urllib.request.Request(root+'/text-to-speech/'+vid+'?output_format=mp3_44100_128',data=json.dumps(data).encode(),headers=headers|{'Accept':'audio/mpeg'},method='POST')
               try:
                   with urllib.request.urlopen(req,timeout=75) as r: audio=r.read()
@@ -66,12 +42,12 @@ jobs:
                   print('Generated:',name,len(audio))
               except urllib.error.HTTPError as e:
                   print('Generation not completed:',name,e.code,e.read(500).decode(errors='replace'))
-          if len(list(out.glob('*.mp3')))!=1: sys.exit('Original voice MP3 not available')
+          if len(list(out.glob('*.mp3')))!=2: sys.exit('Two original voice MP3 files not available')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Studio-Voce-Natale-originale-v2
+          name: Studio-Voce-Natale-Signora-confetti-v2
           path: natale/*.mp3
           if-no-files-found: warn
           retention-days: 7
