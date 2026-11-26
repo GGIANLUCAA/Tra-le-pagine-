@@ -1,4 +1,4 @@
-name: Studio Voce Natale - five Italian female voices - revised script
+name: Studio Voce Natale - recover original Christmas voice
 on:
   push:
     branches:
@@ -15,7 +15,7 @@ jobs:
     env:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
     steps:
-      - name: Generate five female Italian readings
+      - name: Identify and regenerate exact original voice
         run: |
           python - <<'PY'
           import json, os, urllib.request, urllib.parse, pathlib, sys
@@ -30,10 +30,34 @@ jobs:
           assert 500<len(text)<1800 and 'Buone feste da Pasticceria Martini Renzo' in text
           out=pathlib.Path('natale')
           out.mkdir(exist_ok=True)
-          # Fixed, publicly documented ElevenLabs catalog IDs; no voices_read scope required.
-          targets=[('11','Violetta','gfKKsLN1k0oYYN9n2dXX'),('12','Samanta','fQmr8dTaOQq116mo2X7F'),('13','Angelina','MLpDWJvrjFIdb63xbJp8'),('14','Carla','litDcG1avVppv4R90BLu'),('15','Valentina','YQ36DZjvxVXPUHeSwvFK')]
+          # Only use a positively identified voice from this project, never a generic repository default.
+          targets=[]
+          def norm(s):
+              return ''.join(ch for ch in str(s).casefold() if ch.isalnum())
+          expected={'signoredeicofetti','signoredeiconfetti'}
+          try:
+              v=get('/voices').get('voices',[])
+              for item in v:
+                  if norm(item.get('name','')) in expected:
+                      targets.append(('16','Voce originale',item['voice_id']))
+          except urllib.error.HTTPError as e:
+              print('Voice lookup unavailable:',e.code)
+          if not targets:
+              try:
+                  import datetime
+                  dt=datetime.datetime(2026,11,26,tzinfo=datetime.timezone.utc)
+                  q=urllib.parse.urlencode({'search':'Avevamo detto','date_after_unix':int(dt.timestamp()),'date_before_unix':int((dt+datetime.timedelta(hours=18,minutes=19)).timestamp()),'page_size':30,'source':'TTS'})
+                  for item in get('/history?'+q).get('history',[]):
+                      if norm(item.get('voice_name','')) in expected and item.get('voice_id') and 'martini renzo' in item.get('text','').casefold():
+                          targets.append(('16','Voce originale',item['voice_id']))
+              except urllib.error.HTTPError as e:
+                  print('History lookup unavailable:',e.code)
+          unique={t[2]:t for t in targets}
+          if len(unique)!=1:
+              sys.exit('Original voice not uniquely identifiable with the available permissions; no paid generation attempted')
+          targets=list(unique.values())
           for number,name,vid in targets:
-              data={'text':text,'model_id':'eleven_multilingual_v2','voice_settings':{'stability':0.72,'similarity_boost':0.85,'style':0,'use_speaker_boost':True,'speed':0.98}}
+              data={'text':text,'model_id':'eleven_multilingual_v2','voice_settings':{'stability':0.80,'similarity_boost':0.90,'style':0,'use_speaker_boost':True,'speed':0.97}}
               req=urllib.request.Request(root+'/text-to-speech/'+vid+'?output_format=mp3_44100_128',data=json.dumps(data).encode(),headers=headers|{'Accept':'audio/mpeg'},method='POST')
               try:
                   with urllib.request.urlopen(req,timeout=75) as r: audio=r.read()
@@ -42,12 +66,12 @@ jobs:
                   print('Generated:',name,len(audio))
               except urllib.error.HTTPError as e:
                   print('Generation not completed:',name,e.code,e.read(500).decode(errors='replace'))
-          if len(list(out.glob('*.mp3')))!=5: sys.exit('Five completed audio files not available')
+          if len(list(out.glob('*.mp3')))!=1: sys.exit('Original voice MP3 not available')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Studio-Voce-Natale-ElevenLabs-5-donne-v2
+          name: Studio-Voce-Natale-originale-v2
           path: natale/*.mp3
           if-no-files-found: warn
           retention-days: 7
