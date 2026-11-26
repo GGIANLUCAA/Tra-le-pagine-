@@ -1,3 +1,9 @@
+## DIRETTIVA OWNER PRIORITARIA — PUBBLICAZIONE SOLO SU RICHIESTA (26/11/2026)
+
+Per i prossimi giorni e fino a nuova disposizione esplicita dell'owner, sospendere qualsiasi programmazione o pubblicazione social autonoma, inclusi task GPT orari e cron di pubblicazione. Non attivare nuovi task né integrare la pubblicazione automatica in quelli esistenti. L'owner deciderà di volta in volta quali video mettere in programmazione; solo dopo sua richiesta esplicita eseguire tramite Zernio il caricamento/programmazione dei video autorizzati, con tutti i gate audio, diritti, QA, copertina, descrizione e duplicati invariati. Nessun recupero automatico di slot saltati. Conservare Thomas Cole in bozza HOLD e la lista audio in revisione; non cancellare post o master. Continuare le attività esistenti di produzione, ricerca, preparazione privata, controllo qualità e manutenzione della Library senza modificare cadenza. La soglia 3/giorno è un obiettivo futuro, non un'autorizzazione attuale. Questa direttiva prevale su ogni precedente istruzione di autopubblicazione.
+
+---
+
 ## 26/11/2026 — OWNER: AUTO PUBBLICAZIONE CON BLOCCO AUDIO PRIORITARIO
 
 Leggere `docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md` e `queue/audio_social_rework_20261126.json` prima di ogni selezione social. Escludere versioni a rischio; l'owner vuole per ora mantenerle nella lista di revisione, non rifarle indiscriminatamente. Continuare con candidati alternativi verificati, fino a 3 al giorno, Facebook VisioneVideo organico. Zernio: bozza MP4+JPEG esatti e promozione programmata collaudati; pubblicazione reale V2 non ancora verificata. La bozza Thomas Cole è in HOLD audio; non riattivarla. Le vecchie credenziali Meta sono inutilizzabili, il calendario esterno richiede verifica aggiornata (anche screenshot owner valido per le date mostrate). Nessun nuovo costo/browser remoto, nessun bypass di gate; riferire cosa manca e non dichiarare pubblicazioni senza readback. 
