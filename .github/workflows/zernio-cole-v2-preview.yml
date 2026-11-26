@@ -1,0 +1,61 @@
+name: Cole - V2 preview only
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/zernio-cole-v2-preview.yml]
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+concurrency:
+  group: cole-v2-draft-update
+  cancel-in-progress: false
+jobs:
+  update-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION-CROMATICA-REAL-0
+          run-id: 44830497374
+          github-token: ${{ github.token }}
+          path: recovered
+      - name: Recover original video and cover recipe dependencies
+        run: |
+          set -euo pipefail
+          mkdir stage
+          cp recovered/01_TITANS_GOBLET/01_TITANS_GOBLET_ARTVISION_REEL.mp4 stage/
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-adf-accanthis fonts-lato
+          python3 -m pip install --break-system-packages 'Pillow==12.3.0' requests
+          SERIF=$(find /usr/share/fonts -iname 'AccanthisADFStd-Regular.otf' -print -quit)
+          SANS=$(find /usr/share/fonts -iname 'Lato-Regular.ttf' -print -quit)
+          test -n "$SERIF" && test -n "$SANS"
+          echo "SERIF_PATH=$SERIF" >> "$GITHUB_ENV"
+          echo "SANS_PATH=$SANS" >> "$GITHUB_ENV"
+      - name: Generate preview only
+        run: python3 integrations/zernio/cole-v2-preview-only.py
+      - name: Save preview for review
+        id: preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: cole-v2-preview-only
+          path: stage/cover.jpg
+          if-no-files-found: error
+          retention-days: 1
+      - name: Report artifact ID and run ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.preview.outputs.artifact-id }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request
+          code="zernio/cole-v2-preview/"+os.environ["GITHUB_RUN_ID"]+"/"+os.environ["ARTIFACT_ID"]
+          r=urllib.request.Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"state":"success","context":code,"description":"Preview only, no Zernio writes"}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+          with urllib.request.urlopen(r,timeout=30) as p: print(p.status)
+          PY
+      - name: Clean staged files
+        if: always()
+        run: rm -rf stage recovered
