@@ -1,3 +1,9 @@
+## 26/11/2026 — VISIONEVIDEO FACEBOOK: QUALITY FIRST / 3 VIDEO AL GIORNO
+
+Per tutte le future preparazioni e pubblicazioni social Facebook seguire `docs/VISIONEVIDEO_FACEBOOK_QUALITY_FIRST_V2.md`: 3 contenuti/giorno, calendario 7 giorni, qualità nativa migliore, recupero da fonti autorizzate indipendenti, JPG originale coerente, descrizione umana/crediti, no duplicati, orari adattati a Insights. La frequenza 5/10 è capacità futura, non default; non aumentarla automaticamente. Zernio è autorizzato nel preflight, ma non dichiarare upload o pubblicazione riusciti senza ricevuta e verifica effettiva. Restano tutti i gate di diritti, QA, autorizzazioni e assenza di spese. Non avviare nuovi login remoti Meta. La direttiva non attiva workflow di scrittura.
+
+---
+
 ## 25/11/2026 — FACEBOOK: RECUPERO AUTONOMO MEDIA E CONTINUITÀ
 
 Per ogni pubblicazione Facebook già autorizzata seguire `docs/FACEBOOK_PUBLISHING_RECOVERY_20261125.md`: preflight credenziali e byte prima del POST; fonte privata alternativa verificata se la prima fallisce; niente TinyFish, costi aggiuntivi o master privati nel repository pubblico; preservare versione, copertina, diritti e orari. Riconciliare duplicati e leggere conferma Meta dopo l'invio. Blocco locale, non globale. Non dichiarare il workflow riparato o un Reel programmato senza prova. Questa regola non amplia le autorizzazioni di pubblicazione.
