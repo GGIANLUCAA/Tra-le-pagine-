@@ -1,0 +1,44 @@
+name: Cole - hold scheduled post for owner audio review
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/zernio-cole-audio-hold.yml]
+permissions:
+  contents: read
+  statuses: write
+concurrency:
+  group: cole-v2-draft-update
+  cancel-in-progress: false
+jobs:
+  hold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Return existing unpublished post to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, requests
+          postid="6b087d913eb1fde53b4bb984"
+          account="6b07d305a87a2348c79997b8"
+          def api(method,body=None):
+              r=requests.request(method,"https://zernio.com/api/v1/posts/"+postid,headers={"Authorization":"Bearer "+os.environ["ZERNIO_API_KEY"]},json=body,timeout=30,allow_redirects=False)
+              if not r.ok:raise ValueError("HTTP_"+str(r.status_code))
+              q=r.json();return q.get("post") or q
+          code="UNCONFIRMED"
+          try:
+              p=api("GET")
+              if "The Titan's Goblet (1833)" not in p.get("content",""):raise ValueError("WRONG_POST")
+              if p.get("status")=="scheduled":
+                  api("PUT",{"isDraft":True,"publishNow":False})
+              p=api("GET")
+              if p.get("status")=="draft" and p.get("mediaItems",[]) and p["mediaItems"][0].get("thumbnail"):code="PASS"
+              else:code="NOT_DRAFT"
+          except ValueError as e:code=str(e) if str(e).startswith(("HTTP_","WRONG_POST")) else "UNCONFIRMED"
+          except Exception:pass
+          r=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"]},json={"state":"success" if code=="PASS" else "failure","context":"zernio/cole-audio-hold/"+code,"description":"Owner audio review hold, no publication"},timeout=20)
+          print(code,r.status_code)
+          if code!="PASS" or r.status_code!=201:raise SystemExit(1)
+          PY
