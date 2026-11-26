@@ -1,0 +1,59 @@
+name: Cole - direct Meta duplicate audit
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/zernio-cole-meta-duplicate-audit.yml]
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read Meta scheduled and published posts only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+          META_PAGE_ID: ${{ vars.META_PAGE_ID || secrets.META_PAGE_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, requests
+          page="1510949542095441"
+          def need(v,code):
+              if not v: raise ValueError(code)
+          def graph(path,token,params):
+              r=requests.get("https://graph.facebook.com/"+version+"/"+path,headers={"Authorization":"Bearer "+token},params=params,timeout=35,allow_redirects=False)
+              need(r.status_code==200,"META_HTTP_"+str(r.status_code))
+              d=r.json();need(isinstance(d,dict) and "error" not in d,"META_SCHEMA");return d
+          code="UNAVAILABLE"
+          try:
+              version=os.environ.get("META_GRAPH_API_VERSION","")
+              user=os.environ.get("META_USER_ACCESS_TOKEN2","")
+              need(os.environ.get("META_PAGE_ID")==page and re.fullmatch(r"v\d+\.\d+",version) and user,"META_CONFIG_MISSING")
+              d=graph("me/accounts",user,{"fields":"id,access_token","limit":100})
+              a=[x for x in d.get("data",[]) if str(x.get("id"))==page]
+              need(len(a)==1 and a[0].get("access_token"),"META_PAGE_TOKEN")
+              token=a[0]["access_token"]
+              need(str(graph("me",token,{"fields":"id"}).get("id"))==page,"META_PAGE_ID")
+              for edge in ("published_posts","scheduled_posts"):
+                  cursor=None
+                  for _ in range(10):
+                      params={"fields":"id,message","limit":100}
+                      if cursor:params["after"]=cursor
+                      d=graph(page+"/"+edge,token,params)
+                      need(isinstance(d.get("data"),list),"META_LIST_SCHEMA")
+                      for p in d["data"]:
+                          need(not re.search(r"titan.s goblet|calice del titano",str(p.get("message","")),re.I),"DUPLICATE_COLE")
+                      if not d.get("paging",{}).get("next"):break
+                      cursor=d.get("paging",{}).get("cursors",{}).get("after");need(cursor,"META_PAGING")
+                  else: raise ValueError("META_LIST_LIMIT")
+              code="PASS"
+          except ValueError as e:
+              code=str(e) if re.fullmatch(r"[A-Z0-9_]+",str(e)) else "UNAVAILABLE"
+          except Exception:pass
+          r=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"]},json={"state":"success" if code=="PASS" else "failure","context":"zernio/cole-meta-duplicates/"+code,"description":"Meta read-only duplicate check"},timeout=30)
+          print("Meta duplicate audit",code,"receipt",r.status_code)
+          if code!="PASS" or r.status_code!=201: raise SystemExit(1)
+          PY
