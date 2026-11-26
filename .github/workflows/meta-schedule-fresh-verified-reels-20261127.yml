@@ -1,0 +1,154 @@
+name: Meta | Owner-authorized verified fresh upload schedules
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-schedule-fresh-verified-reels-20261127.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+concurrency:
+  group: meta-owner-batch-20261127
+  cancel-in-progress: false
+jobs:
+  schedule:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover source frames for separate authentic covers
+        run: |
+          set -euo pipefail
+          mkdir -p stage/forest stage/simberg
+          gh run download 42959784128 --name ARTVISION_OWNER_FOREST_FIRE_VIDEO_ONLY_DOWNLOADS --dir stage/forest
+          gh run download 41535956792 --name SIMBERG_GARDEN_OF_DEATH_V134_CINEMA_REVIEW_MP4 --dir stage/simberg
+          echo '8c5cb28c4b7b1a76381a2bd882acde8a54293f7f6c7db51a28224f27a3c183c5  stage/forest/VIDEO_REVIEW.mp4' | sha256sum -c
+          echo '2ec7e57ac37c521c2d8e224ed026d651f44a201790ae55f02e902c771d891152  stage/simberg/SIMBERG_THE_GARDEN_OF_DEATH_CINEMA_V134_REVIEW.mp4' | sha256sum -c
+          gh run download 45910119953 --name SIMBERG_NATIVE_PRIVATE_SCAN_RECEIPT --dir stage/simberg
+          gh run download 45910588116 --name FOREST_NATIVE_PRIVATE_SCAN_RECEIPT --dir stage/forest
+          python3 -m pip install --quiet pillow requests
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -v error -xerror -y -i stage/forest/VIDEO_REVIEW.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af 'volume=15dB,alimiter=limit=0.80:level=false' -c:a aac -b:a 192k -movflags +faststart stage/forest/scan.mp4
+          ffmpeg -v error -xerror -y -i stage/simberg/SIMBERG_THE_GARDEN_OF_DEATH_CINEMA_V134_REVIEW.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af volume=8dB -c:a aac -b:a 192k -movflags +faststart stage/simberg/scan.mp4
+          ffmpeg -v error -y -ss 18 -i stage/forest/VIDEO_REVIEW.mp4 -frames:v 1 stage/forest/frame.jpg
+          ffmpeg -v error -y -ss 18 -i stage/simberg/SIMBERG_THE_GARDEN_OF_DEATH_CINEMA_V134_REVIEW.mp4 -frames:v 1 stage/simberg/frame.jpg
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw,ImageFont,ImageOps
+          for key,lines,artist,year in [("forest",["THE FOREST","FIRE"],"Piero di Cosimo","circa 1505"),("simberg",["THE GARDEN","OF DEATH"],"Hugo Simberg","1896")]:
+              im=ImageOps.fit(Image.open("stage/"+key+"/frame.jpg").convert("RGB"),(1080,1920),method=Image.Resampling.LANCZOS).convert("RGBA")
+              shade=Image.new("RGBA",im.size); d=ImageDraw.Draw(shade)
+              for y in range(960,1920):
+                  d.line((0,y,1080,y),fill=(0,0,0,min(210,int((y-960)*.23))))
+              im=Image.alpha_composite(im,shade).convert("RGB");d=ImageDraw.Draw(im)
+              font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",86)
+              small=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",40)
+              for j,line in enumerate(lines):d.text((540,1330+j*101),line,font=font,fill="#f3e7d2",anchor="mm",stroke_width=1,stroke_fill="#211d17")
+              d.text((540,1555),artist,font=small,fill="#ffffff",anchor="mm")
+              d.text((540,1620),year,font=small,fill="#e1cda8",anchor="mm")
+              im.save("stage/"+key+"/cover.jpg",quality=95)
+          PY
+      - name: Reconcile and schedule exact scanned bytes in fresh sessions
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,time,requests
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          from urllib.parse import urlparse
+          import hashlib
+          from urllib.request import Request,urlopen
+          from meta_page_auth_v3 import resolve_page_token,_get,_pages,audit_calendar,MetaAuthError,PAGE_ID
+          v,p,_=resolve_page_token()
+          base="https://graph.facebook.com/"+v+"/"
+          def receipt(context,state,description):
+              q=Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"context":"meta/fresh-batch/"+context,"state":state,"description":description[:140]}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+              with urlopen(q,timeout=15) as r: assert r.status==201
+          def write(path,data,files=None):
+              try:
+                  r=requests.post(base+path,data=data,files=files,headers={"Authorization":"Bearer "+p},timeout=40,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code!=200 or "error" in j:
+                      e=j.get("error",{})
+                      return {}, "HTTP_"+str(r.status_code)+"_CODE_"+str(e.get("code",0))+"_SUB_"+str(e.get("error_subcode",0))
+                  return j,"PASS"
+              except Exception: return {},"TRANSPORT_UNCERTAIN"
+          def same_time(value,when):
+              try:return int(value)==when
+              except (ValueError,TypeError):
+                  try:return int(datetime.fromisoformat(str(value).replace("Z","+00:00")).timestamp())==when
+                  except (ValueError,TypeError):return False
+          candidates=[
+          ("forest","2794345684293394","The Forest Fire — Piero di Cosimo",8,30,"In mezzo alle fiamme, animali e figure si disperdono in ogni direzione. Piero di Cosimo trasforma il paesaggio in una scena piena di movimento.\n\nThe Forest Fire (circa 1505) — Piero di Cosimo. Ashmolean Museum. Foto Gleb Simonov, CC0 1.0: https://commons.wikimedia.org/wiki/File:Piero_di_Cosimo_—_The_Forest_Fire.jpg — https://creativecommons.org/publicdomain/zero/1.0/\nMusica originale sintetizzata per il progetto VisioneVideo, senza campioni di terzi; volume adattato. #PieroDiCosimo #Rinascimento #Arte #VisioneVideo"),
+          ("simberg","1552231030030746","The Garden of Death — Hugo Simberg",13,0,"Tre scheletri si prendono cura di piccole piante. Nel giardino di Hugo Simberg la morte assume un volto sorprendentemente delicato.\n\nThe Garden of Death (1896) — Hugo Simberg. Ateneum, Finnish National Gallery. Fonte: https://commons.wikimedia.org/wiki/File:Hugo_Simberg_-_The_Garden_of_Death_-_Google_Art_Project.jpg — PD-Art / Public Domain Mark: https://creativecommons.org/publicdomain/mark/1.0/\nMusica originale sintetizzata per il progetto VisioneVideo, senza campioni di terzi; volume adattato. #HugoSimberg #Simbolismo #Arte #VisioneVideo")]
+          for key,vid,title,h,m,caption in candidates:
+              try:
+                  when=int(datetime(2026,11,27,h,m,tzinfo=ZoneInfo("Europe/Rome")).timestamp())
+                  if when-time.time()<900:receipt(key+"/TIME_PASSED","failure","No write; slot too close");continue
+                  cal=audit_calendar(v,p)
+                  needle=title.split(" — ")[0].casefold()
+                  if any(needle in str(x.get("message","")).casefold() for edge in cal.values() for x in edge):
+                      receipt(key+"/DUPLICATE_HOLD","failure","Matching native published or scheduled post");continue
+                  row=_get(v,vid,p,{"fields":"id,published,title,status,copyright_check_information"})
+                  info=row.get("copyright_check_information") or {}
+                  def scan(x):
+                      if not isinstance(x,dict):return []
+                      return [(k,y) for k,y in x.items() if not isinstance(y,dict)]+sum([scan(y) for y in x.values() if isinstance(y,dict)],[])
+                  fields=scan(info)
+                  if row.get("published") is not False or str(row.get("id"))!=vid or not any(k=="status" and y=="complete" for k,y in fields) or not any(k=="matches_found" and y is False for k,y in fields):
+                      receipt(key+"/COPYRIGHT_OR_DRAFT_HOLD","failure","Unpublished and completed no-match scan required");continue
+                  # No public duplicate. Original scanned draft remains private for traceability.
+                  media=Path("stage/"+key+"/scan.mp4")
+                  previous=json.loads(Path("stage/"+key+"/draft_receipt.json").read_text())
+                  if previous.get("video_id")!=vid or previous.get("sha256")!=hashlib.sha256(media.read_bytes()).hexdigest():
+                      receipt(key+"/EXACT_SCAN_HASH_MISMATCH","failure","Do not use a different unscanned file");continue
+                  receipt(key+"/EXACT_SCAN_HASH","success","Exact bytes match private copyright scan receipt")
+                  start,err=write(PAGE_ID+"/video_reels",{"upload_phase":"start"})
+                  new=str(start.get("video_id",""))
+                  url=start.get("upload_url","")
+                  if not new.isdecimal() or new==vid or urlparse(url).scheme!="https" or urlparse(url).hostname!="rupload.facebook.com":
+                      receipt(key+"/START_"+err,"failure","New session unconfirmed; no retry");continue
+                  receipt(key+"/SESSION-"+new,"success","One fresh upload; old draft retained")
+                  with media.open("rb") as stream:
+                      upl=requests.post(url,headers={"Authorization":"OAuth "+p,"offset":"0","file_size":str(media.stat().st_size),"Content-Type":"application/octet-stream"},data=stream,timeout=120,allow_redirects=False)
+                  if upl.status_code!=200 or upl.json().get("success") is not True:
+                      receipt(key+"/UPLOAD_UNCONFIRMED","failure","No blind retry");continue
+                  vid=new
+                  receipt(key+"/UPLOAD","success","Exact previously scanned MP4 accepted")
+                  for attempt in range(12):
+                      try:
+                          st=_get(v,vid,p,{"fields":"status"}).get("status",{})
+                          if st.get("video_status")=="ready" or st.get("processing_phase",{}).get("status")=="complete":break
+                          if st.get("video_status")=="error":break
+                      except MetaAuthError:pass
+                      time.sleep(3)
+                  with open("stage/"+key+"/cover.jpg","rb") as f:
+                      cover,err=write(vid+"/thumbnails",{"is_preferred":"true"},{"source":("cover.jpg",f,"image/jpeg")})
+                  if not (cover.get("id") or cover.get("success")):
+                      receipt(key+"/COVER_"+err,"failure","Preferred custom cover not accepted; draft unchanged");continue
+                  thumbs=list(_pages(v,vid+"/thumbnails",p,"id,is_preferred,width,height"))
+                  if not any(t.get("is_preferred") is True and (not cover.get("id") or str(t.get("id"))==str(cover.get("id"))) for t in thumbs):
+                      receipt(key+"/COVER_UNVERIFIED","failure","No verified preferred custom thumbnail; draft retained");continue
+                  receipt(key+"/COVER_PREFERRED","success","Meta confirms preferred thumbnail")
+                  # One FINISH only on the fresh upload session.
+                  fin,err=write(PAGE_ID+"/video_reels",{"upload_phase":"finish","video_id":vid,"video_state":"SCHEDULED","scheduled_publish_time":str(when),"title":title,"description":caption})
+                  if fin.get("success") is not True:
+                      receipt(key+"/SCHEDULE_"+err,"failure","No retry; reconcile existing ID");continue
+                  receipt(key+"/SCHEDULE_ACCEPTED","success","Meta accepted scheduling; calendar readback required")
+                  for i in range(5):
+                      rows=list(_pages(v,PAGE_ID+"/scheduled_posts",p,"id,message,scheduled_publish_time"))
+                      match=[x for x in rows if needle in str(x.get("message","")).casefold() and same_time(x.get("scheduled_publish_time"),when)]
+                      if len(match)==1:
+                          receipt(key+"/CALENDAR_CONFIRMED","success","Native scheduled post confirmed at requested time");break
+                      if i<4:time.sleep(5)
+                  else:receipt(key+"/CALENDAR_UNCONFIRMED","failure","Accepted but native scheduled list not confirmed")
+              except Exception as e:
+                  receipt(key+"/STOPPED","failure","Uncertain or unsupported native state; no retry")
+          rows=audit_calendar(v,p)
+          receipt("calendar/published-"+str(len(rows["published_posts"]))+"/scheduled-"+str(len(rows["scheduled_posts"])),"success","Final native calendar reconciliation")
+          PY
