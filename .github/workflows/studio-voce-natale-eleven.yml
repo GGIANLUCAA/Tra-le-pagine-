@@ -30,34 +30,9 @@ jobs:
           assert 500<len(text)<1800 and 'Martini Renzo' in text
           out=pathlib.Path('natale')
           out.mkdir(exist_ok=True)
-          # Only select documented Italian library voices. Adding shared voices needs a free voice slot.
-          try:
-              own=get('/voices').get('voices',[])
-          except urllib.error.HTTPError as e:
-              print('List own voices failed:',e.code, e.read(500).decode(errors='replace'))
-              own=[]
-          targets=[('05','MarcoTrox'),('06','Antonio Farina')]
-          for number,name in targets:
-              matches=[v for v in own if name.lower() in v.get('name','').lower()]
-              if matches:
-                  vid=matches[0]['voice_id']
-              else:
-                  q=urllib.parse.urlencode({'search':name,'language':'it','page_size':20,'include_custom_rates':'false'})
-                  try:
-                      shared=get('/shared-voices?'+q).get('voices',[])
-                  except urllib.error.HTTPError as e:
-                      print('Authenticated shared voice search failed:',e.code,e.read(500).decode(errors='replace'))
-                      try:
-                          req=urllib.request.Request(root+'/shared-voices?'+q,headers={'User-Agent':'StudioVoce/1.0','Accept':'application/json'})
-                          with urllib.request.urlopen(req,timeout=25) as x: shared=json.load(x).get('voices',[])
-                      except urllib.error.HTTPError as e:
-                          print('Public shared voice search failed:',e.code); continue
-                  matches=[v for v in shared if name.lower() in v.get('name','').lower()]
-                  if not matches:
-                      print('Voice not found:',name); continue
-                  v=matches[0]
-                  # Do not add a library voice automatically if this requires account configuration.
-                  vid=v['voice_id']
+          # Fixed, publicly documented ElevenLabs catalog IDs; no voices_read scope required.
+          targets=[('05','MarcoTrox','W71zT1VwIFFx3mMGH2uZ'),('06','Antonio Farina','uScy1bXtKz8vPzfdFsFw')]
+          for number,name,vid in targets:
               data={'text':text,'model_id':'eleven_multilingual_v2','voice_settings':{'stability':0.70,'similarity_boost':0.83,'style':0,'use_speaker_boost':True,'speed':0.98}}
               req=urllib.request.Request(root+'/text-to-speech/'+vid+'?output_format=mp3_44100_128',data=json.dumps(data).encode(),headers=headers|{'Accept':'audio/mpeg'},method='POST')
               try:
