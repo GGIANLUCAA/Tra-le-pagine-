@@ -1,0 +1,56 @@
+name: Zernio Facebook preflight (read only)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/zernio-facebook-feed-cover-20261126
+    paths:
+      - .github/workflows/zernio-facebook-preflight-v1.yml
+permissions:
+  contents: read
+concurrency:
+  group: zernio-facebook-preflight-v1
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline calendar checks
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { planWeek } from './integrations/zernio/weekly-plan-v1.mjs';
+          const sample={contentId:'test1',workId:'work1',title:'Test',caption:'Test',videoSha256:'a'.repeat(64),coverSha256:'b'.repeat(64),publicationAuthorized:true,rightsVerified:true,qaPassed:true,coverVerified:true,coverWidth:1080,coverHeight:1920,coverMime:'image/jpeg',coverBytes:1000,durationSeconds:119};
+          const input={startDate:'2026-11-27',now:'2026-11-26T14:00:00Z',checkedAt:'2026-11-26T13:59:00Z',liveAuditComplete:true,providerAuditComplete:true,items:[sample,{...sample,contentId:'test2'},{...sample,contentId:'test3',workId:'work3',videoSha256:'c'.repeat(64),publicationAuthorized:false}]};
+          const a=planWeek(input), b=planWeek({...input,perDay:10});
+          assert.equal(a.slots.length,35);assert.equal(b.slots.length,70);
+          assert.equal(a.assigned,1);assert.equal(a.rejected[0].reason,'DUPLICATE');assert.equal(a.rejected[1].reason,'PUBLICATION_GATE');
+          assert.equal(a.slots[0].content.route,'feed_video');assert.equal(a.slots[0].scheduledFor,'2026-11-27T07:00:00.000Z');
+          assert.equal(planWeek({...input,items:[{...sample,coverWidth:720}]}).assigned,0);
+          assert.throws(()=>planWeek({...input,liveAuditComplete:false}));
+          assert.throws(()=>planWeek({...input,checkedAt:'2026-11-26T13:00:00Z'}));
+          const summer=planWeek({...input,startDate:'2027-07-01'});
+          assert.equal(summer.slots[0].scheduledFor,'2027-07-01T06:00:00.000Z');
+          console.log('CALENDAR_OFFLINE_PASS');
+          JS
+      - name: Verify configured Zernio key and Page permission (GET only)
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const key=process.env.ZERNIO_API_KEY;
+          if(!key){console.log('PREFLIGHT_BLOCKED_MISSING_ZERNIO_API_KEY');process.exit(1);}
+          try {
+            const response=await fetch('https://zernio.com/api/v1/accounts/6b07d305a87a2348c79997b8/health',{method:'GET',redirect:'error',headers:{Authorization:'Bearer '+key,Accept:'application/json'},signal:AbortSignal.timeout(20000)});
+            if(!response.ok){console.log('PREFLIGHT_BLOCKED_HTTP_'+response.status);process.exit(1);}
+            const d=await response.json();
+            if(d.accountId!=='6b07d305a87a2348c79997b8'||d.platform!=='facebook'||String(d.username||'').trim().toLowerCase()!=='visionevideo'||d.status!=='healthy'||d.tokenStatus?.valid!==true||d.permissions?.canPost!==true){console.log('PREFLIGHT_BLOCKED_ACCOUNT_OR_PERMISSION');process.exit(1);}
+            console.log('PREFLIGHT_KEY_AND_PAGE_HEALTH_PASS');
+          }catch{console.log('PREFLIGHT_BLOCKED_NETWORK_OR_RESPONSE');process.exit(1);}
+          JS
