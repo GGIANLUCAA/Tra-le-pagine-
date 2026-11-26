@@ -1,0 +1,51 @@
+name: Cole - reviewed V2 artifact to existing draft
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/zernio-cole-reviewed-v2.yml]
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+concurrency:
+  group: cole-v2-draft-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cole-v2-preview-only
+          run-id: 45883624204
+          github-token: ${{ github.token }}
+          path: stage
+      - name: Apply reviewed JPEG to existing draft only
+        id: update
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: |
+          set -o pipefail
+          python3 -m pip install --break-system-packages Pillow requests
+          python3 integrations/zernio/cole-reviewed-v2-artifact-update.py | tee stage/safe-result.txt
+      - name: Safe verification receipt
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STEP_RESULT: ${{ steps.update.outcome }}
+        run: |
+          python3 - <<'PY'
+          import os,re,json,urllib.request
+          from pathlib import Path
+          p=Path("stage/safe-result.txt"); s=p.read_text() if p.exists() else ""
+          ok=os.environ.get("STEP_RESULT")=="success" and "V2_DRAFT_READBACK_PASS" in s
+          m=re.search(r"^HOLD ([A-Za-z0-9_]+)$",s,re.M)
+          code="PASS" if ok else (m.group(1) if m else "DEPENDENCY_OR_RUN_BLOCKED")
+          req=urllib.request.Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"state":"success" if ok else "failure","context":"zernio/cole-reviewed-v2/"+code,"description":"Reviewed V2 verified" if ok else "Held without scheduling"}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+          with urllib.request.urlopen(req,timeout=30) as r: print(r.status)
+          PY
+      - name: Clean
+        if: always()
+        run: rm -rf stage
