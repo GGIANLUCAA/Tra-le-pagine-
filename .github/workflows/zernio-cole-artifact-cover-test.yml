@@ -1,0 +1,40 @@
+name: Zernio Cole - one custom cover draft test
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/zernio-cole-artifact-cover-test.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zernio-cole-artifact-cover-draft-20261126
+  cancel-in-progress: false
+jobs:
+  draft-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover existing artifact without R2
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION-CROMATICA-REAL-0
+          run-id: 44830497374
+          github-token: ${{ github.token }}
+          path: recovered
+      - name: Select and validate exact archived media
+        run: |
+          set -euo pipefail
+          mkdir stage
+          cp recovered/01_TITANS_GOBLET/01_TITANS_GOBLET_ARTVISION_REEL.mp4 stage/
+          cp recovered/01_TITANS_GOBLET/01_TITANS_GOBLET_COVER.jpg stage/
+          cd stage
+          echo '32ad6d7139b16702a83458e4cc1a94f2092d00f1ccec72d67626257356572137  01_TITANS_GOBLET_ARTVISION_REEL.mp4' | sha256sum -c
+          echo '163fc065fe65c8bcaee8aaf0f43ad360253698faa747a46c87471b16c1e03a91  01_TITANS_GOBLET_COVER.jpg' | sha256sum -c
+      - name: Transfer exact media and verify one Zernio draft only
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: python3 integrations/zernio/cole-artifact-cover-draft-test.py
+      - name: Clean recovered private assets
+        if: always()
+        run: rm -rf stage recovered
