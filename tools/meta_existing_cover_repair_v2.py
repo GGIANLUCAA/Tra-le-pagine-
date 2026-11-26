@@ -23,10 +23,11 @@ def fail(state):
     save(state)
     sys.exit(1)
 save("PREFLIGHT")
-v=os.environ.get("META_GRAPH_API_VERSION","")
-u=os.environ.get("META_USER_ACCESS_TOKEN2","")
-if os.environ.get("META_PAGE_ID")!=PAGE or not re.fullmatch(r"v\d+\.\d+",v) or not u:
-    fail("MISSING_META_CONFIG")
+from meta_page_auth_v3 import resolve_page_token, MetaAuthError
+try:
+    v,p,auth_report=resolve_page_token()
+except MetaAuthError:
+    fail("PRIMARY_AUTH_BLOCKED")
 base=f"https://graph.facebook.com/{v}/"
 def graph(method,path,token,**kw):
     try:
@@ -40,12 +41,6 @@ def graph(method,path,token,**kw):
     except (requests.RequestException,ValueError):
         print("GRAPH_REQUEST_FAILED",path,flush=True)
         return {}
-a=graph("GET","me/accounts",u,params={"fields":"id,access_token","limit":100})
-matches=[x for x in a.get("data",[]) if str(x.get("id"))==PAGE]
-if len(matches)!=1 or not matches[0].get("access_token"): fail("PAGE_TOKEN_NOT_FOUND")
-p=matches[0]["access_token"]
-print("::add-mask::"+p,flush=True)
-if str(graph("GET","me",p,params={"fields":"id"}).get("id"))!=PAGE: fail("PAGE_MISMATCH")
 # Trust the prior upload receipt, not an ID guessed from a browser.
 try:
     prior=json.loads((stage/"prior"/"receipt.json").read_text())
