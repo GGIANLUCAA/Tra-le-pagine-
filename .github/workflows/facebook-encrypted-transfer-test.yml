@@ -34,3 +34,5 @@ jobs:
       - name: Remove staged private bytes
         if: always()
         run: rm -rf stage
+
+# V2: connector-pinned ephemeral key, no GitHub identity HTTP request.
