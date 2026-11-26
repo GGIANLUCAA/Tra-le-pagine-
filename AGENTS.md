@@ -1,3 +1,9 @@
+## 26/11/2026 — OWNER: AUTO PUBBLICAZIONE CON BLOCCO AUDIO PRIORITARIO
+
+Leggere `docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md` e `queue/audio_social_rework_20261126.json` prima di ogni selezione social. Escludere versioni a rischio; l'owner vuole per ora mantenerle nella lista di revisione, non rifarle indiscriminatamente. Continuare con candidati alternativi verificati, fino a 3 al giorno, Facebook VisioneVideo organico. Zernio: bozza MP4+JPEG esatti e promozione programmata collaudati; pubblicazione reale V2 non ancora verificata. La bozza Thomas Cole è in HOLD audio; non riattivarla. Le vecchie credenziali Meta sono inutilizzabili, il calendario esterno richiede verifica aggiornata (anche screenshot owner valido per le date mostrate). Nessun nuovo costo/browser remoto, nessun bypass di gate; riferire cosa manca e non dichiarare pubblicazioni senza readback. 
+
+---
+
 ## 26/11/2026 — OWNER VISIONEVIDEO V2.1: PROPOSTE CON LINK E REVISIONE AUTONOMA
 
 Prima di proporre qualsiasi video social applicare la nuova sezione V2.1 di `docs/VISIONEVIDEO_FACEBOOK_QUALITY_FIRST_V2.md`: valutare tutto il catalogo recente e storico, link diretto /watch/ verificato, JPEG autentico, descrizione completa, stato editoriale e orario. Visionare il video reale, valutare primi 2–3 secondi e finale; decidere autonomamente se è pronto oppure necessita di revisione mirata. Regia naturale, nessun hook meccanico; identità grafica e titoli coerenti, ripresa finale per Critico. Riutilizzare materiale originale e preservare master, esportare versione distinta solo se necessaria. Nessun costo nuovo, link inventato, pubblicazione senza QA/diritti o duplicato. Mantiene 3 video al giorno. Non costituisce attivazione tecnica delle pubblicazioni.
