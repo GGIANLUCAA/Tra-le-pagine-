@@ -8,7 +8,7 @@
       "artist": "Hugo Simberg",
       "native_video_id": "1552231030030746",
       "published": false,
-      "scheduled": false,
+      "scheduled": true,
       "copyright_check": {
         "status": "complete",
         "matches_found": false,
@@ -17,11 +17,8 @@
       },
       "source": "V134 GitHub artifact, normalized scan version; not established byte identical to local V2",
       "remaining": [
-        "exact social master reconciliation",
-        "artistic listening",
-        "commercial territorial source review",
-        "cover and final caption",
-        "native scheduling and independent calendar readback"
+        "post-publication playback, visual cover and territorial/audio restrictions",
+        "full artistic audition not independently performed"
       ],
       "duplicate_guard": "do not retry until fresh native ID and calendar reconciled",
       "local_social_v2_sha256": "0e02928310b63cb42cf6f856727d60c256b1be3ed3773658ceea5e6df1af8f15",
@@ -32,7 +29,14 @@
         "institution_label": "CC0; separate source record"
       },
       "fresh_upload_id": "2068237340558412",
-      "fresh_upload_state": "UPLOAD_ACCEPTED_SCHEDULE_READBACK_PENDING"
+      "fresh_upload_state": "CALENDAR_CONFIRMED",
+      "status": "NATIVE_SCHEDULE_CONFIRMED",
+      "scheduled_at": "2026-11-27T13:00:00+01:00",
+      "scheduled_video_id": "2068237340558412",
+      "schedule_evidence_commit": "833e38e12fb1702af550a4db124b4b4e4ed488d2",
+      "exact_scanned_bytes": true,
+      "preferred_cover_confirmed": true,
+      "old_draft_retained": true
     },
     {
       "title": "The Forest Fire",
@@ -82,7 +86,7 @@
   ],
   "last_confirmed_native_calendar": {
     "published": 3,
-    "scheduled_at_least": 1,
+    "scheduled_at_least": 2,
     "evidence_commit": "833e38e12fb1702af550a4db124b4b4e4ed488d2"
   },
   "note": "No public publish or schedule action. A no-match result does not guarantee future worldwide availability or constitute licensing clearance.",
