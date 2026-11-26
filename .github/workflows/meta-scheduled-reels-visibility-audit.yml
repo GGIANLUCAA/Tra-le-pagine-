@@ -1,0 +1,84 @@
+name: Meta | native scheduled Reels visibility audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-scheduled-reels-visibility-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read exact video IDs and native Page planner objects; no writes to Meta
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,re
+          from datetime import datetime,timezone
+          from zoneinfo import ZoneInfo
+          from urllib.request import Request,urlopen
+          from meta_page_auth_v3 import resolve_page_token,_get,_pages,MetaAuthError,PAGE_ID
+          def receipt(context,state,description):
+              q=Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"context":"meta/visibility/"+context,"state":state,"description":description[:140]}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+              with urlopen(q,timeout=15) as r: assert r.status==201
+          def safe(value):
+              return str(value) if re.fullmatch(r"[a-zA-Z0-9_-]{1,60}",str(value)) else "unknown"
+          def when(value):
+              try:d=datetime.fromtimestamp(int(value),timezone.utc)
+              except (ValueError,TypeError,OverflowError):
+                  try:d=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+                  except (ValueError,TypeError):return "UNKNOWN"
+              return d.astimezone(ZoneInfo("Europe/Rome")).strftime("%Y%m%dT%H%M")
+          v,p,_=resolve_page_token()
+          receipt("page-"+PAGE_ID,"success","Correct native Facebook page")
+          receipt("now-"+datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y%m%dT%H%M"),"success","Rome local time")
+          targets=[("forest","1458719359802390","the forest fire","piero di cosimo"),("simberg","2068237340558412","the garden of death","hugo simberg")]
+          for edge in ("scheduled_posts","published_posts"):
+              try:
+                  rows=list(_pages(v,PAGE_ID+"/"+edge,p,"id,message,created_time,scheduled_publish_time,is_published,permalink_url"))
+              except MetaAuthError:
+                  rows=list(_pages(v,PAGE_ID+"/"+edge,p,"id,message,created_time,scheduled_publish_time"))
+              receipt(edge+"/count-"+str(len(rows)),"success","Complete native edge read")
+              for key,vid,title,artist in targets:
+                  matches=[x for x in rows if title in str(x.get("message","")).casefold() or artist in str(x.get("message","")).casefold()]
+                  for item in matches:
+                      pid=safe(item.get("id")); ts=when(item.get("scheduled_publish_time"))
+                      receipt(key+"/"+edge+"/post-"+pid+"/time-"+ts,"success","is_published="+str(item.get("is_published","unknown")))
+                      try:
+                          post=_get(v,str(item["id"]),p,{"fields":"id,attachments{target{id},media_type,type}"})
+                          for a in post.get("attachments",{}).get("data",[]):
+                              aid=safe(a.get("target",{}).get("id","unknown"))
+                              receipt(key+"/attachment-"+aid+"/"+safe(a.get("type")),"success","Native attachment media="+safe(a.get("media_type")))
+                      except MetaAuthError:pass
+                  if not matches:receipt(key+"/"+edge+"/NOT_FOUND","failure" if edge=="scheduled_posts" else "success","No matching caption in this edge")
+          for key,vid,title,artist in targets:
+              for field in ("published","status","scheduled_publish_time","copyright_check_information"):
+                  try:
+                      row=_get(v,vid,p,{"fields":"id,"+field})
+                      val=row.get(field)
+                      if field=="published":receipt(key+"/video-published-"+safe(val),"success","Exact video ID")
+                      elif field=="scheduled_publish_time":receipt(key+"/video-time-"+when(val),"success","Exact video ID")
+                      elif field=="status":
+                          if isinstance(val,dict):
+                              receipt(key+"/video-"+safe(val.get("video_status")),"success","Exact video processing status")
+                              for phase in ("uploading_phase","processing_phase","publishing_phase"):
+                                  x=val.get(phase,{})
+                                  if isinstance(x,dict):receipt(key+"/"+phase+"/"+safe(x.get("status")),"success","Exact video phase")
+                          else:receipt(key+"/status-unknown","failure","Video status unavailable")
+                      else:
+                          def scan(x):
+                              if not isinstance(x,dict):return []
+                              return [(k,y) for k,y in x.items() if not isinstance(y,dict)]+sum([scan(y) for y in x.values() if isinstance(y,dict)],[])
+                          for k,y in scan(val):
+                              if k in ("status","matches_found"):
+                                  receipt(key+"/copyright/"+k+"/"+safe(y),"success","Native copyright field")
+                  except MetaAuthError as e:receipt(key+"/"+field+"/unavailable","failure",str(e))
+          PY
