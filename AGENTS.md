@@ -1,3 +1,9 @@
+## 26/11/2026 — OWNER VISIONEVIDEO V2.1: PROPOSTE CON LINK E REVISIONE AUTONOMA
+
+Prima di proporre qualsiasi video social applicare la nuova sezione V2.1 di `docs/VISIONEVIDEO_FACEBOOK_QUALITY_FIRST_V2.md`: valutare tutto il catalogo recente e storico, link diretto /watch/ verificato, JPEG autentico, descrizione completa, stato editoriale e orario. Visionare il video reale, valutare primi 2–3 secondi e finale; decidere autonomamente se è pronto oppure necessita di revisione mirata. Regia naturale, nessun hook meccanico; identità grafica e titoli coerenti, ripresa finale per Critico. Riutilizzare materiale originale e preservare master, esportare versione distinta solo se necessaria. Nessun costo nuovo, link inventato, pubblicazione senza QA/diritti o duplicato. Mantiene 3 video al giorno. Non costituisce attivazione tecnica delle pubblicazioni.
+
+---
+
 ## 26/11/2026 — VISIONEVIDEO FACEBOOK: QUALITY FIRST / 3 VIDEO AL GIORNO
 
 Per tutte le future preparazioni e pubblicazioni social Facebook seguire `docs/VISIONEVIDEO_FACEBOOK_QUALITY_FIRST_V2.md`: 3 contenuti/giorno, calendario 7 giorni, qualità nativa migliore, recupero da fonti autorizzate indipendenti, JPG originale coerente, descrizione umana/crediti, no duplicati, orari adattati a Insights. La frequenza 5/10 è capacità futura, non default; non aumentarla automaticamente. Zernio è autorizzato nel preflight, ma non dichiarare upload o pubblicazione riusciti senza ricevuta e verifica effettiva. Restano tutti i gate di diritti, QA, autorizzazioni e assenza di spese. Non avviare nuovi login remoti Meta. La direttiva non attiva workflow di scrittura.
