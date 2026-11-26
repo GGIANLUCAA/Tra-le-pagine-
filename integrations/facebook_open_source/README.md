@@ -34,3 +34,12 @@ Uso locale (Linux/Python 3.12): installare le revisioni fissate in requirements.
 in un venv isolato. Eseguire python -m unittest discover -s integrations/facebook_open_source -p 'test_*.py'.
 Il workflow CI non riceve token Meta, R2 o Zernio. È una verifica offline del comportamento
 applicativo, non prova di pubblicazione reale.
+
+
+## Verifica operativa 26/11/2026
+
+- Trasferimento cifrato con chiavi effimere, pin privato e SHA256 riuscito: Actions 45777181774. Nessun media nel repo pubblico. Bridge disattivato dopo il test; non è un trasferimento autonomo permanente.
+- Installazione client, test adattatore, trasferimento e decodifica riusciti: Actions 45777501901. Blocco PRIMA di ogni POST Meta, su me/accounts HTTP 400 codice 200. Nessuna bozza o pubblicazione creata.
+- Audit read-only Actions 45777693378: META_USER_ACCESS_TOKEN2 codice 200, META_USER_ACCESS_TOKEN e META_PAGE_ACCESS_TOKEN1 codice 190; zero credenziali utilizzabili. Non riprovare scritture con gli stessi token.
+- Zernio collegato e healthy; il worker API completo non dispone di ZERNIO_API_KEY. Documentazione https://docs.zernio.com/guides/media-uploads: thumbnail è il JPG separato. https://docs.zernio.com/platforms/facebook: Reel 60s, feed video 240 minuti; Simberg 119s non è candidato alla modalità Reel Zernio. Eventuale test feed solo bozza.
+- Prossimo gate: nuova autorizzazione Meta per la stessa pagina oppure chiave Zernio limitata al profilo, senza segreti in chat o codice. Riconciliare duplicati e orario prima di scrivere. Nessuna nuova pubblicazione autorizzata da questo documento.
