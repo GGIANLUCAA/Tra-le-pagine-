@@ -1,0 +1,131 @@
+name: Meta | Simberg native draft copyright preflight (one shot)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reel-draft-preflight-simberg-once.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+concurrency:
+  group: meta-simberg-garden-draft-preflight-v134
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover immutable source master; prepare private scan copy
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          gh run download 41535956792 --name SIMBERG_GARDEN_OF_DEATH_V134_CINEMA_REVIEW_MP4 --dir stage
+          echo '5123709 expected source bytes'
+          test "$(stat -c %s stage/SIMBERG_THE_GARDEN_OF_DEATH_CINEMA_V134_REVIEW.mp4)" = 5123709
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path("stage/SIMBERG_THE_GARDEN_OF_DEATH_CINEMA_V134_REVIEW.mp4")
+          q=json.load(open("stage/QA_V134.json"))
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==q["mp4"]["sha256"]
+          assert q["audio"]=="original synthesized ambient"
+          assert q["mp4"]["full_ffmpeg_decode"]=="PASS"
+          PY
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -v error -xerror -y -i stage/SIMBERG_THE_GARDEN_OF_DEATH_CINEMA_V134_REVIEW.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af volume=8dB -c:a aac -b:a 192k -movflags +faststart stage/SCAN_ONLY.mp4
+          ffmpeg -v error -xerror -i stage/SCAN_ONLY.mp4 -map 0 -f null -
+          sha256sum stage/SCAN_ONLY.mp4
+      - name: Preflight only; finish strictly as DRAFT
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import os,re,json,time,hashlib,requests
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from urllib.request import Request,urlopen
+          from meta_page_auth_v3 import resolve_page_token,audit_calendar,_get,_pages,MetaAuthError,PAGE_ID
+          f=Path("stage/SCAN_ONLY.mp4")
+          report={"kind":"native private scan draft","source":"V134 verified artifact; separate audio-normalized scan copy; not exact local social V2","sha256":hashlib.sha256(f.read_bytes()).hexdigest(),"video_id":None,"scheduled":False,"published":False}
+          def save():
+              Path("stage/draft_receipt.json").write_text(json.dumps(report,indent=2))
+          def receipt(context,state,description):
+              q=Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"context":context,"state":state,"description":description[:140]}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+              with urlopen(q,timeout=15) as r: assert r.status==201
+          def block(reason):
+              report["blocker"]=reason;save()
+              receipt("meta/simberg-draft/"+reason,"failure","Stopped; no scheduling or publication")
+              raise SystemExit(1)
+          save()
+          v,p,_=resolve_page_token()
+          # Check published and scheduled post edges and the native Reels edge (including any identifiable previous drafts).
+          rows=audit_calendar(v,p)
+          try:
+              reels=list(_pages(v,PAGE_ID+"/video_reels",p,"id,title,description"))
+          except MetaAuthError:
+              block("REELS_DUPLICATE_SCAN_UNAVAILABLE")
+          for item in rows["published_posts"]+rows["scheduled_posts"]+reels:
+              s=" ".join(str(item.get(k,"")) for k in ("message","title","description")).casefold()
+              if "simberg" in s and ("garden" in s or "giardino" in s):
+                  block("EXISTING_SIMBERG_GARDEN")
+          base="https://graph.facebook.com/"+v+"/"
+          def post(path,data):
+              try:
+                  r=requests.post(base+path,data=data,headers={"Authorization":"Bearer "+p},timeout=30,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code!=200 or "error" in j: return {}
+                  return j
+              except Exception: return {}
+          start=post(PAGE_ID+"/video_reels",{"upload_phase":"start"})
+          vid=str(start.get("video_id",""))
+          url=start.get("upload_url","")
+          if not vid.isdecimal() or urlparse(url).scheme!="https" or urlparse(url).hostname!="rupload.facebook.com": block("START_UNCONFIRMED")
+          report["video_id"]=vid;save()
+          receipt("meta/simberg-draft/session-"+vid,"success","Private upload session created; never retry blindly")
+          try:
+              with f.open("rb") as stream:
+                  r=requests.post(url,headers={"Authorization":"OAuth "+p,"offset":"0","file_size":str(f.stat().st_size),"Content-Type":"application/octet-stream"},data=stream,timeout=120,allow_redirects=False)
+              if r.status_code!=200 or r.json().get("success") is not True: block("UPLOAD_UNCONFIRMED")
+          except Exception: block("UPLOAD_UNCERTAIN")
+          report["upload_accepted"]=True;save()
+          receipt("meta/simberg-draft/upload","success","Actual media bytes accepted")
+          # This is deliberately not the public copy or a scheduled Reel.
+          fin=post(PAGE_ID+"/video_reels",{"upload_phase":"finish","video_id":vid,"video_state":"DRAFT","title":"The Garden of Death — Hugo Simberg","description":"The Garden of Death (1896) — Hugo Simberg. Ateneum, Finnish National Gallery. Fonte: Wikimedia Commons, PD-Art / Public Domain Mark. Musica originale del progetto. Bozza privata di verifica, non programmata."})
+          if fin.get("success") is not True: block("DRAFT_FINISH_UNCONFIRMED")
+          report["draft_finish_accepted"]=True;save()
+          receipt("meta/simberg-draft/accepted-"+vid,"success","Native DRAFT finish accepted; no schedule")
+          for i in range(8):
+              try:
+                  row=_get(v,vid,p,{"fields":"id,published,status,copyright_check_information"})
+                  info=row.get("copyright_check_information") or {}
+                  report["published_readback"]=row.get("published")
+                  report["copyright_field_present"]=bool(info)
+                  status=info.get("status")
+                  if isinstance(status,dict):
+                      found=status.get("matches_found")
+                      status=status.get("status")
+                  else: found=info.get("matches_found")
+                  report["copyright_status"]=status if isinstance(status,str) else "unknown"
+                  report["matches_found"]=found if type(found) is bool else None
+                  save()
+                  if row.get("published") is False:
+                      receipt("meta/simberg-draft/unpublished-"+vid,"success","Native readback confirms unpublished")
+                  if report["copyright_status"] in ("complete","completed") and type(found) is bool:
+                      receipt("meta/simberg-draft/copyright-"+("MATCH" if found else "NO_MATCH"),"failure" if found else "success","Native scan result for this private scan copy only")
+                      break
+              except MetaAuthError: pass
+              if i<7:time.sleep(5)
+          else:
+              receipt("meta/simberg-draft/copyright-INCONCLUSIVE","failure","Copyright scan not conclusively available; retain draft")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SIMBERG_NATIVE_PRIVATE_SCAN_RECEIPT
+          path: stage/draft_receipt.json
+          if-no-files-found: ignore
