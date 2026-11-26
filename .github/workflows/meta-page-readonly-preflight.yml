@@ -1,95 +1,50 @@
-name: Facebook Page - Read-only connection check
+name: Facebook Page - stable credential and native calendar check
 on:
   workflow_dispatch:
-permissions: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-page-readonly-preflight.yml']
+  schedule:
+    - cron: '15 7 * * *'
+permissions:
+  contents: read
+  statuses: write
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
     steps:
-      - name: Verify Meta token scope, expiry and Page read access
-        env:
-          META_PAGE_ACCESS_TOKEN1: ${{ secrets.META_PAGE_ACCESS_TOKEN1 }}
-          META_USER_ACCESS_TOKEN: ${{ secrets.META_USER_ACCESS_TOKEN }}
-          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
-          META_PAGE_ID: ${{ vars.META_PAGE_ID }}
-          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
+      - uses: actions/checkout@v4
+      - name: Read-only primary credential, expiry, published and scheduled posts
         run: |
-          python3 - <<'PY'
-          import os, re, json, sys, hmac, time
-          from datetime import datetime, timezone
-          from urllib.parse import urlencode
-          from urllib.request import Request, build_opener, HTTPRedirectHandler
-          from urllib.error import HTTPError, URLError
-          class NoRedirect(HTTPRedirectHandler):
-              def redirect_request(self, req, fp, code, msg, headers, newurl):
-                  return None
-          page = os.environ.get("META_PAGE_ID", "")
-          version = os.environ.get("META_GRAPH_API_VERSION", "")
-          p = os.environ.get("META_PAGE_ACCESS_TOKEN1", "")
-          u = os.environ.get("META_USER_ACCESS_TOKEN2", "") or os.environ.get("META_USER_ACCESS_TOKEN", "")
-          print("USER_TOKEN_SOURCE: "+("TOKEN2" if os.environ.get("META_USER_ACCESS_TOKEN2") else "ORIGINAL"))
-          if page != "1510949542095441" or not re.fullmatch(r"v[0-9]+\.[0-9]+", version) or not u:
-              sys.exit("BLOCKED: missing or inconsistent settings.")
-          def get(label, path, auth, params):
-              try:
-                  req = Request(f"https://graph.facebook.com/{version}/{path}?"+urlencode(params), headers={"Authorization":"Bearer "+auth,"Accept":"application/json"}, method="GET")
-                  with build_opener(NoRedirect()).open(req,timeout=12) as response:
-                      data = json.loads(response.read(1048576))
-                  if not isinstance(data,dict) or "error" in data:
-                      print(label+": INVALID_RESPONSE")
-                      return {}
-                  return data
-              except HTTPError as exc:
-                  print(f"{label}: HTTP_{exc.code}")
-              except (URLError,OSError,ValueError,TypeError):
-                  print(label+": REQUEST_FAILED")
-              return {}
-          # Resolve the authorized Page token server-side; never print or persist it.
-          accounts = get("USER_ACCOUNTS","me/accounts",u,{"fields":"id,access_token,tasks","limit":"100"})
-          matches = [x for x in accounts.get("data",[]) if isinstance(x,dict) and str(x.get("id","")) == page]
-          derived = matches[0].get("access_token","") if len(matches)==1 else ""
-          print("USER_ACCOUNTS_PAGE: "+("MATCH" if len(matches)==1 else "NOT_VERIFIED"))
-          if isinstance(derived,str) and derived:
-              p=derived
-              print("PAGE_TOKEN_SOURCE: DERIVED_FROM_USER")
-              tasks=matches[0].get("tasks",[])
-              print("PAGE_CONTENT_TASK: "+("PRESENT" if isinstance(tasks,list) and any(t in tasks for t in ("CREATE_CONTENT","MANAGE","PROFILE_PLUS_CREATE_CONTENT","PROFILE_PLUS_FULL_CONTROL")) else "UNVERIFIED"))
-          else:
-              print("PAGE_TOKEN_SOURCE: EXISTING_SECRET")
-          if not p:
-              sys.exit("BLOCKED: no Page token available.")
-          ident = get("PAGE_ID","me",p,{"fields":"id"})
-          if str(ident.get("id","")) != page:
-              sys.exit("BLOCKED: wrong Page identity or invalid Page token.")
-          print("PAGE_ID: MATCH")
-          required={"pages_show_list","pages_manage_posts","pages_read_engagement","read_insights"}
-          ok=True
-          for label, token, expected in [("PAGE",p,"PAGE"),("USER",u,"USER")]:
-              dbg=get(label+"_DEBUG","debug_token",u,{"input_token":token}).get("data",{})
-              if not isinstance(dbg,dict):
-                  dbg={}
-              valid=dbg.get("is_valid") is True and str(dbg.get("app_id",""))=="1684414079853867" and dbg.get("type")==expected
-              print(label+"_DEBUG: "+("VALID_APP_AND_TYPE" if valid else "UNVERIFIED"))
-              scopes=dbg.get("scopes",[])
-              scopes=set(x for x in scopes if isinstance(x,str)) if isinstance(scopes,list) else set()
-              for scope in sorted(required):
-                  print(label+"_SCOPE_"+scope+": "+("GRANTED" if scope in scopes else "UNVERIFIED"))
-              if label=="PAGE":
-                  ok=ok and valid and required.issubset(scopes)
-              for field in ["expires_at","data_access_expires_at"]:
-                  v=dbg.get(field)
-                  if type(v) is int and v==0:
-                      print(label+"_"+field+": NO_FIXED_EXPIRY_REPORTED")
-                  elif type(v) is int and 0<v<4102444800:
-                      print(label+"_"+field+": "+datetime.fromtimestamp(v,timezone.utc).isoformat())
-                      if label=="PAGE" and v<=time.time(): ok=False
-                  else:
-                      print(label+"_"+field+": UNVERIFIED")
-          posts=get("PAGE_POSTS",page+"/published_posts",p,{"fields":"id","limit":"1"})
-          reads=isinstance(posts.get("data"),list)
-          print("PAGE_POSTS: "+("READ_OK" if reads else "UNVERIFIED"))
-          print("No write calls made. Public visibility, write access and monetization remain untested.")
-          sys.exit(0 if ok and reads else 1)
+          PYTHONPATH=tools python3 - <<'PY'
+          import json, os, re
+          from urllib.request import Request, urlopen
+          from meta_page_auth_v3 import resolve_page_token, audit_calendar, MetaAuthError
+          def receipt(context,state,description):
+              req=Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"context":context,"state":state,"description":description}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+              with urlopen(req,timeout=15) as r:
+                  assert r.status==201
+          try:
+              version, token, info=resolve_page_token()
+              print(json.dumps(info))
+              receipt("meta/stable-auth","success","Primary and derived Page token valid; required scopes checked")
+              rows=audit_calendar(version,token)
+              print("Native calendar:",len(rows["published_posts"]),"published;",len(rows["scheduled_posts"]),"scheduled")
+              receipt("meta/native-calendar","success","Published "+str(len(rows["published_posts"]))+"; scheduled "+str(len(rows["scheduled_posts"])))
+              warning=any(v for k in ("user","page") for field,v in info[k].items() if field.endswith("_warning"))
+              receipt("meta/expiry-health","failure" if warning else "success","Authorization expires within 14 days" if warning else "No expiry within 14 days")
+              if warning: raise SystemExit(1)
+          except MetaAuthError as e:
+              code=str(e)
+              if not re.fullmatch(r"[A-Z0-9_]+",code):code="UNAVAILABLE"
+              receipt("meta/stable-auth","failure",code)
+              print("BLOCKED",code)
+              raise SystemExit(1)
           PY
