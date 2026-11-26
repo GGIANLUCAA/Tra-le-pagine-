@@ -1,0 +1,62 @@
+name: Zernio Cole - verify draft media readback
+on:
+  push:
+    branches: [feature/zernio-cole-artifact-cover-test-20261126]
+    paths: [.github/workflows/zernio-cole-cover-readback.yml]
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read back exact draft and record non-sensitive result
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, requests, re
+          from urllib.parse import urlparse
+          state="failure"; desc="Readback not confirmed"
+          def need(v,label):
+              if not v: raise ValueError(label)
+          def api(path):
+              r=requests.get("https://zernio.com/api/v1"+path,headers={"Authorization":"Bearer "+os.environ["ZERNIO_API_KEY"]},timeout=30,allow_redirects=False)
+              need(r.status_code==200,"ZERNIO_READ_HTTP_"+str(r.status_code))
+              return r.json()
+          def verify(url,digest,size):
+              u=urlparse(url)
+              need(u.scheme=="https" and u.hostname=="media.zernio.com" and not u.username and not u.password,"MEDIA_HOST")
+              h=hashlib.sha256(); n=0
+              with requests.get(url,stream=True,timeout=60,allow_redirects=False) as r:
+                  need(r.status_code==200,"MEDIA_HTTP")
+                  for b in r.iter_content(1048576):
+                      n+=len(b); need(n<=size,"MEDIA_SIZE"); h.update(b)
+              need(n==size and h.hexdigest()==digest,"MEDIA_HASH")
+          try:
+              account="6b07d305a87a2348c79997b8"
+              data=api("/posts?limit=50&accountId="+account)
+              need(isinstance(data.get("posts"),list),"POSTS_SCHEMA")
+              matches=[p for p in data["posts"] if p.get("status")=="draft" and "The Titan's Goblet (1833)" in p.get("content","")]
+              need(len(matches)==1,"EXACT_ONE_DRAFT")
+              ident=str(matches[0].get("_id") or matches[0].get("id") or "")
+              need(re.fullmatch(r"[a-fA-F0-9]{24}",ident),"DRAFT_ID")
+              q=api("/posts/"+ident); p=q.get("post") or q
+              need(p.get("status")=="draft","DRAFT_STATUS")
+              need(any(x.get("platform")=="facebook" and str(x.get("accountId"))==account for x in p.get("platforms",[])),"FACEBOOK_TARGET")
+              m=[x for x in p.get("mediaItems",[]) if x.get("type")=="video"]
+              need(len(m)==1 and m[0].get("thumbnail"),"THUMBNAIL_MISSING")
+              verify(m[0]["thumbnail"],"163fc065fe65c8bcaee8aaf0f43ad360253698faa747a46c87471b16c1e03a91",286276)
+              verify(m[0]["url"],"32ad6d7139b16702a83458e4cc1a94f2092d00f1ccec72d67626257356572137",19430946)
+              state="success"; desc="Original MP4 and custom JPG SHA256 match in Zernio draft"
+          except ValueError as e:
+              code=str(e)
+              desc=code if re.fullmatch(r"[A-Z0-9_]+",code) else "Readback schema or media check failed"
+          except Exception:
+              desc="Readback unavailable"
+          r=requests.post("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"},json={"state":state,"context":"zernio/cole-draft-cover-readback","description":desc},timeout=30)
+          print(state,desc,"status receipt HTTP",r.status_code)
+          if state!="success" or r.status_code!=201: raise SystemExit(1)
+          PY
