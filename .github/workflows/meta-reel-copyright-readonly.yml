@@ -1,0 +1,49 @@
+name: Meta Reel copyright capability check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reel-copyright-readonly.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test copyright read capability on known existing Reels only
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,re
+          from urllib.request import Request,urlopen
+          from meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError
+          def receipt(context,state,description):
+              q=Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"context":context,"state":state,"description":description}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+              with urlopen(q,timeout=15) as r: assert r.status==201
+          version,token,report=resolve_page_token()
+          for title,vid in [("waterhouse","1533063841989751"),("lesidaner","2197141227578353"),("dadd","1786328802438055")]:
+              try:
+                  row=_get(version,vid,token,{"fields":"id,copyright_check_information"})
+                  info=row.get("copyright_check_information")
+                  if not isinstance(info,dict):
+                      receipt("meta/copyright/"+title+"/NO_RESULT","failure","Copyright check returned no object")
+                      continue
+                  status=str(info.get("status","unknown")).lower()
+                  if not re.fullmatch(r"[a-z_]{1,30}",status): status="unknown"
+                  matches=info.get("matches")
+                  found=info.get("matches_found")
+                  if type(found) is bool: outcome="MATCH" if found else "NO_MATCH"
+                  elif isinstance(matches,list): outcome="MATCH" if matches else "NO_MATCH_LIST"
+                  else: outcome="UNKNOWN"
+                  receipt("meta/copyright/"+title+"/"+status+"/"+outcome,"success","Copyright field readable; no publication performed")
+              except MetaAuthError as e:
+                  code=str(e)
+                  if not re.fullmatch(r"[A-Z0-9_]+",code): code="UNAVAILABLE"
+                  receipt("meta/copyright/"+title+"/"+code,"failure","Copyright field not accessible")
+          PY
