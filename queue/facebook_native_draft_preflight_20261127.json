@@ -23,21 +23,23 @@
         "cover and final caption",
         "native scheduling and independent calendar readback"
       ],
-      "duplicate_guard": "do not create another draft blindly",
+      "duplicate_guard": "do not retry until fresh native ID and calendar reconciled",
       "local_social_v2_sha256": "0e02928310b63cb42cf6f856727d60c256b1be3ed3773658ceea5e6df1af8f15",
       "photo_source": {
         "url": "https://commons.wikimedia.org/wiki/File:Hugo_Simberg_-_The_Garden_of_Death_-_Google_Art_Project.jpg",
         "label": "PD-Art / PDM",
         "institution_reference": "https://www.finna.fi/Record/kansallisgalleria.0A48459FA177256B62CC6FD2D340317E",
         "institution_label": "CC0; separate source record"
-      }
+      },
+      "fresh_upload_id": "2068237340558412",
+      "fresh_upload_state": "UPLOAD_ACCEPTED_SCHEDULE_READBACK_PENDING"
     },
     {
       "title": "The Forest Fire",
       "artist": "Piero di Cosimo",
       "native_draft_attempt_commit": "93a96675e63017b4af5b5fcc5b8098c6aebbd2ff",
-      "status": "NATIVE_DRAFT_UNPUBLISHED_COPYRIGHT_NO_MATCH",
-      "scheduled": false,
+      "status": "NATIVE_SCHEDULE_CONFIRMED",
+      "scheduled": true,
       "duplicate_guard": "existing draft; no new upload without reconciliation",
       "native_video_id": "2794345684293394",
       "published": false,
@@ -49,17 +51,20 @@
       },
       "local_social_v2_sha256": "4ef5867cbc9afee16ccbf0a155328fc3f75a86e7c9534c0db399b3b0a649ecb6",
       "remaining": [
-        "exact social master reconciliation",
-        "artistic listening",
-        "territorial review",
-        "cover and caption",
-        "schedule/readback"
+        "post-publication playback, visual cover and territorial/audio restrictions",
+        "full artistic audition not independently performed"
       ],
       "photo_source": {
         "url": "https://commons.wikimedia.org/wiki/File:Piero_di_Cosimo_—_The_Forest_Fire.jpg",
         "label": "CC0 1.0",
         "author": "Gleb Simonov"
-      }
+      },
+      "scheduled_at": "2026-11-27T08:30:00+01:00",
+      "scheduled_video_id": "1458719359802390",
+      "schedule_evidence_commit": "833e38e12fb1702af550a4db124b4b4e4ed488d2",
+      "exact_scanned_bytes": true,
+      "preferred_cover_confirmed": true,
+      "old_draft_retained": true
     },
     {
       "title": "Knight at the Crossroads",
@@ -77,8 +82,9 @@
   ],
   "last_confirmed_native_calendar": {
     "published": 3,
-    "scheduled": 0,
-    "evidence_commit": "9f5b6cdda64edbca053b69d0861780d535b32e99"
+    "scheduled_at_least": 1,
+    "evidence_commit": "833e38e12fb1702af550a4db124b4b4e4ed488d2"
   },
-  "note": "No public publish or schedule action. A no-match result does not guarantee future worldwide availability or constitute licensing clearance."
+  "note": "No public publish or schedule action. A no-match result does not guarantee future worldwide availability or constitute licensing clearance.",
+  "method_note": "Existing DRAFT second FINISH rejected 6000/1363130; use new session only after calendar reconciliation, exact prior scanned SHA and owner authorization, one SCHEDULED finish, preferred cover and native readback. Keep old drafts private; never auto delete."
 }
