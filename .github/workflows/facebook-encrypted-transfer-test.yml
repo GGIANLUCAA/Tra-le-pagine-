@@ -1,0 +1,36 @@
+name: Facebook encrypted media transfer (test only)
+on:
+  push:
+    branches: [feature/facebook-graphpost-mcp-v1]
+    paths: ['.github/workflows/facebook-encrypted-transfer-test.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: facebook-encrypted-transfer-test-v1
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install transfer dependencies
+        run: python -m pip install --quiet requests cryptography
+      - name: Private transfer, without Meta access
+        run: python -u integrations/facebook_open_source/encrypted_transfer_client.py
+      - name: Write non-sensitive success marker
+        if: success()
+        run: |
+          mkdir -p requests/facebook-transfer
+          echo '{"status":"PASS","meta_write":false}' > "requests/facebook-transfer/${GITHUB_RUN_ID}-result.json"
+          git add "requests/facebook-transfer/${GITHUB_RUN_ID}-result.json"
+          git commit -m "Encrypted transfer test passed; no Meta write"
+          git push origin HEAD:refs/heads/feature/facebook-graphpost-mcp-v1
+      - name: Remove staged private bytes
+        if: always()
+        run: rm -rf stage
