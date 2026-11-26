@@ -1,0 +1,27 @@
+name: Facebook GraphPost MCP integration (offline)
+on:
+  push:
+    branches: [feature/facebook-graphpost-mcp-v1]
+    paths:
+      - 'integrations/facebook_open_source/**'
+      - '.github/workflows/facebook-graphpost-mcp-offline.yml'
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install fixed upstream versions without service credentials
+        run: python -m pip install -r integrations/facebook_open_source/requirements.txt
+      - name: Test only synthetic fixture and mock audit
+        env:
+          FB_MCP_READ_ONLY: '1'
+          FB_MCP_SKIP_DOTENV: '1'
+        run: python -m unittest discover -s integrations/facebook_open_source -p 'test_*.py' -v
