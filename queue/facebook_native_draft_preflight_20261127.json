@@ -23,21 +23,56 @@
         "cover and final caption",
         "native scheduling and independent calendar readback"
       ],
-      "duplicate_guard": "do not create another draft blindly"
+      "duplicate_guard": "do not create another draft blindly",
+      "local_social_v2_sha256": "0e02928310b63cb42cf6f856727d60c256b1be3ed3773658ceea5e6df1af8f15",
+      "photo_source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Hugo_Simberg_-_The_Garden_of_Death_-_Google_Art_Project.jpg",
+        "label": "PD-Art / PDM",
+        "institution_reference": "https://www.finna.fi/Record/kansallisgalleria.0A48459FA177256B62CC6FD2D340317E",
+        "institution_label": "CC0; separate source record"
+      }
     },
     {
       "title": "The Forest Fire",
       "artist": "Piero di Cosimo",
       "native_draft_attempt_commit": "93a96675e63017b4af5b5fcc5b8098c6aebbd2ff",
-      "status": "RUN_REQUESTED_NO_NATIVE_RECEIPT_YET",
+      "status": "NATIVE_DRAFT_UNPUBLISHED_COPYRIGHT_NO_MATCH",
       "scheduled": false,
-      "duplicate_guard": "inspect run status and native objects before retrying"
+      "duplicate_guard": "existing draft; no new upload without reconciliation",
+      "native_video_id": "2794345684293394",
+      "published": false,
+      "copyright_check": {
+        "status": "complete",
+        "matches_found": false,
+        "scope": "native uploaded scan copy only",
+        "evidence_commit": "93a96675e63017b4af5b5fcc5b8098c6aebbd2ff"
+      },
+      "local_social_v2_sha256": "4ef5867cbc9afee16ccbf0a155328fc3f75a86e7c9534c0db399b3b0a649ecb6",
+      "remaining": [
+        "exact social master reconciliation",
+        "artistic listening",
+        "territorial review",
+        "cover and caption",
+        "schedule/readback"
+      ],
+      "photo_source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Piero_di_Cosimo_—_The_Forest_Fire.jpg",
+        "label": "CC0 1.0",
+        "author": "Gleb Simonov"
+      }
     },
     {
       "title": "Knight at the Crossroads",
       "artist": "Viktor Vasnetsov",
-      "status": "LOCAL_MASTER_PRESENT_TRANSFER_PENDING",
-      "scheduled": false
+      "status": "LOCAL_MASTER_VERIFIED__GITHUB_ARTIFACT_UNAVAILABLE",
+      "scheduled": false,
+      "local_social_v2_sha256": "1f3b23675886736a8aaed6a3cc3c81706268453f78486672b3bb7c0f50625129",
+      "artifact_run_id": 42464068915,
+      "transfer": "Do not publish to public repository; recover via authorized private storage or owner file selection",
+      "photo_source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Victor_Vasnetsov_-_Knight_at_the_Crossroads_-_Google_Art_Project.jpg",
+        "label": "PD-Art / PDM"
+      }
     }
   ],
   "last_confirmed_native_calendar": {
