@@ -1,0 +1,57 @@
+name: Meta | Simberg native draft readback
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reel-draft-readback-simberg.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read exact existing draft and copyright field separately
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,re
+          from urllib.request import Request,urlopen
+          from meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError,audit_calendar
+          def receipt(context,state,description):
+              q=Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"context":context,"state":state,"description":description[:140]}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+              with urlopen(q,timeout=15) as r: assert r.status==201
+          v,p,_=resolve_page_token()
+          vid="1552231030030746"
+          for field in ("published","status","copyright_check_information"):
+              try:
+                  row=_get(v,vid,p,{"fields":"id,"+field})
+                  value=row.get(field)
+                  # Output only status metadata; never URLs, claims, account identity or credentials.
+                  def sanitize(x):
+                      if type(x) is bool or x is None:return x
+                      if isinstance(x,str):return x if re.fullmatch(r"[a-zA-Z_]{1,60}",x) else "REDACTED"
+                      if isinstance(x,dict):return {k:sanitize(y) for k,y in x.items() if k in ("status","matches_found","video_status","uploading_phase","processing_phase","publishing_phase","copyright_check_status","copyright_check_state","copyright_check_completed","copyright_check_result","is_complete")}
+                      return "OTHER"
+                  val=sanitize(value)
+                  desc=json.dumps(val,separators=(",",":"))[:140]
+                  receipt("meta/draft-readback/"+field,"success" if value is not None else "failure",desc)
+                  if field=="published":receipt("meta/draft-readback/"+("UNPUBLISHED" if value is False else "NOT_CONFIRMED_PRIVATE"),"success" if value is False else "failure","Exact native object")
+                  if field=="copyright_check_information":
+                      def find(x):
+                          if not isinstance(x,dict):return []
+                          return [(k,y) for k,y in x.items() if k in ("status","matches_found","copyright_check_status","copyright_check_state","copyright_check_completed","copyright_check_result","is_complete") and not isinstance(y,dict)]+sum([find(y) for y in x.values() if isinstance(y,dict)],[])
+                      for k,y in find(value):
+                          if type(y) is bool or isinstance(y,str) and re.fullmatch(r"[A-Za-z_]{1,50}",y):
+                              receipt("meta/copyright-draft/"+k+"/"+str(y).lower(),"success","Reported native field only")
+              except MetaAuthError as e:
+                  receipt("meta/draft-readback/"+field,"failure",str(e))
+          rows=audit_calendar(v,p)
+          receipt("meta/native-calendar/published-"+str(len(rows["published_posts"]))+"/scheduled-"+str(len(rows["scheduled_posts"])),"success","Complete native calendar scan")
+          PY
