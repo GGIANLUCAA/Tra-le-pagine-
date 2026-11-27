@@ -1,0 +1,41 @@
+name: Apify read-only authentication preflight
+on:
+  push:
+    branches:
+      - diagnostics/apify-auth-20261127
+    paths:
+      - .github/workflows/apify-auth-preflight-20261127.yml
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Validate existing token without starting actors
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, http.client, json, sys
+          token = os.environ.get("APIFY_API_TOKEN", "")
+          if not token:
+              sys.exit("SECRET_MISSING")
+          conn = http.client.HTTPSConnection("api.apify.com", timeout=15)
+          try:
+              conn.request("GET", "/v2/users/me", headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
+              response = conn.getresponse()
+              status = response.status
+              body = response.read(1048576)
+              print("APIFY_AUTH_HTTP_STATUS=" + str(status))
+              if status != 200:
+                  sys.exit("AUTH_NOT_VERIFIED")
+              data = json.loads(body).get("data", {})
+              if not isinstance(data, dict) or not data.get("id"):
+                  sys.exit("AUTH_RESPONSE_UNEXPECTED")
+              print("APIFY_AUTH_PASS")
+          except (OSError, ValueError, http.client.HTTPException):
+              sys.exit("AUTH_NETWORK_OR_RESPONSE_ERROR")
+          finally:
+              conn.close()
+          PY
