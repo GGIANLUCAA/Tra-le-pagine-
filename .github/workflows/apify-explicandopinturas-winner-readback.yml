@@ -1,0 +1,47 @@
+name: ExplicandoPinturas winner dataset readback
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-winner-readback.yml]
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Recover public metadata from existing datasets only
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,re
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          ids=["1523689089231391","863220659682291","3138050826395939","968911619470514","989840146985866","37057093017215152","1354417233283518","1731656897851444","2692565511159688","1491588446316927","1013108234803868","2844945325905525"]
+          def rows(run_id,limit):
+              run=get("actor-runs/"+run_id)["data"]
+              return get("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+          for p in rows("IjEptsQjXugsTAh1Y",12):
+              links={k:p[k] for k in ("inputUrl","url","postUrl","topLevelUrl","facebookUrl","reelUrl") if isinstance(p.get(k),str)}
+              match=[i for i in ids if any(re.search(r"(?<!\d)"+i+r"(?!\d)",v) for v in links.values())]
+              t=next((p[k] for k in ("text","caption","message","description","title") if isinstance(p.get(k),str) and p[k]),"")
+              o={"ids":match,"keys":list(p.keys()),"text":t[:500],"time":p.get("time"),"likes":p.get("likes"),"shares":p.get("shares"),"comments":p.get("comments"),"viewsCount":p.get("viewsCount"),"videoPostViewCount":p.get("videoPostViewCount"),"error":str(p.get("error") or p.get("errorDescription") or "")[:140]}
+              print("WINNER_READ "+json.dumps(o,ensure_ascii=True),flush=True)
+          # Inspect only permitted scalar metadata; never expose signed media URLs or raw account data.
+          for p in rows("HAfCx8rru84hMerus",180):
+              u=str(p.get("topLevelReelUrl") or "")
+              if not any(i in u for i in ids):continue
+              v=p.get("playback_video") or {}
+              fields=[]
+              def walk(x,depth=0):
+                  if depth>6:return
+                  if isinstance(x,dict):
+                      for k,z in x.items():
+                          if k.lower() in ("title","description","caption","text","name","accessibility_caption","transcript","length_in_second") and isinstance(z,(str,int,float)) and not (isinstance(z,str) and "http" in z):fields.append([k,str(z)[:350]])
+                          if isinstance(z,(list,dict)) and not re.search("tracking|owner|author|profile|token|comment|reactor",k,re.I):walk(z,depth+1)
+                  elif isinstance(x,list):
+                      for z in x[:3]:walk(z,depth+1)
+              walk(p)
+              print("VIDEO_META "+json.dumps({"url":u,"fields":fields[:25],"video_keys":list(v.keys()) if isinstance(v,dict) else []},ensure_ascii=True),flush=True)
+          PY
