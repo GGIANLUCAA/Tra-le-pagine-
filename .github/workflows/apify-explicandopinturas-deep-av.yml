@@ -49,14 +49,14 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg
           fi
-          python3 -m pip install --quiet --disable-pip-version-check faster-whisper numpy
+          python3 -m pip install --quiet --disable-pip-version-check faster-whisper numpy opencv-python-headless
       - name: Measure visual motion, audio dynamics and speech from actual files
         env:
           OMP_NUM_THREADS: "2"
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: |
           python3 - <<'PY'
-          import os,json,subprocess,re,statistics,glob,math,numpy as np
+          import os,json,subprocess,re,statistics,glob,math,wave,numpy as np,cv2
           folder=os.environ["RUNNER_TEMP"]+"/av-study"
           def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True,default=lambda z:z.item() if hasattr(z,"item") else str(z)),flush=True)
           def ff(args,timeout=90):return subprocess.run(args,capture_output=True,timeout=timeout,check=True)
@@ -76,6 +76,29 @@ jobs:
                   scene=subprocess.run(["ffmpeg","-hide_banner","-i",f,"-an","-vf","scale=180:-2,select='gt(scene,0.30)',showinfo","-f","null","-"],capture_output=True,timeout=75)
                   cuts=[float(x) for x in re.findall(r"pts_time:([0-9.]+)",scene.stderr.decode(errors="replace"))]
                   emit("VISUAL",{"id":ident,"duration":rnd(dur),"fps":v.get("avg_frame_rate"),"size":[v.get("width"),v.get("height")],"first_frame_luma":rnd(a[0].mean()),"first3_mean_change":rnd(delta[:24].mean()),"first10_mean_change":rnd(delta[:80].mean()),"first3_near_static_fraction":rnd((delta[:24]<0.15).mean()),"whole_near_static_fraction":rnd((delta<0.15).mean()),"median_change":rnd(np.median(delta)),"motion_by_quarter":[rnd(np.median(x)) for x in np.array_split(delta,4) if len(x)],"scene_candidates":cuts,"has_audio":has_audio})
+                  # Estimate coherent camera-like motion vs static frames and non-affine change.
+                  # Fit a partial affine transform to tracked image features at 8 fps.
+                  counts={"static":0,"coherent_pan_zoom":0,"other_motion":0,"untrackable":0,"hard_change":0}
+                  scales=[];shifts=[];segments=[]
+                  for i in range(len(a)-1):
+                      if delta[i]<0.15:counts["static"]+=1;continue
+                      if delta[i]>25:counts["hard_change"]+=1;continue
+                      prev=a[i].astype(np.uint8);cur=a[i+1].astype(np.uint8)
+                      pts=cv2.goodFeaturesToTrack(prev,maxCorners=80,qualityLevel=0.01,minDistance=4)
+                      if pts is None or len(pts)<8:counts["untrackable"]+=1;continue
+                      nex,st,err=cv2.calcOpticalFlowPyrLK(prev,cur,pts,None,winSize=(15,15),maxLevel=2)
+                      if nex is None:counts["untrackable"]+=1;continue
+                      src=pts[st.ravel()==1];dst=nex[st.ravel()==1]
+                      if len(src)<8:counts["untrackable"]+=1;continue
+                      mat,inliers=cv2.estimateAffinePartial2D(src,dst,method=cv2.RANSAC,ransacReprojThreshold=0.6)
+                      if mat is None or inliers is None:counts["untrackable"]+=1;continue
+                      scale=math.hypot(mat[0,0],mat[1,0]);shift=math.hypot(mat[0,2],mat[1,2])
+                      frac=float(inliers.mean())
+                      if frac>=0.75:
+                          counts["coherent_pan_zoom"]+=1;scales.append(abs(scale-1));shifts.append(shift)
+                      else:counts["other_motion"]+=1
+                  def near_cut(t):return any(abs(t-c)<0.6 for c in cuts)
+                  emit("MOTION_MODEL",{"id":ident,"pairs":len(delta),"classes":counts,"coherent_median_scale_delta":rnd(np.median(scales)) if scales else None,"coherent_median_shift_px_at90w":rnd(np.median(shifts)) if shifts else None,"segments_between_scene_changes":[rnd(y-x) for x,y in zip([0]+cuts,cuts+[dur])],"video_codec":v.get("codec_name"),"video_encoder_tag":(v.get("tags") or {}).get("encoder"),"container_encoder_tag":(p["format"].get("tags") or {}).get("encoder")})
                   if not has_audio:continue
                   wav=folder+"/"+ident+".wav"
                   ff(["ffmpeg","-v","error","-i",f,"-vn","-ac","1","-ar","16000","-y",wav])
@@ -93,7 +116,9 @@ jobs:
                   model=WhisperModel("base",device="cpu",compute_type="int8",cpu_threads=2,num_workers=1)
                   for ident,wav,dur in audio:
                       try:
-                          segs,info=model.transcribe(wav,language="es",beam_size=1,word_timestamps=True,vad_filter=False,condition_on_previous_text=False)
+                          with wave.open(wav,"rb") as wf:
+                              samples=np.frombuffer(wf.readframes(wf.getnframes()),dtype="<i2").astype(np.float32)/32768.0
+                          segs,info=model.transcribe(samples,language="es",beam_size=1,word_timestamps=True,vad_filter=False,condition_on_previous_text=False)
                           s=list(segs)
                           # No full transcript retained or logged. Brief opening only, limited to 8 words.
                           words=[w for x in s for w in (x.words or [])]
