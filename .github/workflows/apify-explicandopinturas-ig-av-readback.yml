@@ -7,10 +7,18 @@ permissions: {}
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     env:
       APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
     steps:
+      - name: Install missing media inspection binaries
+        run: |
+          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffprobe
+          command -v ffmpeg
       - name: Measure public Instagram video sample locally without publishing media
         run: |
           python3 - <<'PY'
