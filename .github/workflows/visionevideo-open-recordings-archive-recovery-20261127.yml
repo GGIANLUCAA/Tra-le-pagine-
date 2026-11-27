@@ -1,0 +1,92 @@
+name: VisioneVideo open recordings original archive recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/visionevideo-open-recordings-archive-recovery-20261127.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch from independently authorized Musopen archives, no retries to Wikimedia
+        run: |
+          set -euo pipefail
+          mkdir -p music_bank/evidence
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 - <<'PY'
+          import json,urllib.request,urllib.parse,hashlib,subprocess,re
+          from pathlib import Path
+          root=Path("music_bank")
+          def get(url,limit=80000000):
+              req=urllib.request.Request(url,headers={"User-Agent":"VisioneVideoOpenMusic/1.0 (licensed music research)"})
+              with urllib.request.urlopen(req,timeout=45) as r:
+                  b=r.read(limit+1)
+                  if len(b)>limit: raise ValueError("File too large")
+                  return b
+          def metadata(i):
+              b=get("https://archive.org/metadata/"+i,15000000)
+              (root/"evidence"/(i+".json")).write_bytes(b)
+              return json.loads(b)
+          results=[]
+          try:
+              archive=metadata("musopen-chopin")
+              lic=str(archive["metadata"].get("licenseurl",""))
+              if "publicdomain/zero/1.0" not in lic:raise ValueError("CC0 not confirmed in original archive metadata")
+              name="Nocturne Op. 9 no. 2 in E flat major.mp3"
+              fs=[f for f in archive["files"] if f["name"]==name]
+              if len(fs)!=1:raise ValueError("Exact file not found")
+              f=fs[0]
+              url="https://archive.org/download/musopen-chopin/"+urllib.parse.quote(name)
+              sources=[("03_chopin_nocturne_op9_2_archive","Nocturne op. 9 no. 2","Frédéric Chopin","Musopen Complete Chopin Collection (performer to verify)","CC0 1.0",lic,"https://archive.org/details/musopen-chopin",url,f.get("sha1"),"musopen-chopin.json")]
+          except Exception as e:
+              print("Chopin archive:",str(e));sources=[]
+          try:
+              dvd=metadata("musopen-dvd")
+              if "publicdomain/mark/1.0" not in str(dvd["metadata"].get("licenseurl","")):raise ValueError("Original DVD license not confirmed")
+              a=metadata("MusopenCollectionAsFlac")
+              licenseurl=str(a["metadata"].get("licenseurl",""))
+              if "publicdomain/" not in licenseurl:raise ValueError("FLAC archive license not confirmed")
+              for ident,title,pattern in [("04_grieg_mountain_king","In the Hall of the Mountain King",r"hall.*mountain.*king"),("05_grieg_morning_mood","Morning Mood",r"morning")]:
+                  files=[f for f in a["files"] if f["name"].lower().endswith(".flac") and "grieg" in f["name"].lower() and "peer gynt" in f["name"].lower() and re.search(pattern,f["name"],re.I)]
+                  if len(files)!=1: print(ident,"ambiguous or missing",len(files));continue
+                  f=files[0]
+                  sources.append((ident,title,"Edvard Grieg","Musopen Symphony Orchestra / Czech National Symphony Orchestra (Musopen project)","Public domain release by Musopen; PDM",licenseurl,"https://archive.org/details/MusopenCollectionAsFlac","https://archive.org/download/MusopenCollectionAsFlac/"+urllib.parse.quote(f["name"],safe="/"),f.get("sha1"),"MusopenCollectionAsFlac.json"))
+          except Exception as e:
+              print("Grieg archives:",str(e))
+          for ident,title,composer,performer,license,licenseurl,page,url,expected,evidence in sources:
+              p=root/(ident+Path(urllib.parse.unquote(urllib.parse.urlparse(url).path)).suffix)
+              rec=dict(id=ident,title=title,composer=composer,performer=performer,license=license,license_url=licenseurl,source_page=page,download_url=url,origin="external_licensed",meta_collection_membership="UNVERIFIED",native_copyright="PENDING",artistic_listening="PENDING",publication_performed=False,checked_on="2026-11-27",state="HOLD")
+              try:
+                  b=get(url)
+                  if expected and hashlib.sha1(b).hexdigest()!=expected:raise ValueError("Archive SHA1 mismatch")
+                  p.write_bytes(b)
+                  info=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(p)]))
+                  if not any(a["codec_type"]=="audio" for a in info["streams"]):raise ValueError("Not audio")
+                  subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(p),"-f","null","-"],check=True)
+                  rec.update(state="ACQUIRED_TECHNICAL_PASS_REVIEW_REQUIRED",file=p.name,bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),duration_seconds=float(info["format"]["duration"]),tags=info["format"].get("tags",{}),evidence_file=evidence,evidence_sha256=hashlib.sha256((root/"evidence"/evidence).read_bytes()).hexdigest())
+              except Exception as e:
+                  p.unlink(missing_ok=True)
+                  rec.update(error=str(e))
+              results.append(rec)
+              print(ident,rec["state"],rec.get("error",""))
+          (root/"manifest.json").write_text(json.dumps({"name":"VisioneVideo Open Recordings Archive Recovery","tracks":results,"note":"Not verified Meta Sound Collection; recording metadata, artistic review and Meta preflight pending."},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VISIONEVIDEO_EXTERNAL_OPEN_RECORDINGS_ARCHIVE_RECOVERY
+          path: music_bank/
+          retention-days: 30
+      - name: Report confirmed acquisition count
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(python3 -c 'import json;print(sum(t["state"].startswith("ACQUIRED") for t in json.load(open("music_bank/manifest.json"))["tracks"]))' || echo 0)
+          state=failure
+          if [ "$n" = 3 ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context="music/external-open-archive/recovered-${n}-of-3" -f description="Download and decode only; no Meta approval"
