@@ -1,0 +1,69 @@
+name: ArtVision competitor packaging audit
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-artvision-packaging-audit.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Analyze existing Apify captions and public thumbnail metadata
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,re,statistics,collections
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          def rows(rid):
+              r=get("actor-runs/"+rid)["data"];return get("datasets/"+r["defaultDatasetId"]+"/items?clean=true&limit=180")
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def ident(p):
+              for k in ("topLevelReelUrl","facebookUrl","url","topLevelUrl"):
+                  m=re.search(r"/reel/(\d+)",str(p.get(k) or ""))
+                  if m:return m.group(1)
+          reels={ident(p):p for p in rows("HAfCx8rru84hMerus") if ident(p)}
+          rec=[]
+          for group,rid in [("recent","LTeRZNsV0kOfQLELh"),("early_selected","IjEptsQjXugsTAh1Y")]:
+              seen=set()
+              for p in rows(rid):
+                  i=ident(p);r=reels.get(i)
+                  if not r or i in seen:continue
+                  seen.add(i)
+                  m=p.get("message") or {};t=p.get("text") or (m.get("text") if isinstance(m,dict) else m) or ""
+                  if not isinstance(t,str):continue
+                  views=r.get("playCountRounded")
+                  if not isinstance(views,(int,float)):continue
+                  tags=re.findall(r"#[\w]+",t)
+                  urls=re.findall(r"https?://\S+",t)
+                  first=t.splitlines()[0] if t.splitlines() else ""
+                  rec.append({"group":group,"id":i,"views":views,"chars":len(t),"words":len(t.split()),"tags":len(tags),"first_chars":len(first),"urls":len(urls),"generic_tag":any(x.lower() in ("#viral","#fyp","#reels","#reelsvideo","#shorts") for x in tags),"commercial":bool(re.search(r"comenta\s+libro|ebooks|e-books|compra|enlace en",t,re.I))})
+          def stat(a):
+              return {"n":len(a),"median_views":statistics.median(x["views"] for x in a) if a else None,"median_chars":statistics.median(x["chars"] for x in a) if a else None,"median_words":statistics.median(x["words"] for x in a) if a else None,"median_tags":statistics.median(x["tags"] for x in a) if a else None,"median_first_line":statistics.median(x["first_chars"] for x in a) if a else None}
+          for group in ("recent","early_selected"):
+              a=[x for x in rec if x["group"]==group]
+              emit("CAPTION_GROUP",{"group":group,"all":stat(a),"tag_0_3":stat([x for x in a if x["tags"]<=3]),"tag_4_5":stat([x for x in a if 4<=x["tags"]<=5]),"tag_6_plus":stat([x for x in a if x["tags"]>=6]),"short":stat([x for x in a if x["chars"]<350]),"medium":stat([x for x in a if 350<=x["chars"]<1000]),"long":stat([x for x in a if x["chars"]>=1000]),"generic":stat([x for x in a if x["generic_tag"]]),"commercial":stat([x for x in a if x["commercial"]]),"noncommercial":stat([x for x in a if not x["commercial"]]),"external_link":stat([x for x in a if x["urls"]]),"no_link":stat([x for x in a if not x["urls"]])})
+          def covers(p):
+              result=[]
+              def walk(x,depth=0,keys=()):
+                  if depth>7:return
+                  if isinstance(x,dict):
+                      for k,v in x.items():
+                          if re.search("tracking|owner|user|comment|token|drm|manifest|caption",k,re.I):continue
+                          walk(v,depth+1,keys+(k,))
+                  elif isinstance(x,list):
+                      for v in x[:8]:walk(v,depth+1,keys)
+                  elif isinstance(x,str) and x.startswith("https://") and re.search("thumbnail|poster|preferred_thumbnail|image|picture", ".".join(keys),re.I):
+                      u=urllib.parse.urlsplit(x)
+                      if u.hostname and u.hostname.endswith(".fbcdn.net"):result.append(".".join(keys))
+              walk(p.get("playback_video") or {})
+              walk(p.get("video") or {})
+              return sorted(set(result))
+          for label,rid in [("Art Beyond Time","2910sAcaBqEtFRcW5"),("Art Explained Arabic","MxhN2AT8MSjEqCqeC"),("Hidden ART Explained","FOUtEwivy2DFBWvfo"),("ExplicandoPinturas","HAfCx8rru84hMerus")]:
+              a=rows(rid);a=[p for p in a if isinstance(p.get("playCountRounded"),(int,float))]
+              found=[covers(p) for p in a]
+              emit("COVER_METADATA",{"page":label,"n":len(a),"thumbnail_available":sum(bool(v) for v in found),"paths":collections.Counter(k for v in found for k in v).most_common(8)})
+          PY
