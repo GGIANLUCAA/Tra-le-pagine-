@@ -1,0 +1,72 @@
+name: Competitor public subtitle tracks analysis
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-competitors-public-caption-analysis.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Inspect public caption timing and media accessibility using existing datasets
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,re,statistics,collections,concurrent.futures
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=20) as f:return json.load(f)
+          def rows(rid):
+              run=get("actor-runs/"+rid)["data"];return get("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=180")
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def allowed(url):
+              if not isinstance(url,str):return False
+              u=urllib.parse.urlparse(url);h=u.hostname or ""
+              return u.scheme=="https" and (h=="fbcdn.net" or h.endswith(".fbcdn.net"))
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def seconds(t):
+              a=t.replace(",",".").split(":")
+              return sum(float(x)*60**i for i,x in enumerate(reversed(a)))
+          def inspect(item):
+              name,p,language=item
+              v=p.get("playback_video") or {};url=p.get("topLevelReelUrl")
+              opts=v.get("video_available_captions_locales") or []
+              if not isinstance(opts,list):opts=[]
+              opts=[x for x in opts if isinstance(x,dict) and allowed(x.get("captions_url"))]
+              opts.sort(key=lambda x:(not str(x.get("locale")).startswith(language),"translat" in str(x.get("localized_creation_method") or "").lower()))
+              cap=opts[0]["captions_url"] if opts else v.get("captions_url")
+              locale=opts[0].get("locale") if opts else None
+              if not allowed(cap):return
+              try:
+                  with opener.open(urllib.request.Request(cap,headers={"User-Agent":"Research analysis/1.0"}),timeout=15) as f:b=f.read(262145)
+                  if len(b)>262144:raise ValueError("size limit")
+                  s=b.decode("utf-8-sig",errors="replace");c=[]
+                  for block in re.split(r"\r?\n\s*\r?\n",s):
+                      m=re.search(r"((?:\d{2}:)?\d{2}:\d{2}[,.]\d+)\s*-->\s*((?:\d{2}:)?\d{2}:\d{2}[,.]\d+)[^\n]*\n(.*)",block,re.S)
+                      if m:
+                          words=re.findall(r"\S+",re.sub(r"<[^>]*>","",m.group(3)).strip())
+                          c.append((seconds(m.group(1)),seconds(m.group(2)),words))
+                  if not c:raise ValueError("no timed cues")
+                  dur=v.get("length_in_second") or c[-1][1]
+                  count=sum(len(x[2]) for x in c)
+                  coverage=sum(max(0,x[1]-x[0]) for x in c)
+                  opening=" ".join([w for x in c if x[0]<5 for w in x[2]][:8])
+                  emit("SUBTITLE",{"page":name,"url":url,"views":p.get("playCountRounded"),"locale":locale,"auto_translation":bool(opts and "translat" in str(opts[0].get("localized_creation_method") or "").lower()),"duration":dur,"cues":len(c),"words":count,"first_cue":c[0][0],"last_cue":c[-1][1],"coverage_pct":round(100*coverage/dur,2),"words_per_min":round(60*count/dur,1),"median_cue_duration":round(statistics.median(x[1]-x[0] for x in c),2),"opening_excerpt":opening})
+              except Exception as e:emit("SUBTITLE_FAIL",{"page":name,"url":url,"error":type(e).__name__,"http":getattr(e,"code",None)})
+          targets=[("Art Explained Arabic","MxhN2AT8MSjEqCqeC","ar"),("History of Art Washington","XpK4FXLbrKbLMeOod","en"),("Hidden ART Explained","FOUtEwivy2DFBWvfo","en"),("Art History Explained","lqA1BshSg1xcgjsh0","en"),("Art Beyond Time","2910sAcaBqEtFRcW5","en"),("Mas Alla del Lienzo","hCty9FFq7bmu4fkhp","es")]
+          tasks=[]
+          for name,rid,lang in targets:
+              a=rows(rid);a=[p for p in a if isinstance(p.get("playback_video"),dict)]
+              drm=0;ordinary=0;subtitles=0
+              for p in a:
+                  v=p["playback_video"];drm+=bool(v.get("drm_info"))
+                  f=v.get("videoDeliveryLegacyFields") or {}
+                  if not v.get("drm_info") and isinstance(f,dict) and any(allowed(f.get(k)) for k in ("browser_native_sd_url","browser_native_hd_url","sd_url","hd_url")):ordinary+=1
+                  if v.get("captions_url") or v.get("video_available_captions_locales"):subtitles+=1;tasks.append((name,p,lang))
+              emit("ACCESS",{"page":name,"n":len(a),"drm_metadata":drm,"ordinary_unprotected_playback":ordinary,"native_caption_metadata":subtitles})
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:list(pool.map(inspect,tasks))
+          PY
