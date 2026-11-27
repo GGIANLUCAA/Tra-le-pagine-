@@ -1,0 +1,54 @@
+name: Eight public Facebook competitor profiles discovery
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-competitors-eight-discovery.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Identify public profiles and match screenshots
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,re,unicodedata
+          names={"Art Beyond Time":3292,"Old History01":66679,"Don Filósofo":896547,"Antiche Leggende":52192,"Masseria Saccente":1611,"Tell me Everything":1649,"Fine Art Enschede":8649,"Más Allá del Lienzo":71677}
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=35) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def collect(actor,payload,cap,limit):
+              try:
+                  run=api("acts/"+actor+"/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":cap,"timeout":200,"restartOnError":"false"}),payload)["data"]
+                  emit("RUN_START",{"actor":actor,"id":run["id"],"cap":cap})
+                  for _ in range(40):
+                      run=api("actor-runs/"+run["id"])["data"]
+                      if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                      time.sleep(5)
+                  emit("RUN_END",{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")})
+                  return api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+              except urllib.error.HTTPError as e:emit("ERROR",{"actor":actor,"http":e.code});return []
+          def norm(s):return re.sub(r"[^a-z0-9]","",unicodedata.normalize("NFKD",str(s)).encode("ascii","ignore").decode().lower())
+          def fb(u):return isinstance(u,str) and urllib.parse.urlparse(u).hostname in ("facebook.com","www.facebook.com","m.facebook.com")
+          search=collect("apify~facebook-search-scraper",{"categories":list(names),"searchType":"pages","resultsLimit":5},0.12,45)
+          urls=[]
+          for p in search:
+              name=p.get("name") or p.get("title") or ""
+              url=p.get("url") or p.get("facebookUrl")
+              if norm(name) in [norm(n) for n in names] and fb(url):
+                  urls.append(url);emit("CANDIDATE",{"name":name,"url":url})
+          urls=list(dict.fromkeys(urls))[:24]
+          if not urls:emit("STOP","no exact candidates");raise SystemExit(0)
+          pages=collect("apify~facebook-pages-scraper",{"startUrls":[{"url":u} for u in urls]},0.18,24)
+          for p in pages:
+              name=p.get("title") or p.get("pageName") or ""
+              n=p.get("followers")
+              u=p.get("pageUrl") or p.get("facebookUrl")
+              expected=next((v for k,v in names.items() if norm(k)==norm(name)),None)
+              match=bool(expected and isinstance(n,(float,int)) and abs(n-expected)<=max(100,expected*.20))
+              row={"name":name,"url":u,"id":p.get("pageId"),"followers":n,"following":p.get("followings"),"creation":p.get("creation_date"),"ad_status":p.get("ad_status"),"ad_library_id":(p.get("pageAdLibrary") or {}).get("id") if isinstance(p.get("pageAdLibrary"),dict) else None,"intro":str(p.get("intro") or "")[:180],"match":match,"expected":expected}
+              emit("PROFILE",row)
+          PY
