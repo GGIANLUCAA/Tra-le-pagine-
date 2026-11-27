@@ -1,0 +1,41 @@
+name: ExplicandoPinturas existing dataset public metrics
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-enrich-readonly.yml]
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Read existing data without starting new actor
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,re
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=20) as f:return json.load(f)
+          run=get("actor-runs/LQyzBqkS9S1rW9aBI")["data"]
+          rows=get("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=10")
+          allowed=re.compile(r"^(title|name|text|caption|description|message|duration|duration_ms|length_in_second|length_in_seconds|length_in_ms|video_duration|play_count|playCount|playCountRounded|play_count_reduced|view_count|viewCount|reaction_count|reactionCount|like_count|likes_count|comments_count|comment_count|commentCount|share_count|shareCount|total_count|totalCount|track_title|is_original_audio_on_facebook|publish_time)$",re.I)
+          def extract(obj,prefix="",depth=0):
+              result={}
+              if depth>7:return result
+              if isinstance(obj,dict):
+                  for k,v in obj.items():
+                      path=prefix+"."+k if prefix else k
+                      if allowed.fullmatch(k) and isinstance(v,(str,int,float,bool)) and not (isinstance(v,str) and ("http://" in v or "https://" in v)):
+                          result[path]=v[:350] if isinstance(v,str) else v
+                      if isinstance(v,(dict,list)) and not re.search(r"commenters|reactors|tracking|token|profile|owner|author|users|feedback_id",k,re.I):
+                          result.update(extract(v,path,depth+1))
+              elif isinstance(obj,list):
+                  for i,v in enumerate(obj[:3]):result.update(extract(v,prefix+"["+str(i)+"]",depth+1))
+              return result
+          for p in rows:
+              result=extract(p)
+              print("EXISTING_REEL "+json.dumps({"url":p.get("topLevelReelUrl"),"time":p.get("time"),"metrics":dict(list(result.items())[:50])},ensure_ascii=True))
+          print("EXISTING_COUNT "+str(len(rows)))
+          PY
