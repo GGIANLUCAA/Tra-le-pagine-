@@ -1,0 +1,44 @@
+name: Complete missing matched public reel captions
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-editorial-paired-missing-20261127.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Fetch five missing caption controls only
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,re
+          ids=["1078315595239784","1157382556978404","1503583894990932","1644046310363739","4498782107103899"]
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=30) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def ident(u):
+              m=re.search(r"/reel/(\d+)",str(u or ""));return m.group(1) if m else None
+          try:
+              run=api("acts/apify~facebook-posts-scraper/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":0.08,"timeout":100,"restartOnError":"false"}),{"startUrls":[{"url":"https://www.facebook.com/reel/"+i+"/"} for i in ids],"resultsLimit":1,"captionText":False})["data"]
+              for _ in range(22):
+                  run=api("actor-runs/"+run["id"])["data"]
+                  if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                  time.sleep(5)
+              emit("RUN",{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")})
+              a=api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=10")
+              found=set()
+              for p in a:
+                  i=next((x for x in [ident(p.get(k)) for k in ("facebookUrl","url","topLevelUrl","topLevelReelUrl")] if x in ids),None)
+                  if not i or i in found:continue
+                  found.add(i)
+                  msg=p.get("message") or {};t=p.get("text") or (msg.get("text") if isinstance(msg,dict) else msg) or p.get("caption") or ""
+                  if not isinstance(t,str):t=""
+                  likes=p.get("likers") or {}
+                  emit("MATCHED_POST",{"id":i,"opening":t[:210],"caption_len":len(t),"hashtags":re.findall(r"#\w+",t)[:12],"likes":p.get("likes") if p.get("likes") is not None else (likes.get("count") if isinstance(likes,dict) else None),"comments":p.get("comments") if p.get("comments") is not None else p.get("total_comment_count"),"shares":p.get("shares") if p.get("shares") is not None else p.get("share_count_reduced")})
+              emit("MATCH_COUNT",{"target":len(ids),"matched":len(found),"missing":sorted(set(ids)-found)})
+          except urllib.error.HTTPError as e:emit("ERROR",{"http":e.code,"stop":True})
+          PY
