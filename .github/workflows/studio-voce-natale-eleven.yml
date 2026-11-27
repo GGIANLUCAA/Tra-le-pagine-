@@ -1,4 +1,4 @@
-name: Studio Voce Natale - two readings of original Christmas voice
+name: Studio Voce Natale - three natural V4 readings
 on:
   push:
     branches:
@@ -15,7 +15,7 @@ jobs:
     env:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
     steps:
-      - name: Generate two readings of owner-confirmed voice
+      - name: Generate three fresh V4 readings
         run: |
           python - <<'PY'
           import json, os, urllib.request, urllib.parse, pathlib, sys
@@ -30,24 +30,30 @@ jobs:
           assert 500<len(text)<1800 and 'Buone feste da Pasticceria Martini Renzo' in text
           out=pathlib.Path('natale')
           out.mkdir(exist_ok=True)
-          # Owner-confirmed Voice ID, not an API credential.
-          targets=[('16','Originale naturale','mud5VrpK5aTeJGIqRmeI',0.72,0.98),('17','Originale composta','mud5VrpK5aTeJGIqRmeI',0.83,0.96)]
-          for number,name,vid,stability,speed in targets:
-              data={'text':text,'model_id':'eleven_multilingual_v2','voice_settings':{'stability':stability,'similarity_boost':0.90,'style':0,'use_speaker_boost':True,'speed':speed}}
+          # Same model as the reference export, with moderate stability rather than flattened delivery.
+          targets=[('18','Come la prima',0.50,0.75),('19','Racconto al bancone',0.55,0.76),('20','Sorriso discreto',0.60,0.78)]
+          vid='mud5VrpK5aTeJGIqRmeI'
+          for number,name,stability,similarity in targets:
+              spoken=text.replace('metema anca el Nadalin!', 'metema anca el Nadalin.').replace('ogni tipo!', 'ogni tipo.').replace('assaggiare! Ci trasferiamo','assaggiare.\n\nCi trasferiamo').replace('lo portiamo!', 'lo portiamo.')
+              if number=='19':
+                  spoken=spoken.replace('diventano cinque, un pandoro','diventano cinque. Un pandoro').replace('Insomma, ci siamo fatti prendere','Insomma… ci siamo fatti prendere').replace('dolcezze, oggi siamo','dolcezze. Oggi siamo')
+              if number=='20':
+                  spoken=spoken.replace('un panettone e poi diventano cinque,','un panettone, e poi diventano cinque,').replace('Insomma, ci siamo fatti prendere','Insomma, ci siamo fatti prendere').replace('in piazza a Valeggio sul Mincio,','in piazza a Valeggio sul Mincio.').replace('Mincio. con','Mincio. Con')
+              data={'text':spoken,'model_id':'eleven_v4','language_code':'it','voice_settings':{'stability':stability,'similarity_boost':similarity}}
               req=urllib.request.Request(root+'/text-to-speech/'+vid+'?output_format=mp3_44100_128',data=json.dumps(data).encode(),headers=headers|{'Accept':'audio/mpeg'},method='POST')
               try:
-                  with urllib.request.urlopen(req,timeout=75) as r: audio=r.read()
+                  with urllib.request.urlopen(req,timeout=150) as r: audio=r.read()
                   if len(audio)<10000: raise ValueError('invalid audio')
                   (out/(number+'.mp3')).write_bytes(audio)
                   print('Generated:',name,len(audio))
               except urllib.error.HTTPError as e:
                   print('Generation not completed:',name,e.code,e.read(500).decode(errors='replace'))
-          if len(list(out.glob('*.mp3')))!=2: sys.exit('Two original voice MP3 files not available')
+          if len(list(out.glob('*.mp3')))!=3: sys.exit('Three V4 files not available')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Studio-Voce-Natale-Signora-confetti-v2
+          name: Studio-Voce-Natale-Signora-confetti-v4-tris
           path: natale/*.mp3
           if-no-files-found: warn
           retention-days: 7
