@@ -1,6 +1,6 @@
 {
   "schema": "artvision-photo-editorial-beta-v1",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "experimental",
   "policy": "docs/ARTVISION_PHOTO_EDITORIAL_BETA_20261127.md",
   "source_registry": "data/archivio-generale/opere.json",
@@ -64,5 +64,49 @@
     "require_readback": true
   },
   "preserve_existing_video_pipeline": true,
-  "allow_new_costs": false
+  "allow_new_costs": false,
+  "audience_growth": {
+    "status": "experimental_hypotheses_not_observed_results",
+    "objectives": [
+      "artistic_quality",
+      "audience_interest",
+      "organic_reach",
+      "meaningful_engagement",
+      "follower_growth",
+      "monetization_readiness"
+    ],
+    "quality_and_rights_gates_non_compensable": true,
+    "owner_taste_is_sole_criterion": false,
+    "selection_signals": [
+      "visual_impact",
+      "authentic_surprise",
+      "emotion",
+      "mobile_legibility",
+      "originality",
+      "cultural_value",
+      "share_worthiness",
+      "reason_to_follow"
+    ],
+    "exploration_share_initial": 0.3,
+    "exploration_share_is_not_quota": true,
+    "insights_read_only": true,
+    "measurement_windows_hours": [
+      48,
+      168
+    ],
+    "metrics": [
+      "reach",
+      "non_follower_reach_if_available",
+      "shares_per_1000_reached",
+      "meaningful_interactions_per_1000_reached",
+      "attributable_follows_if_available",
+      "aggregate_follower_growth"
+    ],
+    "missing_metrics": "report_unavailable_never_infer",
+    "separate_organic_paid_and_media_formats": true,
+    "review_after_active_days": 30,
+    "minimum_evidence": "multiple_comparable_posts_no_single_post_conclusions",
+    "automatic_policy_changes": false,
+    "monetization_guaranteed": false
+  }
 }
