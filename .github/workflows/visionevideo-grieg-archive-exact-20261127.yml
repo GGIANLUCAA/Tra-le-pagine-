@@ -1,0 +1,72 @@
+name: VisioneVideo exact Grieg archive recordings
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/visionevideo-grieg-archive-exact-20261127.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch two exact authorized FLAC records
+        run: |
+          set -euo pipefail
+          mkdir -p music_bank/evidence
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 - <<'PY'
+          import json,urllib.request,urllib.parse,hashlib,subprocess
+          from pathlib import Path
+          root=Path("music_bank")
+          def get(url,limit=80000000):
+              req=urllib.request.Request(url,headers={"User-Agent":"VisioneVideoOpenMusic/1.0 (licensed music research)"})
+              with urllib.request.urlopen(req,timeout=60) as r:
+                  b=r.read(limit+1)
+                  if len(b)>limit:raise ValueError("File too large")
+                  return b
+          for i in ("musopen-dvd","MusopenCollectionAsFlac"):
+              (root/"evidence"/(i+".json")).write_bytes(get("https://archive.org/metadata/"+i,15000000))
+          a=json.loads((root/"evidence/MusopenCollectionAsFlac.json").read_text())
+          d=json.loads((root/"evidence/musopen-dvd.json").read_text())
+          for x in (a,d):
+              assert "publicdomain/mark/1.0" in x["metadata"]["licenseurl"]
+          rows=json.loads('''[["04_grieg_mountain_king","In the Hall of the Mountain King","Greig_PeerGynt/EdvardGrieg-PeerGyntSuiteNo.1Op.46-04-InTheHallOfTheMountainKing.flac","7d34c97620149eff83bc14a1e838ef5d8e66746b"],["05_grieg_morning_mood","Morning Mood","Greig_PeerGynt/EdvardGrieg-PeerGyntSuiteNo.1Op.46-01-Morning.flac","712a0424015467203da4b108d56b554e511e2193"]]''')
+          results=[]
+          for ident,title,name,sha1 in rows:
+              p=root/(ident+".flac")
+              url="https://archive.org/download/MusopenCollectionAsFlac/"+urllib.parse.quote(name,safe="/")
+              rec=dict(id=ident,title=title,composer="Edvard Grieg",performer="Czech National Symphony Orchestra / Musopen Symphony Orchestra",license="Public domain release by Musopen; PDM 1.0",license_url=d["metadata"]["licenseurl"],source_page="https://archive.org/details/musopen-dvd",download_url=url,origin="external_licensed",meta_collection_membership="UNVERIFIED",native_copyright="PENDING",artistic_listening="PENDING",publication_performed=False,checked_on="2026-11-27",state="HOLD")
+              try:
+                  f=[v for v in a["files"] if v["name"]==name and v["sha1"]==sha1]
+                  assert len(f)==1
+                  b=get(url)
+                  assert hashlib.sha1(b).hexdigest()==sha1
+                  p.write_bytes(b)
+                  info=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(p)]))
+                  assert any(s["codec_type"]=="audio" for s in info["streams"])
+                  subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(p),"-f","null","-"],check=True)
+                  rec.update(state="ACQUIRED_TECHNICAL_PASS_REVIEW_REQUIRED",file=p.name,bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),duration_seconds=float(info["format"]["duration"]),tags=info["format"].get("tags",{}))
+              except Exception as e:
+                  p.unlink(missing_ok=True)
+                  rec.update(error=str(e))
+              results.append(rec)
+              print(ident,rec["state"],rec.get("error",""),flush=True)
+          (root/"manifest.json").write_text(json.dumps({"name":"VisioneVideo Grieg exact archive","tracks":results,"note":"Independent recordings; not confirmed Meta tracks. Artistic and native copyright review pending."},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VISIONEVIDEO_GRIEG_EXACT_ARCHIVE
+          path: music_bank/
+          retention-days: 30
+      - name: Record count
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(python3 -c 'import json;print(sum(t["state"].startswith("ACQUIRED") for t in json.load(open("music_bank/manifest.json"))["tracks"]))' || echo 0)
+          state=failure
+          if [ "$n" = 2 ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context="music/external-open-grieg/acquired-${n}-of-2" -f description="Exact FLAC acquisition and decode only"
