@@ -1,0 +1,43 @@
+name: ExplicandoPinturas Instagram public comparison
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-cross-platform.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Compare public Instagram profile and recent reels using capped actors
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,concurrent.futures,statistics,re
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=35) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def collect(actor,payload,cap,limit):
+              try:
+                  run=api("acts/"+actor+"/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":cap,"timeout":180,"restartOnError":"false"}),payload)["data"]
+                  for _ in range(36):
+                      run=api("actor-runs/"+run["id"])["data"]
+                      if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                      time.sleep(5)
+                  emit("IG_RUN",{"actor":actor,**{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")}})
+                  return api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+              except urllib.error.HTTPError as e:emit("IG_ERROR",{"actor":actor,"status":e.code});return []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              f=pool.submit(collect,"apify~instagram-profile-scraper",{"usernames":["explicandopinturas_"],"includeAboutSection":False},0.03,1)
+              g=pool.submit(collect,"apify~instagram-reel-scraper",{"username":["explicandopinturas_"],"resultsLimit":25,"includeTranscript":False,"includeDownloadedVideo":False},0.08,25)
+              profiles,reels=f.result(),g.result()
+          for p in profiles:
+              emit("IG_PROFILE",{k:p.get(k) for k in ("username","fullName","followersCount","followsCount","postsCount","isVerified","verified","externalUrl","biography","isBusinessAccount")})
+          for p in reels:
+              row={k:p.get(k) for k in ("url","shortCode","timestamp","videoPlayCount","videoViewCount","likesCount","commentsCount","videoDuration","isSponsored","isPaidPartnership","isTrialReel","productType")}
+              row["caption"]=str(p.get("caption") or "")[:180]
+              emit("IG_REEL",row)
+          emit("IG_COUNT",len(reels))
+          PY
