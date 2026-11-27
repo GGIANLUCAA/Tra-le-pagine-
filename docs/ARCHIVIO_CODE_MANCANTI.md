@@ -262,6 +262,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/cane_olympic/cane-olympic-20261031-v3b.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/cane_olympic/cane-olympic-20261031-v3b.json) | supporto | n.d. |
 | [queue/facebook_native_draft_preflight_20261127.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/facebook_native_draft_preflight_20261127.json) | supporto | n.d. |
 | [queue/mariner_assets_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/mariner_assets_20261028.json) | supporto | n.d. |
+| [queue/meta_safe_20_candidates_20261127.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/meta_safe_20_candidates_20261127.json) | supporto | n.d. |
 | [queue/oz_episode_20261026.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/oz_episode_20261026.json) | supporto | n.d. |
 | [queue/pifferaio_hamelin_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/pifferaio_hamelin_20261028.json) | supporto | n.d. |
 | [queue/pifferaio_source_review_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/pifferaio_source_review_20261028.json) | supporto | n.d. |
