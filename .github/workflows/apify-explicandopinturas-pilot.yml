@@ -1,0 +1,64 @@
+name: ExplicandoPinturas public metrics pilot
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-pilot.yml]
+permissions: {}
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Find exact page and sample public reels
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, urllib.parse, time, re
+          token = os.environ["APIFY_API_TOKEN"]
+          def api(path, payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path, data=None if payload is None else json.dumps(payload).encode(), headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+              try:
+                  with urllib.request.urlopen(req,timeout=35) as f: return json.load(f)
+              except urllib.error.HTTPError as e:
+                  print("API_HTTP_ERROR",e.code,flush=True)
+                  raise SystemExit(1)
+          def emit(tag,data):
+              print(tag+" "+json.dumps(data,ensure_ascii=True),flush=True)
+          def collect(actor,payload,cap,limit):
+              run=api("acts/"+actor+"/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":cap,"timeout":150,"restartOnError":"false"}),payload)["data"]
+              emit("ACTOR_START",{"actor":actor,"id":run["id"],"cap":cap})
+              for _ in range(32):
+                  run=api("actor-runs/"+run["id"])["data"]
+                  if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"): break
+                  time.sleep(5)
+              emit("ACTOR_END",{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")})
+              if run["status"]!="SUCCEEDED": return []
+              return api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+          def norm(s): return re.sub(r"[^a-z0-9]","",str(s).lower())
+          def fb(s):
+              try:
+                  u=urllib.parse.urlparse(s)
+                  return u.scheme=="https" and u.hostname in ("www.facebook.com","facebook.com","m.facebook.com")
+              except: return False
+          pages=collect("apify~facebook-search-scraper",{"categories":["ExplicandoPinturas"],"searchType":"pages","resultsLimit":3},0.05,3)
+          matches=[]
+          for p in pages:
+              name=p.get("name") or p.get("title") or p.get("pageName") or ""
+              url=next((p[k] for k in ("url","pageUrl","profileUrl","facebookUrl","link") if isinstance(p.get(k),str) and fb(p[k])),None)
+              emit("PAGE_CANDIDATE",{"name":str(name)[:120],"url":url,"followers":p.get("followers") or p.get("followersCount"),"fields":list(p.keys())[:40]})
+              if norm(name)=="explicandopinturas" and url: matches.append(url)
+          matches=list(dict.fromkeys(matches))
+          if len(matches)!=1:
+              emit("STOP",{"reason":"exact unique page not resolved"})
+              raise SystemExit(0)
+          reels=collect("apify~facebook-reels-scraper",{"startUrls":[{"url":matches[0]}],"resultsLimit":10},0.10,10)
+          keys=("url","reelUrl","postUrl","facebookUrl","pageUrl","profileUrl","pageName","text","caption","timestamp","date","time","publishTime","playCount","plays","videoViewCount","views","viewCount","likes","likesCount","reactions","reactionsCount","comments","commentsCount","shares","sharesCount","duration","videoDuration","title","id","videoId")
+          for p in reels:
+              row={k:(p[k][:450] if isinstance(p[k],str) else p[k]) for k in keys if k in p and isinstance(p[k],(str,int,float,type(None)))}
+              if not row.get("text") and isinstance(p.get("message"),str): row["text"]=p["message"][:450]
+              emit("REEL_DATA",row)
+          emit("REEL_COUNT",len(reels))
+          if reels: emit("REEL_FIELDS",list(reels[0].keys()))
+          PY
