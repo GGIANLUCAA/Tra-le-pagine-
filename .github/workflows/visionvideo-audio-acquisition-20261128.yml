@@ -1,0 +1,102 @@
+name: VisioneVideo audio acquisition (review only)
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionvideo-audio-acquisition-20261128.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: visionvideo-audio-acquisition-review
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: research
+      - name: Acquire documented recordings and verify integrity
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, pathlib, hashlib, urllib.request, urllib.parse, re, html, subprocess, concurrent.futures
+          from html.parser import HTMLParser
+          root=pathlib.Path('audio-review')
+          root.mkdir(exist_ok=True)
+          manifest=json.loads(pathlib.Path('research/visionvideo_music_clearance_review_v2_20261128.json').read_text())
+          def norm(s): return re.sub(r'[^a-z0-9]','',s.lower())
+          def fetch(url, limit):
+              if not url.startswith('https://'): raise ValueError('HTTPS required')
+              req=urllib.request.Request(url,headers={'User-Agent':'ArtVisionAudioReview/1.0 (licensed recording verification; github.com/GGIANLUCAA/Tra-le-pagine-)'})
+              with urllib.request.urlopen(req, timeout=20) as f:
+                  if not f.geturl().startswith('https://'): raise ValueError('insecure redirect')
+                  data=f.read(limit+1)
+                  if len(data)>limit: raise ValueError('size limit')
+                  return data, f.geturl(), f.headers.get('Content-Type','')
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(); self.urls=[]
+              def handle_starttag(self,tag,attrs):
+                  for key,val in attrs:
+                      if key in ('href','src','data-src','data-url') and val: self.urls.append(val)
+          def acquire(t):
+              row={k:t.get(k) for k in ('id','title','artist','source','license_evidence_label','license_evidence_url','license_url','attribution_required')}
+              row.update(approved=False,downloaded=False,full_listening_verified=False,platform_preflight_verified=False,errors=[])
+              if not t.get('license_verified_documentary') or not t.get('review_20261128','').startswith(('DOCUMENTED','CC_BY')):
+                  row['status']='HELD_OR_PENDING_RIGHTS'; return row
+              urls=[]
+              if t.get('official_audio_url'): urls.append(t['official_audio_url'])
+              source=t['source']
+              if 'commons.wikimedia.org/wiki/File:' in source:
+                  name=source.split('/wiki/File:',1)[1]
+                  urls.append('https://commons.wikimedia.org/wiki/Special:FilePath/'+urllib.parse.quote(urllib.parse.unquote(name),safe=''))
+              else:
+                  try:
+                      page,final,mime=fetch(source,4000000)
+                      row['source_page_sha256']=hashlib.sha256(page).hexdigest()
+                      parser=Links();parser.feed(page.decode('utf-8','replace'))
+                      for u in parser.urls:
+                          u=urllib.parse.urljoin(final,html.unescape(u))
+                          filename=urllib.parse.unquote(urllib.parse.urlsplit(u).path.rsplit('/',1)[-1])
+                          if re.search(r'\.(mp3|ogg|oga|wav|flac|m4a)$',filename,re.I) and norm(t['title']) in norm(filename):
+                              urls.append(u)
+                  except Exception as e: row['errors'].append('source '+str(e))
+              for u in dict.fromkeys(urls):
+                  dest=None
+                  try:
+                      data,final,mime=fetch(u,40000000)
+                      if len(data)<10000 or 'text/html' in mime: raise ValueError('not an audio file')
+                      ext=pathlib.Path(urllib.parse.urlsplit(final).path).suffix.lower()
+                      if ext not in ('.mp3','.ogg','.oga','.wav','.flac','.m4a'): ext='.audio'
+                      dest=root/('%02d-original'%t['id']+ext)
+                      dest.write_bytes(data)
+                      probe=subprocess.run(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(dest)],check=True,capture_output=True,text=True,timeout=30)
+                      info=json.loads(probe.stdout)
+                      if not any(s.get('codec_type')=='audio' for s in info['streams']): raise ValueError('missing audio stream')
+                      duration=float(info['format']['duration'])
+                      if not 10<=duration<=1800: raise ValueError('implausible duration')
+                      subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(dest),'-map','0:a:0','-f','null','-'],check=True,capture_output=True,timeout=90)
+                      volume=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',str(dest),'-af','volumedetect','-f','null','-'],capture_output=True,text=True,timeout=90)
+                      row.update(status='ACQUIRED_DECODED_LISTENING_AND_RIGHTS_RECHECK_PENDING',downloaded=True,sha256=hashlib.sha256(data).hexdigest(),bytes=len(data),duration_s=duration,original_url=final,file=dest.name,probe=info,volume=[line.strip() for line in volume.stderr.splitlines() if 'mean_volume:' in line or 'max_volume:' in line])
+                      return row
+                  except Exception as e:
+                      row['errors'].append(str(e)[:300])
+                      if dest and dest.exists(): dest.unlink()
+              row['status']='ACQUISITION_BLOCKED'; return row
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              rows=list(pool.map(acquire,manifest['tracks']))
+          result={'total':len(rows),'downloaded':sum(r['downloaded'] for r in rows),'approved':0,'tracks':rows,'notes':'No publication or paid APIs. Successful decoding does not verify recording identity, listening, musical cues, or Meta claim status. No automatic approval.'}
+          (root/'report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          (root/'CREDITS.txt').write_text('\n'.join(f"{r['file']} | {r['title']} — {r['artist']} | {r['license_evidence_label']} | {r['source']} | {r.get('license_url') or ''} | original unchanged" for r in rows if r['downloaded']))
+          print(json.dumps({k:v for k,v in result.items() if k!='tracks'}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          path: audio-review/
+          retention-days: 7
+          if-no-files-found: error
