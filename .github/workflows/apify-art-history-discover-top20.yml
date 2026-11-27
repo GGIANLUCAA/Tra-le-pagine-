@@ -1,0 +1,66 @@
+name: Discover successful art and history Facebook creators
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-art-history-discover-top20.yml]
+permissions: {}
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Discover and verify public niche pages with capped Apify calls
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,time,re,concurrent.futures,collections
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=35) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def collect(actor,payload,cap,limit,label):
+              try:
+                  run=api("acts/"+actor+"/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":cap,"timeout":180,"restartOnError":"false"}),payload)["data"]
+                  for _ in range(36):
+                      run=api("actor-runs/"+run["id"])["data"]
+                      if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                      time.sleep(5)
+                  emit("RUN",{"label":label,"actor":actor,**{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")}})
+                  return api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+              except Exception as e:emit("ERROR",{"label":label,"type":type(e).__name__,"http":getattr(e,"code",None)});return []
+          queries=["art history","art explained","paintings stories","history of art","historia del arte","cuadros historias arte","storia dell'arte","arte raccontata","historical facts","ancient history mythology","history in pictures","mitologia historia"]
+          def search(q):
+              rows=collect("apify~facebook-search-scraper",{"categories":[q],"searchType":"pages","resultsLimit":12},0.09,12,q)
+              a=[]
+              for p in rows:
+                  n=p.get("name") or p.get("title") or "";u=p.get("url") or p.get("facebookUrl")
+                  if not isinstance(u,str) or urllib.parse.urlparse(u).hostname not in ("facebook.com","www.facebook.com","m.facebook.com"):continue
+                  f=p.get("followers") or p.get("followersCount")
+                  a.append({"name":n,"url":u,"followers":f,"query":q})
+              return a
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              result=list(pool.map(search,queries))
+          unique={}
+          for a in result:
+              for p in a:
+                  u=p["url"].rstrip("/")
+                  if u not in unique:unique[u]=p
+          for p in unique.values():emit("CANDIDATE",p)
+          # Known creator seed pages also queried via public URLs, verified independently.
+          seeds=["https://www.facebook.com/DailyArtMagazine","https://www.facebook.com/ArtHistoryBabes","https://www.facebook.com/ArtHistoryInFocus","https://www.facebook.com/GreatArtExplained","https://www.facebook.com/ArtHistorySchool","https://www.facebook.com/ArtHistoryAndTheArtOfLife","https://www.facebook.com/ArtCuriousPodcast","https://www.facebook.com/ArtHoles","https://www.facebook.com/HistoryHit","https://www.facebook.com/WorldHistoryEncyclopedia","https://www.facebook.com/HistoryInPictures","https://www.facebook.com/HistoryColored","https://www.facebook.com/WeirdHistory","https://www.facebook.com/AncientOrigins","https://www.facebook.com/HistoriaNationalGeographic","https://www.facebook.com/LaGuiaDelArte","https://www.facebook.com/Didatticarte","https://www.facebook.com/FinestresullArte","https://www.facebook.com/ArtVibes","https://www.facebook.com/TheArtAssignment"]
+          candidates=list(unique.keys())[:100]+seeds
+          candidates=list(dict.fromkeys(candidates))
+          batches=[candidates[i:i+15] for i in range(0,len(candidates),15)]
+          def verify(batch):
+              return collect("apify~facebook-pages-scraper",{"startUrls":[{"url":u} for u in batch]},0.20,len(batch),"profiles")
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              allp=[p for arr in pool.map(verify,batches) for p in arr]
+          seen=set()
+          for p in allp:
+              f=p.get("followers");ident=p.get("pageId");n=p.get("title") or p.get("pageName") or "";u=p.get("pageUrl") or p.get("facebookUrl")
+              if not isinstance(f,(int,float)) or not ident or ident in seen or f<1000:continue
+              seen.add(ident)
+              emit("VERIFIED",{"name":n,"url":u,"id":ident,"followers":f,"creation":p.get("creation_date"),"ad_status":p.get("ad_status"),"intro":str(p.get("intro") or p.get("description") or "")[:220],"category":str(p.get("categories") or p.get("category") or "")[:150]})
+          emit("COUNTS",{"unique_candidates":len(unique),"profile_records":len(allp),"verified_over_1000":len(seen)})
+          PY
