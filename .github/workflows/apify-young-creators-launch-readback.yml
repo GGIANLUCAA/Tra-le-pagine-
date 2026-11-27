@@ -1,0 +1,43 @@
+name: Young creator launch sequences from existing datasets
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-young-creators-launch-readback.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Compare chronological first observed reels without new actor charges
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,statistics,collections,datetime,re
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=20) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          targets={"Stories Through Paintings":"MDguY4zELNep95FyS","Art Beyond Time":"2910sAcaBqEtFRcW5","History of Art Washington":"XpK4FXLbrKbLMeOod","Art History Explained":"lqA1BshSg1xcgjsh0","Hidden ART Explained":"FOUtEwivy2DFBWvfo","ExplicandoPinturas":"HAfCx8rru84hMerus"}
+          for name,rid in targets.items():
+              try:
+                  run=get("actor-runs/"+rid)["data"]
+                  rows=get("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=180")
+                  a=[];seen=set()
+                  for p in rows:
+                      u=p.get("topLevelReelUrl");v=p.get("playCountRounded");t=p.get("time")
+                      if not isinstance(t,str) or not isinstance(v,(int,float)) or not isinstance(u,str) or not re.match(r"https://(?:www\.)?facebook\.com/reel/\d+",u) or u in seen:continue
+                      seen.add(u)
+                      a.append({"url":u,"views":v,"date":t,"duration":(p.get("playback_video") or {}).get("length_in_second"),"track":p.get("track_title")})
+                  a.sort(key=lambda x:x["date"])
+                  if not a:continue
+                  first=datetime.datetime.fromisoformat(a[0]["date"].replace("Z","+00:00"))
+                  w=[p for p in a if datetime.datetime.fromisoformat(p["date"].replace("Z","+00:00"))<first+datetime.timedelta(days=7)]
+                  early=a[:10]
+                  def stats(b):
+                      v=[p["views"] for p in b]
+                      return {"n":len(v),"median":statistics.median(v) if v else None,"total":sum(v),"max":max(v) if v else None,"over1000":sum(x>=1000 for x in v)}
+                  emit("LAUNCH",{"name":name,"first_observed":a[0]["date"],"first_week_observed":stats(w),"first10":stats(early),"first_rows":early,"all_duration_counts":collections.Counter(round(p["duration"],3) for p in a if isinstance(p["duration"],(int,float))).most_common(4),"last":a[-1]["date"]})
+              except Exception as e:emit("READ_FAIL",{"name":name,"type":type(e).__name__})
+          PY
