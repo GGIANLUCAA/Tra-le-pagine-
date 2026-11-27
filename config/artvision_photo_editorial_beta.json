@@ -1,6 +1,6 @@
 {
   "schema": "artvision-photo-editorial-beta-v1",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "status": "experimental",
   "policy": "docs/ARTVISION_PHOTO_EDITORIAL_BETA_20261127.md",
   "source_registry": "data/archivio-generale/opere.json",
@@ -109,12 +109,9 @@
     "automatic_policy_changes": false,
     "monetization_guaranteed": false,
     "external_research": {
-      "status": "method_documented_competitor_sample_not_collected",
-      "initial_pages_target": 25,
-      "expansion_targets": [
-        100,
-        1000
-      ],
+      "status": "historical_sources_reviewed_current_matched_sample_not_collected",
+      "initial_pages_target": 40,
+      "expansion_targets": [],
       "targets_conditional_on_authorized_data": true,
       "source_types": [
         "published_studies",
@@ -137,7 +134,17 @@
       ],
       "priority_is_hypothesis": true,
       "own_data_required_before_private_preparation": false,
-      "unauthorized_scraping": false
+      "unauthorized_scraping": false,
+      "higher_performance_target": 20,
+      "lower_performance_target": 20,
+      "posts_per_page_target": 50,
+      "selection": "matched_pairs_by_language_follower_band_page_type_and_observation_window; classify_only_after_measurement",
+      "candidate_pool_target": 80,
+      "classification_metrics": [
+        "median_public_interactions_per_1000_followers",
+        "median_public_shares_per_1000_followers"
+      ],
+      "separate_discovery_and_validation_posts": true
     }
   }
 }
