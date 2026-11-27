@@ -1,0 +1,44 @@
+name: Meta Sound Collection private renderer test
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-sound-collection-prepare-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synthetic fixtures only, no real music or social publication
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p test_stage
+          ffmpeg -v error -y -f lavfi -i testsrc2=size=180x320:rate=25 -t 8 -c:v libx264 -pix_fmt yuv420p test_stage/video.mp4
+          ffmpeg -v error -y -f lavfi -i 'sine=frequency=440:sample_rate=48000' -t 12 test_stage/audio.wav
+          echo 'SYNTHETIC TEST ONLY: NOT A REAL LICENSE' > test_stage/evidence.txt
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          from datetime import date
+          d={"origin":"meta_sound_collection","format":"artvision_cinema","targets":["facebook"],"title":"SYNTHETIC TEST","artist":"SYNTHETIC TEST","track_id":"SYNTHETIC_TEST_NOT_REAL","source_url":"https://www.facebook.com/sound/collection/","license_url":"https://www.facebook.com/sound/collection/","license_checked_on":str(date.today()),"permission_reference":"SYNTHETIC QA ONLY","commercial_confirmed":True,"monetization_confirmed":True,"worldwide_confirmed":True,"sync_confirmed":True,"download_authorized":True,"no_voice_confirmed":True,"source_is_extracted_reel":False}
+          for k,n in (("video_sha256","video.mp4"),("audio_sha256","audio.wav"),("license_evidence_sha256","evidence.txt")):d[k]=hashlib.sha256(Path("test_stage/"+n).read_bytes()).hexdigest()
+          Path("test_stage/manifest.json").write_text(json.dumps(d))
+          d["targets"]=["youtube"];Path("test_stage/invalid.json").write_text(json.dumps(d))
+          PY
+          python tools/meta_sound_collection_prepare_v1.py --manifest test_stage/manifest.json --video test_stage/video.mp4 --audio test_stage/audio.wav --evidence test_stage/evidence.txt --out test_stage/private.mp4
+          if python tools/meta_sound_collection_prepare_v1.py --manifest test_stage/invalid.json --video test_stage/video.mp4 --audio test_stage/audio.wav --evidence test_stage/evidence.txt --out test_stage/invalid.mp4; then exit 1; fi
+          test ! -f test_stage/invalid.mp4
+      - name: Record test status
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          state=failure
+          if [ "$JOB_STATUS" = success ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context="meta/sound-collection/synthetic-private-render-test" -f description="Synthetic tests only; no real track or publication"
