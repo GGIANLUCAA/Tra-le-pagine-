@@ -1,0 +1,85 @@
+name: Eight Facebook competitors verified benchmark
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-competitors-eight-benchmark.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Resolve individual names and sample public reel metrics
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,re,unicodedata,concurrent.futures,statistics,collections
+          targets={"Art Beyond Time":3292,"Old History01":66679,"Don Filósofo":896547,"Antiche Leggende":52192,"Masseria Saccente":1611,"Tell me Everything":1649,"Fine Art Enschede":8649,"Más Allá del Lienzo":71677}
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=35) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def collect(actor,payload,cap,limit,label):
+              try:
+                  run=api("acts/"+actor+"/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":cap,"timeout":180,"restartOnError":"false"}),payload)["data"]
+                  for _ in range(36):
+                      run=api("actor-runs/"+run["id"])["data"]
+                      if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                      time.sleep(5)
+                  emit("RUN",{"label":label,"actor":actor,**{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")}})
+                  return api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+              except Exception as e:emit("ERROR",{"label":label,"actor":actor,"type":type(e).__name__,"http":getattr(e,"code",None)});return []
+          def norm(s):return re.sub(r"[^a-z0-9]","",unicodedata.normalize("NFKD",str(s)).encode("ascii","ignore").decode().lower())
+          def fb(u):return isinstance(u,str) and urllib.parse.urlparse(u).hostname in ("facebook.com","www.facebook.com","m.facebook.com")
+          def resolve(name):
+              if name=="Don Filósofo":return ["https://www.facebook.com/donfilosofo"]
+              a=collect("apify~facebook-search-scraper",{"categories":[name],"searchType":"pages","resultsLimit":5},0.04,5,name)
+              urls=[]
+              for p in a:
+                  n=p.get("name") or p.get("title") or ""
+                  u=p.get("url") or p.get("facebookUrl")
+                  if norm(n)==norm(name) and fb(u):urls.append(u)
+              return list(dict.fromkeys(urls))[:3]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              discovered=dict(zip(targets,pool.map(resolve,targets)))
+          for n,u in discovered.items():emit("CANDIDATES",{"name":n,"urls":u})
+          urls=list(dict.fromkeys(u for a in discovered.values() for u in a))
+          if not urls:raise SystemExit(0)
+          pages=collect("apify~facebook-pages-scraper",{"startUrls":[{"url":u} for u in urls]},0.20,30,"profile batch")
+          verified={}
+          for p in pages:
+              n=p.get("title") or p.get("pageName") or ""
+              u=p.get("pageUrl") or p.get("facebookUrl")
+              f=p.get("followers")
+              expected=next(((k,v) for k,v in targets.items() if norm(k)==norm(n)),None)
+              if not expected:continue
+              match=isinstance(f,(int,float)) and abs(f-expected[1])<=max(100,expected[1]*.20)
+              ad=p.get("pageAdLibrary")
+              out={"name":expected[0],"url":u,"id":p.get("pageId"),"followers":f,"creation":p.get("creation_date"),"ad_status":p.get("ad_status"),"ad_library_id":ad.get("id") if isinstance(ad,dict) else None,"match":match,"intro":str(p.get("intro") or "")[:120]}
+              emit("PROFILE",out)
+              if match and fb(u):verified.setdefault(expected[0],[]).append(out)
+          def sample(item):
+              name,ps=item
+              ids={p["id"] for p in ps}
+              if len(ids)!=1:emit("AMBIGUOUS",name);return
+              p=ps[0];u=p["url"]
+              # Smaller profiles get a near-complete sample when the archive fits.
+              limit=45 if name in ("Art Beyond Time","Tell me Everything","Masseria Saccente") else 35
+              rows=collect("apify~facebook-reels-scraper",{"startUrls":[{"url":u}],"resultsLimit":limit},0.23,limit,name)
+              seen=set();a=[]
+              for r in rows:
+                  link=r.get("topLevelReelUrl")
+                  if not isinstance(link,str) or not re.match(r"https://(?:www\.)?facebook\.com/reel/\d+",link) or link in seen:continue
+                  seen.add(link)
+                  v=r.get("playCountRounded")
+                  if not isinstance(v,(int,float)):continue
+                  x={"url":link,"time":r.get("time"),"views":v,"duration":(r.get("playback_video") or {}).get("length_in_second"),"track":r.get("track_title")}
+                  a.append(x)
+              vs=[x["views"] for x in a]
+              ds=[x["duration"] for x in a if isinstance(x["duration"],(int,float))]
+              dates=sorted(x["time"] for x in a if isinstance(x["time"],str))
+              emit("BENCHMARK",{"name":name,"followers":p["followers"],"sample_n":len(a),"sum_views":sum(vs),"median_views":statistics.median(vs) if vs else None,"max_views":max(vs) if vs else None,"100k":sum(v>=100000 for v in vs),"million":sum(v>=1000000 for v in vs),"median_duration":statistics.median(ds) if ds else None,"first_sample":dates[0] if dates else None,"last_sample":dates[-1] if dates else None,"top":sorted(a,key=lambda x:-x["views"])[:5],"tracks":collections.Counter(x["track"] or "none" for x in a).most_common(4)})
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(sample,verified.items()))
+          emit("UNVERIFIED",[n for n in targets if n not in verified])
+          PY
