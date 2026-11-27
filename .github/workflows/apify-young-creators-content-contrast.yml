@@ -1,0 +1,48 @@
+name: Young creator public content contrast
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-young-creators-content-contrast.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Compare existing data and public post captions with capped extraction
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,re,statistics,collections
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def dataset(rid,limit=25):
+              r=api("actor-runs/"+rid)["data"];return api("datasets/"+r["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+          targets=[("History of Art Washington","XpK4FXLbrKbLMeOod","https://www.facebook.com/HistoryofArt2"),("Art History Explained","lqA1BshSg1xcgjsh0","https://www.facebook.com/ArtHistoryExplained"),("Hidden ART Explained","FOUtEwivy2DFBWvfo","https://www.facebook.com/hiddenartexplained"),("Art Explained Arabic","MxhN2AT8MSjEqCqeC","https://www.facebook.com/people/Art-Explained-Arabic/61591033370091")]
+          for name,rid,url in targets:
+              a=[]
+              for p in dataset(rid):
+                  v=p.get("playback_video") or {};t=p.get("time");link=p.get("topLevelReelUrl")
+                  if not link or not t:continue
+                  a.append({"url":link,"views":p.get("playCountRounded"),"date":t,"duration":v.get("length_in_second"),"width":v.get("width"),"height":v.get("height"),"track":p.get("track_title"),"original":p.get("is_original_audio_on_facebook"),"caption_available":bool(v.get("captions_url"))})
+              emit("REELS",{"name":name,"rows":a})
+              try:
+                  run=api("acts/apify~facebook-posts-scraper/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":0.08,"timeout":55,"restartOnError":"false"}),{"startUrls":[{"url":url}],"resultsLimit":12,"captionText":False})["data"]
+                  for _ in range(13):
+                      run=api("actor-runs/"+run["id"])["data"]
+                      if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                      time.sleep(4)
+                  emit("RUN",{"name":name,**{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")}})
+                  for p in dataset(run["id"],12):
+                      t=p.get("text") or p.get("message") or p.get("caption") or ""
+                      link=p.get("url") or p.get("facebookUrl") or ""
+                      if not isinstance(t,str):t=""
+                      if not isinstance(link,str) or urllib.parse.urlparse(link).hostname not in ("facebook.com","www.facebook.com","m.facebook.com"):link=None
+                      emit("POST",{"name":name,"url":link,"time":p.get("time"),"opening":t[:160],"text_length":len(t),"hashtags":re.findall(r"#\w+",t)[:15],"likes":p.get("likes"),"comments":p.get("comments"),"shares":p.get("shares"),"media_type":p.get("type"),"paid_partnership":p.get("paidPartnership") is True})
+              except urllib.error.HTTPError as e:
+                  emit("ERROR",{"name":name,"http":e.code})
+                  if e.code==402:emit("STOP","payment limit; no retries");break
+          PY
