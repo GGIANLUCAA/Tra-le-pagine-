@@ -1,0 +1,106 @@
+name: ExplicandoPinturas audiovisual research (existing dataset)
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-av-study.yml]
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Analyze available public captions and selected media without storing or publishing footage
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,re,subprocess,tempfile,statistics,concurrent.futures
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          run=get("actor-runs/HAfCx8rru84hMerus")["data"]
+          rows=get("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=180")
+          def emit(tag,data):print(tag+" "+json.dumps(data,ensure_ascii=True),flush=True)
+          def allowed(url):
+              if not isinstance(url,str):return False
+              u=urllib.parse.urlparse(url)
+              return u.scheme=="https" and bool(u.hostname) and (u.hostname=="fbcdn.net" or u.hostname.endswith(".fbcdn.net"))
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def fetch(url,cap):
+              if not allowed(url):raise ValueError("unapproved host")
+              with opener.open(urllib.request.Request(url,headers={"User-Agent":"Research analysis/1.0"}),timeout=20) as f:
+                  data=f.read(cap+1)
+                  if len(data)>cap:raise ValueError("size limit")
+                  return data
+          def identify(p):
+              m=re.search(r"/reel/(\d+)",str(p.get("topLevelReelUrl") or ""))
+              return m.group(1) if m else None
+          def video(p):return p.get("playback_video") or {}
+          def captions(p):
+              v=video(p); opts=v.get("video_available_captions_locales") or []
+              opts=[x for x in opts if isinstance(x,dict) and allowed(x.get("captions_url"))]
+              opts.sort(key=lambda x: 0 if str(x.get("locale")).startswith("es") else 1 if str(x.get("locale")).startswith("en") else 2)
+              url=opts[0]["captions_url"] if opts else v.get("captions_url")
+              locale=opts[0].get("locale") if opts else None
+              if not allowed(url):return
+              try:
+                  s=fetch(url,262144).decode("utf-8-sig",errors="replace")
+                  def sec(t):
+                      h,m,z=t.replace(",",".").split(":");return 3600*int(h)+60*int(m)+float(z)
+                  cues=[]
+                  for b in re.split(r"\r?\n\s*\r?\n",s):
+                      m=re.search(r"(\d\d:\d\d:\d\d[,.]\d+)\s*-->\s*(\d\d:\d\d:\d\d[,.]\d+)[^\n]*\n(.*)",b,re.S)
+                      if m:
+                          t=re.sub(r"<[^>]*>","",m.group(3)).strip()
+                          cues.append((sec(m.group(1)),sec(m.group(2)),t))
+                  words=lambda x:re.findall(r"\S+",x)
+                  if not cues:raise ValueError("no timed cues")
+                  d=v.get("length_in_second") or cues[-1][1]
+                  emit("CAPTION_METRICS",{"id":identify(p),"locale":locale,"auto_translation":bool(opts and "translat" in str(opts[0].get("localized_creation_method","")).lower()),"cues":len(cues),"words":sum(len(words(c[2])) for c in cues),"first_speech":cues[0][0],"last_speech":cues[-1][1],"median_cue_seconds":round(statistics.median(c[1]-c[0] for c in cues),2),"words_per_quarter":[sum(len(words(c[2])) for c in cues if i*d/4<=c[0]<(i+1)*d/4) for i in range(4)],"opening_excerpt":" ".join(words(cues[0][2])[:8]),"closing_excerpt":" ".join(words(cues[-1][2])[-8:])})
+              except Exception as e:emit("CAPTION_UNAVAILABLE",{"id":identify(p),"reason":type(e).__name__})
+          top=[p for p in rows if (p.get("playCountRounded") or 0)>=1000000]
+          for p in top:captions(p)
+          tracks={}
+          for p in top:
+              t=p.get("track_title") or "Unknown"
+              if isinstance(t,str):tracks[t]=tracks.get(t,0)+1
+          emit("TRACK_LABELS",tracks)
+          # Only ordinary public playback URLs exposed by existing public reel data.
+          # No login, no private access, no DRM, no raw media in logs or artifacts.
+          selected=["968911619470514","1731656897851444","2692565511159688","1172325925483796","1147016927735514"]
+          def choose_url(v):
+              field=v.get("videoDeliveryLegacyFields") or {}
+              if not isinstance(field,dict):return None
+              for k in ("browser_native_sd_url","browser_native_hd_url","sd_url","hd_url"):
+                  if allowed(field.get(k)):return field[k]
+              return None
+          def analyze(p):
+              ident=identify(p);v=video(p)
+              if v.get("drm_info"):emit("MEDIA_UNAVAILABLE",{"id":ident,"reason":"DRM metadata present"});return
+              url=choose_url(v)
+              if not url:emit("MEDIA_UNAVAILABLE",{"id":ident,"reason":"no ordinary public playback URL"});return
+              try:
+                  with tempfile.TemporaryDirectory() as tmp:
+                      f=tmp+"/clip.mp4"
+                      data=fetch(url,48*1024*1024)
+                      open(f,"wb").write(data)
+                      del data
+                      def ff(args):return subprocess.run(args,capture_output=True,timeout=70,check=True)
+                      probe=json.loads(ff(["ffprobe","-v","error","-show_streams","-show_format","-of","json",f]).stdout)
+                      vid=next(x for x in probe["streams"] if x.get("codec_type")=="video")
+                      dur=float(probe["format"]["duration"])
+                      # Compare uniformly sampled grayscale images. Change is a proxy, not a cut or zoom classification.
+                      raw=ff(["ffmpeg","-v","error","-i",f,"-an","-vf","fps=4,scale=90:160,format=gray","-f","rawvideo","-pix_fmt","gray","-"]).stdout
+                      size=90*160;n=len(raw)//size;diff=[]
+                      for i in range(1,n):
+                          a=raw[(i-1)*size:i*size];b=raw[i*size:(i+1)*size]
+                          diff.append(sum(abs(x-y) for x,y in zip(a,b))/size)
+                      scenes=subprocess.run(["ffmpeg","-hide_banner","-i",f,"-an","-vf","scale=180:-2,select='gt(scene,0.30)',showinfo","-f","null","-"],capture_output=True,timeout=70)
+                      times=[float(x) for x in re.findall(r"pts_time:([0-9.]+)",scenes.stderr.decode(errors="replace"))]
+                      aud=any(x.get("codec_type")=="audio" for x in probe["streams"])
+                      emit("MEDIA_METRICS",{"id":ident,"duration":round(dur,2),"sample_format":[vid.get("width"),vid.get("height")],"audio_stream":aud,"sample_frames":n,"median_pixel_change":round(statistics.median(diff),2) if diff else None,"first3_pixel_change":round(statistics.mean(diff[:12]),2) if diff else None,"scene_candidates":times[:50],"scene_candidates_total":len(times)})
+              except Exception as e:emit("MEDIA_UNAVAILABLE",{"id":ident,"reason":type(e).__name__})
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(analyze,[p for p in rows if identify(p) in selected]))
+          PY
