@@ -1,0 +1,53 @@
+name: ArtVision competitor music frequency and performance
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-artvision-music-ranking-20261127.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Aggregate named tracks across existing public Reel datasets
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,statistics,collections,re,concurrent.futures,unicodedata
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          targets={"ExplicandoPinturas":"HAfCx8rru84hMerus","Don Filosofo":"tw7p86FGkD3aa9o8Z","Old History01":"7AbCFqUgxPNxMfrjd","Art Beyond Time":"2910sAcaBqEtFRcW5","Antiche Leggende":"03H3lgJKMMVIDW2g8","Tell me Everything":"t2e1T9QJDEwJ73g7s","Mas Alla del Lienzo":"hCty9FFq7bmu4fkhp","Art Explained Arabic":"MxhN2AT8MSjEqCqeC","History of Art Washington":"XpK4FXLbrKbLMeOod","Art History Explained":"lqA1BshSg1xcgjsh0","Hidden ART Explained":"FOUtEwivy2DFBWvfo","Art history cinematic":"JeSUelMM0OhC5Vf8X","Hidden Stories of Paintings":"0LwjQltfe16u2UADY","Stories Through Paintings":"MDguY4zELNep95FyS"}
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def fetch(item):
+              name,rid=item
+              try:
+                  r=get("actor-runs/"+rid)["data"];a=get("datasets/"+r["defaultDatasetId"]+"/items?clean=true&limit=200")
+                  return name,a
+              except Exception as e:emit("READ_FAIL",{"page":name,"error":type(e).__name__});return name,[]
+          groups=collections.defaultdict(list);seen=set();page_stats=[]
+          def norm(s):return unicodedata.normalize("NFKC",s).strip().casefold()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              for page,a in pool.map(fetch,targets.items()):
+                  count=collections.Counter();v=[]
+                  for p in a:
+                      url=p.get("topLevelReelUrl") or "";m=re.search(r"/reel/(\d+)",url)
+                      views=p.get("playCountRounded")
+                      if not m or m.group(1) in seen or not isinstance(views,(float,int)):continue
+                      seen.add(m.group(1));v.append(views)
+                      t=p.get("track_title")
+                      if not isinstance(t,str) or not t.strip():count["missing"]+=1;continue
+                      if re.search(r"original audio|audio original|audio originale|original sound",t,re.I):count["original_label"]+=1;continue
+                      count["named"]+=1
+                      groups[norm(t)].append({"track":t.strip(),"page":page,"views":views,"date":p.get("time"),"url":url,"duration":(p.get("playback_video") or {}).get("length_in_second"),"original_flag":p.get("is_original_audio_on_facebook")})
+                  z={"page":page,"n":len(v),"median_views":statistics.median(v) if v else None,**count};page_stats.append(z);emit("PAGE_MUSIC",z)
+          out=[]
+          for k,a in groups.items():
+              vs=[x["views"] for x in a];ds=[x["duration"] for x in a if isinstance(x["duration"],(int,float))]
+              top=max(a,key=lambda x:x["views"])
+              out.append({"track":a[0]["track"],"n":len(a),"pages":dict(collections.Counter(x["page"] for x in a)),"views_total":sum(vs),"median_views":statistics.median(vs),"max_views":max(vs),"over100k":sum(x>=100000 for x in vs),"million":sum(x>=1000000 for x in vs),"median_duration":statistics.median(ds) if ds else None,"top_url":top["url"]})
+          out.sort(key=lambda x:(-x["n"],-x["views_total"],x["track"]))
+          emit("TOTAL",{"pages":len(page_stats),"reels":len(seen),"named":sum(x["n"] for x in out),"unique_tracks":len(out),"missing":sum(x.get("missing",0) for x in page_stats),"original_label":sum(x.get("original_label",0) for x in page_stats)})
+          for i,x in enumerate(out[:50],1):emit("TRACK",{"rank":i,**x})
+          PY
