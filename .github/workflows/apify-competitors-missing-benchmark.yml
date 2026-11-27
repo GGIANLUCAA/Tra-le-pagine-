@@ -1,0 +1,79 @@
+name: Remaining Facebook competitors and creation-date readback
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-competitors-missing-benchmark.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Verify missing profiles separately and sample reels
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,re,unicodedata,concurrent.futures,statistics,collections
+          targets={"Masseria Saccente":(1611,"https://www.facebook.com/people/Masseria-Saccente/61577477889460/"),"Fine Art Enschede":(8649,"https://www.facebook.com/FineArtEnschede"),"Más Allá del Lienzo":(71677,"https://www.facebook.com/MasAllaDelLienzo")}
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=35) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def collect(actor,payload,cap,limit,label):
+              try:
+                  run=api("acts/"+actor+"/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":cap,"timeout":180,"restartOnError":"false"}),payload)["data"]
+                  for _ in range(36):
+                      run=api("actor-runs/"+run["id"])["data"]
+                      if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                      time.sleep(5)
+                  emit("RUN",{"label":label,"actor":actor,**{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")}})
+                  return api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+              except Exception as e:emit("ERROR",{"label":label,"actor":actor,"type":type(e).__name__,"http":getattr(e,"code",None)});return []
+          def norm(s):return re.sub(r"[^a-z0-9]","",unicodedata.normalize("NFKD",str(s)).encode("ascii","ignore").decode().lower())
+          def fb(u):return isinstance(u,str) and urllib.parse.urlparse(u).hostname in ("facebook.com","www.facebook.com","m.facebook.com")
+          def datefields(p):
+              a=[]
+              def walk(x,depth=0):
+                  if depth>4:return
+                  if isinstance(x,dict):
+                      for k,v in x.items():
+                          if re.search("creat|joined|found",k,re.I) and isinstance(v,(str,int,float)):a.append([k,str(v)[:120]])
+                          if isinstance(v,(dict,list)) and not re.search("owner|admin|user|profile|tracking|email|address",k,re.I):walk(v,depth+1)
+                  elif isinstance(x,list):
+                      for v in x[:10]:walk(v,depth+1)
+              walk(p)
+              return a[:20]
+          try:
+              run=api("actor-runs/IhtwZDmAmr5mz22CG")["data"]
+              for p in api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=30"):
+                  n=p.get("title") or p.get("pageName")
+                  emit("OLD_PROFILE_DATE",{"name":n,"followers":p.get("followers"),"dates":datefields(p)})
+          except Exception as e:emit("READ_ERROR",type(e).__name__)
+          def sample(item):
+              name,(expected,url)=item
+              pages=collect("apify~facebook-pages-scraper",{"startUrls":[{"url":url}]},0.04,3,name)
+              verified=[]
+              for p in pages:
+                  n=p.get("title") or p.get("pageName") or ""
+                  f=p.get("followers")
+                  u=p.get("pageUrl") or p.get("facebookUrl")
+                  match=norm(n)==norm(name) and isinstance(f,(int,float)) and abs(f-expected)<=max(100,expected*.20) and fb(u)
+                  ad=p.get("pageAdLibrary")
+                  emit("PROFILE",{"name":n,"target":name,"followers":f,"url":u,"id":p.get("pageId"),"creation":p.get("creation_date"),"dates":datefields(p),"ad_status":p.get("ad_status"),"ad_library_id":ad.get("id") if isinstance(ad,dict) else None,"match":match,"error":str(p.get("error") or "")[:100]})
+                  if match:verified.append((p,u))
+              if len(verified)!=1:emit("UNVERIFIED",name);return
+              p,u=verified[0]
+              rows=collect("apify~facebook-reels-scraper",{"startUrls":[{"url":u}],"resultsLimit":35},0.23,35,name)
+              seen=set();a=[]
+              for r in rows:
+                  link=r.get("topLevelReelUrl")
+                  if not isinstance(link,str) or not re.match(r"https://(?:www\.)?facebook\.com/reel/\d+",link) or link in seen:continue
+                  seen.add(link)
+                  v=r.get("playCountRounded")
+                  if not isinstance(v,(int,float)):continue
+                  a.append({"url":link,"time":r.get("time"),"views":v,"duration":(r.get("playback_video") or {}).get("length_in_second"),"track":r.get("track_title")})
+              vs=[x["views"] for x in a];ds=[x["duration"] for x in a if isinstance(x["duration"],(int,float))];dates=sorted(x["time"] for x in a if isinstance(x["time"],str))
+              emit("BENCHMARK",{"name":name,"followers":p["followers"],"sample_n":len(a),"sum_views":sum(vs),"median_views":statistics.median(vs) if vs else None,"max_views":max(vs) if vs else None,"100k":sum(v>=100000 for v in vs),"million":sum(v>=1000000 for v in vs),"median_duration":statistics.median(ds) if ds else None,"first_sample":dates[0] if dates else None,"last_sample":dates[-1] if dates else None,"top":sorted(a,key=lambda x:-x["views"])[:5],"tracks":collections.Counter(x["track"] or "none" for x in a).most_common(4)})
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(sample,targets.items()))
+          PY
