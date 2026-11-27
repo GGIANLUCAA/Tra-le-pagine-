@@ -1,0 +1,44 @@
+name: ExplicandoPinturas advertising transparency and public engagement audit
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-transparency-readback.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Review existing public page and post datasets without new actors
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,re,collections,statistics
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          def rows(run_id,limit):
+              r=get("actor-runs/"+run_id)["data"];return get("datasets/"+r["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def safe_fields(x,depth=0):
+              if depth>3:return None
+              if isinstance(x,dict):
+                  return {k:safe_fields(v,depth+1) for k,v in x.items() if not re.search("token|cookie|tracking|email|phone|address|profile|owner|admin|user|signature",k,re.I)}
+              if isinstance(x,list):return [safe_fields(v,depth+1) for v in x[:8]]
+              if isinstance(x,str):return x[:250] if not x.startswith("http") else urllib.parse.urlsplit(x)._replace(query="",fragment="").geturl()
+              if isinstance(x,(int,float,bool,type(None))):return x
+          for p in rows("cVhZ1QXZAGbGktx2r",2):
+              if str(p.get("pageId"))!="61590894236437":continue
+              emit("PAGE_AD",{"pageId":p.get("pageId"),"ad_status":safe_fields(p.get("ad_status")),"pageAdLibrary":safe_fields(p.get("pageAdLibrary")),"creation_date":safe_fields(p.get("creation_date")),"followings":p.get("followings"),"followers":p.get("followers")})
+          for rid in ["LTeRZNsV0kOfQLELh","IjEptsQjXugsTAh1Y"]:
+              data=rows(rid,180)
+              counts=collections.Counter()
+              for p in data:
+                  for k in ("paidPartnership","transparency_ad_info","unpublished_content_type","dsa16_report_entrypoint","pageAdLibrary"):
+                      v=p.get(k)
+                      counts[k+":"+("missing" if k not in p else "null" if v is None else "false" if v is False else "true" if v is True else "present")]+=1
+                      if v and k in ("paidPartnership","transparency_ad_info","unpublished_content_type"):emit("POST_AD_FIELD",{"field":k,"value":safe_fields(v),"url":str(p.get("facebookUrl") or p.get("url") or "").split("?")[0]})
+              emit("AD_FIELDS",{"run":rid,"n":len(data),"counts":counts})
+          # Retrieve only public aggregate metrics already present, no follower identity or personal commenter data.
+          PY
