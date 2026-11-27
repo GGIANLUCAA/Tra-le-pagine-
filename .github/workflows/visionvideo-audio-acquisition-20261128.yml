@@ -49,9 +49,14 @@ jobs:
                   row['status']='HELD_OR_PENDING_RIGHTS'; return row
               urls=[]
               if t.get('official_audio_url'): urls.append(t['official_audio_url'])
+              pinned={1:'https://www.scottbuckley.com.au/library/wp-content/uploads/2023/01/TheLongDark.mp3',3:'https://www.scottbuckley.com.au/library/wp-content/uploads/2026/04/Convergence.mp3'}
+              if t['id'] in pinned: urls.insert(0,pinned[t['id']])
               source=t['source']
               if 'commons.wikimedia.org/wiki/File:' in source:
                   name=source.split('/wiki/File:',1)[1]
+                  canonical=urllib.parse.unquote(name).replace(' ','_')
+                  digest=hashlib.md5(canonical.encode('utf-8')).hexdigest()
+                  urls.insert(0,'https://upload.wikimedia.org/wikipedia/commons/'+digest[0]+'/'+digest[:2]+'/'+urllib.parse.quote(canonical,safe=''))
                   urls.append('https://commons.wikimedia.org/wiki/Special:FilePath/'+urllib.parse.quote(urllib.parse.unquote(name),safe=''))
               else:
                   try:
@@ -85,6 +90,7 @@ jobs:
                   except Exception as e:
                       row['errors'].append(str(e)[:300])
                       if dest and dest.exists(): dest.unlink()
+              if not urls: row['errors'].append('No exact authorized download URL resolved')
               row['status']='ACQUISITION_BLOCKED'; return row
           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
               rows=list(pool.map(acquire,manifest['tracks']))
@@ -92,6 +98,8 @@ jobs:
           (root/'report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
           (root/'CREDITS.txt').write_text('\n'.join(f"{r['file']} | {r['title']} — {r['artist']} | {r['license_evidence_label']} | {r['source']} | {r.get('license_url') or ''} | original unchanged" for r in rows if r['downloaded']))
           print(json.dumps({k:v for k,v in result.items() if k!='tracks'}))
+          for row in rows:
+              print('AUDIO_RESULT '+json.dumps({k:row.get(k) for k in ('id','title','status','errors','sha256','bytes','duration_s')},ensure_ascii=False))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
