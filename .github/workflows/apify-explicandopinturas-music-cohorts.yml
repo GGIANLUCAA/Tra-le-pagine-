@@ -1,0 +1,48 @@
+name: ExplicandoPinturas music cohorts readback
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-music-cohorts.yml]
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Compare musical labels and performance from existing data
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,collections,statistics,datetime
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          run=get("actor-runs/HAfCx8rru84hMerus")["data"]
+          rows=get("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=180")
+          data=[]
+          seen=set()
+          for p in rows:
+              u=p.get("topLevelReelUrl")
+              if not u or u in seen:continue
+              seen.add(u)
+              v=p.get("playCountRounded")
+              if not isinstance(v,(int,float)):continue
+              track=p.get("track_title") or "No track label"
+              t=p.get("time") or ""
+              data.append({"track":track,"views":v,"date":t[:10],"duration":(p.get("playback_video") or {}).get("length_in_second"),"url":u,"original":p.get("is_original_audio_on_facebook")})
+          def stat(a):
+              v=[x["views"] for x in a]
+              return {"n":len(v),"median":statistics.median(v) if v else None,"views":sum(v),"100k":sum(x>=100000 for x in v),"million":sum(x>=1000000 for x in v)}
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          groups=collections.defaultdict(list)
+          for x in data:groups[x["track"]].append(x)
+          emit("TOTAL",stat(data))
+          for track,a in sorted(groups.items(),key=lambda g:-len(g[1])):
+              emit("TRACK",{"track":track,**stat(a),"from":min(x["date"] for x in a),"to":max(x["date"] for x in a)})
+          for lo,hi in [("2026-06","2026-08"),("2026-08","2026-10"),("2026-10","2026-12")]:
+              a=[x for x in data if lo<=x["date"]<hi]
+              emit("COHORT",{"period":lo,"maritza":stat([x for x in a if "La Maritza" in x["track"]]),"others":stat([x for x in a if "La Maritza" not in x["track"]])})
+          emit("MARITZA_LOW",sorted([x for x in data if "La Maritza" in x["track"]],key=lambda x:x["views"])[:5])
+          emit("MARITZA_HIGH",sorted([x for x in data if "La Maritza" in x["track"]],key=lambda x:-x["views"])[:5])
+          PY
