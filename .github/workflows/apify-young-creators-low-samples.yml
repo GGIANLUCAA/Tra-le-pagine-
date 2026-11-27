@@ -1,0 +1,52 @@
+name: Young creator low reach reel samples
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-young-creators-low-samples.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Sample niche profiles with hard requested caps and stop on payment limit
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,statistics,collections,re
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=30) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          targets=[
+            ("History of Art Washington",724,"https://www.facebook.com/HistoryofArt2"),
+            ("Art History Explained",22,"https://www.facebook.com/ArtHistoryExplained"),
+            ("Hidden ART Explained",18,"https://www.facebook.com/hiddenartexplained"),
+            ("Art history cinematic",2,"https://www.facebook.com/people/Art-history/61590441212323"),
+            ("Hidden Stories of Paintings",0,"https://www.facebook.com/people/Hidden-Stories-of-Paintings/61592398739082"),
+            ("Stories of Paintings",0,"https://www.facebook.com/people/Stories-of-Paintings/61596348196705"),
+            ("Art Explained Arabic",197918,"https://www.facebook.com/people/Art-Explained-Arabic/61591033370091")]
+          for name,followers,url in targets:
+              try:
+                  run=api("acts/apify~facebook-reels-scraper/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":0.08,"timeout":55,"restartOnError":"false"}),{"startUrls":[{"url":url}],"resultsLimit":25})["data"]
+                  for _ in range(13):
+                      run=api("actor-runs/"+run["id"])["data"]
+                      if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                      time.sleep(4)
+                  emit("RUN_LOW",{"name":name,**{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")}})
+                  rows=api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=25")
+                  a=[];seen=set()
+                  for p in rows:
+                      u=p.get("topLevelReelUrl");v=p.get("playCountRounded");t=p.get("time")
+                      if not isinstance(u,str) or not re.match(r"https://(?:www\.)?facebook\.com/reel/\d+",u) or u in seen or not isinstance(v,(int,float)) or not isinstance(t,str):continue
+                      seen.add(u)
+                      a.append({"url":u,"views":v,"date":t,"duration":(p.get("playback_video") or {}).get("length_in_second"),"track":p.get("track_title")})
+                  vs=[p["views"] for p in a];ds=[p["duration"] for p in a if isinstance(p["duration"],(int,float))]
+                  dates=sorted(p["date"] for p in a)
+                  emit("LOW_SAMPLE",{"name":name,"followers":followers,"n":len(a),"median":statistics.median(vs) if vs else None,"max":max(vs) if vs else None,"sum":sum(vs),"under100":sum(v<100 for v in vs),"under1000":sum(v<1000 for v in vs),"over100k":sum(v>=100000 for v in vs),"duration":statistics.median(ds) if ds else None,"first":dates[0] if dates else None,"last":dates[-1] if dates else None,"hours":collections.Counter(p["date"][11:13] for p in a).most_common(3),"examples":sorted(a,key=lambda p:-p["views"])[:3]})
+              except urllib.error.HTTPError as e:
+                  emit("LOW_ERROR",{"name":name,"http":e.code})
+                  if e.code==402:emit("STOP","payment limit; no retries");break
+              except Exception as e:emit("LOW_ERROR",{"name":name,"type":type(e).__name__})
+          PY
