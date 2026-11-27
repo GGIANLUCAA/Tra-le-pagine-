@@ -109,7 +109,7 @@
     "automatic_policy_changes": false,
     "monetization_guaranteed": false,
     "external_research": {
-      "status": "social_native_scope_corrected_sample_not_collected",
+      "status": "social_native_historical_comparisons_completed_current_sample_not_collected",
       "initial_pages_target": 40,
       "expansion_targets": [],
       "targets_conditional_on_authorized_data": true,
@@ -159,7 +159,18 @@
         "instagram"
       ],
       "platform_analysis": "separate_platform_metrics_and_matched_pairs; Facebook primary; Instagram complementary, not pooled",
-      "museum_studies": "background_only_excluded_from_sample_and_ranking"
+      "museum_studies": "background_only_excluded_from_sample_and_ranking",
+      "historical_benchmark": {
+        "report": "research/artvision_photo_social_native_benchmark_20261127.md",
+        "source_period": "2017/2018",
+        "illustrative_pairs": 8,
+        "historical_pages": 16,
+        "current_pages_classified": 0,
+        "current_post_records": 0,
+        "contemporary_candidate_projects": 6,
+        "not_current_performance": true,
+        "not_causal": true
+      }
     }
   }
 }
