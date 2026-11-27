@@ -27,3 +27,9 @@ Obbligatoria per ArtVision/Critico/Cinema/Museum/monografie, La Storia Rivive, d
 ## Integrazione OWNER 27/11/2026 — Meta Safe 20
 - Registro operativo: `queue/meta_safe_20_candidates_20261127.json`. Le 20 voci iniziali sono SOLO CANDIDATE_HOLD, non una whitelist approvata. Il catalogo autenticato e le prove per singola traccia devono essere verificati prima di ogni attivazione; sostituire i candidati non idonei. Nessun bypass o promessa di zero reclami.
 - Preferire tracce strumentali 1–4 minuti; analisi di BPM/beat grid, dinamica, fraseggio, attacchi, climax, finestre utili e finali reali; sincronizzare la regia al ritmo se artisticamente appropriato e senza tagli automatici indiscriminati. Normalizzazione conforme ai livelli già fissati sopra; QA e crediti per singola versione. Formato credito minimo: Musica: «titolo» — artista | Meta Sound Collection (licenza d’uso su Meta) | link ufficiale | modifiche effettive; voce autorizzata e fornitore verificato se presente. Nessuna estensione a piattaforme terze senza licenza separata. Non pubblicare se manca prova dei territori richiesti o esito del gate vigente.
+
+
+## Direttiva OWNER 27/11/2026 — esclusione browser remoti per Facebook
+- Vietato utilizzare TinyFish o browser virtuali/remoti per accedere, scaricare musica, modificare contenuti o gestire Facebook. Prevale su qualsiasi precedente eccezione sperimentale.
+- Usare esclusivamente API ufficiali Meta documentate per le operazioni supportate e interfaccia ufficiale Meta direttamente sul dispositivo dell'owner per acquisire i brani autorizzati quando manca un'API. Nessun endpoint privato, estrazione di sessioni o aggiramento.
+- Dopo acquisizione legittima, archivio privato Meta Safe 20 e montaggio musicale autonomo con verifica diritti, QA e preflight copyright; pubblicazione soltanto su richiesta esplicita. Nessuna garanzia di assenza di sospensioni. Non modificare la programmazione esistente soltanto per questa direttiva.
