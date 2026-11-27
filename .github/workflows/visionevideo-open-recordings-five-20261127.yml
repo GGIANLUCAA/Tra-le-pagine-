@@ -1,0 +1,68 @@
+name: VisioneVideo five external open recordings (one-shot)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/visionevideo-open-recordings-five-20261127.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Acquire exact public recordings, no Meta login
+        run: |
+          set -euo pipefail
+          mkdir -p music_bank/evidence
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 - <<'PY'
+          import json,urllib.request,subprocess,hashlib,datetime
+          from pathlib import Path
+          rows=json.loads('''[["01_debussy_clair_de_lune","Clair de lune","Claude Debussy","Laurens Goedhart","CC BY 3.0","https://creativecommons.org/licenses/by/3.0/","https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg","https://upload.wikimedia.org/wikipedia/commons/b/be/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg","onirico, contemplativo"],["02_beethoven_adagio_cantabile","Adagio cantabile, Sonata op. 13","Ludwig van Beethoven","Paul Pitman","CC0 1.0","https://creativecommons.org/publicdomain/zero/1.0/","https://commons.wikimedia.org/wiki/File:Beethoven,_Sonata_No._8_in_C_Minor_Pathetique,_Op._13_-_II._Adagio_cantabile.ogg","https://upload.wikimedia.org/wikipedia/commons/6/63/Beethoven%2C_Sonata_No._8_in_C_Minor_Pathetique%2C_Op._13_-_II._Adagio_cantabile.ogg","elegante, emozionale"],["03_chopin_nocturne_op9_2","Nocturne op. 9 no. 2","Frédéric Chopin","Peter Johnston","CC0 1.0","https://creativecommons.org/publicdomain/zero/1.0/","https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_No._2_in_E_Flat_Major,_Op._9.ogg","https://upload.wikimedia.org/wikipedia/commons/0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg","romantico, malinconico"],["04_grieg_mountain_king","In the Hall of the Mountain King","Edvard Grieg","Czech National Symphony Orchestra / Musopen Symphony Orchestra","Public domain release worldwide by Musopen","https://commons.wikimedia.org/wiki/File:Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg#Licensing","https://commons.wikimedia.org/wiki/File:Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg","https://upload.wikimedia.org/wikipedia/commons/b/bb/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg","misterioso, crescendo drammatico"],["05_grieg_morning_mood","Morning Mood","Edvard Grieg","Czech National Symphony Orchestra / Musopen Symphony Orchestra","Public domain release worldwide by Musopen","https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg#Licensing","https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg","https://upload.wikimedia.org/wikipedia/commons/1/1a/Musopen_-_Morning.ogg","paesaggio, natura, luce"]]''')
+          root=Path("music_bank")
+          results=[]
+          def download(url,p):
+              req=urllib.request.Request(url,headers={"User-Agent":"VisioneVideoOpenMusic/1.0 (Wikimedia Commons licensed recording research; contact via repository GGIANLUCAA/Tra-le-pagine-)"})
+              with urllib.request.urlopen(req,timeout=35) as r:
+                  b=r.read(80_000_001)
+                  if len(b)>80_000_000:raise ValueError("Too large")
+              p.write_bytes(b)
+          for ident,title,composer,performer,license,license_url,page,media,mood in rows:
+              rec=dict(id=ident,title=title,composer=composer,performer=performer,license=license,license_url=license_url,source_page=page,download_url=media,mood_editorial=mood,origin="external_licensed",meta_collection_membership="UNVERIFIED",native_copyright="PENDING",artistic_listening="PENDING",publication_performed=False,checked_on="2026-11-27")
+              p=root/(ident+".ogg"); e=root/"evidence"/(ident+".html")
+              try:
+                  download(page,e)
+                  s=e.read_text(errors="replace").lower()
+                  if license.startswith("CC BY") and "creativecommons.org/licenses/by/3.0" not in s:raise ValueError("License text not found")
+                  if license.startswith("CC0") and "creativecommons.org/publicdomain/zero/1.0" not in s:raise ValueError("CC0 text not found")
+                  if license.startswith("Public domain") and ("public domain" not in s or "musopen" not in s):raise ValueError("PD evidence not found")
+                  download(media,p)
+                  info=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(p)]))
+                  if not any(a["codec_type"]=="audio" for a in info["streams"]):raise ValueError("Not audio")
+                  subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(p),"-f","null","-"],check=True)
+                  rec.update(state="ACQUIRED_TECHNICAL_PASS_REVIEW_REQUIRED",file=p.name,bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),duration_seconds=float(info["format"]["duration"]),evidence_sha256=hashlib.sha256(e.read_bytes()).hexdigest(),credit=f"Musica: {title} — {composer}; interpretazione: {performer}. {license}; {license_url}; fonte: {page}. Indicare eventuali tagli e mix.")
+              except Exception as ex:
+                  p.unlink(missing_ok=True)
+                  rec.update(state="HOLD",error=str(ex))
+              results.append(rec)
+              print(ident,rec["state"],flush=True)
+          (root/"manifest.json").write_text(json.dumps({"name":"VisioneVideo Open Recordings 5","note":"Independent alternatives, NOT verified Meta Sound Collection recordings. No publication or claim guarantee; rights snapshot and listening/preflight still require review.","tracks":results},ensure_ascii=False,indent=2))
+          print("ACQUIRED",sum(t["state"].startswith("ACQUIRED") for t in results),"/5")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VISIONEVIDEO_EXTERNAL_OPEN_RECORDINGS_5
+          path: music_bank/
+          retention-days: 30
+      - name: Report confirmed acquisition count
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(python3 -c 'import json;print(sum(t["state"].startswith("ACQUIRED") for t in json.load(open("music_bank/manifest.json"))["tracks"]))' || echo 0)
+          state=failure
+          if [ "$n" = 5 ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context="music/external-open-recordings/acquired-${n}-of-5" -f description="Download and decode only; no Meta membership or publishing approval"
