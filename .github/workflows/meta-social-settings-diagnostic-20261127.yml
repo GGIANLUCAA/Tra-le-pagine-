@@ -1,0 +1,62 @@
+name: VisioneVideo read-only social settings diagnostic
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/meta-social-settings-diagnostic-20261127.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Read native Meta page, calendar, audience and video processing
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,re
+          from meta_page_auth_v3 import resolve_page_token,audit_calendar,MetaAuthError,_get,PAGE_ID
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          try:
+              version,token,info=resolve_page_token()
+              emit("AUTH",{"valid":True,"version":version,"lifetime":info})
+          except MetaAuthError as e:
+              emit("AUTH",{"valid":False,"error":str(e)});raise SystemExit(1)
+          def read(path,fields):
+              try:return _get(version,path,token,{"fields":fields})
+              except MetaAuthError as e:return {"unavailable":str(e)}
+          for field in ("is_published","is_unclaimed","followers_count","category","link","age_restrictions","country_restrictions"):
+              p=read(PAGE_ID,field)
+              v=p.get(field)
+              if field=="link" and isinstance(v,str) and not v.startswith("https://www.facebook.com/"):v=None
+              emit("PAGE_FIELD",{"field":field,"value":v,"available":field in p,"error":p.get("unavailable")})
+          try:
+              cal=audit_calendar(version,token)
+              emit("CALENDAR",{"published":len(cal["published_posts"]),"scheduled":len(cal["scheduled_posts"])})
+              for p in cal["published_posts"][:10]:
+                  i=str(p.get("id",""))
+                  if not re.fullmatch(r"[0-9_]+",i):continue
+                  for field in ("is_published","privacy","targeting","feed_targeting","is_hidden","permalink_url"):
+                      a=read(i,field);v=a.get(field)
+                      if field=="privacy" and isinstance(v,dict):v={k:v.get(k) for k in ("value","description")}
+                      if field in ("targeting","feed_targeting"):v={"present":bool(v),"keys":sorted(v) if isinstance(v,dict) else []} if field in a else None
+                      if field=="permalink_url" and isinstance(v,str) and not v.startswith("https://www.facebook.com/"):v=None
+                      emit("POST_FIELD",{"id":i,"field":field,"value":v,"available":field in a,"error":a.get("unavailable")})
+          except MetaAuthError as e:emit("CALENDAR_ERROR",str(e))
+          ids=["2068237340558412","1458719359802390","1786328802438055","2197141227578353","1533063841989751"]
+          for i in ids:
+              for field in ("status","published","length","thumbnails","is_ai_generated"):
+                  a=read(i,field);v=a.get(field)
+                  if field=="status" and isinstance(v,dict):v={k:v.get(k) for k in ("video_status","processing_progress","publishing_phase","copyright_check_status") if k in v}
+                  if field=="thumbnails" and isinstance(v,dict):
+                      b=v.get("data") or [];v={"count":len(b),"preferred":sum(x.get("is_preferred") is True for x in b if isinstance(x,dict)),"dimensions":[[x.get("width"),x.get("height")] for x in b if isinstance(x,dict) and x.get("is_preferred") is True]}
+                  emit("VIDEO_FIELD",{"id":i,"field":field,"value":v,"available":field in a,"error":a.get("unavailable")})
+          emit("LIMITATION","No public documented Graph field verified for recommendation eligibility or complete account policy status; require first-party dashboard evidence. No writes performed.")
+          PY
