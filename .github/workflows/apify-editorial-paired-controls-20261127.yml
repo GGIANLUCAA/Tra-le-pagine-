@@ -1,0 +1,80 @@
+name: ArtVision competitor paired editorial controls
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-editorial-paired-controls-20261127.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Match public high and low reels by date and duration before reading captions
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,re,datetime,math,statistics
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=30) as f:return json.load(f)
+          def dataset(rid,limit=180):
+              r=api("actor-runs/"+rid)["data"];return api("datasets/"+r["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def ident(u):
+              m=re.search(r"/reel/(\d+)",str(u or ""));return m.group(1) if m else None
+          def stamp(t):return datetime.datetime.fromisoformat(t.replace("Z","+00:00"))
+          targets=[("Art Beyond Time","2910sAcaBqEtFRcW5"),("Mas Alla del Lienzo","hCty9FFq7bmu4fkhp"),("Art Explained Arabic","MxhN2AT8MSjEqCqeC"),("ExplicandoPinturas","HAfCx8rru84hMerus"),("History of Art Washington","XpK4FXLbrKbLMeOod")]
+          chosen={}
+          for name,rid in targets:
+              a=[]
+              for p in dataset(rid):
+                  i=ident(p.get("topLevelReelUrl"));v=p.get("playCountRounded");d=(p.get("playback_video") or {}).get("length_in_second");t=p.get("time")
+                  if not i or not isinstance(v,(int,float)) or not isinstance(d,(int,float)) or not isinstance(t,str) or not t.startswith("2026"):continue
+                  if name=="ExplicandoPinturas" and not ("2026-10-01"<=t<"2026-11-25"):continue
+                  a.append({"id":i,"views":v,"date":t,"duration":d,"track":p.get("track_title")})
+              candidates=[]
+              for h in a:
+                  for l in a:
+                      if h["views"]<3*max(1,l["views"]) or h["id"]==l["id"]:continue
+                      gap=abs((stamp(h["date"])-stamp(l["date"])).total_seconds())/86400
+                      dd=abs(h["duration"]-l["duration"])
+                      if gap>14 or dd>max(4,min(15,.18*min(h["duration"],l["duration"]))):continue
+                      same=bool(h["track"] and h["track"]==l["track"])
+                      ratio=h["views"]/max(1,l["views"])
+                      score=math.log10(ratio+1)+.3*same-.025*gap-.025*dd
+                      candidates.append((score,gap,dd,same,ratio,h,l))
+              seen=set();n=0
+              for score,gap,dd,same,ratio,h,l in sorted(candidates,key=lambda x:-x[0]):
+                  if h["id"] in seen or l["id"] in seen:continue
+                  seen.update([h["id"],l["id"]]);n+=1
+                  chosen[h["id"]]={"page":name,"pair":n,"role":"high",**h};chosen[l["id"]]={"page":name,"pair":n,"role":"low",**l}
+                  emit("PAIR",{"page":name,"pair":n,"gap_days":round(gap,2),"duration_delta_s":round(dd,3),"same_audio_label":same,"ratio":round(ratio,2),"high":h,"low":l})
+                  if n==2:break
+          if not chosen:raise SystemExit(0)
+          emit("TARGET_COUNT",len(chosen))
+          try:
+              run=api("acts/apify~facebook-posts-scraper/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":0.24,"timeout":140,"restartOnError":"false"}),{"startUrls":[{"url":"https://www.facebook.com/reel/"+i+"/"} for i in chosen],"resultsLimit":1,"captionText":False})["data"]
+              for _ in range(32):
+                  run=api("actor-runs/"+run["id"])["data"]
+                  if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                  time.sleep(5)
+              emit("RUN",{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")})
+              a=api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=40")
+              def nested(p,*keys):
+                  for k in keys:
+                      if not isinstance(p,dict):return None
+                      p=p.get(k)
+                  return p
+              found=set()
+              for p in a:
+                  i=next((x for x in [ident(p.get(k)) for k in ("facebookUrl","url","topLevelUrl","topLevelReelUrl")] if x in chosen),None)
+                  if not i or i in found:continue
+                  found.add(i)
+                  t=p.get("text") or nested(p,"message","text") or p.get("caption") or ""
+                  if not isinstance(t,str):t=""
+                  hashtags=re.findall(r"#\w+",t)
+                  emit("MATCHED_POST",{**chosen[i],"opening":t[:210],"caption_len":len(t),"hashtags":hashtags[:12],"likes":p.get("likes") if p.get("likes") is not None else nested(p,"likers","count"),"comments":p.get("comments") if p.get("comments") is not None else p.get("total_comment_count"),"shares":p.get("shares") if p.get("shares") is not None else p.get("share_count_reduced"),"paid_partnership":p.get("paidPartnership") is True})
+              emit("MATCH_COUNT",{"target":len(chosen),"matched":len(found),"missing":sorted(set(chosen)-found)})
+          except urllib.error.HTTPError as e:emit("ERROR",{"http":e.code,"stop":True})
+          PY
