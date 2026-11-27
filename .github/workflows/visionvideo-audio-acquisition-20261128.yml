@@ -19,12 +19,25 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: research
+      - name: Ensure audio validation tools before acquiring files
+        shell: bash
+        run: |
+          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffprobe
+          command -v ffmpeg
+          ffprobe -version | head -n 1
       - name: Acquire documented recordings and verify integrity
         shell: bash
         run: |
           python - <<'PY'
           import json, pathlib, hashlib, urllib.request, urllib.parse, re, html, subprocess, concurrent.futures
           from html.parser import HTMLParser
+          import urllib.error, threading
+          wiki_lock=threading.Lock()
+          wiki_limited=threading.Event()
           root=pathlib.Path('audio-review')
           root.mkdir(exist_ok=True)
           manifest=json.loads(pathlib.Path('research/visionvideo_music_clearance_review_v2_20261128.json').read_text())
@@ -72,7 +85,14 @@ jobs:
               for u in dict.fromkeys(urls):
                   dest=None
                   try:
-                      data,final,mime=fetch(u,40000000)
+                      if 'wikimedia.org' in urllib.parse.urlsplit(u).hostname:
+                          with wiki_lock:
+                              if wiki_limited.is_set(): raise ValueError('Wikimedia rate limited: deferred without retry')
+                              try: data,final,mime=fetch(u,40000000)
+                              except urllib.error.HTTPError as e:
+                                  if e.code==429: wiki_limited.set()
+                                  raise
+                      else: data,final,mime=fetch(u,40000000)
                       if len(data)<10000 or 'text/html' in mime: raise ValueError('not an audio file')
                       ext=pathlib.Path(urllib.parse.urlsplit(final).path).suffix.lower()
                       if ext not in ('.mp3','.ogg','.oga','.wav','.flac','.m4a'): ext='.audio'
