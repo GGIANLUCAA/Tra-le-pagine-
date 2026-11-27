@@ -1,0 +1,61 @@
+name: ExplicandoPinturas resolve and reel metrics
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-resolve.yml]
+permissions: {}
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Confirm identity and fetch public reel sample
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error,urllib.parse,time
+          token=os.environ["APIFY_API_TOKEN"]
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+              try:
+                  with urllib.request.urlopen(req,timeout=35) as f:return json.load(f)
+              except urllib.error.HTTPError as e:
+                  print("API_HTTP_ERROR",e.code,flush=True);raise SystemExit(1)
+          def emit(tag,data):print(tag+" "+json.dumps(data,ensure_ascii=True),flush=True)
+          def collect(actor,payload,cap,limit):
+              run=api("acts/"+actor+"/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":cap,"timeout":150,"restartOnError":"false"}),payload)["data"]
+              emit("ACTOR_START",{"actor":actor,"id":run["id"],"cap":cap})
+              for _ in range(32):
+                  run=api("actor-runs/"+run["id"])["data"]
+                  if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                  time.sleep(5)
+              emit("ACTOR_END",{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")})
+              if run["status"]!="SUCCEEDED":return []
+              return api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+          urls=["https://www.facebook.com/people/ExplicandoPinturas/61590894236437/","https://www.facebook.com/ExplicandoPinturas"]
+          pages=collect("apify~facebook-pages-scraper",{"startUrls":[{"url":u} for u in urls]},0.05,2)
+          match=[]
+          for p in pages:
+              fields=("title","name","pageName","url","facebookUrl","pageUrl","inputUrl","pageId","id","followers","followersCount","likes","likesCount","website","websites","instagram","instagramUrl","creationDate","pageCreationDate","categories","description","intro","isVerified")
+              row={k:p[k] for k in fields if k in p}
+              emit("PAGE_DATA",row)
+              emit("PAGE_FIELDS",list(p.keys()))
+              n=p.get("followers") or p.get("followersCount")
+              if isinstance(n,str):
+                  try:n=int(n.replace(",","").replace(".",""))
+                  except ValueError:n=None
+              name=str(p.get("title") or p.get("name") or p.get("pageName") or "").lower().replace(" ","")
+              if name=="explicandopinturas" and isinstance(n,(int,float)) and 350000<=n<=450000:
+                  url=p.get("facebookUrl") or p.get("url") or p.get("pageUrl") or p.get("inputUrl")
+                  if isinstance(url,str) and urllib.parse.urlparse(url).hostname in ("facebook.com","www.facebook.com","m.facebook.com"):match.append(url)
+          match=list(dict.fromkeys(match))
+          if len(match)!=1:emit("STOP",{"reason":"page identity not uniquely verified"});raise SystemExit(0)
+          reels=collect("apify~facebook-reels-scraper",{"startUrls":[{"url":match[0]}],"resultsLimit":10},0.10,10)
+          keys=("url","reelUrl","topLevelUrl","topLevelReelUrl","facebookUrl","pageUrl","pageName","text","caption","timestamp","date","time","publishTime","playCount","play_count","playCountRounded","plays","videoViewCount","views","viewCount","likes","likesCount","reactions","reactionsCount","comments","commentsCount","shares","sharesCount","duration","videoDuration","title","id","videoId")
+          for p in reels:
+              row={k:(p[k][:450] if isinstance(p[k],str) else p[k]) for k in keys if k in p and isinstance(p[k],(str,int,float,type(None)))}
+              emit("REEL_DATA",row)
+          emit("REEL_COUNT",len(reels))
+          if reels:emit("REEL_FIELDS",list(reels[0].keys()))
+          PY
