@@ -1,0 +1,79 @@
+name: ExplicandoPinturas historical benchmark
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-history.yml]
+permissions: {}
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Collect public archive with hard run charge limits
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error,urllib.parse,time,statistics,collections,datetime,concurrent.futures,re
+          token=os.environ["APIFY_API_TOKEN"]
+          page="https://www.facebook.com/people/ExplicandoPinturas/61590894236437/"
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=40) as f:return json.load(f)
+          def emit(tag,data):print(tag+" "+json.dumps(data,ensure_ascii=True),flush=True)
+          def collect(actor,payload,cap):
+              try:
+                  run=api("acts/"+actor+"/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":cap,"timeout":420,"restartOnError":"false"}),payload)["data"]
+                  emit("RUN_START",{"actor":actor,"id":run["id"],"cap":cap})
+                  for _ in range(75):
+                      run=api("actor-runs/"+run["id"])["data"]
+                      if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                      time.sleep(5)
+                  emit("RUN_END",{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")})
+                  return api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=180")
+              except urllib.error.HTTPError as e:
+                  emit("API_ERROR",{"actor":actor,"http":e.code});return []
+              except Exception as e:
+                  emit("API_ERROR",{"actor":actor,"type":type(e).__name__});return []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              f=pool.submit(collect,"apify~facebook-reels-scraper",{"startUrls":[{"url":page}],"resultsLimit":180,"onlyPostsNewerThan":"2026-06-14"},0.90)
+              g=pool.submit(collect,"apify~facebook-posts-scraper",{"startUrls":[{"url":page}],"resultsLimit":180,"onlyPostsNewerThan":"2026-06-14","captionText":False},0.40)
+              reels,posts=f.result(),g.result()
+          def pick(p,keys):
+              for k in keys:
+                  if p.get(k) is not None and p.get(k)!="":return p[k]
+          def num(v):
+              if isinstance(v,(int,float)):return v
+              if isinstance(v,str):
+                  try:return float(v)
+                  except ValueError:return None
+          def normurl(u):
+              if not isinstance(u,str):return None
+              m=re.search(r"(?:facebook\.com|fb\.watch)/(?:reel/|watch/\?v=|[^/]+/videos/)(\d+)",u)
+              return "https://www.facebook.com/reel/"+m.group(1)+"/" if m else None
+          def make(p,kind):
+              v=p.get("playback_video") or p.get("video") or {}
+              if not isinstance(v,dict):v={}
+              if kind=="reel":u=normurl(p.get("topLevelReelUrl") or p.get("shareable_url"))
+              else:
+                  u=pick(p,["url","postUrl","facebookUrl","topLevelUrl"])
+                  if not isinstance(u,str) or not re.match(r"https://(?:www\.|m\.)?facebook\.com/",u):u=None
+              text=pick(p,["text","message","caption","title"])
+              if not isinstance(text,str):text=None
+              # Public metadata only; never output raw data, tokens, signed media URLs or personal commenters.
+              row={"kind":kind,"url":u,"time":pick(p,["time","timestamp","date","publishTime"]),"views":num(pick(p,["playCountRounded","videoViewCount","videoViews","views","viewCount","playCount"])),"duration":num(pick(v,["length_in_second","duration"]) or pick(p,["duration","videoDuration"])),"likes":num(pick(p,["likes","likesCount","reactionsCount","reactions"])),"comments":num(pick(p,["comments","commentsCount"])),"shares":num(pick(p,["shares","sharesCount"])),"audio_original":p.get("is_original_audio_on_facebook"),"caption_present":bool(text)}
+              if text:
+                  row["opening"]=text[:180]
+              return row
+          for kind,arr in (("reel",reels),("post",posts)):
+              emit("DATA_COUNT",{"kind":kind,"count":len(arr)})
+              if arr:emit("DATA_FIELDS",{"kind":kind,"fields":list(arr[0].keys())})
+              seen=set()
+              for p in arr:
+                  if not isinstance(p,dict):continue
+                  row=make(p,kind)
+                  key=row["url"] or str(row["time"])
+                  if key in seen:continue
+                  seen.add(key)
+                  emit("PUBLIC_ROW",row)
+          PY
