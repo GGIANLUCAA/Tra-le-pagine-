@@ -1,0 +1,80 @@
+name: ArtVision public cover comparison
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-artvision-cover-comparison.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Analyze public thumbnail renditions without retaining or redistributing images
+        run: |
+          python3 -m pip install --quiet Pillow numpy
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,io,statistics,concurrent.futures,collections
+          import numpy as np
+          from PIL import Image,ImageFilter
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          def rows(rid):
+              r=get("actor-runs/"+rid)["data"];return get("datasets/"+r["defaultDatasetId"]+"/items?clean=true&limit=180")
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          def nested(x,*k):
+              for key in k:
+                  if not isinstance(x,dict):return None
+                  x=x.get(key)
+              return x
+          def url(v):
+              if isinstance(v,dict):v=v.get("uri") or v.get("url")
+              if isinstance(v,str):
+                  u=urllib.parse.urlsplit(v);h=u.hostname or ""
+                  if u.scheme=="https" and (h=="fbcdn.net" or h.endswith(".fbcdn.net")):return v
+          def urls(p):
+              roots=[p.get("playback_video") or {},p.get("video") or {}]
+              first=next((x for r in roots for x in [url(r.get("first_frame_thumbnail"))] if x),None)
+              cover=next((x for r in roots for x in [url(nested(r,"preferred_thumbnail","image","uri")),url(nested(r,"thumbnailImage","uri")),url(nested(r,"image","uri"))] if x),None)
+              return first,cover
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def fetch(u):
+              req=urllib.request.Request(u,headers={"User-Agent":"Research analysis/1.0"})
+              with opener.open(req,timeout=12) as f:
+                  raw=f.read(4*1024*1024+1)
+              if len(raw)>4*1024*1024:raise ValueError("size limit")
+              im=Image.open(io.BytesIO(raw));im.load();return im.convert("RGB")
+          def metrics(im):
+              a=np.asarray(im.resize((90,160)),dtype=float)/255
+              g=np.asarray(im.resize((90,160)).convert("L"),dtype=float)/255
+              hsv=np.asarray(im.resize((90,160)).convert("HSV"),dtype=float)/255
+              return {"size":list(im.size),"luma":round(float(g.mean()),3),"contrast":round(float(g.std()),3),"saturation":round(float(hsv[:,:,1].mean()),3),"center_edge":round(float(np.abs(np.diff(g[32:128,18:72],axis=1)).mean()),3)}
+          def hash(im):
+              g=np.asarray(im.convert("L").resize((9,8)),dtype=int);return (g[:,1:]>g[:,:-1]).flatten()
+          def task(row):
+              name,group,p=row
+              f,c=urls(p)
+              rec={"page":name,"group":group,"views":p.get("playCountRounded"),"url":p.get("topLevelReelUrl"),"same_url":bool(f and c and f==c)}
+              if not f or not c:return {**rec,"error":"missing fields"}
+              try:
+                  a=fetch(f);b=a if f==c else fetch(c)
+                  return {**rec,"first":metrics(a),"cover":metrics(b),"hash_difference":int(np.count_nonzero(hash(a)!=hash(b)))}
+              except Exception as e:return {**rec,"error":type(e).__name__,"http":getattr(e,"code",None)}
+          tasks=[]
+          for name,rid in [("Art Beyond Time","2910sAcaBqEtFRcW5"),("Art Explained Arabic","MxhN2AT8MSjEqCqeC"),("Hidden ART Explained","FOUtEwivy2DFBWvfo"),("ExplicandoPinturas","HAfCx8rru84hMerus")]:
+              a=[p for p in rows(rid) if isinstance(p.get("playCountRounded"),(float,int))]
+              if name=="ExplicandoPinturas":a=[p for p in a if "2026-10-01"<=str(p.get("time"))<"2026-11-25"]
+              a.sort(key=lambda p:p["playCountRounded"])
+              tasks.extend((name,"low",p) for p in a[:5])
+              tasks.extend((name,"high",p) for p in a[-5:])
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:out=list(pool.map(task,tasks))
+          for r in out:emit("COVER_ROW",r)
+          for name in sorted(set(r["page"] for r in out)):
+              for group in ("low","high"):
+                  a=[r for r in out if r["page"]==name and r["group"]==group];b=[r for r in a if "cover" in r]
+                  emit("COVER_GROUP",{"page":name,"group":group,"requested":len(a),"valid":len(b),"median_views":statistics.median(r["views"] for r in b) if b else None,"same_url":sum(r["same_url"] for r in b),"near_same_hash":sum(r["hash_difference"]<=4 for r in b),"median_hash_difference":statistics.median(r["hash_difference"] for r in b) if b else None,"median_cover_metrics":{k:statistics.median(r["cover"][k] for r in b) for k in ("luma","contrast","saturation","center_edge")} if b else None})
+          PY
