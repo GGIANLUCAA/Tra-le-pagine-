@@ -1,0 +1,40 @@
+name: ExplicandoPinturas early winner captions
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-early-winners.yml]
+permissions: {}
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Fetch public captions for selected early winners within remaining budget
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,re
+          token=os.environ["APIFY_API_TOKEN"]
+          ids=["1523689089231391","863220659682291","3138050826395939","968911619470514","989840146985866","37057093017215152","1354417233283518","1731656897851444","2692565511159688","1491588446316927","1013108234803868","2844945325905525"]
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=35) as f:return json.load(f)
+          def emit(tag,data):print(tag+" "+json.dumps(data,ensure_ascii=True),flush=True)
+          try:
+              run=api("acts/apify~facebook-posts-scraper/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":0.15,"timeout":200,"restartOnError":"false"}),{"startUrls":[{"url":"https://www.facebook.com/reel/"+i+"/"} for i in ids],"resultsLimit":1,"captionText":False})["data"]
+              emit("WINNER_START",{"id":run["id"]})
+              for _ in range(40):
+                  run=api("actor-runs/"+run["id"])["data"]
+                  if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                  time.sleep(5)
+              emit("WINNER_END",{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")})
+              rows=api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=12")
+              for p in rows:
+                  u=p.get("url") or p.get("topLevelUrl")
+                  if not isinstance(u,str) or not re.match(r"https://(?:www\.)?facebook\.com/reel/\d+",u):continue
+                  t=p.get("text") or ""
+                  emit("WINNER_ROW",{"url":u,"time":p.get("time"),"opening":t[:240] if isinstance(t,str) else None,"likes":p.get("likes"),"shares":p.get("shares"),"comments":p.get("comments"),"viewsCount":p.get("viewsCount"),"videoPostViewCount":p.get("videoPostViewCount"),"paidPartnership":bool(p.get("paidPartnership"))})
+              emit("WINNER_COUNT",len(rows))
+          except urllib.error.HTTPError as e:emit("WINNER_ERROR",e.code)
+          PY
