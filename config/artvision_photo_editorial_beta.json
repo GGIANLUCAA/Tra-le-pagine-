@@ -1,6 +1,6 @@
 {
   "schema": "artvision-photo-editorial-beta-v1",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "experimental",
   "policy": "docs/ARTVISION_PHOTO_EDITORIAL_BETA_20261127.md",
   "source_registry": "data/archivio-generale/opere.json",
@@ -66,7 +66,7 @@
   "preserve_existing_video_pipeline": true,
   "allow_new_costs": false,
   "audience_growth": {
-    "status": "experimental_hypotheses_not_observed_results",
+    "status": "external_evidence_first_own_data_for_calibration",
     "objectives": [
       "artistic_quality",
       "audience_interest",
@@ -107,6 +107,37 @@
     "review_after_active_days": 30,
     "minimum_evidence": "multiple_comparable_posts_no_single_post_conclusions",
     "automatic_policy_changes": false,
-    "monetization_guaranteed": false
+    "monetization_guaranteed": false,
+    "external_research": {
+      "status": "method_documented_competitor_sample_not_collected",
+      "initial_pages_target": 25,
+      "expansion_targets": [
+        100,
+        1000
+      ],
+      "targets_conditional_on_authorized_data": true,
+      "source_types": [
+        "published_studies",
+        "general_benchmarks",
+        "authorized_public_competitor_observations"
+      ],
+      "stratify": [
+        "language",
+        "page_type",
+        "follower_band",
+        "format",
+        "post_age"
+      ],
+      "include_low_performers": true,
+      "missing_metrics": "never_infer",
+      "provisional_rubric_priority": [
+        "behind_the_painting",
+        "hidden_art",
+        "virtual_exhibitions"
+      ],
+      "priority_is_hypothesis": true,
+      "own_data_required_before_private_preparation": false,
+      "unauthorized_scraping": false
+    }
   }
 }
