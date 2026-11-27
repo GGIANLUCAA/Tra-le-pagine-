@@ -421,5 +421,14 @@
     "voice_caption": "Se narrato: Voce narrante sintetica autorizzata — {fornitore verificato}.",
     "sound_design": "Preferire strumentali 60–240 s; analizzare BPM e beat grid se ritmico, dinamica, intro, sviluppo, climax, finale, finestre 15/30/45/60/90/120 s quando disponibili; non scegliere rigidamente a rotazione. Cinema -16/-14 LUFS integrati, true peak <= -1.5 dBTP; Critico voce -16 LUFS di riferimento, letto musicale -32/-38 LUFS in presenza di voce o ducking 8–12 dB come direttiva esistente. Livello finale coerente, no clipping, preservare dinamica. Non inventare timecode. Conservare stem e master originali.",
     "retroactive": "Usare solo tracce passate dal gate per bonifica queue/audio_social_rework_20261126.json; priorità programmati e segnalati; non modificare post pubblicati o eliminare master automaticamente."
+  },
+  "automation_readiness": {
+    "private_renderer": "tools/meta_sound_collection_prepare_v1.py",
+    "synthetic_test": "PASS",
+    "test_commit": "84af4765c4c5bfb798761680f7520af500e2c1ea",
+    "real_track_test": "NOT_PERFORMED",
+    "official_catalog_access": "LOGIN_REQUIRED; anonymous access not available",
+    "acquisition": "Use only official authorized downloads; no extraction from other Reels, no scraping or bypass. One-time owner-provided official downloads acceptable; store license and track ID separately, private source storage.",
+    "publication": "Keep explicit owner request and native copyright check. No automatic social scheduling. Existing scheduled Simberg untouched by this update."
   }
 }
