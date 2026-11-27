@@ -1,0 +1,39 @@
+name: ExplicandoPinturas Meta Ad Library public audit
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-explicandopinturas-ad-library.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Query official Apify ad library actor with capped charge
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,time,re
+          def api(path,payload=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=30) as f:return json.load(f)
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          urls=["https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&search_type=page&view_all_page_id="+i for i in ("1165985766598816","61590894236437")]
+          urls+=["https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ES&search_type=page&view_all_page_id=1165985766598816"]
+          try:
+              run=api("acts/apify~facebook-ads-scraper/runs?"+urllib.parse.urlencode({"maxTotalChargeUsd":0.15,"timeout":180,"restartOnError":"false"}),{"startUrls":[{"url":u} for u in urls],"resultsLimit":15,"onlyTotal":True})["data"]
+              emit("ADS_START",{"id":run["id"],"cap":0.15})
+              for _ in range(36):
+                  run=api("actor-runs/"+run["id"])["data"]
+                  if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                  time.sleep(5)
+              emit("ADS_END",{k:run.get(k) for k in ("id","status","usageTotalUsd","chargedEventCounts")})
+              data=api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=45")
+              for p in data:
+                  if not isinstance(p,dict):continue
+                  row={k:v for k,v in p.items() if isinstance(v,(int,float,bool,type(None))) or (isinstance(v,str) and re.search("count|total|status|error|page.?id|page.?name|input.?url|^url$",k,re.I) and not re.search("token|cookie|tracking",k,re.I))}
+                  emit("ADS_ROW",{"fields":list(p.keys()),"data":row})
+              emit("ADS_ROWS",len(data))
+          except urllib.error.HTTPError as e:emit("ADS_ERROR",e.code)
+          PY
