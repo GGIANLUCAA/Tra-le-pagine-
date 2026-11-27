@@ -1,0 +1,52 @@
+name: Young creator low and high performance cohort
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-young-creators-readback.yml]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Read existing profile and reel datasets only
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,statistics,collections,datetime,re
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          def rows(run_id,limit):
+              r=get("actor-runs/"+run_id)["data"];return get("datasets/"+r["defaultDatasetId"]+"/items?clean=true&limit="+str(limit))
+          def emit(tag,x):print(tag+" "+json.dumps(x,ensure_ascii=True),flush=True)
+          seen=set()
+          for rid in ["CO3ph7cj7sZl4AhtB","Rjbonn4bek9oKBEba","MOKi3qyIgSm1UVZWo","wffLmeFRCa5ojLf9U","71XAwxar395gwwgsO"]:
+              try:
+                  for p in rows(rid,30):
+                      ident=p.get("pageId");f=p.get("followers")
+                      if not ident or ident in seen or not isinstance(f,(int,float)):continue
+                      seen.add(ident)
+                      keys={k:v for k,v in p.items() if isinstance(v,(int,float,str)) and re.search(r"^(posts.?count|post.?count|videos.?count|reels.?count|total.?posts|creation_date)$",k,re.I)}
+                      emit("PROFILE_ALL",{"id":ident,"name":p.get("title") or p.get("pageName"),"url":p.get("pageUrl") or p.get("facebookUrl"),"followers":f,"created":p.get("creation_date"),"ad_status":p.get("ad_status"),"intro":str(p.get("intro") or "")[:130],"counts":keys})
+              except Exception as e:emit("READ_FAIL",{"id":rid,"type":type(e).__name__})
+          datasets={"Art Beyond Time":"2910sAcaBqEtFRcW5","Tell me Everything":"t2e1T9QJDEwJ73g7s","Old History01":"7AbCFqUgxPNxMfrjd","Mas Alla del Lienzo":"hCty9FFq7bmu4fkhp","ExplicandoPinturas":"HAfCx8rru84hMerus"}
+          for name,rid in datasets.items():
+              try:
+                  a=[];seen=set()
+                  for p in rows(rid,180):
+                      u=p.get("topLevelReelUrl");v=p.get("playCountRounded");t=p.get("time")
+                      if not u or u in seen or not isinstance(v,(float,int)) or not isinstance(t,str):continue
+                      seen.add(u)
+                      a.append({"url":u,"views":v,"date":t,"duration":(p.get("playback_video") or {}).get("length_in_second"),"track":p.get("track_title")})
+                  a.sort(key=lambda x:x["date"])
+                  if not a:continue
+                  v=sorted(x["views"] for x in a)
+                  hours=collections.Counter(x["date"][11:13] for x in a)
+                  dates=collections.Counter(x["date"][:10] for x in a)
+                  sec=collections.Counter(x["date"][17:19] for x in a)
+                  recent=[x["views"] for x in a if x["date"]>="2026-10-28" and x["date"]<"2026-11-27"]
+                  emit("COHORT",{"name":name,"n":len(a),"median":statistics.median(v),"under1000":sum(x<1000 for x in v),"under10000":sum(x<10000 for x in v),"over100k":sum(x>=100000 for x in v),"top1_share":max(v)/sum(v) if sum(v) else None,"top3_share":sum(v[-3:])/sum(v) if sum(v) else None,"days_with_posts":len(dates),"max_posts_day":max(dates.values()),"hours":hours.most_common(5),"seconds":sec.most_common(3),"first":a[0]["date"],"last":a[-1]["date"],"recent_n":len(recent),"recent_med":statistics.median(recent) if recent else None,"low_examples":sorted(a,key=lambda x:x["views"])[:3]})
+              except Exception as e:emit("READ_FAIL",{"id":rid,"type":type(e).__name__})
+          PY
