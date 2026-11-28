@@ -14,7 +14,7 @@ jobs:
   trial:
     if: github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - name: Offline safeguards
         run: python3 src/autopilot_free_pilot_v1.py
-      - name: One synthetic free inference after endpoint preflight (no retry)
+      - name: Three distinct synthetic decision cases (free only, no retries)
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENRUTER3 }}
         run: python3 src/autopilot_free_pilot_v1.py --execute-free-trial
