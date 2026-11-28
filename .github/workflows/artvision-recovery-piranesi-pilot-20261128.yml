@@ -1,0 +1,103 @@
+name: ArtVision recovery pilot - compare existing Piranesi versions
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/artvision-recovery-piranesi-pilot-20261128.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-recovery-piranesi-pilot
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare exact assets and propose minimum intervention
+        run: |
+          set -e
+          mkdir -p recovery-evidence
+          python3 - <<'PY'
+          import json, pathlib, hashlib, subprocess, urllib.request, urllib.parse, tempfile, statistics, re
+          root="https://video-library-studio.600led.workers.dev"
+          case=json.loads(pathlib.Path("research/artvision_recovery_ledger_v01_20261128.json").read_text())["cases"][0]
+          out=pathlib.Path("recovery-evidence")
+          results=[]
+          frames={}
+          def ff(args,timeout=240):
+              return subprocess.run(args,capture_output=True,check=True,timeout=timeout)
+          def digest_file(path):
+              h=hashlib.sha256()
+              with path.open("rb") as f:
+                  for b in iter(lambda:f.read(1024*1024),b""):h.update(b)
+              return h.hexdigest()
+          def stream_hash(path,kind):
+              return ff(["ffmpeg","-v","error","-i",str(path),"-map","0:"+kind+":0","-c","copy","-f","hash","-hash","sha256","-"]).stdout.decode().strip()
+          def analyze(item,tmp):
+              n=item["name"]
+              path=tmp/"video.mp4"
+              row={"name":n,"expected_sha256":item["sha256"],"status":"BLOCKED"}
+              try:
+                  req=urllib.request.Request(root+"/download/"+urllib.parse.quote(n,safe=""),headers={"User-Agent":"ArtVision owner diagnostic version comparison"})
+                  total=0
+                  with urllib.request.urlopen(req,timeout=40) as response,path.open("wb") as w:
+                      if response.status!=200 or not response.geturl().startswith(root+"/"):raise ValueError("unexpected HTTP or redirect")
+                      for b in iter(lambda:response.read(1024*1024),b""):
+                          total+=len(b)
+                          if total>300000000:raise ValueError("bounded download exceeded")
+                          w.write(b)
+                  row.update(bytes=total,sha256=digest_file(path))
+                  if row["sha256"]!=item["sha256"]:raise ValueError("snapshot hash changed; re-audit required")
+                  probe=json.loads(ff(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]).stdout)
+                  v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+                  row.update(duration_s=float(probe["format"]["duration"]),resolution=[v["width"],v["height"]],fps=v.get("avg_frame_rate"),video_stream_hash=stream_hash(path,"v"),audio_stream_hash=stream_hash(path,"a"))
+                  ff(["ffmpeg","-v","error","-xerror","-threads","1","-i",str(path),"-f","null","-"],240)
+                  row["full_decode_pass"]=True
+                  au=ff(["ffmpeg","-hide_banner","-i",str(path),"-vn","-af","ebur128=peak=true","-f","null","-"]).stderr.decode(errors="replace")
+                  x=re.findall(r"I:\s*(-?[0-9.]+) LUFS",au);row["lufs"]=float(x[-1]) if x else None
+                  x=re.findall(r"Peak:\s*(-?[0-9.]+) dBFS",au);row["true_peak_reported_db"]=float(x[-1]) if x else None
+                  raw=ff(["ffmpeg","-v","error","-threads","1","-i",str(path),"-an","-vf","fps=2,scale=160:284,format=rgb24","-f","rawvideo","-pix_fmt","rgb24","-"]).stdout
+                  unit=160*284*3
+                  frames[n]=[raw[i:i+unit] for i in range(0,len(raw)-unit+1,unit)]
+                  row["sample_frames"]=len(frames[n])
+                  row["status"]="MEASURED"
+              except Exception as e:
+                  row["error"]=type(e).__name__+": "+str(e)[:200]
+              finally:
+                  path.unlink(missing_ok=True)
+              results.append(row)
+              print("RECOVERY_FILE "+json.dumps(row),flush=True)
+          with tempfile.TemporaryDirectory() as d:
+              for item in [case["baseline"]]+case["candidates"]:
+                  analyze(item,pathlib.Path(d))
+          base=results[0]; comparisons=[]
+          for cand in results[1:]:
+              c={"baseline":base["name"],"candidate":cand["name"],"decision":"BLOCKED_OR_REVIEW_REQUIRED"}
+              if base["status"]==cand["status"]=="MEASURED":
+                  a,b=frames[base["name"]],frames[cand["name"]]
+                  count=min(len(a),len(b))
+                  diffs=[sum(abs(x-y) for x,y in zip(p,q))/len(p) for p,q in zip(a,b)]
+                  same=base["video_stream_hash"]==cand["video_stream_hash"]
+                  c.update(encoded_video_stream_identical=same,encoded_audio_stream_identical=base["audio_stream_hash"]==cand["audio_stream_hash"],duration_delta_s=round(abs(base["duration_s"]-cand["duration_s"]),4),sample_pairs=count,baseline_frames=len(a),candidate_frames=len(b),sample_rgb_mae_median=round(statistics.median(diffs),4) if diffs else None,sample_rgb_mae_p95=round(sorted(diffs)[int(.95*(len(diffs)-1))],4) if diffs else None,sample_rgb_mae_max=round(max(diffs),4) if diffs else None,lufs_delta=round(cand["lufs"]-base["lufs"],1) if None not in (cand["lufs"],base["lufs"]) else None)
+                  sound_ok=cand["lufs"] is not None and -18<=cand["lufs"]<=-14 and cand["true_peak_reported_db"] is not None and cand["true_peak_reported_db"]<=-1.5
+                  if sound_ok and same and c["duration_delta_s"]<=0.2:
+                      c["decision"]="EXISTING_EQUIVALENT_VIDEO_STREAM_AUDIO_CANDIDATE"
+                  elif sound_ok and count and c["duration_delta_s"]<=0.2 and abs(len(a)-len(b))<=1 and c["sample_rgb_mae_p95"]<=2 and c["sample_rgb_mae_max"]<=8:
+                      c["decision"]="EXISTING_NEAR_MATCH_CANDIDATE_VISUAL_REVIEW_REQUIRED"
+                  elif sound_ok:
+                      c["decision"]="AUDIO_BETTER_BUT_VISUAL_EQUIVALENCE_UNPROVEN"
+              comparisons.append(c)
+              print("RECOVERY_COMPARE "+json.dumps(c),flush=True)
+          report={"schema":"artvision-recovery-pilot-v1","case_id":case["id"],"files":results,"comparisons":comparisons,"exact_alias_previously_verified":case["candidates"][1]["exact_alias"],"artistic_review":"NOT_PERFORMED","music_rights":"UNVERIFIED","publish_authorized":False,"master_changed":False,"new_render":False,"new_paid_api_calls":0,"limits":"2fps low-resolution RGB comparison is not artistic review, and encoded stream hash is not proof of identical presentation timing. No re-export or audio substitution until source rights and listening are verified."}
+          (out/"piranesi-recovery.json").write_text(json.dumps(report,indent=2))
+          print("RECOVERY_SUMMARY "+json.dumps({"measured":sum(x["status"]=="MEASURED" for x in results),"decisions":[x["decision"] for x in comparisons],"publish_authorized":False}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artvision-recovery-piranesi-evidence
+          path: recovery-evidence/
+          retention-days: 30
