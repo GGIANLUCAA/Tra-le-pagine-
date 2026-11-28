@@ -1,0 +1,45 @@
+name: ArtVision budget benchmark readback
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionvideo-art-budget-apify-readback-20261128.yml']
+permissions:
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Read existing Apify datasets only, no actor execution
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,statistics,collections,pathlib
+          def get(path):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,headers={"Authorization":"Bearer "+os.environ["APIFY_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=25) as f:return json.load(f)
+          result={}
+          for label,rid in [("facebook_historical","HAfCx8rru84hMerus"),("instagram_reference","gH2jVKdkZBjarGuX3")]:
+              try:
+                  run=get("actor-runs/"+rid)["data"]
+                  rows=get("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=200")
+                  durations=[]
+                  for row in rows:
+                      d=row.get("videoDuration")
+                      if not isinstance(d,(int,float)):
+                          p=row.get("playback_video") or {}
+                          if isinstance(p,dict):d=p.get("length_in_second")
+                      if isinstance(d,(int,float)) and 0<d<1800:durations.append(d)
+                  result[label]={"existing_run":rid,"rows":len(rows),"recorded_actor_cost_usd":run.get("usageTotalUsd"),"duration_observations":len(durations),"median_duration_s":statistics.median(durations) if durations else None}
+              except Exception as e:result[label]={"error":type(e).__name__,"http":getattr(e,"code",None)}
+          result["new_actor_runs"]=0
+          result["scope"]="existing metadata only; no new scraping; no media downloads; no new AI calls"
+          pathlib.Path("budget-reference.json").write_text(json.dumps(result,indent=2))
+          print("BUDGET_REFERENCE "+json.dumps(result),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: budget-reference-readback
+          path: budget-reference.json
+          retention-days: 30
