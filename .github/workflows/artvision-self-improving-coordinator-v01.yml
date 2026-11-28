@@ -97,15 +97,37 @@ jobs:
           decisions=[x.get("decision") for x in comparison.get("comparisons",[])]
           actual=[x for x in comparison.get("files",[]) if x.get("status")=="MEASURED" and x.get("full_decode_pass") is True and x.get("sha256")==x.get("expected_sha256")]
           next_action=reconcile(run,comparison,cases[0])
-          if next_action in ("REUSE_CANDIDATE_PENDING_ARTISTIC_REVIEW_AND_RIGHTS","COMPARE_SOURCE_RECIPES_BEFORE_ANY_RENDER"):
-              cases[0].update(status="TECH_COMPARISON_COMPLETE_ARTISTIC_AND_RIGHTS_PENDING",attempts=2,evidence_run=46114542819,comparison_evidence=comparison["comparisons"],next_action=next_action)
-          elif next_action=="DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY":
-              cases[0].update(status="BLOCKED_EVIDENCE",evidence_run=46114542819,next_action=next_action)
-          # Known source recipe, not proof of a completed corrected MP4.
-          cases[1].update(source_recipe="tools/artvision_spilliaert_v1_owner_style.py",source_launch="queue/artvision_spilliaert_v11_fix_launch_20261122.json",source_workflow=".github/workflows/artvision-spilliaert-v11-design-fix.yml",next_action="VERIFY_EXISTING_V11_RUN_AND_ARTIFACT_BEFORE_REMAKE",status="SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED")
+          import sys,copy
+          sys.path.insert(0,"research")
+          from artvision_coordinator_state_regression_v01 import proposed_transition,test
+          test()
+          # One historical measurement can advance an initial case once, never overwrite a later decision.
+          def merge_pilot(case, action, report):
+              result=copy.deepcopy(case)
+              if result.get("status") not in ("COMPARISON_PENDING","BLOCKED_EVIDENCE"):
+                  return result
+              if result.get("evidence_run")==46114542819 and result.get("status")=="BLOCKED_EVIDENCE" and action=="DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY":
+                  return result
+              if action in ("REUSE_CANDIDATE_PENDING_ARTISTIC_REVIEW_AND_RIGHTS","COMPARE_SOURCE_RECIPES_BEFORE_ANY_RENDER"):
+                  result.update(status="TECH_COMPARISON_COMPLETE_ARTISTIC_AND_RIGHTS_PENDING",attempts=max(result.get("attempts",0),2),evidence_run=46114542819,comparison_evidence=report["comparisons"],next_action=action)
+              elif action=="DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY":
+                  result.update(status="BLOCKED_EVIDENCE",evidence_run=46114542819,next_action=action)
+              return result
+          original=copy.deepcopy(cases)
+          cases[0]=merge_pilot(cases[0],next_action,comparison)
+          cases[1]=proposed_transition(cases[1])
+          for i in (0,1):
+              if original[i].get("status") not in ("COMPARISON_PENDING","BLOCKED_EVIDENCE"):
+                  assert all(cases[i].get(k)==v for k,v in original[i].items()),"Historical evidence overwritten"
+          assert merge_pilot(cases[0],next_action,comparison)==cases[0],"Pilot not idempotent"
+          assert proposed_transition(cases[1])==cases[1],"Source metadata not idempotent"
+          print("LIVE_STATE_PRESERVATION_PASS",flush=True)
           if json.dumps(ledger,sort_keys=True)!=previous_ledger:
               case_file.write_text(json.dumps(ledger,indent=2,ensure_ascii=False)+"\n")
-          next_case=next((x["id"] for x in cases if x["status"] in ("SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED","VERSION_COMPARISON_PENDING","ARTISTIC_REVIEW_PENDING")),None)
+          # Do not let a known source blocker hide another reviewable case indefinitely.
+          reviewable=[x["id"] for x in cases if x["status"]=="ARTISTIC_REVIEW_PENDING"]
+          source_pending=[x["id"] for x in cases if x["status"] in ("SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED","VERSION_COMPARISON_PENDING")]
+          next_case=next(iter(reviewable+source_pending),None)
           rule_guard=read(p/"rule-guard.json")
           if rule_guard["status"]!="KNOWN_RULE_SOURCES_PINNED":
               next_action="RULE_SOURCE_REVIEW_REQUIRED_READ_ONLY"
