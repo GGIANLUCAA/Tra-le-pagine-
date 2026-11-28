@@ -1,0 +1,82 @@
+{
+  "schema": "artvision-recovery-ledger-v0.1",
+  "scope": "art only; diagnostic branch; preserve all originals",
+  "source_runs": [
+    46111802898,
+    46111725704
+  ],
+  "policy": {
+    "new_paid_calls": false,
+    "publish": false,
+    "overwrite_master": false,
+    "semantic_approval_requires_real_review": true,
+    "max_attempts_per_case": 2
+  },
+  "cases": [
+    {
+      "id": "piranesi-carceri-v6-audio",
+      "status": "COMPARISON_PENDING",
+      "type": "audio_and_version_recovery",
+      "baseline": {
+        "name": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6__247369239.mp4",
+        "sha256": "8e8d960cdd3ad9299d5d5771f41f80e5a5493f00ce7995026cf6ad38c531143e",
+        "lufs": -61
+      },
+      "candidates": [
+        {
+          "name": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6__246301878.mp4",
+          "sha256": "f52048c30595324776c8bae3eebf00c75434bf08a8f59da8928536f46df53c1b",
+          "lufs": -14.9
+        },
+        {
+          "name": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6__259319285.mp4",
+          "sha256": "5abafcf6766446250e131c41e440bf8a269df3e6bfce6c389a9016237dedb1f4",
+          "lufs": -14.9,
+          "exact_alias": "ArtVision_Piranesi_Carceri_Cinema_V6.mp4"
+        }
+      ],
+      "next_action": "compare exact encoded video stream hashes, sampled RGB frame differences and audio; reuse existing version if appropriate, no re-render without need",
+      "attempts": 0,
+      "rights_status": "UNVERIFIED",
+      "artistic_status": "NOT_REVIEWED"
+    },
+    {
+      "id": "spilliaert-v1-title",
+      "status": "SOURCE_RECOVERY_PENDING",
+      "type": "title_layout",
+      "evidence": "docs/REGOLE_ATTIVE.md V356 owner-reported cut title; check for existing corrected version first",
+      "next_action": "find source recipe and existing V1.1; title safe-zone helper; preserve all other artistic choices"
+    },
+    {
+      "id": "bosch-giardino-v21",
+      "status": "VERSION_COMPARISON_PENDING",
+      "type": "audio_peak",
+      "baseline": {
+        "name": "BOSCH_GIARDINO_DELLE_DELIZIE_CRITICO_V21.mp4",
+        "sha256": "761b105715e4a5d4db8f807e3a099ab5a3bd4a7a0e0db7b5e8de4c549abf67ec",
+        "peak_db_reported": 1.4
+      },
+      "next_action": "inspect V22 and compare existing versions; verify clipping and voice separately"
+    },
+    {
+      "id": "waterhouse-magic-circle-v158",
+      "status": "ARTISTIC_REVIEW_PENDING",
+      "type": "rhythm",
+      "baseline": {
+        "name": "WATERHOUSE_THE_MAGIC_CIRCLE_CINEMA_V158_REVIEW.mp4",
+        "sha256": "57ec493478c5f4a0c1a35cd336df7b157bf557a17efb1eca4fdeba49def95660"
+      },
+      "next_action": "check whether regular cut intervals are actually mechanical; inspect actual scenes and approved storyboard, not automatic defect"
+    },
+    {
+      "id": "waterhouse-shalott-critico",
+      "status": "ARTISTIC_REVIEW_PENDING",
+      "type": "narrative_voice_and_sync",
+      "baseline": {
+        "name": "WATERHOUSE_THE_LADY_OF_SHALOTT_CRITICO_STANDARD_V156_REVIEW.mp4",
+        "sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028"
+      },
+      "next_action": "recover script, voice stem and scene cues, compare Museum V164 and inspect voice and visual alignment"
+    }
+  ]
+}
