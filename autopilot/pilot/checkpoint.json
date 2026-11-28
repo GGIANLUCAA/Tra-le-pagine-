@@ -1,0 +1,85 @@
+{
+  "events": {
+    "synthetic-1": {
+      "decision": "VERIFY",
+      "digest": "d9f513d5d160cc898be72696f30b13e9c5d6d50c8e8c4e3079d550ad143a8a54",
+      "task": "demo-a"
+    },
+    "synthetic-2": {
+      "decision": "REPAIR",
+      "digest": "ab520d525c69263eca6213abd189ddacc16f724dcc0d52db74d49782866c9985",
+      "task": "demo-a"
+    },
+    "synthetic-3": {
+      "decision": "REPAIR",
+      "digest": "b2ebb341b71d18ad1946e857c6d98818fb7103d3cfb00fe59e6a9bbad2e0e366",
+      "task": "demo-a"
+    },
+    "synthetic-4": {
+      "decision": "STOP",
+      "digest": "7cec7333bddad6f7042f013e7307077d092c263621ceab088cf215caa348575e",
+      "task": "demo-a"
+    },
+    "synthetic-5": {
+      "decision": "STOP",
+      "digest": "053512ad2ed044bec3ee9c6d2331c52f7558b93d4290d332c410d3dff7937131",
+      "task": "demo-a"
+    },
+    "synthetic-6": {
+      "decision": "VERIFY",
+      "digest": "a5e5a4f141e18abbbaf19fba6dcbcf031dbe9f932afa8ad144b0c2c6b72afb62",
+      "task": "demo-b"
+    },
+    "synthetic-7": {
+      "decision": "NEXT",
+      "digest": "7818afc0482892196e60509c00612e37f76eaf95dab6a664423493cd64014e3e",
+      "task": "demo-b"
+    },
+    "synthetic-8": {
+      "decision": "STOP",
+      "digest": "74f92b457f2ca447711082e6f833c0323b05dc4f6e0f923c37dcb7e0a23bf147",
+      "task": "demo-b"
+    },
+    "synthetic-9": {
+      "decision": "ASK",
+      "digest": "66addab293d58054ed2f538bea9a1ee23a0c9b01a035780ba31d8188d8ea853a",
+      "task": "demo-c"
+    }
+  },
+  "rules": "synthetic-rules-v1",
+  "schema": 1,
+  "tasks": {
+    "demo-a": {
+      "decision": "STOP",
+      "fingerprints": [
+        "proof-1"
+      ],
+      "no_progress": 3,
+      "strategies": [
+        "source-a",
+        "source-b"
+      ],
+      "terminal": true
+    },
+    "demo-b": {
+      "decision": "NEXT",
+      "fingerprints": [
+        "proof-b"
+      ],
+      "no_progress": 0,
+      "strategies": [
+        "source-a"
+      ],
+      "terminal": true
+    },
+    "demo-c": {
+      "decision": "ASK",
+      "fingerprints": [],
+      "no_progress": 1,
+      "strategies": [
+        "source-a"
+      ],
+      "terminal": false
+    }
+  }
+}
