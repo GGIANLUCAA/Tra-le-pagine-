@@ -82,7 +82,30 @@
       "source_recipe": "tools/artvision_spilliaert_v1_owner_style.py",
       "source_launch": "queue/artvision_spilliaert_v11_fix_launch_20261122.json",
       "source_workflow": ".github/workflows/artvision-spilliaert-v11-design-fix.yml",
-      "inventory_check": "No Spilliaert filename/title in integrated 360-row art/candidate inventory; existing V1.1 export not established. Run 45020283171 artifact 14753950150 is typography QA only. Workflow runs endpoint rejected by connector; search did not establish export."
+      "inventory_check": "No Spilliaert filename/title in integrated 360-row art/candidate inventory; existing V1.1 export not established. Run 45020283171 artifact 14753950150 is typography QA only. Workflow runs endpoint rejected by connector; search did not establish export.",
+      "diagnostic_findings": [
+        {
+          "id": "spilliaert-v356-rendered-glyph-evidence-gap",
+          "kind": "confirmed_validator_code_defect_not_render_defect",
+          "source": ".github/workflows/artvision-spilliaert-v11-design-fix.yml",
+          "blob": "883e9cca4db859c694bb46b7bac2a898255bb370",
+          "evidence": "Workflow computes layout() and layer(), extracts frames at 1, 3, duration-3, duration-1 seconds, then only asserts im.size==(w,h) before recording safe_title_layout=True. It does not inspect rendered glyph presence, clipping or shadow bounds in those frames; required V356 times are incomplete.",
+          "renderer_blob": "94798da3169476e5810638ba5aa1e836e8f3f805",
+          "rights": "Source recipe explicitly marks image publication license review pending; silhouette, beach, window source-page status to confirm; self_full IIIF UND. Do not infer private remake rights from recipe alone.",
+          "proposed_minimum_fix": "Separate theoretical layout PASS, extracted frame size PASS and rendered typography NON VALUTATO; obtain exact existing V1.1 export and frame review before any remake. Validate no-text and cropped-text negative cases in isolated diagnostic tests before proposing integration.",
+          "checklist": {
+            "canonical_rule_source_blobs_match": "PASS",
+            "V356_rendered_glyph_proof": "FAIL_VALIDATOR_COVERAGE",
+            "V356_actual_export_visual_review": "NON VALUTATO",
+            "V357_exact_source_and_rights": "NON VALUTATO",
+            "audio_listening_and_rights": "NON VALUTATO",
+            "publication_authorized": false
+          },
+          "artifact_note": "45020283171/14753950150 is ARTVISION_DESIGN_SAFE_TITLES_QA, not evidence of V1.1 MP4.",
+          "no_render": true,
+          "paid_calls": 0
+        }
+      ]
     },
     {
       "id": "bosch-giardino-v21",
@@ -120,6 +143,16 @@
         "sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028"
       },
       "next_action": "recover script, voice stem and scene cues, compare Museum V164 and inspect voice and visual alignment"
+    }
+  ],
+  "process_findings": [
+    {
+      "id": "coordinator-spilliaert-unconditional-reset",
+      "source": ".github/workflows/artvision-self-improving-coordinator-v01.yml",
+      "evidence": "cases[1].update unconditionally writes SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED and VERIFY_EXISTING_V11_RUN_AND_ARTIFACT_BEFORE_REMAKE; could regress later evidence states.",
+      "status": "CONFIRMED_CODE_PATH_FIX_NOT_APPLIED",
+      "next_action": "Test a monotonic state transition against a case carrying later evidence; do not edit workflow trigger path until Actions quota is verified.",
+      "run_verification": "fetch_commit_workflow_runs returned no PR-triggered runs for 53cc950a17b14084e373e5647110ea22db7860d4 or b81778abc9a9b960305beafb2b08b5083a56efc2; this API cannot establish absence of push runs."
     }
   ]
 }
