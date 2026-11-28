@@ -258,7 +258,7 @@
         "name": "WATERHOUSE_THE_LADY_OF_SHALOTT_CRITICO_STANDARD_V156_REVIEW.mp4",
         "sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028"
       },
-      "next_action": "Recover Museum V164 evidence and compare actual AAC; verify rights, full listening and motion before any correction. Do not redownload V156 if verified local bytes remain.",
+      "next_action": "Recover existing V164R1 ZIP matching historical SHA from lawful private archive; do not duplicate correction. Compare full-speed opening, audio and rights with V164 and V156 only when accessible; pass to next case while missing. V164 artifact remains available until 2026-12-04.",
       "evidence": {
         "run": 41872003752,
         "artifact": 13344289054,
@@ -294,6 +294,45 @@
           "publication": "NOT_AUTHORIZED"
         },
         "paid_calls": 0
+      },
+      "museum_version_recovery": {
+        "source": "queue/artvision_owner_selected_ten_20261102.json#critico_museum_v164",
+        "original": {
+          "version": "V164",
+          "run": 41929333331,
+          "job": 126921915409,
+          "artifact": 13370986264,
+          "artifact_sha256": "85abf38fdba6afde5ccb74b6a261ccdf11219ae8a026c669f53355d80cc37a54",
+          "artifact_expires": "2026-12-04T22:56:02Z",
+          "mp4_sha256": "2af1d47544edf5cbdb07f2daa3926930508aebe94ecc15db032572aa5ee12918",
+          "duration_s": 113.35,
+          "decode": "PASS historical job log independently retrieved this cycle",
+          "audio_identical": "true in actual historical job log",
+          "current_bytes_rechecked": false
+        },
+        "revision": {
+          "version": "V164R1",
+          "mp4_sha256": "1397958a5c62da723a2ade1f578d7f3e8d338cd2fc93579da590ee06e2b70bf8",
+          "zip_sha256": "23c68bbbbd369758fd50bb0c579a51ba417975f27933a6da54db2f9f398461f0",
+          "duration_s": 113.35,
+          "documented_change": "Continuous camera entry to woman's face instead of hard cut at 7s; frame outside view by 7s; historical QA only",
+          "documented_audio_adts_sha256": "1af5b28d958b395bd5c1781d96e46972788ec46f15ff03baf7428aac82a00749",
+          "historical_library_path": "/ArtVision/WATERHOUSE_LADY_SHALOTT_CRITICO_MUSEUM_V164R1_REVIEW_PACKAGE.zip",
+          "current_retrieval": "NOT LOCATED: exact folder listing and exact/short Library searches returned no matching package. Does not prove deletion.",
+          "current_bytes_rechecked": false
+        },
+        "rights": "Tate territorial commercial clearance pending, Sailko photo CC BY 3.0 credited in historical dossier; no new render or publication",
+        "checklist": {
+          "canonical_rule_hashes": "PASS",
+          "V164_artifact_metadata_and_job_log": "PASS",
+          "V164R1_current_file_access": "BLOCKED",
+          "V164R1_current_AAC_verification": "NON VALUTATO",
+          "comparative_full_motion_and_listening": "NON VALUTATO",
+          "rights": "PENDING",
+          "publication_authorized": false
+        },
+        "paid_calls": 0,
+        "new_render": false
       }
     }
   ],
