@@ -44,7 +44,10 @@ def request(path, key, payload=None):
 def zero_pricing(record):
     p = record.get("pricing", {})
     try:
-        return all(k in p and Decimal(str(p[k])) == 0 for k in ("prompt", "completion", "request"))
+        # Request pricing is optional for token-priced endpoints; reject every
+        # explicitly nonzero fee and keep request=0 on the routing ceiling.
+        return all(k in p and Decimal(str(p[k])) == 0 for k in ("prompt", "completion")) and all(
+            Decimal(str(v)) == 0 for k, v in p.items() if k != "discount")
     except (ValueError, ArithmeticError, TypeError):
         return False
 
@@ -58,9 +61,15 @@ def live(s):
     matches = [m for m in catalog.get("data", []) if m.get("id") == MODEL]
     if len(matches) != 1 or not zero_pricing(matches[0]):
         raise RuntimeError("ZERO_PRICE_NOT_VERIFIED")
-    payload = {"model": MODEL, "max_tokens": 64,
+    endpoint_data = request("/models/" + MODEL + "/endpoints", key).get("data", {})
+    endpoints = [e for e in endpoint_data.get("endpoints", [])
+                 if e.get("provider_name") == "Nvidia" and e.get("model_id") == MODEL]
+    if endpoint_data.get("id") != MODEL or not endpoints or not all(zero_pricing(e) for e in endpoints):
+        raise RuntimeError("ENDPOINT_ZERO_PRICE_NOT_VERIFIED")
+    print("LIVE_PRICE_PREFLIGHT_OK; catalog and pinned Nvidia endpoints")
+    payload = {"model": MODEL, "max_tokens": 128,
         "reasoning": {"enabled": False},
-        "provider": {"allow_fallbacks": False, "max_price": {"prompt": 0, "completion": 0, "request": 0}},
+        "provider": {"only": ["nvidia"], "allow_fallbacks": False, "max_price": {"prompt": 0, "completion": 0, "request": 0}},
         "messages": [
             {"role": "system", "content": "Synthetic workflow test. Return exactly one word: CONTINUE, REPLAN or VERIFY. Continue if useful progress is evident; replan if the approach is unproductive; verify if evidence is missing. Never execute anything."},
             {"role": "user", "content": json.dumps(s)}]}
@@ -91,9 +100,11 @@ def selftest():
     assert decide({}, lambda _: "PUBLISH") == "VERIFY"
     assert decide({}) == "VERIFY"
     assert zero_pricing({"pricing": {"prompt": "0", "completion": "0", "request": "0"}})
-    assert not zero_pricing({"pricing": {"prompt": "0", "completion": "0"}})
+    assert zero_pricing({"pricing": {"prompt": "0", "completion": "0"}})
+    assert not zero_pricing({"pricing": {"prompt": "0", "completion": "0", "request": "0.01"}})
+    assert not zero_pricing({"pricing": {"prompt": "0"}})
     assert not zero_pricing({"pricing": {"prompt": "0", "completion": "0.1", "request": "0"}})
-    print("OFFLINE_TESTS_OK: 16 checks")
+    print("OFFLINE_TESTS_OK: 18 checks")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
