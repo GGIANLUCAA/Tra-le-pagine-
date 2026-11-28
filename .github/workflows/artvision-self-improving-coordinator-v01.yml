@@ -140,11 +140,41 @@ jobs:
           (p/"checkpoint.json").write_text(json.dumps(state,indent=2,sort_keys=True)+"\n")
           print("COORDINATOR_STATE "+json.dumps(state),flush=True)
           PY
+      - name: Test learning ledger with documented technical and sampled observations
+        run: |
+          set -e
+          python3 research/artvision_learning_events_v02.py
+          python3 - <<'PY'
+          import json,pathlib,sys
+          sys.path.insert(0,"research")
+          from artvision_learning_events_v02 import append_event,summarize
+          ledger=json.loads(pathlib.Path("research/artvision_recovery_ledger_v01_20261128.json").read_text())
+          cases={x["id"]:x for x in ledger["cases"]}
+          out=pathlib.Path("research/artvision_learning_events_v02.json")
+          rows=json.loads(out.read_text()) if out.exists() else []
+          initial=json.dumps(rows,sort_keys=True)
+          common={"kind":"observation","format":"cinema_standard","rule_source_commit":"dbeeb4d1031d8061055f8ae6f1c0892558919df7","auto_approved":False,"publication_authorized":False}
+          p=cases["piranesi-carceri-v6-audio"]
+          assert p["evidence_run"]==46114542819 and len(p["comparison_evidence"])==2
+          p_event={**common,"video_sha256":p["baseline"]["sha256"],"evidence_ref":"GitHub run 46114542819; exact file SHA and measurements","inspection":"technical_only","strengths":[],"findings":[{"issue_id":"low_mix_alert","severity":"major","status":"observed","problem":"Integrated audio measures -61 LUFS, well below Cinema reference; artistic suitability unreviewed","evidence":"Verified FFmpeg EBU R128 measurement for exact file; alternative versions -14.9 LUFS with different images","next_change":"Recover exact licensed stems and source recipe; compare without substituting visual stream automatically","verification":"Measure corrected audio, preserve intended visual timeline, obtain actual listening and rights review","cause_key":"audio_level_unresolved_cause","at_second":0}]}
+          w=cases["waterhouse-magic-circle-v158"]
+          assert w["evidence"]["mp4_sha256"]==w["baseline"]["sha256"] and w["evidence"]["artifact"]==13344664433
+          w_event={**common,"video_sha256":w["baseline"]["sha256"],"evidence_ref":"GitHub run 41873893341 artifact 13344664433; sampled frame review in recovery ledger","inspection":"sampled_frames","strengths":[{"technique":"Meaningful details of the authentic painting","evidence":"Sampled face, smoke, sickle, cauldron, circle and ravens; ordered sequence reads coherently","scope":"single sampled Cinema Standard review; not a social success claim"}],"findings":[{"issue_id":"regular_pacing","severity":"minor","status":"hypothesis","problem":"Eight equal 4.6-second detail shots may create repetitive pacing","evidence":"Renderer and sampled review; full-speed artistic assessment pending","next_change":"Compare adaptive shot duration privately after rights and listening verification","verification":"Blind before/after review, full-speed and cue alignment","cause_key":"fixed_detail_duration","at_second":2.8}]}
+          for event in (p_event,w_event):
+              rows,errors=append_event(rows,event)
+              assert not errors,errors
+          report=summarize(rows)
+          assert not report["render_authorized"] and not report["publication_authorized"]
+          if json.dumps(rows,sort_keys=True)!=initial:
+              out.write_text(json.dumps(rows,indent=2,ensure_ascii=False)+"\n")
+          pathlib.Path("coordinator-evidence/learning-events.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
+          print("LIVE_LEARNING_EVENTS "+json.dumps({"events":len(rows),"open":report["open_count"],"strengths":len(report["strengths"]),"hypotheses":len(report["hypotheses"]),"resolved":report["resolution_review_improved_count"],"render_authorized":False}),flush=True)
+          PY
       - name: Persist checkpoint only if evidence changed
         run: |
           set -e
           test "$(git branch --show-current)" = diagnostics/apify-auth-20261127
-          git add -- research/artvision_coordinator_checkpoint_v01.json research/artvision_recovery_ledger_v01_20261128.json research/artvision_rule_guard_checkpoint_v01.json
+          git add -- research/artvision_coordinator_checkpoint_v01.json research/artvision_recovery_ledger_v01_20261128.json research/artvision_rule_guard_checkpoint_v01.json research/artvision_learning_events_v02.json
           if git diff --cached --quiet; then
             echo "No state change; no commit"
           else
@@ -161,4 +191,5 @@ jobs:
             coordinator-evidence/checkpoint.json
             coordinator-evidence/rule-guard.json
             coordinator-evidence/operation-contract.json
+            coordinator-evidence/learning-events.json
           retention-days: 30
