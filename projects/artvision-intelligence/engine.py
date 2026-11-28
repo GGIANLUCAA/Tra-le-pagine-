@@ -43,6 +43,26 @@ def asset(base,a,kind):
 def probe(p):
     return json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)],text=True))
 def seconds(p): return float(probe(p)['format']['duration'])
+def market_gate(j,b):
+    # Synthetic smoke is allowed only with an isolated test registry/root.
+    if j['work_id']=='synthetic_fixture' and ROOT.name=='intelligence' and ROOT.parent.parent.name=='isolated':
+        return
+    ev=load(ROOT/'market/evidence.json')
+    m=j['market_evidence']
+    req(m['version']==ev['version'] and m['sha256']==sha(ROOT/'market/evidence.json'),'market evidence snapshot mismatch')
+    known={x['id'] for x in ev['observations']+ev['hypotheses']}
+    req(isinstance(m['applied_ids'],list) and m['applied_ids'] and set(m['applied_ids'])<=known,'market observation missing')
+    for k in ('transferable_technique','nontransferable_limits','single_experiment','internal_reference'):
+        req(txt(m[k]),'market evidence '+k)
+    local(b,m['internal_reference_evidence'])
+    classes={x.get('cohort') for x in j['benchmarks']}
+    req({'strong','weak'}<=classes,'matched strong and weak comparables required')
+    for x in j['benchmarks']:
+        req(all(txt(x.get(k)) for k in ('cohort','age_or_unknown','technique_evidence','match_limits')),'comparative evidence missing')
+        req(x['cohort'] in ('strong','weak','typical'),'invalid cohort')
+        req(math.isfinite(x['value']) and math.isfinite(x['page_baseline']) and x['value']>=0,'invalid observed metric')
+        if x['cohort']=='strong':req(x['value']>x['page_baseline'],'strong not above baseline')
+        if x['cohort']=='weak':req(x['value']<x['page_baseline'],'weak not below baseline')
 def preflight(jobfile):
     jf=Path(jobfile).resolve();j=load(jf);b=jf.parent
     req(j['policy_version']==P['version'] and j['format'] in P['scope'],'policy/format mismatch')
@@ -58,6 +78,7 @@ def preflight(jobfile):
     bs=j['benchmarks'];req(len(bs)>=3 and len(set(x['url'] for x in bs))==len(bs),'three distinct benchmarks required')
     for x in bs:
         req(url(x['url']) and all(txt(x[k]) for k in ('observed_at','metric','format','lesson')) and isinstance(x['value'],(int,float)) and x['page_baseline']>0 and x['duration_seconds']>0,'benchmark incomplete')
+    market_gate(j,b)
     sc=scores(j['estimated_scores']);req(min(sc.values())>=P['threshold'],'estimated score needs revision')
     paths={k:asset(b,j['assets'][k],k) for k in ('art','music')}
     if j['format']=='critico_standard': paths['voice']=asset(b,j['assets']['voice'],'voice')

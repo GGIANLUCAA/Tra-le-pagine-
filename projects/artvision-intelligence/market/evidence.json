@@ -1,0 +1,182 @@
+{
+  "version": "2026-11-28.1",
+  "source_commit": "5e4ff40bcb677ed3882949c41b078b755e65787f",
+  "documents": [
+    {
+      "path": "research/visionvideo_adaptive_director_control_20261128.md",
+      "blob_sha": "b63bedad466fa88bff8ca279c32a99b71bce747c",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/5e4ff40bcb677ed3882949c41b078b755e65787f/research/visionvideo_adaptive_director_control_20261128.md"
+    },
+    {
+      "path": "research/visionvideo_art_full_editorial_review_v2_20261128.md",
+      "blob_sha": "adbf4031c900b10e4e76bfa8267b094541119954",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/5e4ff40bcb677ed3882949c41b078b755e65787f/research/visionvideo_art_full_editorial_review_v2_20261128.md"
+    },
+    {
+      "path": "research/visionvideo_editorial_selection_20261127.md",
+      "blob_sha": "54ca5cb434fbb57d86963ccd202820e969cb690f",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/5e4ff40bcb677ed3882949c41b078b755e65787f/research/visionvideo_editorial_selection_20261127.md"
+    },
+    {
+      "path": "research/visionvideo_future_50_format_duration_20261127.md",
+      "blob_sha": "0180390b862f9c268c66a0515603a8c4b96d4633",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/5e4ff40bcb677ed3882949c41b078b755e65787f/research/visionvideo_future_50_format_duration_20261127.md"
+    },
+    {
+      "path": "research/visionvideo_future_50_market_originality_20261127.md",
+      "blob_sha": "6b0627501288106dec9024f73db1912e6b977bae",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/5e4ff40bcb677ed3882949c41b078b755e65787f/research/visionvideo_future_50_market_originality_20261127.md"
+    },
+    {
+      "path": "research/visionvideo_music_top40_20261127.json",
+      "blob_sha": "448c1f404481c4473cd93059f0c3975b655da7bd",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/5e4ff40bcb677ed3882949c41b078b755e65787f/research/visionvideo_music_top40_20261127.json"
+    },
+    {
+      "path": "research/visionvideo_music_operational_candidates_v3_20261128.json",
+      "blob_sha": "d90e39b77fc5e511796b2aae70a5f0640088bc13",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/5e4ff40bcb677ed3882949c41b078b755e65787f/research/visionvideo_music_operational_candidates_v3_20261128.json"
+    }
+  ],
+  "run_ids": [
+    46032871585,
+    46033575140,
+    46051974796,
+    46052873380,
+    46052956895,
+    46044299166,
+    46051055622,
+    46045680583,
+    46045957759,
+    46047473459,
+    46111435560,
+    46112033693,
+    46111802898,
+    46111725704,
+    46112719605
+  ],
+  "observations": [
+    {
+      "id": "duration-explicando",
+      "run": 46032871585,
+      "n": 158,
+      "platform": "facebook",
+      "median_seconds": 66.714,
+      "million_plus_n": 21,
+      "million_plus_median_seconds": 81.464,
+      "bands": [
+        {
+          "seconds": "30-44",
+          "n": 17,
+          "median_views": 42000
+        },
+        {
+          "seconds": "45-59",
+          "n": 41,
+          "median_views": 30000
+        },
+        {
+          "seconds": "60-74",
+          "n": 39,
+          "median_views": 119000
+        },
+        {
+          "seconds": "75-89",
+          "n": 34,
+          "median_views": 193500
+        },
+        {
+          "seconds": "90-119",
+          "n": 24,
+          "median_views": 157000
+        },
+        {
+          "seconds": "120+",
+          "n": 2,
+          "median_views": 604650
+        }
+      ],
+      "limits": "observational, publication age/theme confounding; bands do not exhaust all 158; not a universal target"
+    },
+    {
+      "id": "motion-ig",
+      "run": 46044299166,
+      "n": 6,
+      "platform": "instagram",
+      "higher_views": [
+        71892,
+        54882,
+        45405
+      ],
+      "higher_motion_medians": [
+        0.09,
+        0,
+        0.3
+      ],
+      "lower_views": [
+        8652,
+        7603,
+        5310
+      ],
+      "lower_motion_medians": [
+        6.11,
+        2.37,
+        1.21
+      ],
+      "limits": "pixel variation proxy not camera speed, age unmatched, small sample"
+    },
+    {
+      "id": "packaging",
+      "runs": [
+        46052873380,
+        46052956895
+      ],
+      "descriptions": 64,
+      "cover_first_frame_pairs": 40,
+      "limits": "coverage, not a causal result"
+    },
+    {
+      "id": "legacy-repetition",
+      "source": "research/visionvideo_adaptive_director_control_20261128.md",
+      "scenes": 57,
+      "scenes_4_5_to_6_2_seconds": 53,
+      "median_scene_seconds": 5.1,
+      "intro_seconds": 4.6,
+      "limits": "five monographs, not all renderers"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H01",
+      "technique": "duration adapted to meaningful content; test 60–95s narrative critic vs matched cohort",
+      "evidence": [
+        "duration-explicando"
+      ],
+      "state": "candidate"
+    },
+    {
+      "id": "H02",
+      "technique": "purposeful stillness and motion rather than continuous zoom",
+      "evidence": [
+        "motion-ig",
+        "legacy-repetition"
+      ],
+      "state": "candidate"
+    },
+    {
+      "id": "H03",
+      "technique": "opening detail and human stakes; test matched winner and weak examples",
+      "evidence": [
+        "packaging"
+      ],
+      "state": "candidate"
+    }
+  ],
+  "restrictions": [
+    "never copy competitor media, scripts or music",
+    "no new Apify actor spend; reuse authorized datasets",
+    "no social auto-publish",
+    "no causal claim from observational data",
+    "no music cleared by popularity"
+  ]
+}

@@ -19,3 +19,5 @@ python projects/artvision-intelligence/engine.py render /private/job.json --out 
 python projects/artvision-intelligence/engine.py review /private/new-output /private/review.json
 ```
 job.example.json is a deliberately incomplete template. Copy outside Git and supply real values. The test only checks structural behavior and does not prove a real video. Beta supports Standard only. Museum, live benchmark retrieval, TTS generation, native captions, exact approved cover styling, Library ingestion, Insights collection and mobile/cloud execution are pending integration. Do not call this fully operational until genuine pilot rendered, watched/listened, reviewed and delivered. No new cron or workflows.
+
+Market intelligence is mandatory for real jobs: see market/PROTOCOL.md and market/evidence.json. The preflight rejects missing market snapshot, comparisons and technique evidence. Synthetic smoke only is exempt in its temporary isolated fixture root.

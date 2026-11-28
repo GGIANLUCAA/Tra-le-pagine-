@@ -1,0 +1,11 @@
+# Market intelligence — mandatory beta contract
+Use evidence.json (pinned source commits and run IDs) before every real pilot. This is a digest of existing research reports, not a newly retrieved raw dataset or a new metric measurement. Read linked underlying reports and recover authorized artifacts where needed; never pretend to have watched a competitor clip. The public repository stores no raw competitor media, credentials, private Insights or private datasets.
+
+## Compare three baselines
+A: our owner-approved master of comparable format/complexity; B: top external examples relative to same-page median; C: weak matched examples. Match platform, age, format, duration and audience where possible; report confounders. Compare visual opening 0/1/3/5/7s, hook type, title/caption/cover, semantic beats, script and vocal cadence, stillness/motion/crop/camera speed, cuts and transitions, music cues, duration, final payoff, emotional theme, original value and distribution. Every technique has timecode or observed metadata and evidence source; missing = unknown. Public views/shares are not retention; our private Insights are needed for watch curve and followers.
+
+## Before render
+Select 3+ comparables with at least one strong and one weak matched example; record metric, baseline, age, format, exact source URL and technique evidence. Link at least one applicable evidence observation/hypothesis and explicitly say what is not transferable. Choose one experimental change. No copied script or music. Current registry/Library/queue checks and all rights gates remain mandatory. Research candidates from 50-work list are not yet cleared. No forced timing, movement or title placement from averages.
+
+## After render
+Compare two independent editorial reviews to approved internal reference; score actual file with timecodes; separate prediction from measured social performance. Candidate remains private. When owner authorizes publication, collect 24/72/168h metrics, normalize watch time by duration, shares and follows by reach, compare matching cohort, record missing values and sample size. Do not automatically rewrite policy. Promote a technique only after repeated comparable results and no regression, otherwise keep candidate or reject; owner approval for P0/P1 changes. No new credit purchase or publishing autonomy. 
