@@ -1,0 +1,27 @@
+name: AutoPilot real workflow audit (read only)
+on:
+  push:
+    branches:
+      - feature/autopilot-free-pilot-20261128
+    paths:
+      - '.github/workflows/autopilot-real-readonly-v1.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: autopilot-real-readonly-v1
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: src/autopilot_real_readonly_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Inspect real workflow metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 src/autopilot_real_readonly_v1.py
