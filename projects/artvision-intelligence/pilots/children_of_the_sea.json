@@ -1,0 +1,142 @@
+{
+  "schema": "artvision-real-pilot-intake-v1",
+  "status": "SOURCE_ACQUISITION_PENDING",
+  "work_id": "jozef-israels-children-of-the-sea-sk-a-2382",
+  "title": "Children of the Sea",
+  "artist": "Jozef Israëls",
+  "year": 1872,
+  "object_id": "SK-A-2382",
+  "format": "cinema_standard",
+  "planned_duration_seconds": 36,
+  "publish": false,
+  "paid_calls": false,
+  "experiment": "H04: stable semantic framing with motivated camera moves and cuts",
+  "editorial_premise": "The contrast between childhood play and future responsibility: the eldest carries a younger child while a tiny boat foreshadows life at sea.",
+  "art": {
+    "record": "https://www.rijksmuseum.nl/en/collection/object/Children-of-the-Sea--98cc90bcb55dfc39dda04341bc8414c1",
+    "file_record": "https://commons.wikimedia.org/wiki/File:Kinderen_der_zee_Rijksmuseum_SK-A-2382.jpeg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/9/95/Kinderen_der_zee_Rijksmuseum_SK-A-2382.jpeg",
+    "expected_sha1": "83cc1537044cb3657463a1c962e032e6c9122203",
+    "expected_dimensions": [
+      5986,
+      3058
+    ],
+    "license": "CC0 reproduction / public domain work",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "music": {
+    "title": "Nocturne in B major, Op. 62 No. 1",
+    "composer": "Frédéric Chopin",
+    "performer": "Olga Gurevich",
+    "record": "https://commons.wikimedia.org/wiki/File:Frederic_Chopin_-_nocturne_no._1_in_b_major,_op._62.oga",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Frederic_Chopin_-_nocturne_no._1_in_b_major%2C_op._62.oga",
+    "expected_sha1": "e30589ba6bc61761bdb20a864a5df453766f52f0",
+    "license": "CC0 recording, composition public domain",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "platform_preflight": "PENDING",
+    "full_listening": "PENDING",
+    "selection": "Candidate for listening, not cleared; no assumption that opening 36s has a suitable musical cadence."
+  },
+  "registry": {
+    "snapshot": "2026-11-27T00:24:40+00:00",
+    "matches": 0,
+    "scope": "main registry snapshot only",
+    "live_library": "PENDING",
+    "aliases_queues": "PENDING"
+  },
+  "benchmark": {
+    "run": 46111435560,
+    "cohort": "25 selected Instagram reels, median not whole page",
+    "median_views": 23035,
+    "comparables": [
+      {
+        "id": "DgAnHcngjUF",
+        "views": 54882,
+        "duration": 61.16,
+        "near_static_fraction": 0.807,
+        "role": "strong"
+      },
+      {
+        "id": "Df2T6MsD14i",
+        "views": 45405,
+        "duration": 51.08,
+        "near_static_fraction": 0.522,
+        "role": "strong"
+      },
+      {
+        "id": "DgNfC67EQpt",
+        "views": 8652,
+        "duration": 45.53,
+        "near_static_fraction": 0,
+        "role": "weak"
+      }
+    ],
+    "limits": "Format/age not fully matched; observational. No inference of retention."
+  },
+  "storyboard": [
+    {
+      "from": 0,
+      "to": 5,
+      "focus": "eldest child carrying another",
+      "roi": [
+        0.55,
+        0.47
+      ],
+      "method": "stable detail, no intro card",
+      "reason": "human relationship immediately legible"
+    },
+    {
+      "from": 5,
+      "to": 11,
+      "focus": "toy sailing boat",
+      "roi": [
+        0.45,
+        0.73
+      ],
+      "method": "motivated cut and hold",
+      "reason": "reveal the object that changes the scene's meaning"
+    },
+    {
+      "from": 11,
+      "to": 19,
+      "focus": "children and their gestures",
+      "roi": [
+        0.5,
+        0.51
+      ],
+      "method": "slow reframing",
+      "reason": "connect the game to family closeness"
+    },
+    {
+      "from": 19,
+      "to": 28,
+      "focus": "water and distant horizon",
+      "roi": [
+        0.5,
+        0.36
+      ],
+      "method": "restrained wider composition",
+      "reason": "place childhood against maritime life"
+    },
+    {
+      "from": 28,
+      "to": 36,
+      "focus": "complete canvas",
+      "roi": [
+        0.5,
+        0.5
+      ],
+      "method": "continuous return and title closure",
+      "reason": "let the composition resolve without an invented ending"
+    }
+  ],
+  "pending": [
+    "full audio listening",
+    "musical cue selection and platform risk review",
+    "live duplicate reconciliation",
+    "approved font and design reference",
+    "internal master review",
+    "actual render and QA"
+  ],
+  "note": "No estimated score fabricated; no real job yet."
+}

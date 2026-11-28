@@ -1,0 +1,23 @@
+name: ArtVision real pilot source intake
+on:
+  push:
+    branches:
+      - feature/artvision-social-intelligence-v1-20261128
+    paths:
+      - 'projects/artvision-intelligence/pilots/children_of_the_sea.json'
+      - 'projects/artvision-intelligence/source_intake.py'
+      - '.github/workflows/artvision-intelligence-source-intake.yml'
+permissions:
+  contents: read
+jobs:
+  source-intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r projects/artvision-intelligence/requirements.txt
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python projects/artvision-intelligence/source_intake.py
