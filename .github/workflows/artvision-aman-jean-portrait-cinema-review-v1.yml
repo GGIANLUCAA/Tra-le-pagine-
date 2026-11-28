@@ -1,0 +1,121 @@
+name: "ArtVision | Aman-Jean Portrait of a Woman | private Cinema candidate"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-aman-jean-portrait-cinema-review-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-aman-jean-portrait-cinema-review-v1
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Guard novelty and no duplicate output
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,pathlib,os,urllib.request
+          norm=lambda s:re.sub('[^a-z0-9]','',s.lower())
+          for p in [pathlib.Path('data/archivio-generale/opere.json'),pathlib.Path('data/archivio-generale/catalogo_sito.json'),pathlib.Path('docs/ARCHIVIO_OPERE_E_VERSIONI.md'),*pathlib.Path('queue').rglob('*.json'),*pathlib.Path('docs/productions').rglob('*.md')]:
+              t=norm(p.read_text(errors='replace'))
+              assert 'amanjean' not in t, 'Possible prior Aman-Jean production: '+str(p)
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_AMAN_JEAN_PORTRAIT_SOURCE_REVIEW_V1&per_page=100',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=30) as f: assert not json.load(f)['artifacts'], 'Previous candidate exists'
+          PY
+      - name: Recover documented audio candidates (not cleared for social)
+        uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Tools
+        run: |
+          command -v ffmpeg
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+          python tools/artvision_title_safe_v1.py
+      - name: Verify source and use existing ArtVision V361 director, private candidate only
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,zipfile,shutil
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,'tools')
+          import artvision_five_new_cinema_v361 as v
+          code='aman_jean_portrait'
+          root=Path('audio-review')
+          report=json.loads((root/'report.json').read_text())
+          # A documented CC BY recording may be tested in private, never declared cleared.
+          candidates=[r for r in report['tracks'] if r['id']==4 and r.get('downloaded') and r.get('artist')=='Chris Zabriskie' and r.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+          assert len(candidates)==1,'Chosen audio not recovered; do not use quarantined fallback'
+          track=candidates[0]; audio=root/track['file']
+          assert audio.is_file() and v.sha(audio)==track['sha256']
+          assert float(track['duration_s'])>=43,'No repetitive loop'
+          proof=dict(track,license='CC BY 4.0',social_clearance='PENDING',platform_preflight_verified=False,full_listening_verified=False)
+          v.select_music=lambda **kwargs: {'selected':track}
+          v.acquire_recording=lambda *args: (audio,proof)
+          m=v.cma('1972.120')
+          assert 'aman-jean' in m['artist'].lower() and m['title'].lower()=='portrait of a woman'
+          assert m['rights']=='CMA CC0; share_license_status=CC0'
+          raw=v.get(m['image_url'],75000000)
+          with Image.open(io.BytesIO(raw)) as im: im.verify()
+          with Image.open(io.BytesIO(raw)) as im:
+              assert min(im.size)>=1800 and len(raw)>150000
+              arr=np.array(im.convert('RGB'))
+          m.update(image_size=[arr.shape[1],arr.shape[0]],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='CC0')
+          def prep(cfg,folder):
+              (folder/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'portrait':m},ensure_ascii=False,indent=2))
+              return {'portrait':arr},{'portrait':m}
+          v.source_prep=prep
+          v.EPISODES[code]={'artist':'EDMOND AMAN-JEAN','title':'PORTRAIT OF A WOMAN','hero':'portrait','music':'cylinder_one','sources':[],'min_sources':1,'sequence':[
+              ('portrait',5.5,(.5,.5,1.2),(.5,.5,1.2),'Original whole composition with title'),
+              ('portrait',6.5,(.5,.5,1.2),(.39,.34,.82),'Quiet approach to the sitter and her gaze'),
+              ('portrait',6.8,(.39,.34,.82),(.45,.55,.77),'Follow jacket, pink dress and gloved hands'),
+              ('portrait',5.8,(.45,.55,.77),(.65,.65,.82),'Reveal the subdued interior and small painting'),
+              ('portrait',5.4,(.65,.65,.82),(.63,.39,.83),'Observe wall and small pinned portrait'),
+              ('portrait',6.0,(.63,.39,.83),(.39,.34,.82),'Return to the contemplative face'),
+              ('portrait',7.0,(.39,.34,.82),(.5,.5,1.2),'Continuous return to full painting and final title')]}
+          v.main(code)
+          out=Path('output/artvision_five_v361')/code
+          qa=json.loads((out/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['V356_title_layout'] and qa['sources_count']==1
+          qa.update(status='TECH_PASS_PRIVATE_REVIEW_AUDIO_LISTENING_AND_SOCIAL_RIGHTS_PENDING',content_type='single_artwork_cinema_standard',published=False,approved=False,commercial_release='HOLD',artistic_review='PENDING')
+          (out/'QA.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credit='Portrait of a Woman, c. 1891 — Edmond François Aman-Jean, Cleveland Museum of Art 1972.120, CC0: https://www.clevelandart.org/art/1972.120. Music: Cylinder One — Chris Zabriskie, CC BY 4.0, https://chriszabriskie.com/cylinders/ ; https://creativecommons.org/licenses/by/4.0/ ; excerpt, fade and normalization. Private review only; platform and artistic QA pending.'
+          (out/'SOURCE_CREDITS.txt').write_text(credit)
+          caps=['Un ritratto del 1891 in cui lo sguardo e le mani raccontano una quiete sospesa.','Rosa spento, guanti scuri e uno sguardo lontano: il simbolismo di Aman-Jean.','Un piccolo mondo silenzioso, dipinto oltre un secolo fa.','Portrait of a Woman — Edmond Aman-Jean, circa 1891. Un viaggio nei dettagli del dipinto originale.']
+          (out/'SOCIAL_4.txt').write_text('\n\n'.join(p+': '+c+' #ArtVision #AmanJean #PortraitOfAWoman #Arte\n'+credit for p,c in zip(['Facebook','Instagram','TikTok','YouTube Shorts'],caps)))
+          d=Path('private-review'); d.mkdir()
+          for kind,field in [('ANDROID','android_sha256'),('FULLHD','fullhd_sha256')]:
+              p=out/f'ARTVISION_{code.upper()}_V361_{kind}.mp4'
+              assert v.sha(p)==qa[field]
+              shutil.copy2(p,d/f'ARTVISION_AMAN_JEAN_PORTRAIT_{kind}_NOT_FINAL.mp4')
+          for n in ['QA.json','VERIFIED_MUSEUM_SOURCES.json','QA_CONTACT_SHEET.jpg','COVER_9x16.jpg','COVER_4x5.jpg','SOURCE_CREDITS.txt','SOCIAL_4.txt']:
+              shutil.copy2(out/n,d/n)
+          shutil.copy2(audio,d/('MUSIC_ORIGINAL'+audio.suffix))
+          z=d/'ARTVISION_AMAN_JEAN_PRIVATE_REVIEW_NOT_FINAL.zip'
+          with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
+              for p in d.iterdir():
+                  if p!=z:f.write(p,p.name)
+          with zipfile.ZipFile(z) as f: assert f.testzip() is None
+          print('PRIVATE_CANDIDATE_TECH_PASS',qa['android_sha256'],v.sha(z),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_AMAN_JEAN_PORTRAIT_SOURCE_REVIEW_V1
+          path: private-review/
+          if-no-files-found: error
+          retention-days: 7
