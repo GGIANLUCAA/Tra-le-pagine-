@@ -1,0 +1,122 @@
+{
+  "changed_sources": [],
+  "known_conflicts": [
+    {
+      "governing_markers": [
+        "V349",
+        "Marco Romeo"
+      ],
+      "governing_source": "docs/REGOLE_ATTIVE.md",
+      "id": "C-VOICE-LEGACY",
+      "older_marker": "Gacrux",
+      "older_source": "START_HERE_GPT.md",
+      "resolution": "For new Critico follow latest specific approved voice directive V349; no alteration to approved old masters. Re-review if source changes."
+    }
+  ],
+  "missing_markers": [],
+  "missing_sources": [],
+  "note": "Source hashes and selected markers only. Read full current canonical sources, resolve scope and precedence, then attach operation-specific evidence. New or contradictory rules block dependent execution, not read-only analysis.",
+  "production_or_render_authorized": false,
+  "rule_checks": [
+    {
+      "check": "Track-specific rights, quarantine, listening and preflight; never infer clearance.",
+      "id": "R-AUDIO-20261126",
+      "markers": [
+        "Quarantena precauzionale",
+        "Ascolto integrale"
+      ],
+      "scope": "all social exports",
+      "source": "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md"
+    },
+    {
+      "check": "No autonomous publication.",
+      "id": "R-PUBLISH-20261126",
+      "markers": [
+        "PUBBLICAZIONE SOLO SU RICHIESTA",
+        "sospendere qualsiasi programmazione o pubblicazione social autonoma"
+      ],
+      "scope": "all social",
+      "source": "AGENTS.md"
+    },
+    {
+      "check": "Rendered glyph bounds and mobile legibility, intro/outro and covers.",
+      "id": "R-TITLE-V356",
+      "markers": [
+        "V356",
+        "12%",
+        "76,5%"
+      ],
+      "scope": "ArtVision titles",
+      "source": "docs/REGOLE_ATTIVE.md"
+    },
+    {
+      "check": "Latest approved voice and intelligibility; preserve approved masters.",
+      "id": "R-VOICE-V349",
+      "markers": [
+        "V349",
+        "Marco Romeo",
+        "−16 LUFS"
+      ],
+      "scope": "new Critico d'Arte",
+      "source": "docs/REGOLE_ATTIVE.md"
+    },
+    {
+      "check": "Same title style at end, artwork stays visible; real visual and audio review.",
+      "id": "R-FINALE-V345",
+      "markers": [
+        "V345",
+        "Titolo finale obbligatorio"
+      ],
+      "scope": "Critico d'Arte",
+      "source": "docs/REGOLE_ATTIVE.md"
+    },
+    {
+      "check": "Authentic original, provenance, image quality and rights; bounded retries.",
+      "id": "R-SOURCE-V357",
+      "markers": [
+        "V357",
+        "SHA256",
+        "due vie lecite realmente indipendenti"
+      ],
+      "scope": "ArtVision sources",
+      "source": "docs/REGOLE_ATTIVE.md"
+    },
+    {
+      "check": "Keep tacit acceptance, explicit approval, defects and publishing authority separate.",
+      "id": "R-OWNER-20261122",
+      "markers": [
+        "TECH_QA_PASS_DEFAULT_ACCEPTED",
+        "OWNER_EXPLICITLY_APPROVED",
+        "OWNER_DEFECT_REPORTED"
+      ],
+      "scope": "editorial workflow",
+      "source": "docs/REGOLE_ATTIVE.md"
+    }
+  ],
+  "schema": "artvision-rule-source-guard-v01",
+  "semantic_compliance_verified": false,
+  "source_commit": "933bfb18f1eb3fdfcab22c8cea8b1e215626125c",
+  "sources": {
+    "AGENTS.md": {
+      "blob": "831fa600fed183f7c03ffc62e128377131bdaa4d",
+      "sha256": "232be388d247eef19f1d8c35d8e212cd8bc9096b4e27cf33f9be07e59a6e5061"
+    },
+    "START_HERE_GPT.md": {
+      "blob": "b040e99fca1167f40be4e1fc95f36a4605a39954",
+      "sha256": "6ed06c2a0a3618aad865f9c9410a2495b2f4f8ce8596f8f22a20d98622f31ddc"
+    },
+    "config/editorial_rules.json": {
+      "blob": "9714a558511151479949eb656b11136b781b5336",
+      "sha256": "933933329bc4514b303907faa60bc9139290d38788e404a4dbe7e305eed626b0"
+    },
+    "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": {
+      "blob": "8ae015ffccaee775a2180d57428d2acd6d8b769f",
+      "sha256": "e6c87f56292c66f3b8def012501cf8fc49542aa90ebdadadd6fa402b2ae929a7"
+    },
+    "docs/REGOLE_ATTIVE.md": {
+      "blob": "d24d25f79333065db4a1eaa0c81bad1c9e274853",
+      "sha256": "76e04718911e11e257450ab57fe67f62d99326a1469643c9750542e1f69eca9e"
+    }
+  },
+  "status": "KNOWN_RULE_SOURCES_PINNED"
+}
