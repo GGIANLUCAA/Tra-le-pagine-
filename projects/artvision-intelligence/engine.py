@@ -55,12 +55,21 @@ def market_gate(j,b):
     for k in ('transferable_technique','nontransferable_limits','single_experiment','internal_reference'):
         req(txt(m[k]),'market evidence '+k)
     local(b,m['internal_reference_evidence'])
+    dataset=load(ROOT/'market/readback.json')
+    req(m['readback_sha256']==sha(ROOT/'market/readback.json'),'market readback snapshot mismatch')
+    rows={x['url'].rstrip('/'):x for x in dataset['history'] if x.get('url') and isinstance(x.get('views'),(int,float))}
+    rows.update({x['url'].rstrip('/'):x for x in dataset['av'] if x.get('url') and isinstance(x.get('views'),(int,float))})
+    for pair in dataset['pairs']:
+        for role in ('high','low'):
+            x=pair[role];rows.setdefault('https://www.facebook.com/reel/'+x['id'],x)
     classes={x.get('cohort') for x in j['benchmarks']}
     req({'strong','weak'}<=classes,'matched strong and weak comparables required')
     for x in j['benchmarks']:
         req(all(txt(x.get(k)) for k in ('cohort','age_or_unknown','technique_evidence','match_limits')),'comparative evidence missing')
         req(x['cohort'] in ('strong','weak','typical'),'invalid cohort')
         req(math.isfinite(x['value']) and math.isfinite(x['page_baseline']) and x['value']>=0,'invalid observed metric')
+        row=rows.get(x['url'].rstrip('/'))
+        req(row is not None and x['metric']=='views' and x['value']==row['views'] and abs(x['duration_seconds']-row['duration'])<.2,'benchmark not supported by readback')
         if x['cohort']=='strong':req(x['value']>x['page_baseline'],'strong not above baseline')
         if x['cohort']=='weak':req(x['value']<x['page_baseline'],'weak not below baseline')
 def preflight(jobfile):
@@ -90,7 +99,11 @@ def preflight(jobfile):
     for i,k in enumerate(keys):
         req(all(isinstance(k[q],(int,float)) and math.isfinite(k[q]) for q in ('t','x','y','zoom')) and 0<=k['x']<=1 and 0<=k['y']<=1 and 1<=k['zoom']<=8 and txt(k['reason']),'camera keyframe invalid')
         req(min(W/iw,H/ih)*k['zoom']<=1.00001,'crop exceeds native detail')
-        if i:req(k['t']-keys[i-1]['t']>=.5,'camera interval too short')
+        req(k.get('transition','move') in ('move','hold','cut'),'invalid transition')
+        if i:
+            req(k['t']-keys[i-1]['t']>=.5,'camera interval too short')
+            if k.get('transition')=='hold':req(all(k[q]==keys[i-1][q] for q in ('x','y','zoom')),'hold must preserve camera position')
+    req(keys[-1].get('transition','move')!='cut','final return must be continuous')
     dur=keys[-1]['t'];req(10<=dur<=180,'beta duration envelope')
     req((keys[-1]['x'],keys[-1]['y'],keys[-1]['zoom'])==(.5,.5,1),'finish on whole painting')
     req(seconds(paths['music'])>=dur,'music too short')
@@ -136,6 +149,7 @@ def render(jobfile,out):
             t=n/FPS
             while idx<len(keys)-2 and t>keys[idx+1]['t']:idx+=1
             a,b=keys[idx:idx+2];u=min(1,max(0,(t-a['t'])/(b['t']-a['t'])));u=u*u*(3-2*u)
+            if b.get('transition') in ('hold','cut'):u=1 if t>=b['t'] else 0
             k={q:a[q]+(b[q]-a[q])*u for q in ('x','y','zoom')}
             fr=frame(im,bg,k);alpha=max(0,min(1,(t-.4)/.4,(3-t)/.4),min(1,(t-(dur-2.8))/.4,(dur-t)/.25))
             if alpha>0:fr.paste(title,(0,0),title.getchannel('A').point(lambda x:round(x*alpha)))
