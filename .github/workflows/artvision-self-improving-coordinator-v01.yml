@@ -45,20 +45,38 @@ jobs:
           old=read(statefile) if statefile.exists() else {}
           comparison=read(report) if report.exists() else {}
           case_file=pathlib.Path("research/artvision_recovery_ledger_v01_20261128.json")
-          cases=read(case_file)["cases"]
+          ledger=read(case_file)
+          cases=ledger["cases"]
+          previous_ledger=json.dumps(ledger,sort_keys=True)
+          def reconcile(run, comparison, case):
+              actual=[x for x in comparison.get("files",[]) if x.get("status")=="MEASURED" and x.get("full_decode_pass") is True and x.get("sha256")==x.get("expected_sha256")]
+              expected={x["sha256"] for x in [case["baseline"]]+case["candidates"]}
+              verified={x["sha256"] for x in actual}
+              decisions=[x.get("decision") for x in comparison.get("comparisons",[])]
+              if run["status"]!="completed":return "WAIT_ACTIVE_PILOT_NO_DUPLICATE"
+              if run.get("conclusion")!="success" or verified!=expected or len(actual)!=3 or len(decisions)!=2:return "DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY"
+              if any(x in ("EXISTING_EQUIVALENT_VIDEO_STREAM_AUDIO_CANDIDATE","EXISTING_NEAR_MATCH_CANDIDATE_VISUAL_REVIEW_REQUIRED") for x in decisions):return "REUSE_CANDIDATE_PENDING_ARTISTIC_REVIEW_AND_RIGHTS"
+              return "COMPARE_SOURCE_RECIPES_BEFORE_ANY_RENDER"
+          # Fail-closed regression fixtures; a green GitHub run or incomplete proof cannot advance.
+          assert reconcile({"status":"completed","conclusion":"success"},{},cases[0])=="DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY"
+          assert reconcile({"status":"in_progress"},{},cases[0])=="WAIT_ACTIVE_PILOT_NO_DUPLICATE"
+          assert reconcile({"status":"completed","conclusion":"failure"},comparison,cases[0])=="DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY"
+          print("COORDINATOR_REGRESSION_TESTS_PASS 3",flush=True)
           # This pilot never writes production code, renders, publishes or spends.
           # Only known evidence can advance a case. Never infer approval from a run conclusion.
           decisions=[x.get("decision") for x in comparison.get("comparisons",[])]
           actual=[x for x in comparison.get("files",[]) if x.get("status")=="MEASURED" and x.get("full_decode_pass") is True and x.get("sha256")==x.get("expected_sha256")]
-          if run["status"]!="completed":
-              next_action="WAIT_ACTIVE_PILOT_NO_DUPLICATE"
-          elif run.get("conclusion")!="success" or len(actual)!=3:
-              next_action="DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY"
-          elif any(x in ("EXISTING_EQUIVALENT_VIDEO_STREAM_AUDIO_CANDIDATE","EXISTING_NEAR_MATCH_CANDIDATE_VISUAL_REVIEW_REQUIRED") for x in decisions):
-              next_action="REUSE_CANDIDATE_PENDING_ARTISTIC_REVIEW_AND_RIGHTS"
-          else:
-              next_action="COMPARE_SOURCE_RECIPES_BEFORE_ANY_RENDER"
-          state={"schema":"artvision-coordinator-v01","audit_run":46111802898,"audit_jobs":{"total":len(audit),"completed":sum(x["status"]=="completed" for x in audit),"successful":sum(x.get("conclusion")=="success" for x in audit)},"pilot_run":46114542819,"pilot_status":run["status"],"pilot_conclusion":run.get("conclusion"),"verified_files":len(actual),"decisions":decisions,"next_action":next_action,"case_ids":[x["id"] for x in cases],"artistic_approval":False,"publication_authorized":False,"paid_calls":0,"scope":"diagnostic branch only; no automatic workflow edits in v0.1"}
+          next_action=reconcile(run,comparison,cases[0])
+          if next_action in ("REUSE_CANDIDATE_PENDING_ARTISTIC_REVIEW_AND_RIGHTS","COMPARE_SOURCE_RECIPES_BEFORE_ANY_RENDER"):
+              cases[0].update(status="TECH_COMPARISON_COMPLETE_ARTISTIC_AND_RIGHTS_PENDING",attempts=2,evidence_run=46114542819,comparison_evidence=comparison["comparisons"],next_action=next_action)
+          elif next_action=="DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY":
+              cases[0].update(status="BLOCKED_EVIDENCE",evidence_run=46114542819,next_action=next_action)
+          # Known source recipe, not proof of a completed corrected MP4.
+          cases[1].update(source_recipe="tools/artvision_spilliaert_v1_owner_style.py",source_launch="queue/artvision_spilliaert_v11_fix_launch_20261122.json",source_workflow=".github/workflows/artvision-spilliaert-v11-design-fix.yml",next_action="VERIFY_EXISTING_V11_RUN_AND_ARTIFACT_BEFORE_REMAKE",status="SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED")
+          if json.dumps(ledger,sort_keys=True)!=previous_ledger:
+              case_file.write_text(json.dumps(ledger,indent=2,ensure_ascii=False)+"\n")
+          next_case=next((x["id"] for x in cases if x["status"] in ("SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED","VERSION_COMPARISON_PENDING","ARTISTIC_REVIEW_PENDING")),None)
+          state={"schema":"artvision-coordinator-v01","audit_run":46111802898,"audit_jobs":{"total":len(audit),"completed":sum(x["status"]=="completed" for x in audit),"successful":sum(x.get("conclusion")=="success" for x in audit)},"pilot_run":46114542819,"pilot_status":run["status"],"pilot_conclusion":run.get("conclusion"),"verified_files":len(actual),"decisions":decisions,"next_action":next_action,"next_case":next_case,"case_ids":[x["id"] for x in cases],"artistic_approval":False,"publication_authorized":False,"paid_calls":0,"scope":"diagnostic branch only; no automatic workflow edits in v0.1"}
           # Deterministic state: no timestamp-only changes or repeat writes.
           assert not state["artistic_approval"] and not state["publication_authorized"]
           assert state["paid_calls"]==0
@@ -71,7 +89,7 @@ jobs:
         run: |
           set -e
           test "$(git branch --show-current)" = diagnostics/apify-auth-20261127
-          git add -- research/artvision_coordinator_checkpoint_v01.json
+          git add -- research/artvision_coordinator_checkpoint_v01.json research/artvision_recovery_ledger_v01_20261128.json
           if git diff --cached --quiet; then
             echo "No state change; no commit"
           else
