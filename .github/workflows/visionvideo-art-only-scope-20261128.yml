@@ -1,0 +1,85 @@
+name: ArtVision art-only catalog scope and evidence
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionvideo-art-only-scope-20261128.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  scope:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-editorial-inventory
+          run-id: 46111725704
+          github-token: ${{ github.token }}
+          path: scope
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-editorial-batch01
+          run-id: 46111725704
+          github-token: ${{ github.token }}
+          path: batch
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: site-full-corpus-audit-report
+          run-id: 46111802898
+          github-token: ${{ github.token }}
+          path: full
+      - name: Classify art only and reuse existing measurements
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, collections, csv, unicodedata
+          p=pathlib.Path("scope")
+          inv=json.loads((p/"inventory.json").read_text())
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize("NFKD",str(s or "").lower()) if not unicodedata.combining(c))
+          def classify(r):
+              cat=norm(r.get("category"))
+              s=norm(r["name"]+" "+str(r.get("title") or ""))
+              if cat in ("artisti e pittura","critica d’arte","critica d'arte"):
+                  return "ART_CATEGORY_CONFIRMED"
+              # Specific art terms, not bare Cinema or music: those can be other projects.
+              if re.search(r"artvision|critico.{0,8}(arte|standard|museum)|critica d.arte|\bmuseum\b|\bmonograf|\bquadro\b|\bpittura\b|\bpainter\b|\bpainting\b|\bwaterhouse\b|\bbruegel\b|\bgerome\b|\bturner\b|\bredon\b|\bsimberg\b|\bcaravaggio\b|\bbocklin\b|\bfuseli\b|\bfussli\b|\bvangogh\b|\bvan.gogh\b|\brembrandt\b|\bvermeer\b",s.replace("_"," ")):
+                  return "ART_CANDIDATE_METADATA_REVIEW"
+              if cat=="provini e backstage" or cat=="da classificare":
+                  return "AMBIGUOUS_REVIEW_REQUIRED"
+              return "OUT_OF_SCOPE"
+          results={}
+          batch=pathlib.Path("batch/batch01.json")
+          if batch.exists():
+              results.update({r["name"]:r for r in json.loads(batch.read_text())["rows"]})
+          full=pathlib.Path("full/full-audit.json")
+          if full.exists():
+              results.update({r["name"]:r for r in json.loads(full.read_text())["rows"] if r.get("status") not in ("NOT_MEASURED","NOT_CONFIRMED_AVAILABLE")})
+          rows=[]
+          for r in inv["rows"]:
+              scope=classify(r)
+              if scope=="OUT_OF_SCOPE":continue
+              d=results.get(r["name"],{})
+              rows.append(dict(r,art_scope=scope,measurement_status=d.get("status","NOT_MEASURED"),measurement=d or None))
+          counts=collections.Counter(r["art_scope"] for r in rows if r["status"]=="AVAILABLE_LISTED")
+          available_art=[r for r in rows if r["status"]=="AVAILABLE_LISTED" and r["art_scope"]!="AMBIGUOUS_REVIEW_REQUIRED"]
+          measured=[r for r in available_art if r["measurement_status"]=="TECH_MEASURED_ARTISTIC_REVIEW_REQUIRED"]
+          summary={"confirmed_category_available":counts["ART_CATEGORY_CONFIRMED"],"additional_metadata_candidates":counts["ART_CANDIDATE_METADATA_REVIEW"],"ambiguous_review":counts["AMBIGUOUS_REVIEW_REQUIRED"],"measured_art_candidates":len(measured),"full_corpus_artifact_reused":full.exists(),"category_counts":dict(collections.Counter(str(r.get("category")) for r in available_art)),"missing_availability_art_candidates":sum(r["status"]!="AVAILABLE_LISTED" and r["art_scope"]!="AMBIGUOUS_REVIEW_REQUIRED" for r in rows),"out_of_scope_excluded":len(inv["rows"])-len(rows)}
+          (p/"art-only-report.json").write_text(json.dumps({"summary":summary,"rows":rows},ensure_ascii=False,indent=2))
+          with (p/"art-only-inventory.csv").open("w",encoding="utf-8-sig",newline="") as f:
+              fields=["name","title","category","size","status","art_scope","measurement_status"]
+              w=csv.DictWriter(f,fieldnames=fields,extrasaction="ignore");w.writeheader();w.writerows(rows)
+          print("ART_SCOPE "+json.dumps(summary,ensure_ascii=True),flush=True)
+          for r in measured:
+              d=r["measurement"]
+              print("ART_MEASURE "+json.dumps({k:d.get(k) for k in ("name","title","duration_s","resolution","lufs","motion_median","near_static_fraction","cuts_per_min","gap_cv","review_alerts")},ensure_ascii=True),flush=True)
+          for r in [x for x in available_art if x["art_scope"]=="ART_CANDIDATE_METADATA_REVIEW"][:15]:
+              print("ART_EXTRA "+json.dumps({k:r.get(k) for k in ("name","title","category")},ensure_ascii=True),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: art-only-inventory-and-measurements
+          path: scope/art-only-*
+          retention-days: 30
