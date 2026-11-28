@@ -1,0 +1,88 @@
+name: ArtVision self-improving coordinator - diagnostic pilot
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/artvision-self-improving-coordinator-v01.yml']
+  workflow_dispatch:
+  # Scheduled events only run from the default branch. This is staged, not live.
+  schedule:
+    - cron: '7,37 * * * *'
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: artvision-self-improving-coordinator-v01
+  cancel-in-progress: false
+jobs:
+  checkpoint:
+    if: github.event_name == 'schedule' || github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: diagnostics/apify-auth-20261127
+      - name: Read current evidence and choose one bounded next action
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          mkdir -p coordinator-evidence
+          gh api "repos/$GH_REPO/actions/runs/46111802898/jobs?per_page=100" > coordinator-evidence/audit-jobs.json
+          gh api "repos/$GH_REPO/actions/runs/46114542819" > coordinator-evidence/pilot-run.json
+          if [ "$(jq -r .status coordinator-evidence/pilot-run.json)" = completed ]; then
+            gh run download 46114542819 --repo "$GH_REPO" --name artvision-recovery-piranesi-evidence --dir coordinator-evidence/pilot || echo 'Evidence unavailable; do not approve'
+          fi
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("coordinator-evidence")
+          read=lambda f: json.loads(f.read_text())
+          audit=read(p/"audit-jobs.json")["jobs"]
+          run=read(p/"pilot-run.json")
+          report=p/"pilot/piranesi-recovery.json"
+          statefile=pathlib.Path("research/artvision_coordinator_checkpoint_v01.json")
+          old=read(statefile) if statefile.exists() else {}
+          comparison=read(report) if report.exists() else {}
+          case_file=pathlib.Path("research/artvision_recovery_ledger_v01_20261128.json")
+          cases=read(case_file)["cases"]
+          # This pilot never writes production code, renders, publishes or spends.
+          # Only known evidence can advance a case. Never infer approval from a run conclusion.
+          decisions=[x.get("decision") for x in comparison.get("comparisons",[])]
+          actual=[x for x in comparison.get("files",[]) if x.get("status")=="MEASURED" and x.get("full_decode_pass") is True and x.get("sha256")==x.get("expected_sha256")]
+          if run["status"]!="completed":
+              next_action="WAIT_ACTIVE_PILOT_NO_DUPLICATE"
+          elif run.get("conclusion")!="success" or len(actual)!=3:
+              next_action="DIAGNOSE_FAILED_OR_MISSING_EVIDENCE_NO_BLIND_RETRY"
+          elif any(x in ("EXISTING_EQUIVALENT_VIDEO_STREAM_AUDIO_CANDIDATE","EXISTING_NEAR_MATCH_CANDIDATE_VISUAL_REVIEW_REQUIRED") for x in decisions):
+              next_action="REUSE_CANDIDATE_PENDING_ARTISTIC_REVIEW_AND_RIGHTS"
+          else:
+              next_action="COMPARE_SOURCE_RECIPES_BEFORE_ANY_RENDER"
+          state={"schema":"artvision-coordinator-v01","audit_run":46111802898,"audit_jobs":{"total":len(audit),"completed":sum(x["status"]=="completed" for x in audit),"successful":sum(x.get("conclusion")=="success" for x in audit)},"pilot_run":46114542819,"pilot_status":run["status"],"pilot_conclusion":run.get("conclusion"),"verified_files":len(actual),"decisions":decisions,"next_action":next_action,"case_ids":[x["id"] for x in cases],"artistic_approval":False,"publication_authorized":False,"paid_calls":0,"scope":"diagnostic branch only; no automatic workflow edits in v0.1"}
+          # Deterministic state: no timestamp-only changes or repeat writes.
+          assert not state["artistic_approval"] and not state["publication_authorized"]
+          assert state["paid_calls"]==0
+          if state!=old:
+              statefile.write_text(json.dumps(state,indent=2,sort_keys=True)+"\n")
+          (p/"checkpoint.json").write_text(json.dumps(state,indent=2,sort_keys=True)+"\n")
+          print("COORDINATOR_STATE "+json.dumps(state),flush=True)
+          PY
+      - name: Persist checkpoint only if evidence changed
+        run: |
+          set -e
+          test "$(git branch --show-current)" = diagnostics/apify-auth-20261127
+          git add -- research/artvision_coordinator_checkpoint_v01.json
+          if git diff --cached --quiet; then
+            echo "No state change; no commit"
+          else
+            git config user.name "artvision-diagnostic-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Checkpoint: actual recovery evidence [skip ci]"
+            git push origin HEAD:refs/heads/diagnostics/apify-auth-20261127
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artvision-coordinator-evidence
+          path: coordinator-evidence/checkpoint.json
+          retention-days: 30
