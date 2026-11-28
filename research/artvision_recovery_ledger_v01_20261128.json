@@ -150,9 +150,29 @@
       "id": "coordinator-spilliaert-unconditional-reset",
       "source": ".github/workflows/artvision-self-improving-coordinator-v01.yml",
       "evidence": "cases[1].update unconditionally writes SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED and VERIFY_EXISTING_V11_RUN_AND_ARTIFACT_BEFORE_REMAKE; could regress later evidence states.",
-      "status": "CONFIRMED_CODE_PATH_FIX_NOT_APPLIED",
-      "next_action": "Test a monotonic state transition against a case carrying later evidence; do not edit workflow trigger path until Actions quota is verified.",
-      "run_verification": "fetch_commit_workflow_runs returned no PR-triggered runs for 53cc950a17b14084e373e5647110ea22db7860d4 or b81778abc9a9b960305beafb2b08b5083a56efc2; this API cannot establish absence of push runs."
+      "status": "ISOLATED_REGRESSION_TEST_PASS_INTEGRATION_PENDING",
+      "next_action": "Verify Actions quota before any change to trigger path; test actual coordinator on isolated inputs, including real persisted ledger, before integration. No automatic rollout.",
+      "run_verification": "fetch_commit_workflow_runs returned no PR-triggered runs for 53cc950a17b14084e373e5647110ea22db7860d4 or b81778abc9a9b960305beafb2b08b5083a56efc2; this API cannot establish absence of push runs.",
+      "regression": {
+        "script": "research/artvision_coordinator_state_regression_v01.py",
+        "commit": "46f20cb7d56a0746276f8c84358f747db94e7c5b",
+        "blob": "bc38ed2af10164bef29bc64be75a249681d4bc8d",
+        "sha256": "a4297207a20b658b2b1c5b0635516d4e10d9162fadc3d63f9f71143768f7142d",
+        "baseline_workflow_blob": "a08bf88c5136299fe4e381a0a6c77fe7e509c73e",
+        "result": "STATE_REGRESSION old_failures=5/6 candidate_pass=6/6; fixtures only, no live integration",
+        "test_scope": "Python local execution; synthetic state fixtures; no real media or end-to-end Actions run",
+        "checks": {
+          "canonical_source_hashes_match": "PASS",
+          "preserve_existing_case_fields": "PASS_FIXTURES",
+          "idempotence": "PASS_FIXTURES",
+          "workflow_integration": "NON VALUTATO",
+          "artistic_review": "NON VALUTATO",
+          "rights": "NON VALUTATO"
+        },
+        "paid_calls": 0,
+        "workflow_changed": false,
+        "rendered_mp4": false
+      }
     }
   ]
 }
