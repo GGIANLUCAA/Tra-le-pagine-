@@ -16,6 +16,17 @@ jobs:
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
+      - name: Preflight FFmpeg tools before any media download
+        run: |
+          set -e
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          command -v ffmpeg
+          command -v ffprobe
       - name: Compare exact assets and propose minimum intervention
         run: |
           set -e
@@ -94,6 +105,8 @@ jobs:
           report={"schema":"artvision-recovery-pilot-v1","case_id":case["id"],"files":results,"comparisons":comparisons,"exact_alias_previously_verified":case["candidates"][1]["exact_alias"],"artistic_review":"NOT_PERFORMED","music_rights":"UNVERIFIED","publish_authorized":False,"master_changed":False,"new_render":False,"new_paid_api_calls":0,"limits":"2fps low-resolution RGB comparison is not artistic review, and encoded stream hash is not proof of identical presentation timing. No re-export or audio substitution until source rights and listening are verified."}
           (out/"piranesi-recovery.json").write_text(json.dumps(report,indent=2))
           print("RECOVERY_SUMMARY "+json.dumps({"measured":sum(x["status"]=="MEASURED" for x in results),"decisions":[x["decision"] for x in comparisons],"publish_authorized":False}),flush=True)
+          if any(x["status"]!="MEASURED" for x in results):
+              raise SystemExit("Required comparison evidence incomplete")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
