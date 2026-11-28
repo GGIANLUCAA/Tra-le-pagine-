@@ -78,7 +78,7 @@
       "status": "SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED",
       "type": "title_layout",
       "evidence": "docs/REGOLE_ATTIVE.md V356 owner-reported cut title; check for existing corrected version first",
-      "next_action": "VERIFY_EXISTING_V11_RUN_AND_ARTIFACT_BEFORE_REMAKE",
+      "next_action": "Locate existing actual V1.1 MP4 with SHA and real artwork covers; template artifact checked, do not download again. Verify rendered glyphs including shadows and rights before any remake.",
       "source_recipe": "tools/artvision_spilliaert_v1_owner_style.py",
       "source_launch": "queue/artvision_spilliaert_v11_fix_launch_20261122.json",
       "source_workflow": ".github/workflows/artvision-spilliaert-v11-design-fix.yml",
@@ -105,7 +105,84 @@
           "no_render": true,
           "paid_calls": 0
         }
-      ]
+      ],
+      "visual_test_evidence": {
+        "run": 45020283171,
+        "artifact": 14753950150,
+        "artifact_sha256": "1edeca6fc985bffc3fc3765ecb742e033fd24160a89185fe8edd6d51a3875259",
+        "verified_zip": true,
+        "inspection": "Four actual still images visually inspected; test-only RGB title overlays on flat gray, covers have placeholder artwork rectangle; not exported film.",
+        "samples": [
+          {
+            "file": "SPILLIAERT_title_1080x1920.png",
+            "sha256": "3ba7a7f57a17486ce4854c63192248d57e42d4004842cc4ca3c4f6d4ab7f45ef",
+            "size": [
+              1080,
+              1920
+            ],
+            "visible_bright_pixels_bbox": [
+              194,
+              1175,
+              887,
+              1371
+            ],
+            "left_fraction": 0.1796,
+            "right_fraction": 0.1787,
+            "top_fraction": 0.612,
+            "bottom_fraction": 0.7141
+          },
+          {
+            "file": "SPILLIAERT_title_720x1280.png",
+            "sha256": "baae94b8650fdc721d9d61c896011d61a85b9a4025b1cf2e05bbc22dc7b9a2c1",
+            "size": [
+              720,
+              1280
+            ],
+            "visible_bright_pixels_bbox": [
+              129,
+              775,
+              591,
+              912
+            ],
+            "left_fraction": 0.1792,
+            "right_fraction": 0.1792,
+            "top_fraction": 0.6055,
+            "bottom_fraction": 0.7125
+          },
+          {
+            "file": "SPILLIAERT_cover_1350.jpg",
+            "sha256": "b3e66a3ae26bf0e71910e326b4d30ff069760a60e92689127a7faf926a0a82b4",
+            "size": [
+              1080,
+              1350
+            ],
+            "artwork": "PLACEHOLDER"
+          },
+          {
+            "file": "SPILLIAERT_cover_1920.jpg",
+            "sha256": "95425b7da2770bce1ae2516bcda0278aec2d5e1cacf9f057af7a2a39e8ee77ec",
+            "size": [
+              1080,
+              1920
+            ],
+            "artwork": "PLACEHOLDER"
+          }
+        ],
+        "measurement_method": "RGB max channel >100 on flat dark background; bright glyph pixels only, not shadow bounds. Visually no cropped letters in samples; title wraps to two lines.",
+        "checks": {
+          "canonical_source_hashes_match": "PASS",
+          "V356_sample_visible_text": "PASS_SAMPLE_ONLY",
+          "V356_sample_bright_glyph_margins": "PASS_SAMPLE_ONLY",
+          "V356_shadow_bounds": "NON VALUTATO",
+          "actual_export": "NON VALUTATO",
+          "final_cover": "NON VALUTATO",
+          "audio": "NON VALUTATO",
+          "rights": "NON VALUTATO",
+          "publication_authorized": false
+        },
+        "paid_calls": 0,
+        "rendered_mp4": false
+      }
     },
     {
       "id": "bosch-giardino-v21",
