@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: visionvideo-audio-acquisition-review
   cancel-in-progress: false
@@ -19,6 +20,13 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: research
+      - name: Recover first 13 verified originals
+        uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46084233538
+          github-token: ${{ github.token }}
+          path: audio-prior
       - name: Ensure audio validation tools before acquiring files
         shell: bash
         run: |
@@ -40,7 +48,9 @@ jobs:
           wiki_limited=threading.Event()
           root=pathlib.Path('audio-review')
           root.mkdir(exist_ok=True)
-          manifest=json.loads(pathlib.Path('research/visionvideo_music_clearance_review_v2_20261128.json').read_text())
+          manifest=json.loads(pathlib.Path('research/visionvideo_music_operational_candidates_v3_20261128.json').read_text())
+          prior_root=pathlib.Path('audio-prior')
+          prior={r['id']:r for r in json.loads((prior_root/'report.json').read_text())['tracks'] if r.get('downloaded')}
           def norm(s): return re.sub(r'[^a-z0-9]','',s.lower())
           def fetch(url, limit):
               if not url.startswith('https://'): raise ValueError('HTTPS required')
@@ -60,6 +70,13 @@ jobs:
               row.update(approved=False,downloaded=False,full_listening_verified=False,platform_preflight_verified=False,errors=[])
               if not t.get('license_verified_documentary') or not t.get('review_20261128','').startswith(('DOCUMENTED','CC_BY')):
                   row['status']='HELD_OR_PENDING_RIGHTS'; return row
+              if t['id'] in prior:
+                  p=prior[t['id']]
+                  old=prior_root/p['file']
+                  data=old.read_bytes()
+                  if hashlib.sha256(data).hexdigest()!=p['sha256']: raise ValueError('prior original hash mismatch')
+                  (root/p['file']).write_bytes(data)
+                  return dict(p, reuse_verified_sha256=True)
               urls=[]
               if t.get('official_audio_url'): urls.append(t['official_audio_url'])
               pinned={1:'https://www.scottbuckley.com.au/library/wp-content/uploads/2023/01/TheLongDark.mp3',3:'https://www.scottbuckley.com.au/library/wp-content/uploads/2026/04/Convergence.mp3'}
@@ -79,7 +96,61 @@ jobs:
                       for u in parser.urls:
                           u=urllib.parse.urljoin(final,html.unescape(u))
                           filename=urllib.parse.unquote(urllib.parse.urlsplit(u).path.rsplit('/',1)[-1])
-                          if re.search(r'\.(mp3|ogg|oga|wav|flac|m4a)$',filename,re.I) and norm(t['title']) in norm(filename):
+                          if re.search(r'\.(mp3|ogg|oga|wav|flac|m4a)
+                              urls.append(u)
+                      if 'freemusicarchive.org' in urllib.parse.urlsplit(source).hostname:
+                          for raw in re.findall(r'https?[^\s"<>]+',html.unescape(page.decode('utf-8','replace')).replace('\\/','/')):
+                              u=raw.split('?')[0]
+                              name=urllib.parse.unquote(urllib.parse.urlsplit(u).path.rsplit('/',1)[-1])
+                              if urllib.parse.urlsplit(u).hostname=='files.freemusicarchive.org' and u.lower().endswith('.mp3') and norm(t['title']) in norm(name): urls.append(u)
+                  except Exception as e: row['errors'].append('source '+str(e))
+              for u in dict.fromkeys(urls):
+                  dest=None
+                  try:
+                      if 'wikimedia.org' in urllib.parse.urlsplit(u).hostname:
+                          with wiki_lock:
+                              if wiki_limited.is_set(): raise ValueError('Wikimedia rate limited: deferred without retry')
+                              try: data,final,mime=fetch(u,40000000)
+                              except urllib.error.HTTPError as e:
+                                  if e.code==429: wiki_limited.set()
+                                  raise
+                      else: data,final,mime=fetch(u,40000000)
+                      if len(data)<10000 or 'text/html' in mime: raise ValueError('not an audio file')
+                      ext=pathlib.Path(urllib.parse.urlsplit(final).path).suffix.lower()
+                      if ext not in ('.mp3','.ogg','.oga','.wav','.flac','.m4a'): ext='.audio'
+                      dest=root/('%02d-original'%t['id']+ext)
+                      dest.write_bytes(data)
+                      probe=subprocess.run(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(dest)],check=True,capture_output=True,text=True,timeout=30)
+                      info=json.loads(probe.stdout)
+                      if not any(s.get('codec_type')=='audio' for s in info['streams']): raise ValueError('missing audio stream')
+                      duration=float(info['format']['duration'])
+                      if not 10<=duration<=1800: raise ValueError('implausible duration')
+                      subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(dest),'-map','0:a:0','-f','null','-'],check=True,capture_output=True,timeout=90)
+                      volume=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',str(dest),'-af','volumedetect','-f','null','-'],capture_output=True,text=True,timeout=90)
+                      row.update(status='ACQUIRED_DECODED_LISTENING_AND_RIGHTS_RECHECK_PENDING',downloaded=True,sha256=hashlib.sha256(data).hexdigest(),bytes=len(data),duration_s=duration,original_url=final,file=dest.name,probe=info,volume=[line.strip() for line in volume.stderr.splitlines() if 'mean_volume:' in line or 'max_volume:' in line])
+                      return row
+                  except Exception as e:
+                      row['errors'].append(str(e)[:300])
+                      if dest and dest.exists(): dest.unlink()
+              if not urls: row['errors'].append('No exact authorized download URL resolved')
+              row['status']='ACQUISITION_BLOCKED'; return row
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              rows=list(pool.map(acquire,manifest['tracks']))
+          result={'total':len(rows),'downloaded':sum(r['downloaded'] for r in rows),'approved':0,'tracks':rows,'notes':'No publication or paid APIs. Successful decoding does not verify recording identity, listening, musical cues, or Meta claim status. No automatic approval.'}
+          (root/'report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          (root/'CREDITS.txt').write_text('\n'.join(f"{r['file']} | {r['title']} — {r['artist']} | {r['license_evidence_label']} | {r['source']} | {r.get('license_url') or ''} | original unchanged" for r in rows if r['downloaded']))
+          print(json.dumps({k:v for k,v in result.items() if k!='tracks'}))
+          for row in rows:
+              print('AUDIO_RESULT '+json.dumps({k:row.get(k) for k in ('id','title','status','errors','sha256','bytes','duration_s')},ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          path: audio-review/
+          retention-days: 30
+          if-no-files-found: error
+,filename,re.I) and norm(t['title']) in norm(filename):
                               urls.append(u)
                   except Exception as e: row['errors'].append('source '+str(e))
               for u in dict.fromkeys(urls):
