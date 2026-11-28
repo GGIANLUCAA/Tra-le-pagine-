@@ -32,6 +32,26 @@ jobs:
           test -s research/artvision_rule_guard_checkpoint_v01.json
           mkdir -p coordinator-evidence
           cp research/artvision_rule_guard_checkpoint_v01.json coordinator-evidence/rule-guard.json
+      - name: Test operation rule contract and assess actual recovery evidence
+        run: |
+          set -e
+          python3 research/artvision_operation_contract_v01.py
+          python3 - <<'PY'
+          import json,pathlib,sys
+          sys.path.insert(0,"research")
+          from artvision_operation_contract_v01 import assess
+          p=pathlib.Path("coordinator-evidence")
+          guard=json.loads((p/"rule-guard.json").read_text())
+          ledger=json.loads(pathlib.Path("research/artvision_recovery_ledger_v01_20261128.json").read_text())
+          case=ledger["cases"][0]
+          plan={"format":"cinema_standard","operation":"recovery_review","baseline_sha256":case["baseline"]["sha256"],"rule_source_commit":guard["source_commit"],"publish":False,"overwrite_master":False,"new_paid_calls":False,"checks":{}}
+          # Technical comparison is real; no rule gets an invented artistic PASS.
+          report=assess(plan,guard)
+          report["case_id"]=case["id"]
+          (p/"operation-contract.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("LIVE_OPERATION_CONTRACT "+json.dumps(report),flush=True)
+          assert not report["render_authorized"] and not report["publication_authorized"]
+          PY
       - name: Read current evidence and choose one bounded next action
         env:
           GH_TOKEN: ${{ github.token }}
@@ -118,4 +138,5 @@ jobs:
           path: |
             coordinator-evidence/checkpoint.json
             coordinator-evidence/rule-guard.json
+            coordinator-evidence/operation-contract.json
           retention-days: 30
