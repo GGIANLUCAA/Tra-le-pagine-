@@ -1,0 +1,39 @@
+name: AutoPilot Memory pilot (offline)
+on:
+  push:
+    branches:
+      - feature/autopilot-free-pilot-20261128
+    paths:
+      - '.github/workflows/autopilot-memory-pilot-v1.yml'
+      - 'autopilot/pilot/checkpoint.json'
+permissions:
+  contents: read
+concurrency:
+  group: autopilot-memory-pilot-v1
+  cancel-in-progress: false
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            src/autopilot_free_pilot_v1.py
+            src/autopilot_memory_pilot_v1.py
+            autopilot/pilot
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Seed checkpoint in separate process
+        run: python3 src/autopilot_memory_pilot_v1.py seed /tmp/autopilot-memory.json
+      - name: Resume and test duplicate and terminal events
+        run: python3 src/autopilot_memory_pilot_v1.py resume /tmp/autopilot-memory.json
+      - name: Check versioned checkpoint when present
+        run: |
+          if test -f autopilot/pilot/checkpoint.json; then
+            python3 src/autopilot_memory_pilot_v1.py inspect autopilot/pilot/checkpoint.json
+            cmp /tmp/autopilot-memory.json autopilot/pilot/checkpoint.json
+            echo VERSIONED_CHECKPOINT_MATCH
+          else
+            echo NO_VERSIONED_CHECKPOINT_YET
+          fi
