@@ -213,13 +213,49 @@
     },
     {
       "id": "waterhouse-shalott-critico",
-      "status": "ARTISTIC_REVIEW_PENDING",
+      "status": "EXACT_EXPORT_VERIFIED_PARTIAL_VISUAL_REVIEW_RIGHTS_PENDING",
       "type": "narrative_voice_and_sync",
       "baseline": {
         "name": "WATERHOUSE_THE_LADY_OF_SHALOTT_CRITICO_STANDARD_V156_REVIEW.mp4",
         "sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028"
       },
-      "next_action": "recover script, voice stem and scene cues, compare Museum V164 and inspect voice and visual alignment"
+      "next_action": "Recover Museum V164 evidence and compare actual AAC; verify rights, full listening and motion before any correction. Do not redownload V156 if verified local bytes remain.",
+      "evidence": {
+        "run": 41872003752,
+        "artifact": 13344289054,
+        "artifact_sha256": "2eb64962cdf806a3e573b497620dd47e82e45bacf835614a4478e78d2b230541",
+        "mp4_sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028",
+        "voice_sha256": "f5343459e33ba3be911c659bf7d678a6fecf1ffbdd0f11aa2bb538fa7bb1178c",
+        "full_decode": "PASS_LOCAL",
+        "duration": 113.35,
+        "fps": 20,
+        "resolution": [
+          720,
+          1280
+        ],
+        "asr_match": 0.9338842975206612,
+        "visual_review": "20 sampled frames actually inspected; 0/1 title and whole painting, 5/7 woman, 15/25 whole, 35/45 face, 55 chain, 65 textile, 75/85 candles, 95 bow, 101.35/106.35/108.35 whole, 110.35/112.35/113.25 title and whole. Semantic progression consistent with script order, exact speech sync not verified. Large dark margins in whole views; no automatic defect.",
+        "script_review": "Exact Italian script recovered; social draft English, no hashtags, explicitly private. Historical voice Gacrux; not a new Critico template under V349.",
+        "rights": "Original dossier explicitly pending UK reproduction/commercial territorial review; no render authorized.",
+        "checks": {
+          "canonical_hashes": "PASS",
+          "integrity": "PASS",
+          "opening": "PARTIAL",
+          "title": "PARTIAL",
+          "cover": "NON VALUTATO",
+          "narration": "PARTIAL_TEXT_ONLY",
+          "accuracy": "NON VALUTATO",
+          "voice": "NON VALUTATO",
+          "sync": "NON VALUTATO",
+          "motion": "NON VALUTATO",
+          "music": "NON VALUTATO",
+          "finale": "PARTIAL",
+          "social": "DRAFT_ONLY",
+          "rights": "PENDING",
+          "publication": "NOT_AUTHORIZED"
+        },
+        "paid_calls": 0
+      }
     }
   ],
   "process_findings": [
