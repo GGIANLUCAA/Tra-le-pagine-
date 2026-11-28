@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "observation",
+    "format": "cinema_standard",
+    "rule_source_commit": "dbeeb4d1031d8061055f8ae6f1c0892558919df7",
+    "auto_approved": false,
+    "publication_authorized": false,
+    "video_sha256": "8e8d960cdd3ad9299d5d5771f41f80e5a5493f00ce7995026cf6ad38c531143e",
+    "evidence_ref": "GitHub run 46114542819; exact file SHA and measurements",
+    "inspection": "technical_only",
+    "strengths": [],
+    "findings": [
+      {
+        "issue_id": "low_mix_alert",
+        "severity": "major",
+        "status": "observed",
+        "problem": "Integrated audio measures -61 LUFS, well below Cinema reference; artistic suitability unreviewed",
+        "evidence": "Verified FFmpeg EBU R128 measurement for exact file; alternative versions -14.9 LUFS with different images",
+        "next_change": "Recover exact licensed stems and source recipe; compare without substituting visual stream automatically",
+        "verification": "Measure corrected audio, preserve intended visual timeline, obtain actual listening and rights review",
+        "cause_key": "audio_level_unresolved_cause",
+        "at_second": 0
+      }
+    ],
+    "event_id": "6db7110b672bdbbdedc34b97f3b39656b2c69e3d7d487f8beba917c18aa998d3"
+  },
+  {
+    "kind": "observation",
+    "format": "cinema_standard",
+    "rule_source_commit": "dbeeb4d1031d8061055f8ae6f1c0892558919df7",
+    "auto_approved": false,
+    "publication_authorized": false,
+    "video_sha256": "57ec493478c5f4a0c1a35cd336df7b157bf557a17efb1eca4fdeba49def95660",
+    "evidence_ref": "GitHub run 41873893341 artifact 13344664433; sampled frame review in recovery ledger",
+    "inspection": "sampled_frames",
+    "strengths": [
+      {
+        "technique": "Meaningful details of the authentic painting",
+        "evidence": "Sampled face, smoke, sickle, cauldron, circle and ravens; ordered sequence reads coherently",
+        "scope": "single sampled Cinema Standard review; not a social success claim"
+      }
+    ],
+    "findings": [
+      {
+        "issue_id": "regular_pacing",
+        "severity": "minor",
+        "status": "hypothesis",
+        "problem": "Eight equal 4.6-second detail shots may create repetitive pacing",
+        "evidence": "Renderer and sampled review; full-speed artistic assessment pending",
+        "next_change": "Compare adaptive shot duration privately after rights and listening verification",
+        "verification": "Blind before/after review, full-speed and cue alignment",
+        "cause_key": "fixed_detail_duration",
+        "at_second": 2.8
+      }
+    ],
+    "event_id": "c5b27ab7967972eb0d79ab827c775ac059c366de2e846c2e120e9f457e96de3c"
+  }
+]
