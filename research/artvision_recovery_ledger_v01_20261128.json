@@ -15,7 +15,7 @@
   "cases": [
     {
       "id": "piranesi-carceri-v6-audio",
-      "status": "COMPARISON_PENDING",
+      "status": "TECH_COMPARISON_COMPLETE_ARTISTIC_AND_RIGHTS_PENDING",
       "type": "audio_and_version_recovery",
       "baseline": {
         "name": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6__247369239.mp4",
@@ -35,17 +35,53 @@
           "exact_alias": "ArtVision_Piranesi_Carceri_Cinema_V6.mp4"
         }
       ],
-      "next_action": "compare exact encoded video stream hashes, sampled RGB frame differences and audio; reuse existing version if appropriate, no re-render without need",
-      "attempts": 0,
+      "next_action": "COMPARE_SOURCE_RECIPES_BEFORE_ANY_RENDER",
+      "attempts": 2,
       "rights_status": "UNVERIFIED",
-      "artistic_status": "NOT_REVIEWED"
+      "artistic_status": "NOT_REVIEWED",
+      "evidence_run": 46114542819,
+      "comparison_evidence": [
+        {
+          "baseline": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6__247369239.mp4",
+          "candidate": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6__246301878.mp4",
+          "decision": "AUDIO_BETTER_BUT_VISUAL_EQUIVALENCE_UNPROVEN",
+          "encoded_video_stream_identical": false,
+          "encoded_audio_stream_identical": false,
+          "duration_delta_s": 0.1,
+          "sample_pairs": 296,
+          "baseline_frames": 296,
+          "candidate_frames": 296,
+          "sample_rgb_mae_median": 0.5059,
+          "sample_rgb_mae_p95": 66.1156,
+          "sample_rgb_mae_max": 77.8193,
+          "lufs_delta": 46.1
+        },
+        {
+          "baseline": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6__247369239.mp4",
+          "candidate": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6__259319285.mp4",
+          "decision": "AUDIO_BETTER_BUT_VISUAL_EQUIVALENCE_UNPROVEN",
+          "encoded_video_stream_identical": false,
+          "encoded_audio_stream_identical": false,
+          "duration_delta_s": 0.1,
+          "sample_pairs": 296,
+          "baseline_frames": 296,
+          "candidate_frames": 296,
+          "sample_rgb_mae_median": 0.6691,
+          "sample_rgb_mae_p95": 54.9877,
+          "sample_rgb_mae_max": 57.184,
+          "lufs_delta": 46.1
+        }
+      ]
     },
     {
       "id": "spilliaert-v1-title",
-      "status": "SOURCE_RECOVERY_PENDING",
+      "status": "SOURCE_RECIPE_LOCATED_EXPORT_UNVERIFIED",
       "type": "title_layout",
       "evidence": "docs/REGOLE_ATTIVE.md V356 owner-reported cut title; check for existing corrected version first",
-      "next_action": "find source recipe and existing V1.1; title safe-zone helper; preserve all other artistic choices"
+      "next_action": "VERIFY_EXISTING_V11_RUN_AND_ARTIFACT_BEFORE_REMAKE",
+      "source_recipe": "tools/artvision_spilliaert_v1_owner_style.py",
+      "source_launch": "queue/artvision_spilliaert_v11_fix_launch_20261122.json",
+      "source_workflow": ".github/workflows/artvision-spilliaert-v11-design-fix.yml"
     },
     {
       "id": "bosch-giardino-v21",
