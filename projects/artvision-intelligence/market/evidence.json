@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-28.1",
+  "version": "2026-11-28.2",
   "source_commit": "5e4ff40bcb677ed3882949c41b078b755e65787f",
   "documents": [
     {
@@ -143,6 +143,33 @@
       "median_scene_seconds": 5.1,
       "intro_seconds": 4.6,
       "limits": "five monographs, not all renderers"
+    },
+    {
+      "id": "av-expanded",
+      "run": 46111435560,
+      "n": 25,
+      "own_n": 2,
+      "tertiles": {
+        "upper": {
+          "n": 8,
+          "views_median": 49262,
+          "motion_p50_median": 0,
+          "near_static_median": 0.889,
+          "first_cut_median": 6.800000000000001,
+          "cuts_per_min_median": 6.37,
+          "duration_median": 66.22
+        },
+        "lower": {
+          "n": 8,
+          "views_median": 9190.5,
+          "motion_p50_median": 1.6205,
+          "near_static_median": 0,
+          "first_cut_median": 8.85,
+          "cuts_per_min_median": 3.5300000000000002,
+          "duration_median": 57.215
+        }
+      },
+      "limits": "selected Instagram cohort; unequal age; motion diagnostic only, never a hard target"
     }
   ],
   "hypotheses": [
@@ -170,6 +197,15 @@
         "packaging"
       ],
       "state": "candidate"
+    },
+    {
+      "id": "H04",
+      "technique": "Test intentional holds alternating with semantically motivated moves; compare same assets and review whole film.",
+      "evidence": [
+        "av-expanded",
+        "legacy-repetition"
+      ],
+      "state": "candidate"
     }
   ],
   "restrictions": [
@@ -178,5 +214,6 @@
     "no social auto-publish",
     "no causal claim from observational data",
     "no music cleared by popularity"
-  ]
+  ],
+  "readback_file": "market/readback.json"
 }
