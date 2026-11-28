@@ -1,0 +1,161 @@
+name: Video Library Studio full catalog and editorial diagnostics
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionvideo-site-editorial-audit-20261128.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Inventory live site and check catalog against file listing
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, pathlib, collections
+          root="https://video-library-studio.600led.workers.dev"
+          def get(path):
+              req=urllib.request.Request(root+path,headers={"User-Agent":"ArtVision owner read-only catalog audit"})
+              with urllib.request.urlopen(req,timeout=60) as r:
+                  return json.load(r)
+          rawcat=get("/api/catalog");rawfiles=get("/api/files")
+          cat=rawcat["items"];files=rawfiles
+          if not isinstance(cat,list) or not isinstance(files,list):raise ValueError("unexpected schema")
+          def name(x):return x.get("key") or x.get("name")
+          catmap={name(x):x for x in cat if isinstance(x,dict) and name(x)}
+          filemap={name(x):x for x in files if isinstance(x,dict) and name(x)}
+          mp4={n:x for n,x in filemap.items() if isinstance(n,str) and n.lower().endswith(".mp4")}
+          rows=[]
+          for n,c in catmap.items():
+              if not isinstance(n,str) or not n.lower().endswith(".mp4"):continue
+              f=mp4.get(n)
+              size=(f or {}).get("size")
+              status="AVAILABLE_LISTED" if c.get("available") is True and f is not None else "NOT_CONFIRMED_AVAILABLE"
+              rows.append({"name":n,"size":size,"status":status,"title":c.get("title"),"category":c.get("category") or c.get("series") or c.get("project"),"modified":(f or {}).get("uploaded") or (f or {}).get("lastModified") or c.get("updatedAt") or ""})
+          candidates=[r for r in rows if r["status"]=="AVAILABLE_LISTED"]
+          summary={"catalog_entries":len(cat),"unique_catalog_keys":len(catmap),"file_entries":len(files),"mp4_file_keys":len(mp4),"catalog_mp4_keys":len(rows),"available_mp4_listed":len(candidates),"not_confirmed_mp4":len(rows)-len(candidates),"mp4_outside_catalog":len(set(mp4)-set(catmap)),"known_total_bytes":sum(r["size"] for r in candidates if isinstance(r["size"],int)),"category_counts":dict(collections.Counter(str(r["category"]) for r in candidates)),"catalog_schema_keys":list(cat[0].keys()) if cat else [],"file_schema_keys":list(files[0].keys()) if files else []}
+          p=pathlib.Path("site-audit");p.mkdir()
+          (p/"inventory.json").write_text(json.dumps({"summary":summary,"rows":rows},ensure_ascii=False,indent=2))
+          print("SITE_INVENTORY "+json.dumps(summary,ensure_ascii=True),flush=True)
+          for r in sorted(candidates,key=lambda x:(str(x["modified"]),x["name"]),reverse=True)[:12]:print("SITE_EXAMPLE "+json.dumps(r,ensure_ascii=True),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-editorial-inventory
+          path: site-audit/
+          retention-days: 30
+  first_batch:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-editorial-inventory
+          path: site-audit
+      - name: Ensure audiovisual tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Analyze first stratified batch of actual site videos
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.parse,pathlib,tempfile,subprocess,re,statistics,hashlib,concurrent.futures,collections
+          root="https://video-library-studio.600led.workers.dev"
+          p=pathlib.Path("site-audit")
+          data=json.loads((p/"inventory.json").read_text())
+          eligible=[r for r in data["rows"] if r["status"]=="AVAILABLE_LISTED" and isinstance(r["size"],int) and 1024<=r["size"]<=100000000]
+          def group(r):
+              n=r["name"].lower()
+              if "critico" in n:return "critico"
+              if "museum" in n:return "museum"
+              if "cinema" in n or "artvision" in n:return "cinema_or_artvision"
+              return "other"
+          buckets=collections.defaultdict(list)
+          for r in sorted(eligible,key=lambda x:(str(x["modified"]),x["name"]),reverse=True):buckets[group(r)].append(r)
+          chosen=[];total=0
+          while any(buckets.values()) and len(chosen)<16:
+              for g in sorted(buckets):
+                  if not buckets[g] or len(chosen)>=16:continue
+                  r=buckets[g].pop(0)
+                  if total+r["size"]>850000000:continue
+                  chosen.append(r);total+=r["size"]
+          print("BATCH_SCOPE "+json.dumps({"selected":len(chosen),"bytes_budget":total,"groups":dict(collections.Counter(group(r) for r in chosen))}),flush=True)
+          def ff(a,t=120):return subprocess.run(a,capture_output=True,check=True,timeout=t)
+          def result(r):
+              n=r["name"];out={"name":n,"group":group(r),"title":r.get("title"),"status":"FAIL","defects":[],"strengths":[],"review_alerts":[]}
+              try:
+                  with tempfile.TemporaryDirectory() as d:
+                      f=pathlib.Path(d)/"master.mp4"
+                      u=root+"/download/"+urllib.parse.quote(n,safe="")
+                      req=urllib.request.Request(u,headers={"User-Agent":"ArtVision owner read-only audiovisual QA"})
+                      h=hashlib.sha256();size=0
+                      with urllib.request.urlopen(req,timeout=40) as response,f.open("wb") as w:
+                          if not response.geturl().startswith(root+"/"):raise ValueError("unexpected redirect")
+                          if response.status!=200:raise ValueError("HTTP "+str(response.status))
+                          while True:
+                              b=response.read(1024*1024)
+                              if not b:break
+                              size+=len(b)
+                              if size>r["size"] or size>100000000:raise ValueError("file exceeds declared size")
+                              h.update(b);w.write(b)
+                      if size!=r["size"]:raise ValueError("size mismatch")
+                      probe=json.loads(ff(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(f)]).stdout)
+                      v=next(x for x in probe["streams"] if x.get("codec_type")=="video")
+                      dur=float(probe["format"]["duration"]);w=v["width"];ht=v["height"]
+                      audio=any(x.get("codec_type")=="audio" for x in probe["streams"])
+                      out.update(bytes=size,sha256=h.hexdigest(),duration_s=round(dur,2),resolution=[w,ht],fps=v.get("avg_frame_rate"),video_codec=v.get("codec_name"),audio=audio)
+                      out["strengths"].append("file_size_matches_live_listing")
+                      ff(["ffmpeg","-v","error","-xerror","-threads","1","-i",str(f),"-f","null","-"],180)
+                      out["strengths"].append("complete_decode_pass")
+                      if abs(w/ht-9/16)<.005:out["strengths"].append("vertical_9_16")
+                      else:out["review_alerts"].append("not_9_16_check_intended_format")
+                      if dur<10:out["review_alerts"].append("under_10s_check_technical_clip")
+                      if not audio:out["defects"].append("no_audio_stream_check_intended_format")
+                      if not 0<dur<=600:
+                          out["review_alerts"].append("outside_deep_sampling_duration")
+                          out["status"]="DECODED_SAMPLING_DEFERRED";return out
+                      raw=ff(["ffmpeg","-v","error","-threads","1","-i",str(f),"-an","-vf","fps=4,scale=90:160,format=gray","-f","rawvideo","-pix_fmt","gray","-"]).stdout
+                      sz=14400;N=len(raw)//sz
+                      frames=[raw[i*sz:(i+1)*sz] for i in range(N)]
+                      delta=[sum(abs(x-y) for x,y in zip(a,b))/sz for a,b in zip(frames,frames[1:])]
+                      dark=[sum(x<24 for x in frame)/sz>.98 for frame in frames]
+                      tail=0
+                      for b in reversed(dark):
+                          if not b:break
+                          tail+=.25
+                      if tail>=.75:out["review_alerts"].append("near_black_tail_candidate")
+                      if delta:
+                          out.update(motion_median=round(statistics.median(delta),3),motion_first3=round(statistics.mean(delta[:12]),3),near_static_fraction=round(sum(x<.5 for x in delta)/len(delta),3),near_black_tail_s=tail)
+                      scene=ff(["ffmpeg","-hide_banner","-i",str(f),"-an","-vf","scale=180:-2,select='gt(scene,0.30)',showinfo","-f","null","-"]).stderr.decode(errors="replace")
+                      cuts=[float(x) for x in re.findall(r"pts_time:([0-9.]+)",scene) if 0<float(x)<dur]
+                      gaps=[b-a for a,b in zip([0]+cuts,cuts+[dur])]
+                      out.update(scene_candidates=cuts[:80],cuts_per_min=round(60*len(cuts)/dur,2),gap_median_s=round(statistics.median(gaps),2),gap_cv=round(statistics.pstdev(gaps)/statistics.mean(gaps),3))
+                      if len(gaps)>=5 and out["gap_cv"]<.15:out["review_alerts"].append("regular_cut_spacing_check_mechanical_rhythm")
+                      if audio:
+                          au=ff(["ffmpeg","-hide_banner","-i",str(f),"-vn","-af","ebur128=peak=true","-f","null","-"]).stderr.decode(errors="replace")
+                          x=re.findall(r"I:\s*(-?[0-9.]+) LUFS",au);out["lufs"]=float(x[-1]) if x else None
+                          x=re.findall(r"LRA:\s*([0-9.]+) LU",au);out["lra"]=float(x[-1]) if x else None
+                          x=re.findall(r"Peak:\s*(-?[0-9.]+) dBFS",au);out["peak_db_reported"]=float(x[-1]) if x else None
+                          if out["peak_db_reported"] is not None and out["peak_db_reported"]>-1.5:out["review_alerts"].append("peak_above_project_target")
+                          if out["lufs"] is not None and out["lufs"]<-25:out["review_alerts"].append("very_quiet_mix")
+                          if out["lufs"] is not None and -18<=out["lufs"]<=-14:out["strengths"].append("integrated_loudness_in_reference_range")
+                      out["status"]="TECH_MEASURED_ARTISTIC_REVIEW_REQUIRED"
+              except Exception as e:out["error"]=type(e).__name__+": "+str(e)[:160]
+              return out
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              rows=list(pool.map(result,chosen))
+          for r in rows:print("VIDEO_AUDIT "+json.dumps(r,ensure_ascii=True),flush=True)
+          summary={"tested":len(rows),"measured":sum(r["status"]=="TECH_MEASURED_ARTISTIC_REVIEW_REQUIRED" for r in rows),"deferred_sampling":sum(r["status"]=="DECODED_SAMPLING_DEFERRED" for r in rows),"failed":sum(r["status"]=="FAIL" for r in rows),"remaining_available":data["summary"]["available_mp4_listed"]-len(rows),"alerts":dict(collections.Counter(x for r in rows for x in r["review_alerts"])),"defects":dict(collections.Counter(x for r in rows for x in r["defects"])),"strengths":dict(collections.Counter(x for r in rows for x in r["strengths"])),"limits":"initial batch only; no human/AI audiovisual semantic review; no copyright or publication approval"}
+          (p/"batch01.json").write_text(json.dumps({"summary":summary,"rows":rows},ensure_ascii=False,indent=2))
+          print("BATCH_SUMMARY "+json.dumps(summary),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-editorial-batch01
+          path: site-audit/
+          retention-days: 30
