@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0-beta.1",
+  "scope": [
+    "cinema_standard",
+    "critico_standard"
+  ],
+  "publish": false,
+  "paid_calls": false,
+  "legacy_fallback": false,
+  "precedence": [
+    "P0 rights, authenticity, owner authorization and no spending",
+    "P1 authentic painting, approved identity and voice",
+    "P2 organic direction, adaptive timing and native quality",
+    "P3 evidence-led social experiments"
+  ],
+  "voice": "ElevenLabs Marco Romeo",
+  "quarantine": [
+    "Calmant",
+    "Kevin MacLeod",
+    "Incompetech"
+  ],
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "scores": {
+    "art": {
+      "direction": 20,
+      "fidelity": 20,
+      "audio": 20,
+      "naturalness": 15,
+      "research": 15,
+      "design": 10
+    },
+    "social": {
+      "opening": 20,
+      "retention": 20,
+      "subject": 15,
+      "emotion": 15,
+      "originality": 10,
+      "sharing": 10,
+      "followers": 10
+    }
+  },
+  "threshold": 80,
+  "priority": 90,
+  "metrics": [
+    "reach",
+    "average_watch_seconds",
+    "retention_3s",
+    "shares",
+    "saves",
+    "followers",
+    "nonfollower_reach"
+  ],
+  "windows_hours": [
+    24,
+    72,
+    168
+  ]
+}
