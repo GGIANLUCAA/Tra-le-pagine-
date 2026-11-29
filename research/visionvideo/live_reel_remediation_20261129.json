@@ -12,7 +12,8 @@
     "canal_publication_run": "46305154399",
     "canal_retirement_run": "46305569206",
     "waterhouse_provenance_run": "46307482855",
-    "waterhouse_audio_repair_run": "46309696823"
+    "waterhouse_audio_repair_run": "46309696823",
+    "waterhouse_credit_repair_run": "46315939196"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -122,12 +123,11 @@
       "id": "1533063841989751",
       "title": "Ulysses and the Sirens",
       "priority": 1,
-      "state": "PRESERVE_ORIGINAL_CREDIT_ONLY",
+      "state": "PRESERVE_ORIGINAL_CREDIT_VERIFIED",
       "issues": [
-        "peak exceeds project ceiling",
-        "missing music attribution in published caption"
+        "peak exceeds project ceiling"
       ],
-      "action": "Keep existing public Reel; candidate soundtrack remains private. Append only verified original credits. No remake absent substantial defect.",
+      "action": "Keep existing Reel; V2 remains private; only material defect warrants further revision.",
       "native_copyright_scan": "NO_RESULT",
       "provenance_check": {
         "run_id": 46307482855,
@@ -174,7 +174,13 @@
         "music_album": "https://chriszabriskie.com/cylinders/",
         "notes": "Exact Commons file marked faithful public-domain reproduction; NGV direct download terms request reproduction form for commercial use. Do not equate Commons PD-Art label with confirmed worldwide clearance. Music author's CC BY 4.0 and album track corroborated."
       },
-      "credit_repair_commit": "88d3a8c4f0be94d7730a61cffbec53ae35a3ae2d"
+      "credit_repair_commit": "88d3a8c4f0be94d7730a61cffbec53ae35a3ae2d",
+      "credit_repair": {
+        "run_id": 46315939196,
+        "readback": "Meta and Zernio",
+        "state": "VERIFIED_UPDATED",
+        "media_changed": false
+      }
     },
     {
       "id": "1786328802438055",
@@ -221,7 +227,7 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "EDITORIAL_REVIEW_PRIORITIZED_WATERHOUSE_CREDIT_UPDATE_PENDING",
+  "status": "WATERHOUSE_CREDIT_FIXED_BRUEGEL_EDITORIAL_REVIEW",
   "owner_priority_update": "29/11/2026: priority material audience-visible defects (missing/muted audio, unintelligible narration, broken playback, missing essential copy/credits, weak opening/directing, substantive errors). Do not remake merely for small peak/volume/silence deviations or precautionary quarantine alone on existing posts. Preserve rights gates for future exports and require concrete grounds and authorization for replacement.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
@@ -235,6 +241,7 @@
     "missing": 0,
     "independent_readback": "Zernio accounts_get_account_posts",
     "scope": "existing public posts; no republishing",
-    "remaining": "Verify specific reproduction, music and voice credits on both Bruegel posts"
+    "remaining": "Recover exact voice/music provenance of both Bruegel Reels",
+    "music_attribution_present": 6
   }
 }
