@@ -1,0 +1,112 @@
+name: VisioneVideo Canal in Autumn - private audio repair candidate
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-canal-audio-private-repair-20261129.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Recover original full HD master
+        uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_LESIDANER_CANAL_V1_COMPLETE
+          run-id: 45587315832
+          github-token: ${{ github.token }}
+          path: original
+      - name: Recover documented recording
+        uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Ensure tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Prepare separate Cinema audio replacement, no Meta calls
+        run: |
+          python3 - <<'PY'
+          import json,hashlib,zipfile,subprocess,re,math,os
+          from pathlib import Path
+          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          def run(*args):
+              return subprocess.run(list(args),capture_output=True,check=True,timeout=180)
+          def probe(p):
+              return json.loads(run('ffprobe','-v','error','-show_format','-show_streams','-of','json',str(p)).stdout)
+          def loud(p):
+              s=run('ffmpeg','-hide_banner','-nostats','-i',str(p),'-vn','-af','loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json','-f','null','-').stderr.decode()
+              j=json.loads(re.findall(r'\{[^{}]*"input_i"[^{}]*\}',s,re.S)[-1])
+              return {k:float(j[k]) for k in ('input_i','input_tp')}
+          def vhash(p):
+              return run('ffmpeg','-v','error','-i',str(p),'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-').stdout.decode().strip()
+          files=list(Path('original').rglob('ARTVISION_LESIDANER_CANAL_V1_COMPLETE.zip'))
+          assert len(files)==1
+          src=Path('source.mp4')
+          with zipfile.ZipFile(files[0]) as z:
+              assert z.testzip() is None
+              q=json.loads(z.read('QA.json'))
+              assert q['complete_ffmpeg_decode'] and q['artist']=='HENRI LE SIDANER'
+              assert q['source_proofs']['storm']['object_id']=='2011.73' and q['source_proofs']['storm']['license']=='CC0'
+              assert q['music']['title']=='Calmant'
+              src.write_bytes(z.read('ARTVISION_LESIDANER_CANAL_V361_FULLHD.mp4'))
+          assert sha(src)==q['fullhd_sha256']=='e6d16084df5fbc8e0a02baf3a0bd5980b34e1e66e604fe487acb21bcd95a8555'
+          root=Path('audio-review')
+          report=json.loads((root/'report.json').read_text())
+          matches=[r for r in report['tracks'] if r['id']==5 and r.get('downloaded') and r.get('artist')=='Chris Zabriskie' and r.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+          assert len(matches)==1
+          track=matches[0]
+          audio=root/track['file']
+          assert audio.is_file() and sha(audio)==track['sha256']=='fc6a97f8a1e47d22793819b73a0c4e2fb0969ffe6e064eaea2b3e6c0ce3f30ad'
+          source_probe=probe(src)
+          video=next(x for x in source_probe['streams'] if x['codec_type']=='video')
+          duration=float(video.get('duration') or source_probe['format']['duration'])
+          assert 45<=duration<=47 and video['width']==1080 and video['height']==1920
+          assert float(track['duration_s'])>=duration+1,'No loop or padding allowed'
+          out=Path('delivery');out.mkdir()
+          wav=Path('bed.wav')
+          # Original Cinema work: no narration per documented source; replace music only.
+          # Short fade-in; no unnecessary initial silence; leave time for a musical resolution.
+          run('ffmpeg','-v','error','-y','-i',str(audio),'-t',str(duration),'-af','afade=t=in:st=0:d=0.25,afade=t=out:st='+str(duration-3)+':d=3,loudnorm=I=-16:TP=-2.2:LRA=11','-ar','48000','-ac','2',str(wav))
+          dest=out/'CANAL_IN_AUTUMN_AUDIO_REVIEW_V2.mp4'
+          run('ffmpeg','-v','error','-y','-i',str(src),'-i',str(wav),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',str(dest))
+          run('ffmpeg','-v','error','-xerror','-i',str(dest),'-map','0','-f','null','-')
+          after=probe(dest); av=next(x for x in after['streams'] if x['codec_type']=='video'); aa=next(x for x in after['streams'] if x['codec_type']=='audio')
+          assert abs(float(av['duration'])-duration)<0.1 and abs(float(aa['duration'])-duration)<0.15
+          vh1,vh2=vhash(src),vhash(dest)
+          assert vh1==vh2
+          measurement=loud(dest)
+          assert -19<=measurement['input_i']<=-13 and measurement['input_tp']<=-1.5
+          qa={'status':'TECHNICAL_PASS_REVIEW_CANDIDATE_ONLY','published':False,'publication_clearance':False,'public_audio_mute_confirmed':False,'artistic_listening':'PENDING','territorial_platform_rights':'PENDING','source_run':45587315832,'source_sha256':sha(src),'candidate_sha256':sha(dest),'video_packets_identical':True,'video_duration_s':duration,'audio_duration_s':float(aa['duration']),'measurement':measurement,'bytes':dest.stat().st_size,'recording':{'title':'Cylinder Two','artist':'Chris Zabriskie','license':'CC BY 4.0','source':'https://chriszabriskie.com/cylinders/','license_url':'https://creativecommons.org/licenses/by/4.0/','sha256':sha(audio),'modifications':'excerpt, fades, loudness normalization'},'old_track':'Calmant','note':'Original master preserved; association with exact live version based on historical schedule recipe, not confirmed by byte match to Meta transcode. No Meta upload or publication.'}
+          (out/'QA.json').write_text(json.dumps(qa,indent=2))
+          (out/'SOURCE_CREDITS.txt').write_text('Canal in Autumn (Gisors), 1913 - Henri Le Sidaner, Cleveland Museum of Art 2011.73, CC0: https://www.clevelandart.org/art/2011.73\nMusic: Cylinder Two - Chris Zabriskie, CC BY 4.0 https://chriszabriskie.com/cylinders/ https://creativecommons.org/licenses/by/4.0/ (excerpt, fades, normalization). Candidate only; listening and clearance pending.\n')
+          print('REPAIR_QA '+json.dumps(qa),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VISIONEVIDEO_CANAL_AUDIO_REVIEW_V2
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record verified candidate status
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from urllib.request import Request,urlopen
+          q=json.load(open('delivery/QA.json'))
+          target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+          data=json.dumps(dict(context='visionevideo/canal-private-audio-candidate',state='success',description='Technical pass; video preserved; no publication; listening and rights pending',target_url=target)).encode()
+          req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=data,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+          with urlopen(req,timeout=15) as r:assert r.status==201
+          PY
