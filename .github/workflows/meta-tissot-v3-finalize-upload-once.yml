@@ -1,0 +1,157 @@
+name: Meta | Finalize confirmed Tissot V3 uploaded session once
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-tissot-v3-finalize-upload-once.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+concurrency:
+  group: meta-tissot-v3-existing-draft-schedule
+  cancel-in-progress: false
+jobs:
+  schedule:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p scan cover out media previous
+          gh run download 46293951015 --name TISSOT_V3_FRESH_SCHEDULE_RECEIPT --dir previous
+          gh run download 46279353658 --name ARTVISION_TISSOT_THE_LOVERS_IMPACT_REVIEW_V3 --dir media
+          gh run download 46283602472 --name TISSOT_IMPACT_V3_NATIVE_PRIVATE_SCAN_RECEIPT --dir scan
+          gh run download 46283941565 --name TISSOT_V3_DRAFT_COVER_RECEIPT --dir cover
+          python3 -m pip install --quiet requests
+      - name: Resume exact accepted upload; verify cover and schedule once
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,time,requests,hashlib
+          from urllib.parse import urlparse
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from urllib.request import Request,urlopen
+          from meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID
+          vid='1455760273355138'
+          sha='56b4e7a446a68c51728a59e0522e0af167f977512c0d7fc604e816602aba9955'
+          when=datetime(2026,11,29,19,45,tzinfo=ZoneInfo('Europe/Rome'))
+          ts=int(when.timestamp())
+          report={'video_id':vid,'sha256':sha,'owner_approved_listening':True,'owner_approval_date':'2026-11-29','requested_time':when.isoformat(),'schedule_verified':False,'published':False,'new_upload':False,'original_private_draft':vid}
+          def save():
+              Path('out/receipt.json').write_text(json.dumps(report,indent=2))
+              print('TISSOT_SCHEDULE_RECEIPT',json.dumps(report),flush=True)
+          def status(name,state,desc):
+              q=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=json.dumps({'context':'meta/tissot-v3-finalize/'+name,'state':state,'description':desc[:140]}).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+              with urlopen(q,timeout=15) as f: assert f.status==201
+          def stop(reason):
+              report['blocker']=reason;save();status(reason,'failure','No retry; inspect existing draft');raise SystemExit(1)
+          save()
+          if str(PAGE_ID)!='1510949542095441' or ts-time.time()<900:stop('PAGE_OR_TIME_HOLD')
+          scan=json.loads(Path('scan/draft_receipt.json').read_text())
+          cover=json.loads(Path('cover/cover_receipt.json').read_text())
+          if not(str(scan.get('video_id'))==vid and scan.get('sha256')==sha and scan.get('published_readback') is False and scan.get('copyright_status') in ('complete','completed') and scan.get('matches_found') is False):stop('SCAN_EVIDENCE_HOLD')
+          if not(str(cover.get('video_id'))==vid and cover.get('cover')=='PREFERRED_VISUALLY_CONFIRMED' and cover.get('published') is False):stop('COVER_EVIDENCE_HOLD')
+          v,t,_=resolve_page_token()
+          # Use current draft text, not a second upload.
+          row=_get(v,vid,t,{'fields':'id,title,description,published,status,copyright_check_information'})
+          ci=row.get('copyright_check_information') or {}
+          state=ci.get('status');found=ci.get('matches_found')
+          if isinstance(state,dict):found=state.get('matches_found');state=state.get('status')
+          title=row.get('title','');desc=row.get('description','')
+          if not(str(row.get('id'))==vid and row.get('published') is False and state in ('complete','completed') and found is False and row.get('status',{}).get('video_status')=='ready'):stop('DRAFT_STATE_HOLD')
+          if not ('tissot' in title.lower() and 'lovers' in title.lower() and all(x in desc for x in ('Cylinder Two','Chris Zabriskie','creativecommons.org/licenses/by/4.0/','2022.140','#VisioneVideo'))):stop('CAPTION_HOLD')
+          thumbs=list(_pages(v,vid+'/thumbnails',t,'id,is_preferred,width,height'))
+          if not any(x.get('is_preferred') is True and str(x.get('id'))==str(cover.get('thumbnail_id')) for x in thumbs):stop('PREFERRED_COVER_CHANGED')
+          for edge in ('published_posts','scheduled_posts'):
+              fields='id,message' + (',scheduled_publish_time' if edge=='scheduled_posts' else '')
+              for item in _pages(v,PAGE_ID+'/'+edge,t,fields):
+                  msg=str(item.get('message','')).casefold()
+                  if 'tissot' in msg and ('lovers' in msg or 'amanti' in msg):stop('DUPLICATE_CALENDAR_HOLD')
+                  if edge=='scheduled_posts':
+                      try: slot=int(item.get('scheduled_publish_time',0))
+                      except (TypeError,ValueError):
+                          try:slot=int(datetime.fromisoformat(str(item.get('scheduled_publish_time')).replace('Z','+00:00')).timestamp())
+                          except (TypeError,ValueError):stop('CALENDAR_TIME_UNCERTAIN')
+                      if slot and abs(slot-ts)<1800:stop('SLOT_OCCUPIED')
+          media=Path('media/ARTVISION_TISSOT_THE_LOVERS_IMPACT_V3_FULLHD_NOT_FINAL.mp4')
+          image=Path('cover/cover.jpg')
+          assert hashlib.sha256(media.read_bytes()).hexdigest()==sha
+          assert hashlib.sha256(image.read_bytes()).hexdigest()==cover['cover_sha256']
+          report['preflight']='PASS';save()
+          base='https://graph.facebook.com/'+v+'/'
+          def write(path,data,files=None):
+              try:
+                  rr=requests.post(base+path,headers={'Authorization':'Bearer '+t},data=data,files=files,timeout=40,allow_redirects=False)
+                  jj=rr.json()
+                  if rr.status_code!=200 or 'error' in jj:
+                      report['http']=rr.status_code;report['error_code']=jj.get('error',{}).get('code');stop('API_WRITE_REJECTED')
+                  return jj
+              except (requests.RequestException,ValueError):stop('WRITE_UNCERTAIN')
+          previous=json.loads(Path('previous/receipt.json').read_text())
+          if not(previous.get('video_id')=='2083312795719758' and previous.get('original_private_draft')==vid and previous.get('sha256')==sha and previous.get('upload_accepted') is True and previous.get('blocker')=='PROCESSING_UNCONFIRMED' and not previous.get('schedule_accepted')):stop('PREVIOUS_RECEIPT_HOLD')
+          vid='2083312795719758';report['video_id']=vid;report['resumed_upload']=True
+          row=_get(v,vid,t,{'fields':'id,published,status'})
+          st=row.get('status') or {}
+          report['native_status']=st;save()
+          if str(row.get('id'))!=vid:stop('RESUME_ID_HOLD')
+          # The raw published flag defaults true on this upload object, but does not
+          # establish publication: require the exact unfinalized lifecycle state,
+          # ownership and absence from all public/scheduled/reels listings.
+          if st.get('video_status')!='upload_complete' or st.get('processing_phase',{}).get('status')!='not_started' or st.get('publishing_phase',{}).get('status')!='not_started':stop('LIFECYCLE_HOLD')
+          owner=_get(v,vid,t,{'fields':'id,from'})
+          if str(owner.get('id'))!=vid or str(owner.get('from',{}).get('id'))!=str(PAGE_ID):stop('OWNER_HOLD')
+          if int(st.get('uploading_phase',{}).get('bytes_transferred') or 0)!=media.stat().st_size:stop('TRANSFER_SIZE_HOLD')
+          if st.get('copyright_check_status',{}).get('status')!='complete' or st.get('copyright_check_status',{}).get('matches_found') is not False:stop('NEW_COPYRIGHT_HOLD')
+          for edge in ('published_posts','scheduled_posts','video_reels'):
+              fields='id,title,description' if edge=='video_reels' else 'id,message'
+              for item in _pages(v,PAGE_ID+'/'+edge,t,fields):
+                  raw=json.dumps(item).casefold()
+                  if vid in raw or ('tissot' in raw and 'lovers' in raw):stop('PUBLIC_OR_SCHEDULED_MATCH_HOLD')
+          report['raw_published_flag']=row.get('published');report['verified_unfinalized_lifecycle']=True;save()
+          if st.get('video_status')=='error' or st.get('processing_phase',{}).get('status')=='error' or st.get('uploading_phase',{}).get('status')=='error':stop('NATIVE_MEDIA_ERROR')
+          if st.get('publishing_phase',{}).get('status') not in (None,'not_started','pending'):stop('PUBLISH_PHASE_HOLD')
+          if st.get('uploading_phase',{}).get('status')!='complete' and st.get('video_status')!='ready':stop('UPLOAD_PHASE_NOT_CONFIRMED')
+          # Processing may remain pending until the first finish call. Do not send another upload.
+          report['upload_accepted']=True;save()
+          with image.open('rb') as f:
+              th=write(vid+'/thumbnails',{'is_preferred':'true'},{'source':('cover.jpg',f,'image/jpeg')})
+          if not(th.get('id') or th.get('success')):stop('COVER_WRITE_UNCONFIRMED')
+          rows=list(_pages(v,vid+'/thumbnails',t,'id,is_preferred,width,height'))
+          if not any(x.get('is_preferred') is True and (not th.get('id') or str(x.get('id'))==str(th.get('id'))) for x in rows):stop('COVER_UNCONFIRMED')
+          report['cover_confirmed']=True;save()
+          if ts-time.time()<900:stop('SLOT_TOO_CLOSE_BEFORE_FINISH')
+          try:
+              res=requests.post('https://graph.facebook.com/'+v+'/'+PAGE_ID+'/video_reels',headers={'Authorization':'Bearer '+t},data={'upload_phase':'finish','video_id':vid,'video_state':'SCHEDULED','scheduled_publish_time':str(ts),'title':title,'description':desc},timeout=40,allow_redirects=False)
+              j=res.json()
+          except (requests.RequestException,ValueError):stop('WRITE_UNCERTAIN')
+          if res.status_code!=200 or j.get('success') is not True:
+              report['http']=res.status_code;report['error_code']=j.get('error',{}).get('code');stop('SCHEDULE_REJECTED')
+          report['schedule_accepted']=True;save();status('accepted','success','Meta accepted fresh session schedule; readback required')
+          def same_time(x):
+              try:return int(x)==ts
+              except (ValueError,TypeError):
+                  try:return int(datetime.fromisoformat(str(x).replace('Z','+00:00')).timestamp())==ts
+                  except (ValueError,TypeError):return False
+          for i in range(6):
+              rows=list(_pages(v,PAGE_ID+'/scheduled_posts',t,'id,message,scheduled_publish_time'))
+              matches=[x for x in rows if 'tissot' in str(x.get('message','')).casefold() and 'lovers' in str(x.get('message','')).casefold() and same_time(x.get('scheduled_publish_time'))]
+              if len(matches)==1:
+                  report['schedule_verified']=True;report['post_id']=str(matches[0]['id']);save();status('calendar-confirmed','success','29 Nov 2026 19:45 Europe/Rome confirmed in native calendar');break
+              if i<5:time.sleep(5)
+          else:stop('CALENDAR_UNCONFIRMED')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TISSOT_V3_FINALIZE_SCHEDULE_RECEIPT
+          path: out/
+          if-no-files-found: warn
