@@ -24,10 +24,10 @@
         "missing public caption and title not returned",
         "peak above project ceiling",
         "opening and ending loudness imbalance",
-        "stream duration mismatch under investigation",
+        "5.768 seconds after audio stream ends; secondary unless editorially inappropriate",
         "very weak average watch time"
       ],
-      "action": "Identify exact artwork and authorized master; check end offset; repair mix and opening; review complete edit; prepare caption only after identity verified."
+      "action": "Identify exact artwork and authorized master; prioritize missing description and public audio availability; review intelligibility and opening; treat short end silence as secondary."
     },
     {
       "id": "2388479181922076",
@@ -37,7 +37,7 @@
         "missing public caption and title not returned",
         "peak exceeds project ceiling"
       ],
-      "action": "Identify master; apply tested peak adjustment to authorized source as appropriate; inspect opening; complete caption and rights checks."
+      "action": "Identify exact artwork and authorized master; prioritize missing description and public audio availability; peak adjustment only if needed."
     },
     {
       "id": "2197141227578353",
@@ -49,7 +49,7 @@
         "initial silence",
         "peak exceeds project ceiling"
       ],
-      "action": "Verify original platform warning and track; replace music with individually cleared track; preserve artwork footage."
+      "action": "Confirm the affected Reel and territorial warning via Meta; prioritize audible playback and cleared music over small technical defects."
     },
     {
       "id": "1533063841989751",
@@ -91,5 +91,13 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "DIAGNOSTICS_COMPLETE_PARTIAL_REMEDIATION_NOT_PUBLISHED"
+  "status": "DIAGNOSTICS_COMPLETE_PARTIAL_REMEDIATION_NOT_PUBLISHED",
+  "owner_priority_update": "29/11/2026: prioritize actual public playback audio absent/muted, rights warnings, missing descriptions, unintelligible or very low audio, and missing metadata. Short intentional ending silence and modest peak deviations are secondary; never require a remake on those alone.",
+  "public_playback_audio": {
+    "state": "UNVERIFIED",
+    "owner_report": "At least one Reel plays without audio; another may be too quiet. Exact IDs not confirmed.",
+    "file_measurement": "All seven Meta-returned files contain non-silent audio. This does not establish public playback or territorial rights status.",
+    "candidate": "2197141227578353",
+    "candidate_basis": "Earlier regional mute warning adjacent to Canal in Autumn caption; exact affected Reel and territories not confirmed."
+  }
 }
