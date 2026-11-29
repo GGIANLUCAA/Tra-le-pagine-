@@ -5,6 +5,10 @@ on:
       - 'tools/meta_reels_gate_v3.py'
       - 'tests/test_meta_reels_gate_v3.py'
       - 'tools/meta_reels_worker_v3.py'
+      - 'tools/meta_reels_native_read_v3.py'
+      - 'tools/meta_reels_native_write_v3.py'
+      - 'tests/test_meta_reels_native_v3.py'
+      - 'integrations/meta-reels-v3/ledger-schema.sql'
       - 'tests/test_meta_reels_worker_v3.py'
       - '.github/workflows/meta-reels-gate-v3-offline-tests.yml'
   workflow_dispatch:
