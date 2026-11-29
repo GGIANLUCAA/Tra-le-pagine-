@@ -248,6 +248,37 @@
         "paid_api_calls": 0,
         "render_authorized": false,
         "published": false
+      },
+      "finale_probe": {
+        "script": "research/artvision_finale_probe_v01.py",
+        "commit": "64838a2a76e7e8ad11b28a0ac6b715c683d50135",
+        "source_run": 41873893341,
+        "source_artifact": 13344664433,
+        "sha256": "57ec493478c5f4a0c1a35cd336df7b157bf557a17efb1eca4fdeba49def95660",
+        "duration_s": 48,
+        "tail_start_s": 36,
+        "sample_fps": 8,
+        "sample_count": 96,
+        "near_black_tail_s": 0,
+        "last_gray_mean": 53.589,
+        "large_changes": [
+          {
+            "approx_second": 39.625,
+            "gray_mad": 45.235
+          },
+          {
+            "approx_second": 44.25,
+            "gray_mad": 41.562
+          }
+        ],
+        "alerts": [
+          "ABRUPT_IMAGE_CHANGE_REVIEW"
+        ],
+        "test_fixtures_passed": 6,
+        "test_fixtures_total": 6,
+        "scope": "Local physical decoded MP4, 90x160 gray sampled; not full-speed review, camera trace, audio listening, semantic QA or rights clearance.",
+        "artistic_approval": false,
+        "publication_authorized": false
       }
     },
     {
