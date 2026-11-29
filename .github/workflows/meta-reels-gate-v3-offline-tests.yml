@@ -1,0 +1,23 @@
+name: Meta Reels V3 offline gate tests
+on:
+  push:
+    paths:
+      - 'tools/meta_reels_gate_v3.py'
+      - 'tests/test_meta_reels_gate_v3.py'
+      - '.github/workflows/meta-reels-gate-v3-offline-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run pure offline gate regression tests (no secrets or Meta calls)
+        run: python -m unittest discover -s tests -p test_meta_reels_gate_v3.py -v
