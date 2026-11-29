@@ -19,7 +19,8 @@
     "current_eight_opening_audit_run": "46320728258",
     "current_eight_retention_run": "46321886947",
     "preferred_cover_visual_audit_commit": "60f19787331103d0c9e3e2da3576a2e99a8683ed",
-    "preferred_cover_visual_audit_run": "46324445935"
+    "preferred_cover_visual_audit_run": "46324445935",
+    "bruegel_cover_candidate_commit": "f223a0791230b11e2bfa10fe97b463075c2874d4"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -466,7 +467,17 @@
         "1642054364075951",
         "1533063841989751"
       ],
-      "limits": "Preferred thumbnail visually inspected; actual grid crop and playback UI not verified. No Meta writes."
+      "limits": "Preferred thumbnail visually inspected; actual grid crop and playback UI not verified. No Meta writes.",
+      "repair_preparation": {
+        "state": "WORKFLOW_CREATED_RESULT_PENDING",
+        "commit": "f223a0791230b11e2bfa10fe97b463075c2874d4",
+        "public_update": false,
+        "source_records": [
+          "https://commons.wikimedia.org/wiki/File:Pieter_Brueghel_the_Elder_-_The_Dutch_Proverbs_-_Google_Art_Project.jpg",
+          "https://vlaamsekunstcollectie.be/en/news/restoration-bruegel-dullegriet"
+        ],
+        "notes": "New cover source provenance independent of unidentified video master. Verify actual image bytes and visual crop; do not infer original video credits from new cover source. Published Reel thumbnail write support not confirmed."
+      }
     }
   }
 }
