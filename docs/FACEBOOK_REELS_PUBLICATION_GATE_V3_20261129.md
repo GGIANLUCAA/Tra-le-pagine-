@@ -35,3 +35,9 @@ https://chriszabriskie.com/use/
 https://chriszabriskie.com/cylinders/
 https://creativecommons.org/licenses/by/4.0/
 Protocollo documentale + audit reale, non ancora implementazione universale testata di tutti i workflow. Nessuna modifica al Reel pubblicato durante questo audit.
+
+## Implementazione V3 — controlli automatici (29/11/2026)
+- Modulo puro `tools/meta_reels_gate_v3.py`: manifest_gate, finish_gate, calendar_gate, post_gate. Decisioni PASS/HOLD, errori bloccanti e warning espliciti. Non effettua chiamate Meta né scritture. Le evidenze devono provenire dal preflight e dalle letture native effettive del chiamante; nessun flag inventato. Il gate finish valida solo quella fase, non sostituisce manifest_gate e il registro persistente. Le segnalazioni postpublish non sono PASS artistico definitivo.
+- Test `tests/test_meta_reels_gate_v3.py`: primo collaudo 14/14 PASS, run 46307483341. Copre il caso Tissot e i blocchi regressivi (doppio FINISH, permessi/diritti, cover, copyright, duplicati, fuso, audio e metadati). Successiva revisione fail-closed per contatori e prove malformati, CI run 46307558061.
+- Workflow `.github/workflows/meta-reels-gate-v3-offline-tests.yml`: si attiva su modifica dei soli file di test/gate o manualmente, nessun secret o operazione di pubblicazione. Non attiva cron o nuovi invii.
+- Integrazione operativa ancora necessaria: collegare il modulo a un solo worker generico owner-authorized che acquisisca prove native, mantenga lock e ledger durevole, salvi ricevuta prima/dopo ogni write e usi il protocollo di recupero. Non rilanciare o riutilizzare i workflow storici monouso. Nessun test sintetico autorizza da solo un POST reale.
