@@ -1,0 +1,49 @@
+name: Meta | identify two untitled published Reels
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reels-v3-unidentified-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p out
+          python - <<'PY'
+          import json,subprocess,urllib.request,tempfile
+          from urllib.parse import urlparse
+          from pathlib import Path
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_page_auth_v3 import NoRedirect
+          a=NativeRead.connect()
+          for vid in ('1850845856193875','2388479181922076'):
+              row=a.get(vid,'id,from,published,status,length,title,description,source')
+              assert row['id']==vid and str(row['from']['id'])=='1510949542095441' and row['published'] is True
+              url=row.get('source','');u=urlparse(url)
+              assert u.scheme=='https' and (u.hostname or '').endswith('.fbcdn.net')
+              with tempfile.TemporaryDirectory() as d:
+                  f=Path(d)/'video.mp4'
+                  with urllib.request.build_opener(NoRedirect()).open(url,timeout=30) as resp:
+                      b=resp.read(100000001);assert len(b)<=100000000
+                  f.write_bytes(b)
+                  dur=float(row['length'])
+                  for i,t in enumerate((0.3,dur*.15,dur*.45,dur*.8,max(.1,dur-1))):
+                      subprocess.run(['ffmpeg','-v','error','-ss',str(t),'-i',str(f),'-frames:v','1','-vf','scale=360:-2','-y',f'out/{vid}_{i}.jpg'],check=True)
+                  print('UNIDENTIFIED_READ',json.dumps({'id':vid,'duration':dur,'title':row.get('title'),'description_present':bool(row.get('description'))}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UNTITLED_PUBLIC_REELS_FRAME_REVIEW
+          path: out/
+          retention-days: 1
