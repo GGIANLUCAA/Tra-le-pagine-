@@ -25,32 +25,60 @@
   "items": [
     {
       "id": "1850845856193875",
-      "priority": 0,
-      "state": "HOLD_REWORK",
+      "priority": 1,
+      "state": "EDITORIAL_OPENING_REVIEW",
       "issues": [
         "peak above project ceiling",
         "opening and ending loudness imbalance",
         "5.768 seconds after audio stream ends; secondary unless editorially inappropriate",
         "very weak average watch time"
       ],
-      "action": "Confirm playback audio availability, match master and actual credits, review opening and audio balance. Short end silence secondary.",
+      "action": "Priority artistic review, verify original master and voice/music credits; no public replacement based on small sample alone.",
       "title": "Proverbi fiamminghi (Netherlandish Proverbs)",
       "artist": "Pieter Bruegel il Vecchio",
       "caption": "VERIFIED_UPDATED",
-      "native_copyright_scan": "NO_RESULT"
+      "native_copyright_scan": "NO_RESULT",
+      "editorial_evidence": {
+        "run_id": 46303054909,
+        "frames_seconds": [
+          1,
+          5,
+          30,
+          122
+        ],
+        "finding": "At 1s and 5s the full horizontal painting sits in a small central band on a dark vertical canvas; at 30s a close-up of a person leaning from a window fills much more of the view. Last sampled title appears at 122s. Prior average watch 2.627s on 126s, small sample; not proof of causal effect.",
+        "proposal": "Test opening on a striking verified painting detail at 0–3s, reveal its meaning immediately, then context and distinct proverbs. Preserve narrative voice and original source; use shorter edit only if the story remains complete.",
+        "source_candidates": [
+          "ARTVISION_BRUEGEL_PROVERBI.mp4",
+          "ARTVISION_BRUEGEL_PROVERBI__37766310.mp4",
+          "ARTVISION_BRUEGEL_PROVERBI__38663691.mp4",
+          "ARTVISION_BRUEGEL_PROVERBI__84938982.mp4"
+        ],
+        "master_match": "UNVERIFIED"
+      }
     },
     {
       "id": "2388479181922076",
-      "priority": 0,
-      "state": "HOLD_REWORK",
+      "priority": 2,
+      "state": "PRESERVE_REVIEW_CREDITS",
       "issues": [
         "peak exceeds project ceiling"
       ],
-      "action": "Confirm playback audio availability and actual source/music/voice credits. Peak adjustment only if needed.",
+      "action": "Preserve existing Reel; verify exact voice/music credits and full narrative, do not change music on peak alone.",
       "title": "Dulle Griet",
       "artist": "Pieter Bruegel il Vecchio",
       "caption": "VERIFIED_UPDATED",
-      "native_copyright_scan": "NO_RESULT"
+      "native_copyright_scan": "NO_RESULT",
+      "editorial_evidence": {
+        "run_id": 46303054909,
+        "frames_seconds": [
+          1,
+          5,
+          30,
+          81.533333
+        ],
+        "finding": "At 1s large striking monster face, title and subtitle; at 5s protagonist with subtitle; at 30s monster detail again; at 81.53s framed whole painting and subtitle. Opening appears stronger than Proverbs; full pacing and speech not verified."
+      }
     },
     {
       "id": "2197141227578353",
@@ -94,12 +122,12 @@
       "id": "1533063841989751",
       "title": "Ulysses and the Sirens",
       "priority": 1,
-      "state": "AUDIO_REPAIR_TECH_PASS_PUBLICATION_HOLD",
+      "state": "PRESERVE_ORIGINAL_CREDIT_ONLY",
       "issues": [
         "peak exceeds project ceiling",
         "missing music attribution in published caption"
       ],
-      "action": "Review candidate audio and resolve reproduction conditions; native copyright preflight and specific owner authorization before public replacement. Existing Reel preserved.",
+      "action": "Keep existing public Reel; candidate soundtrack remains private. Append only verified original credits. No remake absent substantial defect.",
       "native_copyright_scan": "NO_RESULT",
       "provenance_check": {
         "run_id": 46307482855,
@@ -145,7 +173,8 @@
         "music_author": "https://chriszabriskie.com/use/",
         "music_album": "https://chriszabriskie.com/cylinders/",
         "notes": "Exact Commons file marked faithful public-domain reproduction; NGV direct download terms request reproduction form for commercial use. Do not equate Commons PD-Art label with confirmed worldwide clearance. Music author's CC BY 4.0 and album track corroborated."
-      }
+      },
+      "credit_repair_commit": "88d3a8c4f0be94d7730a61cffbec53ae35a3ae2d"
     },
     {
       "id": "1786328802438055",
@@ -192,8 +221,8 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "CAPTIONS_REPAIRED_CANAL_REPLACED_WATERHOUSE_CANDIDATE_TECH_PASS",
-  "owner_priority_update": "29/11/2026: prioritize actual public playback audio absent/muted, rights warnings, missing descriptions, unintelligible or very low audio, and missing metadata. Short intentional ending silence and modest peak deviations are secondary; never require a remake on those alone.",
+  "status": "EDITORIAL_REVIEW_PRIORITIZED_WATERHOUSE_CREDIT_UPDATE_PENDING",
+  "owner_priority_update": "29/11/2026: priority material audience-visible defects (missing/muted audio, unintelligible narration, broken playback, missing essential copy/credits, weak opening/directing, substantive errors). Do not remake merely for small peak/volume/silence deviations or precautionary quarantine alone on existing posts. Preserve rights gates for future exports and require concrete grounds and authorization for replacement.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
     "owner_report": "At least one Reel plays without audio; another may be too quiet. Exact IDs not confirmed.",
