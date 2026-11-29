@@ -1,0 +1,174 @@
+name: "ArtVision | Tissot The Lovers | Cinema Impact V3 social test"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-tissot-the-lovers-impact-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-tissot-the-lovers-impact-v3
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Guard same-work revision and no duplicate Impact V3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,pathlib,os,urllib.request
+          # Explicit revision of same work, never count as a new painting.
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/46274037938',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=30) as f: assert json.load(f)['conclusion']=='success'
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_TISSOT_THE_LOVERS_IMPACT_REVIEW_V3&per_page=100',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=30) as f: assert not json.load(f)['artifacts'], 'Previous candidate exists'
+          PY
+      - name: Recover documented audio candidates (not cleared for social)
+        uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Tools
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+          ffmpeg -version | sed -n '1p'
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+          python tools/artvision_title_safe_v1.py
+      - name: Verify source and use existing ArtVision V361 director, private candidate only
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,zipfile,shutil
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,'tools')
+          import importlib.util, types, subprocess
+          # Local adapter only, never modify the approved shared renderer on disk.
+          renderer=Path('tools/artvision_five_new_cinema_v361.py').resolve()
+          src=renderer.read_text()
+          assert src.count('42<=total<=130')==1
+          src=src.replace('42<=total<=130','18<=total<=35')
+          v=types.ModuleType('impact_local_renderer')
+          v.__file__=str(renderer)
+          sys.modules[v.__name__]=v
+          exec(compile(src,str(renderer),'exec'),v.__dict__)
+          code='tissot_the_lovers'
+          root=Path('audio-review')
+          report=json.loads((root/'report.json').read_text())
+          # A documented CC BY recording may be tested in private, never declared cleared.
+          candidates=[r for r in report['tracks'] if r['id']==5 and r.get('downloaded') and r.get('artist')=='Chris Zabriskie' and r.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+          assert len(candidates)==1,'Chosen audio not recovered; do not use quarantined fallback'
+          track=candidates[0]; audio=root/track['file']
+          assert audio.is_file() and v.sha(audio)==track['sha256']=='fc6a97f8a1e47d22793819b73a0c4e2fb0969ffe6e064eaea2b3e6c0ce3f30ad'
+          assert float(track['duration_s']) >=44,'No repetitive loop'
+          proof=dict(track,license='CC BY 4.0',social_clearance='PENDING',platform_preflight_verified=False,full_listening_verified=False)
+          v.select_music=lambda **kwargs: {'selected':track}
+          # Same licensed recording as V2, no additional acquisition or credit.
+          # Compare short windows by RMS and spectral change; this is a cue estimate,
+          # not a certified beat grid or artistic listening test.
+          pcm=subprocess.check_output(['ffmpeg','-v','error','-i',str(audio),'-ac','1','-ar','16000','-f','f32le','pipe:1'])
+          wave=np.frombuffer(pcm,dtype=np.float32)
+          n=1600
+          blocks=wave[:len(wave)//n*n].reshape(-1,n)
+          rms=np.sqrt(np.mean(blocks**2,axis=1)+1e-12)
+          spec=np.log1p(np.abs(np.fft.rfft(blocks*np.hanning(n),axis=1)))
+          flux=np.maximum(np.diff(spec,axis=0,prepend=spec[:1]),0).mean(axis=1)
+          options=[]
+          for i in range(10,len(rms)-250,10):
+              a=rms[i:i+240]; q=flux[i:i+240]
+              if np.mean(a)<0.002: continue
+              # Prefer an audible entrance, evolving middle and a quieter ending.
+              score=float(np.mean(a[:20])/(np.mean(a)+1e-9)+np.mean(q[70:180])/(np.mean(q)+1e-9)+max(0,(np.mean(a[120:190])-np.mean(a[210:240]))/(np.mean(a)+1e-9)))
+              options.append((score,i))
+          assert options,'No valid 24-second music section'
+          _,offset=max(options); start=offset/10
+          segment=root/'impact_excerpt.wav'
+          subprocess.run(['ffmpeg','-v','error','-y','-ss',str(start),'-i',str(audio),'-t','24','-c:a','pcm_s16le',str(segment)],check=True)
+          proof.update(original_sha256=track['sha256'],sha256=v.sha(segment),excerpt_start_s=start,excerpt_duration_s=24,selection_method='RMS and spectral-flux heuristic; listening and musical phrase verification pending')
+          v.acquire_recording=lambda *args: (segment,proof)
+          # Shorter unobtrusive intro title, after the immediate visual hook.
+          v.title_alpha=lambda t,total: v.eased((t-1.6)/.45)*v.eased((4.3-t)/.55) if t<4.3 else v.eased((t-(total-3.1))/.55) if t>total-3.1 else 0.0
+          m=v.cma('2022.140')
+          assert 'tissot' in m['artist'].lower() and ('the lovers' in m['title'].lower() or 'two figures at a door' in m['title'].lower())
+          assert m['rights']=='CMA CC0; share_license_status=CC0'
+          raw=v.get(m['image_url'],75000000)
+          with Image.open(io.BytesIO(raw)) as im: im.verify()
+          with Image.open(io.BytesIO(raw)) as im:
+              assert min(im.size)>=1800 and len(raw)>150000
+              arr=np.array(im.convert('RGB'))
+          m.update(image_size=[arr.shape[1],arr.shape[0]],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='CC0')
+          def prep(cfg,folder):
+              (folder/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'lovers':m},ensure_ascii=False,indent=2))
+              return {'lovers':arr},{'lovers':m}
+          v.source_prep=prep
+          assert m['sha256']=='1aa08e76f73b6f7975174ab820b39cb7d70fe0148e47b4da25596b4e8fe817b0'
+          # Source-locked, shot-specific composition; V2 review showed both faces
+          # at center x=.51, y=.29, z=.62. Avoid the V2 downward head clipping.
+          cuts=[0,1.9,5.0,8.0,11.1,14.4,18.7,21.0,24.0]
+          cue_audit=[]
+          for k in (1,3,4,5):
+              nominal=cuts[k]; i=offset+round(nominal*10)
+              nearest=max(range(i-3,i+4),key=lambda j:float(flux[j]))
+              # Only use a measured local rise, not random snap-to-beat.
+              if flux[nearest]>np.quantile(flux[offset:offset+240],.70):
+                  cuts[k]=round((nearest-offset)/10,1)
+              cue_audit.append({'nominal_s':nominal,'actual_s':cuts[k],'local_flux_peak_s':(nearest-offset)/10,'snapped':cuts[k]!=nominal})
+          shots=[
+              ((.44,.32,.49),(.44,.30,.45),'Immediate close view of the woman and her clasped hands'),
+              ((.44,.30,.45),(.51,.29,.62),'Open to the man behind her; reveal the relationship'),
+              ((.51,.29,.62),(.53,.28,.54),'Contrast their expressions with a restrained lateral move'),
+              ((.43,.37,.45),(.43,.42,.49),'Deliberate cut to the gesture, not a failed head crop'),
+              ((.62,.42,.66),(.58,.41,.69),'Doorway and garden context'),
+              ((.51,.29,.62),(.50,.40,.83),'Return to the pair and widen into the scene'),
+              ((.50,.40,.83),(.50,.50,1.2),'Reveal the entire original painting'),
+              ((.50,.50,1.2),(.50,.50,1.2),'Stable whole artwork and matching closing title')]
+          v.EPISODES[code]={'artist':'JAMES TISSOT','title':'THE LOVERS','hero':'lovers','music':'cylinder_two','sources':[],'min_sources':1,'sequence':[
+              ('lovers',round(cuts[i+1]-cuts[i],2),a,b,why) for i,(a,b,why) in enumerate(shots)]}
+          v.main(code)
+          out=Path('output/artvision_five_v361')/code
+          qa=json.loads((out/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['V356_title_layout'] and qa['sources_count']==1
+          qa.update(version='V3_IMPACT',revision_of_run=46274037938,revision_of_android_sha256='709abfd21879e633812a4d6865ceed2a973cbca0826d2ca859b911f94d44a2c5',benchmark_run=46111435560,benchmark_scope='25 reels mixed formats; views not age matched; no causal claim',cue_audit=cue_audit,experiment='shorter detail-first non-narrated cinema',same_work=True,status='TECH_PASS_PRIVATE_REVIEW_AUDIO_LISTENING_AND_SOCIAL_RIGHTS_PENDING',content_type='single_artwork_cinema_standard',published=False,approved=False,commercial_release='HOLD',artistic_review='PENDING')
+          assert abs(qa['duration']-24)<.1
+          (out/'QA.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credit='The Lovers (1872) — James Tissot. Cleveland Museum of Art 2022.140, CC0: https://www.clevelandart.org/art/2022.140. Music: Cylinder Two — Chris Zabriskie, from Cylinders (2014), CC BY 4.0, https://chriszabriskie.com/cylinders/ ; https://chriszabriskie.com/use/ ; https://creativecommons.org/licenses/by/4.0/ ; excerpt from '+str(start)+' s, fade and normalization. Private review only; platform and artistic QA pending.'
+          (out/'SOURCE_CREDITS.txt').write_text(credit)
+          caps=['Lui aspetta. Lei porta le dita alle labbra. James Tissot dipinge nel 1872 un istante senza risposta.','Due figure sulla soglia, un giardino e una domanda che resta sospesa. The Lovers, James Tissot.','Una proposta di matrimonio? Il quadro lascia a chi guarda il compito di interpretare il gesto.','The Lovers (1872) — James Tissot. Un racconto visivo attraverso i dettagli autentici del dipinto.']
+          (out/'SOCIAL_4.txt').write_text('\n\n'.join(p+': '+c+' #ArtVision #JamesTissot #TheLovers #Arte\n'+credit for p,c in zip(['Facebook','Instagram','TikTok','YouTube Shorts'],caps)))
+          d=Path('private-review'); d.mkdir()
+          for kind,field in [('ANDROID','android_sha256'),('FULLHD','fullhd_sha256')]:
+              p=out/f'ARTVISION_{code.upper()}_V361_{kind}.mp4'
+              assert v.sha(p)==qa[field]
+              shutil.copy2(p,d/f'ARTVISION_TISSOT_THE_LOVERS_IMPACT_V3_{kind}_NOT_FINAL.mp4')
+          for n in ['QA.json','VERIFIED_MUSEUM_SOURCES.json','QA_CONTACT_SHEET.jpg','COVER_9x16.jpg','COVER_4x5.jpg','SOURCE_CREDITS.txt','SOCIAL_4.txt']:
+              shutil.copy2(out/n,d/n)
+          shutil.copy2(audio,d/('MUSIC_ORIGINAL'+audio.suffix))
+          shutil.copy2(segment,d/'MUSIC_IMPACT_EXCERPT.wav')
+          z=d/'ARTVISION_TISSOT_THE_LOVERS_IMPACT_V3_PRIVATE_REVIEW_NOT_FINAL.zip'
+          with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
+              for p in d.iterdir():
+                  if p!=z:f.write(p,p.name)
+          with zipfile.ZipFile(z) as f: assert f.testzip() is None
+          print('PRIVATE_CANDIDATE_TECH_PASS',qa['android_sha256'],v.sha(z),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_TISSOT_THE_LOVERS_IMPACT_REVIEW_V3
+          path: private-review/
+          if-no-files-found: error
+          retention-days: 7
