@@ -748,5 +748,89 @@
       "main_modified": false
     },
     "next_action": "Owner review of baseline and new publication scope before affected operations. Keep read-only diagnostics independent; no automatic change to guard or checkpoint. Regression proposal remains isolated."
+  },
+  "owner_final_version_selection_20261129": {
+    "status": "OWNER_DIRECTIVE_RECORDED_DIAGNOSTIC_ONLY",
+    "owner_instruction": "Distinguere provini e versioni finali; identificare autonomamente le migliori versioni realmente consegnate e analizzare quelle prima delle altre.",
+    "scope": "Before any editorial scoring, ranking, learning or correction. No changes to canonical rules, rule guard, production or published posts.",
+    "identity": [
+      "Canonical work/artist/accession or monograph ID; explicit format slot (Critico Standard/Museum, Cinema Standard/Museum, monograph); version; exact master/export SHA256.",
+      "Record delivery evidence, explicit owner approval or rejection tied to exact version; technical QA alone is not delivery or explicit approval.",
+      "Prefer verified approved delivered master, then documented delivered/accepted final; if no exact identity or competing candidates, mark VERSION_IDENTITY_PENDING and compare privately; do not infer from filename FINAL, largest version, date, resolution or loudness.",
+      "Separate identical-byte aliases and documented Android/FullHD renditions of one edit; preserve distinct legitimate formats; do not automatically equate different SHA with different edit.",
+      "Rejected, superseded, technical/probe and review-only assets remain historical learning references, not final quality denominator or automatic remake targets.",
+      "Separate delivered, editorially approved, rights-cleared, available and published flags; old approvals preserved, no publication inferred, quarantined audio remains HOLD.",
+      "If top-level aggregate status conflicts with nested version-specific evidence, use exact nested delivery/rejection hashes and log ambiguity; do not propagate aggregate approved=true to all files.",
+      "Rank only after actual audiovisual review and applicable gates. Do not equate missing evidence with poor quality."
+    ],
+    "evidence_cases": [
+      {
+        "work": "Odilon Redon — monograph",
+        "source": "queue/artvision_monografie_19_owner_20261122.json",
+        "source_blob": "d9eb8fe3bf26ed9344f2bcd7b42f2ce08e4649f7",
+        "finding": "Actual mixed legacy/current record: top-level approved=true and video_sha256 refers to rejected V1; current_delivery separately identifies approved V2.1.",
+        "exclude_from_final": {
+          "version": "V1",
+          "filename": "ARTVISION_ODILON_REDON_SOCIAL_MONOGRAPH_V1.mp4",
+          "sha256": "e4fe317dfdb27832fe94d1fd51e0ffe7bad5f9bc93800c59bb80ab80433dcf11",
+          "duration_s": 61,
+          "reason": "REJECTED_OWNER_2026_11_22"
+        },
+        "prioritize": {
+          "version": "V2.1",
+          "duration_s": 87.1,
+          "fullhd_sha256": "0d2051170c35632a44e2303ee1053cbf10301b7d8be87faaf4c3d0cf831449e9",
+          "android_sha256": "71ce28f460f9ad20885a74ebd5d206634f51acbddbe22b8ffb905cf9a1fdc83a",
+          "owner_approval": "Bello mi piace approvato",
+          "status": "DOCUMENTED_OWNER_APPROVED_DELIVERED; current bytes/listening not verified",
+          "publication": "NOT_PUBLISHED; rights pending"
+        }
+      },
+      {
+        "work": "Piero di Cosimo — The Discovery of Honey",
+        "format": "Critico Standard",
+        "version": "V369",
+        "source": "queue/artvision_piero_honey_critico_v369_checkpoint.json",
+        "source_blob": "6bc4feb999faf6fe5ad931cc6291b683abd5a6f4",
+        "fullhd_sha256": "b1847f9a61ba0dd6832889464bee8ab87e39e9b51e43e55427571e2a54c8c86e",
+        "android_sha256": "21557b0c3a8a4bd1c7097c7c031ec5893f4e02774cf882826c1606d983291fdd",
+        "status": "DOCUMENTED_OWNER_EXPLICITLY_APPROVED; preserve; rights pending"
+      },
+      {
+        "work": "James Ensor — Skeletons Warming Themselves",
+        "format": "Critico Standard",
+        "version": "V371",
+        "source": "queue/artvision_ensor_skeletons_critico_v371_checkpoint.json",
+        "source_blob": "8df3ee3243c1d7ad4792fa9d574c418ab538676f",
+        "fullhd_sha256": "d3066a32422a538131125cfb291a3ddd3d9d542877e9f8148fad205c0bcc782e",
+        "android_sha256": "d2d635205952de0b3d9ee0c963ddc9dffa5069d2f037e1aa4867671360eac1cd",
+        "status": "DOCUMENTED_OWNER_EXPLICITLY_APPROVED; preserve; rights pending"
+      },
+      {
+        "work": "Kazimierz Stabrowski — Behind the Visible",
+        "format": "Cinema monograph",
+        "version": "V1",
+        "source": "queue/artvision_stabrowski_v1_delivered_20261123.json",
+        "source_blob": "d2674ab4d7a77d52bdb3d672acc663c392cbd7d1",
+        "fullhd_sha256": "7b9ea4fa2e854c80da44afeaab351f938fc94727a7b15f1b7eab4133357921ea",
+        "android_sha256": "71beaa5514930fe236b61ccc7c54d2ec0aa06636f1237d1a98b0bcbc813d16f8",
+        "status": "DOCUMENTED_DELIVERED_DEFAULT_ACCEPTED; not explicit approval; rights pending"
+      },
+      {
+        "work": "James Tissot — The Lovers",
+        "format": "Cinema Impact",
+        "version": "V3",
+        "source": "docs/productions/2026-11-29-tissot-the-lovers-v3-facebook-publication.json",
+        "source_blob": "865b81e9317efac276fd8d7a042cc584dd9081d1",
+        "master_sha256": "56b4e7a446a68c51728a59e0522e0af167f977512c0d7fc604e816602aba9955",
+        "status": "DOCUMENTED_OWNER_APPROVED_AND_PUBLISHED_API_VERIFIED; separate served-media audit; POST_AUDIO_REVIEW"
+      }
+    ],
+    "guard": "Prior baseline mismatch remains open for affected operations; owner instruction recorded here only, no automatic guard update.",
+    "next_action": "Reconcile exact SHA against historical CSV and version-specific delivery manifests; calculate separate final-delivered denominator and archive/probe counts only after verification. Review final versions first; compare rejected versions only for lessons.",
+    "current_artistic_review": "NON VALUTATO for new media this cycle",
+    "new_render": false,
+    "paid_calls": 0,
+    "published": false
   }
 }
