@@ -86,7 +86,12 @@ def file_check(path, sha, size=None):
 IMMUTABLE=("page_id","platform","work_id","version","format","master_sha256",
     "export_sha256","export_bytes","cover_sha256","caption","title","scheduled_at",
     "authorization_ref","listening_ref","rights_evidence_ref","policy_evidence_ref",
-    "ai_disclosure_required","privacy","organic","boost","crosspost","custom_targeting")
+    "ai_disclosure_required","privacy","organic","boost","crosspost","custom_targeting",
+    "artist","title_aliases","private_scan_digest","owner_authorized","editorial_approved",
+    "listening_verified","rights_worldwide_commercial_verified","source_verified","full_decode",
+    "audio_present","cover_visual_verified","caption_facts_verified","policy_review_verified",
+    "ai_disclosure_reviewed","ai_disclosure_supported_and_set","voice_verified","credits_verified",
+    "aspect_ratio","master_lufs","master_lra")
 
 class Worker:
     """Adapter protocol:
