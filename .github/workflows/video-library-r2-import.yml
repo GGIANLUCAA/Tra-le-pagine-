@@ -407,7 +407,7 @@ jobs:
           artifacts=newest_artifact_per_name(artifacts)
           print('Import queue:',{'all':found,'selected':len(artifacts),'backfill':include_legacy},flush=True)
           downloaded=published=errors=0
-          recovery_left=6 # hourly bounded backfill, never download 487 legacy artifacts at once
+          recovery_left=6 # bounded backfill, including explicitly requested nested recovery
           audit={'r2_verified':0,'blocked_or_private':0,'recovery_deferred':0,'no_video':0,'confirmed':0}
           for a in artifacts:
               if limit>0 and downloaded>=limit:break
@@ -434,7 +434,7 @@ jobs:
                       if proof.get('state')=='no_video' and not retry_nested:
                           audit['no_video']+=1
                           continue
-                      if not recent and not retry_today and not retry_nested:
+                      if not recent and not retry_today:
                           if recovery_left<=0:
                               audit['recovery_deferred']+=1
                               continue
