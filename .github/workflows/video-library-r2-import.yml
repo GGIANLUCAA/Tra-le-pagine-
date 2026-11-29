@@ -416,6 +416,18 @@ jobs:
               {'id':3,'name':'SAME'},{'id':2,'name':'SAME'},{'id':1,'name':'OTHER'}
           ])]==[3,1]
           artifacts=newest_artifact_per_name(artifacts)
+          def recovery_priority(artifact):
+              name=artifact.get('name','').upper()
+              # Spend the bounded recovery budget on real delivery candidates first.
+              if re.search(r'(^|[_-])(AUDIT|EVIDENCE|SCOUT|CONTACT|PREFLIGHT|RESEARCH|SOURCE_QA|SMOKE)([_-]|$)',name):
+                  return 2
+              if re.search(r'(^|[_-])(COMPLETE|DELIVERY|MASTER|ANDROID|MP4|FULLHD|FINAL)([_-]|$)',name):
+                  return 0
+              return 1
+          assert recovery_priority({'name':'ARTVISION_COUTURE_PIERROT_V1_COMPLETE'})==0
+          assert recovery_priority({'name':'site-audit-shard-6'})==2
+          assert recovery_priority({'name':'ARTVISION_SOURCE_QA'})==2
+          artifacts.sort(key=recovery_priority)
           print('Import queue:',{'all':found,'selected':len(artifacts),'backfill':include_legacy},flush=True)
           downloaded=published=errors=0
           recovery_left=6 # bounded backfill, including explicitly requested nested recovery
