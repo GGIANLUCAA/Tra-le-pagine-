@@ -1,0 +1,164 @@
+name: VisioneVideo | Canal V2 owner-authorized replacement, publish once
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-canal-v2-owner-replacement-20261129.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+concurrency:
+  group: visionevideo-canal-v2-owner-replacement
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: VISIONEVIDEO_CANAL_AUDIO_REVIEW_V2
+          run-id: 46304579358
+          github-token: ${{ github.token }}
+          path: media
+      - name: Check media and prepare exact owner-authorized replacement
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 -m pip install --quiet requests pillow
+          ffmpeg -v error -xerror -i media/CANAL_IN_AUTUMN_AUDIO_REVIEW_V2.mp4 -map 0 -f null -
+      - name: One upload, preflight copyright, cover and publication readback; preserve old
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,time,hashlib,requests,subprocess,re
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from urllib.request import Request,urlopen,build_opener
+          from meta_page_auth_v3 import resolve_page_token,_get,_pages,MetaAuthError,NoRedirect,PAGE_ID
+          oldvid='2197141227578353'
+          oldpid='1510949542095441_122102084589557976'
+          expected='0e05c910e872db9a0752550ae010e28d57038e8603753bfa87a3d4bb36b18dd6'
+          f=Path('media/CANAL_IN_AUTUMN_AUDIO_REVIEW_V2.mp4')
+          q=json.loads(Path('media/QA.json').read_text())
+          out=Path('receipt');out.mkdir()
+          title='Canal in Autumn (Gisors) — Henri Le Sidaner'
+          desc='Un canale silenzioso, gli alberi d’autunno e la luce che si riflette nell’acqua. Henri Le Sidaner dipinge nel 1913 un paesaggio intimo, dove anche i dettagli più piccoli invitano a rallentare.\n\n🎨 Canal in Autumn (Gisors), 1913 — Henri Le Sidaner. Cleveland Museum of Art, 2011.73. Riproduzione CC0: https://www.clevelandart.org/art/2011.73\nMusica: Cylinder Two — Chris Zabriskie, Cylinders (2014), CC BY 4.0. Estratto, dissolvenze e normalizzazione. https://chriszabriskie.com/cylinders/ | https://creativecommons.org/licenses/by/4.0/\n#HenriLeSidaner #CanalInAutumn #Pittura #StoriaDellArte #VisioneVideo'
+          report={'old_video_id':oldvid,'old_post_id':oldpid,'source_run':46304579358,'sha256':expected,'owner_publication_authorized':True,'independent_artistic_listening':'NOT_PERFORMED','old_post_modified':False,'published_verified':False}
+          def save():
+              (out/'receipt.json').write_text(json.dumps(report,indent=2))
+              print('CANAL_REPLACEMENT '+json.dumps(report),flush=True)
+          def receipt(context,state,description):
+              target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+              req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=json.dumps(dict(context='visionevideo/canal-v2/'+context,state=state,description=description[:139],target_url=target)).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+              with urlopen(req,timeout=15) as r:assert r.status==201
+          def stop(reason):
+              report['blocker']=reason;save();receipt(reason,'failure','Stopped without touching old Reel; inspect receipt before retry');raise SystemExit(1)
+          save()
+          if hashlib.sha256(f.read_bytes()).hexdigest()!=expected or q.get('candidate_sha256')!=expected or q.get('video_packets_identical') is not True:stop('MASTER_HASH_HOLD')
+          if not(-19<=q['measurement']['input_i']<=-13 and q['measurement']['input_tp']<=-1.5 and q['recording']['license']=='CC BY 4.0' and q['recording']['title']=='Cylinder Two'):stop('TECH_OR_LICENSE_HOLD')
+          v,t,_=resolve_page_token()
+          if str(PAGE_ID)!='1510949542095441':stop('PAGE_HOLD')
+          def read(vid,fields):return _get(v,vid,t,{'fields':fields})
+          old=read(oldpid,'id,message,attachments{target{id},type}')
+          if str(old.get('id'))!=oldpid or not any(str(a.get('target',{}).get('id'))==oldvid for a in old.get('attachments',{}).get('data',[])) or 'Calmant' not in old.get('message',''):stop('OLD_REEL_ID_HOLD')
+          def same_work(x):
+              s=' '.join(str(x.get(k,'')) for k in ('title','description','message')).casefold()
+              return 'le sidaner' in s and ('canal' in s or 'gisors' in s)
+          pub=list(_pages(v,PAGE_ID+'/published_posts',t,'id,message'))
+          if [str(x['id']) for x in pub if same_work(x)]!=[oldpid]:stop('PUBLISHED_DUPLICATE_HOLD')
+          if any(same_work(x) for x in _pages(v,PAGE_ID+'/scheduled_posts',t,'id,message')):stop('SCHEDULED_DUPLICATE_HOLD')
+          # Inspect native Reels for other versions. Historical drafts are not public duplicates.
+          reels=list(_pages(v,PAGE_ID+'/video_reels',t,'id,title,description'))
+          for x in reels:
+              if same_work(x) and str(x.get('id'))!=oldvid and 'Cylinder Two' in str(x.get('description','')):stop('EXISTING_REPLACEMENT_HOLD')
+          # Reuse actual preferred cover from existing Reel rather than inventing artwork.
+          thumbs=list(_pages(v,oldvid+'/thumbnails',t,'id,is_preferred,width,height,uri'))
+          preferred=[x for x in thumbs if x.get('is_preferred') is True and isinstance(x.get('uri'),str)]
+          if len(preferred)!=1:stop('OLD_COVER_NOT_VERIFIED')
+          uri=preferred[0]['uri'];u=urlparse(uri)
+          if u.scheme!='https' or not u.hostname or not (u.hostname.endswith('.fbcdn.net') or u.hostname.endswith('.facebook.com')) or u.username or u.password:stop('COVER_SOURCE_HOLD')
+          try:
+              with build_opener(NoRedirect()).open(Request(uri),timeout=25) as r:b=r.read(8000001)
+              if len(b)>8000000:stop('COVER_SIZE_HOLD')
+              from PIL import Image
+              import io
+              im=Image.open(io.BytesIO(b)).convert('RGB')
+              if im.height<im.width or min(im.size)<200:stop('COVER_DIMENSION_HOLD')
+              im.save(out/'cover.jpg',quality=95)
+          except (OSError,ValueError):stop('COVER_READ_HOLD')
+          report['old_cover_verified']=True
+          report['old_cover_id']=str(preferred[0]['id']);save()
+          base='https://graph.facebook.com/'+v+'/'
+          def write(path,data,files=None):
+              try:
+                  r=requests.post(base+path,data=data,files=files,headers={'Authorization':'Bearer '+t},timeout=45,allow_redirects=False)
+                  j=r.json()
+              except (requests.RequestException,ValueError):stop('WRITE_UNCERTAIN')
+              if r.status_code!=200 or not isinstance(j,dict) or 'error' in j:
+                  report['http']=r.status_code
+                  report['error_code']=j.get('error',{}).get('code') if isinstance(j,dict) else None
+                  stop('WRITE_REJECTED')
+              return j
+          st=write(PAGE_ID+'/video_reels',{'upload_phase':'start'})
+          vid=str(st.get('video_id',''));uri=st.get('upload_url','')
+          if not vid.isdecimal() or urlparse(uri).scheme!='https' or urlparse(uri).hostname!='rupload.facebook.com':stop('UPLOAD_START_HOLD')
+          report['new_video_id']=vid;save();receipt('session-'+vid,'success','Single upload session; no blind retry')
+          try:
+              with f.open('rb') as stream:
+                  r=requests.post(uri,headers={'Authorization':'OAuth '+t,'offset':'0','file_size':str(f.stat().st_size),'Content-Type':'application/octet-stream'},data=stream,timeout=150,allow_redirects=False)
+              if r.status_code!=200 or r.json().get('success') is not True:stop('UPLOAD_UNCONFIRMED')
+          except (requests.RequestException,ValueError):stop('UPLOAD_UNCERTAIN')
+          report['upload_accepted']=True;save()
+          # Current upload preflight: exact ownership, transferred bytes, and native copyright result before public FINISH.
+          for attempt in range(12):
+              row=read(vid,'id,from,status')
+              s=row.get('status') or {};c=s.get('copyright_check_status') or {};up=s.get('uploading_phase') or {}
+              if str(row.get('id'))!=vid or str(row.get('from',{}).get('id'))!=str(PAGE_ID):stop('OWNER_HOLD')
+              if c.get('matches_found') is True:stop('COPYRIGHT_MATCH')
+              if c.get('status') in ('complete','completed') and c.get('matches_found') is False and up.get('status')=='complete' and int(up.get('bytes_transferred') or 0)==f.stat().st_size:break
+              if s.get('video_status')=='error':stop('MEDIA_ERROR')
+              if attempt<11:time.sleep(5)
+          else:stop('COPYRIGHT_OR_UPLOAD_INCONCLUSIVE')
+          report['prepublish_copyright']='COMPLETE_NO_MATCH';save();receipt('copyright','success','Exact replacement upload native scan no match')
+          with (out/'cover.jpg').open('rb') as image:
+              th=write(vid+'/thumbnails',{'is_preferred':'true'},{'source':('cover.jpg',image,'image/jpeg')})
+          if not(th.get('id') or th.get('success')):stop('COVER_WRITE_HOLD')
+          thumbs=list(_pages(v,vid+'/thumbnails',t,'id,is_preferred,width,height'))
+          if not any(x.get('is_preferred') is True and (not th.get('id') or str(x.get('id'))==str(th.get('id'))) for x in thumbs):stop('COVER_VERIFY_HOLD')
+          report['new_cover_confirmed']=True;save()
+          pub=list(_pages(v,PAGE_ID+'/published_posts',t,'id,message'))
+          if [str(x['id']) for x in pub if same_work(x)]!=[oldpid] or any(same_work(x) for x in _pages(v,PAGE_ID+'/scheduled_posts',t,'id,message')):stop('CALENDAR_CHANGED_HOLD')
+          fin=write(PAGE_ID+'/video_reels',{'upload_phase':'finish','video_id':vid,'video_state':'PUBLISHED','title':title,'description':desc})
+          if fin.get('success') is not True:stop('PUBLISH_UNCONFIRMED')
+          report['publish_accepted']=True;save();receipt('finish-accepted','success','Meta accepted public finish; independent readback required')
+          for attempt in range(10):
+              pub=list(_pages(v,PAGE_ID+'/published_posts',t,'id,message'))
+              candidates=[x for x in pub if str(x.get('id'))!=oldpid and x.get('message')==desc]
+              if len(candidates)==1:
+                  newpid=str(candidates[0]['id'])
+                  row=read(newpid,'id,message,attachments{target{id},type}')
+                  if any(str(a.get('target',{}).get('id'))==vid for a in row.get('attachments',{}).get('data',[])):
+                      video=read(vid,'id,published,status,copyright_check_information')
+                      if video.get('published') is True and video.get('status',{}).get('video_status')=='ready':
+                          report['new_post_id']=newpid;report['published_verified']=True;report['new_permalink']='https://www.facebook.com/reel/'+vid;save();receipt('published-'+vid,'success','New exact Reel verified in native published list; old preserved');break
+              if attempt<9:time.sleep(5)
+          else:stop('PUBLIC_READBACK_PENDING')
+          # Deliberately separate removal into a subsequent, independently verified operation.
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VISIONEVIDEO_CANAL_V2_REPLACEMENT_RECEIPT
+          path: receipt/
+          if-no-files-found: warn
