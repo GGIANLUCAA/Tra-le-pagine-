@@ -81,7 +81,52 @@ jobs:
                       vals=json.loads(matches[-1])
                       loud=float(vals['input_i']); peak=float(vals['input_tp'])
                       if not math.isfinite(loud):return {'state':'SILENT_OR_UNMEASURABLE'}
-                      return {'state':'VERY_LOW' if loud<-30 else 'LOW_REVIEW' if loud<-22 else 'PEAK_REVIEW' if peak>-1.5 else 'MEASURED','lufs':round(loud,1),'peak':round(peak,1) if math.isfinite(peak) else None}
+                      result={'state':'VERY_LOW' if loud<-30 else 'LOW_REVIEW' if loud<-22 else 'PEAK_REVIEW' if peak>-1.5 else 'MEASURED','lufs':round(loud,1),'peak':round(peak,1) if math.isfinite(peak) else None}
+                      v=next(x for x in streams if x.get('codec_type')=='video')
+                      audio=next(x for x in streams if x.get('codec_type')=='audio')
+                      result.update(width=v.get('width'),height=v.get('height'),fps=v.get('avg_frame_rate'),video_codec=v.get('codec_name'),audio_codec=audio.get('codec_name'),channels=audio.get('channels'),sample_rate=audio.get('sample_rate'),duration=audio.get('duration'))
+                      def run(args, timeout=90):
+                          return subprocess.run(['ffmpeg','-hide_banner','-nostats','-v','info']+args,capture_output=True,timeout=timeout)
+                      def measure(file,start=None,length=None):
+                          args=(['-ss',str(start)] if start is not None else [])+['-i',file]+(['-t',str(length)] if length else [])+['-vn','-af','loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json','-f','null','-']
+                          r=run(args)
+                          rows=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',r.stderr.decode(errors='replace'),re.S)
+                          if r.returncode or not rows:return None
+                          v=json.loads(rows[-1])
+                          return {k:round(float(v[k]),1) if math.isfinite(float(v[k])) else None for k in ('input_i','input_tp')}
+                      silence=run(['-i',dest,'-vn','-af','silencedetect=noise=-45dB:d=0.6','-f','null','-'])
+                      intervals=[]
+                      st=None
+                      for line in silence.stderr.decode(errors='replace').splitlines():
+                          m=re.search(r'silence_start: ([\d.]+)',line)
+                          if m:st=float(m[1])
+                          m=re.search(r'silence_end: ([\d.]+)',line)
+                          if m and st is not None:
+                              intervals.append([round(st,2),round(float(m[1]),2)])
+                              st=None
+                      result['silences_45dB']=intervals[:30]
+                      result['silence_scan_ok']=silence.returncode==0
+                      duration=float(v.get('duration') or audio.get('duration') or 0)
+                      result['opening_0_3s']=measure(dest,0,3)
+                      result['opening_3_10s']=measure(dest,3,7)
+                      if duration>7:result['ending_7s']=measure(dest,duration-7,7)
+                      full=run(['-xerror','-i',dest,'-map','0:v:0','-map','0:a:0','-f','null','-'])
+                      result['full_av_decode_ok']=full.returncode==0
+                      # Test only a temporary peak attenuation; preserve video packets and original master.
+                      # No upload, no artifact, no change to Meta; rights and listening still required.
+                      if math.isfinite(peak) and peak>-1.5:
+                          gain=round(-2.2-peak,2)
+                          candidate=os.path.join(tmp,'candidate.mp4')
+                          fix=run(['-y','-i',dest,'-map','0:v:0','-map','0:a:0','-c:v','copy','-af','volume='+str(gain)+'dB','-c:a','aac','-b:a','192k','-movflags','+faststart',candidate])
+                          if fix.returncode==0:
+                              m=measure(candidate)
+                              def vhash(file):
+                                  r=subprocess.run(['ffmpeg','-v','error','-i',file,'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-'],capture_output=True,timeout=30)
+                                  return r.stdout.strip() if r.returncode==0 else None
+                              before=vhash(dest);after=vhash(candidate)
+                              result['temporary_peak_fix']={'gain_db':gain,'measured':m,'video_packets_identical':bool(before and before==after),'exported':False,'cleared_for_publication':False}
+                          else:result['temporary_peak_fix']={'state':'ENCODE_FAILED'}
+                      return result
               except Exception: return {'state':'SOURCE_OR_MEASUREMENT_UNAVAILABLE'}
           def audit(vid):
               base=read(vid,{'fields':'id,length,description,title'})
@@ -95,6 +140,9 @@ jobs:
                           values=row.get('values') or []
                           if values: found[metric]=values[-1].get('value')
               a=owner_audio(vid)
+              status=read(vid,{'fields':'status'}).get('status')
+              # Report only documented processing state, not inferred copyright clearance.
+              if isinstance(status,dict): a['meta_video_status']={k:v for k,v in status.items() if k=='video_status' and isinstance(v,str)}
               cap=base.get('description')
               caplen=len(cap) if isinstance(cap,str) else None
               dur=base.get('length')
