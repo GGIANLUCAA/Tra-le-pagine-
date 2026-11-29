@@ -81,4 +81,15 @@ class LedgerSchema(unittest.TestCase):
     def test_stale_cas(self):
         self.update("START_INTENT",1)
         self.assertEqual(self.update("START_INTENT",1),0)
+    def test_ack_requires_consumed_permit(self):
+        self.update("START_INTENT",1)
+        with self.assertRaises(sqlite3.IntegrityError):self.update("SESSION_CREATED",2,"123")
+    def test_permit_cannot_be_forged(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO reels_permits(page,work,revision,phase) VALUES(?,?,?,?)",(PAGE,"one",0,"FINISH"))
+    def test_history_cannot_be_deleted(self):
+        self.update("START_INTENT",1)
+        for table in ("reels_jobs","reels_events","reels_permits"):
+            with self.subTest(table=table),self.assertRaises(sqlite3.IntegrityError):
+                self.db.execute("DELETE FROM "+table)
 if __name__=="__main__":unittest.main()
