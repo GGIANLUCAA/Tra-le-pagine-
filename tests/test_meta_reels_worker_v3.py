@@ -9,7 +9,7 @@ class Fake:
     def __init__(self,m,scan,s,lists):
         self.m,self.scan,self.s,self.l=m,scan,s,lists
         self.calls=[];self.fail=None;self.visible=False
-    def preflight(self,m,vid):return {}
+    def preflight(self,m,vid):return {k:m[k] for k in ('calendar_complete','ledger_complete','lock_acquired','occupied_slots','matching_public_or_scheduled_count','unreconciled_session_count')}
     def start(self):
         self.calls.append("start")
         if self.fail=="start":raise TimeoutError()
@@ -111,4 +111,20 @@ class TestWorker(unittest.TestCase):
         self.steps(2);self.fake.upload_readback=lambda vid:None
         with self.assertRaises(Hold):self.step()
         self.assertEqual(self.fake.calls,["start","upload"])
+    def test_local_slot_collision(self):
+        self.step()
+        m2=dict(self.m,work_id="OTHER_WORK")
+        with self.assertRaisesRegex(Hold,"LOCAL_SLOT_RESERVED"):
+            self.worker.step(m2,self.video,self.cover)
+        self.assertEqual(self.fake.calls,["start"])
+    def test_fresh_evidence_required(self):
+        self.fake.preflight=lambda m,vid:{}
+        with self.assertRaisesRegex(Hold,"FRESH_EVIDENCE_INCOMPLETE"):self.step()
+        self.assertEqual(self.fake.calls,[])
+    def test_adapter_cannot_rewrite_authorization(self):
+        self.m["rights_worldwide_commercial_verified"]=False
+        old=self.fake.preflight
+        self.fake.preflight=lambda m,vid:dict(old(m,vid),rights_worldwide_commercial_verified=True)
+        with self.assertRaises(Hold):self.step()
+        self.assertEqual(self.fake.calls,[])
 if __name__=="__main__":unittest.main()
