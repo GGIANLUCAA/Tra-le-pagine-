@@ -32,6 +32,9 @@ class Ledger:
             page TEXT NOT NULL, work TEXT NOT NULL, fingerprint TEXT NOT NULL,
             state TEXT NOT NULL, video TEXT, post TEXT, detail TEXT NOT NULL,
             PRIMARY KEY(page,work))""")
+        self.db.execute("""CREATE TABLE IF NOT EXISTS reservations (
+            page TEXT NOT NULL, work TEXT NOT NULL, slot INTEGER NOT NULL,
+            PRIMARY KEY(page,work))""")
         self.db.execute("""CREATE TABLE IF NOT EXISTS events (
             seq INTEGER PRIMARY KEY AUTOINCREMENT, page TEXT, work TEXT,
             state TEXT, detail TEXT NOT NULL,
@@ -41,11 +44,14 @@ class Ledger:
         row=self.db.execute("SELECT fingerprint,state,video,post,detail FROM jobs WHERE page=? AND work=?",(PAGE,work)).fetchone()
         if row is None:return None
         return dict(zip(("fingerprint","state","video","post","detail"),row[:4]+(json.loads(row[4]),)))
-    def register(self, work, fingerprint):
+    def register(self, work, fingerprint, slot):
         self.db.execute("BEGIN IMMEDIATE")
         try:
             row=self.load(work)
             if row is None:
+                collision=self.db.execute("SELECT work FROM reservations WHERE page=? AND ABS(slot-?)<3600",(PAGE,slot)).fetchone()
+                if collision:raise Hold("LOCAL_SLOT_RESERVED")
+                self.db.execute("INSERT INTO reservations VALUES(?,?,?)",(PAGE,work,slot))
                 self.db.execute("INSERT INTO jobs VALUES(?,?,?,?,?,?,?)",(PAGE,work,fingerprint,"NEW",None,None,"{}"))
                 self.db.execute("INSERT INTO events(page,work,state,detail) VALUES(?,?,?,?)",(PAGE,work,"NEW","{}"))
             elif row["fingerprint"]!=fingerprint: raise Hold("WORK_ALREADY_REGISTERED_DIFFERENT_MANIFEST")
@@ -106,7 +112,7 @@ class Worker:
         if m.get("page_id")!=PAGE or m.get("owner_authorized") is not True:raise Hold("EXPLICIT_AUTH_REQUIRED")
         if not isinstance(m.get("title"),str) or not m["title"].strip():raise Hold("TITLE_REQUIRED")
         fp=digest({k:m.get(k) for k in IMMUTABLE})
-        row=self.ledger.register(work,fp);state=row["state"];vid=row["video"]
+        row=self.ledger.register(work,fp,timestamp(m["scheduled_at"]));state=row["state"];vid=row["video"]
         if state in ("START_INTENT","HOLD"):
             return row # unknown new session ID cannot be safely recovered automatically
         if state in ("FINISH_INTENT","FINISH_ACK","SCHEDULE_CONFIRMED","POST_REVIEW_PENDING","PUBLISHED_VERIFIED"):
@@ -116,8 +122,11 @@ class Worker:
         file_check(cover_file,m["cover_sha256"])
         evidence=self.api.preflight(m,vid)
         if not isinstance(evidence,dict):raise Hold("PREFLIGHT_UNAVAILABLE")
+        fresh_required=("calendar_complete","ledger_complete","lock_acquired","occupied_slots",
+                        "matching_public_or_scheduled_count","unreconciled_session_count")
+        if not all(k in evidence for k in fresh_required):raise Hold("FRESH_EVIDENCE_INCOMPLETE")
         # No adapter may rewrite immutable owner-approved metadata.
-        merged=dict(m,**{k:v for k,v in evidence.items() if k not in IMMUTABLE})
+        merged=dict(m,**{k:evidence[k] for k in fresh_required})
         check=manifest_gate(merged,self.clock())
         if check["decision"]!="PASS":raise Hold("PREFLIGHT:"+",".join(check["errors"]))
         if state=="NEW":
