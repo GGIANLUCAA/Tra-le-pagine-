@@ -170,11 +170,49 @@ jobs:
           pathlib.Path("coordinator-evidence/learning-events.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
           print("LIVE_LEARNING_EVENTS "+json.dumps({"events":len(rows),"open":report["open_count"],"strengths":len(report["strengths"]),"hypotheses":len(report["hypotheses"]),"resolved":report["resolution_review_improved_count"],"render_authorized":False}),flush=True)
           PY
+      - name: Verify rendered title gate once per code and rule revision
+        run: |
+          set -e
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path("research/rendered_title_gate_v01.py")
+          g=json.loads(pathlib.Path("coordinator-evidence/rule-guard.json").read_text())
+          signature={"code_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"rule_sources":g["sources"],"fixture_scope":"synthetic neutral background 720x1280"}
+          pathlib.Path("coordinator-evidence/title-gate-signature.json").write_text(json.dumps(signature,sort_keys=True))
+          PY
+          if python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("research/rendered_title_gate_test_checkpoint_v01.json")
+          signature=json.loads(pathlib.Path("coordinator-evidence/title-gate-signature.json").read_text())
+          cache=json.loads(p.read_text()) if p.exists() else {}
+          raise SystemExit(0 if cache.get("signature")==signature and cache.get("result",{}).get("passed")==6 and cache.get("result",{}).get("total")==6 else 1)
+          PY
+          then
+            echo "TITLE_GATE_CACHE_REUSED verified same script and rule-source hashes"
+          else
+            if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null || ! test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf; then
+              sudo apt-get update -qq
+              sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+            fi
+            if ! python3 -c 'import numpy; import PIL' >/dev/null 2>&1; then
+              python3 -m pip install --disable-pip-version-check numpy pillow
+            fi
+            python3 research/rendered_title_gate_v01.py --self-test --output coordinator-evidence/title-gate-fresh.json
+            python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("coordinator-evidence")
+          result=json.loads((p/"title-gate-fresh.json").read_text())
+          assert result["passed"]==result["total"]==6 and result["render_authorized"] is False
+          payload={"signature":json.loads((p/"title-gate-signature.json").read_text()),"result":result,"scope":"synthetic fixture only; not a production or artistic QA approval"}
+          pathlib.Path("research/rendered_title_gate_test_checkpoint_v01.json").write_text(json.dumps(payload,indent=2,sort_keys=True)+"\n")
+          PY
+          fi
+          cp research/rendered_title_gate_test_checkpoint_v01.json coordinator-evidence/rendered-title-gate.json
       - name: Persist checkpoint only if evidence changed
         run: |
           set -e
           test "$(git branch --show-current)" = diagnostics/apify-auth-20261127
-          git add -- research/artvision_coordinator_checkpoint_v01.json research/artvision_recovery_ledger_v01_20261128.json research/artvision_rule_guard_checkpoint_v01.json research/artvision_learning_events_v02.json
+          git add -- research/artvision_coordinator_checkpoint_v01.json research/artvision_recovery_ledger_v01_20261128.json research/artvision_rule_guard_checkpoint_v01.json research/artvision_learning_events_v02.json research/rendered_title_gate_test_checkpoint_v01.json
           if git diff --cached --quiet; then
             echo "No state change; no commit"
           else
@@ -192,4 +230,5 @@ jobs:
             coordinator-evidence/rule-guard.json
             coordinator-evidence/operation-contract.json
             coordinator-evidence/learning-events.json
+            coordinator-evidence/rendered-title-gate.json
           retention-days: 30
