@@ -1,0 +1,87 @@
+name: Meta Reels V3 integrated shadow certification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reels-v3-integrated-shadow-once.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  composed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    if: github.run_attempt == 1
+    env:
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Complete synthetic publication with real D1 and fake Meta transport only
+        run: |
+          PYTHONPATH=.:tests python - <<'PY'
+          import os,json
+          from test_meta_reels_coordinator_v3 import TestCoordinator
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_coordinator_v3 import CoordinatorAdapter,step
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from test_meta_reels_gate_v3 import NOW
+          test=TestCoordinator();test.setUp()
+          try:
+              ledger=D1Ledger(load_client(),page='__COMPOSED_SELFTEST__'+os.environ['GITHUB_RUN_ID'])
+              adapter=CoordinatorAdapter(ledger,test.reader,test.reader,'fake',test.m,test.scan,
+                  lambda vid,path:test.reader.cover_set,test.qa,lambda:NOW,enabled=True)
+              states=[]
+              for expected in ('SESSION_CREATED','UPLOAD_ACK','UPLOAD_VERIFIED','COVER_ACK','COVER_VERIFIED','FINISH_ACK','SCHEDULE_CONFIRMED'):
+                  row=step(ledger,adapter,lambda:NOW,test.m,test.video,test.cover)
+                  assert row['state']==expected
+                  states.append(row['state'])
+              test.reader.visible=True
+              row=step(ledger,adapter,lambda:NOW,test.m,test.video,test.cover)
+              assert row['state']=='POST_REVIEW_PENDING'
+              assert 'POST_AUDIO_LEVEL_REVIEW' in row['detail']['warnings']
+              assert test.reader.calls==['start','upload','cover','finish']
+              assert not ledger.owns_page(adapter.work,adapter.fp)
+              assert ledger.load(adapter.work)['detail']==row['detail']
+              print('COMPOSED_D1_PASS',json.dumps({'states':states+[row['state']],'simulated_writes':test.reader.calls,'meta_writes':0,'receipt_persisted':True,'lock_released':True}),flush=True)
+          finally:test.tearDown()
+          PY
+  live_read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          gh run download 46283941565 --name TISSOT_V3_DRAFT_COVER_RECEIPT --dir cover
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          import json
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_live_quality_v3 import post_audit
+          reader=NativeRead.connect();ledger=D1Ledger(load_client())
+          inv=reader.inventory();hist=ledger.historical()
+          known={str(x[k]) for x in hist for k in ('video','post')}
+          unknown={str(x['id']) for rows in inv.values() for x in rows}-known
+          assert not unknown,'NATIVE_INVENTORY_UNRESOLVED'
+          vid='2083312795719758';pid='1510949542095441_122106026085557976'
+          identity=reader.published_identity(vid,pid)
+          assert identity['native_published'] and identity['copyright_no_match']
+          qa=post_audit(reader,vid,pid,{'artist':'James Tissot','title_aliases':['The Lovers','Gli amanti']},'cover/cover.jpg')
+          assert qa['cover_visual_match'] and qa['served_full_decode'] and qa['served_audio_present'] and qa['matching_public_posts']==1
+          print('INTEGRATED_NATIVE_READ_PASS',json.dumps({'history':len(hist),'unmapped_native_ids':len(unknown),'tissot_qa':qa,'meta_writes':0}),flush=True)
+          PY
