@@ -33,6 +33,11 @@ on:
         description: 'Maximum GitHub artifacts to process (0 = all)'
         required: false
         default: '0'
+      recheck_nested_delivery:
+        description: 'Recheck recent COMPLETE packages previously classified no_video; rights gates remain active'
+        required: false
+        type: boolean
+        default: false
       include_legacy:
         description: 'Backfill pre-2-Nov artifacts (default is fresh videos only)'
         required: false
@@ -59,6 +64,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           REQUESTED_LIMIT: ${{ inputs.max_artifacts || '0' }}
           INCLUDE_LEGACY: ${{ inputs.include_legacy || 'false' }}
+          RECHECK_NESTED_DELIVERY: ${{ inputs.recheck_nested_delivery || 'false' }}
           IMPORT_ENDPOINT: https://video-library-import.600led.workers.dev
         shell: bash
         run: |
@@ -74,6 +80,7 @@ jobs:
           limit=int(os.getenv('REQUESTED_LIMIT','0') or '0')
           if os.environ['EVENT']=='push': limit=0
           include_legacy=os.getenv('INCLUDE_LEGACY','false').lower()=='true'
+          recheck_nested=os.environ['EVENT']=='workflow_dispatch' and os.getenv('RECHECK_NESTED_DELIVERY','false').lower()=='true'
           fresh_since='2026-11-02T09:00:00Z'
           assert '2026-11-02T09:01:00Z'>=fresh_since and not ('2026-11-01T23:59:59Z'>=fresh_since)
           # Owner 2026-11-24: website inclusion is independent of social publication.
@@ -423,10 +430,11 @@ jobs:
                       if proof.get('state') in ('blocked_rights','private_review','owner_deleted') and not retry_today:
                           audit['blocked_or_private']+=1
                           continue
-                      if proof.get('state')=='no_video':
+                      retry_nested=(recheck_nested and proof.get('state')=='no_video' and made>=fresh_since and bool(re.search(r'(^|[_-])COMPLETE($|[_-])',a['name'].upper())))
+                      if proof.get('state')=='no_video' and not retry_nested:
                           audit['no_video']+=1
                           continue
-                      if not recent and not retry_today:
+                      if not recent and not retry_today and not retry_nested:
                           if recovery_left<=0:
                               audit['recovery_deferred']+=1
                               continue
@@ -438,19 +446,13 @@ jobs:
                           with zpath.open('wb') as f:
                               for chunk in r.iter_content(1048576):f.write(chunk)
                       with zipfile.ZipFile(zpath) as outer:
-                          # Check the complete original package including nested documents.
-                          original_block=explicit_archive_block_reason(outer,a['name'])
-                          if original_block:
-                              print('EXPLICITLY NOT AUTHORIZED - excluded from private archive:',a['name'],original_block,flush=True)
-                              cf('POST','/artifact-confirm',{'artifact':a['id']},json={'name':a['name'],'state':'blocked_rights'})
-                              audit['blocked_or_private']+=1
-                              continue
                           z=open_delivery_archive(outer)
                           files=[n for n in z.namelist() if n.lower().endswith(('.mp4','.m4v','.mov','.jpg','.jpeg','.png','.webp')) and not n.endswith('/')]
                           videos=[n for n in files if n.lower().endswith(('.mp4','.m4v','.mov')) and archive_candidate(n,a['name'])]
                           if not videos:
                               cf('POST','/artifact-confirm',{'artifact':a['id']},json={'name':a['name'],'state':'no_video'});audit['no_video']+=1;continue
-                          blocked=explicit_archive_block_reason(z,a['name'])
+                          # Inspect the complete original package, including outer and nested rights documents.
+                          blocked=explicit_archive_block_reason(outer,a['name'])
                           if blocked:
                               print('EXPLICITLY NOT AUTHORIZED - excluded from private archive:',a['name'],blocked,flush=True)
                               cf('POST','/artifact-confirm',{'artifact':a['id']},json={'name':a['name'],'state':'blocked_rights'})
