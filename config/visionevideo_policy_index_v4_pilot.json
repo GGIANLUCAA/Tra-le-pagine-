@@ -1,0 +1,147 @@
+{
+  "schema": "visionevideo-policy-index-v4-pilot",
+  "status": "shadow_only",
+  "scope": "ArtVision four variants; publication rules retain original wider scope",
+  "source_branch": "feature/visionevideo-v4-context-memory-20261129",
+  "source_blobs": {
+    "docs/FACEBOOK_REELS_PUBLICATION_GATE_V3_20261129.md": "a2a4a52bc19683eb09b5067831aee3c18005cbb4",
+    "docs/FACEBOOK_REELS_API_LIFECYCLE_20261129.md": "f9e16592e133b660326c731d7ac88a4d4d1e77ce",
+    "docs/FACEBOOK_REEL_PREPUBBLICAZIONE_QA_20261125.md": "f3f8593899d757119ce4843c2655870a162ff01a",
+    "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": "8ae015ffccaee775a2180d57428d2acd6d8b769f",
+    "docs/VISIONEVIDEO_FACEBOOK_QUALITY_FIRST_V2.md": "ca8c51c614fb660ddfb1ee0b384909273653167f",
+    "docs/REGOLE_ATTIVE.md": "af3a713884423e784aae3961c1e4e12e6222c15e",
+    "AGENTS.md": "d821b33ccbc081fefd0414fc8daf596760bf010a",
+    "START_HERE_GPT.md": "6a676a2c77ef5334a205d1693f0163e1d611a49c",
+    "config/editorial_rules.json": "9714a558511151479949eb656b11136b781b5336",
+    "docs/ARTVISION_AUDIENCE_RESEARCH_V32.md": "9d078ae11164c9c53c91291f13acc02808db49e1",
+    "docs/ARTVISION_EDITORIAL_POST_STANDARD_V28.md": "e03543b55974468989a87e2800e18719dd2cac48",
+    "docs/QUALITY_DIRECTOR_V17.md": "c3d45302899e5008f6d405c92f938d621acffb10",
+    "src/editorial_rules.py": "9cf63770391be8854953d1f369d99328b3973e45",
+    "src/video_director_v13.py": "d1314967738a6b6bcb79d9f57c31b9f97719da03",
+    "src/production_adapter_v16.py": "4280f8e3370174ac56b86a713514db94f7bf2e66",
+    "src/production_runner_v16.py": "4f92b5b8226035395135fbfc5d5408f959e76676",
+    "src/quality_director_v17.py": "c763a7c8e62e4919b6e4557cf4dcb131b86eb7fb",
+    "tools/artvision_owner30_cromatica_reels_v338.py": "af797b3c9de51094c286321909c7365e46075f18",
+    "tools/meta_facebook_reel_schedule_v1.py": "e026207d5ce81567a78f8856bf3d567e36672c08",
+    "src/creative_memory_v18.py": "5c760a9593945984a015206e4af2cb4029e26c69"
+  },
+  "resolutions": [
+    {
+      "id": "P01",
+      "topic": "Publication authority",
+      "effective": "Explicit owner authorization; 3/day target only",
+      "source": "docs/FACEBOOK_REELS_PUBLICATION_GATE_V3_20261129.md",
+      "scope": "all Facebook publishing",
+      "status": "existing_explicit_override"
+    },
+    {
+      "id": "P02",
+      "topic": "First FINISH",
+      "effective": "Fresh upload_complete session may have processing not_started; V3 reconciliation and one FINISH only",
+      "source": "docs/FACEBOOK_REELS_PUBLICATION_GATE_V3_20261129.md",
+      "scope": "Meta Reel lifecycle",
+      "status": "existing_explicit_override"
+    },
+    {
+      "id": "P03",
+      "topic": "Critico voice",
+      "effective": "V343/V349 ElevenLabs Marco Romeo; Leo only after approval; Gacrux historical for prior masters",
+      "source": "docs/REGOLE_ATTIVE.md",
+      "scope": "new Critico only",
+      "status": "existing_explicit_override"
+    },
+    {
+      "id": "P04",
+      "topic": "Local critique",
+      "effective": "22 Nov owner directive: defect applies to specific video; default acceptance only after complete QA, not publication",
+      "source": "docs/REGOLE_ATTIVE.md",
+      "scope": "individual feedback and production acceptance",
+      "status": "existing_explicit_override"
+    },
+    {
+      "id": "P05",
+      "topic": "Audio",
+      "effective": "V3 Cinema -16/-14 LUFS and <= -1.5 dBTP internal reference; Critico intelligibility plus V349; rights and quarantine mandatory",
+      "source": "docs/FACEBOOK_REELS_PUBLICATION_GATE_V3_20261129.md",
+      "scope": "Facebook export; adapt by format",
+      "status": "existing_explicit_override"
+    },
+    {
+      "id": "P06",
+      "topic": "Subtitles",
+      "effective": "V13 master no subtitles; V3 reviewed SRT for Critico if supported, no duplicate; never alter approved master",
+      "source": "docs/FACEBOOK_REELS_PUBLICATION_GATE_V3_20261129.md",
+      "scope": "master vs social derivative",
+      "status": "scope_separation"
+    },
+    {
+      "id": "P07",
+      "topic": "Audience research",
+      "effective": "V32 candidate comparison, user-specified exception; offline Apify evidence advisory only; retain source checks",
+      "source": "docs/ARTVISION_AUDIENCE_RESEARCH_V32.md",
+      "scope": "new ArtVision",
+      "status": "proposal_shadow"
+    },
+    {
+      "id": "P08",
+      "topic": "Duration and artistic choice",
+      "effective": "V344/V345 duration follows artwork; no fixed shots, Apify correlations never dictate tempo",
+      "source": "docs/REGOLE_ATTIVE.md",
+      "scope": "Critico; preserve Cinema identity",
+      "status": "existing_explicit_override"
+    },
+    {
+      "id": "P09",
+      "topic": "Public names and hashtags",
+      "effective": "V134 prohibits internal project labels; V3 requests channel hashtag; use actual page identity only if consistent, flag ambiguity rather than invent",
+      "source": "docs/REGOLE_ATTIVE.md",
+      "scope": "public text",
+      "status": "review_required"
+    },
+    {
+      "id": "P10",
+      "topic": "Audio-free preparation",
+      "effective": "Private mute export for authorized editor workflow not publishable as final; apply no fallback audio and final audio rights",
+      "source": "docs/FACEBOOK_REELS_PUBLICATION_GATE_V3_20261129.md",
+      "scope": "private prep vs public master",
+      "status": "scope_separation"
+    }
+  ],
+  "coverage": [
+    {
+      "entry": "src/video_director_v13.py",
+      "evidence": "check calls validate_editorial, V12 subtitles disabled",
+      "status": "static_call_verified",
+      "gap": "V4 not called"
+    },
+    {
+      "entry": "src/production_adapter_v16.py",
+      "evidence": "calls validate_editorial(project)",
+      "status": "static_call_verified",
+      "gap": "check actual format and legacy exceptions"
+    },
+    {
+      "entry": "src/production_runner_v16.py",
+      "evidence": "calls quality_inspect_v17 after render",
+      "status": "static_call_verified",
+      "gap": "V17 report informational; no proof universal gate"
+    },
+    {
+      "entry": "tools/artvision_owner30_cromatica_reels_v338.py",
+      "evidence": "direct renderer has FFmpeg decode and QA manifest",
+      "status": "partial_static",
+      "gap": "V32/V17/V4 universal coverage not shown"
+    },
+    {
+      "entry": "tools/meta_facebook_reel_schedule_v1.py",
+      "evidence": "fixed batch unconditional HOLD before auth",
+      "status": "blocked_specific_script",
+      "gap": "not reusable general scheduler"
+    }
+  ],
+  "flags": {
+    "rules_changed": false,
+    "production_integrated": false,
+    "publication_authorized": false
+  }
+}
