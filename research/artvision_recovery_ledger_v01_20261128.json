@@ -364,6 +364,55 @@
         },
         "paid_calls": 0,
         "new_render": false
+      },
+      "voice_sync_probe": {
+        "script": "research/artvision_voice_sync_preflight_v01.py",
+        "commit": "99e498540b4cfa12660e567cbbe6c07dff30f765",
+        "source_run": 41872003752,
+        "source_artifact": 13344289054,
+        "artifact_sha256": "2eb64962cdf806a3e573b497620dd47e82e45bacf835614a4478e78d2b230541",
+        "renderer_blob": "d8709e747ba23907a1c2ee45f7485f9d90417688",
+        "video_sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028",
+        "wav_sha256": "f5343459e33ba3be911c659bf7d678a6fecf1ffbdd0f11aa2bb538fa7bb1178c",
+        "video_duration_s": 113.35,
+        "audio_duration_s": 113.35,
+        "voice_duration_s": 103.84,
+        "expected_voice_offset_s": 3.5,
+        "samples": [
+          {
+            "source_s": 3.115,
+            "measured_offset_s": 3.505,
+            "correlation": 0.9925
+          },
+          {
+            "source_s": 25.96,
+            "measured_offset_s": 3.505,
+            "correlation": 0.9873
+          },
+          {
+            "source_s": 51.92,
+            "measured_offset_s": 3.505,
+            "correlation": 0.9925
+          },
+          {
+            "source_s": 77.88,
+            "measured_offset_s": 3.505,
+            "correlation": 0.9909
+          },
+          {
+            "source_s": 99.686,
+            "measured_offset_s": 3.505,
+            "correlation": 0.9943
+          }
+        ],
+        "window_s": 2,
+        "search_radius_s": 1,
+        "alerts": [],
+        "status": "MEASURED_REVIEW_REQUIRED",
+        "scope": "Actual local hash-verified MP4/WAV waveform comparison (5 two-second windows), not full listening, ASR accuracy, visual subject or rights review. Historical Gacrux recording not a new Critico template.",
+        "semantic_compliance_verified": false,
+        "artistic_approval": false,
+        "publication_authorized": false
       }
     }
   ],
