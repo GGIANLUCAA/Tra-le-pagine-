@@ -1,0 +1,69 @@
+{
+  "work": "James Tissot — The Lovers (1872)",
+  "version": "V3_IMPACT",
+  "run": 46279353658,
+  "artifact": 15317262712,
+  "revision_of_run": 46274037938,
+  "benchmark_run": 46111435560,
+  "review_date": "2026-11-29",
+  "duration_seconds": 24,
+  "android_sha256": "4d48303fb91eefd802895e95e5ba95107104bdb78fee06e5eb11f88a56585deb",
+  "fullhd_sha256": "56b4e7a446a68c51728a59e0522e0af167f977512c0d7fc604e816602aba9955",
+  "android": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "video": "h264",
+    "audio": "aac",
+    "full_decode": true
+  },
+  "fullhd_full_decode": true,
+  "inner_and_outer_zip_crc_pass": true,
+  "source_sha256": "1aa08e76f73b6f7975174ab820b39cb7d70fe0148e47b4da25596b4e8fe817b0",
+  "visual_review": {
+    "method": "Actual contact sheet of 24 frames at 1fps; comparative pixel differences in 90x160 grayscale at 4fps",
+    "v2": {
+      "duration_s": 43,
+      "motion_p50": 9.174,
+      "motion_p90": 15.61,
+      "first3_motion_mean": 10.038,
+      "near_static_fraction": 0.076
+    },
+    "v3": {
+      "duration_s": 24,
+      "motion_p50": 10.687,
+      "motion_p90": 21.051,
+      "first3_motion_mean": 11.093,
+      "near_static_fraction": 0.105
+    },
+    "interpretation": "Shorter and more pronounced changes, not causal evidence of audience retention. Measurements from local decoder may differ from benchmark implementation.",
+    "observations": [
+      "Immediate face and gesture, no extended still intro",
+      "Both protagonists visible already in opening; intended reveal is weaker than planned",
+      "Male face near right edge at opening and partly clipped at top/right in detail around 8–10s; deliberate focus on woman, but crop needs artistic judgement",
+      "Final complete artwork and legible main title; artist line small at contact-sheet scale",
+      "No fabricated visual detail"
+    ],
+    "decision": "V3 preferred as short-form private test; not yet public master",
+    "continuous_normal_speed_review_verified": false
+  },
+  "audio": {
+    "integrated_lufs": -17,
+    "true_peak_db": -3.4,
+    "lra_lu": 8.1,
+    "original_sha256": "fc6a97f8a1e47d22793819b73a0c4e2fb0969ffe6e064eaea2b3e6c0ce3f30ad",
+    "excerpt_sha256": "ef6de68dcf735417827ff81ff276e5252322c5e874dd0cbe097a85b782a41516",
+    "excerpt_start_s": 2,
+    "license": "CC BY 4.0",
+    "license_reference": "https://chriszabriskie.com/use/",
+    "cue_snaps": 3,
+    "cue_candidates": 4,
+    "full_listening_verified": false,
+    "platform_preflight_verified": false
+  },
+  "status": "V3_TECH_PASS_SAMPLED_VISUAL_REVIEW_COMPLETE_PRIVATE_TEST",
+  "public_site_eligible": false,
+  "social_publication_authorized": false,
+  "paid_api_calls": 0,
+  "next": "Full normal-speed visual and listening review, platform rights preflight. Compare V2/V3 privately, publish at most one cleared version; measure 3s retention, completion, watch time, shares and followers at 24h/72h/7d."
+}
