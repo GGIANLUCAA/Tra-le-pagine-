@@ -35,7 +35,7 @@
           "exact_alias": "ArtVision_Piranesi_Carceri_Cinema_V6.mp4"
         }
       ],
-      "next_action": "COMPARE_SOURCE_RECIPES_BEFORE_ANY_RENDER",
+      "next_action": "Locate exact 148s Carceri source recipe and track-specific rights; distinguish 73s WOW7 as separate edit, avoid redundant alias review or render. Existing technical comparison remains valid, artistic equivalence unproven.",
       "attempts": 2,
       "rights_status": "UNVERIFIED",
       "artistic_status": "NOT_REVIEWED",
@@ -71,7 +71,52 @@
           "sample_rgb_mae_max": 57.184,
           "lufs_delta": 46.1
         }
-      ]
+      ],
+      "extended_family_inventory": {
+        "source": "Existing private Library audit_artvision_integrato_20261128.json, 360 rows; historical run 46111802898 measurements, not new media download",
+        "additional_quiet_version": {
+          "name": "ARTVISION_PIRANESI_CARCERI_CINEMA_V6.mp4",
+          "sha256": "7b184c9cb7c248c16f2a1252d4d72a330d8788865516de98ce8a4b78e9f6869c",
+          "duration_s": 148,
+          "lufs": -61,
+          "peak_db_reported": -44.2,
+          "scene_candidates_match_pilot_baseline": true,
+          "byte_identity_with_baseline": false
+        },
+        "long_versions": {
+          "unique_sha_count": 4,
+          "filename_count": 5,
+          "scene_candidate_times_identical_all_five": true,
+          "quiet_versions": 2,
+          "normal_level_versions_including_alias": 3,
+          "semantic_visual_equivalence": "NON VALUTATO; existing pilot showed substantive sampled pixel differences"
+        },
+        "distinct_short_film": {
+          "names": [
+            "ARTVISION_PIRANESI_CINEMA_V6.mp4",
+            "ArtVision_WOW7_Piranesi_Le_Prigioni_Impossibili.mp4"
+          ],
+          "sha256": "25e979519e54445a285aea9a19d27215ea0fe4f295067b77ea0f01543b99219a",
+          "duration_s": 73,
+          "lufs": -13.3,
+          "peak_db_reported": -1.1,
+          "source_recipe_candidate": "modules/artvision/wow7_four_shortfilms_v6.py",
+          "recipe_blob": "631bb302e3633dac42b9048f19d8f9eafa482ded",
+          "planned_track": "Darkest Child — Kevin MacLeod",
+          "track_definition_blob": "453f0cab18418abe946f5355c54c71798d0b3fc3",
+          "rights_note": "Recipe indicates a quarantined track for new social exports; exact recording in MP4 not verified. Do not assign this recipe or track to 148s Carceri based on name."
+        },
+        "checks": {
+          "canonical_rule_source_hashes": "PASS",
+          "historical_SHA_grouping": "PASS",
+          "exact_source_for_long_film": "NON VALUTATO",
+          "actual_music_identity": "NON VALUTATO",
+          "artistic_review": "NON VALUTATO",
+          "publication_authorized": false
+        },
+        "paid_calls": 0,
+        "rendered_mp4": false
+      }
     },
     {
       "id": "spilliaert-v1-title",
@@ -191,14 +236,18 @@
       "baseline": {
         "name": "BOSCH_GIARDINO_DELLE_DELIZIE_CRITICO_V21.mp4",
         "sha256": "761b105715e4a5d4db8f807e3a099ab5a3bd4a7a0e0db7b5e8de4c549abf67ec",
-        "peak_db_reported": 1.4
+        "peak_db_reported": 1.4,
+        "duration_s": 129.65,
+        "lufs": -17.1
       },
       "next_action": "Recover exact audio stems and track rights; both V21 and V22 report +1.4 dB peak, no evidence of improvement in this axis; no clipping or listening conclusion; do not render before source verification.",
       "candidate": {
         "name": "IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4",
         "lufs": -17,
         "peak_db_reported": 1.4,
-        "source": "integrated technical audit, run 46111802898"
+        "source": "integrated technical audit, run 46111802898",
+        "sha256": "2c59c58185ed3d7c51d280bf9c8442414cddf163a231fef08fd7a37d657b0ded",
+        "duration_s": 124.19
       }
     },
     {
