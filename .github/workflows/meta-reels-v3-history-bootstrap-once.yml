@@ -1,0 +1,60 @@
+name: Meta Reels V3 history reconciliation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reels-v3-history-bootstrap-once.yml']
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    if: github.run_attempt == 1
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          import json,importlib.util,re
+          from datetime import datetime,timezone
+          from tools.meta_reels_native_read_v3 import NativeRead,norm,contains
+          from tools.meta_reels_gate_v3 import PAGE
+          s=importlib.util.spec_from_file_location('d1','integrations/meta-reels-v3/d1-client.py')
+          d=importlib.util.module_from_spec(s);s.loader.exec_module(d)
+          db=d.D1Client.from_env()
+          a=NativeRead.connect();inv=a.inventory()
+          catalog=json.load(open('data/archivio-generale/opere.json'))['works']
+          catalog.extend([{'id':'james-tissot-the-lovers-1872','artist':'James Tissot','title':'The Lovers'},{'id':'henri-le-sidaner-canal-in-autumn-gisors-1913','artist':'Henri Le Sidaner','title':'Canal in Autumn'}])
+          posts={str(x['id']):x for x in inv['published_posts']}
+          reels={str(x['id']):x for x in inv['video_reels']}
+          report={'published_count':len(posts),'reel_count':len(reels),'scheduled_count':len(inv['scheduled_posts']),'verified':[],'unresolved':[]}
+          mapped=set()
+          for pid in posts:
+              p=a.get(pid,'id,permalink_url,message,is_published')
+              m=re.search(r'/reel/(\d+)(?:/|$)',p.get('permalink_url',''))
+              if not m or m[1] not in reels or p.get('is_published') is not True:
+                  report['unresolved'].append({'post_id':pid,'reason':'REEL_LINK_NOT_CONFIRMED'});continue
+              vid=m[1];info=a.published_identity(vid,pid)
+              if info['video_id']!=vid or info['post_id']!=pid or info['owner_page']!=PAGE or not info['native_published']:
+                  report['unresolved'].append({'post_id':pid,'reason':'IDENTITY_HOLD'});continue
+              msg=norm(str(info.get('title',''))+' '+str(info.get('caption','')))
+              exact=[w for w in catalog if contains(msg,norm(w['artist'])) and contains(msg,norm(w['title']))]
+              if len(exact)!=1:
+                  report['unresolved'].append({'post_id':pid,'video_id':vid,'reason':'CANONICAL_WORK_HOLD','title':info.get('title')});continue
+              w=exact[0]
+              db.query("INSERT INTO reels_history(page,video,post,work,title,observed_at) VALUES(?,?,?,?,?,?) ON CONFLICT(page,video) DO NOTHING RETURNING video",(PAGE,vid,pid,w['id'],w['title'],datetime.now(timezone.utc).isoformat()))
+              check=db.query("SELECT video,post,work FROM reels_history WHERE page=? AND video=?",(PAGE,vid))
+              if check!=[{'video':vid,'post':pid,'work':w['id']}]:raise RuntimeError('HISTORY_CONFLICT')
+              mapped.add(vid)
+              report['verified'].append({'video_id':vid,'post_id':pid,'work':w['id']})
+          report['unmapped_reels']=sorted(set(reels)-mapped)
+          print('HISTORY_RESULT',json.dumps(report,ensure_ascii=False),flush=True)
+          PY
