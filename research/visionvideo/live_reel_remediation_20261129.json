@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "scope": "Seven existing published VisioneVideo Reels; diagnostic branch only",
+  "scope": "Eight currently published VisioneVideo Reels, plus retired predecessor recorded separately",
   "evidence": {
     "full_audit_run": "46292905512",
     "initial_audio_run": "46291875360",
@@ -8,7 +8,9 @@
     "targeted_stream_check_commit": "8e366da169b2efb3b24098b21aa11fcb4b48237e",
     "priority_audit_run": "46303054909",
     "caption_repair_run": "46303250044",
-    "canal_audio_repair_run": "46304579358"
+    "canal_audio_repair_run": "46304579358",
+    "canal_publication_run": "46305154399",
+    "canal_retirement_run": "46305569206"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -52,13 +54,13 @@
       "id": "2197141227578353",
       "title": "Canal in Autumn (Gisors)",
       "priority": 0,
-      "state": "PLATFORM_WARNING_REVIEW",
+      "state": "RETIRED_VERIFIED",
       "issues": [
         "Calmant in precautionary quarantine",
         "initial silence",
         "peak exceeds project ceiling"
       ],
-      "action": "Candidate rendered; independently listen and check territorial/platform clearance, confirm affected public Reel and native replacement option before any live modification.",
+      "action": "Preserve old master; old public post removed after exact replacement verified. Review new public playback.",
       "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE",
       "private_repair": {
         "state": "TECHNICAL_PASS_REVIEW_CANDIDATE_ONLY",
@@ -74,7 +76,16 @@
         "expires_at": "2026-12-13T20:06:37Z",
         "artistic_listening": "PENDING",
         "territorial_platform_rights": "PENDING",
-        "published": false
+        "published": true
+      },
+      "replacement": {
+        "id": "1642054364075951",
+        "post_id": "1510949542095441_122106105405557976",
+        "permalink": "https://www.facebook.com/reel/1642054364075951/",
+        "published_verified": true,
+        "old_post_removed_verified": true,
+        "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE",
+        "public_playback_audio": "UNVERIFIED"
       }
     },
     {
@@ -87,7 +98,13 @@
         "missing music attribution in published caption"
       ],
       "action": "Match authorized original master and soundtrack; check rights; test peak correction and add verified credits.",
-      "native_copyright_scan": "NO_RESULT"
+      "native_copyright_scan": "NO_RESULT",
+      "provenance_check": {
+        "commit": "00218a8255e9a53e352f6e562b9890f0928cc1b9",
+        "candidate_run": 44879948244,
+        "candidate_track": "Eternal Hope",
+        "state": "PENDING_RESULT"
+      }
     },
     {
       "id": "1786328802438055",
@@ -134,7 +151,7 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "CAPTIONS_REPAIRED_CANAL_PRIVATE_AUDIO_CANDIDATE_READY_PLAYBACK_OPEN",
+  "status": "CAPTIONS_REPAIRED_CANAL_REPLACED_WATERHOUSE_PROVENANCE_PENDING",
   "owner_priority_update": "29/11/2026: prioritize actual public playback audio absent/muted, rights warnings, missing descriptions, unintelligible or very low audio, and missing metadata. Short intentional ending silence and modest peak deviations are secondary; never require a remake on those alone.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
