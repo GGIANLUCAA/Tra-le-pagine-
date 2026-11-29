@@ -66,7 +66,7 @@ def evaluate(records, *, format, video_id, version):
     if format not in FORMATS or not nonempty(video_id) or not nonempty(version):
         raise ValueError("Unknown or incomplete target")
     seen = set()
-    out = {"local_feedback": [], "advisory": [], "directive_refs": [],
+    out = {"local_feedback": [], "success_refs": [], "advisory": [], "directive_refs": [],
            "qa_check_refs": [], "pending_review": []}
     for r in records:
         validate(r)
@@ -85,7 +85,9 @@ def evaluate(records, *, format, video_id, version):
             out["directive_refs"].append(r["id"])
         elif r["kind"] == "technical_defect":
             out["qa_check_refs"].append({"id": r["id"], "check": r["check_id"]})
-        elif r["scope"] == "video":
+        elif r["kind"] == "success":
+            out["success_refs"].append(r["id"])
+        elif r["kind"] == "local_correction":
             out["local_feedback"].append(r["id"])
         else:
             out["advisory"].append(r["id"])
