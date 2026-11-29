@@ -1,0 +1,107 @@
+name: VisioneVideo Waterhouse - private soundtrack replacement
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-waterhouse-audio-private-repair-20261129.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION-WATERHOUSE-ULYSSES-NEW-CROMATICA-V338
+          run-id: 44879948244
+          github-token: ${{ github.token }}
+          path: original
+      - uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Recover evidence and render candidate without publishing
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 - <<'PY'
+          import json,hashlib,zipfile,subprocess,re,math,os
+          from pathlib import Path
+          expected='95d558115211137323e87aa85afb5b1d46365e668522a5e3860fb8e878c80307'
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          def run(*a):return subprocess.run(list(a),capture_output=True,check=True,timeout=160)
+          def probe(p):return json.loads(run('ffprobe','-v','error','-show_format','-show_streams','-of','json',str(p)).stdout)
+          def measure(p):
+              s=run('ffmpeg','-hide_banner','-nostats','-i',str(p),'-vn','-af','loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json','-f','null','-').stderr.decode()
+              j=json.loads(re.findall(r'\{[^{}]*"input_i"[^{}]*\}',s,re.S)[-1])
+              return {k:float(j[k]) for k in ('input_i','input_tp','input_lra')}
+          def vhash(p):return run('ffmpeg','-v','error','-i',str(p),'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-').stdout.decode().strip()
+          src=Path('master.mp4')
+          rights=[];covers=[]
+          for p in Path('original').rglob('*'):
+              if not p.is_file():continue
+              if p.suffix.lower()=='.mp4' and sha(p.read_bytes())==expected:src.write_bytes(p.read_bytes())
+              if p.name=='SOURCES_AND_RIGHTS.md':rights.append(p.read_text())
+              if p.name=='09_WATERHOUSE_ULYSSES_SIRENS_COVER.jpg':covers.append(p.read_bytes())
+              if p.suffix.lower()=='.zip':
+                  with zipfile.ZipFile(p) as z:
+                      for m in z.infolist():
+                          if m.filename.lower().endswith('.mp4') and m.file_size<200000000:
+                              b=z.read(m)
+                              if sha(b)==expected:src.write_bytes(b)
+                          if Path(m.filename).name=='SOURCES_AND_RIGHTS.md' and m.file_size<100000:rights.append(z.read(m).decode())
+                          if Path(m.filename).name=='09_WATERHOUSE_ULYSSES_SIRENS_COVER.jpg' and m.file_size<5000000:covers.append(z.read(m))
+          assert src.is_file() and sha(src.read_bytes())==expected
+          verified=[r for r in rights if 'Musica: Eternal Hope, Kevin MacLeod' in r and 'USUAN1100238' in r and 'Waterhouse' in r]
+          assert verified,'Missing exact original rights manifest; no soundtrack substitution'
+          old=verified[0]
+          assert 'Registrazione SHA256:' in old
+          print('ORIGINAL_RIGHTS_EVIDENCE '+json.dumps({'music':'Eternal Hope','artist':'Kevin MacLeod','isrc':'USUAN1100238','recording_sha256':re.search(r'Registrazione SHA256: ([a-f0-9]{64})',old).group(1),'original_manifest_sha256':sha(old.encode())}),flush=True)
+          root=Path('audio-review');report=json.loads((root/'report.json').read_text())
+          matches=[r for r in report['tracks'] if r['id']==6 and r.get('downloaded') and r.get('title')=='Cylinder Six' and r.get('artist')=='Chris Zabriskie' and r.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+          assert len(matches)==1
+          track=matches[0]; audio=root/track['file']
+          assert audio.is_file() and sha(audio.read_bytes())==track['sha256']=='95d4d22ad284ffd07c3df0d80a92afb699da3d98d9c1202d4006ba50cff67e35'
+          p=probe(src);v=next(x for x in p['streams'] if x['codec_type']=='video');duration=float(v.get('duration') or p['format']['duration'])
+          assert abs(duration-55.2)<.15 and float(track['duration_s'])>=duration+1
+          out=Path('delivery');out.mkdir()
+          wav=Path('bed.wav')
+          run('ffmpeg','-v','error','-y','-i',str(audio),'-t',str(duration),'-af','afade=t=in:st=0:d=0.25,afade=t=out:st='+str(duration-3)+':d=3,loudnorm=I=-15.5:TP=-2.2:LRA=11','-ar','48000','-ac','2',str(wav))
+          dest=out/'ULYSSES_SIRENS_AUDIO_REVIEW_V2.mp4'
+          run('ffmpeg','-v','error','-y','-i',str(src),'-i',str(wav),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',str(dest))
+          run('ffmpeg','-v','error','-xerror','-i',str(dest),'-map','0','-f','null','-')
+          p2=probe(dest);vv=next(x for x in p2['streams'] if x['codec_type']=='video');aa=next(x for x in p2['streams'] if x['codec_type']=='audio')
+          assert abs(float(vv['duration'])-duration)<.1 and abs(float(aa['duration'])-duration)<.15 and vhash(src)==vhash(dest)
+          m=measure(dest);assert -19<=m['input_i']<=-13 and m['input_tp']<=-1.5
+          if covers:(out/'ORIGINAL_COVER.jpg').write_bytes(covers[0])
+          (out/'ORIGINAL_SOURCE_RIGHTS.md').write_text(old)
+          (out/'NEW_AUDIO_CREDITS.txt').write_text('Cylinder Six — Chris Zabriskie, Cylinders (2014), CC BY 4.0; https://chriszabriskie.com/cylinders/ ; https://creativecommons.org/licenses/by/4.0/ ; excerpt, fades and normalization. Private review candidate.\n')
+          qa={'status':'TECHNICAL_PASS_REVIEW_CANDIDATE_ONLY','published':False,'publication_clearance':False,'source_run':44879948244,'source_sha256':expected,'live_match_run':46307482855,'live_reel_id':'1533063841989751','candidate_sha256':sha(dest.read_bytes()),'video_packets_identical':True,'video_duration_s':duration,'audio_duration_s':float(aa['duration']),'width':vv['width'],'height':vv['height'],'measurement':m,'bytes':dest.stat().st_size,'new_recording':{'title':'Cylinder Six','artist':'Chris Zabriskie','license':'CC BY 4.0','sha256':track['sha256']},'old_recording':{'title':'Eternal Hope','artist':'Kevin MacLeod','isrc':'USUAN1100238','manifest_verified':True},'artistic_listening':'PENDING','artwork_reproduction_territorial_rights':'PENDING','platform_preflight':'PENDING','cover_recovered':bool(covers)}
+          (out/'QA.json').write_text(json.dumps(qa,indent=2))
+          print('WATERHOUSE_REPAIR_QA '+json.dumps(qa),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VISIONEVIDEO_ULYSSES_AUDIO_REVIEW_V2
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record candidate
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from urllib.request import Request,urlopen
+          target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+          data=json.dumps(dict(context='visionevideo/waterhouse-private-audio-candidate',state='success',description='Technical pass; source credits verified; listening and rights pending; no Meta writes',target_url=target)).encode()
+          req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=data,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+          with urlopen(req,timeout=15) as r:assert r.status==201
+          PY
