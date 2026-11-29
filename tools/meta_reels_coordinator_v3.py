@@ -23,6 +23,11 @@ class CoordinatorAdapter:
         return self.ledger.consume_intent(self.work,self.fp,phase,vid)
     def preflight(self,m,vid):
         if digest({k:m.get(k) for k in IMMUTABLE})!=self.fp:raise Hold("MANIFEST_CHANGED")
+        old=str(self.scan.get("id",""))
+        if not old.isdecimal() or old==vid or self.scan.get("sha256")!=m["export_sha256"] or self.scan.get("closed_as_draft") is not True:raise Hold("PRIVATE_SCAN_RECEIPT_HOLD")
+        o=self._session(old)
+        copy=o.get("status",{}).get("copyright_check_status",{})
+        if o.get("published") is not False or copy.get("status")!="complete" or copy.get("matches_found") is not False:raise Hold("PRIVATE_SCAN_READBACK_HOLD")
         locked=self.ledger.acquire_page(self.work,self.fp)
         if not locked:raise Hold("PAGE_LOCKED")
         inv=self.reader.inventory()
@@ -33,10 +38,16 @@ class CoordinatorAdapter:
         # Never silently ignore records that have no usable identity.
         unresolved={x for row in matches.values() for x in row["unidentified_ids"] if x not in known}
         if unresolved:raise Hold("UNIDENTIFIED_NATIVE_RECORDS")
+        # Reconcile the entire inventory, not just records with blank captions.
+        # New live IDs outside our reviewed history require classification.
+        unknown={str(x.get("id","")) for rows in inv.values() for x in rows}-known
+        if unknown:raise Hold("NATIVE_HISTORY_INCOMPLETE")
+        pending=self.ledger.client.query("SELECT COUNT(*) AS n FROM reels_jobs WHERE page=? AND work<>? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(self.ledger.page,self.work))
+        if len(pending)!=1 or type(pending[0].get("n")) is not int:raise Hold("LEDGER_SESSION_COUNT_UNKNOWN")
         count=sum(len(x["matching_ids"]) for x in matches.values())
         return dict(calendar_complete=True,ledger_complete=True,lock_acquired=locked,
                     occupied_slots=self.reader.calendar_slots(inv),matching_public_or_scheduled_count=count,
-                    unreconciled_session_count=0)
+                    unreconciled_session_count=pending[0]["n"])
     def start(self):
         return self.writer.start(self.m)
     def upload(self,vid,path):
