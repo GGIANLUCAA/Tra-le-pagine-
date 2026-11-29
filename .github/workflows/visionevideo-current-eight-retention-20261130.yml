@@ -1,0 +1,48 @@
+name: VisioneVideo current eight retention and cover metadata
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-current-eight-retention-20261130.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read current native insights and thumbnail metadata only
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os
+          from urllib.request import Request,urlopen
+          from meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError,PAGE_ID
+          ids=['1850845856193875','2388479181922076','2083312795719758','2068237340558412','1458719359802390','1786328802438055','1642054364075951','1533063841989751']
+          metrics=['post_video_avg_time_watched','post_video_view_time','post_video_followers','post_video_social_actions','post_video_views','post_video_views_unique','post_video_views_organic']
+          v,t,_=resolve_page_token()
+          assert str(PAGE_ID)=='1510949542095441'
+          def get(path,params):
+              try:return _get(v,path,t,params)
+              except MetaAuthError:return {}
+          for vid in ids:
+              b=get(vid,{'fields':'id,length,created_time,title'})
+              found={}
+              for metric in metrics:
+                  for row in get(vid+'/video_insights',{'metric':metric,'period':'lifetime'}).get('data',[]):
+                      if row.get('name')==metric and row.get('values'):found[metric]=row['values'][-1].get('value')
+              thumbs=get(vid+'/thumbnails',{'fields':'id,height,width,is_preferred','limit':20})
+              cover=[{k:x.get(k) for k in ('id','height','width','is_preferred')} for x in thumbs.get('data',[])]
+              print('CURRENT_INSIGHTS '+json.dumps({'id':vid,'length':b.get('length'),'created_time':b.get('created_time'),'metrics':found,'missing_metrics':[m for m in metrics if m not in found],'thumbnail_metadata':cover,'thumbnail_pagination_present':bool(thumbs.get('paging',{}).get('next'))}),flush=True)
+          target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+          data=json.dumps(dict(context='visionevideo/current-eight-retention',state='success',description='Read-only insights and cover metadata attempted; missing fields explicit',target_url=target)).encode()
+          req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=data,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+          with urlopen(req,timeout=15) as r:assert r.status==201
+          PY
