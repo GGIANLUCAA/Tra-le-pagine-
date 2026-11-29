@@ -1,0 +1,136 @@
+name: VisioneVideo Proverbs - read-only archive reconciliation
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-proverbi-master-match-20261129.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare exact published Reel with four catalogued source candidates
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 -m pip install --quiet numpy
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,hashlib,subprocess,tempfile
+          from pathlib import Path
+          from urllib.request import Request,urlopen,build_opener
+          from urllib.parse import urlsplit,quote
+          import numpy as np
+          from meta_page_auth_v3 import resolve_page_token,_get,NoRedirect,PAGE_ID
+          SITE='https://video-library-studio.600led.workers.dev'
+          KEYS=['ARTVISION_BRUEGEL_PROVERBI.mp4','ARTVISION_BRUEGEL_PROVERBI__37766310.mp4','ARTVISION_BRUEGEL_PROVERBI__38663691.mp4','ARTVISION_BRUEGEL_PROVERBI__84938982.mp4']
+          VID='1850845856193875'
+          def status(state,desc):
+              target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+              req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=json.dumps(dict(context='visionevideo/proverbi-master-match',state=state,description=desc[:139],target_url=target)).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+              with urlopen(req,timeout=15) as r:assert r.status==201
+          def fetch(url,path,maxsize=110*1024*1024):
+              u=urlsplit(url)
+              if u.scheme!='https' or u.username or u.password or not u.hostname or not (u.hostname=='video-library-studio.600led.workers.dev' or u.hostname.endswith('.fbcdn.net') or u.hostname.endswith('.facebook.com')):raise ValueError('host')
+              with build_opener(NoRedirect()).open(Request(url,headers={'User-Agent':'ArtVisionV55/1.0'}),timeout=35) as r,path.open('wb') as f:
+                  n=0
+                  while True:
+                      b=r.read(1024*1024)
+                      if not b:break
+                      n+=len(b)
+                      if n>maxsize:raise ValueError('size')
+                      f.write(b)
+              if n<10000:raise ValueError('small')
+              return n
+          def run(*a):return subprocess.run(list(a),check=True,capture_output=True,timeout=90).stdout
+          def probe(p):
+              return json.loads(run('ffprobe','-v','error','-show_format','-show_streams','-of','json',str(p)))
+          def frames(p):
+              data=run('ffmpeg','-v','error','-i',str(p),'-vf','fps=1,scale=48:84,format=gray','-an','-f','rawvideo','-')
+              return np.frombuffer(data,dtype=np.uint8).reshape(-1,84,48).astype(np.float32)
+          def samples(p):
+              data=run('ffmpeg','-v','error','-i',str(p),'-vn','-ac','1','-ar','4000','-f','f32le','-')
+              return np.frombuffer(data,dtype='<f4').astype(np.float64)
+          def visual(x,y):
+              opts=[]
+              for shift in range(-18,19):
+                  a=x[max(0,-shift):];b=y[max(0,shift):];n=min(len(a),len(b))
+                  if n<60:continue
+                  errors=np.abs(a[:n]-b[:n]).mean(axis=(1,2))
+                  opts.append((float(errors.mean()),shift,n,float(np.mean(errors<12))))
+              e,s,n,f=min(opts)
+              return {'mean_mae':e,'offset_s':s,'frames':n,'fraction_mae_below_12':f}
+          def audio(x,y,shift):
+              # Compare overlapping 20-second windows, compensating for time offsets and codec delay.
+              result=[]
+              for start in (10,40,70):
+                  k=4000
+                  # x is live, y is candidate; y offset is positive when later.
+                  ix=start*k; iy=(start+shift)*k
+                  if iy<k or ix+20*k>len(x) or iy+21*k>len(y):continue
+                  a=x[ix:ix+20*k];b=y[iy-k:iy+21*k]
+                  n=1<<int(np.ceil(np.log2(len(a)+len(b))))
+                  c=np.fft.irfft(np.fft.rfft(b,n)*np.conj(np.fft.rfft(a,n)),n)
+                  ac=a-a.mean();an=np.linalg.norm(ac)
+                  cs=np.concatenate(([0.],np.cumsum(b)));cs2=np.concatenate(([0.],np.cumsum(b*b)))
+                  lags=np.arange(0,2*k+1)
+                  sums=cs[lags+len(a)]-cs[lags];squares=cs2[lags+len(a)]-cs2[lags]
+                  den=an*np.sqrt(np.maximum(squares-sums*sums/len(a),1e-20))
+                  cor=(c[lags]-a.mean()*sums)/np.maximum(den,1e-20)
+                  best=int(np.argmax(cor))
+                  result.append({'start_s':start,'corr':float(cor[best]),'offset_s':shift+(best-k)/k})
+              return result
+          status('pending','Read-only exact Reel and archive comparison running')
+          version,token,_=resolve_page_token()
+          if str(PAGE_ID)!='1510949542095441':raise SystemExit('PAGE_MISMATCH')
+          node=_get(version,VID,token,{'fields':'id,from,source'})
+          if str(node.get('id'))!=VID or str(node.get('from',{}).get('id'))!=str(PAGE_ID):raise SystemExit('OWNER_MISMATCH')
+          with tempfile.TemporaryDirectory() as td:
+              root=Path(td);live=root/'live.mp4';fetch(node['source'],live)
+              lf=frames(live);la=samples(live)
+              catreq=Request(SITE+'/api/catalog',headers={'User-Agent':'ArtVisionV55/1.0'})
+              with build_opener(NoRedirect()).open(catreq,timeout=25) as r:cat=json.loads(r.read(12000000))
+              results=[]
+              for key in KEYS:
+                  row={'key':key}
+                  try:
+                      item=next((x for x in cat.get('items',[]) if x.get('key')==key),None)
+                      if not item or item.get('available') is False:raise ValueError('catalog_missing')
+                      p=root/'candidate.mp4';row['bytes']=fetch(SITE+'/media/'+quote(key,safe=''),p)
+                      row['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+                      pp=probe(p);row['duration']=float(pp['format']['duration'])
+                      row['visual']=visual(lf,frames(p))
+                      row['audio']=audio(la,samples(p),row['visual']['offset_s'])
+                      row['strong_match']=bool(row['visual']['mean_mae']<12 and row['visual']['fraction_mae_below_12']>.7 and len(row['audio'])>=2 and sum(x['corr']>.85 for x in row['audio'])>=2)
+                      row['status']='COMPARED'
+                  except Exception as e:
+                      row['status']='UNAVAILABLE_OR_UNCOMPARABLE';row['error_type']=type(e).__name__
+                  results.append(row)
+                  print('PROVERBI_CANDIDATE '+json.dumps(row),flush=True)
+              count=sum(bool(x.get('strong_match')) for x in results)
+              print('PROVERBI_SUMMARY '+json.dumps({'compared':sum(x['status']=='COMPARED' for x in results),'strong_matches':count,'unique_match':count==1,'no_meta_writes':True}),flush=True)
+              status('success','Archive comparison finished; '+str(count)+' strong matches; inspect evidence, no media change')
+          PY
+      - name: Report unsuccessful audit
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from urllib.request import Request,urlopen
+          target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+          data=json.dumps(dict(context='visionevideo/proverbi-master-match',state='failure',description='Read-only audit blocked; no media changed',target_url=target)).encode()
+          req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=data,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+          with urlopen(req,timeout=15) as r:assert r.status==201
+          PY
