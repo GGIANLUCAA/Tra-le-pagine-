@@ -32,7 +32,7 @@ jobs:
           from urllib.request import Request, urlopen, build_opener
           from urllib.parse import urlsplit
           from meta_page_auth_v3 import resolve_page_token, _get, MetaAuthError, NoRedirect
-          ids = ['1850845856193875','2388479181922076','2068237340558412','1458719359802390','1786328802438055','2197141227578353','1533063841989751']
+          ids = ['1850845856193875','2388479181922076']
           metrics = ['post_video_avg_time_watched','post_video_view_time','post_video_followers','post_video_social_actions','post_video_retention_graph']
           def receipt(context, state, description):
               u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA']
@@ -107,6 +107,15 @@ jobs:
                       result['silences_45dB']=intervals[:30]
                       result['silence_scan_ok']=silence.returncode==0
                       duration=float(v.get('duration') or audio.get('duration') or 0)
+                      vd=float(v.get('duration') or 0)
+                      ad=float(audio.get('duration') or 0)
+                      vs=float(v.get('start_time') or 0)
+                      ast=float(audio.get('start_time') or 0)
+                      result['video_duration_s']=vd
+                      result['audio_duration_s']=ad
+                      result['video_start_s']=vs
+                      result['audio_start_s']=ast
+                      result['video_after_audio_s']=round(max(0,(vs+vd)-(ast+ad)),3) if vd and ad else None
                       result['opening_0_3s']=measure(dest,0,3)
                       result['opening_3_10s']=measure(dest,3,7)
                       if duration>7:result['ending_7s']=measure(dest,duration-7,7)
@@ -140,6 +149,12 @@ jobs:
                           values=row.get('values') or []
                           if values: found[metric]=values[-1].get('value')
               a=owner_audio(vid)
+              postids={'1850845856193875':'1510949542095441_122105604801557976','2388479181922076':'1510949542095441_122105602215557976'}
+              post=read(postids[vid],{'fields':'message,attachments{title,description,type}'})
+              atts=post.get('attachments',{}).get('data',[])
+              a['public_post_caption_chars']=len(post['message']) if isinstance(post.get('message'),str) else None
+              a['attachment_titles']=[x.get('title') for x in atts if isinstance(x.get('title'),str)][:4]
+              a['attachment_types']=[x.get('type') for x in atts if isinstance(x.get('type'),str)][:4]
               status=read(vid,{'fields':'status'}).get('status')
               # Report only documented processing state, not inferred copyright clearance.
               if isinstance(status,dict): a['meta_video_status']={k:v for k,v in status.items() if k=='video_status' and isinstance(v,str)}
