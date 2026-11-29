@@ -1,0 +1,38 @@
+name: Meta | Tissot reconcile two video objects read only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-tissot-v3-reconcile-two-objects.yml']
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json
+          from meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID,MetaAuthError
+          v,t,_=resolve_page_token()
+          ids=['1455760273355138','2083312795719758']
+          report={}
+          for vid in ids:
+              for fields in ('id,published,status','id,title,description,published,from','id,scheduled_publish_time,published'):
+                  try:
+                      x=_get(v,vid,t,{'fields':fields})
+                      report[vid+' '+fields]={k:x.get(k) for k in ('id','published','status','title','from','scheduled_publish_time') if k in x}
+                  except MetaAuthError as e:report[vid+' '+fields]={'error':str(e)}
+          for edge in ('published_posts','scheduled_posts','video_reels'):
+              try:
+                  fields='id,title,description' if edge=='video_reels' else 'id,message'+(',scheduled_publish_time' if edge=='scheduled_posts' else '')
+                  rows=list(_pages(v,PAGE_ID+'/'+edge,t,fields))
+                  report[edge]={'count':len(rows),'matches':[{'id':x.get('id'),'scheduled_publish_time':x.get('scheduled_publish_time')} for x in rows if any(z in json.dumps(x) for z in ids) or ('tissot' in json.dumps(x).lower() and 'lovers' in json.dumps(x).lower())]}
+              except MetaAuthError as e:report[edge]={'error':str(e)}
+          print('RECONCILE',json.dumps(report),flush=True)
+          PY
