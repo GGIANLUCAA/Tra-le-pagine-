@@ -13,6 +13,7 @@ class LocalClient(module.D1Client):
         self.db=sqlite3.connect(":memory:")
         self.db.row_factory=sqlite3.Row
         self.db.executescript(Path("integrations/meta-reels-v3/ledger-schema.sql").read_text())
+        self.db.executescript(Path("integrations/meta-reels-v3/ledger-evidence-v1.sql").read_text())
     def query(self,sql,params=()):
         return [dict(row) for row in self.db.execute(sql,params).fetchall()]
 
@@ -47,10 +48,22 @@ class TestD1Ledger(unittest.TestCase):
         with self.assertRaises(Hold):self.a.advance(self.work,"NEW","START_INTENT")
     def test_no_lost_detail(self):
         self.a.register(self.work,self.fp,10000)
-        with self.assertRaisesRegex(Hold,"PRIVATE_DETAIL_STORE_REQUIRED"):
+        with self.assertRaisesRegex(Hold,"QA_DETAIL_INVALID"):
             self.a.advance(self.work,"NEW","START_INTENT",detail={"qa":"pending"})
         self.assertEqual(self.a.load(self.work)["state"],"NEW")
     def test_slot_collision(self):
         self.a.register(self.work,self.fp,10000)
         with self.assertRaises(sqlite3.IntegrityError):self.a.register("other",self.fp,12000)
+    def test_receipt_saved(self):
+        self.a.register(self.work,self.fp,10000)
+        d={"decision":"PASS","errors":[],"warnings":["AUDIO_REVIEW"]}
+        row=self.a.advance(self.work,"NEW","START_INTENT",detail=d)
+        self.assertEqual(row["detail"],d)
+        self.assertEqual(self.a.load(self.work)["detail"],d)
+    def test_page_lock(self):
+        self.a.register(self.work,self.fp,10000)
+        self.assertTrue(self.a.acquire_page(self.work,self.fp))
+        self.a.register("other",self.fp,20000)
+        self.assertFalse(self.a.acquire_page("other",self.fp))
+        with self.assertRaises(sqlite3.IntegrityError):self.a.release_page(self.work,self.fp)
 if __name__=="__main__":unittest.main()
