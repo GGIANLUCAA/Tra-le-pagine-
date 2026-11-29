@@ -231,6 +231,37 @@ jobs:
                       if attempt==2:raise
                       time.sleep(2**attempt)
           def status(key):return cf('GET','/status',{'key':key})
+          def open_delivery_archive(outer):
+              # GitHub's artifact ZIP may contain a single original delivery ZIP.
+              # Do not combine unrelated packages or bypass the original rights gate.
+              direct=[m for m in outer.namelist() if m.lower().endswith(('.mp4','.m4v','.mov')) and not m.endswith('/')]
+              if direct:return outer
+              candidates=[]
+              for member in outer.infolist():
+                  if member.is_dir() or not member.filename.lower().endswith('.zip'):continue
+                  if member.file_size>600*1024*1024:continue
+                  try:
+                      nested=zipfile.ZipFile(io.BytesIO(outer.read(member)))
+                      if any(m.lower().endswith(('.mp4','.m4v','.mov')) and not m.endswith('/') for m in nested.namelist()):
+                          candidates.append(nested)
+                      else:nested.close()
+                  except zipfile.BadZipFile:continue
+              if len(candidates)>1:
+                  for nested in candidates:nested.close()
+                  raise ValueError('Ambiguous multiple delivery ZIPs; manual review required')
+              return candidates[0] if candidates else outer
+          def self_test_delivery_archive():
+              inner=io.BytesIO()
+              with zipfile.ZipFile(inner,'w') as z:
+                  z.writestr('VIDEO_ANDROID.mp4',b'test-only')
+                  z.writestr('COVER_9x16.jpg',b'test-only')
+              outer=io.BytesIO()
+              with zipfile.ZipFile(outer,'w') as z:z.writestr('DELIVERY_COMPLETE.zip',inner.getvalue())
+              with zipfile.ZipFile(outer) as z:
+                  with open_delivery_archive(z) as nested:
+                      assert 'VIDEO_ANDROID.mp4' in nested.namelist()
+                      assert 'COVER_9x16.jpg' in nested.namelist()
+          self_test_delivery_archive()
           def contract_manifests(archive):
               manifests=[]
               def read_from(zf,label):
@@ -406,7 +437,15 @@ jobs:
                           r.raise_for_status()
                           with zpath.open('wb') as f:
                               for chunk in r.iter_content(1048576):f.write(chunk)
-                      with zipfile.ZipFile(zpath) as z:
+                      with zipfile.ZipFile(zpath) as outer:
+                          # Check the complete original package including nested documents.
+                          original_block=explicit_archive_block_reason(outer,a['name'])
+                          if original_block:
+                              print('EXPLICITLY NOT AUTHORIZED - excluded from private archive:',a['name'],original_block,flush=True)
+                              cf('POST','/artifact-confirm',{'artifact':a['id']},json={'name':a['name'],'state':'blocked_rights'})
+                              audit['blocked_or_private']+=1
+                              continue
+                          z=open_delivery_archive(outer)
                           files=[n for n in z.namelist() if n.lower().endswith(('.mp4','.m4v','.mov','.jpg','.jpeg','.png','.webp')) and not n.endswith('/')]
                           videos=[n for n in files if n.lower().endswith(('.mp4','.m4v','.mov')) and archive_candidate(n,a['name'])]
                           if not videos:
@@ -525,6 +564,7 @@ jobs:
                                           raise ValueError('Editorial attachment not verified: '+short)
                                   print('V55 EDITORIAL ATTACHMENTS:',video_key,len(unique),flush=True)
                           covers=[n for n in files if pathlib.PurePosixPath(n).name.lower().startswith(('copertina','cover')) and n.lower().endswith(('.jpg','.jpeg'))]
+                          covers.sort(key=lambda n: ('9x16' not in pathlib.PurePosixPath(n).name.lower(),n))
                           if covers:
                               for n in videos:
                                   base=pathlib.PurePosixPath(n).stem
