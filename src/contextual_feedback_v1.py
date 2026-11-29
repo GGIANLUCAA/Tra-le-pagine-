@@ -61,6 +61,8 @@ def validate(r):
     return r
 
 def evaluate(records, *, format, video_id, version):
+    if not isinstance(records, list):
+        raise ValueError("Ledger must be a list")
     if format not in FORMATS or not nonempty(video_id) or not nonempty(version):
         raise ValueError("Unknown or incomplete target")
     seen = set()
