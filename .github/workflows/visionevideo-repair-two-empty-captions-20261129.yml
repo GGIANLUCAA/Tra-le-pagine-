@@ -1,0 +1,79 @@
+name: VisioneVideo repair two verified empty captions
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-repair-two-empty-captions-20261129.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  repair:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Edit only two exact existing empty captions and independently read back
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,hashlib
+          from urllib.request import Request,urlopen,build_opener
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError,URLError
+          from meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError,NoRedirect
+          pairs=json.loads(r'''[{"vid":"2388479181922076","pid":"1510949542095441_122105602215557976","title":"Dulle Griet","message":"Una donna armata attraversa un paesaggio infernale, tra creature impossibili e architetture inquietanti. Porta con sé un bottino e una padella: Bruegel trasforma un antico modo di dire in una scena di straordinaria fantasia.\n\nUn dettaglio sorprendente: il restauro ha rivelato la data 1563, correggendo la precedente datazione al 1561.\n\n🎨 Dulle Griet (Mad Meg), 1563 — Pieter Bruegel il Vecchio.\nMuseum Mayer van den Bergh, Anversa. Scheda dell’opera: https://search.museummayervandenbergh.be/details/collect/33\n\n#PieterBruegel #DulleGriet #StoriaDellArte #PitturaFiamminga #VisioneVideo"},{"vid":"1850845856193875","pid":"1510949542095441_122105604801557976","title":"Proverbi fiamminghi","message":"Un intero villaggio in cui i modi di dire prendono vita. Bruegel nasconde circa cento proverbi tra case, strade e personaggi: ogni piccolo gesto può trasformarsi in una satira delle debolezze umane.\n\nOsservare questo dipinto significa scoprire un racconto dentro l’altro, a quasi cinque secoli di distanza.\n\n🎨 Proverbi fiamminghi (Netherlandish Proverbs), 1559 — Pieter Bruegel il Vecchio.\nGemäldegalerie, Staatliche Museen zu Berlin. Scheda dell’opera: https://search.smb.museum/object/obj-867614\n\n#PieterBruegel #ProverbiFiamminghi #StoriaDellArte #PitturaFiamminga #VisioneVideo"}]''')
+          version,token,_=resolve_page_token()
+          def receipt(context,state,description):
+              u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA']
+              target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+              req=Request(u,data=json.dumps(dict(context=context,state=state,description=description[:139],target_url=target)).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+              with urlopen(req,timeout=15) as r:assert r.status==201
+          def get(pid):
+              return _get(version,pid,token,{'fields':'id,message,attachments{target{id},type}'})
+          def verify(row,p):
+              return str(row.get('id'))==p['pid'] and any(str(a.get('target',{}).get('id'))==p['vid'] for a in row.get('attachments',{}).get('data',[]))
+          def edit(p):
+              context='visionevideo/caption/'+p['vid']
+              try:
+                  old=get(p['pid'])
+                  if not verify(old,p):
+                      receipt(context,'error','Identity/attachment mismatch; no write')
+                      return 'IDENTITY_MISMATCH'
+                  if old.get('message')==p['message']:
+                      receipt(context,'success','Already exact desired caption; no write')
+                      return 'ALREADY_VERIFIED'
+                  if str(old.get('message') or '').strip():
+                      receipt(context,'error','Nonempty caption; preserve existing; no write')
+                      return 'NONEMPTY_PRESERVED'
+                  # Documented PagePost update, never a create, upload, publish or delete call.
+                  url='https://graph.facebook.com/'+version+'/'+p['pid']
+                  req=Request(url,data=urlencode({'message':p['message']}).encode(),headers={'Authorization':'Bearer '+token,'Content-Type':'application/x-www-form-urlencoded'},method='POST')
+                  try:
+                      with build_opener(NoRedirect()).open(req,timeout=25) as response:
+                          answer=json.loads(response.read(65536))
+                      outcome='ACCEPTED' if answer.get('success') is True else 'RESPONSE_UNCONFIRMED'
+                  except HTTPError as e:
+                      try:
+                          detail=json.loads(e.read(65536)).get('error',{})
+                          outcome='HTTP_'+str(e.code)+'_CODE_'+str(detail.get('code'))+'_SUB_'+str(detail.get('error_subcode'))
+                      except Exception:outcome='HTTP_'+str(e.code)
+                  except (URLError,TimeoutError,ValueError,OSError):outcome='WRITE_RESPONSE_UNCERTAIN'
+                  # No retry of a POST, even on an uncertain answer.
+                  now=get(p['pid'])
+                  if verify(now,p) and now.get('message')==p['message']:
+                      receipt(context,'success','Exact new caption independently verified; original post preserved')
+                      return 'VERIFIED_UPDATED'
+                  receipt(context,'error','No verified update; '+outcome)
+                  return outcome+'_READBACK_NOT_MATCHED'
+              except MetaAuthError as e:
+                  receipt(context,'error','Readback unavailable; '+str(e))
+                  return 'READ_UNAVAILABLE'
+          for p in pairs:
+              result=edit(p)
+              print('CAPTION_REPAIR '+json.dumps({'id':p['vid'],'result':result,'desired_sha256':hashlib.sha256(p['message'].encode()).hexdigest()}),flush=True)
+          PY
