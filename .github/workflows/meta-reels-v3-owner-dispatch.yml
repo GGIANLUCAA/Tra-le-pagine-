@@ -1,0 +1,90 @@
+name: Meta Reels V3 | owner-approved publication
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_run_id:
+        description: Successful main-branch run containing REELS_V3_APPROVED_BUNDLE
+        required: true
+        type: string
+      manifest_sha256:
+        description: Exact SHA256 of reviewed manifest.json
+        required: true
+        type: string
+      mode:
+        description: Shadow validates only; schedule requires explicit approval
+        type: choice
+        options: [shadow, schedule]
+        default: shadow
+      credential:
+        description: Dedicated D1 token preferred; general_once is manual only
+        type: choice
+        options: [dedicated, general_once]
+        default: dedicated
+      approve_exact_bundle:
+        description: I explicitly authorize the exact manifest and scheduled Reel
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  owner:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.run_attempt == 1 && (inputs.mode == 'shadow' || inputs.approve_exact_bundle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch exact reviewed artifact (no Cloudflare or Meta secrets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_RUN_ID: ${{ inputs.bundle_run_id }}
+          MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
+        run: |
+          python - <<'PY'
+          import os,re
+          assert re.fullmatch(r'\d+',os.environ['BUNDLE_RUN_ID'])
+          assert re.fullmatch(r'[0-9a-f]{64}',os.environ['MANIFEST_SHA'])
+          PY
+          gh run view "$BUNDLE_RUN_ID" --json conclusion,headBranch > run.json
+          python - <<'PY'
+          import json
+          r=json.load(open('run.json'))
+          assert r['conclusion']=='success' and r['headBranch']=='main'
+          PY
+          mkdir -p bundle
+          gh run download "$BUNDLE_RUN_ID" --name REELS_V3_APPROVED_BUNDLE --dir bundle
+      - name: Tools
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet requests pillow
+      - name: Execute with dedicated D1 credential
+        if: inputs.credential == 'dedicated'
+        env:
+          REELS_D1_API_TOKEN: ${{ secrets.REELS_D1_API_TOKEN }}
+          REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+          REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+          REELS_OWNER_DISPATCH: ${{ inputs.approve_exact_bundle && 'CONFIRMED' || 'UNCONFIRMED' }}
+          MODE: ${{ inputs.mode }}
+          MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
+        run: python -m tools.meta_reels_run_v3 --bundle bundle --manifest-sha "$MANIFEST_SHA" --mode "$MODE"
+      - name: Execute with explicitly selected general credential for this manual run
+        if: inputs.credential == 'general_once'
+        env:
+          REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+          REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+          REELS_OWNER_DISPATCH: ${{ inputs.approve_exact_bundle && 'CONFIRMED' || 'UNCONFIRMED' }}
+          MODE: ${{ inputs.mode }}
+          MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
+        run: python -m tools.meta_reels_run_v3 --bundle bundle --manifest-sha "$MANIFEST_SHA" --mode "$MODE"
