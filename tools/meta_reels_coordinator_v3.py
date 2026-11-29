@@ -6,7 +6,7 @@ External side effects are at most once per journaled intent.
 """
 import re
 from tools.meta_reels_worker_v3 import Worker,Hold,digest,IMMUTABLE,file_check
-from tools.meta_reels_gate_v3 import PAGE,timestamp
+from tools.meta_reels_gate_v3 import PAGE,timestamp,manifest_gate
 from tools.meta_reels_native_write_v3 import NativeWrite
 
 class CoordinatorAdapter:
@@ -29,13 +29,14 @@ class CoordinatorAdapter:
         o=self._session(old)
         copy=o.get("status",{}).get("copyright_check_status",{})
         if o.get("published") is not False or copy.get("status")!="complete" or copy.get("matches_found") is not False:raise Hold("PRIVATE_SCAN_READBACK_HOLD")
-        locked=self.ledger.acquire_page(self.work,self.fp)
-        if not locked:raise Hold("PAGE_LOCKED")
         inv=self.reader.inventory()
         matches=self.reader.reconcile(m,inv)
         hist=self.ledger.historical()
         if any(x.get("work")==self.work for x in hist):raise Hold("HISTORICAL_WORK_MATCH")
         known={str(x[k]) for x in hist for k in ("video","post")}
+        # Include confirmed jobs created by this engine after history bootstrap.
+        confirmed=self.ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(self.ledger.page,))
+        known.update(str(x[k]) for x in confirmed for k in ("video","post") if x.get(k))
         # Never silently ignore records that have no usable identity.
         unresolved={x for row in matches.values() for x in row["unidentified_ids"] if x not in known}
         if unresolved:raise Hold("UNIDENTIFIED_NATIVE_RECORDS")
@@ -46,9 +47,15 @@ class CoordinatorAdapter:
         pending=self.ledger.client.query("SELECT COUNT(*) AS n FROM reels_jobs WHERE page=? AND work<>? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(self.ledger.page,self.work))
         if len(pending)!=1 or type(pending[0].get("n")) is not int:raise Hold("LEDGER_SESSION_COUNT_UNKNOWN")
         count=sum(len(x["matching_ids"]) for x in matches.values())
-        return dict(calendar_complete=True,ledger_complete=True,lock_acquired=locked,
+        evidence=dict(calendar_complete=True,ledger_complete=True,lock_acquired=True,
                     occupied_slots=self.reader.calendar_slots(inv),matching_public_or_scheduled_count=count,
                     unreconciled_session_count=pending[0]["n"])
+        # Evaluate before acquiring the real lock. The provisional value is
+        # only for this check, never returned as proof until acquired.
+        check=manifest_gate(dict(m,**evidence),self.clock())
+        if check["decision"]!="PASS":raise Hold("PREFLIGHT:"+",".join(check["errors"]))
+        if not self.ledger.acquire_page(self.work,self.fp):raise Hold("PAGE_LOCKED")
+        return evidence
     def start(self):
         return self.writer.start(self.m)
     def upload(self,vid,path):
