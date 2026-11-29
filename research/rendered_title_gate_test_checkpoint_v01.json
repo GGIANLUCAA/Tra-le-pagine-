@@ -1,0 +1,259 @@
+{
+  "result": {
+    "fixtures": [
+      {
+        "artistically_approved": false,
+        "decoded_visible_bbox": [
+          205,
+          777,
+          483,
+          808
+        ],
+        "expected_alpha_bbox": [
+          205,
+          777,
+          487,
+          812
+        ],
+        "expected_pass": true,
+        "expected_visible_bbox": [
+          205,
+          777,
+          482,
+          807
+        ],
+        "fixture": "safe",
+        "limits": "Matched clean reference required; does not identify words, judge design, certify full shadow visibility or replace human frame review.",
+        "mp4_sha256": "3612b2432647df10a9bc1ae66fad31a76942ddfeb368dcd47371d28bf6d068fa",
+        "precision": 1.0,
+        "publication_authorized": false,
+        "reasons": [],
+        "recall": 0.9991,
+        "size": [
+          720,
+          1280
+        ],
+        "status": "PASS_PAIRED_FRAME_ONLY",
+        "threshold": 28
+      },
+      {
+        "artistically_approved": false,
+        "decoded_visible_bbox": null,
+        "expected_alpha_bbox": [
+          205,
+          777,
+          487,
+          812
+        ],
+        "expected_pass": false,
+        "expected_visible_bbox": [
+          205,
+          777,
+          482,
+          807
+        ],
+        "fixture": "missing",
+        "limits": "Matched clean reference required; does not identify words, judge design, certify full shadow visibility or replace human frame review.",
+        "mp4_sha256": "648fa2b8d99502631cfd2fe295cf83e84326a50fe8fc74502109981e09ec2b86",
+        "precision": 0.0,
+        "publication_authorized": false,
+        "reasons": [
+          "DECODED_VISIBLE_PIXELS_OUTSIDE_V356_OR_ABSENT",
+          "EXPECTED_VISIBLE_PIXELS_MISSING",
+          "UNEXPECTED_VISIBLE_DIFFERENCES"
+        ],
+        "recall": 0.0,
+        "size": [
+          720,
+          1280
+        ],
+        "status": "FAIL",
+        "threshold": 28
+      },
+      {
+        "artistically_approved": false,
+        "decoded_visible_bbox": [
+          245,
+          797,
+          523,
+          828
+        ],
+        "expected_alpha_bbox": [
+          205,
+          777,
+          487,
+          812
+        ],
+        "expected_pass": false,
+        "expected_visible_bbox": [
+          205,
+          777,
+          482,
+          807
+        ],
+        "fixture": "shifted",
+        "limits": "Matched clean reference required; does not identify words, judge design, certify full shadow visibility or replace human frame review.",
+        "mp4_sha256": "ecfa8eb0d8cd74082d5d7ac713e39f51cf949a37f765f5e380e0ccda7d0a2544",
+        "precision": 0.3293,
+        "publication_authorized": false,
+        "reasons": [
+          "EXPECTED_VISIBLE_PIXELS_MISSING",
+          "UNEXPECTED_VISIBLE_DIFFERENCES"
+        ],
+        "recall": 0.1459,
+        "size": [
+          720,
+          1280
+        ],
+        "status": "FAIL",
+        "threshold": 28
+      },
+      {
+        "artistically_approved": false,
+        "decoded_visible_bbox": [
+          15,
+          777,
+          295,
+          810
+        ],
+        "expected_alpha_bbox": [
+          15,
+          777,
+          297,
+          812
+        ],
+        "expected_pass": false,
+        "expected_visible_bbox": [
+          15,
+          777,
+          292,
+          807
+        ],
+        "fixture": "outside",
+        "limits": "Matched clean reference required; does not identify words, judge design, certify full shadow visibility or replace human frame review.",
+        "mp4_sha256": "3b51860cbc6906aca271ec33030a9dbceec41c539cd5224dea9b8904f0fcf9f5",
+        "precision": 1.0,
+        "publication_authorized": false,
+        "reasons": [
+          "EXPECTED_LAYER_OUTSIDE_V356",
+          "DECODED_VISIBLE_PIXELS_OUTSIDE_V356_OR_ABSENT"
+        ],
+        "recall": 0.9991,
+        "size": [
+          720,
+          1280
+        ],
+        "status": "FAIL",
+        "threshold": 28
+      },
+      {
+        "artistically_approved": false,
+        "decoded_visible_bbox": [
+          205,
+          1057,
+          484,
+          1088
+        ],
+        "expected_alpha_bbox": [
+          205,
+          1057,
+          487,
+          1092
+        ],
+        "expected_pass": false,
+        "expected_visible_bbox": [
+          205,
+          1057,
+          482,
+          1087
+        ],
+        "fixture": "low",
+        "limits": "Matched clean reference required; does not identify words, judge design, certify full shadow visibility or replace human frame review.",
+        "mp4_sha256": "70ed9bf2bc1dcef60df3fb4a1adc0385e0ddf6bc8f815bebd5eea6ec16714d97",
+        "precision": 1.0,
+        "publication_authorized": false,
+        "reasons": [
+          "EXPECTED_LAYER_OUTSIDE_V356",
+          "DECODED_VISIBLE_PIXELS_OUTSIDE_V356_OR_ABSENT"
+        ],
+        "recall": 0.9997,
+        "size": [
+          720,
+          1280
+        ],
+        "status": "FAIL",
+        "threshold": 28
+      },
+      {
+        "artistically_approved": false,
+        "decoded_visible_bbox": [
+          0,
+          777,
+          180,
+          809
+        ],
+        "expected_alpha_bbox": [
+          205,
+          777,
+          487,
+          812
+        ],
+        "expected_pass": false,
+        "expected_visible_bbox": [
+          205,
+          777,
+          482,
+          807
+        ],
+        "fixture": "clipped",
+        "limits": "Matched clean reference required; does not identify words, judge design, certify full shadow visibility or replace human frame review.",
+        "mp4_sha256": "34835f92c03d888155b661712cc1a7054a8e0b93b27f171649041d50cb709040",
+        "precision": 0.0,
+        "publication_authorized": false,
+        "reasons": [
+          "DECODED_VISIBLE_PIXELS_OUTSIDE_V356_OR_ABSENT",
+          "EXPECTED_VISIBLE_PIXELS_MISSING",
+          "UNEXPECTED_VISIBLE_DIFFERENCES"
+        ],
+        "recall": 0.0,
+        "size": [
+          720,
+          1280
+        ],
+        "status": "FAIL",
+        "threshold": 28
+      }
+    ],
+    "passed": 6,
+    "render_authorized": false,
+    "test_only": true,
+    "total": 6
+  },
+  "scope": "synthetic fixture only; not a production or artistic QA approval",
+  "signature": {
+    "code_sha256": "ba74cbca725d228db96ffc98de71a86ca64f9572a0d730881ffc337d1405da85",
+    "fixture_scope": "synthetic neutral background 720x1280",
+    "rule_sources": {
+      "AGENTS.md": {
+        "blob": "831fa600fed183f7c03ffc62e128377131bdaa4d",
+        "sha256": "232be388d247eef19f1d8c35d8e212cd8bc9096b4e27cf33f9be07e59a6e5061"
+      },
+      "START_HERE_GPT.md": {
+        "blob": "b040e99fca1167f40be4e1fc95f36a4605a39954",
+        "sha256": "6ed06c2a0a3618aad865f9c9410a2495b2f4f8ce8596f8f22a20d98622f31ddc"
+      },
+      "config/editorial_rules.json": {
+        "blob": "9714a558511151479949eb656b11136b781b5336",
+        "sha256": "933933329bc4514b303907faa60bc9139290d38788e404a4dbe7e305eed626b0"
+      },
+      "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": {
+        "blob": "8ae015ffccaee775a2180d57428d2acd6d8b769f",
+        "sha256": "e6c87f56292c66f3b8def012501cf8fc49542aa90ebdadadd6fa402b2ae929a7"
+      },
+      "docs/REGOLE_ATTIVE.md": {
+        "blob": "d24d25f79333065db4a1eaa0c81bad1c9e274853",
+        "sha256": "76e04718911e11e257450ab57fe67f62d99326a1469643c9750542e1f69eca9e"
+      }
+    }
+  }
+}
