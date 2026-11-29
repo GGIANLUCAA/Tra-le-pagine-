@@ -1,0 +1,87 @@
+name: Meta | Tissot published Reel read-only QA
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-tissot-v3-postpublish-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p cover out
+          gh run download 46283941565 --name TISSOT_V3_DRAFT_COVER_RECEIPT --dir cover
+          python3 -m pip install --quiet requests pillow
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,subprocess,re,requests,io
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from PIL import Image,ImageOps,ImageChops,ImageStat
+          from meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID,MetaAuthError
+          v,t,_=resolve_page_token()
+          vid='2083312795719758';pid='1510949542095441_122106026085557976'
+          report={'video_id':vid,'post_id':pid,'graph_version':v,'read_only':True}
+          def get(path,fields):
+              try:return _get(v,path,t,{'fields':fields})
+              except MetaAuthError as e:return {'error':str(e)}
+          for field in ('id,published,status,from,length,title,description','privacy','permalink_url','is_ai_generated','embeddable','content_category','copyright_check_information'):
+              report['video_'+field]=get(vid,field)
+          for field in ('id,is_published,created_time,message,permalink_url','privacy','targeting','feed_targeting','is_hidden','is_expired','is_eligible_for_promotion'):
+              report['post_'+field]=get(pid,field)
+          for edge in ('published_posts','scheduled_posts','video_reels'):
+              try:
+                  rows=list(_pages(v,PAGE_ID+'/'+edge,t,'id,title,description' if edge=='video_reels' else 'id,message'))
+                  report[edge]={'count':len(rows),'matches':[x.get('id') for x in rows if vid in json.dumps(x) or pid in json.dumps(x) or ('tissot' in json.dumps(x).lower() and 'lovers' in json.dumps(x).lower())]}
+              except MetaAuthError as e:report[edge]={'error':str(e)}
+          def fetch(url,max_bytes):
+              u=urlparse(url)
+              if u.scheme!='https' or not any(u.hostname==h or (u.hostname or '').endswith('.'+h) for h in ('fbcdn.net','fbsbx.com','facebook.com')):raise ValueError('unsupported CDN host')
+              with requests.get(url,timeout=35,allow_redirects=False,stream=True) as resp:
+                  if resp.status_code!=200:raise ValueError('CDN HTTP '+str(resp.status_code))
+                  b=bytearray()
+                  for chunk in resp.iter_content(65536):
+                      b.extend(chunk)
+                      if len(b)>max_bytes:raise ValueError('CDN size limit')
+                  return bytes(b)
+          try:
+              preferred=[x for x in _pages(v,vid+'/thumbnails',t,'id,is_preferred,width,height,uri') if x.get('is_preferred')]
+              report['preferred_cover_count']=len(preferred)
+              if len(preferred)==1:
+                  x=preferred[0];actual=Image.open(io.BytesIO(fetch(x['uri'],10000000))).convert('RGB')
+                  expected=Image.open('cover/cover.jpg').convert('RGB')
+                  mae=round(sum(ImageStat.Stat(ImageChops.difference(ImageOps.fit(actual,(108,192)),ImageOps.fit(expected,(108,192)))).mean)/3,2)
+                  report['cover']={'id':x['id'],'size':actual.size,'mae':mae,'match':mae<=8 and abs(actual.width/actual.height-9/16)<.08}
+          except Exception as e:report['cover_error']=type(e).__name__
+          src=get(vid,'source')
+          if src.get('source'):
+              try:
+                  raw=fetch(src['source'],100000000);p=Path('out/temp.mp4');p.write_bytes(raw)
+                  probe=subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_type,codec_name,width,height,sample_rate,channels:format=duration','-of','json',str(p)],capture_output=True,check=True)
+                  report['served_media']=json.loads(probe.stdout)
+                  d=subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(p),'-map','0','-f','null','-'],capture_output=True)
+                  report['served_full_decode']=d.returncode==0
+                  l=subprocess.run(['ffmpeg','-hide_banner','-i',str(p),'-vn','-af','loudnorm=print_format=json','-f','null','-'],capture_output=True,text=True)
+                  blocks=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',l.stderr,re.S)
+                  if blocks:report['served_loudness']=json.loads(blocks[-1])
+              except Exception as e:report['served_media_error']=type(e).__name__
+              finally:Path('out/temp.mp4').unlink(missing_ok=True)
+          else:report['served_media_error']=src.get('error','source absent')
+          report['human_playback_verified']=False
+          Path('out/audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('POSTPUBLISH_AUDIT',json.dumps(report,ensure_ascii=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TISSOT_POSTPUBLISH_QA
+          path: out/audit.json
