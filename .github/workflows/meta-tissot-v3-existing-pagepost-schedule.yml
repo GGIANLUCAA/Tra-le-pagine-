@@ -1,0 +1,89 @@
+name: Meta | Tissot existing PagePost schedule 19:40
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-tissot-v3-existing-pagepost-schedule.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-tissot-v3-existing-draft-schedule
+  cancel-in-progress: false
+jobs:
+  schedule:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out cover scan
+          gh run download 46283602472 --name TISSOT_IMPACT_V3_NATIVE_PRIVATE_SCAN_RECEIPT --dir scan
+          gh run download 46283941565 --name TISSOT_V3_DRAFT_COVER_RECEIPT --dir cover
+          python3 -m pip install --quiet requests
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,time,requests
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID
+          vid='1455760273355138'
+          ts=int(datetime(2026,11,29,19,40,tzinfo=ZoneInfo('Europe/Rome')).timestamp())
+          report={'video_id':vid,'requested_time':'2026-11-29T19:40:00+01:00','confirmed':False,'new_upload':False}
+          def save():
+              Path('out/receipt.json').write_text(json.dumps(report,indent=2))
+              print('PAGEPOST_RESULT',json.dumps(report),flush=True)
+          def stop(reason):
+              report['blocker']=reason;save();raise SystemExit(1)
+          save()
+          if ts-time.time()<900:stop('TIME_TOO_CLOSE')
+          scan=json.loads(Path('scan/draft_receipt.json').read_text())
+          cover=json.loads(Path('cover/cover_receipt.json').read_text())
+          assert str(PAGE_ID)=='1510949542095441'
+          assert str(scan.get('video_id'))==vid and scan.get('sha256')=='56b4e7a446a68c51728a59e0522e0af167f977512c0d7fc604e816602aba9955' and scan.get('matches_found') is False
+          assert str(cover.get('video_id'))==vid and cover.get('cover')=='PREFERRED_VISUALLY_CONFIRMED'
+          v,t,_=resolve_page_token()
+          row=_get(v,vid,t,{'fields':'id,title,description,published,status,copyright_check_information'})
+          ci=row.get('copyright_check_information') or {}
+          state=ci.get('status');found=ci.get('matches_found')
+          if isinstance(state,dict):found=state.get('matches_found');state=state.get('status')
+          if not(str(row.get('id'))==vid and row.get('published') is False and state in ('complete','completed') and found is False and row.get('status',{}).get('video_status')=='ready'):stop('DRAFT_STATE_HOLD')
+          thumbs=list(_pages(v,vid+'/thumbnails',t,'id,is_preferred'))
+          if not any(x.get('is_preferred') is True and str(x.get('id'))==str(cover.get('thumbnail_id')) for x in thumbs):stop('COVER_HOLD')
+          def matches(x):
+              s=str(x.get('message','')).casefold()
+              return 'tissot' in s and ('lovers' in s or 'amanti' in s)
+          for edge in ('published_posts','scheduled_posts'):
+              rows=list(_pages(v,PAGE_ID+'/'+edge,t,'id,message'+(',scheduled_publish_time' if edge=='scheduled_posts' else '')))
+              if any(matches(x) for x in rows):stop('EXISTING_POST_HOLD')
+              if edge=='scheduled_posts' and any(abs(int(x.get('scheduled_publish_time') or 0)-ts)<1800 for x in rows):stop('SLOT_OCCUPIED')
+          # Documented Page feed and PagePost update; never infer a post ID from video ID.
+          rows=list(_pages(v,PAGE_ID+'/feed',t,'id,message,is_published,attachments{target}'))
+          candidates=[x for x in rows if matches(x) and x.get('is_published') is False and any(str(a.get('target',{}).get('id'))==vid for a in x.get('attachments',{}).get('data',[]))]
+          if len(candidates)!=1:stop('NO_UNIQUE_EXISTING_PAGEPOST')
+          pid=str(candidates[0]['id'])
+          if not pid.startswith(PAGE_ID+'_'):stop('POST_ID_HOLD')
+          report['post_id']=pid;save()
+          try:
+              res=requests.post('https://graph.facebook.com/'+v+'/'+pid,headers={'Authorization':'Bearer '+t},data={'is_published':'false','scheduled_publish_time':str(ts)},timeout=30,allow_redirects=False)
+              j=res.json()
+          except (requests.RequestException,ValueError):stop('WRITE_UNCERTAIN')
+          if res.status_code!=200 or j.get('success') is not True:
+              report['http']=res.status_code;report['error_code']=j.get('error',{}).get('code');stop('PAGEPOST_UPDATE_REJECTED')
+          for i in range(4):
+              rows=list(_pages(v,PAGE_ID+'/scheduled_posts',t,'id,message,scheduled_publish_time'))
+              if any(str(x['id'])==pid and str(x.get('scheduled_publish_time'))==str(ts) for x in rows):
+                  report['confirmed']=True;save();break
+              if i<3:time.sleep(3)
+          else:stop('SCHEDULE_UNCONFIRMED')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TISSOT_V3_PAGEPOST_SCHEDULE_RECEIPT
+          path: out/
