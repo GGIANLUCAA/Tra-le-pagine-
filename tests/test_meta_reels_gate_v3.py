@@ -1,0 +1,80 @@
+import copy
+import unittest
+from tools.meta_reels_gate_v3 import manifest_gate,finish_gate,calendar_gate,post_gate,PASS,HOLD,PAGE
+
+NOW="2026-11-29T19:00:00+01:00"
+WHEN="2026-11-29T19:45:00+01:00"
+def fixtures():
+    m=dict(page_id=PAGE,platform="facebook",format="cinema",work_id="CMA:2022.140",version="V3",authorization_ref="owner-message",listening_ref="owner-approved",rights_evidence_ref="private-proof",policy_evidence_ref="policy-review",master_sha256="a"*64,export_sha256="a"*64,cover_sha256="b"*64,export_bytes=18686291,ai_disclosure_required=False,privacy="EVERYONE",organic=True,boost=False,crosspost=False,custom_targeting=False,aspect_ratio="9:16",matching_public_or_scheduled_count=0,unreconciled_session_count=0,caption="Opera, fonte, musica e licenza. #Arte #Tissot #VisioneVideo",scheduled_at=WHEN,occupied_slots=[])
+    for k in ("owner_authorized","editorial_approved","listening_verified","rights_worldwide_commercial_verified","full_decode","audio_present","source_verified","cover_visual_verified","caption_facts_verified","policy_review_verified","ai_disclosure_reviewed","calendar_complete","ledger_complete","lock_acquired","credits_verified"):m[k]=True
+    scan=dict(id="1455760273355138",closed_as_draft=True,copyright_no_match=True,sha256=m["export_sha256"])
+    session=dict(id="2083312795719758",owner_page=PAGE,finish_attempt_count=0,upload_receipt_verified=True,uploaded_sha256=m["export_sha256"],preferred_cover_verified=True,cover_sha256=m["cover_sha256"],published=True,status={"video_status":"upload_complete","uploading_phase":{"status":"complete","bytes_transferred":18686291},"processing_phase":{"status":"not_started"},"publishing_phase":{"status":"not_started"},"copyright_check_status":{"status":"complete","matches_found":False}})
+    lists={k:dict(complete=True,matching_ids=[]) for k in ("published_posts","scheduled_posts","video_reels")}
+    return m,scan,session,lists
+
+class TestGate(unittest.TestCase):
+    def setUp(self):self.m,self.scan,self.s,self.l=fixtures()
+    def test_manifest(self):self.assertEqual(manifest_gate(self.m,NOW)["decision"],PASS)
+    def test_missing_gate_each(self):
+        for k in ("owner_authorized","editorial_approved","listening_verified","rights_worldwide_commercial_verified","full_decode","audio_present","source_verified","cover_visual_verified","caption_facts_verified","policy_review_verified","ai_disclosure_reviewed","calendar_complete","ledger_complete","lock_acquired","credits_verified"):
+            with self.subTest(k=k):
+                m=copy.deepcopy(self.m);m.pop(k);self.assertEqual(manifest_gate(m,NOW)["decision"],HOLD)
+    def test_ai_flag(self):
+        self.m["ai_disclosure_required"]=True
+        self.assertEqual(manifest_gate(self.m,NOW)["decision"],HOLD)
+        self.m["ai_disclosure_supported_and_set"]=True
+        self.assertEqual(manifest_gate(self.m,NOW)["decision"],PASS)
+    def test_narration_voice(self):
+        self.m["format"]="critico"
+        self.assertIn("VOICE_HOLD",manifest_gate(self.m,NOW)["errors"])
+    def test_audience_and_cost(self):
+        for k,val in (("privacy","SELF"),("organic",False),("boost",True),("crosspost",True),("custom_targeting",True),("page_id","123")):
+            with self.subTest(k=k):
+                m=dict(self.m,**{k:val});self.assertEqual(manifest_gate(m,NOW)["decision"],HOLD)
+    def test_time_and_duplicate(self):
+        for k,val in (("scheduled_at","2026-11-29T19:05:00+01:00"),("occupied_slots",["2026-11-29T18:50:00Z"]),("matching_public_or_scheduled_count",1),("unreconciled_session_count",1),("scheduled_at","2026-11-29T19:45:00")):
+            with self.subTest(k=k,val=val):
+                self.assertEqual(manifest_gate(dict(self.m,**{k:val}),NOW)["decision"],HOLD)
+    def test_tissot_exact_unfinalized(self):
+        self.assertEqual(finish_gate(self.m,self.scan,self.s,self.l)["decision"],PASS)
+    def test_no_second_finish(self):
+        self.s["finish_attempt_count"]=1
+        self.assertEqual(finish_gate(self.m,self.scan,self.s,self.l)["decision"],HOLD)
+    def test_draft_reuse(self):
+        self.s["id"]=self.scan["id"]
+        self.assertEqual(finish_gate(self.m,self.scan,self.s,self.l)["decision"],HOLD)
+    def test_lifecycle_not_bypassed(self):
+        for phase,value in (("processing_phase","complete"),("publishing_phase","complete"),("uploading_phase","error")):
+            with self.subTest(phase=phase):
+                s=copy.deepcopy(self.s);s["status"][phase]["status"]=value
+                self.assertEqual(finish_gate(self.m,self.scan,s,self.l)["decision"],HOLD)
+    def test_mismatch_and_claim(self):
+        s=copy.deepcopy(self.s);s["status"]["uploading_phase"]["bytes_transferred"]=1
+        self.assertEqual(finish_gate(self.m,self.scan,s,self.l)["decision"],HOLD)
+        s=copy.deepcopy(self.s);s["status"]["copyright_check_status"]["matches_found"]=True
+        self.assertEqual(finish_gate(self.m,self.scan,s,self.l)["decision"],HOLD)
+        for k,val in (("uploaded_sha256","c"*64),("owner_page","123"),("preferred_cover_verified",False),("published",None)):
+            self.assertEqual(finish_gate(self.m,self.scan,dict(self.s,**{k:val}),self.l)["decision"],HOLD)
+    def test_all_listings_required(self):
+        for edge in self.l:
+            with self.subTest(edge=edge):
+                l=copy.deepcopy(self.l);l[edge]["matching_ids"]=["duplicate"]
+                self.assertEqual(finish_gate(self.m,self.scan,self.s,l)["decision"],HOLD)
+                l=copy.deepcopy(self.l);l[edge]["complete"]=False
+                self.assertEqual(finish_gate(self.m,self.scan,self.s,l)["decision"],HOLD)
+    def test_calendar_timezone_and_unique(self):
+        expected=dict(work_id=self.m["work_id"],video_id=self.s["id"],scheduled_at=WHEN)
+        row=dict(expected,scheduled_at="2026-11-29T18:45:00Z",post_id="post1")
+        self.assertEqual(calendar_gate(expected,[row],True)["decision"],PASS)
+        for rows,complete in (([row,row],True),([],True),([row],False),([dict(row,scheduled_at="2026-11-29T19:45:00Z")],True)):
+            self.assertEqual(calendar_gate(expected,rows,complete)["decision"],HOLD)
+    def test_post_tissot_alerts(self):
+        expected=dict(post_id="post1",video_id=self.s["id"],caption=self.m["caption"],title="The Lovers",master_lufs=-17,master_lra=8.1)
+        observed=dict(expected,privacy="EVERYONE",hidden=False,expired=False,matching_public_posts=1,served_lufs=-14.23,served_true_peak=-1.03,served_lra=16.8)
+        for k in ("native_published","processing_complete","publishing_complete","copyright_no_match","cover_visual_match","served_full_decode","served_audio_present"):observed[k]=True
+        out=post_gate(expected,observed)
+        self.assertEqual(out["decision"],PASS)
+        for warning in ("POST_AUDIO_LEVEL_REVIEW","POST_AUDIO_PEAK_REVIEW","POST_AUDIO_DYNAMICS_REVIEW","HUMAN_PLAYBACK_VERIFIED_PENDING","MONETIZATION_VERIFIED_PENDING"):self.assertIn(warning,out["warnings"])
+        observed["served_audio_present"]=False
+        self.assertEqual(post_gate(expected,observed)["decision"],HOLD)
+if __name__=="__main__":unittest.main()
