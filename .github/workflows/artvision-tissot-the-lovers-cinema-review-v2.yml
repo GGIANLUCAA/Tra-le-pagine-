@@ -1,0 +1,125 @@
+name: "ArtVision | Tissot The Lovers | Cinema V2 targeted editorial repair"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-tissot-the-lovers-cinema-review-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-tissot-the-lovers-cinema-review-v2
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Guard same-work revision and no duplicate V2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,re,pathlib,os,urllib.request
+          # Explicit revision of same work, never count as a new painting.
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/46272578454',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=30) as f: assert json.load(f)['conclusion']=='success'
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_TISSOT_THE_LOVERS_SOURCE_REVIEW_V2&per_page=100',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=30) as f: assert not json.load(f)['artifacts'], 'Previous candidate exists'
+          PY
+      - name: Recover documented audio candidates (not cleared for social)
+        uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Tools
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+          ffmpeg -version | sed -n '1p'
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+          python tools/artvision_title_safe_v1.py
+      - name: Verify source and use existing ArtVision V361 director, private candidate only
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,zipfile,shutil
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          sys.path.insert(0,'tools')
+          import artvision_five_new_cinema_v361 as v
+          code='tissot_the_lovers'
+          root=Path('audio-review')
+          report=json.loads((root/'report.json').read_text())
+          # A documented CC BY recording may be tested in private, never declared cleared.
+          candidates=[r for r in report['tracks'] if r['id']==5 and r.get('downloaded') and r.get('artist')=='Chris Zabriskie' and r.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+          assert len(candidates)==1,'Chosen audio not recovered; do not use quarantined fallback'
+          track=candidates[0]; audio=root/track['file']
+          assert audio.is_file() and v.sha(audio)==track['sha256']=='fc6a97f8a1e47d22793819b73a0c4e2fb0969ffe6e064eaea2b3e6c0ce3f30ad'
+          assert float(track['duration_s']) >=44,'No repetitive loop'
+          proof=dict(track,license='CC BY 4.0',social_clearance='PENDING',platform_preflight_verified=False,full_listening_verified=False)
+          v.select_music=lambda **kwargs: {'selected':track}
+          v.acquire_recording=lambda *args: (audio,proof)
+          m=v.cma('2022.140')
+          assert 'tissot' in m['artist'].lower() and ('the lovers' in m['title'].lower() or 'two figures at a door' in m['title'].lower())
+          assert m['rights']=='CMA CC0; share_license_status=CC0'
+          raw=v.get(m['image_url'],75000000)
+          with Image.open(io.BytesIO(raw)) as im: im.verify()
+          with Image.open(io.BytesIO(raw)) as im:
+              assert min(im.size)>=1800 and len(raw)>150000
+              arr=np.array(im.convert('RGB'))
+          m.update(image_size=[arr.shape[1],arr.shape[0]],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='CC0')
+          def prep(cfg,folder):
+              (folder/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'lovers':m},ensure_ascii=False,indent=2))
+              return {'lovers':arr},{'lovers':m}
+          v.source_prep=prep
+          assert m['sha256']=='1aa08e76f73b6f7975174ab820b39cb7d70fe0148e47b4da25596b4e8fe817b0'
+          v.EPISODES[code]={'artist':'JAMES TISSOT','title':'THE LOVERS','hero':'lovers','music':'cylinder_two','sources':[],'min_sources':1,'sequence':[
+              ('lovers',5.0,(.5,.5,1.2),(.51,.43,.83),'Immediate gentle approach, whole original visible at first frame'),
+              ('lovers',7.0,(.51,.43,.83),(.51,.29,.62),'Reveal both faces and the hand gesture without clipping the man'),
+              ('lovers',5.0,(.51,.29,.62),(.53,.30,.60),'Brief restrained scrutiny of the contrasting expressions'),
+              ('lovers',8.0,(.53,.30,.60),(.50,.57,.67),'Follow the joined hands and dress through a continuous downward move'),
+              ('lovers',7.0,(.50,.57,.67),(.53,.45,.77),'Reveal threshold and garden without losing the woman'),
+              ('lovers',8.0,(.53,.45,.77),(.50,.50,1.2),'Return to full composition before final title'),
+              ('lovers',3.0,(.50,.50,1.2),(.50,.50,1.2),'Hold entire work with matching title at musical resolution')]}
+          v.main(code)
+          out=Path('output/artvision_five_v361')/code
+          qa=json.loads((out/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['V356_title_layout'] and qa['sources_count']==1
+          qa.update(version='V2',revision_of_run=46272578454,revision_of_android_sha256='f4e8cff11308d75c2b7c3ad92709cb82d92e1e3688831e22bc1fb0bb33f7ed61',status='TECH_PASS_PRIVATE_REVIEW_AUDIO_LISTENING_AND_SOCIAL_RIGHTS_PENDING',content_type='single_artwork_cinema_standard',published=False,approved=False,commercial_release='HOLD',artistic_review='PENDING')
+          (out/'QA.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          credit='The Lovers (1872) — James Tissot. Cleveland Museum of Art 2022.140, CC0: https://www.clevelandart.org/art/2022.140. Music: Cylinder Two — Chris Zabriskie, from Cylinders (2014), CC BY 4.0, https://chriszabriskie.com/cylinders/ ; https://chriszabriskie.com/use/ ; https://creativecommons.org/licenses/by/4.0/ ; excerpt, fade and normalization. Private review only; platform and artistic QA pending.'
+          (out/'SOURCE_CREDITS.txt').write_text(credit)
+          caps=['Lui aspetta. Lei porta le dita alle labbra. James Tissot dipinge nel 1872 un istante senza risposta.','Due figure sulla soglia, un giardino e una domanda che resta sospesa. The Lovers, James Tissot.','Una proposta di matrimonio? Il quadro lascia a chi guarda il compito di interpretare il gesto.','The Lovers (1872) — James Tissot. Un racconto visivo attraverso i dettagli autentici del dipinto.']
+          (out/'SOCIAL_4.txt').write_text('\n\n'.join(p+': '+c+' #ArtVision #JamesTissot #TheLovers #Arte\n'+credit for p,c in zip(['Facebook','Instagram','TikTok','YouTube Shorts'],caps)))
+          d=Path('private-review'); d.mkdir()
+          for kind,field in [('ANDROID','android_sha256'),('FULLHD','fullhd_sha256')]:
+              p=out/f'ARTVISION_{code.upper()}_V361_{kind}.mp4'
+              assert v.sha(p)==qa[field]
+              shutil.copy2(p,d/f'ARTVISION_TISSOT_THE_LOVERS_V2_{kind}_NOT_FINAL.mp4')
+          for n in ['QA.json','VERIFIED_MUSEUM_SOURCES.json','QA_CONTACT_SHEET.jpg','COVER_9x16.jpg','COVER_4x5.jpg','SOURCE_CREDITS.txt','SOCIAL_4.txt']:
+              shutil.copy2(out/n,d/n)
+          shutil.copy2(audio,d/('MUSIC_ORIGINAL'+audio.suffix))
+          z=d/'ARTVISION_TISSOT_THE_LOVERS_V2_PRIVATE_REVIEW_NOT_FINAL.zip'
+          with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
+              for p in d.iterdir():
+                  if p!=z:f.write(p,p.name)
+          with zipfile.ZipFile(z) as f: assert f.testzip() is None
+          print('PRIVATE_CANDIDATE_TECH_PASS',qa['android_sha256'],v.sha(z),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_TISSOT_THE_LOVERS_SOURCE_REVIEW_V2
+          path: private-review/
+          if-no-files-found: error
+          retention-days: 7
