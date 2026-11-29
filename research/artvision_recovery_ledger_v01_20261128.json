@@ -568,5 +568,124 @@
         "rendered_mp4": false
       }
     }
-  ]
+  ],
+  "followup_version_triage_20261129": {
+    "status": "DIAGNOSTIC_ONLY_MEDIA_ACCESS_BLOCKED",
+    "input": {
+      "filename": "audit_artvision_integrato_20261128.json",
+      "sha256": "7e9df7d3795cc913d0a45db498deabf65ce113f61eb629384a1580692b508db0",
+      "confirmed_rows": 217,
+      "alerted_rows": 123,
+      "alerts": {
+        "peak_above_project_target": 74,
+        "very_quiet_mix": 43,
+        "near_black_tail_candidate": 9,
+        "regular_cut_spacing_check_mechanical_rhythm": 7
+      },
+      "source": "historical audit file recovered from Library, read programmatically in this cycle"
+    },
+    "cases": [
+      {
+        "id": "vrubel-gallery-v2-audio",
+        "format": "artist_gallery",
+        "baseline": {
+          "name": "VRUBEL_REAL_ARTIST_GALLERY_REVIEW_V2__3058709.mp4",
+          "sha256": "3cc42bdc2a491a77bc79de80aeaaec0a6c02f9b3a61847452e826be3c5142677",
+          "duration_s": 26.32,
+          "lufs": -32.9,
+          "peak_db_reported": -17.5
+        },
+        "existing_candidate": {
+          "name": "VRUBEL_REAL_ARTIST_GALLERY_REVIEW_V2.mp4",
+          "sha256": "a80f63dddcfd6ab406b174b455d2f5de1f33671f5a6017f49bf9ddbb16f7aa3d",
+          "duration_s": 26.32,
+          "lufs": -17.5,
+          "peak_db_reported": -2.9
+        },
+        "same_detected_scene_times_s": [
+          2.52,
+          5.4,
+          8.24,
+          10.64,
+          14.16,
+          17.04,
+          19.76,
+          23.04
+        ],
+        "loudness_difference_lu": 15.4,
+        "visual_identity": "NON VALUTATO; matching detected scene times do not prove identical imagery",
+        "later_remix": {
+          "source": "queue/artvision_music20_gallery_two_real_audio_remixes_20261113.json",
+          "source_blob": "0b8427e1e5d556625a1ffaa38c028f83765c0e72",
+          "sha256": "032224317e7be2778ef517df05f126439bd4f2775aa2f25424b74fbbf4968fba",
+          "track": "Ghost Processional — Kevin MacLeod",
+          "isrc": "USUAN1100219",
+          "status": "DOCUMENTED_TRACK_QUARANTINE_NEW_SOCIAL_EXPORTS; not present by SHA in recovered historical audit",
+          "historical_original_artifact": 13988366817,
+          "artifact_current_listing": "empty result in run 43316269432; no current availability proof"
+        },
+        "next_action": "Compare existing V2 versions with source audio identity; prefer existing candidate only after listening, visual review and rights; do not reuse quarantined remix."
+      },
+      {
+        "id": "wright-cinema-museum-v55-audio",
+        "format": "Cinema Museum",
+        "baseline": {
+          "name": "ARTVISION_WRIGHT_CINEMA_MUSEUM.mp4",
+          "sha256": "a13591a9eba4cfbbdf6b81aacb7a1f0ef864498616095eda1ecb05893be76d1f",
+          "duration_s": 52,
+          "lufs": -29.6,
+          "peak_db_reported": -13.1
+        },
+        "existing_candidate": {
+          "name": "ARTVISION_WRIGHT_CINEMA_MUSEUM_V55_CORRETTO.mp4",
+          "sha256": "5352f3f49546b97d70c58478120a71855727a3c4b3a25db4bbb071acbb7d04b3",
+          "duration_s": 53.08,
+          "lufs": -19.1,
+          "peak_db_reported": -4.5,
+          "source": "docs/productions/2026-10-28-wright-cinema-museum-v55/ARCHIVE_STAGING_V55.json",
+          "source_blob": "a33526032b94d51dcae5a2e0f1fb1a6f9efe65fa",
+          "track": "The Descent — Kevin MacLeod",
+          "rights_status": "AUDIO_HOLD_TRACK_REVIEW: exact manifest SHA matches historical measurement; new social export prohibited with quarantined recording"
+        },
+        "loudness_difference_lu": 10.5,
+        "visual_identity": "NON VALUTATO; different durations and FPS",
+        "newer_variants": {
+          "source": "docs/productions/2026-10-30-wright-air-pump-four-v85/FOUR_REAL_MP4S_QA_AND_DELIVERY.md",
+          "source_blob": "2e6553c837a352848d051816c243f9f081f7dc00",
+          "museum_v85_sha256": "ae5af74ed0a35e1d6ebfe31081b543b2778ce5b1a1c7b88dcfe712f516192a99",
+          "standard_v52b_sha256": "ec4525c155334a02696bfa05d745005bea3084f178043c9eaf1dca6d7bfe29e2",
+          "standard_artifact": 12798647211,
+          "standard_run": 40649283319,
+          "standard_artifact_current": "available by metadata, expires 2026-12-27T07:19:59Z",
+          "all_four_sha_not_matched_in_historical_audit": true,
+          "track": "The Descent — Kevin MacLeod (dossier, actual streams not inspected this cycle)",
+          "new_render": false
+        },
+        "next_action": "Preserve V55 and V85. Recover existing V85 before remake. Assess rights and source music; no new render until cleared. Social drafts need track credit before release, and old loan date wording needs recheck; do not edit production."
+      },
+      {
+        "id": "fuseli-cinema-new-direction-audio",
+        "baseline": {
+          "name": "Fuseli_Cinema_Nuova_Regia_2026.mp4",
+          "sha256": "14042ad58de2c9ccdbb4348711f7e94cef0f98573d5d3940c3c34f93b6e3a96d",
+          "duration_s": 31.5,
+          "lufs": -34.7,
+          "peak_db_reported": -19.7
+        },
+        "next_action": "Identify exact artwork and source track before normalization; 107s Cinema V6 and narrated versions not interchangeable."
+      }
+    ],
+    "pre_post_checklist": {
+      "canonical_rule_hashes": "PASS 5/5 matched guard checkpoint 27517d8f9b99f5fd48b76a0cc123221675885413",
+      "v2_blob": "adbf4031c900b10e4e76bfa8267b094541119954",
+      "adaptive_blob": "b63bedad466fa88bff8ca279c32a99b71bce747c",
+      "actual_media_access": "BLOCKED: local curl HEAD on Fuseli site download returned DNS failure; Library filename searches for Wright/Vrubel packages no matches",
+      "artistic_axes": "NON VALUTATO",
+      "new_render": false,
+      "paid_api_calls": 0,
+      "publication_authorized": false,
+      "master_modified": false
+    },
+    "lesson": "Exact master SHA match to a manifest can identify a documented quarantined track. A better loudness metric is not a release gate. Distinguish original track unknown from known later remix; use alternate version only after actual audiovisual comparison."
+  }
 }
