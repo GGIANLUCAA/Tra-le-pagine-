@@ -687,5 +687,66 @@
       "master_modified": false
     },
     "lesson": "Exact master SHA match to a manifest can identify a documented quarantined track. A better loudness metric is not a release gate. Distinguish original track unknown from known later remix; use alternate version only after actual audiovisual comparison."
+  },
+  "rule_change_review_20261129": {
+    "status": "RULE_SOURCE_REVIEW_REQUIRED",
+    "scope": "Facebook preparation/publication and any release eligibility; diagnostics only, no automatic baseline promotion",
+    "baseline_checkpoint_blob": "27517d8f9b99f5fd48b76a0cc123221675885413",
+    "prior_canonical_commit": "e86d26b4ae3f24ca5f61f0cd1d7f280819d73740",
+    "changed_sources": {
+      "AGENTS.md": {
+        "old": "831fa600fed183f7c03ffc62e128377131bdaa4d",
+        "current": "d821b33ccbc081fefd0414fc8daf596760bf010a"
+      },
+      "START_HERE_GPT.md": {
+        "old": "b040e99fca1167f40be4e1fc95f36a4605a39954",
+        "current": "6a676a2c77ef5334a205d1693f0163e1d611a49c"
+      },
+      "docs/REGOLE_ATTIVE.md": {
+        "old": "d24d25f79333065db4a1eaa0c81bad1c9e274853",
+        "current": "af3a713884423e784aae3961c1e4e12e6222c15e"
+      }
+    },
+    "unchanged_sources": {
+      "config/editorial_rules.json": "9714a558511151479949eb656b11136b781b5336",
+      "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": "8ae015ffccaee775a2180d57428d2acd6d8b769f"
+    },
+    "comparison_method": "Retrieved both versions, compared distinct lines; new Facebook V3 section, no distinct lines removed; not a full semantic approval",
+    "new_directive": {
+      "path": "docs/FACEBOOK_REELS_PUBLICATION_GATE_V3_20261129.md",
+      "blob": "a2a4a52bc19683eb09b5067831aee3c18005cbb4",
+      "read_full": true,
+      "requirements": [
+        "Exact asset and authorization, native copyright NO_MATCH and territorial rights gate",
+        "Metadata and cover readback, duplicate checks and single FINISH",
+        "Post publication served-media QA distinct from master, alert >2 LU or true peak >-1.5 dBTP",
+        "Disclosure decision and unknown monetization/territory/recommendation states recorded separately",
+        "No publication/paid calls/remote browser or production changes in this audit"
+      ]
+    },
+    "guard_blob": "84210b71b30740edb8caef8261cf88b607fc124e",
+    "guard_execution": "Expected RULE_SOURCE_REVIEW_REQUIRED by direct hash comparison; guard CLI not run",
+    "baseline_updated": false,
+    "owner_review_required": true,
+    "isolated_regression_recheck": {
+      "path": "research/artvision_coordinator_state_regression_v01.py",
+      "git_blob": "bc38ed2af10164bef29bc64be75a249681d4bc8d",
+      "sha256": "a4297207a20b658b2b1c5b0635516d4e10d9162fadc3d63f9f71143768f7142d",
+      "method": "Local Python execution of exact Git blob verified by git hash-object; no network or production integration",
+      "stdout": "STATE_REGRESSION old_failures=5/6 candidate_pass=6/6; fixtures only, no live integration",
+      "status": "PASS_FIXTURES_ONLY",
+      "live_end_to_end": "NON VALUTATO"
+    },
+    "checklist": {
+      "source_freshness": "FAIL 3 changed hashes",
+      "V2": "unchanged blob adbf4031c900b10e4e76bfa8267b094541119954",
+      "adaptive": "unchanged blob b63bedad466fa88bff8ca279c32a99b71bce747c",
+      "current_media_review": "NON VALUTATO",
+      "publication": "NOT AUTHORIZED",
+      "new_render": false,
+      "paid_calls": 0,
+      "main_modified": false
+    },
+    "next_action": "Owner review of baseline and new publication scope before affected operations. Keep read-only diagnostics independent; no automatic change to guard or checkpoint. Regression proposal remains isolated."
   }
 }
