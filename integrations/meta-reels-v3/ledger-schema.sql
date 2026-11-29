@@ -38,6 +38,8 @@ WHEN NEW.page!=OLD.page OR NEW.work!=OLD.work OR NEW.fingerprint!=OLD.fingerprin
  OR (OLD.post IS NOT NULL AND NEW.post IS NOT OLD.post)
  OR (NEW.state IN ('SESSION_CREATED','UPLOAD_INTENT','UPLOAD_ACK','UPLOAD_VERIFIED','COVER_INTENT','COVER_ACK','COVER_VERIFIED','FINISH_INTENT','FINISH_ACK','SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED') AND NEW.video IS NULL)
  OR (NEW.state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED') AND NEW.post IS NULL)
+ OR (OLD.state IN ('START_INTENT','UPLOAD_INTENT','COVER_INTENT','FINISH_INTENT') AND NEW.state!='HOLD'
+     AND NOT EXISTS(SELECT 1 FROM reels_permits p WHERE p.page=OLD.page AND p.work=OLD.work AND p.revision=OLD.revision AND p.phase=replace(OLD.state,'_INTENT','') AND p.consumed=1))
  OR NOT (
  (OLD.state='NEW' AND NEW.state='START_INTENT') OR
  (OLD.state='START_INTENT' AND NEW.state='SESSION_CREATED') OR
@@ -66,3 +68,15 @@ BEGIN SELECT RAISE(ABORT,'PERMIT_INVALID_OR_CONSUMED'); END;
 -- Coordinator must use a CAS UPDATE ... WHERE revision=? AND state=?,
 -- check exactly one changed row, then atomically consume the matching permit
 -- BEFORE external POST. An interrupted or uncertain write is never repeated.
+
+CREATE TRIGGER IF NOT EXISTS reels_permit_insert_guard BEFORE INSERT ON reels_permits
+WHEN NEW.consumed!=0 OR NOT EXISTS(SELECT 1 FROM reels_jobs j WHERE j.page=NEW.page AND j.work=NEW.work AND j.revision=NEW.revision AND j.state=NEW.phase||'_INTENT')
+BEGIN SELECT RAISE(ABORT,'PERMIT_WITHOUT_INTENT'); END;
+CREATE TRIGGER IF NOT EXISTS reels_permit_no_delete BEFORE DELETE ON reels_permits
+BEGIN SELECT RAISE(ABORT,'PERMIT_HISTORY_IMMUTABLE'); END;
+CREATE TRIGGER IF NOT EXISTS reels_job_no_delete BEFORE DELETE ON reels_jobs
+BEGIN SELECT RAISE(ABORT,'JOB_HISTORY_IMMUTABLE'); END;
+CREATE TRIGGER IF NOT EXISTS reels_event_no_update BEFORE UPDATE ON reels_events
+BEGIN SELECT RAISE(ABORT,'EVENT_HISTORY_IMMUTABLE'); END;
+CREATE TRIGGER IF NOT EXISTS reels_event_no_delete BEFORE DELETE ON reels_events
+BEGIN SELECT RAISE(ABORT,'EVENT_HISTORY_IMMUTABLE'); END;
