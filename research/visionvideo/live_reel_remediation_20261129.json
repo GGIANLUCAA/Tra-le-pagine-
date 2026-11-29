@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-29",
+  "scope": "Seven existing published VisioneVideo Reels; diagnostic branch only",
+  "evidence": {
+    "full_audit_run": "46292905512",
+    "initial_audio_run": "46291875360",
+    "insights_run": "46291783743",
+    "targeted_stream_check_commit": "8e366da169b2efb3b24098b21aa11fcb4b48237e"
+  },
+  "constraints": [
+    "No automatic publication or deletion",
+    "Preserve original masters",
+    "Technical measurements are not artistic or rights clearance",
+    "Use original authorized masters for final repair; Facebook transcodes are not masters",
+    "Do not invent titles or credits",
+    "No token or media URL in persistent records"
+  ],
+  "items": [
+    {
+      "id": "1850845856193875",
+      "priority": 0,
+      "state": "HOLD_REWORK",
+      "issues": [
+        "missing public caption and title not returned",
+        "peak above project ceiling",
+        "opening and ending loudness imbalance",
+        "stream duration mismatch under investigation",
+        "very weak average watch time"
+      ],
+      "action": "Identify exact artwork and authorized master; check end offset; repair mix and opening; review complete edit; prepare caption only after identity verified."
+    },
+    {
+      "id": "2388479181922076",
+      "priority": 0,
+      "state": "HOLD_REWORK",
+      "issues": [
+        "missing public caption and title not returned",
+        "peak exceeds project ceiling"
+      ],
+      "action": "Identify master; apply tested peak adjustment to authorized source as appropriate; inspect opening; complete caption and rights checks."
+    },
+    {
+      "id": "2197141227578353",
+      "title": "Canal in Autumn (Gisors)",
+      "priority": 0,
+      "state": "PLATFORM_WARNING_REVIEW",
+      "issues": [
+        "Calmant in precautionary quarantine",
+        "initial silence",
+        "peak exceeds project ceiling"
+      ],
+      "action": "Verify original platform warning and track; replace music with individually cleared track; preserve artwork footage."
+    },
+    {
+      "id": "1533063841989751",
+      "title": "Ulysses and the Sirens",
+      "priority": 1,
+      "state": "AUDIO_RIGHTS_REVIEW",
+      "issues": [
+        "peak exceeds project ceiling",
+        "missing music attribution in published caption"
+      ],
+      "action": "Match authorized original master and soundtrack; check rights; test peak correction and add verified credits."
+    },
+    {
+      "id": "1786328802438055",
+      "title": "The Fairy Feller's Master-Stroke",
+      "priority": 2,
+      "state": "TECHNICAL_AUDIO_BASELINE",
+      "action": "Preserve as benchmark; check exact soundtrack provenance and artistic listening before treating as cleared."
+    },
+    {
+      "id": "1458719359802390",
+      "title": "The Forest Fire",
+      "priority": 2,
+      "state": "ARTISTIC_RIGHTS_REVIEW",
+      "action": "Keep intact pending artistic listening and soundtrack evidence; improve editorial text only if verified."
+    },
+    {
+      "id": "2068237340558412",
+      "title": "The Garden of Death",
+      "priority": 2,
+      "state": "ARTISTIC_RIGHTS_REVIEW",
+      "action": "Keep intact pending artistic listening and soundtrack evidence; review opening and caption."
+    }
+  ],
+  "temporary_peak_tests": {
+    "count": 4,
+    "all_video_packet_hashes_preserved": true,
+    "all_peaks_below_project_ceiling": true,
+    "exported": false,
+    "publication_clearance": false
+  },
+  "status": "DIAGNOSTICS_COMPLETE_PARTIAL_REMEDIATION_NOT_PUBLISHED"
+}
