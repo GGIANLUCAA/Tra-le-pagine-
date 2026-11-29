@@ -462,6 +462,80 @@
         "semantic_compliance_verified": false,
         "artistic_approval": false,
         "publication_authorized": false
+      },
+      "narrative_sample_review": {
+        "source_run": 41872003752,
+        "source_artifact": 13344289054,
+        "video_sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028",
+        "wav_sha256": "f5343459e33ba3be911c659bf7d678a6fecf1ffbdd0f11aa2bb538fa7bb1178c",
+        "asr_cache_sha256": "fae5df36c486f445c51d36594e247fbc7f48119265d3c61cf6344aa90c2c716a",
+        "local_report_sha256": "b19b11b2df641a1f94ddc072b93941cc92e1fee8e40e86d677a8244b4b8ec5b9",
+        "rule_source_commit": "aa8d40c699525bbae27d61a6322647085866cfbc",
+        "sentence_count": 22,
+        "actual_frames_inspected": 66,
+        "asr_match": 0.9338842975206612,
+        "offset_s": 3.5,
+        "method": "Actual decoded frame at start/middle/end of each ASR-aligned sentence, OpenCV frame index at 20 fps; all five contact sheets inspected; sentence 17 middle full-size frame inspected. Interpolated ASR timing, no full-speed or listening review.",
+        "strengths": [
+          {
+            "sentences": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "observation": "Face, hand and chain, decorated textile, and candles correspond to the spoken subjects in all sampled frames."
+          }
+        ],
+        "findings": [
+          {
+            "sentence": 17,
+            "interval_s": [
+              79.1,
+              85.24
+            ],
+            "sample_times_s": [
+              79.25,
+              82.2,
+              85.15
+            ],
+            "sample_sha256": [
+              "092a6ebc5ff47140792602057761903fdb9ca9c90de7e89d1f27a43d4367719f",
+              "d62fcf9839bcd7a97085c64b7035b8531b6003e80820c7918a5f7f51aaa46934",
+              "7dff0d24e58373fef78451617cb923de25b6fbfe329bfebb03d983aedc91adb8"
+            ],
+            "observation": "Crucifix is mentioned but not clearly identifiable at the right edge; candles dominate the three sampled frames. Next sentence at 85.75/87.25/88.75 s shows a wider bow and the adjacent object more clearly.",
+            "proposal": "After exact rights/source clearance and existing V164R1 check, test a local crop/raccordo correction during sentence 17; preserve voice, duration and other successful shots; recheck all actual MP4 frames and transitions.",
+            "status": "SAMPLED_VISIBILITY_CONCERN_NOT_FULL_SPEED_VERDICT"
+          },
+          {
+            "sentence": 2,
+            "interval_s": [
+              6.96,
+              12.14
+            ],
+            "observation": "Gaze clear, hand and chain at left edge; possible better framing, not proven defect."
+          },
+          {
+            "sentence": 22,
+            "interval_s": [
+              101.06,
+              107.04
+            ],
+            "observation": "Whole painting supports synthesis but chain and candles small on mobile; do not assume error."
+          }
+        ],
+        "semantic_compliance_verified": false,
+        "camera_trace": "NOT_AVAILABLE",
+        "full_listening": false,
+        "rights": "PENDING",
+        "artistic_approval": false,
+        "publication_authorized": false,
+        "paid_api_calls": 0
       }
     }
   ],
