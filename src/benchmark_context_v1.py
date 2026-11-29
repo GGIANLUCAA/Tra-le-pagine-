@@ -14,6 +14,8 @@ def context(data, format_id):
         raise ValueError("Invalid cache schema")
     if any(data.get("policy", {}).get(k) is not False for k in FLAGS):
         raise ValueError("Unsafe or incomplete cache policy")
+    if not isinstance(data.get("observations"), list):
+        raise ValueError("Observations must be a list")
     seen, hints = set(), []
     for row in data["observations"]:
         if row["id"] in seen or row["type"] != "descriptive":
