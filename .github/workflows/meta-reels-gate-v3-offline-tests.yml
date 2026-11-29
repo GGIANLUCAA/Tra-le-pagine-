@@ -4,6 +4,8 @@ on:
     paths:
       - 'tools/meta_reels_gate_v3.py'
       - 'tests/test_meta_reels_gate_v3.py'
+      - 'tools/meta_reels_worker_v3.py'
+      - 'tests/test_meta_reels_worker_v3.py'
       - '.github/workflows/meta-reels-gate-v3-offline-tests.yml'
   workflow_dispatch:
 permissions:
@@ -20,4 +22,4 @@ jobs:
         with:
           python-version: '3.11'
       - name: Run pure offline gate regression tests (no secrets or Meta calls)
-        run: python -m unittest discover -s tests -p test_meta_reels_gate_v3.py -v
+        run: python -m unittest discover -s tests -p 'test_meta_reels_*_v3.py' -v
