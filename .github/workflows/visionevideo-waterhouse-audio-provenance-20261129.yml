@@ -1,0 +1,130 @@
+name: VisioneVideo Waterhouse live master provenance and audio audit
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-waterhouse-audio-provenance-20261129.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION-WATERHOUSE-ULYSSES-NEW-CROMATICA-V338
+          run-id: 44879948244
+          github-token: ${{ github.token }}
+          path: original
+      - name: Verify actual Waterhouse master against owner-authorized live source
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 -m pip install --quiet numpy
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,hashlib,subprocess,zipfile,tempfile,math,re
+          from pathlib import Path
+          from urllib.request import Request,urlopen,build_opener
+          from urllib.parse import urlsplit
+          import numpy as np
+          from meta_page_auth_v3 import resolve_page_token,_get,NoRedirect,MetaAuthError
+          expected='95d558115211137323e87aa85afb5b1d46365e668522a5e3860fb8e878c80307'
+          def receipt(context,state,description):
+              target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+              data=json.dumps(dict(context='visionevideo/waterhouse-provenance/'+context,state=state,description=description[:139],target_url=target)).encode()
+              req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=data,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+              with urlopen(req,timeout=15) as r:assert r.status==201
+          def stop(reason):
+              receipt(reason,'error','Evidence unavailable; no Meta writes');raise SystemExit(1)
+          def run(*args):
+              return subprocess.run(list(args),capture_output=True,check=True,timeout=100).stdout
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def fingerprint(p):
+              b=run('ffmpeg','-v','error','-i',str(p),'-vn','-ac','1','-ar','8000','-f','f32le','-')
+              return np.frombuffer(b,dtype='<f4').astype(np.float64)
+          def corr(x,y):
+              # Match first 50s allowing small codec delay; normalized correlation of waveform and short-time spectrum.
+              n=min(len(x),len(y),400000)
+              if n<80000:return None
+              x=x[:n];y=y[:n]
+              a=x[:16000]; b=y[:20000]
+              c=np.fft.irfft(np.fft.rfft(b,32768)*np.conj(np.fft.rfft(a,32768)),32768)
+              lags=np.arange(-2000,2001); lag=int(lags[np.argmax(np.abs(c[lags%32768]))])
+              if lag>=0:x=x[:n-lag];y=y[lag:n]
+              else:x=x[-lag:n];y=y[:n+lag]
+              x=x-x.mean();y=y-y.mean()
+              den=np.linalg.norm(x)*np.linalg.norm(y)
+              if den==0:return None
+              return {'waveform_corr':float(np.dot(x,y)/den),'lag_ms':lag/8,'seconds_compared':len(x)/8000}
+          def visual(p):
+              data=run('ffmpeg','-v','error','-i',str(p),'-vf','fps=1/2,scale=48:84,format=gray','-an','-f','rawvideo','-')
+              return np.frombuffer(data,dtype=np.uint8).reshape(-1,84,48).astype(float)
+          with tempfile.TemporaryDirectory() as tmp:
+              src=None; path=Path(tmp)/'master.mp4'; metadata=[]
+              for p in Path('original').rglob('*'):
+                  if not p.is_file():continue
+                  if p.suffix.lower()=='.mp4' and sha(p.read_bytes())==expected:
+                      path.write_bytes(p.read_bytes());src=path
+                  if p.suffix.lower()=='.json' and p.stat().st_size<200000:
+                      try:metadata.append((p.name,json.loads(p.read_text())))
+                      except Exception:pass
+                  if p.suffix.lower()=='.zip':
+                      with zipfile.ZipFile(p) as z:
+                          for m in z.infolist():
+                              if m.filename.lower().endswith('.mp4') and m.file_size<200000000:
+                                  b=z.read(m)
+                                  if sha(b)==expected:path.write_bytes(b);src=path
+                              if m.filename.lower().endswith('.json') and m.file_size<200000:
+                                  try:metadata.append((Path(m.filename).name,json.loads(z.read(m))))
+                                  except Exception:pass
+              if src is None:stop('MASTER_HASH_NOT_FOUND')
+              # Only selected metadata fields; avoid arbitrary paths and secrets.
+              def music_fields(obj):
+                  found=[]
+                  if isinstance(obj,dict):
+                      for k,v in obj.items():
+                          if k.lower() in ('music','music_title','track','track_title','soundtrack','music_artist','music_license','music_url','audio_source','music_start'):
+                              if isinstance(v,str) and len(v)<120 and 'http' not in v:found.append([k,v])
+                              elif isinstance(v,dict):found.append([k,{a:b for a,b in v.items() if a in ('title','artist','author','license','start','isrc','sha256') and isinstance(b,(str,int,float))}])
+                          elif isinstance(v,(dict,list)):found+=music_fields(v)
+                  elif isinstance(obj,list):
+                      for v in obj:found+=music_fields(v)
+                  return found
+              credits=[]
+              for name,obj in metadata:
+                  for row in music_fields(obj):
+                      if row not in credits:credits.append(row)
+              v,t,_=resolve_page_token()
+              vid='1533063841989751'
+              node=_get(v,vid,t,{'fields':'id,source'})
+              url=node.get('source');p=urlsplit(url or '')
+              if p.scheme!='https' or not p.hostname or not (p.hostname.endswith('.fbcdn.net') or p.hostname.endswith('.facebook.com')) or p.username or p.password:stop('LIVE_SOURCE_HOLD')
+              live=Path(tmp)/'live.mp4'
+              with build_opener(NoRedirect()).open(Request(url),timeout=30) as r,live.open('wb') as out:
+                  total=0
+                  while True:
+                      chunk=r.read(1024*1024)
+                      if not chunk:break
+                      total+=len(chunk)
+                      if total>100*1024*1024:stop('LIVE_SIZE_HOLD')
+                      out.write(chunk)
+              x,y=visual(src),visual(live);n=min(len(x),len(y))
+              visual_mae=float(np.mean(np.abs(x[:n]-y[:n]))) if n else None
+              audio=corr(fingerprint(src),fingerprint(live))
+              result={'live_id':vid,'master_sha256':expected,'visual_mae_0_255':visual_mae,'sampled_frames':n,'audio_similarity':audio,'source_music_fields':credits[:15],'match_supported':bool(audio and audio['waveform_corr']>0.85 and visual_mae is not None and visual_mae<12)}
+              print('PROVENANCE '+json.dumps(result),flush=True)
+              receipt('match' if result['match_supported'] else 'unresolved','success' if result['match_supported'] else 'error','Audio waveform and visual sample comparison; no Meta writes')
+          PY
