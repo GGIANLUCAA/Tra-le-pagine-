@@ -1,0 +1,92 @@
+name: VisioneVideo Bruegel - private authentic cover candidates
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-bruegel-cover-candidates-20261130.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Create review-only covers from documented artwork photographs
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import json,hashlib,io,base64,os
+          from pathlib import Path
+          from urllib.request import Request,urlopen,build_opener,HTTPRedirectHandler
+          from urllib.parse import quote,urlsplit
+          from PIL import Image,ImageOps,ImageDraw,ImageFont
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,*a,**k):return None
+          out=Path('delivery');out.mkdir()
+          filename='Pieter_Brueghel_the_Elder_-_The_Dutch_Proverbs_-_Google_Art_Project.jpg'
+          md=hashlib.md5(filename.encode()).hexdigest()
+          works=[
+            dict(key='PROVERBI_FIAMMINGHI',title=['PROVERBI','FIAMMINGHI'],year='1559',museum='Gemäldegalerie, Berlino',record='https://search.smb.museum/object/obj-867614',source_page='https://commons.wikimedia.org/wiki/File:'+filename,url='https://upload.wikimedia.org/wikipedia/commons/'+md[0]+'/'+md[:2]+'/'+quote(filename),credit='Google Art Project / Wikimedia Commons, faithful reproduction, public domain mark; new crop only',cx=.46,cy=.61,zoom=1.0,expected=(5649,4000)),
+            dict(key='DULLE_GRIET',title=['DULLE GRIET'],year='1563',museum='Museum Mayer van den Bergh, Anversa',record='https://search.museummayervandenbergh.be/details/collect/33',source_page='https://vlaamsekunstcollectie.be/en/news/restoration-bruegel-dullegriet',url='https://vlaamsekunstcollectie.be/volumes/general/dullegriet-pieterIbruegel.f1631694512.jpeg',credit='Michel Wuyts / Museum Mayer van den Bergh / Vlaamse Kunstcollectie, CC0; new crop only',cx=.46,cy=.56,zoom=1.0,expected=None)
+          ]
+          proofs=[]
+          for w in works:
+              result={'key':w['key'],'state':'HOLD'}
+              try:
+                  u=urlsplit(w['url'])
+                  assert u.scheme=='https' and u.hostname in ('upload.wikimedia.org','vlaamsekunstcollectie.be')
+                  req=Request(w['url'],headers={'User-Agent':'ArtVisionSourceVerified/1.0 (https://github.com/GGIANLUCAA/Tra-le-pagine-; museum research)'})
+                  with build_opener(NoRedirect()).open(req,timeout=35) as r:b=r.read(50000001)
+                  assert 10000<len(b)<=50000000
+                  im=Image.open(io.BytesIO(b));im.load();im=im.convert('RGB');sw,sh=im.size
+                  if w['expected']:assert im.size==w['expected']
+                  # Preserve real pixels; no generative alteration, no fake upscale.
+                  ch=int(sh*.91/w['zoom']);cw=int(ch*1080/1920)
+                  assert cw>=1080 and ch>=1920,(sw,sh,cw,ch)
+                  x=max(0,min(sw-cw,int(sw*w['cx']-cw/2)));y=max(0,min(sh-ch,int(sh*w['cy']-ch/2)))
+                  crop=im.crop((x,y,x+cw,y+ch)).resize((1080,1920),Image.Resampling.LANCZOS)
+                  base=crop.convert('RGBA');shade=Image.new('RGBA',(1080,1920));d=ImageDraw.Draw(shade)
+                  for yy in range(940,1920):
+                      a=int(205*min(1,(yy-940)/550))
+                      d.line((0,yy,1080,yy),fill=(10,9,7,a))
+                  base=Image.alpha_composite(base,shade).convert('RGB');d=ImageDraw.Draw(base)
+                  font='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+                  sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+                  def textline(txt,cy,size,path,color):
+                      f=ImageFont.truetype(path,size)
+                      while d.textbbox((0,0),txt,font=f)[2]>810:
+                          size-=2;f=ImageFont.truetype(path,size)
+                      box=d.textbbox((540,cy),txt,font=f,anchor='mm')
+                      assert box[0]>=129 and box[2]<=951 and box[1]>=1056 and box[3]<=1468
+                      d.text((540,cy),txt,font=f,fill=color,anchor='mm')
+                      return list(box)
+                  ys=[1190] if len(w['title'])==1 else [1148,1250]
+                  boxes=[textline(t,y0,82,font,'#F9F1DF') for t,y0 in zip(w['title'],ys)]
+                  boxes.append(textline('PIETER BRUEGEL IL VECCHIO',1350,36,sans,'#E7D7B5'))
+                  boxes.append(textline(w['year'],1410,34,sans,'#E7D7B5'))
+                  p=out/(w['key']+'_COVER_REVIEW.jpg');base.save(p,quality=95,subsampling=0)
+                  result.update(state='PRIVATE_CANDIDATE_RENDERED',source_page=w['source_page'],source_url=w['url'],museum_record=w['record'],credit=w['credit'],source_dimensions=[sw,sh],source_sha256=hashlib.sha256(b).hexdigest(),crop=[x,y,x+cw,y+ch],cover_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),cover_dimensions=[1080,1920],text_boxes=boxes,public_update=False,visual_review='PENDING')
+                  thumb=base.resize((270,480));bb=io.BytesIO();thumb.save(bb,format='JPEG',quality=78)
+                  print('COVER_PREVIEW '+w['key']+' '+base64.b64encode(bb.getvalue()).decode(),flush=True)
+              except Exception as e:result['error_type']=type(e).__name__
+              proofs.append(result);print('BRUEGEL_COVER_QA '+json.dumps(result),flush=True)
+          (out/'COVER_QA.json').write_text(json.dumps(proofs,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VISIONEVIDEO_BRUEGEL_COVER_REVIEW
+          path: delivery/
+          retention-days: 14
+      - name: Record status
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from urllib.request import Request,urlopen
+          rows=json.load(open('delivery/COVER_QA.json'));n=sum(x['state']=='PRIVATE_CANDIDATE_RENDERED' for x in rows)
+          target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+          data=json.dumps(dict(context='visionevideo/bruegel-cover-review',state='success' if n==2 else 'failure',description=str(n)+'/2 private covers rendered; review source and visuals; no Meta writes',target_url=target)).encode()
+          req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=data,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+          with urlopen(req,timeout=15) as r:assert r.status==201
+          PY
