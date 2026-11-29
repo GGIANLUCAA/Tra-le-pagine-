@@ -1,0 +1,76 @@
+{
+  "result": {
+    "artistic_approval": false,
+    "fixtures": [
+      {
+        "alerts": [],
+        "fixture": "stable_visible",
+        "samples": 32
+      },
+      {
+        "alerts": [
+          "NEAR_BLACK_TAIL_AFTER_VISIBLE_SCENE",
+          "ABRUPT_IMAGE_CHANGE_REVIEW"
+        ],
+        "fixture": "black_tail",
+        "samples": 32
+      },
+      {
+        "alerts": [
+          "DARK_TAIL_CONTEXT_REVIEW"
+        ],
+        "fixture": "dark_stable",
+        "samples": 32
+      },
+      {
+        "alerts": [
+          "ABRUPT_IMAGE_CHANGE_REVIEW"
+        ],
+        "fixture": "abrupt_visible",
+        "samples": 32
+      },
+      {
+        "alerts": [
+          "ABRUPT_IMAGE_CHANGE_REVIEW"
+        ],
+        "fixture": "transient_black",
+        "samples": 32
+      },
+      {
+        "fixture": "missing",
+        "status": "BLOCKED_MEASUREMENT"
+      }
+    ],
+    "passed": 6,
+    "publication_authorized": false,
+    "test_only": true,
+    "total": 6
+  },
+  "scope": "synthetic diagnostic fixtures only; artistic QA required",
+  "signature": {
+    "code_sha256": "5ad0c6e5e8c5c02c76cd4365fdaabf3cf7914bf8417a14648ea6658b0ba8d71f",
+    "fixture_scope": "five synthetic encoded videos and one missing file; gray tail only",
+    "rule_sources": {
+      "AGENTS.md": {
+        "blob": "831fa600fed183f7c03ffc62e128377131bdaa4d",
+        "sha256": "232be388d247eef19f1d8c35d8e212cd8bc9096b4e27cf33f9be07e59a6e5061"
+      },
+      "START_HERE_GPT.md": {
+        "blob": "b040e99fca1167f40be4e1fc95f36a4605a39954",
+        "sha256": "6ed06c2a0a3618aad865f9c9410a2495b2f4f8ce8596f8f22a20d98622f31ddc"
+      },
+      "config/editorial_rules.json": {
+        "blob": "9714a558511151479949eb656b11136b781b5336",
+        "sha256": "933933329bc4514b303907faa60bc9139290d38788e404a4dbe7e305eed626b0"
+      },
+      "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": {
+        "blob": "8ae015ffccaee775a2180d57428d2acd6d8b769f",
+        "sha256": "e6c87f56292c66f3b8def012501cf8fc49542aa90ebdadadd6fa402b2ae929a7"
+      },
+      "docs/REGOLE_ATTIVE.md": {
+        "blob": "d24d25f79333065db4a1eaa0c81bad1c9e274853",
+        "sha256": "76e04718911e11e257450ab57fe67f62d99326a1469643c9750542e1f69eca9e"
+      }
+    }
+  }
+}
