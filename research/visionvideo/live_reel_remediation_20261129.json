@@ -13,7 +13,9 @@
     "canal_retirement_run": "46305569206",
     "waterhouse_provenance_run": "46307482855",
     "waterhouse_audio_repair_run": "46309696823",
-    "waterhouse_credit_repair_run": "46315939196"
+    "waterhouse_credit_repair_run": "46315939196",
+    "proverbi_master_match_run": "46320246685",
+    "current_eight_opening_audit_commit": "7798596c32337c84e49e44978b84d51159af24db"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -27,14 +29,14 @@
     {
       "id": "1850845856193875",
       "priority": 1,
-      "state": "EDITORIAL_OPENING_REVIEW",
+      "state": "OPENING_REVIEW_MASTER_NOT_IDENTIFIED",
       "issues": [
         "peak above project ceiling",
         "opening and ending loudness imbalance",
         "5.768 seconds after audio stream ends; secondary unless editorially inappropriate",
         "very weak average watch time"
       ],
-      "action": "Priority artistic review, verify original master and voice/music credits; no public replacement based on small sample alone.",
+      "action": "Preserve live post. Recover exact master and provenance before any new edit. Stop repeated comparisons of these same four candidates unless new evidence emerges.",
       "title": "Proverbi fiamminghi (Netherlandish Proverbs)",
       "artist": "Pieter Bruegel il Vecchio",
       "caption": "VERIFIED_UPDATED",
@@ -58,9 +60,33 @@
         "master_match": "UNVERIFIED"
       },
       "archive_reconciliation": {
-        "state": "WORKFLOW_CREATED_RESULT_PENDING",
-        "commit": "ea621bb7f85d58806605a4d84ac4ea57b565b6c3",
-        "method": "Read-only comparison of four exact catalog media with live Reel: temporal alignment of sampled frames and audio waveform; no modification"
+        "state": "FOUR_CANDIDATES_COMPARED_NO_STRONG_MATCH",
+        "run_id": 46320246685,
+        "results": [
+          {
+            "key": "ARTVISION_BRUEGEL_PROVERBI.mp4",
+            "duration": 121,
+            "mae": 31.9641
+          },
+          {
+            "key": "ARTVISION_BRUEGEL_PROVERBI__37766310.mp4",
+            "duration": 129,
+            "mae": 17.3847
+          },
+          {
+            "key": "ARTVISION_BRUEGEL_PROVERBI__38663691.mp4",
+            "duration": 132,
+            "mae": 21.124
+          },
+          {
+            "key": "ARTVISION_BRUEGEL_PROVERBI__84938982.mp4",
+            "duration": 137,
+            "mae": 32.501
+          }
+        ],
+        "all_audio_window_correlations_below": 0.041,
+        "library_title_search": "No matching video found; not exhaustive",
+        "decision": "Keep existing Reel; no remake using unmatched archive files."
       },
       "museum_source": {
         "url": "https://search.smb.museum/object/obj-867614",
@@ -241,7 +267,7 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "PROVERBI_MASTER_RECONCILIATION_STARTED",
+  "status": "PROVERBI_ARCHIVE_NO_MATCH_CURRENT_EIGHT_AUDIT_PENDING",
   "owner_priority_update": "29/11/2026: priority material audience-visible defects (missing/muted audio, unintelligible narration, broken playback, missing essential copy/credits, weak opening/directing, substantive errors). Do not remake merely for small peak/volume/silence deviations or precautionary quarantine alone on existing posts. Preserve rights gates for future exports and require concrete grounds and authorization for replacement.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
