@@ -1,0 +1,60 @@
+name: VisioneVideo current eight preferred cover visual audit
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-preferred-cover-visual-audit-20261130.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read and inspect only actual preferred thumbnails
+        run: |
+          python3 -m pip install --quiet Pillow
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,io,base64
+          from urllib.request import Request,urlopen,build_opener
+          from urllib.parse import urlsplit
+          from PIL import Image,ImageOps,ImageDraw
+          from meta_page_auth_v3 import resolve_page_token,_get,NoRedirect,PAGE_ID
+          ids=['1850845856193875','2388479181922076','2083312795719758','2068237340558412','1458719359802390','1786328802438055','1642054364075951','1533063841989751']
+          v,t,_=resolve_page_token()
+          assert str(PAGE_ID)=='1510949542095441'
+          canvas=Image.new('RGB',(960,900),'#202020')
+          draw=ImageDraw.Draw(canvas)
+          for i,vid in enumerate(ids):
+              x=(i%4)*240;y=(i//4)*450
+              row={'id':vid,'state':'UNVERIFIED'}
+              try:
+                  a=_get(v,vid+'/thumbnails',t,{'fields':'id,width,height,is_preferred,uri','limit':20})
+                  prefs=[p for p in a.get('data',[]) if p.get('is_preferred') is True]
+                  if len(prefs)!=1 or a.get('paging',{}).get('next'):raise ValueError('not unique')
+                  p=prefs[0];u=urlsplit(p['uri'])
+                  if u.scheme!='https' or not u.hostname or not (u.hostname.endswith('.fbcdn.net') or u.hostname.endswith('.facebook.com')) or u.username or u.password:raise ValueError('host')
+                  with build_opener(NoRedirect()).open(Request(p['uri']),timeout=25) as r:b=r.read(8000001)
+                  if len(b)>8000000:raise ValueError('size')
+                  im=Image.open(io.BytesIO(b));im.load()
+                  row.update(state='IMAGE_READ',cover_id=p['id'],width=im.width,height=im.height)
+                  im.thumbnail((225,400));canvas.paste(im.convert('RGB'),(x+(240-im.width)//2,y+5))
+              except Exception as e:row['error_type']=type(e).__name__
+              draw.text((x+8,y+420),vid,fill='white')
+              print('COVER_AUDIT '+json.dumps(row),flush=True)
+          b=io.BytesIO();canvas.save(b,format='JPEG',quality=78)
+          raw=base64.b64encode(b.getvalue()).decode()
+          for i in range(0,len(raw),16000):print('COVER_SHEET_PART '+str(i//16000)+' '+raw[i:i+16000],flush=True)
+          target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+          data=json.dumps(dict(context='visionevideo/preferred-cover-visual',state='success',description='Preferred thumbnails read attempt complete; inspect each result and image',target_url=target)).encode()
+          req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=data,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+          with urlopen(req,timeout=15) as r:assert r.status==201
+          PY
