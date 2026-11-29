@@ -1,0 +1,69 @@
+name: Meta Reels V3 D1 isolated persistence test
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reels-v3-d1-persistence-test-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: reels-d1-isolated-test
+  cancel-in-progress: false
+jobs:
+  write_test:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Save synthetic intent with no Meta access
+        env:
+          REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+          REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+          REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import importlib.util,os
+          s=importlib.util.spec_from_file_location('d1','integrations/meta-reels-v3/d1-client.py')
+          d=importlib.util.module_from_spec(s);s.loader.exec_module(d)
+          api=d.D1Client.from_env()
+          page='__GITHUB_SELFTEST__';work='run-'+os.environ['GITHUB_RUN_ID'];fp='b'*64
+          assert api.query('SELECT state FROM reels_jobs WHERE page=? AND work=?',(page,work))==[]
+          row=api.query('INSERT INTO reels_jobs(page,work,fingerprint,slot) VALUES(?,?,?,?) RETURNING state,revision',(page,work,fp,20000))
+          assert row==[{'state':'NEW','revision':0}]
+          row=api.transition(page,work,fp,0,'NEW','START_INTENT')
+          assert row and row['revision']==1
+          assert api.consume_permit(page,work,1,'START') is True
+          assert api.consume_permit(page,work,1,'START') is False
+          print('PERSISTENCE_WRITE: PASS; synthetic intent committed; repeat permit rejected')
+          PY
+  recover_test:
+    needs: write_test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover on separate runner and close synthetic test
+        env:
+          REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+          REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+          REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import importlib.util,os
+          s=importlib.util.spec_from_file_location('d1','integrations/meta-reels-v3/d1-client.py')
+          d=importlib.util.module_from_spec(s);s.loader.exec_module(d)
+          api=d.D1Client.from_env()
+          page='__GITHUB_SELFTEST__';work='run-'+os.environ['GITHUB_RUN_ID'];fp='b'*64
+          assert api.query('SELECT state,revision FROM reels_jobs WHERE page=? AND work=?',(page,work))==[{'state':'START_INTENT','revision':1}]
+          assert api.consume_permit(page,work,1,'START') is False
+          assert api.transition(page,work,fp,0,'NEW','START_INTENT') is None
+          row=api.transition(page,work,fp,1,'START_INTENT','HOLD')
+          assert row and row['revision']==2 and row['state']=='HOLD'
+          events=api.query('SELECT state,revision FROM reels_events WHERE page=? AND work=? ORDER BY revision',(page,work))
+          assert events==[{'state':'NEW','revision':0},{'state':'START_INTENT','revision':1},{'state':'HOLD','revision':2}]
+          print('PERSISTENCE_RECOVERY: PASS; separate runner; stale transition rejected; intent not repeated; test closed')
+          PY
