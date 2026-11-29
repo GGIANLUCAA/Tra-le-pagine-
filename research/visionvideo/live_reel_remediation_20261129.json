@@ -10,7 +10,8 @@
     "caption_repair_run": "46303250044",
     "canal_audio_repair_run": "46304579358",
     "canal_publication_run": "46305154399",
-    "canal_retirement_run": "46305569206"
+    "canal_retirement_run": "46305569206",
+    "waterhouse_provenance_run": "46307482855"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -92,19 +93,25 @@
       "id": "1533063841989751",
       "title": "Ulysses and the Sirens",
       "priority": 1,
-      "state": "AUDIO_RIGHTS_REVIEW",
+      "state": "AUDIO_REWORK_CANDIDATE_PREPARATION",
       "issues": [
         "peak exceeds project ceiling",
         "missing music attribution in published caption"
       ],
-      "action": "Match authorized original master and soundtrack; check rights; test peak correction and add verified credits.",
+      "action": "Verify exact rights manifest and prepare isolated music replacement; retain public post until distinct owner approval and rights/listening checks.",
       "native_copyright_scan": "NO_RESULT",
       "provenance_check": {
-        "commit": "00218a8255e9a53e352f6e562b9890f0928cc1b9",
+        "run_id": 46307482855,
         "candidate_run": 44879948244,
+        "master_sha256": "95d558115211137323e87aa85afb5b1d46365e668522a5e3860fb8e878c80307",
+        "audio_waveform_correlation": 0.9988980516782899,
+        "visual_mae": 5.291861536281179,
+        "sampled_frames": 28,
+        "state": "MASTER_MATCH_SUPPORTED",
         "candidate_track": "Eternal Hope",
-        "state": "PENDING_RESULT"
-      }
+        "track_manifest_verification": "PENDING"
+      },
+      "repair_commit": "95e3bbdf5c65aded5539ae95d640c7793547b6b7"
     },
     {
       "id": "1786328802438055",
@@ -151,7 +158,7 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "CAPTIONS_REPAIRED_CANAL_REPLACED_WATERHOUSE_PROVENANCE_PENDING",
+  "status": "CAPTIONS_REPAIRED_CANAL_REPLACED_WATERHOUSE_MASTER_MATCHED",
   "owner_priority_update": "29/11/2026: prioritize actual public playback audio absent/muted, rights warnings, missing descriptions, unintelligible or very low audio, and missing metadata. Short intentional ending silence and modest peak deviations are secondary; never require a remake on those alone.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
