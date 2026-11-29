@@ -5,7 +5,9 @@
     "full_audit_run": "46292905512",
     "initial_audio_run": "46291875360",
     "insights_run": "46291783743",
-    "targeted_stream_check_commit": "8e366da169b2efb3b24098b21aa11fcb4b48237e"
+    "targeted_stream_check_commit": "8e366da169b2efb3b24098b21aa11fcb4b48237e",
+    "priority_audit_run": "46303054909",
+    "caption_repair_run": "46303250044"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -21,23 +23,29 @@
       "priority": 0,
       "state": "HOLD_REWORK",
       "issues": [
-        "missing public caption and title not returned",
         "peak above project ceiling",
         "opening and ending loudness imbalance",
         "5.768 seconds after audio stream ends; secondary unless editorially inappropriate",
         "very weak average watch time"
       ],
-      "action": "Identify exact artwork and authorized master; prioritize missing description and public audio availability; review intelligibility and opening; treat short end silence as secondary."
+      "action": "Confirm playback audio availability, match master and actual credits, review opening and audio balance. Short end silence secondary.",
+      "title": "Proverbi fiamminghi (Netherlandish Proverbs)",
+      "artist": "Pieter Bruegel il Vecchio",
+      "caption": "VERIFIED_UPDATED",
+      "native_copyright_scan": "NO_RESULT"
     },
     {
       "id": "2388479181922076",
       "priority": 0,
       "state": "HOLD_REWORK",
       "issues": [
-        "missing public caption and title not returned",
         "peak exceeds project ceiling"
       ],
-      "action": "Identify exact artwork and authorized master; prioritize missing description and public audio availability; peak adjustment only if needed."
+      "action": "Confirm playback audio availability and actual source/music/voice credits. Peak adjustment only if needed.",
+      "title": "Dulle Griet",
+      "artist": "Pieter Bruegel il Vecchio",
+      "caption": "VERIFIED_UPDATED",
+      "native_copyright_scan": "NO_RESULT"
     },
     {
       "id": "2197141227578353",
@@ -49,7 +57,8 @@
         "initial silence",
         "peak exceeds project ceiling"
       ],
-      "action": "Confirm the affected Reel and territorial warning via Meta; prioritize audible playback and cleared music over small technical defects."
+      "action": "Confirm the affected Reel and territorial warning via Meta; prioritize audible playback and cleared music over small technical defects.",
+      "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE"
     },
     {
       "id": "1533063841989751",
@@ -60,28 +69,45 @@
         "peak exceeds project ceiling",
         "missing music attribution in published caption"
       ],
-      "action": "Match authorized original master and soundtrack; check rights; test peak correction and add verified credits."
+      "action": "Match authorized original master and soundtrack; check rights; test peak correction and add verified credits.",
+      "native_copyright_scan": "NO_RESULT"
     },
     {
       "id": "1786328802438055",
       "title": "The Fairy Feller's Master-Stroke",
       "priority": 2,
       "state": "TECHNICAL_AUDIO_BASELINE",
-      "action": "Preserve as benchmark; check exact soundtrack provenance and artistic listening before treating as cleared."
+      "action": "Preserve as benchmark; check exact soundtrack provenance and artistic listening before treating as cleared.",
+      "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE"
     },
     {
       "id": "1458719359802390",
       "title": "The Forest Fire",
       "priority": 2,
       "state": "ARTISTIC_RIGHTS_REVIEW",
-      "action": "Keep intact pending artistic listening and soundtrack evidence; improve editorial text only if verified."
+      "action": "Keep intact pending artistic listening and soundtrack evidence; improve editorial text only if verified.",
+      "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE"
     },
     {
       "id": "2068237340558412",
       "title": "The Garden of Death",
       "priority": 2,
       "state": "ARTISTIC_RIGHTS_REVIEW",
-      "action": "Keep intact pending artistic listening and soundtrack evidence; review opening and caption."
+      "action": "Keep intact pending artistic listening and soundtrack evidence; review opening and caption.",
+      "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE"
+    },
+    {
+      "id": "2083312795719758",
+      "title": "The Lovers",
+      "artist": "James Tissot",
+      "priority": 2,
+      "state": "ARTISTIC_RIGHTS_REVIEW",
+      "caption": "PRESENT",
+      "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE",
+      "issues": [
+        "Meta source contains audio; public playback not independently verified"
+      ],
+      "action": "Preserve post; compare performance after common observation window."
     }
   ],
   "temporary_peak_tests": {
@@ -91,7 +117,7 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "DIAGNOSTICS_COMPLETE_PARTIAL_REMEDIATION_NOT_PUBLISHED",
+  "status": "CAPTIONS_REPAIRED_PLAYBACK_AND_RIGHTS_OPEN",
   "owner_priority_update": "29/11/2026: prioritize actual public playback audio absent/muted, rights warnings, missing descriptions, unintelligible or very low audio, and missing metadata. Short intentional ending silence and modest peak deviations are secondary; never require a remake on those alone.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
@@ -99,5 +125,12 @@
     "file_measurement": "All seven Meta-returned files contain non-silent audio. This does not establish public playback or territorial rights status.",
     "candidate": "2197141227578353",
     "candidate_basis": "Earlier regional mute warning adjacent to Canal in Autumn caption; exact affected Reel and territories not confirmed."
+  },
+  "public_caption_audit": {
+    "published": 8,
+    "missing": 0,
+    "independent_readback": "Zernio accounts_get_account_posts",
+    "scope": "existing public posts; no republishing",
+    "remaining": "Verify specific reproduction, music and voice credits on both Bruegel posts"
   }
 }
