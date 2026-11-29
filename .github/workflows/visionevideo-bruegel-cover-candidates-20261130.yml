@@ -27,9 +27,11 @@ jobs:
           out=Path('delivery');out.mkdir()
           filename='Pieter_Brueghel_the_Elder_-_The_Dutch_Proverbs_-_Google_Art_Project.jpg'
           md=hashlib.md5(filename.encode()).hexdigest()
+          dfile='Pieter_Brueghel_-_Dulle_Griet_-_Museum_Mayer_van_den_Bergh_-_MMB.0045.tif'
+          dd=hashlib.md5(dfile.encode()).hexdigest()
           works=[
             dict(key='PROVERBI_FIAMMINGHI',title=['PROVERBI','FIAMMINGHI'],year='1559',museum='Gemäldegalerie, Berlino',record='https://search.smb.museum/object/obj-867614',source_page='https://commons.wikimedia.org/wiki/File:'+filename,url='https://upload.wikimedia.org/wikipedia/commons/'+md[0]+'/'+md[:2]+'/'+quote(filename),credit='Google Art Project / Wikimedia Commons, faithful reproduction, public domain mark; new crop only',cx=.46,cy=.61,zoom=1.0,expected=(5649,4000)),
-            dict(key='DULLE_GRIET',title=['DULLE GRIET'],year='1563',museum='Museum Mayer van den Bergh, Anversa',record='https://search.museummayervandenbergh.be/details/collect/33',source_page='https://vlaamsekunstcollectie.be/en/news/restoration-bruegel-dullegriet',url='https://vlaamsekunstcollectie.be/volumes/general/dullegriet-pieterIbruegel.f1631694512.jpeg',credit='Michel Wuyts / Museum Mayer van den Bergh / Vlaamse Kunstcollectie, CC0; new crop only',cx=.46,cy=.56,zoom=1.0,expected=None)
+            dict(key='DULLE_GRIET',title=['DULLE GRIET'],year='1563',museum='Museum Mayer van den Bergh, Anversa',record='https://search.museummayervandenbergh.be/details/collect/33',source_page='https://vlaamsekunstcollectie.be/en/news/restoration-bruegel-dullegriet',url='https://upload.wikimedia.org/wikipedia/commons/thumb/'+dd[0]+'/'+dd[:2]+'/'+dfile+'/lossy-page1-3840px-'+dfile+'.jpg',credit='Michel Wuyts / Museum Mayer van den Bergh / Vlaamse Kunstcollectie, CC0; new crop only',cx=.46,cy=.56,zoom=1.0,expected=(3840,2814),expected_sha='3eef2f5372d42fb5a7da62cfc33fdf1e06f357cdd617c0eace39b2f068ef294b')
           ]
           proofs=[]
           for w in works:
@@ -40,6 +42,7 @@ jobs:
                   req=Request(w['url'],headers={'User-Agent':'ArtVisionSourceVerified/1.0 (https://github.com/GGIANLUCAA/Tra-le-pagine-; museum research)'})
                   with build_opener(NoRedirect()).open(req,timeout=35) as r:b=r.read(50000001)
                   assert 10000<len(b)<=50000000
+                  if w.get('expected_sha'):assert hashlib.sha256(b).hexdigest()==w['expected_sha']
                   im=Image.open(io.BytesIO(b));im.load();im=im.convert('RGB');sw,sh=im.size
                   if w['expected']:assert im.size==w['expected']
                   # Preserve real pixels; no generative alteration, no fake upscale.
@@ -70,7 +73,7 @@ jobs:
                   result.update(state='PRIVATE_CANDIDATE_RENDERED',source_page=w['source_page'],source_url=w['url'],museum_record=w['record'],credit=w['credit'],source_dimensions=[sw,sh],source_sha256=hashlib.sha256(b).hexdigest(),crop=[x,y,x+cw,y+ch],cover_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),cover_dimensions=[1080,1920],text_boxes=boxes,public_update=False,visual_review='PENDING')
                   thumb=base.resize((270,480));bb=io.BytesIO();thumb.save(bb,format='JPEG',quality=78)
                   print('COVER_PREVIEW '+w['key']+' '+base64.b64encode(bb.getvalue()).decode(),flush=True)
-              except Exception as e:result['error_type']=type(e).__name__
+              except Exception as e:result['error_type']=type(e).__name__;result['diagnostic']=str(e)[:140] if isinstance(e,AssertionError) else 'SOURCE_OR_RENDER_UNAVAILABLE'
               proofs.append(result);print('BRUEGEL_COVER_QA '+json.dumps(result),flush=True)
           (out/'COVER_QA.json').write_text(json.dumps(proofs,indent=2))
           PY
