@@ -119,15 +119,25 @@ jobs:
                                  if v.get('available') is not False and
                                  re.fullmatch(r'[\w ().-]{1,190}\.(?:mp4|mov|m4v)',v.get('key',''),re.I)})
           if all_video_keys:
-              for phase in range(26):
-                  try:
-                      seeded=api('POST','/editorial-seed',data=json.dumps({'items':all_video_keys},ensure_ascii=False).encode('utf-8'))
-                      if not seeded.get('ok'):raise ValueError('Invalid seed response: '+repr(seeded)[:180])
-                      print('EDITORIAL AUTO-DOSSIER',{'created':seeded.get('created'), 'pending':seeded.get('pending'), 'existing':seeded.get('existing')},flush=True)
-                      if not seeded.get('pending') or not seeded.get('created'):break
-                  except Exception as exc:
-                      print('WARNING editorial dossier auto-seed:',str(exc)[:180],flush=True)
-                      break
+              # Process bounded independent batches; stop a stalled batch instead
+              # of repeatedly recreating the same records without measurable progress.
+              for start in range(0,len(all_video_keys),100):
+                  batch=all_video_keys[start:start+100]
+                  previous=None
+                  for phase in range(8):
+                      try:
+                          seeded=api('POST','/editorial-seed',data=json.dumps({'items':batch},ensure_ascii=False).encode('utf-8'))
+                          if not seeded.get('ok'):raise ValueError('Invalid seed response: '+repr(seeded)[:180])
+                          pending=seeded.get('pending')
+                          print('EDITORIAL AUTO-DOSSIER',{'batch':start//100,'created':seeded.get('created'), 'pending':pending, 'existing':seeded.get('existing')},flush=True)
+                          if not pending or not seeded.get('created'):break
+                          if previous is not None and pending>=previous:
+                              print('WARNING EDITORIAL SEED STALLED: no reduction in pending count; inspect worker list and pagination',flush=True)
+                              break
+                          previous=pending
+                      except Exception as exc:
+                          print('WARNING editorial dossier auto-seed:',str(exc)[:180],flush=True)
+                          break
           current=get_public(site+'/api/metadata',timeout=60)
           metadata=current.json()
           print('Catalog assets:',len(assets),'Already enriched:',len(metadata),flush=True)
