@@ -80,7 +80,7 @@ jobs:
           limit=int(os.getenv('REQUESTED_LIMIT','0') or '0')
           if os.environ['EVENT']=='push': limit=0
           include_legacy=os.getenv('INCLUDE_LEGACY','false').lower()=='true'
-          recheck_nested=os.environ['EVENT']=='workflow_dispatch' and os.getenv('RECHECK_NESTED_DELIVERY','false').lower()=='true'
+          recheck_nested=os.environ['EVENT']=='push' or (os.environ['EVENT']=='workflow_dispatch' and os.getenv('RECHECK_NESTED_DELIVERY','false').lower()=='true')
           fresh_since='2026-11-02T09:00:00Z'
           assert '2026-11-02T09:01:00Z'>=fresh_since and not ('2026-11-01T23:59:59Z'>=fresh_since)
           # Owner 2026-11-24: website inclusion is independent of social publication.
@@ -257,6 +257,15 @@ jobs:
                   for nested in candidates:nested.close()
                   raise ValueError('Ambiguous multiple delivery ZIPs; manual review required')
               return candidates[0] if candidates else outer
+          def cover_member_for_video(key,video_keys,covers):
+              def stem(value):
+                  return pathlib.PurePosixPath(value).stem.casefold()
+              exact=[c for c in covers if stem(c)==stem(key)]
+              if len(exact)==1:return exact[0]
+              families={re.sub(r'_(android|fullhd|1080p|720p)$','',stem(v)) for v in video_keys}
+              if len(families)!=1:return None
+              portrait=[c for c in covers if '9x16' in stem(c)]
+              return portrait[0] if len(portrait)==1 else (covers[0] if len(covers)==1 else None)
           def self_test_delivery_archive():
               inner=io.BytesIO()
               with zipfile.ZipFile(inner,'w') as z:
@@ -269,6 +278,8 @@ jobs:
                       assert 'VIDEO_ANDROID.mp4' in nested.namelist()
                       assert 'COVER_9x16.jpg' in nested.namelist()
           self_test_delivery_archive()
+          assert cover_member_for_video('FILM_ANDROID.mp4',['FILM_ANDROID.mp4','FILM_FULLHD.mp4'],['COVER_9x16.jpg','COVER_4x5.jpg'])=='COVER_9x16.jpg'
+          assert cover_member_for_video('FILM_ANDROID.mp4',['FILM_ANDROID.mp4','OTHER_ANDROID.mp4'],['COVER_9x16.jpg']) is None
           def contract_manifests(archive):
               manifests=[]
               def read_from(zf,label):
@@ -565,16 +576,21 @@ jobs:
                                       if not saved.get('ok') or saved.get('sha256')!=h:
                                           raise ValueError('Editorial attachment not verified: '+short)
                                   print('V55 EDITORIAL ATTACHMENTS:',video_key,len(unique),flush=True)
-                          covers=[n for n in files if pathlib.PurePosixPath(n).name.lower().startswith(('copertina','cover')) and n.lower().endswith(('.jpg','.jpeg'))]
-                          covers.sort(key=lambda n: ('9x16' not in pathlib.PurePosixPath(n).name.lower(),n))
-                          if covers:
-                              for n in videos:
-                                  base=pathlib.PurePosixPath(n).stem
-                                  coverkey=re.sub(r'[^A-Za-z0-9_(). -]','_',base)[:175]+'.jpg'
-                                  fp=wd/coverkey
-                                  with z.open(covers[0]) as source,fp.open('wb') as target:
-                                      import shutil;shutil.copyfileobj(source,target)
-                                  if upload(fp,coverkey):published+=1
+                          covers=[n for n in files if n.lower().endswith(('.jpg','.jpeg')) and (pathlib.PurePosixPath(n).name.lower().startswith(('copertina','cover')) or pathlib.PurePosixPath(n).stem.casefold() in {pathlib.PurePosixPath(v).stem.casefold() for v in videos})]
+                          for key in saved_keys:
+                              coverkey=pathlib.PurePosixPath(key).stem+'.jpg'
+                              existing_cover=status(coverkey)
+                              if existing_cover.get('exists') or existing_cover.get('deleted'):continue
+                              member=cover_member_for_video(key,saved_keys,covers)
+                              if not member:continue
+                              if z.getinfo(member).file_size>12*1024*1024:continue
+                              fp=wd/coverkey
+                              with z.open(member) as source,fp.open('wb') as target:
+                                  import shutil;shutil.copyfileobj(source,target)
+                              with fp.open('rb') as image:
+                                  if image.read(3)!=b'\xff\xd8\xff':
+                                      print('INVALID JPEG COVER:',member,flush=True);continue
+                              if upload(fp,coverkey):published+=1
                       final_state='complete' if video_proofs else 'owner_deleted'
                       cf('POST','/artifact-confirm',{'artifact':a['id']},json={'name':a['name'],'state':final_state,'files':video_proofs})
                       if final_state=='complete':audit['confirmed']+=1
