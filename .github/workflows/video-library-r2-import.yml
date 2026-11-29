@@ -134,7 +134,7 @@ jobs:
                   for member in zf.namelist():
                       if member.endswith('/'):continue
                       base=pathlib.PurePosixPath(member).name.upper()
-                      if base in ('QA_REPORT.JSON','DELIVERY_MANIFEST_V55.JSON','ARTVISION_DELIVERY_V55.JSON',
+                      if base in ('QA.JSON','QA_REPORT.JSON','DELIVERY_MANIFEST_V55.JSON','ARTVISION_DELIVERY_V55.JSON',
                                   'SOURCES_RIGHTS.JSON','SOURCE_RIGHTS.JSON','SOURCES_AND_RIGHTS.JSON',
                                   'SOURCE_AND_RIGHTS.JSON','SOURCE_MANIFEST.JSON','PUBLICATION_MANIFEST.JSON',
                                   'RIGHTS_AND_CREDITS.JSON','FONTI_E_DIRITTI.JSON') or (base.startswith('QA_') and base.endswith('.JSON')) or base.endswith('_QA.JSON'):
@@ -142,7 +142,7 @@ jobs:
                               documents.append((label+member,zf.read(member)[:250000].decode('utf-8','replace').upper()))
                           except Exception as exc:
                               return label+member+' unreadable authorization metadata: '+str(exc)
-                      if base in ('SOURCES_AND_RIGHTS.TXT','SOURCES_AND_RIGHTS.MD','FONTI_E_DIRITTI.TXT','FONTI_E_DIRITTI.MD',
+                      if base in ('SOURCE_CREDITS.TXT','SOURCES_AND_RIGHTS.TXT','SOURCES_AND_RIGHTS.MD','FONTI_E_DIRITTI.TXT','FONTI_E_DIRITTI.MD',
                                   'RIGHTS_AND_CREDITS.TXT','RIGHTS_AND_CREDITS.MD'):
                           documents.append((label+member,zf.read(member)[:250000].decode('utf-8','replace').upper()))
                       if base.endswith('.ZIP'):
@@ -483,6 +483,26 @@ jobs:
                                   audit['blocked_or_private']+=1
                                   continue
                               print('LEGACY APPROVED IMPORT:',a['name'],reason,flush=True)
+                          if z is not outer:
+                              # New nested packages require the original technical QA and exact hash,
+                              # or the existing exact-hash V25 review contract.
+                              qa_hashes=set()
+                              for q in z.namelist():
+                                  if pathlib.PurePosixPath(q).name.upper()!='QA.JSON':continue
+                                  qa=json.loads(z.read(q))
+                                  if qa.get('complete_ffmpeg_decode') is True:
+                                      qa_hashes.update(str(qa.get(f,'')).lower() for f in ('android_sha256','fullhd_sha256'))
+                              def nested_digest(member):
+                                  h=hashlib.sha256()
+                                  with z.open(member) as f:
+                                      while chunk:=f.read(1024*1024):h.update(chunk)
+                                  return h.hexdigest()
+                              if not all(nested_digest(n) in qa_hashes for n in videos):
+                                  approved,why=publication_gate(z,videos)
+                                  if not approved:
+                                      print('NESTED DELIVERY QA PENDING:',a['name'],why,flush=True)
+                                      audit['recovery_deferred']+=1
+                                      continue
                           downloaded+=1
                           for n in videos:
                               name=pathlib.PurePosixPath(n).name
