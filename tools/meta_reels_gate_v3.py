@@ -6,6 +6,7 @@ A PASS grants only the next phase; it is not evidence that a write occurred.
 """
 from datetime import datetime
 import re
+import math
 
 PAGE = "1510949542095441"
 SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -19,6 +20,7 @@ def timestamp(value):
     if isinstance(value, bool):
         raise ValueError("boolean timestamp")
     if isinstance(value, (int, float)):
+        if not math.isfinite(value) or int(value)!=value: raise ValueError('invalid epoch')
         return int(value)
     if isinstance(value, str) and value.isdecimal():
         return int(value)
@@ -46,14 +48,15 @@ def manifest_gate(m, now):
     for key in ("boost","crosspost","custom_targeting"):
         if m.get(key) is not False: e.append("UNAUTHORIZED_"+key.upper())
     if m.get("aspect_ratio")!="9:16": e.append("ASPECT_HOLD")
-    if m.get("matching_public_or_scheduled_count")!=0: e.append("DUPLICATE_OR_UNKNOWN")
-    if m.get("unreconciled_session_count")!=0: e.append("SESSION_UNRECONCILED")
+    if type(m.get("export_bytes")) is not int or m["export_bytes"]<=0: e.append("EXPORT_SIZE_HOLD")
+    if type(m.get("matching_public_or_scheduled_count")) is not int or m["matching_public_or_scheduled_count"]!=0: e.append("DUPLICATE_OR_UNKNOWN")
+    if type(m.get("unreconciled_session_count")) is not int or m["unreconciled_session_count"]!=0: e.append("SESSION_UNRECONCILED")
     caption=m.get("caption")
     if not isinstance(caption,str) or not caption.strip(): e.append("CAPTION_MISSING")
     else:
         tags=re.findall(r"(?<!\w)#[\w]+",caption)
         if not 3<=len(set(t.casefold() for t in tags))<=5: w.append("HASHTAG_EDITORIAL_REVIEW")
-        if not m.get("credits_verified"): e.append("CREDITS_HOLD")
+        if m.get("credits_verified") is not True: e.append("CREDITS_HOLD")
     try:
         if timestamp(m["scheduled_at"])-timestamp(now)<900: e.append("SLOT_TOO_CLOSE")
         if any(abs(timestamp(x)-timestamp(m["scheduled_at"]))<3600 for x in m["occupied_slots"]): e.append("SLOT_OCCUPIED")
@@ -67,10 +70,10 @@ def finish_gate(m, original_scan, session, listings):
     e=[]
     vid=session.get("id")
     if not isinstance(vid,str) or not vid.isdecimal() or vid==original_scan.get("id"): e.append("SESSION_ID_HOLD")
-    if original_scan.get("closed_as_draft") is not True or original_scan.get("copyright_no_match") is not True: e.append("PRIVATE_SCAN_HOLD")
+    if not isinstance(original_scan.get("id"),str) or not original_scan["id"].isdecimal() or original_scan.get("closed_as_draft") is not True or original_scan.get("copyright_no_match") is not True: e.append("PRIVATE_SCAN_HOLD")
     if not SHA.fullmatch(str(m.get("export_sha256",""))) or original_scan.get("sha256")!=m.get("export_sha256") or session.get("uploaded_sha256")!=m.get("export_sha256"): e.append("EXACT_BYTES_HOLD")
     if session.get("owner_page")!=PAGE: e.append("OWNER_HOLD")
-    if session.get("finish_attempt_count")!=0: e.append("FINISH_ALREADY_ATTEMPTED_OR_UNKNOWN")
+    if type(session.get("finish_attempt_count")) is not int or session["finish_attempt_count"]!=0: e.append("FINISH_ALREADY_ATTEMPTED_OR_UNKNOWN")
     if session.get("upload_receipt_verified") is not True: e.append("UPLOAD_RECEIPT_HOLD")
     st=session.get("status") or {}
     up=st.get("uploading_phase") or {}; proc=st.get("processing_phase") or {}; pub=st.get("publishing_phase") or {}; copy=st.get("copyright_check_status") or {}
@@ -102,9 +105,11 @@ def post_gate(expected, observed):
     for key in ("native_published","processing_complete","publishing_complete","copyright_no_match","cover_visual_match","served_full_decode","served_audio_present"):
         if observed.get(key) is not True: e.append("POST_UNVERIFIED_"+key.upper())
     if observed.get("privacy")!="EVERYONE" or observed.get("hidden") is not False or observed.get("expired") is not False: e.append("POST_VISIBILITY_HOLD")
-    if observed.get("matching_public_posts")!=1: e.append("POST_DUPLICATE_OR_UNKNOWN")
+    if type(observed.get("matching_public_posts")) is not int or observed["matching_public_posts"]!=1: e.append("POST_DUPLICATE_OR_UNKNOWN")
     try:
-        if abs(float(observed["served_lufs"])-float(expected["master_lufs"]))>2: w.append("POST_AUDIO_LEVEL_REVIEW")
+        values=[float(observed["served_lufs"]),float(expected["master_lufs"]),float(observed["served_true_peak"]),float(observed["served_lra"]),float(expected["master_lra"])]
+        if not all(math.isfinite(x) for x in values): raise ValueError("nonfinite audio measurement")
+        if abs(values[0]-values[1])>2: w.append("POST_AUDIO_LEVEL_REVIEW")
         if float(observed["served_true_peak"])>-1.5: w.append("POST_AUDIO_PEAK_REVIEW")
         if abs(float(observed["served_lra"])-float(expected["master_lra"]))>4: w.append("POST_AUDIO_DYNAMICS_REVIEW")
     except (KeyError,TypeError,ValueError): w.append("POST_AUDIO_MEASUREMENT_UNKNOWN")
