@@ -217,3 +217,4 @@ La dimensione indica il file di documentazione, non il video.
 | [docs/productions/2026-11-29-tissot-the-lovers-impact-v3-audit.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-29-tissot-the-lovers-impact-v3-audit.json) | .json | 2910 |
 | [docs/productions/2026-11-29-tissot-the-lovers-v1-visual-audit.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-29-tissot-the-lovers-v1-visual-audit.json) | .json | 1791 |
 | [docs/productions/2026-11-29-tissot-the-lovers-v2-visual-audit.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-29-tissot-the-lovers-v2-visual-audit.json) | .json | 1778 |
+| [docs/productions/2026-11-29-tissot-the-lovers-v3-facebook-publication.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/docs/productions/2026-11-29-tissot-the-lovers-v3-facebook-publication.json) | .json | 2257 |
