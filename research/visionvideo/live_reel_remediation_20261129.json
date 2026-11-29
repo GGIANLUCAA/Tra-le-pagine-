@@ -7,7 +7,8 @@
     "insights_run": "46291783743",
     "targeted_stream_check_commit": "8e366da169b2efb3b24098b21aa11fcb4b48237e",
     "priority_audit_run": "46303054909",
-    "caption_repair_run": "46303250044"
+    "caption_repair_run": "46303250044",
+    "canal_audio_repair_run": "46304579358"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -57,8 +58,24 @@
         "initial silence",
         "peak exceeds project ceiling"
       ],
-      "action": "Confirm the affected Reel and territorial warning via Meta; prioritize audible playback and cleared music over small technical defects.",
-      "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE"
+      "action": "Candidate rendered; independently listen and check territorial/platform clearance, confirm affected public Reel and native replacement option before any live modification.",
+      "native_copyright_scan": "COMPLETE_NO_MATCH_NOT_TERRITORIAL_CLEARANCE",
+      "private_repair": {
+        "state": "TECHNICAL_PASS_REVIEW_CANDIDATE_ONLY",
+        "run_id": 46304579358,
+        "artifact_id": 15327427598,
+        "sha256": "0e05c910e872db9a0752550ae010e28d57038e8603753bfa87a3d4bb36b18dd6",
+        "duration_s": 46,
+        "lufs": -16.85,
+        "peak_dbtp": -2.2,
+        "video_packets_identical": true,
+        "track": "Cylinder Two — Chris Zabriskie",
+        "license": "CC BY 4.0",
+        "expires_at": "2026-12-13T20:06:37Z",
+        "artistic_listening": "PENDING",
+        "territorial_platform_rights": "PENDING",
+        "published": false
+      }
     },
     {
       "id": "1533063841989751",
@@ -117,7 +134,7 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "CAPTIONS_REPAIRED_PLAYBACK_AND_RIGHTS_OPEN",
+  "status": "CAPTIONS_REPAIRED_CANAL_PRIVATE_AUDIO_CANDIDATE_READY_PLAYBACK_OPEN",
   "owner_priority_update": "29/11/2026: prioritize actual public playback audio absent/muted, rights warnings, missing descriptions, unintelligible or very low audio, and missing metadata. Short intentional ending silence and modest peak deviations are secondary; never require a remake on those alone.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
