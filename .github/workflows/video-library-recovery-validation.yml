@@ -1,0 +1,43 @@
+name: Video Library recovery offline validation
+on:
+  push:
+    branches: [fix/video-library-recovery-20261129]
+  pull_request:
+    paths:
+      - '.github/workflows/video-library-r2-import.yml'
+      - '.github/workflows/video-library-enrich.yml'
+      - '.github/workflows/video-library-recovery-validation.yml'
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile embedded Python and run isolated gate tests (no network or writes)
+        run: |
+          python3 - <<'PY'
+          import ast, pathlib, re, textwrap, io, zipfile, json, hashlib
+          for name in ('video-library-r2-import.yml','video-library-enrich.yml'):
+              src=(pathlib.Path('.github/workflows')/name).read_text()
+              blocks=re.findall(r"(?m)^(\s*)python3? - <<'PY'\n([\s\S]*?)^\1PY\s*$",src)
+              assert blocks, name
+              for _,block in blocks:
+                  code=textwrap.dedent(block)
+                  tree=ast.parse(code)
+                  compile(tree,name,'exec')
+                  if name.startswith('video-library-r2-import') and 'def open_delivery_archive' in code:
+                      wanted={'archive_candidate','explicit_archive_block_reason','self_test_explicit_archive_block','open_delivery_archive','cover_member_for_video','self_test_delivery_archive','contract_manifests','publication_gate','self_test_publication_gate'}
+                      nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in wanted]
+                      assert len(nodes)==len(wanted)
+                      env=globals().copy()
+                      exec(compile(ast.Module(body=nodes,type_ignores=[]),name,'exec'),env)
+                      for fn in ('self_test_explicit_archive_block','self_test_delivery_archive','self_test_publication_gate'):
+                          env[fn]()
+                      cover=env['cover_member_for_video']
+                      assert cover('FILM_ANDROID.mp4',['FILM_ANDROID.mp4','FILM_FULLHD.mp4'],['COVER_9x16.jpg','COVER_4x5.jpg'])=='COVER_9x16.jpg'
+                      assert cover('FILM_ANDROID.mp4',['FILM_ANDROID.mp4','OTHER_ANDROID.mp4'],['COVER_9x16.jpg']) is None
+                      print('Nested ZIP, cover family, rights and hash gate tests PASS')
+              print(name,'compiled',len(blocks),'Python blocks')
+          PY
