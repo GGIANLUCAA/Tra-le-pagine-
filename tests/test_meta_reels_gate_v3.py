@@ -77,4 +77,11 @@ class TestGate(unittest.TestCase):
         for warning in ("POST_AUDIO_LEVEL_REVIEW","POST_AUDIO_PEAK_REVIEW","POST_AUDIO_DYNAMICS_REVIEW","HUMAN_PLAYBACK_VERIFIED_PENDING","MONETIZATION_VERIFIED_PENDING"):self.assertIn(warning,out["warnings"])
         observed["served_audio_present"]=False
         self.assertEqual(post_gate(expected,observed)["decision"],HOLD)
+    def test_bad_manifest_types(self):
+        for k,val in (("matching_public_or_scheduled_count",False),("unreconciled_session_count",False),("export_bytes",0),("export_bytes",True),("credits_verified","yes"),("scheduled_at",float("nan"))):
+            with self.subTest(k=k,val=val):
+                self.assertEqual(manifest_gate(dict(self.m,**{k:val}),NOW)["decision"],HOLD)
+    def test_bad_finish_types(self):
+        self.assertEqual(finish_gate(self.m,self.scan,dict(self.s,finish_attempt_count=False),self.l)["decision"],HOLD)
+        self.assertEqual(finish_gate(self.m,dict(self.scan,id=None),self.s,self.l)["decision"],HOLD)
 if __name__=="__main__":unittest.main()
