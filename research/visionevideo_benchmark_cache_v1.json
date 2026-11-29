@@ -1,0 +1,223 @@
+{
+  "schema": "artvision-benchmark-cache-v1",
+  "snapshot_date": "2026-11-27",
+  "compiled_on": "2026-11-29",
+  "source": {
+    "title": "Report operativo di progetto — ArtVision / VisioneVideo / Tra le Pagine",
+    "report_date": "2026-11-28",
+    "provenance": "historical project report; raw artifacts not independently reread in this step",
+    "run_index_base": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/"
+  },
+  "policy": {
+    "refresh": "weekly_incremental_if_authorized",
+    "automatic_requests": false,
+    "automatic_rule_promotion": false,
+    "publication_authority": false,
+    "rights_override": false
+  },
+  "observations": [
+    {
+      "id": "EP-001",
+      "formats": [
+        "cinema_standard",
+        "cinema_museum",
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46032871585"
+      ],
+      "sample": {
+        "page_id": "61590894236437",
+        "reels": 158,
+        "followers": 394393,
+        "cumulative_views": 58788357,
+        "median_views": 106500,
+        "above_100k": 84,
+        "above_500k": 40,
+        "above_1m": 21
+      },
+      "finding": "Large cumulative performance variation within one page.",
+      "hypothesis": "Compare candidates for human interest and visual distinction; avoid predicting views.",
+      "limits": [
+        "Cumulative snapshot, not equal-age views.",
+        "Follower count is snapshot, not historical denominator.",
+        "No causal inference."
+      ]
+    },
+    {
+      "id": "EP-002",
+      "formats": [
+        "cinema_standard",
+        "cinema_museum",
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46033575140"
+      ],
+      "sample": {
+        "million_plus_reels": 21,
+        "examples": [
+          "Death and the Maiden",
+          "Broken Eggs",
+          "Agnus",
+          "Behind the Scenes",
+          "Ulisse e Argo"
+        ]
+      },
+      "finding": "Repeated human themes include loss, fidelity, love, protection, exclusion, mystery and revelation.",
+      "hypothesis": "Consider human stakes and authentic narrative turns; for Cinema translate into visual direction, not compulsory voice or text.",
+      "limits": [
+        "Selected winners; no matched controls.",
+        "Do not exclude landscapes, contemplative works or other subjects.",
+        "No copied scripts or clips."
+      ]
+    },
+    {
+      "id": "EP-003",
+      "formats": [
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46032871585",
+        "46033575140"
+      ],
+      "sample": {
+        "all_reels": 158,
+        "median_duration_seconds": 66.714,
+        "million_plus_median_seconds": 81.464,
+        "under_10k_median_seconds_approx": 61.93
+      },
+      "finding": "Successful reels in this sample were not universally short.",
+      "hypothesis": "Test narrative completeness at different durations while respecting existing format rules.",
+      "limits": [
+        "No optimal length demonstrated.",
+        "Different cohorts and topics.",
+        "Not evidence about Cinema without narration."
+      ]
+    },
+    {
+      "id": "EP-004",
+      "formats": [
+        "cinema_standard",
+        "cinema_museum",
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46041113127"
+      ],
+      "sample": {
+        "million_plus_reels": 21,
+        "associated_la_maritza": 17,
+        "all_reels_using_la_maritza": 62
+      },
+      "finding": "A track association was observed in winners.",
+      "hypothesis": "Study emotional progression and musical coherence using only separately cleared tracks.",
+      "limits": [
+        "Association is not causation.",
+        "No competitor retention or reliable actual mix.",
+        "Named track NOT cleared or recommended for reuse.",
+        "No exemption from rights checks."
+      ]
+    },
+    {
+      "id": "EP-005",
+      "formats": [
+        "cinema_standard",
+        "cinema_museum",
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46048301932"
+      ],
+      "sample": {
+        "examples": [
+          {
+            "subject": "Agnus",
+            "small_page_views": 93,
+            "large_page_views_approx": 2100000
+          },
+          {
+            "subject": "Behind the Scenes",
+            "small_page_views": 49,
+            "large_page_views_approx": 1700000
+          }
+        ],
+        "template_error_reels": 9,
+        "reviewed_small_page_reels": 10
+      },
+      "finding": "Same subjects showed widely different cumulative outcomes; template defects observed.",
+      "hypothesis": "Use accurate editorial metadata and individualized presentation; compare like-for-like tests on our page.",
+      "limits": [
+        "Different audiences, dates and distribution.",
+        "Does not establish effect of metadata or rendering quality."
+      ]
+    },
+    {
+      "id": "EP-006",
+      "formats": [
+        "cinema_standard",
+        "cinema_museum",
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46044299166"
+      ],
+      "sample": {
+        "platform": "Instagram",
+        "video_files": 6,
+        "dimensions": "720x1280",
+        "near_minus_14_lufs": 5,
+        "missing_audio_in_rendition": 1
+      },
+      "finding": "Small technical comparison showed good results need not require 4K or continuous movement.",
+      "hypothesis": "Prefer authentic image quality and motivated framing; do not mechanically increase motion or loudness.",
+      "limits": [
+        "Small Instagram sample, not a Facebook test.",
+        "Rendition audio absence not proof original was silent.",
+        "Do not replace V3 audio specifications."
+      ]
+    },
+    {
+      "id": "EP-007",
+      "formats": [
+        "cinema_standard",
+        "cinema_museum",
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46045680583",
+        "46045857164",
+        "46045957759"
+      ],
+      "sample": {
+        "pages": 8,
+        "examples": [
+          "Don Filosofo",
+          "Old History01",
+          "Antiche Leggende",
+          "Mas Alla del Lienzo"
+        ]
+      },
+      "finding": "Different successful pages have very different median lengths.",
+      "hypothesis": "Compare within format, age and audience; maintain creative variety.",
+      "limits": [
+        "Mixed niches and audiences.",
+        "No universal duration or publication frequency."
+      ]
+    }
+  ]
+}
