@@ -1,0 +1,84 @@
+name: VisioneVideo | Retire old Canal Reel after verified replacement
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-canal-retire-old-owner-authorized-20261129.yml']
+permissions:
+  contents: read
+  statuses: write
+concurrency:
+  group: visionevideo-canal-v2-owner-replacement
+  cancel-in-progress: false
+jobs:
+  retire:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm exact replacement and delete only owner-authorized old PagePost
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,time
+          from urllib.request import Request,urlopen,build_opener
+          from urllib.error import HTTPError,URLError
+          from meta_page_auth_v3 import resolve_page_token,_get,_pages,MetaAuthError,NoRedirect,PAGE_ID
+          oldpid='1510949542095441_122102084589557976'
+          oldvid='2197141227578353'
+          newpid='1510949542095441_122106105405557976'
+          newvid='1642054364075951'
+          def receipt(context,state,description):
+              target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+              req=Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA'],data=json.dumps(dict(context='visionevideo/canal-retirement/'+context,state=state,description=description[:139],target_url=target)).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+              with urlopen(req,timeout=15) as r:assert r.status==201
+          def stop(reason):
+              print('RETIREMENT_BLOCKED',reason,flush=True)
+              receipt(reason,'failure','Stopped; no additional delete request')
+              raise SystemExit(1)
+          v,t,_=resolve_page_token()
+          if str(PAGE_ID)!='1510949542095441':stop('PAGE_MISMATCH')
+          def read(pid):return _get(v,pid,t,{'fields':'id,message,attachments{target{id},type}'})
+          def verify(row,pid,vid,track):
+              return str(row.get('id'))==pid and track in row.get('message','') and 'Canal in Autumn' in row.get('message','') and any(str(a.get('target',{}).get('id'))==vid for a in row.get('attachments',{}).get('data',[]))
+          def published():return list(_pages(v,PAGE_ID+'/published_posts',t,'id,message'))
+          new=read(newpid)
+          if not verify(new,newpid,newvid,'Cylinder Two'):stop('NEW_POST_MISMATCH')
+          video=_get(v,newvid,t,{'fields':'id,published,status,copyright_check_information'})
+          if str(video.get('id'))!=newvid or video.get('published') is not True or video.get('status',{}).get('video_status')!='ready':stop('NEW_VIDEO_NOT_READY')
+          ci=video.get('copyright_check_information') or {}
+          state=ci.get('status');found=ci.get('matches_found')
+          if isinstance(state,dict):found=state.get('matches_found');state=state.get('status')
+          if state not in ('complete','completed') or found is not False:stop('COPYRIGHT_UNCONFIRMED')
+          ids={str(x['id']) for x in published()}
+          if newpid not in ids:stop('NEW_NOT_PUBLIC')
+          if oldpid not in ids:
+              receipt('old-absent','success','Old PagePost already absent, new public; no delete performed')
+              raise SystemExit(0)
+          old=read(oldpid)
+          if not verify(old,oldpid,oldvid,'Calmant'):stop('OLD_POST_MISMATCH')
+          # Owner explicitly authorized replacement. Only this exact obsolete public PagePost is targeted; master files are untouched.
+          receipt('preflight','success','Both exact posts and new copyright no-match verified')
+          req=Request('https://graph.facebook.com/'+v+'/'+oldpid,headers={'Authorization':'Bearer '+t},method='DELETE')
+          try:
+              with build_opener(NoRedirect()).open(req,timeout=30) as r:answer=json.loads(r.read(65536))
+              if answer.get('success') is not True:stop('DELETE_UNCONFIRMED')
+          except (HTTPError,URLError,ValueError,OSError) as e:
+              print('DELETE_RESPONSE_UNCERTAIN',type(e).__name__,flush=True)
+              stop('DELETE_RESPONSE_UNCERTAIN')
+          receipt('delete-accepted','success','Meta accepted deletion of exact old PagePost')
+          for n in range(5):
+              ids={str(x['id']) for x in published()}
+              if oldpid not in ids and newpid in ids:
+                  receipt('replacement-verified','success','Old absent and new remains in native published list')
+                  print('REPLACEMENT_VERIFIED',json.dumps({'old_post':oldpid,'new_post':newpid,'published_count':len(ids)}),flush=True)
+                  break
+              if n<4:time.sleep(4)
+          else:stop('READBACK_INCONCLUSIVE')
+          PY
