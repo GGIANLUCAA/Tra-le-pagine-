@@ -1,0 +1,125 @@
+name: Meta | Tissot Impact V3 native draft copyright preflight (one shot)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reel-draft-preflight-tissot-impact-v3-once.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+concurrency:
+  group: meta-tissot-impact-v3-draft-preflight
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover immutable source master; prepare private scan copy
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          gh run download 46279353658 --name ARTVISION_TISSOT_THE_LOVERS_IMPACT_REVIEW_V3 --dir stage
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p=Path('stage/ARTVISION_TISSOT_THE_LOVERS_IMPACT_V3_FULLHD_NOT_FINAL.mp4')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='56b4e7a446a68c51728a59e0522e0af167f977512c0d7fc604e816602aba9955'
+          PY
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -v error -xerror -i stage/ARTVISION_TISSOT_THE_LOVERS_IMPACT_V3_FULLHD_NOT_FINAL.mp4 -map 0 -f null -
+      - name: Preflight only; finish strictly as DRAFT
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import os,re,json,time,hashlib,requests
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from urllib.request import Request,urlopen
+          from meta_page_auth_v3 import resolve_page_token,audit_calendar,_get,_pages,MetaAuthError,PAGE_ID
+          f=Path("stage/ARTVISION_TISSOT_THE_LOVERS_IMPACT_V3_FULLHD_NOT_FINAL.mp4")
+          report={"kind":"native private scan draft","source":"V3 exact Full HD owner-selected export, no remux or volume adjustment","sha256":hashlib.sha256(f.read_bytes()).hexdigest(),"video_id":None,"scheduled":False,"published":False}
+          def save():
+              Path("stage/draft_receipt.json").write_text(json.dumps(report,indent=2))
+          def receipt(context,state,description):
+              q=Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"context":context,"state":state,"description":description[:140]}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+              with urlopen(q,timeout=15) as r: assert r.status==201
+          def block(reason):
+              report["blocker"]=reason;save()
+              receipt("meta/tissot-v3-draft/"+reason,"failure","Stopped; no scheduling or publication")
+              raise SystemExit(1)
+          save()
+          v,p,_=resolve_page_token()
+          # Check published and scheduled post edges and the native Reels edge (including any identifiable previous drafts).
+          rows=audit_calendar(v,p)
+          try:
+              reels=list(_pages(v,PAGE_ID+"/video_reels",p,"id,title,description"))
+          except MetaAuthError:
+              block("REELS_DUPLICATE_SCAN_UNAVAILABLE")
+          for item in rows["published_posts"]+rows["scheduled_posts"]+reels:
+              s=" ".join(str(item.get(k,"")) for k in ("message","title","description")).casefold()
+              if "tissot" in s and ("lovers" in s or "amanti" in s):
+                  block("EXISTING_TISSOT_LOVERS")
+          assert str(PAGE_ID)=="1510949542095441", "Unexpected page; stop"
+          base="https://graph.facebook.com/"+v+"/"
+          def post(path,data):
+              try:
+                  r=requests.post(base+path,data=data,headers={"Authorization":"Bearer "+p},timeout=30,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code!=200 or "error" in j: return {}
+                  return j
+              except Exception: return {}
+          start=post(PAGE_ID+"/video_reels",{"upload_phase":"start"})
+          vid=str(start.get("video_id",""))
+          url=start.get("upload_url","")
+          if not vid.isdecimal() or urlparse(url).scheme!="https" or urlparse(url).hostname!="rupload.facebook.com": block("START_UNCONFIRMED")
+          report["video_id"]=vid;save()
+          receipt("meta/tissot-v3-draft/session-"+vid,"success","Private upload session created; never retry blindly")
+          try:
+              with f.open("rb") as stream:
+                  r=requests.post(url,headers={"Authorization":"OAuth "+p,"offset":"0","file_size":str(f.stat().st_size),"Content-Type":"application/octet-stream"},data=stream,timeout=120,allow_redirects=False)
+              if r.status_code!=200 or r.json().get("success") is not True: block("UPLOAD_UNCONFIRMED")
+          except Exception: block("UPLOAD_UNCERTAIN")
+          report["upload_accepted"]=True;save()
+          receipt("meta/tissot-v3-draft/upload","success","Actual media bytes accepted")
+          # This is deliberately not the public copy or a scheduled Reel.
+          fin=post(PAGE_ID+"/video_reels",{"upload_phase":"finish","video_id":vid,"video_state":"DRAFT","title":"The Lovers — James Tissot (1872)","description":"Lei stringe le mani. Lui la osserva. Tra i due, un silenzio che sembra contenere un’intera storia.\n\nNel 1872 James Tissot dipinge The Lovers: un incontro sulla soglia, sospeso tra attesa e incertezza. In 24 secondi, un viaggio nei dettagli dell’opera originale.\n\nOpera: The Lovers (1872), James Tissot — Cleveland Museum of Art, CC0. https://www.clevelandart.org/art/2022.140\nMusica: Cylinder Two — Chris Zabriskie, Cylinders (2014), CC BY 4.0. Estratto, dissolvenze e normalizzazione. https://chriszabriskie.com/cylinders/ | https://creativecommons.org/licenses/by/4.0/\n#JamesTissot #TheLovers #Arte #VisioneVideo"})
+          if fin.get("success") is not True: block("DRAFT_FINISH_UNCONFIRMED")
+          report["draft_finish_accepted"]=True;save()
+          receipt("meta/tissot-v3-draft/accepted-"+vid,"success","Native DRAFT finish accepted; no schedule")
+          for i in range(8):
+              try:
+                  row=_get(v,vid,p,{"fields":"id,published,status,copyright_check_information"})
+                  info=row.get("copyright_check_information") or {}
+                  report["published_readback"]=row.get("published")
+                  report["copyright_field_present"]=bool(info)
+                  status=info.get("status")
+                  if isinstance(status,dict):
+                      found=status.get("matches_found")
+                      status=status.get("status")
+                  else: found=info.get("matches_found")
+                  report["copyright_status"]=status if isinstance(status,str) else "unknown"
+                  report["matches_found"]=found if type(found) is bool else None
+                  save()
+                  if row.get("published") is False:
+                      receipt("meta/tissot-v3-draft/unpublished-"+vid,"success","Native readback confirms unpublished")
+                  if report["copyright_status"] in ("complete","completed") and type(found) is bool:
+                      receipt("meta/tissot-v3-draft/copyright-"+("MATCH" if found else "NO_MATCH"),"failure" if found else "success","Native scan result for this private scan copy only")
+                      break
+              except MetaAuthError: pass
+              if i<7:time.sleep(5)
+          else:
+              receipt("meta/tissot-v3-draft/copyright-INCONCLUSIVE","failure","Copyright scan not conclusively available; retain draft")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TISSOT_IMPACT_V3_NATIVE_PRIVATE_SCAN_RECEIPT
+          path: stage/draft_receipt.json
+          if-no-files-found: ignore
