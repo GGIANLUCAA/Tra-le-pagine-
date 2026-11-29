@@ -1,0 +1,108 @@
+name: VisioneVideo live Reel read-only audit 20261129
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-live-reel-readonly-audit-20261129.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read existing public Reel metrics and measure available owner video audio
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json, os, re, tempfile, subprocess, shutil, math
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.request import Request, urlopen, build_opener
+          from urllib.parse import urlsplit
+          from meta_page_auth_v3 import resolve_page_token, _get, MetaAuthError, NoRedirect
+          ids = ['1850845856193875','2388479181922076','2068237340558412','1458719359802390','1786328802438055','2197141227578353','1533063841989751']
+          metrics = ['post_video_avg_time_watched','post_video_view_time','post_video_followers','post_video_social_actions','post_video_retention_graph']
+          def receipt(context, state, description):
+              u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA']
+              target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+              data=json.dumps(dict(context=context,state=state,description=description[:139],target_url=target)).encode()
+              req=Request(u,data=data,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+              with urlopen(req, timeout=15) as response:
+                  if response.status!=201: raise RuntimeError('RECEIPT_FAILED')
+          try:
+              version, token, info=resolve_page_token()
+          except MetaAuthError as e:
+              receipt('visionevideo/audit-auth','failure',str(e))
+              raise SystemExit(1)
+          receipt('visionevideo/audit-auth','success','Meta primary and derived Page token verified; read only')
+          def read(path, params):
+              try: return _get(version,path,token,params)
+              except MetaAuthError: return {}
+          def owner_audio(vid):
+              if not (shutil.which('ffmpeg') and shutil.which('ffprobe')): return {'state':'FFMPEG_MISSING'}
+              node=read(vid,{'fields':'source'})
+              url=node.get('source')
+              if not isinstance(url,str): return {'state':'SOURCE_NOT_EXPOSED'}
+              p=urlsplit(url)
+              if p.scheme!='https' or not p.hostname or not (p.hostname.endswith('.fbcdn.net') or p.hostname.endswith('.facebook.com')) or p.username or p.password:
+                  return {'state':'SOURCE_NOT_ALLOWLISTED'}
+              try:
+                  with tempfile.TemporaryDirectory() as tmp:
+                      dest=os.path.join(tmp,'video.mp4')
+                      with build_opener(NoRedirect()).open(Request(url), timeout=25) as response, open(dest,'wb') as out:
+                          size=0
+                          while True:
+                              b=response.read(1024*1024)
+                              if not b: break
+                              size+=len(b)
+                              if size>100*1024*1024: return {'state':'SIZE_LIMIT'}
+                              out.write(b)
+                      probe=subprocess.run(['ffprobe','-v','error','-show_streams','-of','json',dest],capture_output=True,timeout=20)
+                      if probe.returncode: return {'state':'PROBE_FAILED'}
+                      streams=json.loads(probe.stdout).get('streams',[])
+                      if not any(x.get('codec_type')=='video' for x in streams): return {'state':'VIDEO_MISSING'}
+                      if not any(x.get('codec_type')=='audio' for x in streams): return {'state':'NO_AUDIO_STREAM'}
+                      proc=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',dest,'-vn','-af','loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json','-f','null','-'],capture_output=True,timeout=90)
+                      if proc.returncode: return {'state':'DECODE_FAILED'}
+                      matches=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',proc.stderr.decode(errors='replace'),re.S)
+                      if not matches:return {'state':'LOUDNESS_UNAVAILABLE'}
+                      vals=json.loads(matches[-1])
+                      loud=float(vals['input_i']); peak=float(vals['input_tp'])
+                      if not math.isfinite(loud):return {'state':'SILENT_OR_UNMEASURABLE'}
+                      return {'state':'VERY_LOW' if loud<-30 else 'LOW_REVIEW' if loud<-22 else 'PEAK_REVIEW' if peak>-1.5 else 'MEASURED','lufs':round(loud,1),'peak':round(peak,1) if math.isfinite(peak) else None}
+              except Exception: return {'state':'SOURCE_OR_MEASUREMENT_UNAVAILABLE'}
+          def audit(vid):
+              base=read(vid,{'fields':'id,length,description,title'})
+              if not base:
+                  base=read(vid,{'fields':'id,length'})
+              found={}
+              for metric in metrics:
+                  data=read(vid+'/video_insights',{'metric':metric,'period':'lifetime'})
+                  for row in data.get('data',[]):
+                      if row.get('name')==metric:
+                          values=row.get('values') or []
+                          if values: found[metric]=values[-1].get('value')
+              a=owner_audio(vid)
+              cap=base.get('description')
+              caplen=len(cap) if isinstance(cap,str) else None
+              dur=base.get('length')
+              avg=found.get(metrics[0])
+              total=found.get(metrics[1])
+              follows=found.get(metrics[2])
+              def num(v):
+                  return str(v) if type(v) in (int,float) else 'NA'
+              summary='duration='+num(dur)+' avg_ms='+num(avg)+' total_ms='+num(total)+' follows='+num(follows)+' cap='+num(caplen)+' audio='+a['state']
+              if 'lufs' in a: summary+=' I='+str(a['lufs'])+' TP='+str(a['peak'])
+              receipt('visionevideo/reel/'+vid,'success' if found or 'lufs' in a else 'error',summary)
+              print('REEL_AUDIT '+json.dumps({'id':vid,'duration_s':dur,'caption_chars':caplen,'title':base.get('title'),'metrics':found,'audio':a},ensure_ascii=True),flush=True)
+              return bool(found)
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              ok=sum(pool.map(audit,ids))
+          receipt('visionevideo/audit-complete','success' if ok==len(ids) else 'error',str(ok)+' of '+str(len(ids))+' Reel insights returned; audio status separate; no writes to Meta')
+          PY
