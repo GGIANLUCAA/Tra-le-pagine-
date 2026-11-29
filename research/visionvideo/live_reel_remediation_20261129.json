@@ -15,7 +15,8 @@
     "waterhouse_audio_repair_run": "46309696823",
     "waterhouse_credit_repair_run": "46315939196",
     "proverbi_master_match_run": "46320246685",
-    "current_eight_opening_audit_commit": "7798596c32337c84e49e44978b84d51159af24db"
+    "current_eight_opening_audit_commit": "7798596c32337c84e49e44978b84d51159af24db",
+    "current_eight_opening_audit_run": "46320728258"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -267,7 +268,7 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "PROVERBI_ARCHIVE_NO_MATCH_CURRENT_EIGHT_AUDIT_PENDING",
+  "status": "CURRENT_EIGHT_TECHNICALLY_INTACT_EDITORIAL_REVIEW_SAVED",
   "owner_priority_update": "29/11/2026: priority material audience-visible defects (missing/muted audio, unintelligible narration, broken playback, missing essential copy/credits, weak opening/directing, substantive errors). Do not remake merely for small peak/volume/silence deviations or precautionary quarantine alone on existing posts. Preserve rights gates for future exports and require concrete grounds and authorization for replacement.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
@@ -283,5 +284,84 @@
     "scope": "existing public posts; no republishing",
     "remaining": "Recover exact voice/music provenance of both Bruegel Reels",
     "music_attribution_present": 6
+  },
+  "current_eight_audit": {
+    "run_id": 46320728258,
+    "all_eight": {
+      "published": true,
+      "privacy_everyone": true,
+      "hidden": false,
+      "expired": false,
+      "attachments_match": true,
+      "decode_ok": true,
+      "audio_present_non_silent": true,
+      "captions_present": true,
+      "hashtag_present": 8,
+      "music_credit_present": 6,
+      "copyright_no_match": 5,
+      "copyright_no_result": 3
+    },
+    "opening_review": [
+      {
+        "id": "2083312795719758",
+        "title": "The Lovers",
+        "decision": "KEEP",
+        "observation": "At 1s both characters and central hand gesture visible, title at 3s, wider view at 7s. Strong composition; retain."
+      },
+      {
+        "id": "2388479181922076",
+        "title": "Dulle Griet",
+        "decision": "KEEP_CREDIT_REVIEW",
+        "observation": "Monster face at 1s and protagonist at 5s (previous run); strong visual intrigue. Credits and complete narration review open."
+      },
+      {
+        "id": "1850845856193875",
+        "title": "Proverbi fiamminghi",
+        "decision": "OPENING_REVIEW_MASTER_NOT_IDENTIFIED",
+        "observation": "Small full painting in dark canvas at 1 and 5s, no prominent detail. Previous mean watch 2.627s/126s, small sample; prioritize future revision only with identified master."
+      },
+      {
+        "id": "2068237340558412",
+        "title": "The Garden of Death",
+        "decision": "KEEP_LEARN_FOR_NEXT",
+        "observation": "Title card and small framed painting at 1s; distinctive skeleton gardening at 3s and 7s. For new works consider showing striking subject immediately."
+      },
+      {
+        "id": "1458719359802390",
+        "title": "The Forest Fire",
+        "decision": "KEEP",
+        "observation": "Full-bleed fire/animals/bird at 1 and 3s; tree trunk and animal at 7s. Visually varied; no clear major opening defect."
+      },
+      {
+        "id": "1786328802438055",
+        "title": "The Fairy Feller's Master-Stroke",
+        "decision": "KEEP_REFERENCE",
+        "observation": "Detailed full-frame fairy scene; blended image visible at 3s possibly transition, no full-speed assessment. Prior best mean watch 17.728s/49.3s, small sample."
+      },
+      {
+        "id": "1642054364075951",
+        "title": "Canal in Autumn",
+        "decision": "KEEP_REPLACEMENT",
+        "observation": "Small full painting with dark space at 1 and 3s, detail fills frame at 7s. New post already replaced once; do not replace again merely for opening preference."
+      },
+      {
+        "id": "1533063841989751",
+        "title": "Ulysses and the Sirens",
+        "decision": "KEEP_CREDIT_FIXED",
+        "observation": "Full-bleed ship and bird-woman with title at 1 and 3s, changed detail at 7s. Keep original."
+      }
+    ],
+    "limits": "Static frames only, no full-speed artistic or human audio listening, no public player/territorial verification. Copyright no-result is not a claim. No automatic remakes for modest technical deviations.",
+    "decisions": "Prioritize Proverbs recovery; Bruegel credits; preserve other six. For new episodes prefer meaningful subject already at 0–3s, title unobtrusive, full painting as motivated reveal rather than mandatory small title-card opening.",
+    "dashboard": {
+      "from": "2026-11-20",
+      "to": "2026-11-30",
+      "views": 178,
+      "reach": 87,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "limitations": "Cached totals, includes retired Canal and not yet new replacement in recent posts. Not reliable current full inventory/performance ranking."
+    }
   }
 }
