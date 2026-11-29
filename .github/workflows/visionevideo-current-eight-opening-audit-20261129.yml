@@ -1,0 +1,133 @@
+name: VisioneVideo current eight - audience-visible opening and playback audit
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: ['.github/workflows/visionevideo-current-eight-opening-audit-20261129.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/diagnostics/apify-auth-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure media tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Read current published objects and copyright evidence; no Meta writes
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import json,os,re,tempfile,subprocess,base64,math
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.request import Request,urlopen,build_opener
+          from urllib.parse import urlsplit
+          from meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError,NoRedirect
+          pairs={
+            '1850845856193875':'1510949542095441_122105604801557976',
+            '2388479181922076':'1510949542095441_122105602215557976',
+            '2083312795719758':'1510949542095441_122106026085557976',
+            '2068237340558412':'1510949542095441_122103560343557976',
+            '1458719359802390':'1510949542095441_122103560067557976',
+            '1786328802438055':'1510949542095441_122102196537557976',
+            '1642054364075951':'1510949542095441_122106105405557976',
+            '1533063841989751':'1510949542095441_122100809181557976'}
+          version,token,_=resolve_page_token()
+          def receipt(context,state,description):
+              u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/statuses/'+os.environ['GITHUB_SHA']
+              target='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+              req=Request(u,data=json.dumps(dict(context=context,state=state,description=description[:139],target_url=target)).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},method='POST')
+              with urlopen(req,timeout=15) as r:assert r.status==201
+          def get(path,params):
+              try:return _get(version,path,token,params),None
+              except MetaAuthError as e:return {},str(e)
+          def safe(value):
+              return value if isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9_-]{1,60}',value) else None
+          def copyright_info(vid):
+              row,err=get(vid,{'fields':'id,copyright_check_information'})
+              if err:return {'state':'UNAVAILABLE','error':err}
+              info=row.get('copyright_check_information')
+              if not isinstance(info,dict):return {'state':'NO_RESULT'}
+              # Extract only safe status fields, not matches' copyrighted materials or private URLs.
+              result={'state':'OBJECT_RETURNED','keys':sorted(info.keys())}
+              def walk(x,depth=0):
+                  if depth>4 or not isinstance(x,dict):return []
+                  found=[]
+                  for k,v in x.items():
+                      if k in ('status','matches_found','is_muted','is_blocked','is_restricted') and (type(v)==bool or safe(v) is not None):found.append([k,v])
+                      if k in ('matches','blocked_countries','muted_countries','restricted_countries') and isinstance(v,list):found.append([k+'_count',len(v)])
+                      if isinstance(v,dict):found+=walk(v,depth+1)
+                  return found
+              result['signals']=walk(info)
+              return result
+          def media(vid,frames):
+              node,err=get(vid,{'fields':'source'})
+              url=node.get('source')
+              if not isinstance(url,str):return {'state':'SOURCE_NOT_EXPOSED'}
+              p=urlsplit(url)
+              if p.scheme!='https' or not p.hostname or not (p.hostname.endswith('.fbcdn.net') or p.hostname.endswith('.facebook.com')) or p.username or p.password:return {'state':'SOURCE_NOT_ALLOWLISTED'}
+              try:
+                  with tempfile.TemporaryDirectory() as tmp:
+                      dest=os.path.join(tmp,'video.mp4')
+                      with build_opener(NoRedirect()).open(Request(url),timeout=25) as response,open(dest,'wb') as out:
+                          size=0
+                          while True:
+                              b=response.read(1024*1024)
+                              if not b:break
+                              size+=len(b)
+                              if size>100*1024*1024:return {'state':'SIZE_LIMIT'}
+                              out.write(b)
+                      probe=subprocess.run(['ffprobe','-v','error','-show_streams','-of','json',dest],capture_output=True,timeout=20)
+                      if probe.returncode:return {'state':'PROBE_FAILED'}
+                      streams=json.loads(probe.stdout).get('streams',[])
+                      v=next((x for x in streams if x.get('codec_type')=='video'),{})
+                      a=next((x for x in streams if x.get('codec_type')=='audio'),{})
+                      result={'state':'MEASURED','video_duration':v.get('duration'),'audio_duration':a.get('duration'),'has_audio':bool(a),'width':v.get('width'),'height':v.get('height')}
+                      if a:
+                          r=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',dest,'-vn','-af','loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json','-f','null','-'],capture_output=True,timeout=90)
+                          rows=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',r.stderr.decode(errors='replace'),re.S)
+                          if r.returncode==0 and rows:
+                              m=json.loads(rows[-1])
+                              result['lufs']=float(m['input_i']) if math.isfinite(float(m['input_i'])) else None
+                              result['peak']=float(m['input_tp']) if math.isfinite(float(m['input_tp'])) else None
+                      dec=subprocess.run(['ffmpeg','-v','error','-xerror','-i',dest,'-map','0','-f','null','-'],capture_output=True,timeout=100)
+                      result['decode_ok']=dec.returncode==0
+                      # Limited low-resolution stills of the already-public Reel for title reconciliation.
+                      if frames:
+                          d=float(v.get('duration') or 0)
+                          for sec in (1,3,7):
+                              frame=os.path.join(tmp,'frame.jpg')
+                              r=subprocess.run(['ffmpeg','-v','error','-y','-ss',str(sec),'-i',dest,'-frames:v','1','-vf','scale=240:-2','-q:v','5',frame],capture_output=True,timeout=30)
+                              if r.returncode==0 and os.path.exists(frame):
+                                  with open(frame,'rb') as f:raw=f.read()
+                                  if len(raw)<80000:print('PUBLIC_STILL '+vid+' '+str(sec)+' '+base64.b64encode(raw).decode(),flush=True)
+                      return result
+              except Exception:return {'state':'SOURCE_OR_MEASUREMENT_UNAVAILABLE'}
+          def audit(pair):
+              vid,pid=pair
+              post,err=get(pid,{'fields':'id,message,attachments{target{id},type}'})
+              atts=post.get('attachments',{}).get('data',[])
+              attached=any(str(a.get('target',{}).get('id'))==vid for a in atts)
+              msg=post.get('message')
+              base,_=get(vid,{'fields':'id,title,description,published,status'})
+              result={'id':vid,'post_id':pid,'caption_present':bool(isinstance(msg,str) and msg.strip()),'caption_read_error':err,'attachment_id_match':attached,'title':base.get('title'),'copyright':copyright_info(vid),'video_status':safe((base.get('status') or {}).get('video_status'))}
+              result['media']=media(vid,True)
+              result['music_credit_present']=bool(isinstance(msg,str) and 'musica' in msg.casefold())
+              result['published']=base.get('published')
+              for field in ('privacy','is_hidden','is_expired'):
+                  extra,err2=get(pid,{'fields':field})
+                  result[field]=extra.get(field) if err2 is None else 'UNAVAILABLE'
+              print('PRIORITY_AUDIT '+json.dumps(result,ensure_ascii=True),flush=True)
+              receipt('visionevideo/current-opening/'+vid,'success' if err is None else 'error','Caption '+('present' if result['caption_present'] else 'absent or unknown')+'; copyright '+result['copyright']['state'])
+          with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(audit,pairs.items()))
+          receipt('visionevideo/current-opening-complete','success','Eight read-only checks attempted; individual outcomes in logs; no Meta writes')
+          PY
