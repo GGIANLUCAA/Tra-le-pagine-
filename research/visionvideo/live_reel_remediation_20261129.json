@@ -11,7 +11,8 @@
     "canal_audio_repair_run": "46304579358",
     "canal_publication_run": "46305154399",
     "canal_retirement_run": "46305569206",
-    "waterhouse_provenance_run": "46307482855"
+    "waterhouse_provenance_run": "46307482855",
+    "waterhouse_audio_repair_run": "46309696823"
   },
   "constraints": [
     "No automatic publication or deletion",
@@ -93,12 +94,12 @@
       "id": "1533063841989751",
       "title": "Ulysses and the Sirens",
       "priority": 1,
-      "state": "AUDIO_REWORK_CANDIDATE_PREPARATION",
+      "state": "AUDIO_REPAIR_TECH_PASS_PUBLICATION_HOLD",
       "issues": [
         "peak exceeds project ceiling",
         "missing music attribution in published caption"
       ],
-      "action": "Verify exact rights manifest and prepare isolated music replacement; retain public post until distinct owner approval and rights/listening checks.",
+      "action": "Review candidate audio and resolve reproduction conditions; native copyright preflight and specific owner authorization before public replacement. Existing Reel preserved.",
       "native_copyright_scan": "NO_RESULT",
       "provenance_check": {
         "run_id": 46307482855,
@@ -109,9 +110,42 @@
         "sampled_frames": 28,
         "state": "MASTER_MATCH_SUPPORTED",
         "candidate_track": "Eternal Hope",
-        "track_manifest_verification": "PENDING"
+        "track_manifest_verification": "VERIFIED",
+        "original_track": {
+          "title": "Eternal Hope",
+          "artist": "Kevin MacLeod",
+          "isrc": "USUAN1100238",
+          "sha256": "b410a6e67dfd23868ac3a4f892226ef2d0933b7846d66f8d8472377a1fde36a5"
+        }
       },
-      "repair_commit": "95e3bbdf5c65aded5539ae95d640c7793547b6b7"
+      "repair_commit": "95e3bbdf5c65aded5539ae95d640c7793547b6b7",
+      "private_repair": {
+        "run_id": 46309696823,
+        "artifact_id": 15328953618,
+        "sha256": "610233fd888ab9c03f57a55ff4ddf9cf869444e4d0affe2e99b365e83740e703",
+        "duration_s": 55.2,
+        "width": 720,
+        "height": 1280,
+        "lufs": -15.07,
+        "peak_dbtp": -2.21,
+        "video_packets_identical": true,
+        "track": "Cylinder Six — Chris Zabriskie",
+        "license": "CC BY 4.0",
+        "expires_at": "2026-12-13T21:01:23Z",
+        "cover_recovered": true,
+        "artistic_listening": "PENDING",
+        "platform_preflight": "PENDING",
+        "artwork_reproduction_territorial_rights": "PENDING",
+        "published": false
+      },
+      "source_review": {
+        "date": "2026-11-29",
+        "museum": "https://www.ngv.vic.gov.au/explore/collection/work/4457/",
+        "commons": "https://commons.wikimedia.org/wiki/File:WATERHOUSE_-_Ulises_y_las_Sirenas_(National_Gallery_of_Victoria,_Melbourne,_1891._%C3%93leo_sobre_lienzo,_100.6_x_202_cm).jpg",
+        "music_author": "https://chriszabriskie.com/use/",
+        "music_album": "https://chriszabriskie.com/cylinders/",
+        "notes": "Exact Commons file marked faithful public-domain reproduction; NGV direct download terms request reproduction form for commercial use. Do not equate Commons PD-Art label with confirmed worldwide clearance. Music author's CC BY 4.0 and album track corroborated."
+      }
     },
     {
       "id": "1786328802438055",
@@ -158,7 +192,7 @@
     "exported": false,
     "publication_clearance": false
   },
-  "status": "CAPTIONS_REPAIRED_CANAL_REPLACED_WATERHOUSE_MASTER_MATCHED",
+  "status": "CAPTIONS_REPAIRED_CANAL_REPLACED_WATERHOUSE_CANDIDATE_TECH_PASS",
   "owner_priority_update": "29/11/2026: prioritize actual public playback audio absent/muted, rights warnings, missing descriptions, unintelligible or very low audio, and missing metadata. Short intentional ending silence and modest peak deviations are secondary; never require a remake on those alone.",
   "public_playback_audio": {
     "state": "UNVERIFIED",
