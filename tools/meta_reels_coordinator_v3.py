@@ -15,6 +15,7 @@ class CoordinatorAdapter:
         self.cover_compare,self.post_audit,self.clock=cover_compare,post_audit,clock
         self.fp=digest({k:manifest.get(k) for k in IMMUTABLE})
         self.work=manifest["work_id"]
+        if manifest.get("private_scan_digest")!=digest(scan):raise Hold("PRIVATE_SCAN_DIGEST_MISMATCH")
         self.writer=NativeWrite(reader.version,token,http,self.permit,enabled)
         self.cover_file=None
     def permit(self,phase,vid,m):
