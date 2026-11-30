@@ -37,7 +37,7 @@ class CaptionTests(unittest.TestCase):
             self.assertFalse(readback_ok(m,"123",dict(proof,**change)))
         self.assertFalse(manifest_ok(dict(m,subtitle_translation_reviewed=False)))
     def test_gate_requires_native_proof(self):
-        from tests.test_meta_reels_gate_v3 import fixtures,NOW
+        from test_meta_reels_gate_v3 import fixtures,NOW
         from tools.meta_reels_gate_v3 import manifest_gate,finish_gate
         m,scan,s,lists=fixtures()
         m.update(format="critico",voice_verified=True)
