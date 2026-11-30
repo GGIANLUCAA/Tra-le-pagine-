@@ -1,0 +1,175 @@
+{
+  "schema": "visionevideo-documented-cases-v1",
+  "status": "documentary_shadow_only",
+  "source_note": "Derived from historical repository records, not new owner statements or MP4 inspection. Test fixture only; not active ledger.",
+  "records": [
+    {
+      "state": "accepted",
+      "scope": "video",
+      "recorded_on": "2026-11-29",
+      "check_id": null,
+      "approval_ref": null,
+      "scope_explicit": false,
+      "id": "COT-343-LOCAL",
+      "kind": "local_correction",
+      "format": "critico_standard",
+      "video_id": "met:435997",
+      "version": "V343",
+      "observation": "Owner found 125.83s too long and writing stereotyped for this simple artwork; revision requested. No universal duration.",
+      "source": "docs/productions/2026-11-21-cot-the-storm-human-social-v344.md",
+      "evidence": "bfb27dcd80d514a0b60ec1b7038d357886444b5c"
+    },
+    {
+      "state": "accepted",
+      "scope": "video",
+      "recorded_on": "2026-11-29",
+      "check_id": null,
+      "approval_ref": null,
+      "scope_explicit": false,
+      "id": "COT-344-SUCCESS",
+      "kind": "success",
+      "format": "critico_standard",
+      "video_id": "met:435997",
+      "version": "V344",
+      "observation": "Duration 43.86s accepted for this work; not complete approval of the video or general duration target.",
+      "source": "docs/productions/2026-11-21-cot-the-storm-social-critico-v345.md",
+      "evidence": "937dd63431b89ea9a68bd8182f5b29895f918a38"
+    },
+    {
+      "state": "accepted",
+      "scope": "video",
+      "recorded_on": "2026-11-29",
+      "check_id": null,
+      "approval_ref": null,
+      "scope_explicit": false,
+      "id": "CHURCH-348-SUCCESS",
+      "kind": "success",
+      "format": "critico_standard",
+      "video_id": "met:10481",
+      "version": "V348",
+      "observation": "Owner approved artistic master unchanged despite music occasionally masking voice. Rights clearance separate.",
+      "source": "queue/artvision_church_heart_andes_critico_v348_checkpoint.json",
+      "evidence": "049aad9efeefcb58746d2a728a86cdefa6395191"
+    },
+    {
+      "state": "accepted",
+      "scope": "video",
+      "recorded_on": "2026-11-29",
+      "check_id": null,
+      "approval_ref": null,
+      "scope_explicit": false,
+      "id": "SIMBERG-225-LOCAL",
+      "kind": "local_correction",
+      "format": "cinema_museum",
+      "video_id": "simberg_garden_death_1896_fng_a_ii_968_16",
+      "version": "V225",
+      "observation": "Artwork only 3.2–6.5% frame width in first five seconds; documented weak opening, not a ban on contemplative opening or museum shots.",
+      "source": "docs/productions/2026-11-08-artvision-simberg-v226-real-hook-correction-qa.md",
+      "evidence": "34b4cc21afe6e51d66584f31a2dd762cba51ab9f"
+    },
+    {
+      "state": "pending",
+      "scope": "video",
+      "recorded_on": "2026-11-29",
+      "check_id": null,
+      "approval_ref": null,
+      "scope_explicit": false,
+      "id": "SIMBERG-226-REVIEW",
+      "kind": "local_correction",
+      "format": "cinema_museum",
+      "video_id": "simberg_garden_death_1896_fng_a_ii_968_16",
+      "version": "V226",
+      "observation": "Technical decode passed; full-speed artistic review and rights remain pending. No new defect assumed.",
+      "source": "docs/productions/2026-11-08-artvision-simberg-v226-real-hook-correction-qa.md",
+      "evidence": "34b4cc21afe6e51d66584f31a2dd762cba51ab9f"
+    }
+  ],
+  "cases": [
+    {
+      "format": "critico_standard",
+      "video_id": "met:435997",
+      "version": "V343",
+      "local": [
+        "COT-343-LOCAL"
+      ],
+      "pending": [],
+      "success": []
+    },
+    {
+      "format": "critico_standard",
+      "video_id": "met:435997",
+      "version": "V344",
+      "local": [],
+      "pending": [],
+      "success": [
+        "COT-344-SUCCESS"
+      ]
+    },
+    {
+      "format": "critico_standard",
+      "video_id": "met:435997",
+      "version": "V345",
+      "local": [],
+      "pending": [],
+      "success": []
+    },
+    {
+      "format": "critico_standard",
+      "video_id": "met:10481",
+      "version": "V348",
+      "local": [],
+      "pending": [],
+      "success": [
+        "CHURCH-348-SUCCESS"
+      ]
+    },
+    {
+      "format": "critico_museum",
+      "video_id": "met:10481",
+      "version": "V348",
+      "local": [],
+      "pending": [],
+      "success": []
+    },
+    {
+      "format": "cinema_museum",
+      "video_id": "simberg_garden_death_1896_fng_a_ii_968_16",
+      "version": "V225",
+      "local": [
+        "SIMBERG-225-LOCAL"
+      ],
+      "pending": [],
+      "success": []
+    },
+    {
+      "format": "cinema_museum",
+      "video_id": "simberg_garden_death_1896_fng_a_ii_968_16",
+      "version": "V226",
+      "local": [],
+      "pending": [
+        "SIMBERG-226-REVIEW"
+      ],
+      "success": []
+    },
+    {
+      "format": "cinema_standard",
+      "video_id": "unrelated",
+      "version": "V1",
+      "local": [],
+      "pending": [],
+      "success": []
+    }
+  ],
+  "out_of_scope": [
+    {
+      "video_id": "cma:2022.140",
+      "variant": "Cinema Impact V3",
+      "source": "docs/productions/2026-11-29-tissot-the-lovers-v3-facebook-publication.json",
+      "source_blob": "865b81e9317efac276fd8d7a042cc584dd9081d1",
+      "decision": "Preserve published post; review audio and player, no automatic remake. Impact variant not mapped to Cinema Standard without explicit mapping.",
+      "master_sha256": "56b4e7a446a68c51728a59e0522e0af167f977512c0d7fc604e816602aba9955",
+      "post_audio_lufs_delta": 2.77,
+      "post_true_peak_dbtp": -1.03
+    }
+  ]
+}
