@@ -24,11 +24,19 @@ jobs:
           from urllib.request import Request,build_opener
           from tools.meta_page_auth_v3 import resolve_page_token,_get,NoRedirect,MetaAuthError
           v,t,_=resolve_page_token();u=os.environ["META_USER_ACCESS_TOKEN2"]
-          wanted=("read_insights","pages_read_engagement","pages_read_user_content","pages_show_list","pages_manage_posts")
+          wanted=("read_insights","pages_manage_engagement","pages_read_engagement","pages_read_user_content","pages_show_list","pages_manage_posts")
           for name,token in (("USER",u),("PAGE",t)):
               d=_get(v,"debug_token",u,{"input_token":token}).get("data",{})
               scopes=set(d.get("scopes",[]))
               print("META_SCOPE_CHECK",name,json.dumps({k:k in scopes for k in wanted}),flush=True)
+          from tools.meta_page_auth_v3 import _pages
+          accounts=list(_pages(v,"me/accounts",u,"id,tasks"))
+          current=[x for x in accounts if str(x.get("id"))==os.environ["META_PAGE_ID"]]
+          print("META_ANALYZE_TASK",len(current)==1 and "ANALYZE" in current[0].get("tasks",[]),flush=True)
+          from tools.meta_reels_insights_v3 import metric
+          for name in ("fb_reels_total_plays","post_video_avg_time_watched","post_video_followers","post_video_view_time"):
+              m=metric(v,t,"2083312795719758","video_insights",name)
+              print("REEL_METRIC_ACCESS",name,m["status"],m.get("reason",""),flush=True)
           # Only metadata of existing datasets, no actor execution, no items,
           # no names, no content, no new billable actor run.
           a=os.environ.get("APIFY_API_TOKEN")
