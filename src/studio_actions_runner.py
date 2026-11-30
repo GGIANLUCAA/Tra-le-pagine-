@@ -4,7 +4,7 @@ OIDC exchanges access only to this job. No PAT, provider keys, public releases,
 main writes or automatic workflow retries. Reuses the existing renderer/QA.
 """
 from __future__ import annotations
-import argparse,hashlib,json,os,re,shutil,sys,threading,urllib.error,urllib.parse,urllib.request,zipfile
+import argparse,base64,hashlib,json,os,re,shutil,sys,threading,urllib.error,urllib.parse,urllib.request,zipfile
 from pathlib import Path
 from PIL import Image
 from studio_production_server import Studio,Cancelled
@@ -15,19 +15,42 @@ ORIGIN='https://artvision-control-preview.600led.workers.dev'
 REPO='GGIANLUCAA/Tra-le-pagine-'
 BRANCH='refs/heads/feature/artvision-curated-agent-skills-20261112'
 KINDS=('video','cover','poster','kit','project','verification')
+IDENTITY_FIELDS=('iss','aud','repository','repository_visibility','ref','event_name','actor','workflow_ref','sha','workflow_sha','run_id','run_attempt')
+
+def failure_diagnostic(error,transport):
+    def safe(value):
+        value=str(value)[:1000]
+        value=re.sub(r'(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+','[REDACTED]',value)
+        value=re.sub(r'[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}','[REDACTED]',value)
+        return value
+    result={'error_type':type(error).__name__,'action':getattr(transport,'last_action',None),'identity_host':getattr(transport,'identity_host',None),'identity_claims':{k:safe(v) for k,v in getattr(transport,'identity_claims',{}).items() if k in IDENTITY_FIELDS}}
+    if isinstance(error,urllib.error.HTTPError):
+        result['http_status']=error.code
+        if error.url.startswith(ORIGIN+'/api/runner/'):
+            try:result['server_error']=safe(json.loads(error.read(4096)).get('error',''))
+            except (ValueError,TypeError):pass
+    return result
 
 class Transport:
     def __init__(self,job):
         if not re.fullmatch('[a-f0-9]{32}',job):raise ValueError('Invalid studio job')
         self.job=job
+        self.last_action=None;self.identity_host=None;self.identity_claims={}
     def token(self):
         # This URL and bearer credential are supplied only by GitHub Actions.
         url=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
         parsed=urllib.parse.urlsplit(url)
+        self.identity_host=parsed.hostname
         if parsed.scheme!='https' or not parsed.hostname or not parsed.hostname.endswith('.actions.githubusercontent.com'):raise ValueError('Invalid Actions identity endpoint')
         req=urllib.request.Request(url+('&' if '?' in url else '?')+'audience='+urllib.parse.quote(ORIGIN+'/studio-production',safe=''),headers={'Authorization':'Bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
-        with urllib.request.urlopen(req,timeout=30) as response:return json.load(response)['value']
+        with urllib.request.urlopen(req,timeout=30) as response:value=json.load(response)['value']
+        try:
+            payload=value.split('.')[1];claims=json.loads(base64.urlsafe_b64decode(payload+'='*(-len(payload)%4)))
+            self.identity_claims={k:claims[k] for k in IDENTITY_FIELDS if k in claims}
+        except (ValueError,IndexError,TypeError):self.identity_claims={}
+        return value
     def request(self,action,method='GET',data=None,headers=None):
+        self.last_action=action
         req=urllib.request.Request(ORIGIN+'/api/runner/'+self.job+'/'+action,data=data,method=method,headers={'Authorization':'Bearer '+self.token(),**(headers or {})})
         # Never follow redirects carrying a runner identity or output stream.
         class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -110,8 +133,9 @@ def main():
     if os.environ.get('GITHUB_REPOSITORY')!=REPO or os.environ.get('GITHUB_REF')!=BRANCH or os.environ.get('GITHUB_EVENT_NAME')!='workflow_dispatch':raise SystemExit('Manual studio runner requires the dedicated project branch')
     transport=Transport(args.job)
     try:ok=run_job(transport,args.state)
-    except Exception:
+    except Exception as error:
         # Do not print HTTP request headers, OIDC tokens, source URLs or PATs.
+        print('STUDIO_RUN_DIAGNOSTIC '+json.dumps(failure_diagnostic(error,transport)),flush=True)
         try:transport.json('finish',{'failed':True})
         except Exception:pass
         raise SystemExit('STUDIO_RUN_FAILED: inspect the private renderer files; no delivery approved')
