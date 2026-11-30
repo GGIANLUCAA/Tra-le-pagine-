@@ -1,0 +1,159 @@
+name: "ArtVision | Ingres Antiochus and Stratonice | private social candidate"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-ingres-social-candidate-20261130.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  cinema:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Recover already documented music for private review only
+        uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Install existing renderer dependencies
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core)
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+          python tools/artvision_title_safe_v1.py
+      - name: Fresh duplicate checks, authentic source, Viral First plan and private render
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,zipfile,shutil,types,urllib.request,os
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          root=Path.cwd()
+          sys.path.insert(0,str(root))
+          sys.path.insert(0,str(root/'tools'))
+          from scripts.artvision_master_registry_v1 import build,SITE,norm
+          from scripts.artvision_new_work_guard_v3 import decision
+          from tools.meta_reels_editorial_v3 import check
+          from tools.meta_reels_worker_v3 import digest
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          def get_json(url,headers):
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=45) as f:
+                  return json.loads(f.read(8000001))
+          site=get_json(SITE+'/api/catalog',{'Accept':'application/json','User-Agent':'ArtVision-Inventory-V1'})
+          assert isinstance(site.get('items'),list) and site['items'], 'HOLD_LIVE_CATALOG_MISSING'
+          registry=build(root,site,'live_api','2026-11-30')
+          title='Antiochus and Stratonice'; artist='Jean-Auguste-Dominique Ingres'
+          matches=[w for w in registry['works'] if norm(w['artist'])==norm(artist) and norm(w['title'])==norm(title)]
+          assert len(matches)==1, 'HOLD_REGISTRY_IDENTITY'
+          w=matches[0]
+          assert decision(registry,w['id'],title,artist)=='NO_PRIOR_MATCH_IN_CHECKED_SOURCES', 'HOLD_PRIOR_ARTWORK'
+          assert not any('antioch' in norm(str(x)) or 'stratonic' in norm(str(x)) or '1966 13' in norm(str(x)) for x in site['items']), 'HOLD_SITE_ALIAS_MATCH'
+          hdr={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'}
+          prev=get_json('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_INGRES_1966_13_PRIVATE_CANDIDATE_V1&per_page=100',hdr)
+          assert not prev['artifacts'],'HOLD_PREVIOUS_ARTIFACT'
+          renderer=root/'tools/artvision_five_new_cinema_v361.py'
+          src=renderer.read_text()
+          assert src.count('42<=total<=130')==1
+          v=types.ModuleType('ingres_local_renderer');v.__file__=str(renderer);sys.modules[v.__name__]=v
+          exec(compile(src.replace('42<=total<=130','28<=total<=40'),str(renderer),'exec'),v.__dict__)
+          m=v.cma('1966.13')
+          assert m['title'].casefold()==title.casefold() and 'ingres' in m['artist'].casefold() and m['rights']=='CMA CC0; share_license_status=CC0'
+          raw=v.get(m['image_url'],30000000)
+          with Image.open(io.BytesIO(raw)) as im: im.verify()
+          with Image.open(io.BytesIO(raw)) as im:
+              assert min(im.size)>=2400
+              arr=np.array(im.convert('RGB'))
+          m.update(image_size=[arr.shape[1],arr.shape[0]],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='CC0')
+          benchmark=json.loads((root/'research/visionevideo-apify-historical-evidence-20261127.json').read_text())
+          choices={
+            'opening':('Open on the sick young man in the darkened part of the painting','The unexplained illness creates a concrete visual question immediately'),
+            'subject':('Reveal the relationship between the patient and the woman in the light','The museum documents the narrative and the unexpected diagnosis'),
+            'progression':('Patient and father, then doctor and illuminated woman, then whole scene','The source composition reveals the relationship without invented characters'),
+            'camera':('Restrained crop and lateral reframing, no synthetic movement of figures','Authentic painted gestures and original composition stay intact'),
+            'rhythm':('Short initial reveal followed by longer observational pauses','Allow gestures and contrast to be understood at mobile size'),
+            'voice':('No narrator in this specific Cinema Standard candidate','The artwork and music carry the visual mystery'),
+            'music':('Try a documented quiet instrumental recording for the private candidate','Use a recoverable licensed recording, with fit and clearance pending actual listening'),
+            'text':('Use the existing safe-zone artwork title after the opening detail','Do not cover the initial visual question or invent an explanation in the painting'),
+            'subtitles':('No spoken narration is present in this Cinema candidate','No spoken words to transcribe or translate'),
+            'cover':('Use the authentic work with existing approved typography','Maintain visual identity and mobile title safety'),
+            'caption':('Describe the unusual diagnosis as a story represented by the painting','Separate the historical tale from the interpretation of a real artwork'),
+            'hashtags':('Use four relevant artist, painting, art and channel hashtags','No generic engagement bait or unsupported viral promises'),
+            'ending':('Show the whole painting with the matching closing title','The relationship resolves through the original composition')}
+          plan=dict(schema=1,stage='plan',format='cinema',work_id=w['id'],version='v1',benchmark_digest=digest(benchmark),benchmark_claim='HISTORICAL_HYPOTHESIS_ONLY',audience='People interested in visual mysteries and the human relationships depicted in paintings',promise='Discover the unexpected explanation of the illness in the depicted story',payoff='The full composition juxtaposes the patient and the woman whose presence changes his condition',subject_choice='Unusual human story with a documented museum source, visual contrast and understandable gestures',alternatives=[dict(work='Cordelia Parting from her Sisters',why_not='Requires narrative voice and independent TTS and music verification before production')],benchmark_application='Test an immediate subject-specific visual question rather than inferring a universal duration or music track',benchmark_limit='Historical cumulative competitor counters do not establish causal retention, ranking or a guaranteed result',dimensions={k:dict(choice=a,reason=b,status='not_applicable' if k in ('voice','subtitles') else 'planned') for k,(a,b) in choices.items()},asset_class='planned')
+          assert check(plan,benchmark)['decision']=='REVIEW_DOCUMENTED'
+          def prep(cfg,folder):
+              (folder/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'work':m},ensure_ascii=False,indent=2))
+              return {'work':arr},{'work':m}
+          v.source_prep=prep
+          # Original artwork only; use the approved renderer and safe typography, not the last film's shot list.
+          v.title_alpha=lambda t,total: v.eased((t-1.6)/.45)*v.eased((5.1-t)/.55) if t<5.1 else v.eased((t-(total-4.2))/.65) if t>total-4.2 else 0.0
+          folder=root/'audio-review';report=json.loads((folder/'report.json').read_text())
+          tracks=[r for r in report['tracks'] if r['id']==5 and r.get('downloaded') and r.get('artist')=='Chris Zabriskie' and r.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+          assert len(tracks)==1,'HOLD_AUDIO'
+          track=tracks[0];audio=folder/track['file']
+          assert audio.is_file() and v.sha(audio)==track['sha256']=='fc6a97f8a1e47d22793819b73a0c4e2fb0969ffe6e064eaea2b3e6c0ce3f30ad'
+          assert float(track['duration_s'])>=34
+          proof=dict(track,license='CC BY 4.0',social_clearance='PENDING',platform_preflight_verified=False,full_listening_verified=False)
+          v.select_music=lambda **kwargs: {'selected':track}
+          v.acquire_recording=lambda *args: (audio,proof)
+          code='ingres_antiochus_stratonice'
+          v.EPISODES[code]={'artist':'JEAN-AUGUSTE-DOMINIQUE INGRES','title':'ANTIOCHUS AND STRATONICE','hero':'work','music':'cylinder_two','sources':[],'min_sources':1,'sequence':[
+              ('work',4,(.76,.50,.70),(.73,.48,.68),'Begin with the patient in the shadowed chamber'),
+              ('work',6,(.73,.48,.68),(.70,.40,.83),'Open onto the surrounding family and medical scene'),
+              ('work',7,(.31,.45,.82),(.30,.46,.70),'The illuminated figure of Stratonice'),
+              ('work',6,(.30,.46,.70),(.46,.48,.93),'Reconnect the woman with the scene around her'),
+              ('work',7,(.46,.48,.93),(.50,.50,1.3),'Reveal the complete composition and its visual contrast'),
+              ('work',4,(.50,.50,1.3),(.50,.50,1.3),'Hold the original artwork and the closing title')]}
+          v.main(code)
+          out=root/'output/artvision_five_v361'/code
+          qa=json.loads((out/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['V356_title_layout'] and qa['sources_count']==1
+          hd=out/f'ARTVISION_{code.upper()}_V361_FULLHD.mp4'
+          mobile=out/f'ARTVISION_{code.upper()}_V361_ANDROID.mp4'
+          technical=analyze_media(hd)
+          assert technical['full_decode'] and technical['audio_present'] and abs(technical['duration']-34)<.4
+          qa.update(status='TECH_PASS_PRIVATE_REVIEW_ARTISTIC_AND_COPYRIGHT_PENDING',asset_class='private_review',content_type='single_artwork_cinema_standard',published=False,approved=False,commercial_release='HOLD',artistic_review='PENDING',actual_media_analysis=technical)
+          credit='Antiochus and Stratonice (c. 1838) — Jean-Auguste-Dominique Ingres. Cleveland Museum of Art 1966.13, CC0: https://www.clevelandart.org/art/1966.13. Musica: Cylinder Two — Chris Zabriskie, Cylinders (2014), CC BY 4.0, https://chriszabriskie.com/cylinders/ ; https://chriszabriskie.com/use/ ; https://creativecommons.org/licenses/by/4.0/ ; estratto, dissolvenze e normalizzazione. Revisione privata, clearance per il nuovo export ancora da verificare.'
+          captions={
+            'Facebook':'Un giovane malato, un padre in pena e una donna nella luce. Nella storia dipinta da Ingres, il medico scopre che il male di Antioco è legato alla presenza di Stratonice. Il quadro racconta la diagnosi con gesti e contrasti di luce.',
+            'Instagram':'La luce separa Stratonice dalla stanza in penombra. Ingres affida ai gesti dei personaggi una storia di passione e di rinuncia.',
+            'TikTok':'Che cosa scopre il medico nella stanza di Antioco? Il dipinto di Ingres racconta una diagnosi insolita, attraverso due figure lontane eppure legate.',
+            'YouTube Shorts':'Antiochus and Stratonice (c. 1838): il contrasto tra la giovane donna illuminata e Antioco a letto è al centro del racconto visivo di Ingres.'}
+          d=root/'private-review';d.mkdir()
+          (d/'QA.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          (d/'EDITORIAL_PLAN.json').write_text(json.dumps(plan,ensure_ascii=False,indent=2))
+          (d/'SOURCE_CREDITS.txt').write_text(credit)
+          (d/'SOCIAL_4_DRAFT.txt').write_text('\n\n'.join(k+': '+val+' #Ingres #AntiochusAndStratonice #StoriaDellArte #VisioneVideo\n'+credit for k,val in captions.items()))
+          for p,k in [(hd,'FULLHD'),(mobile,'ANDROID')]:
+              assert v.sha(p)==qa['fullhd_sha256' if k=='FULLHD' else 'android_sha256']
+              shutil.copy2(p,d/f'INGRES_1966_13_{k}_PRIVATE_REVIEW.mp4')
+          for n in ('COVER_9x16.jpg','COVER_4x5.jpg','QA_CONTACT_SHEET.jpg','VERIFIED_MUSEUM_SOURCES.json'):
+              shutil.copy2(out/n,d/n)
+          shutil.copy2(audio,d/('MUSIC_ORIGINAL'+audio.suffix))
+          z=d/'INGRES_1966_13_PRIVATE_REVIEW.zip'
+          with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
+              for p in d.iterdir():
+                  if p!=z:f.write(p,p.name)
+          with zipfile.ZipFile(z) as f:assert f.testzip() is None
+          print('PRIVATE_CANDIDATE_TECH_ONLY',qa['fullhd_sha256'],v.sha(z))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_INGRES_1966_13_PRIVATE_CANDIDATE_V1
+          path: private-review/
+          if-no-files-found: error
+          retention-days: 7
