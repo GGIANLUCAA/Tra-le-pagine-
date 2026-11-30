@@ -834,7 +834,7 @@
     "published": false
   },
   "stable_1_0_consolidation_20261130": {
-    "status": "BASELINE_PINNED_DIAGNOSTIC; V16_PATCH_IN_RELEASE_CANDIDATE; FULL_CI_AND_REAL_PRODUCTION_PENDING",
+    "status": "THREE_ACCEPTED_MASTERS_RECOVERED_AND_VERIFIED; EXACT_V16_DIRECT_REGRESSION_PASS; FULL_CI_AND_RELEASE_PENDING",
     "scope": "Consolidate existing V16 prepared production and V3 release gates; freeze additional prototype features; diagnostic checkpoint only.",
     "rule_guard_blob": "84210b71b30740edb8caef8261cf88b607fc124e",
     "prior_baseline": {
@@ -955,7 +955,15 @@
       "patch_blob": "07720888e81267184db2413956c64cfc654ee540",
       "regression_commit": "c08489c7d796f366ed2b6ff6cc46feb10ae926e8",
       "regression_blob": "b0792534a40d128009efc9f3480ca326f13a75f6",
-      "local_retest": "11/11 rerun; exact patched function readback matches planned replacement; main source SHA unchanged; added six direct invalid-review fixtures in existing real subprocess test, not executed in full CI."
+      "local_retest": "11/11 rerun; exact patched function readback matches planned replacement; main source SHA unchanged; added six direct invalid-review fixtures in existing real subprocess test, not executed in full CI.",
+      "local_real_media_retest": {
+        "direct": 11,
+        "existing_subset": 10,
+        "total_passed": 21,
+        "scope": "Exact candidate runner/adapter/test blobs reconstructed from owner 28/11 snapshot, verified git blob hashes. Real temporary encoded H264/AAC fixtures used with actual runner and batch.record for direct qualification; not stubbed. Ten selected existing batch and runner tests pass. Snapshot lacks latest V3 dependency files, full CI not run. No production qualification.",
+        "runner_blob": "07720888e81267184db2413956c64cfc654ee540",
+        "test_blob": "b0792534a40d128009efc9f3480ca326f13a75f6"
+      }
     },
     "baseline_owner_response": {
       "text": "Ok continua",
@@ -971,6 +979,72 @@
       "guard_logic_unchanged": true,
       "verification": "Direct readback of guard and canonical blobs, marker checks; Python coordinator execution pending.",
       "production_authorized": false
+    },
+    "acceptance_20261130": {
+      "batch_checkpoint_blob": "f84d6fd010c3d608846f6f2fc0777fcf296a16e9",
+      "source_recovery": "Cordelia original GitHub artifact 15400718735 and voice 15398999820; Ingres and Glaucus private preflight ZIPs recovered from Library, exact full-HD SHA matches. ZIP CRC pass. No site or Meta transfer.",
+      "masters": [
+        {
+          "work": "Ingres V2A",
+          "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881",
+          "decode": "PASS",
+          "input_i": -15.8,
+          "input_tp": -1.98,
+          "input_lra": 6.5
+        },
+        {
+          "work": "Glaucus V1",
+          "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6",
+          "decode": "PASS",
+          "input_i": -16.24,
+          "input_tp": -1.97,
+          "input_lra": 7.9
+        },
+        {
+          "work": "Cordelia V1",
+          "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef",
+          "decode": "PASS",
+          "input_i": -16.35,
+          "input_tp": -2.98,
+          "input_lra": 3.2
+        },
+        {
+          "work": "Cordelia V1 Android",
+          "sha256": "a4e4624d7f853887e32d97d8df2032bbb7be84ba3a7b24fca6dc3d13199246b2",
+          "decode": "PASS",
+          "input_i": -16.35,
+          "input_tp": -2.98,
+          "input_lra": 3.2
+        }
+      ],
+      "cordelia_subtitles": {
+        "voice_sha256": "c348c4312246497e5bad10b9eaf8c70be7aa6a0a688a5c2fc44fdf6abe59ed57",
+        "script_and_cue_text_match": true,
+        "original_tracks": 2,
+        "original_cues_per_track": 14,
+        "max_lines": 3,
+        "max_cps_it": 20.25,
+        "max_cps_en": 21.71,
+        "all_start_deltas_zero": true,
+        "end_metadata_early_range_s": [
+          0.08,
+          0.48
+        ],
+        "limitation": "End time discrepancy with archived character metadata is not evidence of audible truncation; full listening not performed. Later 6-track 18-cue package documented but not recovered. Preserve master, do not redo.",
+        "inner_zip_shared_members_identical": "17/17"
+      },
+      "remaining": [
+        "Recover later six-track subtitle package or recreate sidecars only if necessary, without voice or video regeneration.",
+        "Full candidate CI with current dependencies, no new billed runner without budget confirmation.",
+        "Private site transfer authorization and exact readback; existing R2 scoped credential issue documented in current production checkpoint. No bypass.",
+        "Listening/rights/native copyright clearance per exact export; social authorization separate."
+      ],
+      "no_new_features": true,
+      "rendered_new_artwork_count": 0,
+      "paid_calls": 0,
+      "site_verified": false,
+      "published": false,
+      "masters_modified": false
     }
   }
 }
