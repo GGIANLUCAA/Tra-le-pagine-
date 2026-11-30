@@ -1,0 +1,54 @@
+name: ArtVision final read-only clearance 20261130
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-final-readonly-clearance-20261130.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet requests
+      - name: Read subscription and native calendar; no external writes
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import os,json,requests,unicodedata,re
+          from pathlib import Path
+          from datetime import datetime,timezone
+          report={'checked_at':datetime.now(timezone.utc).isoformat(),'external_writes':0,'voice_plan':'UNKNOWN','calendar':'UNKNOWN','copyright_scan':'NOT_PERFORMED','release_eligible':False}
+          try:
+              response=requests.get('https://api.elevenlabs.io/v1/user/subscription',headers={'xi-api-key':os.environ['ELEVENLABS_API_KEY']},timeout=20,allow_redirects=False)
+              if response.ok:
+                  j=response.json()
+                  tier=str(j.get('tier','')).lower()
+                  report['voice_plan']='CURRENT_KNOWN_PAID_TIER' if tier in {'starter','creator','pro','scale','business','enterprise'} else 'CURRENT_TIER_UNCONFIRMED'
+                  report['voice_plan_note']='Current subscription only; not proof of tier at synthesis or voice-specific rights.'
+              else: report['voice_plan']='HTTP_'+str(response.status_code)
+          except Exception: report['voice_plan']='READ_FAILED'
+          try:
+              from meta_page_auth_v3 import resolve_page_token,audit_calendar
+              v,t,_=resolve_page_token()
+              data=audit_calendar(v,t)
+              def norm(x):return ''.join(c for c in unicodedata.normalize('NFKD',str(x).lower()) if c.isalnum())
+              aliases={'Ingres':['antioch','stratonic'],'Cordelia':['cordelia','goneril','2013261'],'Glaucus':['glaucus','nydia','1977128']}
+              report['calendar']={edge:{'count':len(rows),'possible_matches':{k:sum(any(a in norm(row.get('message','')) for a in aa) for row in rows) for k,aa in aliases.items()}} for edge,rows in data.items()}
+              report['calendar_note']='Text match only; native Reel and draft reconciliation and exact hash remain mandatory.'
+          except Exception: report['calendar']='READ_FAILED'
+          Path('clearance.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_30NOV_READONLY_CLEARANCE
+          path: clearance.json
+          retention-days: 30
