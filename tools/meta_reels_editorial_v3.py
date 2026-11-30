@@ -10,7 +10,34 @@ DIMENSIONS=("opening","subject","progression","camera","rhythm","voice","music",
 FORMATS=("cinema","critico","storico","documentario")
 def specific(x):
     return isinstance(x,str) and len(x.strip())>=16 and x.strip().lower() not in ("not applicable here","not yet verified","nessun problema rilevato")
-def check(plan,benchmark,manifest=None,tech=None):
+def owner_selection_plan(plan, project):
+    """Recognize the V32 single-candidate exception in a bound pre-render plan only.
+    The declared instruction is not independently authenticated here.
+    """
+    if not isinstance(project,dict) or plan.get("selection_mode")!="user_specified":
+        return False
+    if project.get("format") not in ("artvision_cinema","artvision_critico"):
+        return False
+    if plan.get("format")!=project["format"].removeprefix("artvision_"):
+        return False
+    if not project.get("work_id") or not project.get("topic") or plan.get("work_id")!=project["work_id"] or plan.get("project_topic")!=project["topic"]:
+        return False
+    if plan.get("project_digest")!=digest({k:v for k,v in project.items() if k!="viral_first_plan"}):
+        return False
+    editorial=project.get("editorial_plan")
+    research=editorial.get("audience_research") if isinstance(editorial,dict) else None
+    if not isinstance(research,dict) or research.get("selection_mode")!="user_specified":
+        return False
+    instruction=research.get("explicit_user_instruction")
+    selected=research.get("selected_work")
+    candidates=research.get("candidates")
+    if not isinstance(instruction,str) or not instruction.strip() or not isinstance(selected,str) or not selected.strip():
+        return False
+    if plan.get("selected_work")!=selected or not isinstance(candidates,list):
+        return False
+    return any(isinstance(c,dict) and c.get("work")==selected and isinstance(c.get("artist"),str) and c["artist"].strip() for c in candidates)
+
+def check(plan,benchmark,manifest=None,tech=None,*,project=None):
     errors=[];warnings=[]
     if not isinstance(plan,dict):return {"decision":"HOLD","errors":["REVIEW_MISSING"],"warnings":[]}
     if plan.get("schema")!=1 or plan.get("format") not in FORMATS:errors.append("REVIEW_SCHEMA")
@@ -21,8 +48,12 @@ def check(plan,benchmark,manifest=None,tech=None):
     for k in ("audience","promise","payoff","subject_choice","benchmark_application","benchmark_limit"):
         if not specific(plan.get(k)):errors.append("MISSING_"+k.upper())
     alternatives=plan.get("alternatives")
-    if not isinstance(alternatives,list) or not any(isinstance(x,dict) and specific(x.get("work")) and specific(x.get("why_not")) for x in alternatives):
-        errors.append("CANDIDATE_COMPARISON")
+    comparison_ok=isinstance(alternatives,list) and any(isinstance(x,dict) and specific(x.get("work")) and specific(x.get("why_not")) for x in alternatives)
+    if not comparison_ok:
+        if manifest is None and alternatives==[] and owner_selection_plan(plan,project):
+            warnings.append("OWNER_SELECTED_PRE_RENDER_ONLY")
+        else:
+            errors.append("CANDIDATE_COMPARISON")
     dims=plan.get("dimensions")
     if not isinstance(dims,dict):dims={}
     for k in DIMENSIONS:
