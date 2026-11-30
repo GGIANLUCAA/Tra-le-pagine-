@@ -1,0 +1,42 @@
+import unittest
+from tools.meta_reels_learning_v3 import evaluate,observations
+
+def obs(vid,age=24,plays=200,watched=14000,followers=2,d=25,period="lifetime"):
+    return {"video_id":vid,"age_hours":age,"duration_seconds":d,"metrics":{
+        k:{"status":"observed","period":period,"value":v} for k,v in (
+            ("fb_reels_total_plays",plays),("post_video_avg_time_watched",watched),("post_video_followers",followers))}}
+def snap(posts):
+    return {"schema":1,"source":"Meta native read-only","observed_at":"2026-11-30T00:00:00Z","posts":posts}
+def labels(posts):
+    return {p["video_id"]:{"format":"cinema","evidence_ref":"verified-production-receipt"} for p in posts}
+class LearningTests(unittest.TestCase):
+    def test_matched_cohort(self):
+        p=[obs(str(i)) for i in range(5)]
+        r=evaluate([snap(p)],labels(p))
+        self.assertEqual(r["decision"],"HYPOTHESES_ONLY")
+        self.assertAlmostEqual(r["cohorts"][0]["median_watch_duration_ratio"],.56)
+        self.assertFalse(r["automatic_rule_changes"])
+    def test_no_double_count(self):
+        p=[obs("1")]
+        r=evaluate([snap(p)]*10,labels(p))
+        self.assertEqual(r["comparable_observations"],1)
+        self.assertEqual(r["decision"],"HOLD_INSUFFICIENT_EVIDENCE")
+    def test_missing_and_low_count(self):
+        p=[obs("1",plays=0),obs("2",watched=None),obs("3",plays=99),obs("4",period="day")]
+        self.assertEqual(observations([snap(p)],labels(p)),[])
+    def test_unknown_format(self):
+        self.assertEqual(observations([snap([obs("1")])],{}),[])
+    def test_age_difference(self):
+        p=[obs(str(i),age=18+i*3) for i in range(5)]
+        self.assertEqual(evaluate([snap(p)],labels(p))["decision"],"HOLD_INSUFFICIENT_EVIDENCE")
+    def test_no_mixed_format(self):
+        p=[obs(str(i)) for i in range(5)]
+        l=labels(p);l["4"]["format"]="critico"
+        self.assertEqual(evaluate([snap(p)],l)["decision"],"HOLD_INSUFFICIENT_EVIDENCE")
+    def test_repeat_watch_not_clamped(self):
+        p=[obs("1",watched=50000)]
+        self.assertEqual(observations([snap(p)],labels(p))[0]["watch_duration_ratio"],2)
+    def test_missing_follower_not_zero(self):
+        p=[obs(str(i),followers=None) for i in range(5)]
+        self.assertIsNone(evaluate([snap(p)],labels(p))["cohorts"][0]["median_followers_per_1000_plays"])
+if __name__=="__main__":unittest.main()
