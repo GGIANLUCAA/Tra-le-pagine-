@@ -395,5 +395,33 @@
     "release_eligible": false,
     "owner_feedback": "All three videos good for now; third narrated video music not well matched to words and images. Improve music selection in future, do not redo this edition.",
     "review_scope": "Owner acceptance of concatenated Android review; not a separate exact full-HD playback test or platform copyright clearance."
+  },
+  "cinema_private_transfer_preflight": {
+    "status": "BLOCKED_EXACT_MEDIA_TRANSFER",
+    "owner_review": "accepted on combined Android preview",
+    "r2_bucket": "artvision-studio-private",
+    "r2_objects_checked": 137,
+    "matching_object_names": 0,
+    "listing_complete": true,
+    "limitation": "Name-based R2 listing; no binary match proven. Exact Full HD masters locally extracted and SHA-256 verified.",
+    "items": [
+      {
+        "object_id": "1966.13",
+        "local_package": "Ingres_Facebook_preflight.zip",
+        "mp4": "Ingres_FullHD.mp4",
+        "size": 14579229,
+        "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881"
+      },
+      {
+        "object_id": "1977.128",
+        "local_package": "Glaucus_Facebook_preflight.zip",
+        "mp4": "Glaucus_FullHD.mp4",
+        "size": 10576480,
+        "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6"
+      }
+    ],
+    "next": "Transfer via authorized private file handoff or owner native Meta draft; reconcile exact media and copyright status before scheduling. Do not expose private masters or bypass importer rights rules.",
+    "meta_writes": 0,
+    "release_eligible": false
   }
 }
