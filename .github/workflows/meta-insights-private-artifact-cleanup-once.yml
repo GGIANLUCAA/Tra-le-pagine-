@@ -1,0 +1,22 @@
+name: Meta Insights | remove accidental public artifact
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-insights-private-artifact-cleanup-once.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Delete only the accidentally created Insights artifact
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15336508665" --jq '.name + " " + (.workflow_run.id|tostring)' > check.txt
+          test "$(cat check.txt)" = "REELS_V3_INSIGHTS_SNAPSHOT 46327713897"
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/15336508665"
+          echo "PRIVATE_ARTIFACT_REMOVED"
