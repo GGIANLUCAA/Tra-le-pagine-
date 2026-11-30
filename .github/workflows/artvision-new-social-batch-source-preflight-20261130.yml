@@ -1,0 +1,112 @@
+name: "ArtVision | approved new batch | source and duplicate preflight"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-new-social-batch-source-preflight-20261130.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-new-social-batch-source-preflight-20261130
+  cancel-in-progress: false
+jobs:
+  source_preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --quiet "Pillow>=10,<13"
+      - name: Verify live inventory, exact museum records and source bytes, no TTS or publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -u - <<'PY'
+          import hashlib,io,json,os,urllib.request,urllib.parse
+          from pathlib import Path
+          from PIL import Image
+          from scripts.artvision_master_registry_v1 import build,SITE,norm
+          from scripts.artvision_new_work_guard_v3 import decision
+          root=Path.cwd()
+          out=root/'output/social-batch-source-preflight-20261130'
+          out.mkdir(parents=True,exist_ok=False)
+          batch=json.loads((root/'queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json').read_text())
+          def fetch(url,limit,headers=None):
+              req=urllib.request.Request(url,headers=headers or {'User-Agent':'ArtVision-Inventory-V1','Accept':'*/*'})
+              with urllib.request.urlopen(req,timeout=40) as response:
+                  data=response.read(limit+1)
+              if len(data)>limit: raise ValueError('response exceeds limit')
+              return data
+          def get_json(url,headers=None):
+              return json.loads(fetch(url,8000000,headers))
+          site=None
+          try:
+              site=get_json(SITE+'/api/catalog')
+              assert isinstance(site.get('items'),list) and site['items']
+              registry=build(root,site,'live_api','2026-11-30')
+          except Exception as e:
+              print('HOLD_SITE',type(e).__name__,str(e)[:160],flush=True)
+              registry=None
+          results=[]
+          for w in batch['works']:
+              if w.get('status')=='OWNER_REJECTED_DO_NOT_RENDER':continue
+              accession=w['object_id']; title=w['title']; artist=w['artist']
+              result=dict(title=title,artist=artist,accession=accession,variant=w['variant'],status='HOLD',release_eligible=False)
+              try:
+                  assert registry is not None,'HOLD_LIVE_CATALOG_MISSING'
+                  matches=[x for x in registry['works'] if norm(x['artist'])==norm(artist) and norm(x['title'])==norm(title)]
+                  assert len(matches)==1,'HOLD_REGISTRY_IDENTITY'
+                  assert decision(registry,matches[0]['id'],title,artist)=='NO_PRIOR_MATCH_IN_CHECKED_SOURCES','HOLD_PRIOR_ARTWORK'
+                  aliases={'1966.13':['antioch','stratonic'],'2013.261':['cordelia'],'1977.128':['glaucus','nydia']}[accession]
+                  assert not any(any(a in norm(str(x)) for a in aliases+[norm(accession)]) for x in site['items']),'HOLD_SITE_ALIAS_MATCH'
+                  result['duplicate_preflight']='NO_MATCH_IN_CHECKED_LIVE_SOURCES'
+                  u='https://openaccess-api.clevelandart.org/api/artworks/?q='+urllib.parse.quote(accession)+'&limit=100&has_image=1'
+                  data=get_json(u)
+                  items=[x for x in data.get('data',[]) if str(x.get('accession_number'))==accession]
+                  assert len(items)==1,'HOLD_MUSEUM_IDENTITY'
+                  obj=items[0]
+                  assert norm(obj['title'])==norm(title),'HOLD_TITLE_MISMATCH'
+                  names=' '.join(str(x.get('description') or x.get('name') or '') for x in obj.get('creators',[]))
+                  assert norm(artist) in norm(names),'HOLD_ARTIST_MISMATCH'
+                  assert obj.get('share_license_status')=='CC0','HOLD_RIGHTS'
+                  errors=[]
+                  for key in ('print','web'):
+                      image_url=(obj.get('images') or {}).get(key,{}).get('url')
+                      if not image_url:continue
+                      try:
+                          raw=fetch(image_url,75000000)
+                          with Image.open(io.BytesIO(raw)) as im:
+                              width,height=im.size
+                              im.verify()
+                          assert min(width,height)>=1800,'HOLD_INSUFFICIENT_PIXELS'
+                          ext='.jpg' if raw.startswith(b'\xff\xd8') else '.png' if raw.startswith(b'\x89PNG') else '.image'
+                          file=out/(accession+ext)
+                          file.write_bytes(raw)
+                          result.update(status='SOURCE_AND_DUPLICATE_PREFLIGHT_PASS_NOT_RENDERED',source=dict(url=image_url,museum_url=obj.get('url') or w['official_object'],license='CC0',width=width,height=height,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),local_file=file.name))
+                          break
+                      except Exception as e:errors.append(str(e)[:160])
+                  else:raise ValueError('HOLD_SOURCE: '+str(errors))
+              except Exception as e:
+                  result['blocker']=str(e)[:240]
+              results.append(result)
+              print(json.dumps(result,ensure_ascii=False),flush=True)
+          # Record the observed first workflow, without dispatching or rerunning it.
+          run_state={}
+          try:
+              api='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/workflows/artvision-ingres-social-candidate-20261130.yml/runs?per_page=5'
+              runs=get_json(api,{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+              run_state={'runs':[{k:x.get(k) for k in ('id','status','conclusion','html_url','head_sha')} for x in runs.get('workflow_runs',[])]}
+          except Exception as e:run_state={'error':str(e)[:160]}
+          (out/'PREFLIGHT.json').write_text(json.dumps({'results':results,'ingres_workflow':run_state,'rendered':0,'paid_provider_calls':0,'published':False},ensure_ascii=False,indent=2))
+          print('PREFLIGHT_COMPLETE',sum(x['status'].endswith('NOT_RENDERED') for x in results),'of',len(results))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_NEW_SOCIAL_BATCH_SOURCE_PREFLIGHT_20261130
+          path: output/social-batch-source-preflight-20261130/
+          if-no-files-found: error
+          retention-days: 7
