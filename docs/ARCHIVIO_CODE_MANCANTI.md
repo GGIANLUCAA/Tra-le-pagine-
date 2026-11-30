@@ -67,7 +67,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Thomas Cole | The Titan's Goblet | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Thomas Cole | The Voyage of Life: Manhood | critico_standard, critico_museum, cinema_museum | checkpoint |
 | Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
-| Walter MacEwen | The Ghost Story | critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Walter MacEwen | The Ghost Story | critico_museum, cinema_museum | checkpoint |
 | William Holbrook Beard | The Bulls and Bears | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | William Holman Hunt | The Awakening Conscience | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Winslow Homer | The Herring Net | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
@@ -141,6 +141,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_four_variants_s01_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_four_variants_s01_20261028.json) | principale | 19 |
 | [queue/artvision_gerome_duel_critico_museum_v355_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gerome_duel_critico_museum_v355_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_gerome_duel_critico_v352_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gerome_duel_critico_v352_checkpoint.json) | checkpoint | n.d. |
+| [queue/artvision_ghost_story_cinema_v1_checkpoint_20261130.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_ghost_story_cinema_v1_checkpoint_20261130.json) | checkpoint | n.d. |
 | [queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gijsbrechts_reverse_cinema_v353_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_gijsbrechts_reverse_critico_v359_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gijsbrechts_reverse_critico_v359_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_gijsbrechts_reverse_critico_v359_dispatch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_gijsbrechts_reverse_critico_v359_dispatch.json) | supporto | n.d. |

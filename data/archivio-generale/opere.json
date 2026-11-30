@@ -1,16 +1,16 @@
 {
   "schema": "artvision-master-registry-v1",
-  "generated_at": "2026-11-30T08:45:27+00:00",
+  "generated_at": "2026-11-30T08:46:30+00:00",
   "site_state": "live_api",
   "stats": {
     "works": 118,
-    "render_documented_slots": 158,
-    "not_documented_slots": 214,
+    "render_documented_slots": 159,
+    "not_documented_slots": 213,
     "site_items": 568,
     "site_cloudflare": 557,
     "site_unavailable": 11,
     "possible_site_matches": 44,
-    "queue_files": 235,
+    "queue_files": 236,
     "literary_dossiers": 19,
     "history_candidates": 12,
     "research_100": 100,
@@ -6874,13 +6874,14 @@
       "artist": "Walter MacEwen",
       "year": "",
       "museum": "",
-      "object_id": "",
+      "object_id": "1923.416",
       "lanes": [
         "checkpoint"
       ],
       "sources": [
         "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json",
-        "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json"
+        "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json",
+        "queue/artvision_ghost_story_cinema_v1_checkpoint_20261130.json"
       ],
       "variants": {
         "critico_standard": {
@@ -6901,8 +6902,15 @@
           "site_candidates": []
         },
         "cinema_standard": {
-          "state": "non_documentato",
-          "evidence": [],
+          "state": "render_documentato",
+          "evidence": [
+            {
+              "source": "queue/artvision_ghost_story_cinema_v1_checkpoint_20261130.json",
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING",
+              "classification": "render_documentato",
+              "sha256": "92b196c6cfce1d6687c681f89e79ba1f89f27194efc13001dd4d1448256f7c31"
+            }
+          ],
           "site_candidates": []
         },
         "cinema_museum": {
@@ -6924,10 +6932,9 @@
       "four_by_one_target": true,
       "missing_variants": [
         "critico_museum",
-        "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 1,
+      "render_documented": 2,
       "site_playback_verified": false,
       "published_confirmed": false
     },

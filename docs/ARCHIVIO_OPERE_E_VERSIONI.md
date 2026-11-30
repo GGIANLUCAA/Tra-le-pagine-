@@ -116,7 +116,7 @@ Questi stati non implicano pubblicazione né playback.
 | Utagawa Hiroshige | Plum Garden at Kameido | ? | — | — | — | — | Non abbinato |
 | Utagawa Hiroshige; Vincent van Gogh | Japan Through Van Gogh | ? | — | — | — | — | Non abbinato |
 | Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | 1896 | — | — | — | — | Non abbinato |
-| Walter MacEwen | The Ghost Story | ? | D | — | — | — | Non abbinato |
+| Walter MacEwen | The Ghost Story | ? | D | — | D | — | Non abbinato |
 | William Blake | The Ghost of a Flea | 1819–1820 | D | D | D | D | Possibili 3 |
 | William Blake | The Great Red Dragon and the Woman Clothed with the Sun | ? | — | — | — | — | Non abbinato |
 | William Holbrook Beard | The Bulls and Bears | 1879 | — | — | — | — | Non abbinato |
@@ -1243,7 +1243,7 @@ Questi stati non implicano pubblicazione né playback.
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: render_documentato; prove: queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five [RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING]
 - critico_museum: non_documentato; prove: nessuna
-- cinema_standard: non_documentato; prove: nessuna
+- cinema_standard: render_documentato; prove: queue/artvision_ghost_story_cinema_v1_checkpoint_20261130.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### William Blake — The Ghost of a Flea
