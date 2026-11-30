@@ -75,6 +75,21 @@ class RunnerTests(unittest.TestCase):
         requests=self.root/'reviews';requests.mkdir()
         current=r.load_state(self.workspace/'state.json')['jobs']['test-one']
         request={'item_id':'test-one','video_sha256':'wrong','recipe_sha256':current['recipe_sha256'],'reviews':json.loads(reviews.read_text())}
+        # Direct CLI qualification must be bound to the exact review as well.
+        good={**request,'video_sha256':current['video_sha256']}
+        unbound=good['reviews']
+        missing={k:v for k,v in good.items() if k!='video_sha256'}
+        invalid=[request,{**good,'item_id':'different-item'},{**good,'recipe_sha256':'wrong'},unbound,missing,[]]
+        for bad in invalid:
+            with self.subTest(review=bad):
+                write_json(requests/'one.json',bad)
+                before=(self.workspace/'state.json').read_bytes()
+                ledger=self.workspace/'ledger.json'
+                ledger_before=ledger.read_bytes() if ledger.exists() else None
+                with self.assertRaisesRegex(ValueError,'Revisione non legata agli hash'):
+                    r.qualify(self.workspace,'test-one',requests/'one.json')
+                self.assertEqual((self.workspace/'state.json').read_bytes(),before)
+                self.assertEqual(ledger.read_bytes() if ledger.exists() else None,ledger_before)
         write_json(requests/'one.json',request)
         self.assertEqual(r.apply_reviews(self.workspace,requests,None)[0]['status'],'not_applied')
         request['video_sha256']=current['video_sha256'];write_json(requests/'one.json',request)
