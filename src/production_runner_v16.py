@@ -176,7 +176,10 @@ def run_locked(queue_file,workspace,fallback_state,timeout):
         try:
             project_file=inside(job['project_file']);project=read_json(project_file)
             from artvision_social_preflight_v3 import require as require_viral_first
-            require_viral_first(project,project_file,ROOT)
+            viral=require_viral_first(project,project_file,ROOT)
+            if viral:
+                from scripts.artvision_new_work_guard_v3 import require as require_new_work
+                require_new_work(ROOT,project['work_id'],project['topic'],project.get('artist'))
             files=inputs(job);sig=fingerprint(job,files)
         except Exception as exc:blocked.append({'id':ident,'reason':str(exc)});continue
         old=state['jobs'].get(ident,{})
