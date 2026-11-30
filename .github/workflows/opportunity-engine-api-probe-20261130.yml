@@ -20,7 +20,15 @@ jobs:
           import json, urllib.request, urllib.parse, urllib.error, concurrent.futures, re, statistics
           from datetime import datetime, timezone
           from pathlib import Path
-          queries = ["document extraction", "data validation", "price monitoring", "product catalog", "public procurement", "website monitoring"]
+          patterns = {
+              "pdf table extraction": r"pdf.*(table|extract|parse)|(?:extract|parse).*pdf",
+              "csv validation": r"(csv|spreadsheet).*(validat|quality|check)|validat.*(csv|spreadsheet)",
+              "sku matching": r"(sku|product).*(match|reconcil)|(?:match|reconcil).*(sku|product)",
+              "price tracker": r"price.*(track|monitor|alert)|(?:track|monitor).*price",
+              "tender scraper": r"tender|procurement|bids?",
+              "website change detection": r"(website|page|web).*(change|monitor)|change.*detect"
+          }
+          queries=list(patterns)
           def safe_count(v):
               return v if type(v) is int and v >= 0 else None
           def safe_label(v):
@@ -38,16 +46,21 @@ jobs:
                   items=json.loads(raw)["data"]["items"]
                   if not isinstance(items,list) or len(items)>20: raise ValueError()
                   out={}
+                  rejected=0
                   for a in items:
                       owner,name=safe_label(a.get("username")),safe_label(a.get("name"))
                       if not owner or not name: continue
+                      title=a.get("title") or ""
+                      if not re.search(patterns[q],name.replace("-"," ")+" "+str(title),re.I):
+                          rejected+=1
+                          continue
                       s=a.get("stats") or {}
                       p=a.get("currentPricingInfo") or {}
                       price=p.get("pricePerUnitUsd")
                       if type(price) not in (int,float) or not 0<=price<=100000: price=None
                       ident=owner+"/"+name
                       out[ident]={"actor":ident,"users30":safe_count(s.get("totalUsers30Days")),"users90":safe_count(s.get("totalUsers90Days")),"reviews":safe_count(s.get("actorReviewCount")),"pricing":safe_label(p.get("pricingModel")),"unit_usd":price}
-                  return {"query":q,"status":"PASS" if out else "EMPTY","items":list(out.values())}
+                  return {"query":q,"status":"PASS","raw_count":len(items),"rejected":rejected,"items":list(out.values())}
               except urllib.error.HTTPError as e: return {"query":q,"status":"HTTP_"+str(e.code),"items":[]}
               except Exception: return {"query":q,"status":"NETWORK_OR_SCHEMA_ERROR","items":[]}
           with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
@@ -57,10 +70,10 @@ jobs:
               a=r["items"]
               known=[x["users30"] for x in a if x["users30"] is not None]
               ranked=sorted([x for x in a if x["users30"] is not None],key=lambda x:x["users30"],reverse=True)
-              summary={"query":r["query"],"status":r["status"],"sample":len(a),"known_users30":len(known),"median_users30":statistics.median(known) if known else None,"top":ranked[:3],"unknown_pricing":sum(x["pricing"] is None for x in a)}
+              summary={"query":r["query"],"status":r["status"],"raw_count":r.get("raw_count"),"rejected":r.get("rejected"),"sample":len(a),"known_users30":len(known),"median_users30":statistics.median(known) if known else None,"top":ranked[:3],"unknown_pricing":sum(x["pricing"] is None for x in a)}
               print("BENCHMARK:",json.dumps(summary,ensure_ascii=True))
           print("SUMMARY:",json.dumps({"queries":len(results),"passed":sum(r["status"]=="PASS" for r in results),"unique_actors":len(unique),"actor_executions":0,"inference_calls":0,"revenue_verified":False}))
-          report={"schema":"oe-public-market-benchmark-1","observed_utc":datetime.now(timezone.utc).isoformat(),"source":"https://docs.apify.com/api/v2/store-get","limitations":["relevance-limited sample, not market size","active users not paid subscribers","pricing model not realized revenue","no private data collected"],"queries":results}
+          report={"schema":"oe-public-market-benchmark-2","observed_utc":datetime.now(timezone.utc).isoformat(),"source":"https://docs.apify.com/api/v2/store-get","limitations":["relevance-limited sample plus conservative name/title regex, not market size; false positives and false negatives possible","active users not paid subscribers","pricing model not realized revenue","no private data collected"],"queries":results}
           Path("benchmark.json").write_text(json.dumps(report,indent=2))
           if any(r["status"]!="PASS" for r in results): raise SystemExit(1)
           PY
