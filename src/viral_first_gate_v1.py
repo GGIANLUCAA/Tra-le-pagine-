@@ -9,8 +9,10 @@ import json
 
 try:
     from .benchmark_context_v1 import context
+    from .viral_first_application_v1 import extend_plan, validate_application, brief_context
 except ImportError:
     from benchmark_context_v1 import context
+    from viral_first_application_v1 import extend_plan, validate_application, brief_context
 
 AREAS = (
     "subject", "first_frame", "hook", "direction_camera", "narrative",
@@ -25,14 +27,14 @@ def text(value):
 
 
 def new_plan():
-    return {
+    return extend_plan({
         "schema": "viral-first-plan-v1", "benchmark_format": "",
         "snapshot_date": "", "selected_topic": "", "audience": "",
         "viewer_promise": "", "payoff": "", "candidates": [],
         "decisions": {key: {"choice": "", "reason": "", "evidence_ids": [],
                             "test": ""} for key in AREAS},
         "measurement": {"metric": "", "comparison": "", "window": ""},
-    }
+    })
 
 
 def validate(project, cache):
@@ -113,4 +115,11 @@ def check(project, cache_path=CACHE):
         data = json.loads(Path(cache_path).read_text(encoding="utf-8"))
     except (OSError, ValueError, UnicodeError):
         return ["VIRAL_FIRST_CACHE_UNAVAILABLE"]
-    return validate(project, data)
+    return validate(project, data) + validate_application(project, data)
+
+
+def decision_context(kind, cache_path=CACHE):
+    formats = {"artvision_cinema": ("cinema_standard", "cinema_museum"),
+               "artvision_critico": ("critico_standard", "critico_museum")}
+    data = json.loads(Path(cache_path).read_text(encoding="utf-8"))
+    return {fmt: brief_context(data, fmt) for fmt in formats[kind]}
