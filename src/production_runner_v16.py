@@ -276,7 +276,10 @@ def qualify(workspace,ident,review_file):
             # Il V21 non dichiara MAI da solo la pubblicazione pronta.
             # La qualifica tecnica avviene dopo revisione editoriale V16 gia prevista.
 
-        receipt={'item_id':ident,'content_key':row['content_key'],'day':batch.today(),'video_file':row['video_file'],'recipe_file':row['recipe_file'],'reviews':(lambda x:x.get('reviews',x))(read_json(review_file))}
+        review=read_json(review_file)
+        if not isinstance(review,dict) or review.get('item_id')!=ident or review.get('video_sha256')!=row['video_sha256'] or review.get('recipe_sha256')!=row['recipe_sha256'] or not isinstance(review.get('reviews'),dict):
+            raise ValueError('Revisione non legata agli hash del master corrente')
+        receipt={'item_id':ident,'content_key':row['content_key'],'day':batch.today(),'video_file':row['video_file'],'recipe_file':row['recipe_file'],'reviews':review['reviews']}
         ledger_path=workspace/'ledger.json';ledger=batch.record(batch.ledger_or_empty(ledger_path),receipt);write_json(ledger_path,ledger)
         row['status']='qualified';row['qualified_day']=receipt['day'];row['qualified_utc']=stamp();row['review']='passed_agent_declaration';write_json(statefile,state)
 
