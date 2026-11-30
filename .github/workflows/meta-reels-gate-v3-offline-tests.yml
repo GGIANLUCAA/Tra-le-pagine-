@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'tools/meta_reels_gate_v3.py'
+      - 'tools/artvision_music_recommend_p0.py'
+      - 'tests/test_artvision_music_recommend_p0.py'
+      - 'queue/audio_calmant_replacement_p0_20261130.json'
       - 'tools/meta_reels_captions_v3.py'
       - 'tools/meta_reels_caption_d1_v3.py'
       - 'integrations/meta-reels-v3/ledger-captions-v1.sql'
@@ -57,4 +60,6 @@ jobs:
         with:
           python-version: '3.11'
       - name: Run pure offline gate regression tests (no secrets or Meta calls)
-        run: python -m unittest discover -s tests -p 'test_meta_reels_*_v3.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_meta_reels_*_v3.py' -v
+          python -m unittest discover -s tests -p 'test_artvision_music_recommend_p0.py' -v
