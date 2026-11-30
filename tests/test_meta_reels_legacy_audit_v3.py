@@ -31,4 +31,23 @@ class TestLegacyAudit(unittest.TestCase):
         r=audit(Reader(),lambda _:a)
         for flag in ("AUDIO_TOO_QUIET","AUDIO_PEAK_REVIEW","OPENING_QUIET_REVIEW","LONG_QUIET_REVIEW"):
             self.assertIn(flag,r["rows"][0]["findings"])
+    def test_lookup_failure_keeps_coverage(self):
+        reader=Reader()
+        original=reader.get
+        def get(pid,fields):
+            if pid=="p1":raise RuntimeError("unavailable")
+            return original(pid,fields)
+        reader.get=get
+        report=audit(reader,lambda _:good())
+        self.assertEqual(report["unresolved_post_ids"],["p1"])
+        self.assertEqual(report["reel_edge_ids_not_matched"],["1"])
+        self.assertEqual(len(report["rows"]),1)
+        self.assertEqual(report["rows"][0]["video_id"],"2")
+    def test_watch_permalink(self):
+        reader=Reader()
+        reader.get=lambda pid,fields:dict(permalink_url="https://www.facebook.com/watch/?v="+pid[-1],is_published=True)
+        report=audit(reader,lambda _:good())
+        self.assertEqual(len(report["rows"]),2)
+        self.assertEqual(report["unresolved_post_ids"],[])
+        self.assertEqual(report["reel_edge_ids_not_matched"],[])
 if __name__=="__main__":unittest.main()
