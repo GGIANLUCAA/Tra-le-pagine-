@@ -98,6 +98,21 @@ def calendar_gate(expected, rows, complete):
     except (KeyError,TypeError,ValueError,OverflowError): e.append("CALENDAR_UNKNOWN")
     return result(e)
 
+def media_audio_gate(tech,fmt):
+    """Use actual export measurements, not self-reported manifest values."""
+    errors=[];warnings=[]
+    keys=("lufs","peak","opening_quiet_seconds","longest_quiet_seconds")
+    if any(type(tech.get(k)) not in (int,float) or not math.isfinite(tech[k]) for k in keys):
+        return result(["AUDIO_MEASUREMENT_HOLD"])
+    if tech["peak"]>-1.5:errors.append("EXPORT_AUDIO_PEAK_HOLD")
+    if fmt in ("cinema","critico") and tech["lufs"]<-22:
+        errors.append("EXPORT_AUDIO_TOO_QUIET_HOLD")
+    if fmt in ("cinema","critico") and not -16<=tech["lufs"]<=-14:
+        warnings.append("EXPORT_AUDIO_TARGET_REVIEW")
+    if tech["opening_quiet_seconds"]>=1.5:warnings.append("OPENING_QUIET_REVIEW")
+    if tech["longest_quiet_seconds"]>=3:warnings.append("LONG_QUIET_INTERVAL_REVIEW")
+    return result(errors,warnings)
+
 def post_gate(expected, observed):
     e=[]; w=[]
     for key in ("post_id","video_id","caption","title"):
@@ -113,6 +128,15 @@ def post_gate(expected, observed):
         if float(observed["served_true_peak"])>-1.5: w.append("POST_AUDIO_PEAK_REVIEW")
         if abs(float(observed["served_lra"])-float(expected["master_lra"]))>4: w.append("POST_AUDIO_DYNAMICS_REVIEW")
     except (KeyError,TypeError,ValueError): w.append("POST_AUDIO_MEASUREMENT_UNKNOWN")
+    q=observed.get("served_opening_quiet_seconds")
+    l=observed.get("served_longest_quiet_seconds")
+    if type(q) not in (int,float) or not math.isfinite(q) or type(l) not in (int,float) or not math.isfinite(l):
+        w.append("POST_AUDIO_SILENCE_MEASUREMENT_UNKNOWN")
+    else:
+        if q>=1.5:w.append("POST_OPENING_QUIET_REVIEW")
+        if l>=3:w.append("POST_LONG_QUIET_INTERVAL_REVIEW")
+    if type(observed.get("served_lufs")) in (int,float) and observed["served_lufs"]<-22:
+        w.append("POST_AUDIO_TOO_QUIET_REVIEW")
     for key in ("human_playback_verified","territory_verified","monetization_verified","recommendation_eligibility_verified"):
         if observed.get(key) is not True: w.append(key.upper()+"_PENDING")
     return result(e,w)
