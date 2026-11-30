@@ -1,6 +1,6 @@
 import copy
 import unittest
-from tools.meta_reels_gate_v3 import manifest_gate,finish_gate,calendar_gate,post_gate,PASS,HOLD,PAGE
+from tools.meta_reels_gate_v3 import manifest_gate,finish_gate,calendar_gate,post_gate,media_audio_gate,PASS,HOLD,PAGE
 
 NOW="2026-11-29T19:00:00+01:00"
 WHEN="2026-11-29T19:45:00+01:00"
@@ -84,4 +84,31 @@ class TestGate(unittest.TestCase):
     def test_bad_finish_types(self):
         self.assertEqual(finish_gate(self.m,self.scan,dict(self.s,finish_attempt_count=False),self.l)["decision"],HOLD)
         self.assertEqual(finish_gate(self.m,dict(self.scan,id=None),self.s,self.l)["decision"],HOLD)
+class TestMeasuredAudio(unittest.TestCase):
+    def tech(self,**changes):
+        return dict(dict(lufs=-15.5,peak=-2,opening_quiet_seconds=0,longest_quiet_seconds=0),**changes)
+    def test_healthy(self):
+        self.assertEqual(media_audio_gate(self.tech(),"cinema"),{"decision":PASS,"errors":[],"warnings":[]})
+    def test_peak_and_severe_quiet_hold(self):
+        self.assertIn("EXPORT_AUDIO_PEAK_HOLD",media_audio_gate(self.tech(peak=-1.09),"cinema")["errors"])
+        self.assertIn("EXPORT_AUDIO_TOO_QUIET_HOLD",media_audio_gate(self.tech(lufs=-23),"critico")["errors"])
+    def test_opening_is_review_not_automatic_rejection(self):
+        r=media_audio_gate(self.tech(lufs=-16.72,opening_quiet_seconds=1.754,longest_quiet_seconds=1.754),"cinema")
+        self.assertEqual(r["decision"],PASS)
+        self.assertIn("OPENING_QUIET_REVIEW",r["warnings"])
+        self.assertIn("EXPORT_AUDIO_TARGET_REVIEW",r["warnings"])
+    def test_missing_and_nonfinite_measurements_hold(self):
+        for v in (None,float("nan"),float("inf"),False):
+            self.assertEqual(media_audio_gate(self.tech(lufs=v),"cinema")["decision"],HOLD)
+    def test_raw_silence_parser(self):
+        from tools.meta_reels_live_quality_v3 import silence_report
+        log="silence_start: 0\nsilence_end: 1.754167 | silence_duration: 1.754167\nsilence_start: 8"
+        s=silence_report(log,12)
+        self.assertEqual(s["opening_quiet_seconds"],1.754)
+        self.assertEqual(s["longest_quiet_seconds"],4)
+        self.assertEqual(s["quiet_intervals"],[[0,1.754],[8,12]])
+    def test_no_silence(self):
+        from tools.meta_reels_live_quality_v3 import silence_report
+        self.assertEqual(silence_report("",44)["longest_quiet_seconds"],0)
+
 if __name__=="__main__":unittest.main()
