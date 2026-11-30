@@ -1,4 +1,4 @@
-name: Opportunity Engine - Apify read-only smoke test
+name: Opportunity Engine - public market benchmark
 on:
   push:
     branches: ['integrations/opportunity-engine-api-probe-20261130']
@@ -8,79 +8,67 @@ concurrency:
   group: opportunity-engine-apify-one-shot
   cancel-in-progress: false
 jobs:
-  probe:
+  benchmark:
     if: github.repository == 'GGIANLUCAA/Tra-le-pagine-' && github.ref == 'refs/heads/integrations/opportunity-engine-api-probe-20261130'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
-      - name: Apify read-only, no Actor execution
+      - name: Bounded public catalog research, no credentials or Actor execution
         shell: bash
-        env:
-          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
         run: |
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.error
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self, *args, **kwargs): return None
-          opener = urllib.request.build_opener(NoRedirect(), urllib.request.ProxyHandler({}))
-          token = os.environ.get("APIFY_API_TOKEN", "")
-          def probe(url, token=None, mode="account"):
-              headers = {"Accept":"application/json","User-Agent":"OpportunityEngine/0.8"}
-              if token: headers["Authorization"] = "Bearer " + token
+          import json, urllib.request, urllib.parse, urllib.error, concurrent.futures, re, statistics
+          from datetime import datetime, timezone
+          from pathlib import Path
+          queries = ["document extraction", "data validation", "price monitoring", "product catalog", "public procurement", "website monitoring"]
+          def safe_count(v):
+              return v if type(v) is int and v >= 0 else None
+          def safe_label(v):
+              return v if isinstance(v,str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,120}",v) else None
+          def search(q):
+              url="https://api.apify.com/v2/store?"+urllib.parse.urlencode({"search":q,"limit":20,"responseFormat":"full"})
               try:
-                  req = urllib.request.Request(url, headers=headers, method="GET")
-                  with opener.open(req, timeout=12) as res:
-                      body = res.read(1000001)
-                      if len(body) > 1000000: return "RESPONSE_LIMIT"
-                      obj = json.loads(body)
-                      data = obj.get("data")
-                      if not isinstance(data, dict): return "INVALID_SCHEMA"
-                      if mode == "store" and not isinstance(data.get("items"), list): return "INVALID_SCHEMA"
-                      return "PASS_METADATA_ONLY" if mode == "account" else "PASS_PUBLIC_CATALOG_COUNT_" + str(len(data["items"]))
-              except urllib.error.HTTPError as e: return "HTTP_" + str(e.code)
-              except Exception: return "NETWORK_OR_PARSE_ERROR"
-          auth = probe("https://api.apify.com/v2/users/me", token) if token else "MISSING_SECRET"
-          catalog = probe("https://api.apify.com/v2/store?limit=3", mode="store")
-          print("APIFY_AUTH:", auth)
-          print("APIFY_PUBLIC_STORE:", catalog)
-          print("NO_ACTOR_RUNS_NO_RAW_RESPONSES_NO_ACCOUNT_DETAILS")
-          if auth != "PASS_METADATA_ONLY" or not catalog.startswith("PASS_PUBLIC_CATALOG_COUNT_"):
-              raise SystemExit(1)
+                  req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"OpportunityEngine/benchmark"},method="GET")
+                  class NoRedirect(urllib.request.HTTPRedirectHandler):
+                      def redirect_request(self,*a,**kw): return None
+                  opener=urllib.request.build_opener(NoRedirect(),urllib.request.ProxyHandler({}))
+                  with opener.open(req,timeout=15) as res:
+                      raw=res.read(3000001)
+                  if len(raw)>3000000: return {"query":q,"status":"RESPONSE_LIMIT","items":[]}
+                  items=json.loads(raw)["data"]["items"]
+                  if not isinstance(items,list) or len(items)>20: raise ValueError()
+                  out={}
+                  for a in items:
+                      owner,name=safe_label(a.get("username")),safe_label(a.get("name"))
+                      if not owner or not name: continue
+                      s=a.get("stats") or {}
+                      p=a.get("currentPricingInfo") or {}
+                      price=p.get("pricePerUnitUsd")
+                      if type(price) not in (int,float) or not 0<=price<=100000: price=None
+                      ident=owner+"/"+name
+                      out[ident]={"actor":ident,"users30":safe_count(s.get("totalUsers30Days")),"users90":safe_count(s.get("totalUsers90Days")),"reviews":safe_count(s.get("actorReviewCount")),"pricing":safe_label(p.get("pricingModel")),"unit_usd":price}
+                  return {"query":q,"status":"PASS" if out else "EMPTY","items":list(out.values())}
+              except urllib.error.HTTPError as e: return {"query":q,"status":"HTTP_"+str(e.code),"items":[]}
+              except Exception: return {"query":q,"status":"NETWORK_OR_SCHEMA_ERROR","items":[]}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              results=list(pool.map(search,queries))
+          unique={a["actor"] for r in results for a in r["items"]}
+          for r in results:
+              a=r["items"]
+              known=[x["users30"] for x in a if x["users30"] is not None]
+              ranked=sorted([x for x in a if x["users30"] is not None],key=lambda x:x["users30"],reverse=True)
+              summary={"query":r["query"],"status":r["status"],"sample":len(a),"known_users30":len(known),"median_users30":statistics.median(known) if known else None,"top":ranked[:3],"unknown_pricing":sum(x["pricing"] is None for x in a)}
+              print("BENCHMARK:",json.dumps(summary,ensure_ascii=True))
+          print("SUMMARY:",json.dumps({"queries":len(results),"passed":sum(r["status"]=="PASS" for r in results),"unique_actors":len(unique),"actor_executions":0,"inference_calls":0,"revenue_verified":False}))
+          report={"schema":"oe-public-market-benchmark-1","observed_utc":datetime.now(timezone.utc).isoformat(),"source":"https://docs.apify.com/api/v2/store-get","limitations":["relevance-limited sample, not market size","active users not paid subscribers","pricing model not realized revenue","no private data collected"],"queries":results}
+          Path("benchmark.json").write_text(json.dumps(report,indent=2))
+          if any(r["status"]!="PASS" for r in results): raise SystemExit(1)
           PY
-      - name: Core AI metadata probes only
+      - name: Archive public benchmark only
         if: always()
-        shell: bash
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY2: ${{ secrets.GEMINI_API_KEY2 }}
-          GROQ: ${{ secrets.GROQ }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-          NVIDIABUILDAUTOGEN36: ${{ secrets.NVIDIABUILDAUTOGEN36 }}
-          OPENRUTER2: ${{ secrets.OPENRUTER2 }}
-          OPENRUTER3: ${{ secrets.OPENRUTER3 }}
-        run: |
-          python3 - <<'PY'
-          import os, json, concurrent.futures, urllib.request, urllib.error
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self, *args, **kwargs): return None
-          specs = [["GEMINI_API_KEY","https://generativelanguage.googleapis.com/v1beta/models","x-goog-api-key","","models","list"],["GEMINI_API_KEY2","https://generativelanguage.googleapis.com/v1beta/models","x-goog-api-key","","models","list"],["GROQ","https://api.groq.com/openai/v1/models","Authorization","Bearer ","data","list"],["HF_TOKEN","https://huggingface.co/api/whoami-v2","Authorization","Bearer ","name","str"],["NVIDIA_API_KEY","https://integrate.api.nvidia.com/v1/models","Authorization","Bearer ","data","list"],["NVIDIABUILDAUTOGEN36","https://integrate.api.nvidia.com/v1/models","Authorization","Bearer ","data","list"],["OPENRUTER2","https://openrouter.ai/api/v1/key","Authorization","Bearer ","data","dict"],["OPENRUTER3","https://openrouter.ai/api/v1/key","Authorization","Bearer ","data","dict"]]
-          def check(s):
-              name, url, header, prefix, field, kind = s
-              key = os.environ.get(name, "")
-              if not key: return name, "MISSING_SECRET"
-              try:
-                  req = urllib.request.Request(url, headers={header:prefix+key,"Accept":"application/json","User-Agent":"OpportunityEngine/0.8"}, method="GET")
-                  op = urllib.request.build_opener(NoRedirect(),urllib.request.ProxyHandler({}))
-                  with op.open(req,timeout=12) as res:
-                      raw = res.read(2000001)
-                      if len(raw)>2000000: return name,"RESPONSE_LIMIT"
-                      obj = json.loads(raw)
-                      ok = isinstance(obj,dict) and isinstance(obj.get(field),{"list":list,"str":str,"dict":dict}[kind])
-                      return name, "PASS_METADATA_ONLY" if ok else "INVALID_SCHEMA"
-              except urllib.error.HTTPError as e: return name,"HTTP_"+str(e.code)
-              except Exception: return name,"NETWORK_OR_PARSE_ERROR"
-          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-              for name,status in pool.map(check,specs): print("CORE_PROBE:",name,status)
-          print("CORE_METADATA_ONLY_NO_INFERENCE_NO_RAW_RESPONSES")
-          PY
+        uses: actions/upload-artifact@v4
+        with:
+          name: opportunity-public-benchmark
+          path: benchmark.json
+          retention-days: 7
+          if-no-files-found: error
