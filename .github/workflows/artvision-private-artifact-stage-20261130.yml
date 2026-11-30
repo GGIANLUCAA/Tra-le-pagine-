@@ -4,11 +4,37 @@ on:
     branches: [main]
     paths: ['.github/workflows/artvision-private-artifact-stage-20261130.yml']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      source_run:
+        type: string
+        required: true
+      artifact_name:
+        type: string
+        required: true
+      filename:
+        type: string
+        required: true
+      work:
+        type: string
+        required: true
+      sha256:
+        type: string
+        required: true
+      byte_count:
+        type: number
+        required: true
+      allow_create:
+        type: boolean
+        default: false
+    secrets:
+      ARTVISION_CLOUDFLARE_API_TOKEN:
+        required: true
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: artvision-private-artifact-stage-20261130
+  group: artvision-private-r2-stage
   cancel-in-progress: false
 jobs:
   stage:
@@ -18,68 +44,38 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      SRC_RUN: ${{ inputs.source_run || '46466064324' }}
+      SRC_ARTIFACT: ${{ inputs.artifact_name || 'ARTVISION_CORDELIA_2013_261_PRIVATE_REVIEW_V1' }}
+      SRC_FILE: ${{ inputs.filename || 'CORDELIA_FULLHD_PRIVATE_REVIEW.mp4' }}
+      WORK: ${{ inputs.work || 'cordelia' }}
+      SHA256: ${{ inputs.sha256 || '4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef' }}
+      BYTES: ${{ inputs.byte_count || 23791449 }}
+      ALLOW_CREATE: ${{ inputs.allow_create && 'true' || 'false' }}
+      LEGACY_CORDELIA: ${{ inputs.source_run && 'false' || 'true' }}
     steps:
-      - name: Recover immutable existing artifact
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test fail-closed storage logic offline
+        run: python3 -m unittest discover -s tests -p test_artvision_private_r2_stage_v1.py -v
+      - name: Validate source identity and download only existing successful artifact
         run: |
+          set -euo pipefail
+          [[ "$SRC_RUN" =~ ^[0-9]+$ ]]
+          [[ "$SRC_ARTIFACT" =~ ^[a-zA-Z0-9_.-]+$ ]]
+          [[ "$SRC_FILE" =~ ^[a-zA-Z0-9_.-]+\.mp4$ ]]
+          [[ "$WORK" =~ ^[a-z0-9][a-z0-9-]{0,79}$ ]]
+          [[ "$SHA256" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SRC_RUN" --jq '.conclusion+" "+.head_branch' | grep -Fx 'success main'
           mkdir -p stage
-          gh run download 46466064324 --repo "$GITHUB_REPOSITORY" --name ARTVISION_CORDELIA_2013_261_PRIVATE_REVIEW_V1 --dir stage
-      - name: Reuse existing authorized Cloudflare token and verify exact private transfer
+          gh run download "$SRC_RUN" --repo "$GITHUB_REPOSITORY" --name "$SRC_ARTIFACT" --dir stage
+      - name: Verify private object and exact readback
         run: |
-          python3 - <<'PY'
-          import hashlib,json,os,urllib.request,urllib.error,urllib.parse
-          from pathlib import Path
-          token=os.environ.get('ARTVISION_CLOUDFLARE_API_TOKEN','').strip()
-          assert token,'EXISTING_SECRET_NOT_PRESENT'
-          print('::add-mask::'+token,flush=True)
-          expected='4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef'
-          data=Path('stage/CORDELIA_FULLHD_PRIVATE_REVIEW.mp4').read_bytes()
-          assert len(data)==23791449 and hashlib.sha256(data).hexdigest()==expected,'SOURCE_INTEGRITY'
-          base='https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/'
-          key='facebook-staging/20261130/cordelia-'+expected+'.mp4'
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self,*a,**k): return None
-          opener=urllib.request.build_opener(NoRedirect())
-          def request(path,method='GET',body=None,limit=1048576):
-              headers={'Authorization':'Bearer '+token,'User-Agent':'ArtVision-Private-Stage/1.0','Accept':'*/*'}
-              if body is not None: headers['Content-Type']='application/octet-stream'
-              req=urllib.request.Request(base+path,data=body,headers=headers,method=method)
-              try:
-                  with opener.open(req,timeout=100) as res:
-                      return res.status,res.read(limit+1)
-              except urllib.error.HTTPError as e:
-                  print('HTTP_STATUS',method,e.code,flush=True)
-                  return e.code,b''
-          def api(path):
-              status,raw=request(path)
-              assert status==200,'R2_METADATA_HTTP_'+str(status)
-              obj=json.loads(raw)
-              assert obj.get('success') is True,'R2_METADATA_NOT_CONFIRMED'
-              return obj['result']
-          managed=api('domains/managed')
-          custom=api('domains/custom')
-          assert managed.get('enabled') is False and custom.get('domains')==[],'BUCKET_PRIVACY_NOT_VERIFIED'
-          print('PRIVATE_BUCKET_CONFIRMED',flush=True)
-          status,old=request('objects/'+key,limit=len(data))
-          created=False
-          if status==200:
-              assert len(old)==len(data) and hashlib.sha256(old).hexdigest()==expected,'EXISTING_OBJECT_MISMATCH'
-          elif status==404:
-              listed=api('objects?'+urllib.parse.urlencode({'prefix':key,'per_page':20}))
-              rows=listed if isinstance(listed,list) else listed.get('objects',[])
-              assert isinstance(rows,list) and not rows,'OBJECT_EXISTENCE_AMBIGUOUS'
-              status,raw=request('objects/'+key,'PUT',data)
-              assert status==200,'PUT_UNCONFIRMED_NO_RETRY'
-              obj=json.loads(raw)
-              assert obj.get('success') is True,'PUT_UNCONFIRMED_NO_RETRY'
-              created=True
-          else:
-              raise RuntimeError('OBJECT_READ_HTTP_'+str(status))
-          status,readback=request('objects/'+key,limit=len(data))
-          assert status==200 and len(readback)==len(data) and hashlib.sha256(readback).hexdigest()==expected,'READBACK_MISMATCH'
-          report={'private_stage':'VERIFIED','bytes':len(data),'sha256':expected,'new_upload':created,'bucket_public':False,'meta_writes':0,'release_eligible':False}
-          Path('stage_receipt.json').write_text(json.dumps(report,indent=2))
-          print(json.dumps(report),flush=True)
-          PY
+          set -euo pipefail
+          flags=()
+          [[ "$ALLOW_CREATE" != true ]] || flags+=(--allow-create)
+          [[ "$LEGACY_CORDELIA" != true ]] || flags+=(--legacy-cordelia)
+          python3 tools/artvision_private_r2_stage_v1.py --file "stage/$SRC_FILE" --work "$WORK" --sha256 "$SHA256" --bytes "$BYTES" --receipt stage_receipt.json "${flags[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
