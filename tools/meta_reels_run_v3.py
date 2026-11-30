@@ -41,6 +41,12 @@ def bundle(path,approved_sha):
     file_check(master,m["master_sha256"])
     tech=analyze_media(root/"reel.mp4")
     if not tech["full_decode"] or not tech["audio_present"] or tech["video_codec"]!="h264" or tech["audio_codec"]!="aac" or abs(tech["width"]/tech["height"]-9/16)>.01:raise Hold("TECH_QA_HOLD")
+    if m.get("format")=="critico" or m.get("subtitle_sha256") is not None:
+        from tools.meta_reels_captions_v3 import validate_bundle
+        try:
+            count=validate_bundle(root,m,int(tech["duration"]*1000))
+        except (ValueError,OSError):raise Hold("SUBTITLE_BUNDLE_HOLD") from None
+        print("SUBTITLE_BUNDLE_VALIDATED",count,flush=True)
     audio_gate=media_audio_gate(tech,m.get("format"))
     if audio_gate["decision"]!="PASS":raise Hold("AUDIO_HOLD:"+",".join(audio_gate["errors"]))
     print("AUDIO_QA",",".join(audio_gate["warnings"]) or "NO_REVIEW_FLAGS",flush=True)
