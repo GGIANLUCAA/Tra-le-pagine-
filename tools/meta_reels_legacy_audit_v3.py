@@ -17,17 +17,27 @@ def audit(reader,inspect=None):
                 return analyze_media(p)
     inv=reader.inventory()
     reel_ids={str(r["id"]) for r in inv["video_reels"]}
-    rows=[];unmatched=0
+    rows=[];unmatched=0;unresolved=[];seen=set();non_reel_posts=0
     for p in inv["published_posts"]:
         pid=str(p["id"])
-        post=reader.get(pid,"id,permalink_url,is_published")
-        match=re.search(r"/reel/(\d+)(?:/|$)",post.get("permalink_url",""))
-        if not match:
-            continue
-        vid=match[1]
-        if vid not in reel_ids or post.get("is_published") is not True:
-            unmatched+=1;continue
-        row={"video_id":vid,"post_id":pid,"findings":[],"state":"REVIEW_REQUIRED"}
+        try:
+            post=reader.get(pid,"id,permalink_url,is_published")
+            permalink=post.get("permalink_url") or ""
+            match=re.search(r"/(?:reel|videos)/(\d+)(?:/|$|\?)",permalink)
+            if not match:
+                match=re.search(r"[?&]v=(\d+)(?:&|$)",permalink)
+            if not match:
+                non_reel_posts+=1;continue
+            vid=match[1]
+            if vid not in reel_ids or post.get("is_published") is not True:
+                unmatched+=1;unresolved.append(pid);continue
+        except Exception:
+            unresolved.append(pid);continue
+        if vid in seen:
+            unresolved.append(pid);continue
+        seen.add(vid)
+        row={"video_id":vid,"post_id":pid,"findings":[],"state":"REVIEW_REQUIRED",
+             "human_playback_verified":False,"territory_verified":False,"rights_verified":False}
         flags=row["findings"]
         try:
             identity=reader.published_identity(vid,pid)
@@ -61,7 +71,7 @@ def audit(reader,inspect=None):
             flags.append("READ_OR_MEASUREMENT_UNAVAILABLE")
         row.update(human_playback_verified=False,territory_verified=False,rights_verified=False)
         rows.append(row)
-    return {"schema":1,"inventory_counts":{k:len(v) for k,v in inv.items()},"unmatched_public_reels":unmatched,"rows":rows,"writes":0,"note":"Source technical measurements only; no player, territorial, artistic or licensing approval."}
+    return {"schema":1,"inventory_counts":{k:len(v) for k,v in inv.items()},"unmatched_public_reels":unmatched,"unresolved_post_ids":unresolved,"reel_edge_ids_not_matched":sorted(reel_ids-seen),"non_reel_or_unrecognized_posts":non_reel_posts,"rows":rows,"writes":0,"note":"Source technical measurements only; no player, territorial, artistic or licensing approval."}
 
 if __name__=="__main__":
     try:
