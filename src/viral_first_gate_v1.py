@@ -38,6 +38,8 @@ def new_plan():
 
 
 def validate(project, cache):
+    if not isinstance(project, dict):
+        return ["VIRAL_FIRST_PROJECT_INVALID"]
     errors = []
     plan = project.get("viral_first")
     if not isinstance(plan, dict) or plan.get("schema") != "viral-first-plan-v1":
@@ -48,7 +50,7 @@ def validate(project, cache):
         "artvision_cinema": ("cinema_standard", "cinema_museum"),
         "artvision_critico": ("critico_standard", "critico_museum"),
     }
-    if fmt not in compatible.get(kind, ()):
+    if not isinstance(kind, str) or not isinstance(fmt, str) or fmt not in compatible.get(kind, ()):
         return ["VIRAL_FIRST_FORMAT_MISMATCH"]
     variant = project.get("artvision_4x1_variant")
     if isinstance(variant, str) and ("museum" in variant.lower() or "standard" in variant.lower()):
@@ -115,7 +117,10 @@ def check(project, cache_path=CACHE):
         data = json.loads(Path(cache_path).read_text(encoding="utf-8"))
     except (OSError, ValueError, UnicodeError):
         return ["VIRAL_FIRST_CACHE_UNAVAILABLE"]
-    return validate(project, data) + validate_application(project, data)
+    structural_errors = validate(project, data)
+    if structural_errors:
+        return structural_errors
+    return validate_application(project, data)
 
 
 def decision_context(kind, cache_path=CACHE):
