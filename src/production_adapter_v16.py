@@ -51,7 +51,11 @@ def execute(job,out):
         if not result['ready']:
             raise ValueError('ArtVision 4x1 preflight: ' + '; '.join(result['blockers']))
 
+    from artvision_social_preflight_v3 import require as require_viral_first
+    viral= require_viral_first(project,project_file,ROOT)
     sources=[project_file,Path(__file__).resolve()]
+    if viral:
+        sources.extend([viral['plan_file'],viral['benchmark_file']])
     if project.get('serial_mode') == 'artvision_4x1':
         sources.append(bound)
     if project.get('editorial_contract'):sources.append(POLICY)
@@ -132,6 +136,9 @@ def execute(job,out):
     recipe=capture(project['format'],project['topic'],video,cover,out,sources)
     # Reuse a single recipe so later verification can identify the exact final.
     result={'schema':'adapter-result-v16','video':str(video),'cover':str(cover),'recipe':str(out/'VIDEO_RECIPE_V13.json'),'video_sha256':recipe['video']['sha256'],'status':'rendered_needs_review'}
+    if viral:
+        result['viral_first_plan_digest']=viral['plan_digest']
+        result['viral_first_release']='REVIEW_REQUIRED'
     (out/'ADAPTER_RESULT_V16.json').write_text(json.dumps(result,indent=2)+'\n')
     return result
 
