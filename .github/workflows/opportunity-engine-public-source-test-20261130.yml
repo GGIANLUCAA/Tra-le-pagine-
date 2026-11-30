@@ -1,0 +1,38 @@
+name: Opportunity Engine - public source coverage QA
+on:
+  push:
+    branches: ['integrations/opportunity-engine-api-probe-20261130']
+    paths: ['.github/workflows/opportunity-engine-public-source-test-20261130.yml']
+permissions: {}
+jobs:
+  probe:
+    if: github.repository == 'GGIANLUCAA/Tra-le-pagine-' && github.ref == 'refs/heads/integrations/opportunity-engine-api-probe-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Public listing coverage only, no credentials or personal data retained
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          op=urllib.request.build_opener(NoRedirect(),urllib.request.ProxyHandler({}))
+          def probe(country):
+              params={"page_size":5,"condition":"used"}
+              if country: params["country"]=country
+              url="https://campertrader.pl/api/v1/ads?"+urllib.parse.urlencode(params)
+              try:
+                  with op.open(urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"OpportunityEngine/coverage-QA"}),timeout=10) as r:
+                      raw=r.read(1000001)
+                  if len(raw)>1000000: raise ValueError()
+                  d=json.loads(raw)
+                  items=d["items"]
+                  total=d["total"]
+                  if not isinstance(items,list) or type(total) is not int or total<0 or len(items)>20: raise ValueError()
+                  return {"country":country or "ALL","status":"PASS","total_reported":total,"sample":len(items),"country_mismatch":sum(1 for a in items if country and a.get("country")!=country),"test_flagged":sum(1 for a in items if a.get("is_test") is True),"non_used":sum(1 for a in items if a.get("condition")!="used"),"negotiable":sum(1 for a in items if a.get("price_negotiable") is True)}
+              except urllib.error.HTTPError as e: return {"country":country or "ALL","status":"HTTP_"+str(e.code)}
+              except Exception: return {"country":country or "ALL","status":"NETWORK_OR_SCHEMA_ERROR"}
+          rows=[probe(c) for c in ("","IT","PL","DE")]
+          for r in rows: print("COVERAGE:",json.dumps(r))
+          if any(r["status"]!="PASS" or r.get("country_mismatch") or r.get("test_flagged") or r.get("non_used") for r in rows): raise SystemExit(1)
+          PY
