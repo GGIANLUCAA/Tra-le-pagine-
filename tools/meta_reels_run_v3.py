@@ -26,7 +26,7 @@ def read_json(p):
 
 def bundle(path,approved_sha):
     root=Path(path).resolve()
-    for name in ("manifest.json","scan.json","reel.mp4","cover.jpg"):
+    for name in ("manifest.json","scan.json","reel.mp4","cover.jpg","editorial-review.json"):
         p=root/name
         if not p.is_file() or p.is_symlink():raise Hold("BUNDLE_FILE_MISSING")
     file_check(root/"manifest.json",approved_sha)
@@ -47,6 +47,16 @@ def bundle(path,approved_sha):
     with Image.open(root/"cover.jpg") as im:
         if im.format!="JPEG" or im.size!=(1080,1920):raise Hold("COVER_FORMAT_HOLD")
         im.verify()
+    # Owner-approved manifest must bind the exact editorial receipt.
+    review=read_json(root/"editorial-review.json")
+    if m.get("editorial_review_digest")!=digest(review):raise Hold("EDITORIAL_REVIEW_DIGEST_HOLD")
+    from tools.meta_reels_editorial_v3 import check
+    from tools.meta_reels_external_benchmark_v3 import summarize
+    evidence=read_json(Path(__file__).resolve().parents[1]/"research/visionevideo-apify-historical-evidence-20261127.json")
+    summarize(evidence)
+    gate=check(review,evidence,m,tech)
+    if gate["decision"]!="REVIEW_DOCUMENTED":raise Hold("EDITORIAL_HOLD:"+",".join(gate["errors"]))
+    print("EDITORIAL_REVIEW_DOCUMENTED",",".join(gate["warnings"]),flush=True)
     return root,m,scan
 
 def main():
