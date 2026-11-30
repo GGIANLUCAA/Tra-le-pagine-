@@ -7,11 +7,11 @@ import subprocess
 import sys
 
 SOURCES = {
-    "AGENTS.md": "831fa600fed183f7c03ffc62e128377131bdaa4d",
-    "START_HERE_GPT.md": "b040e99fca1167f40be4e1fc95f36a4605a39954",
-    "docs/REGOLE_ATTIVE.md": "d24d25f79333065db4a1eaa0c81bad1c9e274853",
+    "AGENTS.md": "fe7879a52975a4cb1726e6196f641f1b836c5660",
+    "START_HERE_GPT.md": "2599bb3f31751d0cbb74ac732abbe9c8c932a359",
+    "docs/REGOLE_ATTIVE.md": "79402379d2461d338e49d09cf66f70d33d8a417d",
     "config/editorial_rules.json": "9714a558511151479949eb656b11136b781b5336",
-    "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": "8ae015ffccaee775a2180d57428d2acd6d8b769f",
+    "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": "77e91bb55cd183611118d1065796ee92f0b01576",
 }
 # Reviewed source references, not replacements for the full source documents.
 RULES = [
@@ -22,6 +22,11 @@ RULES = [
     {"id":"R-FINALE-V345","source":"docs/REGOLE_ATTIVE.md","scope":"Critico d'Arte","markers":["V345","Titolo finale obbligatorio"],"check":"Same title style at end, artwork stays visible; real visual and audio review."},
     {"id":"R-SOURCE-V357","source":"docs/REGOLE_ATTIVE.md","scope":"ArtVision sources","markers":["V357","SHA256","due vie lecite realmente indipendenti"],"check":"Authentic original, provenance, image quality and rights; bounded retries."},
     {"id":"R-OWNER-20261122","source":"docs/REGOLE_ATTIVE.md","scope":"editorial workflow","markers":["TECH_QA_PASS_DEFAULT_ACCEPTED","OWNER_EXPLICITLY_APPROVED","OWNER_DEFECT_REPORTED"],"check":"Keep tacit acceptance, explicit approval, defects and publishing authority separate."},
+    {"id":"R-END-TO-END-20261130","source":"docs/REGOLE_ATTIVE.md","scope":"new ArtVision production","markers":["PRODUZIONE VIDEO END-TO-END IN UN SOLO COMANDO","sottotitoli IT/EN separati","non ripetere POST TTS"],"check":"Complete authorized stages; exact evidence; resume without repeated TTS or render; keep HOLD on missing authorization or evidence."},
+    {"id":"R-MUSIC-SEMANTIC-20261130","source":"docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md","scope":"future Critico","markers":["confrontare almeno tre brani pertinenti","Non rifare questo master"],"check":"Compare three relevant recordings; verify semantic fit, rights and actual listening; preserve Cordelia."},
+    {"id":"R-LEARNING-LEGACY-20261130","source":"AGENTS.md","scope":"social learning","markers":["CAMPIONE LEGACY ESCLUSO DALL'APPRENDIMENTO","Prima di 30 nuovi Reel conformi"],"check":"Legacy excluded from strategic learning; retain history; evidence-based hypotheses only."},
+    {"id":"R-VIRAL-FIRST-20261130","source":"docs/REGOLE_ATTIVE.md","scope":"new social ArtVision","markers":["VIRAL FIRST / SOCIAL WOW","REVERSE ENGINEERING 360°"],"check":"Benchmark grounded plan and verified release; no guarantees or copying."},
+    {"id":"R-FACEBOOK-V3-20261129","source":"AGENTS.md","scope":"explicitly authorized Facebook publication","markers":["FACEBOOK REELS V3, AUDIT COMPLETO E PROCEDURA VERIFICATA","Ogni incertezza: HOLD, niente retry cieco"],"check":"Exact export and native readback; no automatic publication or blind retries."},
 ]
 CONFLICTS = [{"id":"C-VOICE-LEGACY","older_source":"START_HERE_GPT.md","older_marker":"Gacrux","governing_source":"docs/REGOLE_ATTIVE.md","governing_markers":["V349","Marco Romeo"],"resolution":"For new Critico follow latest specific approved voice directive V349; no alteration to approved old masters. Re-review if source changes."}]
 
