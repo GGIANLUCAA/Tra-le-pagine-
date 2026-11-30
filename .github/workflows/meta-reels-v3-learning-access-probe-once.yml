@@ -1,0 +1,45 @@
+name: Meta Reels V3 | learning access diagnosis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reels-v3-learning-access-probe-once.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          import json,os
+          from urllib.request import Request,build_opener
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,NoRedirect,MetaAuthError
+          v,t,_=resolve_page_token();u=os.environ["META_USER_ACCESS_TOKEN2"]
+          wanted=("read_insights","pages_read_engagement","pages_read_user_content","pages_show_list","pages_manage_posts")
+          for name,token in (("USER",u),("PAGE",t)):
+              d=_get(v,"debug_token",u,{"input_token":token}).get("data",{})
+              scopes=set(d.get("scopes",[]))
+              print("META_SCOPE_CHECK",name,json.dumps({k:k in scopes for k in wanted}),flush=True)
+          # Only metadata of existing datasets, no actor execution, no items,
+          # no names, no content, no new billable actor run.
+          a=os.environ.get("APIFY_API_TOKEN")
+          if not a:
+              print("APIFY_DATASET_ACCESS MISSING_SECRET");raise SystemExit(0)
+          try:
+              req=Request("https://api.apify.com/v2/datasets?limit=1&desc=true",headers={"Authorization":"Bearer "+a})
+              with build_opener(NoRedirect()).open(req,timeout=20) as res:
+                  data=json.loads(res.read(100000)).get("data",{})
+              total=data.get("total")
+              print("APIFY_EXISTING_DATASETS",total if type(total) is int else "COUNT_UNKNOWN",flush=True)
+          except Exception as e:
+              print("APIFY_DATASET_ACCESS",type(e).__name__,flush=True)
+          PY
