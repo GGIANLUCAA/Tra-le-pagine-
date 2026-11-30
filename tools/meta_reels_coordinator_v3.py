@@ -5,7 +5,7 @@ private scan receipt must be supplied by the owner-authorized workflow.
 External side effects are at most once per journaled intent.
 """
 import re
-from tools.meta_reels_worker_v3 import Worker,Hold,digest,IMMUTABLE,file_check
+from tools.meta_reels_worker_v3 import Worker,Hold,digest,immutable_values,file_check
 from tools.meta_reels_gate_v3 import PAGE,timestamp,manifest_gate
 from tools.meta_reels_native_write_v3 import NativeWrite
 
@@ -13,17 +13,17 @@ class CoordinatorAdapter:
     def __init__(self,ledger,reader,http,token,manifest,scan,cover_compare,post_audit,clock,enabled=False):
         self.ledger,self.reader,self.m,self.scan=ledger,reader,manifest,scan
         self.cover_compare,self.post_audit,self.clock=cover_compare,post_audit,clock
-        self.fp=digest({k:manifest.get(k) for k in IMMUTABLE})
+        self.fp=digest(immutable_values(manifest))
         self.work=manifest["work_id"]
         if manifest.get("private_scan_digest")!=digest(scan):raise Hold("PRIVATE_SCAN_DIGEST_MISMATCH")
         self.writer=NativeWrite(reader.version,token,http,self.permit,enabled)
         self.cover_file=None
     def permit(self,phase,vid,m):
-        if digest({k:m.get(k) for k in IMMUTABLE})!=self.fp:return False
+        if digest(immutable_values(m))!=self.fp:return False
         if not self.ledger.owns_page(self.work,self.fp):return False
         return self.ledger.consume_intent(self.work,self.fp,phase,vid)
     def preflight(self,m,vid):
-        if digest({k:m.get(k) for k in IMMUTABLE})!=self.fp:raise Hold("MANIFEST_CHANGED")
+        if digest(immutable_values(m))!=self.fp:raise Hold("MANIFEST_CHANGED")
         old=str(self.scan.get("id",""))
         if not old.isdecimal() or old==vid or self.scan.get("sha256")!=m["export_sha256"] or self.scan.get("closed_as_draft") is not True:raise Hold("PRIVATE_SCAN_RECEIPT_HOLD")
         o=self._session(old)
