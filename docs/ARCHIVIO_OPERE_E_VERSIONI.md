@@ -38,7 +38,7 @@ Questi stati non implicano pubblicazione né playback.
 | Franz Sedlacek | The Strange Garden | verify exact year | — | — | — | — | Non abbinato |
 | Franz von Stuck | The Sin (Die Sünde) | c. 1912 | C | C | D | D | Non abbinato |
 | Frederic Edwin Church | Heart of the Andes | ? | — | — | — | — | Non abbinato |
-| Frederic Edwin Church | The Monastery of San Pedro (Our Lady of the Snows) | 1879 | — | — | C | — | Non abbinato |
+| Frederic Edwin Church | The Monastery of San Pedro (Our Lady of the Snows) | 1879 | — | — | R | — | Non abbinato |
 | Frederic Edwin Church | Twilight in the Wilderness | ? | D | — | — | — | Non abbinato |
 | Frederic Leighton | The Garden of the Hesperides | ? | — | — | — | — | Non abbinato |
 | Gabriel von Max | Monkeys as Judges of Art | 1889 | — | — | — | — | Non abbinato |
@@ -466,7 +466,7 @@ Questi stati non implicano pubblicazione né playback.
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
-- cinema_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER]
+- cinema_standard: render_respinto; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [OWNER_REJECTED_DO_NOT_RENDER]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Frederic Edwin Church — Twilight in the Wilderness
