@@ -73,7 +73,8 @@ def main():
     if not q["enabled"]:
         print("PERIODIC_PAUSED",flush=True);return
     if not q["entries"]:
-        print("PERIODIC_READY_EMPTY_APPROVED_QUEUE",flush=True);return
+        print("PERIODIC_READY_EMPTY_APPROVED_QUEUE",flush=True)
+        print("DEDICATED_D1_PRESENT",bool(os.environ.get("REELS_D1_API_TOKEN")),flush=True);return
     if not os.environ.get("REELS_D1_API_TOKEN"):
         raise Hold("DEDICATED_D1_TOKEN_MISSING")
     ledger=D1Ledger(load_client())
@@ -88,6 +89,16 @@ def main():
     run_id=str(e["bundle_run_id"])
     info=json.loads(gh(["run","view",run_id,"--json","conclusion,headBranch"]))
     if info.get("conclusion")!="success" or info.get("headBranch")!="main":raise Hold("APPROVED_RUN_PROVENANCE")
+    approval_id=e["authorization_ref"].split(":")[1]
+    repo=os.environ["GITHUB_REPOSITORY"]
+    approval=json.loads(gh(["api","repos/"+repo+"/actions/runs/"+approval_id]))
+    if (approval.get("event")!="workflow_dispatch" or approval.get("conclusion")!="success"
+        or approval.get("head_branch")!="main" or approval.get("path")!=".github/workflows/meta-reels-v3-approve-queue.yml"
+        or approval.get("actor",{}).get("login","").casefold()!=repo.split("/")[0].casefold()):
+        raise Hold("OWNER_APPROVAL_PROVENANCE")
+    with tempfile.TemporaryDirectory() as receipt:
+        gh(["run","download",approval_id,"--name","REELS_V3_QUEUE_APPROVAL","--dir",receipt])
+        if json.loads((Path(receipt)/"approved-entry.json").read_text())!=e:raise Hold("OWNER_APPROVAL_RECEIPT_MISMATCH")
     with tempfile.TemporaryDirectory() as d:
         gh(["run","download",run_id,"--name","REELS_V3_APPROVED_BUNDLE","--dir",d])
         env=dict(os.environ,REELS_BUNDLE_RUN_ID=run_id)
