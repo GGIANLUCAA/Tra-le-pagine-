@@ -423,5 +423,45 @@
     "next": "Transfer via authorized private file handoff or owner native Meta draft; reconcile exact media and copyright status before scheduling. Do not expose private masters or bypass importer rights rules.",
     "meta_writes": 0,
     "release_eligible": false
+  },
+  "private_artifact_transport_pilot": {
+    "state": "BLOCKED_EXTERNAL_SIGNING_KEY_NETWORK",
+    "source_recovery_verified": true,
+    "source_sha_verified": true,
+    "existing_private_bucket_privacy_verified": true,
+    "pilot_worker": "artvision-private-stage-pilot",
+    "pilot_endpoint_disabled": true,
+    "preview_disabled": true,
+    "old_workers_unchanged": true,
+    "attempts": [
+      {
+        "run": 46510626181,
+        "result": "CLOUDFLARE_TOKEN_MISSING"
+      },
+      {
+        "run": 46517410057,
+        "result": "EDGE_1010"
+      },
+      {
+        "run": 46517532716,
+        "result": "EDGE_RESOLVED_IDENTITY_SUBJECT_MISMATCH"
+      },
+      {
+        "run": 46517790764,
+        "result": "SUBJECT_DIGEST_DIAGNOSTIC_SUCCESS_NO_TRANSFER"
+      },
+      {
+        "run": 46517932654,
+        "result": "AUTH_UNAVAILABLE"
+      },
+      {
+        "run": 46518106202,
+        "result": "JWKS_NETWORK_FAILURE"
+      }
+    ],
+    "private_objects_created": 0,
+    "meta_writes": 0,
+    "release_eligible": false,
+    "next": "Use an explicitly authorized dedicated bucket-scoped R2 write/read secret in GitHub or another independently authenticated private transport. Do not retry OIDC until upstream signing-key retrieval is verifiably restored. Do not accept unsigned tokens or stale unverified keys. Local-only Cinema masters still need an authorized exact-byte handoff."
   }
 }
