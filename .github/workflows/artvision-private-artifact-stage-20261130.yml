@@ -32,17 +32,6 @@ jobs:
           expected='4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef'
           data=file.read_bytes()
           assert len(data)==23791449 and hashlib.sha256(data).hexdigest()==expected,'SOURCE_HASH_MISMATCH'
-          # Independent public-key retrieval by trusted Actions runner; diagnostic only.
-          import time
-          url='https://token.actions.githubusercontent.com/.well-known/jwks'
-          req=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'ArtVision-Private-Stage/1.0','Cache-Control':'no-cache'})
-          with urllib.request.urlopen(req,timeout=20) as res:
-              assert res.geturl()==url and res.status==200
-              keys=json.load(res)['keys']
-          public_keys=[{k:x[k] for k in ('kid','kty','alg','n','e')} for x in keys if x.get('kty')=='RSA' and x.get('alg')=='RS256']
-          assert 1<=len(public_keys)<=12
-          print('ISSUER_PUBLIC_KEYS',json.dumps({'fetched_unix':int(time.time()),'keys':public_keys}),flush=True)
-          raise SystemExit(0)
           endpoint='https://artvision-private-stage-pilot.600led.workers.dev/v1/cordelia'
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*a,**k): return None
