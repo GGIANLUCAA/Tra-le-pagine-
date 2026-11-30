@@ -1,4 +1,4 @@
-/* ArtVision Control Center V1 — separate read-only preview. No account secrets, no writes. */
+/* Existing read-only evidence surface; optional private production upstream. */
 const REPO="GGIANLUCAA/Tra-le-pagine-";
 const LIB="https://video-library-studio.600led.workers.dev";
 const UI="https://raw.githubusercontent.com/GGIANLUCAA/Tra-le-pagine-/preview/artvision-control-center-v1/site/control-center-preview.html";
@@ -482,6 +482,26 @@ async function getPage(){
 }
 export default {async fetch(request,env){
   const path=new URL(request.url).pathname;
+  // FFmpeg runs in the private production service, never in a Worker request.
+  // Preserve request/response streams, cookies, Range and backend authentication.
+  const productionPath=/^\/studio(?:\/|\.css|\.js)?$/.test(path)||/^\/api\/(?:studio|session|login|uploads|runner\/[^?#]+|templates\/[^?#]+|projects(?:\/[^?#]*)?|jobs(?:\/[^?#]*)?)$/.test(path);
+  if(productionPath){
+    if(env?.STUDIO_MODE==='github-actions'){
+      const {handleStudio}=await import('./production-gateway.mjs');
+      return handleStudio(request,env);
+    }
+    let origin;
+    try{origin=new URL(env?.STUDIO_PRODUCTION_ORIGIN||'');if(origin.protocol!=='https:'||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash)throw Error('invalid origin')}
+    catch{return Response.json({error:'Il servizio di montaggio non è ancora collegato. Il centro di controllo esistente resta disponibile.'},{status:503,headers:{'cache-control':'no-store'}})}
+    if(!['GET','HEAD','POST'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD, POST'}});
+    try{
+      const incoming=new URL(request.url);const target=new URL(incoming.pathname+incoming.search,origin);
+      const upstream=new Request(target,request);
+      const response=await fetch(upstream,{redirect:'manual'});
+      const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','same-origin');
+      return new Response(response.body,{status:response.status,headers});
+    }catch{return Response.json({error:'Il servizio di montaggio è temporaneamente non raggiungibile. Nessuna produzione viene avviata dal proxy.'},{status:502,headers:{'cache-control':'no-store'}})}
+  }
   if(request.method!=="GET")return new Response("Method not allowed",{status:405,headers:{"Allow":"GET"}});
   if(path==="/manifest.webmanifest"){
     return new Response(JSON.stringify(APP_MANIFEST),{headers:{"content-type":"application/manifest+json;charset=utf-8",

@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-23",
+  "branch": "feature/artvision-curated-agent-skills-20261112",
+  "backend_tests": {
+    "command": "python -m unittest tests.test_studio_production_server -v",
+    "passed": 12,
+    "failed": 0
+  },
+  "worker_tests": {
+    "command": "node --test tests/studio-production-bridge.test.mjs tests/control-center-preview.test.mjs",
+    "passed": 39,
+    "failed": 0
+  },
+  "worker_build": "passed_not_deployed",
+  "source_export": {
+    "templates": 3,
+    "files": 44,
+    "source_hash_validation": "passed"
+  },
+  "cloudflare_read_only_check": {
+    "control_center_exists": true,
+    "production_origin_configured": false,
+    "containers_access": "denied_requires_Workers_Paid",
+    "account_mutations": 0
+  },
+  "paid_api_calls": 0,
+  "video_publications": 0,
+  "deployments": 0,
+  "docker_image_build": "not_executed"
+}
