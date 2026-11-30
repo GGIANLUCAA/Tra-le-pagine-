@@ -38,7 +38,6 @@ Questi stati non implicano pubblicazione né playback.
 | Franz Sedlacek | The Strange Garden | verify exact year | — | — | — | — | Non abbinato |
 | Franz von Stuck | The Sin (Die Sünde) | c. 1912 | C | C | D | D | Non abbinato |
 | Frederic Edwin Church | Heart of the Andes | ? | — | — | — | — | Non abbinato |
-| Frederic Edwin Church | The Monastery of San Pedro (Our Lady of the Snows) | 1879 | — | — | R | — | Non abbinato |
 | Frederic Edwin Church | Twilight in the Wilderness | ? | D | — | — | — | Non abbinato |
 | Frederic Leighton | The Garden of the Hesperides | ? | — | — | — | — | Non abbinato |
 | Gabriel von Max | Monkeys as Judges of Art | 1889 | — | — | — | — | Non abbinato |
@@ -71,7 +70,7 @@ Questi stati non implicano pubblicazione né playback.
 | James Ensor | Skeletons Warming Themselves | ? | — | — | — | — | Non abbinato |
 | James Ensor | The Intrigue | 1890 | — | — | D | — | Non abbinato |
 | Jan van Eyck | The Arnolfini Portrait — The Secret in the Mirror | ? | — | — | — | — | Non abbinato |
-| Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | c. 1838 | — | — | C | — | Non abbinato |
+| Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | c. 1838 | — | — | — | — | Non abbinato |
 | Jean-Léon Gérôme | The Duel After the Masquerade | ? | — | — | D | — | Non abbinato |
 | John Everett Millais | La ragazza cieca | ? | D | D | D | D | Non abbinato |
 | John Linnell | Noah: The Eve of the Deluge | 1848 | — | — | — | — | Non abbinato |
@@ -90,6 +89,7 @@ Questi stati non implicano pubblicazione né playback.
 | Karl Bryullov | The Last Day of Pompeii | 1833 | — | — | D | — | Non abbinato |
 | Katsushika Hokusai | The Great Wave | circa 1830–1832 | D | D | D | D | Non abbinato |
 | Konstantin Flavitsky | Princess Tarakanova | ? | — | — | D | — | Possibili 2 |
+| Lawrence Alma-Tadema | Glaucus and Nydia | 1867 | — | — | C | — | Non abbinato |
 | Mikhail Vrubel | The Demon Seated | ? | — | — | — | — | Non abbinato |
 | Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | ? | D | — | — | — | Non abbinato |
 | Odilon Redon | The Cyclops | ? | — | — | — | — | Non abbinato |
@@ -459,16 +459,6 @@ Questi stati non implicano pubblicazione né playback.
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
 
-### Frederic Edwin Church — The Monastery of San Pedro (Our Lady of the Snows)
-
-- Anno: 1879; Museo: Cleveland Museum of Art
-- Code: checkpoint
-- Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: nessuna
-- critico_museum: non_documentato; prove: nessuna
-- cinema_standard: render_respinto; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [OWNER_REJECTED_DO_NOT_RENDER]
-- cinema_museum: non_documentato; prove: nessuna
-
 ### Frederic Edwin Church — Twilight in the Wilderness
 
 - Anno: da verificare; Museo: da verificare
@@ -796,7 +786,7 @@ Questi stati non implicano pubblicazione né playback.
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
-- cinema_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER]
+- cinema_standard: non_documentato; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Jean-Léon Gérôme — The Duel After the Masquerade
@@ -977,6 +967,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: render_documentato; prove: queue/artvision_owner_30_render_checkpoint_20261112_princess_tarakanova.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
+- cinema_museum: non_documentato; prove: nessuna
+
+### Lawrence Alma-Tadema — Glaucus and Nydia
+
+- Anno: 1867; Museo: Cleveland Museum of Art
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Mikhail Vrubel — The Demon Seated

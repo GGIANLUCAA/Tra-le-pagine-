@@ -26,7 +26,6 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Franz Sedlacek | The Strange Garden | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Franz von Stuck | The Sin (Die Sünde) | critico_standard, critico_museum | nuova_serie, checkpoint |
 | Frederic Edwin Church | Heart of the Andes | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
-| Frederic Edwin Church | The Monastery of San Pedro (Our Lady of the Snows) | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Frederic Edwin Church | Twilight in the Wilderness | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Frederic Leighton | The Garden of the Hesperides | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Gabriel von Max | Monkeys as Judges of Art | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
@@ -53,6 +52,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Joseph Wright of Derby | The Alchemist | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Karl Bryullov | The Last Day of Pompeii | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Konstantin Flavitsky | Princess Tarakanova | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
+| Lawrence Alma-Tadema | Glaucus and Nydia | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Paul Klee | Fish Magic | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Peter Nicolai Arbo | The Wild Hunt of Odin | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
