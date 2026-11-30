@@ -523,5 +523,29 @@
     "local_container_network": "DNS resolution unavailable for Cloudflare endpoint",
     "new_render": false,
     "meta_writes": 0
+  },
+  "private_r2_reusable_workflow": {
+    "workflow": ".github/workflows/artvision-private-artifact-stage-20261130.yml",
+    "commit": "4ad34e50522d6a195f0329b887bf1d1733749a5d",
+    "run_id": 46526011371,
+    "job_id": 142227109790,
+    "status": "PASS",
+    "offline_tests_passed": 10,
+    "readback": {
+      "work": "cordelia",
+      "bytes": 23791449,
+      "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef",
+      "new_upload": false,
+      "bucket_public": false,
+      "meta_writes": 0,
+      "release_eligible": false
+    },
+    "artifacts": [
+      {
+        "id": 15428308428,
+        "name": "ARTVISION_PRIVATE_STAGE_RECEIPT"
+      }
+    ],
+    "limitation": "Reusable but not yet wired to every producer. Serialized workflow and exact readback; REST PUT not atomic against independent writers. Local Cinema exact masters still require authorized private file handoff."
   }
 }
