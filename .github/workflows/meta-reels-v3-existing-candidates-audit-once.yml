@@ -1,0 +1,40 @@
+name: ArtVision | existing candidate recovery and technical audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reels-v3-existing-candidates-audit-once.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover original review copies, never re-render
+        run: |
+          gh run download 45428881031 --name ARTVISION_AHINORA_SINGLE_V1_ANDROID --dir review/ahinora
+          gh run download 45448155986 --name ARTVISION_DENIS_MOONRISE_V1_ANDROID --dir review/denis
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from tools.meta_reels_worker_v3 import file_check
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          items=[
+            ('ahinora','6262f0190e0903b5e73238de81d3ee1038fd20fd0545e67ff6f8da75b5cd426f',17535343),
+            ('denis','faafcaa006f89a68d9b6e8c3428d32e22c6a5c41fa332726ad9ace8217351074',16478033)]
+          for name,sha,size in items:
+              files=list(Path('review',name).rglob('*.mp4'))
+              assert len(files)==1
+              file_check(files[0],sha,size)
+              a=analyze_media(files[0])
+              assert a['full_decode'] and a['audio_present'] and a['duration']>=10
+              print('RECOVERED_CANDIDATE',json.dumps({'name':name,'sha256':sha,'bytes':size,'technical':a,'release':'HOLD_PENDING_EDITORIAL_AND_RIGHTS','re_rendered':False,'published':False}),flush=True)
+          PY
