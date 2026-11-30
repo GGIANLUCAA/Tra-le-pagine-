@@ -48,6 +48,10 @@ def inputs(job):
     if project.get('serial_mode') == 'artvision_4x1':
         # Include the one shared dossier in the fingerprint and staged repository.
         files.append(linked_four_plan(project_file, project.get('artvision_4x1_plan')))
+    if project.get('viral_first_plan'):
+        from artvision_social_preflight_v3 import require as require_viral_first
+        viral=require_viral_first(project,project_file,ROOT)
+        if viral:files.extend([viral['plan_file'],viral['benchmark_file']])
     if project.get('script'):files.append(local_file(project_file.parent,project['script']))
     adapter=job['adapter']
     if adapter=='books_gemini_cache':
@@ -168,7 +172,11 @@ def run_locked(queue_file,workspace,fallback_state,timeout):
     for job in report['ready']:
         ident=job['id']
         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,70}',ident):blocked.append({'id':ident,'reason':'ID non utilizzabile come cartella'});continue
-        try:files=inputs(job);sig=fingerprint(job,files)
+        try:
+            project_file=inside(job['project_file']);project=read_json(project_file)
+            from artvision_social_preflight_v3 import require as require_viral_first
+            require_viral_first(project,project_file,ROOT)
+            files=inputs(job);sig=fingerprint(job,files)
         except Exception as exc:blocked.append({'id':ident,'reason':str(exc)});continue
         old=state['jobs'].get(ident,{})
         if old and old.get('input_sha256')!=sig:
