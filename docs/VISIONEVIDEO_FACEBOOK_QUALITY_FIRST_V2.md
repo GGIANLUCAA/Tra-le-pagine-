@@ -53,3 +53,6 @@ Fonti: https://about.fb.com/news/2025/04/cracking-down-spammy-content-facebook/ 
 
 
 Implementazione isolata: https://github.com/GGIANLUCAA/Tra-le-pagine-/tree/feature/zernio-facebook-feed-cover-20261126/integrations/zernio . CI 45856924419 success (offline 21/35/70 + selezione master + Zernio read-only); recupero multisorgente, upload e pubblicazione non ancora collaudati end-to-end. Nessuna nuova pubblicazione reale o cron attivati da questa direttiva.
+
+## 30/11/2026 — controllo uniforme fra Meta e Zernio
+Il passaggio attraverso Zernio, inclusa la programmazione diretta da ChatGPT o dall'interfaccia, non esenta dai gate editoriali, diritti, musica, ascolto e hash del file finale V3. Prima di ogni invio futuro controllare il dossier esatto, la quarantena audio attiva (anche se la licenza dichiarata è valida), la coda di revisione, gli ID pubblici e calendario nativo; se manca prova, HOLD. Non promuovere automaticamente vecchie bozze. Il worker storico Zernio è solo draft e non è un gate di pubblicazione; non riattivarlo. Per la programmazione diretta esterna al worker V3 il rispetto di questa procedura è obbligatorio per l'agente, ma non costituisce un blocco tecnico lato Zernio o dell'account. Non cambiare autorizzazioni, attivare cron o pubblicare implicitamente.
