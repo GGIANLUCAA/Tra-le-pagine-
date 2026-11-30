@@ -218,6 +218,97 @@
         "Mixed niches and audiences.",
         "No universal duration or publication frequency."
       ]
+    },
+    {
+      "id": "EP-008",
+      "formats": [
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46032871585"
+      ],
+      "sample": {
+        "source_job_id": "140620817728",
+        "snapshot_date": "2026-11-27",
+        "reels_with_numeric_views": 158,
+        "overall_duration_groups": [
+          {
+            "seconds": "0-29",
+            "n": 1,
+            "median_views": 39000
+          },
+          {
+            "seconds": "30-59",
+            "n": 58,
+            "median_views": 35000
+          },
+          {
+            "seconds": "60-89",
+            "n": 73,
+            "median_views": 185000
+          },
+          {
+            "seconds": "90+",
+            "n": 26,
+            "median_views": 157000
+          }
+        ],
+        "within_publication_month": [
+          {
+            "month": "2026-06",
+            "short_n": 7,
+            "short_median": 361000,
+            "medium_n": 10,
+            "medium_median": 607500
+          },
+          {
+            "month": "2026-07",
+            "short_n": 6,
+            "short_median": 250000,
+            "medium_n": 13,
+            "medium_median": 967000
+          },
+          {
+            "month": "2026-08",
+            "short_n": 8,
+            "short_median": 150500,
+            "medium_n": 14,
+            "medium_median": 214000
+          },
+          {
+            "month": "2026-09",
+            "short_n": 12,
+            "short_median": 41500,
+            "medium_n": 12,
+            "medium_median": 161500
+          },
+          {
+            "month": "2026-10",
+            "short_n": 12,
+            "short_median": 20000,
+            "medium_n": 12,
+            "medium_median": 26000
+          },
+          {
+            "month": "2026-11",
+            "short_n": 13,
+            "short_median": 9400,
+            "medium_n": 12,
+            "medium_median": 8800
+          }
+        ],
+        "source": "Recomputed from 158 PUBLIC_ROW reel records in original GitHub Actions job log, not raw Apify dataset readback."
+      },
+      "finding": "60–89s median exceeds 30–59s in five of six publication months; the November cohort reverses the association. Older cohorts have materially higher cumulative medians than newer ones.",
+      "hypothesis": "Do not force all Critico content to be short or long. Test narrative completeness on matched topics at a fixed age (24h/72h/7d), and prioritize a real payoff over duration.",
+      "limits": [
+        "One page, one historical cumulative snapshot; publication month is only a coarse age control.",
+        "No measured retention, exact organic attribution, or verified causal effect of duration.",
+        "November cohort contradicts an unconditional duration rule.",
+        "No inference for silent Cinema; no claim that the first frame or soundtrack was inspected."
+      ]
     }
   ]
 }
