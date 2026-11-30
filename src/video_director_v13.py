@@ -36,6 +36,11 @@ try:
 except ImportError:
     from artvision_four_variants_gate import (new_plan as new_four_plan, validate as validate_four_plan, VARIANTS as FOUR_VARIANTS)
 
+try:
+    from .viral_first_gate_v1 import new_plan as new_viral_plan, check as check_viral_plan
+except ImportError:
+    from viral_first_gate_v1 import new_plan as new_viral_plan, check as check_viral_plan
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config/video_formats_v13.json"
 READY = {"ready_with_assets", "ready_with_curated_plan", "ready_with_episode_config"}
@@ -107,6 +112,8 @@ def brief(kind, topic, out, references=()):
                                 "target_duration_seconds": None, "duration_basis": "content_not_fixed",
                                 "music_origin": None, "social_package_status": "to_prepare"},
                "reviews": {key: {"status": "pending", "notes": ""} for key in ("story", "visuals", "rights")}}
+    if kind in ("artvision_cinema", "artvision_critico"):
+        project["viral_first"] = new_viral_plan()
     write_json(out / "PROJECT_V13.json", project)
     # Keep reference manifests with the new project, but never execute their content.
     if references:
@@ -170,6 +177,8 @@ def check(project_path):
         raise ValueError("Scheda progetto non riconosciuta")
     fmt = get_format(project.get("format", ""))
     blockers, warnings = [], []
+    if project.get("format") in ("artvision_cinema", "artvision_critico"):
+        blockers.extend(check_viral_plan(project))
     editorial_errors, editorial_warnings = validate_editorial(project)
     blockers.extend(editorial_errors)
     warnings.extend(editorial_warnings)
