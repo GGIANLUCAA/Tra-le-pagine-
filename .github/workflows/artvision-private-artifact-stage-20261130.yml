@@ -22,6 +22,7 @@ jobs:
         run: |
           mkdir -p stage
           gh run download 46466064324 --repo "$GITHUB_REPOSITORY" --name ARTVISION_CORDELIA_2013_261_PRIVATE_REVIEW_V1 --dir stage
+      # Pilot diagnostic: identify upstream public signing-key retrieval failure.
       - name: Authenticate private transfer using GitHub workload identity
         run: |
           python3 - <<'PY'
