@@ -36,7 +36,7 @@ def collect(reader,version,token,now=None):
     out=[]
     for p in inv["published_posts"][:30]:
         pid=str(p["id"])
-        post=reader.get(pid,"id,permalink_url,created_time,is_published,shares,reactions.limit(0).summary(true),comments.limit(0).summary(true)")
+        post=reader.get(pid,"id,permalink_url,created_time,is_published")
         import re
         match=re.search(r"/reel/(\d+)(?:/|$)",post.get("permalink_url",""))
         if not match or match[1] not in reels or post.get("is_published") is not True:continue
@@ -47,9 +47,13 @@ def collect(reader,version,token,now=None):
         for name in VIDEO_METRICS:observed[name]=metric(version,token,vid,"video_insights",name)
         for name in POST_METRICS:observed[name]=metric(version,token,pid,"insights",name)
         # Native share/reaction/comment counts are distinct, not interchangeable with reach.
-        observed["shares"]={"status":"observed","value":post["shares"]["count"]} if numeric((post.get("shares") or {}).get("count")) is not None else {"status":"missing"}
-        for k in ("reactions","comments"):
-            n=numeric((post.get(k) or {}).get("summary",{}).get("total_count"))
+        for k,fields in (("shares","shares"),("reactions","reactions.limit(0).summary(true)"),("comments","comments.limit(0).summary(true)")):
+            try:extra=reader.get(pid,fields)
+            except MetaAuthError as exc:
+                observed[k]={"status":"unavailable","reason":str(exc)}
+                continue
+            obj=extra.get(k) or {}
+            n=numeric(obj.get("count") if k=="shares" else obj.get("summary",{}).get("total_count"))
             observed[k]={"status":"observed","value":n} if n is not None else {"status":"missing"}
         try:age=round((now.timestamp()-timestamp(post["created_time"]))/3600,2)
         except (ValueError,TypeError,KeyError):age=None
