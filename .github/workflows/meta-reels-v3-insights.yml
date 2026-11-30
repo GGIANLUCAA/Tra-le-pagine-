@@ -24,9 +24,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m tools.meta_reels_insights_v3
-      - uses: actions/upload-artifact@v4
-        with:
-          name: REELS_V3_INSIGHTS_SNAPSHOT
-          path: reels-insights.json
-          retention-days: 30
-          if-no-files-found: error
+      - name: Remove private metrics from runner (public repository)
+        if: always()
+        run: rm -f reels-insights.json
