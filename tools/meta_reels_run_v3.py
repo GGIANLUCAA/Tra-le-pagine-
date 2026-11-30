@@ -53,7 +53,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--bundle",required=True)
     parser.add_argument("--manifest-sha",required=True)
-    parser.add_argument("--mode",choices=("shadow","schedule"),default="shadow")
+    parser.add_argument("--mode",choices=("shadow","schedule","queued"),default="shadow")
     args=parser.parse_args()
     root,m,scan=bundle(args.bundle,args.manifest_sha)
     ledger=D1Ledger(load_client())
@@ -66,14 +66,21 @@ def main():
         unknown={str(x["id"]) for rows in inv.values() for x in rows}-known
         print("SHADOW",json.dumps({"history_count":len(hist),"unmapped_native_ids":len(unknown),"matching_counts":{k:len(x["matching_ids"]) for k,x in matches.items()},"copyright_scan_receipt_bound":True}),flush=True)
         return
-    if os.environ.get("REELS_OWNER_DISPATCH")!="CONFIRMED" or os.environ.get("GITHUB_EVENT_NAME")!="workflow_dispatch":raise Hold("MANUAL_OWNER_DISPATCH_REQUIRED")
+    if args.mode=="queued":
+        from tools.meta_reels_periodic_v3 import approved_entry
+        if os.environ.get("GITHUB_EVENT_NAME")!="schedule":raise Hold("SCHEDULE_EVENT_REQUIRED")
+        approved_entry(m,args.manifest_sha,os.environ.get("REELS_BUNDLE_RUN_ID",""))
+    elif os.environ.get("REELS_OWNER_DISPATCH")!="CONFIRMED" or os.environ.get("GITHUB_EVENT_NAME")!="workflow_dispatch":
+        raise Hold("MANUAL_OWNER_DISPATCH_REQUIRED")
+    # timestamp() deliberately rejects fractional epochs.
+    clock=lambda:int(time.time())
     import requests
     adapter=CoordinatorAdapter(ledger,reader,requests,t,m,scan,
         lambda vid,p:compare_cover(reader,vid,p),
         lambda vid,pid,manifest:post_audit(reader,vid,pid,manifest,root/"cover.jpg"),
-        time.time,enabled=True)
+        clock,enabled=True)
     for _ in range(10):
-        row=step(ledger,adapter,time.time,m,root/"reel.mp4",root/"cover.jpg")
+        row=step(ledger,adapter,clock,m,root/"reel.mp4",root/"cover.jpg")
         print("REELS_STATE",row["state"],flush=True)
         if row["state"] in ("SCHEDULE_CONFIRMED","POST_REVIEW_PENDING","PUBLISHED_VERIFIED"):
             return
