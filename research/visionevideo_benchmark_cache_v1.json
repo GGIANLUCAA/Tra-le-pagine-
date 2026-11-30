@@ -761,6 +761,77 @@
         "Public counts rounded; snapshots taken minutes apart, not fixed-age observations; views not unique reach.",
         "No verified follower conversion, retention, paid distribution or share attribution. Several referenced contemporary artworks require independent rights clearance; evidence is not permission."
       ]
+    },
+    {
+      "id": "EP-015",
+      "formats": [
+        "critico_standard",
+        "critico_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46111435560"
+      ],
+      "sample": {
+        "job_id": "140875627306",
+        "platform": "Instagram",
+        "competitor": "ExplicandoPinturas",
+        "n": 25,
+        "top5": {
+          "median_views": 54882,
+          "median_near_static_fraction": 0.884,
+          "median_first3_motion": 0.022,
+          "median_first_cut_s": 4.666667,
+          "median_cuts_per_min": 6.37,
+          "median_gap_s": 7.167,
+          "median_duration_s": 71.28,
+          "median_lufs_audio_present": -14.1
+        },
+        "bottom5": {
+          "median_views": 7603,
+          "median_near_static_fraction": 0,
+          "median_first3_motion": 2.829,
+          "median_first_cut_s": 12.4,
+          "median_cuts_per_min": 3.09,
+          "median_gap_s": 13.033,
+          "median_duration_s": 56.53,
+          "median_lufs_audio_present": -14
+        },
+        "own_examples": [
+          {
+            "id": "gerome",
+            "motion_p50": 3.583,
+            "first_cut_s": 9.5,
+            "cuts_per_min": 4.34,
+            "near_static_fraction": 0.218,
+            "gap_cv": 0.184
+          },
+          {
+            "id": "redon",
+            "motion_p50": 0.599,
+            "first_cut_s": 13,
+            "cuts_per_min": 3.93,
+            "near_static_fraction": 0.391,
+            "gap_cv": 0.45
+          }
+        ],
+        "counterexample": {
+          "id": "Df-CUJiHBWN",
+          "views": 71892,
+          "first_cut_s": 20.633333,
+          "near_static_fraction": 0.652,
+          "audio_stream_in_rendition": false
+        }
+      },
+      "finding": "In a 25-rendition Instagram sample, top five by cumulative views have more near-static frames, earlier detected scene change and more detected changes per minute than bottom five. The top individual reel has a much later detected first change, so the aggregate pattern is not a universal opening rule.",
+      "hypothesis": "Test stable meaningful artwork details plus semantically motivated transitions versus uninterrupted camera drift, with identical approved voice, source, music and titles. Vary dwell time by actual story or musical cue, not fixed duration. Keep approved masters intact.",
+      "limits": [
+        "One Instagram account, cumulative views, selected extremes; no equal-age controls, no Facebook validation, no causal result.",
+        "Near-static fraction is a pixel-change proxy, not a direct camera or attention measure; scene candidates are algorithmic detections, not verified editorial cuts.",
+        "Two rendition IDs have identical scene timestamps and near-identical durations; duplicate/reused material cannot be ruled out.",
+        "One downloaded rendition lacks audio; no inference about the original audio, no speech timing established.",
+        "Own examples lack matched social performance and are not a controlled comparison. Do not copy competitor assets or change existing audio safety limits."
+      ]
     }
   ]
 }
