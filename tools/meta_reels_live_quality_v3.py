@@ -50,13 +50,16 @@ def analyze_media(path):
     info=json.loads(probe.stdout)
     video=[x for x in info["streams"] if x.get("codec_type")=="video"]
     audio=[x for x in info["streams"] if x.get("codec_type")=="audio"]
-    if len(video)!=1 or len(audio)!=1:raise Hold("MEDIA_STREAM_COUNT_HOLD")
+    if len(video)!=1:raise Hold("VIDEO_STREAM_COUNT_HOLD")
+    if not audio:raise Hold("AUDIO_STREAM_MISSING")
+    if len(audio)!=1:raise Hold("AUDIO_STREAM_COUNT_HOLD")
     dec=subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(path),"-map","0","-f","null","-"],capture_output=True,timeout=240)
     loud=subprocess.run(["ffmpeg","-hide_banner","-i",str(path),"-vn","-af","loudnorm=print_format=json","-f","null","-"],capture_output=True,text=True,timeout=240)
     blocks=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',loud.stderr,re.S)
     if loud.returncode or not blocks:raise Hold("AUDIO_MEASUREMENT_HOLD")
     j=json.loads(blocks[-1])
     vals={k:float(j[v]) for k,v in (("lufs","input_i"),("peak","input_tp"),("lra","input_lra"))}
+    if vals["lufs"]==float("-inf") and vals["peak"]==float("-inf"):raise Hold("AUDIO_DIGITAL_SILENCE")
     if not all(math.isfinite(x) for x in vals.values()):raise Hold("AUDIO_NONFINITE_HOLD")
     duration=float(info["format"]["duration"])
     if not math.isfinite(duration) or duration<=0:raise Hold("MEDIA_DURATION_HOLD")
