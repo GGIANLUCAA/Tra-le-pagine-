@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'tools/meta_reels_gate_v3.py'
+      - 'tools/meta_reels_music_bundle_v3.py'
+      - 'tests/test_meta_reels_music_bundle_v3.py'
       - 'tools/artvision_music_recommend_p0.py'
       - 'tests/test_artvision_music_recommend_p0.py'
       - 'queue/audio_calmant_replacement_p0_20261130.json'
@@ -44,6 +46,13 @@ on:
       - 'tests/test_meta_reels_native_v3.py'
       - 'integrations/meta-reels-v3/ledger-schema.sql'
       - 'tests/test_meta_reels_worker_v3.py'
+      - '.github/workflows/meta-reels-gate-v3-offline-tests.yml'
+  pull_request:
+    paths:
+      - 'tools/meta_reels_*v3.py'
+      - 'tools/artvision_music_recommend_p0.py'
+      - 'tests/test_meta_reels_*v3.py'
+      - 'tests/test_artvision_music_recommend_p0.py'
       - '.github/workflows/meta-reels-gate-v3-offline-tests.yml'
   workflow_dispatch:
 permissions:
