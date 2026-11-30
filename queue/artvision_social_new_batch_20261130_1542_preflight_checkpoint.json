@@ -162,7 +162,7 @@
         "lufs": -16.35,
         "true_peak": -2.98
       },
-      "voice_commercial_plan_evidence": "PENDING"
+      "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED"
     },
     {
       "artist": "Lawrence Alma-Tadema",
@@ -290,13 +290,29 @@
     "music_license_pages_checked": true,
     "subtitle_max_cps": 19.78,
     "remaining": [
-      "Actual full audiovisual review",
-      "Meta native exact-file copyright check and disclosure if needed",
+      "Full playback and listening by actual reviewer",
+      "Native exact-file copyright check and draft reconciliation",
       "Authorized archive import and player/dossier verification",
-      "Commercial voice plan evidence Cordelia"
+      "Confirm generation-time and voice-specific rights for Cordelia"
     ],
     "site_import_note": "Existing importer blocks explicit private-only/rights restrictions; no override. Plugin requires user-selected file.",
     "published": false,
-    "ready": 0
+    "ready": 0,
+    "sha256_recheck": "6/6 PASS",
+    "zip_crc": "PASS"
+  },
+  "final_readonly_clearance": {
+    "run": 46481476221,
+    "artifact": 15409065366,
+    "checked_at": "2026-11-30T18:11:10.541673+00:00",
+    "conclusion": "success",
+    "external_writes": 0,
+    "voice_plan": "CURRENT_KNOWN_PAID_TIER",
+    "voice_plan_limitation": "Current plan only; generation-time license and voice-specific rights not independently verified.",
+    "published_posts_checked": 9,
+    "scheduled_posts_checked": 0,
+    "title_text_matches": 0,
+    "calendar_limit": "Text matching only; native reels/drafts and exact hash reconciliation still required.",
+    "release_eligible": false
   }
 }
