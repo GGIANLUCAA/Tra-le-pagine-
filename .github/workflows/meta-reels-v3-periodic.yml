@@ -1,0 +1,39 @@
+name: Meta Reels V3 | hourly approved queue
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reels-v3-periodic.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  periodic:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install tools for approved queue only
+        run: |
+          if python -c "import json;raise SystemExit(not bool(json.load(open('integrations/meta-reels-v3/approved-queue.json'))['entries']))"; then
+            command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+            python -m pip install --quiet requests pillow
+          fi
+      - name: Inspect native inventory and process at most one explicitly approved job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+          REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+          REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+          REELS_D1_API_TOKEN: ${{ secrets.REELS_D1_API_TOKEN }}
+        run: python -m tools.meta_reels_periodic_v3
