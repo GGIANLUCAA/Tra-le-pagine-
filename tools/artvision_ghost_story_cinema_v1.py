@@ -35,6 +35,8 @@ def score(path):
     stereo*=.8/max(np.max(np.abs(stereo)),.01)
     with wave.open(str(path),"wb") as w:w.setparams((2,2,sr,0,"NONE","not compressed"));w.writeframes((stereo*32767).astype("<i2").tobytes())
 def main():
+    from scripts.artvision_new_work_guard_v3 import require
+    require(ROOT,"walter-macewen-the-ghost-story","The Ghost Story","Walter MacEwen")
     OUT.mkdir(parents=True,exist_ok=False)
     m=cma("1923.416")
     assert m["title"].casefold()=="the ghost story" and "macewen" in m["artist"].casefold() and "CC0" in m["rights"]
