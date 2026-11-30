@@ -51,6 +51,8 @@ def extend_plan(plan):
 
 
 def validate_application(project, cache):
+    if not isinstance(project, dict):
+        return ["APPLICATION_PROJECT_INVALID"]
     plan = project.get("viral_first")
     if not isinstance(plan, dict):
         return ["APPLICATION_DOSSIER_REQUIRED"]
