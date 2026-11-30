@@ -1,0 +1,106 @@
+name: Viral First public benchmark refresh 20261130
+on:
+  push:
+    branches: [diagnostics/apify-auth-20261127]
+    paths: [.github/workflows/apify-viral-first-refresh-20261130.yml]
+permissions: {}
+concurrency:
+  group: apify-viral-first-refresh-20261130
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - name: Recover historical metadata and take bounded fresh snapshots
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, datetime, re, time, pathlib, statistics
+          token = os.environ.get("APIFY_API_TOKEN")
+          if not token:
+              raise SystemExit("APIFY_TOKEN_MISSING")
+          def api(path, body=None):
+              req=urllib.request.Request("https://api.apify.com/v2/"+path,
+                  data=None if body is None else json.dumps(body).encode(),
+                  headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=30) as f:
+                  return json.load(f)
+          def now():
+              return datetime.datetime.now(datetime.timezone.utc).isoformat()
+          def count(x):
+              return x if type(x) is int and x>=0 else None
+          def collect(run):
+              data=api("datasets/"+run["defaultDatasetId"]+"/items?clean=true&limit=200")
+              if not isinstance(data,list): raise ValueError("invalid dataset")
+              out={}
+              for x in data:
+                  if not isinstance(x,dict):continue
+                  m=re.fullmatch(r"https?://(?:www\\.|m\\.)?facebook\\.com/reel/(\\d+)/?(?:\\?.*)?",str(x.get("topLevelReelUrl") or ""))
+                  if not m:continue
+                  p=x.get("playback_video") or {}
+                  d=p.get("length_in_second") if isinstance(p,dict) else None
+                  date=x.get("time")
+                  if not isinstance(date,str):date=None
+                  out[m[1]]={"post_id":m[1],"published_at":date,"views":count(x.get("playCountRounded")),
+                    "duration_seconds":d if type(d) in (int,float) and 0<d<1800 else None,
+                    "track_label":str(x.get("track_title") or "")[:160] or None,
+                    "promotion":"unknown","source_ref":"https://www.facebook.com/reel/"+m[1]+"/"}
+              return list(out.values())
+          targets=[
+            ("ExplicandoPinturas","HAfCx8rru84hMerus","https://www.facebook.com/people/ExplicandoPinturas/61590894236437/"),
+            ("Art Beyond Time","2910sAcaBqEtFRcW5","https://www.facebook.com/ArtBeyondTime"),
+            ("Mas Alla del Lienzo","hCty9FFq7bmu4fkhp",None),
+            ("Art Explained Arabic","MxhN2AT8MSjEqCqeC",None),
+            ("History of Art Washington","XpK4FXLbrKbLMeOod",None)]
+          report={"schema":"viral-first-public-snapshots-v1","historical":[],"fresh":[],"errors":[],
+             "actor_charge_cap_usd":0.30,"fixed_window_verified":False,"causal":False,
+             "github_run_id":os.environ.get("GITHUB_RUN_ID")}
+          def error(stage,name,e):
+              report["errors"].append({"stage":stage,"page":name,"type":type(e).__name__,"http":getattr(e,"code",None)})
+          for name,rid,url in targets:
+              try:
+                  run=api("actor-runs/"+rid)["data"]
+                  rows=collect(run)
+                  report["historical"].append({"page":name,"run_id":rid,"snapshot_at":run.get("finishedAt"),
+                    "status":run.get("status"),"rows":rows})
+              except Exception as e:error("historical",name,e)
+          # Only use a known actor with per-result charging and a strict per-run cap.
+          # No automatic retry, top-up, extra actors, login or access to private posts.
+          # If the existing credential cannot read historical data, do not launch anything.
+          if report["historical"]:
+              for name,rid,url in targets[:2]:
+                  try:
+                      query=urllib.parse.urlencode({"maxTotalChargeUsd":"0.15","timeout":120,"restartOnError":"false"})
+                      run=api("acts/apify~facebook-reels-scraper/runs?"+query,
+                        {"startUrls":[{"url":url}],"resultsLimit":25})["data"]
+                      item={"page":name,"run_id":run["id"],"status":run.get("status"),"rows":[]}
+                      report["fresh"].append(item)
+                      for _ in range(25):
+                          run=api("actor-runs/"+item["run_id"])["data"]
+                          if run["status"] in ("SUCCEEDED","FAILED","ABORTED","TIMED-OUT"):break
+                          time.sleep(5)
+                      item.update(status=run.get("status"),snapshot_at=run.get("finishedAt"),
+                          recorded_cost_usd=run.get("usageTotalUsd"))
+                      if run.get("status")=="SUCCEEDED":
+                          item["rows"]=collect(run)
+                      else:break
+                  except Exception as e:
+                      error("fresh",name,e)
+                      break
+          report["generated_at"]=now()
+          for old in report["historical"]:
+              print("HISTORICAL",json.dumps({"page":old["page"],"count":len(old["rows"]),"status":old["status"],"snapshot_at":old["snapshot_at"]}),flush=True)
+          for new in report["fresh"]:
+              old=next((x for x in report["historical"] if x["page"]==new["page"]),None)
+              ids={x["post_id"] for x in old["rows"]} if old else set()
+              print("FRESH",json.dumps({"page":new["page"],"count":len(new["rows"]),"matched":sum(x["post_id"] in ids for x in new["rows"]),"status":new["status"],"cost":new.get("recorded_cost_usd"),"run_id":new["run_id"]}),flush=True)
+          print("ERRORS",json.dumps(report["errors"]),flush=True)
+          pathlib.Path("viral-first-snapshots.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: viral-first-public-snapshots
+          path: viral-first-snapshots.json
+          retention-days: 30
