@@ -1,0 +1,66 @@
+name: Bright Data - free tier preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bright-data-free-preflight.yml'
+permissions: {}
+concurrency:
+  group: bright-data-free-preflight
+  cancel-in-progress: false
+jobs:
+  readonly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check free credits and billing safeguards (GET only)
+        env:
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          token = os.environ.get("BRIGHT_DATA_API_TOKEN")
+          if not token:
+              raise SystemExit("HOLD: BRIGHT_DATA_API_TOKEN missing")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def get(path):
+              req = urllib.request.Request("https://api.brightdata.com" + path,
+                  headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
+                  method="GET")
+              try:
+                  with opener.open(req, timeout=15) as response:
+                      data = json.loads(response.read(100000))
+                  if not isinstance(data, dict):
+                      raise ValueError()
+                  print(path + ": HTTP 200")
+                  return data
+              except urllib.error.HTTPError as error:
+                  print(path + ": HTTP " + str(error.code))
+              except Exception:
+                  print(path + ": response unavailable or invalid")
+              return {}
+          free = get("/trials/free_tier")
+          recharge = get("/billing/autorecharge")
+          methods = get("/billing/pmethods")
+          balance = get("/customer/balance")
+          left = free.get("left_credits")
+          active = free.get("is_enabled") is True
+          enough = type(left) is int and left >= 100
+          off = all(isinstance(recharge.get(k), dict) and recharge[k].get("enabled") is False
+                    for k in ("regular", "dataset"))
+          no_methods = isinstance(methods.get("pmethods"), list) and not methods["pmethods"]
+          clear = all(type(balance.get(k)) in (int,float) and balance[k] == 0
+                      for k in ("pending_costs", "prepayment"))
+          print("Free tier enabled:", active)
+          print("Free credits remaining:", left if type(left) is int else "unknown")
+          print("Both auto-recharges off:", off)
+          print("No confirmed payment methods:", no_methods)
+          print("No pending costs or prepayment:", clear)
+          if not all((active, enough, off, no_methods, clear)):
+              raise SystemExit("HOLD: one or more billing safeguards not verified")
+          print("PASS_READ_ONLY: no collection started; no spend authorized; product eligibility still unverified")
+          PY
