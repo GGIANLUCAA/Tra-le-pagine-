@@ -77,6 +77,13 @@ class TestGate(unittest.TestCase):
         for warning in ("POST_AUDIO_LEVEL_REVIEW","POST_AUDIO_PEAK_REVIEW","POST_AUDIO_DYNAMICS_REVIEW","HUMAN_PLAYBACK_VERIFIED_PENDING","MONETIZATION_VERIFIED_PENDING"):self.assertIn(warning,out["warnings"])
         observed["served_audio_present"]=False
         self.assertEqual(post_gate(expected,observed)["decision"],HOLD)
+    def test_active_music_quarantine(self):
+        for credit in ("Kevin MacLeod", "Kevin Mac Leod", "incompetech.com", "USUAN1500027", "USUAN1100748", "USUAN1100235", "USUAN1700033", "USUAN1100238", "USUAN1100859"):
+            with self.subTest(credit=credit):
+                m=dict(self.m,caption=self.m["caption"]+" Musica: "+credit)
+                self.assertIn("QUARANTINED_MUSIC_HOLD",manifest_gate(m,NOW)["errors"])
+        m=dict(self.m,caption=self.m["caption"]+" Musica: Cylinder Two, Chris Zabriskie.")
+        self.assertNotIn("QUARANTINED_MUSIC_HOLD",manifest_gate(m,NOW)["errors"])
     def test_bad_manifest_types(self):
         for k,val in (("matching_public_or_scheduled_count",False),("unreconciled_session_count",False),("export_bytes",0),("export_bytes",True),("credits_verified","yes"),("scheduled_at",float("nan"))):
             with self.subTest(k=k,val=val):
