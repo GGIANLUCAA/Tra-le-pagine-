@@ -425,7 +425,7 @@
     "release_eligible": false
   },
   "private_artifact_transport_pilot": {
-    "state": "BLOCKED_EXTERNAL_SIGNING_KEY_NETWORK",
+    "state": "BUCKET_SCOPED_SECRET_SETUP_REQUIRED",
     "source_recovery_verified": true,
     "source_sha_verified": true,
     "existing_private_bucket_privacy_verified": true,
@@ -462,6 +462,25 @@
     "private_objects_created": 0,
     "meta_writes": 0,
     "release_eligible": false,
-    "next": "Use an explicitly authorized dedicated bucket-scoped R2 write/read secret in GitHub or another independently authenticated private transport. Do not retry OIDC until upstream signing-key retrieval is verifiably restored. Do not accept unsigned tokens or stale unverified keys. Local-only Cinema masters still need an authorized exact-byte handoff."
+    "next": "Use an explicitly authorized dedicated bucket-scoped R2 write/read secret in GitHub or another independently authenticated private transport. Do not retry OIDC until upstream signing-key retrieval is verifiably restored. Do not accept unsigned tokens or stale unverified keys. Local-only Cinema masters still need an authorized exact-byte handoff.",
+    "fresh_key_diagnostic": {
+      "run": 46520298931,
+      "result": "4 issuer keys fetched from verified HTTPS; no media transfer"
+    },
+    "fresh_key_trial": {
+      "run": 46520489203,
+      "result": "CLOUDFLARE_1042",
+      "private_objects_created": 0
+    },
+    "replacement": {
+      "workflow": ".github/workflows/artvision-private-artifact-stage-20261130.yml",
+      "commit": "a01af4a97a7793797c03a9bff37d3e90efe27235",
+      "trigger": "workflow_dispatch only",
+      "secret": "ARTVISION_R2_WRITE_CREDENTIALS",
+      "bucket": "artvision-studio-private",
+      "mode": "S3 conditional put plus exact byte readback; existing Cordelia artifact only; no Meta writes",
+      "status": "PREPARED_NOT_EXECUTED",
+      "next": "Owner inserts bucket-scoped Object Read & Write credentials in GitHub encrypted secret settings, never in chat. Verify bucket privacy before dispatch; test exact private transfer, then integrate generalized media handoff and independent copyright gate."
+    }
   }
 }
