@@ -74,8 +74,11 @@
         "lufs": -17.54,
         "true_peak": -3.73
       },
-      "next_gate": "FULL_PLAYBACK_BEFORE_META",
-      "independent_release_gate": true
+      "next_gate": "META_COPYRIGHT_EXACT_EXPORT",
+      "independent_release_gate": true,
+      "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
+      "owner_review_scope": "Combined Android preview",
+      "owner_music_feedback": null
     },
     {
       "artist": "Ford Madox Brown",
@@ -165,8 +168,11 @@
         "true_peak": -2.98
       },
       "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED",
-      "next_gate": "FULL_PLAYBACK_AND_VOICE_PROVENANCE_BEFORE_META",
-      "independent_release_gate": true
+      "next_gate": "VOICE_RIGHTS_AND_META_COPYRIGHT_EXACT_EXPORT",
+      "independent_release_gate": true,
+      "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
+      "owner_review_scope": "Combined Android preview",
+      "owner_music_feedback": "Music insufficiently matched to narration and visuals; accepted as-is for now. Future music improvements, no automatic remaster."
     },
     {
       "artist": "Lawrence Alma-Tadema",
@@ -220,8 +226,11 @@
         "original_music_sha_matches_archive": true,
         "meta_claim_status": "PENDING"
       },
-      "next_gate": "FULL_PLAYBACK_BEFORE_META",
-      "independent_release_gate": true
+      "next_gate": "META_COPYRIGHT_EXACT_EXPORT",
+      "independent_release_gate": true,
+      "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
+      "owner_review_scope": "Combined Android preview",
+      "owner_music_feedback": null
     }
   ],
   "release_gates": [
@@ -363,7 +372,7 @@
     "historical_context": "Prior project conversation records Starter activated 2026-11-21, renewal expected 2026-12-21; invoice and voice origin not independently verified in this run."
   },
   "review_handoff": {
-    "status": "AWAITING_ACTUAL_PLAYBACK_REVIEW",
+    "status": "OWNER_VIEWING_ACCEPTED_WITH_CORDelia_MUSIC_NOTE",
     "local_file": "ArtVision_revisione_unica.mp4",
     "duration_seconds": 118.829333,
     "sha256": "954a6281d5f8d92ae461d1b1f8fac345e6f6170e27111777ab104c7f85d10f6d",
@@ -383,6 +392,8 @@
         "start_seconds": 61.008
       }
     ],
-    "release_eligible": false
+    "release_eligible": false,
+    "owner_feedback": "All three videos good for now; third narrated video music not well matched to words and images. Improve music selection in future, do not redo this edition.",
+    "review_scope": "Owner acceptance of concatenated Android review; not a separate exact full-HD playback test or platform copyright clearance."
   }
 }
