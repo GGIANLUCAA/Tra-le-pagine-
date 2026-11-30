@@ -145,5 +145,21 @@ class MasterRegistryTests(unittest.TestCase):
             self.assertEqual(len(w),1)
             self.assertEqual(w[0]["variants"]["cinema_standard"]["state"],"render_documentato")
 
+    def test_nested_v362_historical_batch_and_defective_predecessor(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);self.seed(root);q=root/"queue"
+            obj={"id":"ghost_story","title":"The Ghost Story","artist":"Walter MacEwen","full_hd_mp4_sha256":"a"*64}
+            (q/"v362_checkpoint.json").write_text(json.dumps({"schema":"artvision-five-critico-standard-rework-completed-v362","new_five":{"format":"CRITICO_DARTE_STANDARD_NARRATED","qa":"FULL_H264_AAC_FFMPEG_DECODE_PASS","works":[obj]}}))
+            (q/"v3601_checkpoint.json").write_text(json.dumps({"schema":"artvision-five-new-artworks-visual-critico-v3601-20261122","works":[obj],"design_fix":{"independently_verified":"Full FFmpeg A/V decode","mp4_hashes_sha256":{"ghost_story":"b"*64}}}))
+            r=build(root,{"items":[]},"fixture","read_only")
+            w=next(w for w in r["works"] if w["artist"]=="Walter MacEwen")
+            self.assertEqual(w["variants"]["critico_standard"]["state"],"render_documentato")
+            self.assertEqual(w["variants"]["cinema_standard"]["state"],"non_documentato")
+            self.assertFalse(w["site_playback_verified"])
+            self.assertTrue(w["legacy_video_claims"])
+            from scripts.artvision_new_work_guard_v3 import decision
+            self.assertEqual(decision(r,w["id"],w["title"],w["artist"]),"HOLD_PRIOR_ARTWORK")
+            self.assertEqual(decision(r,"unknown","Unknown","Other"),"HOLD_UNKNOWN_WORK_RESEARCH")
+
 if __name__ == "__main__":
     unittest.main()
