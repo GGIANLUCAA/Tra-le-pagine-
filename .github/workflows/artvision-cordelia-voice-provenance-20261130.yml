@@ -1,0 +1,53 @@
+name: Cordelia voice provenance read-only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-cordelia-voice-provenance-20261130.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify existing voice and historical generation, no synthesis
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          OWNER_MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,json,os,hashlib
+          from datetime import datetime,timezone
+          from pathlib import Path
+          key=os.environ['ELEVENLABS_API_KEY'];vid=os.environ['OWNER_MARCO_VOICE_ID']
+          def get(path,params=None):
+              url='https://api.elevenlabs.io/v1/'+path
+              if params:url+='?'+urllib.parse.urlencode(params)
+              req=urllib.request.Request(url,headers={'xi-api-key':key},method='GET')
+              with urllib.request.urlopen(req,timeout=20) as r:return r.read()
+          report={'writes':0,'synthesis_calls':0,'voice_category':'UNKNOWN','voice_owner':None,'history_exact_text_matches':0,'historical_audio_sha_match':False,'release_eligible':False}
+          try:
+              v=json.loads(get('voices/'+urllib.parse.quote(vid,safe='')))
+              report['voice_category']=v.get('category')
+              report['voice_owner']=v.get('is_owner')
+              report['voice_id_matches']=v.get('voice_id')==vid
+          except Exception:report['voice_lookup']='UNAVAILABLE'
+          try:
+              day=int(datetime(2026,11,30,tzinfo=timezone.utc).timestamp())
+              rows=json.loads(get('history',{'voice_id':vid,'source':'TTS','date_after_unix':day,'date_before_unix':day+86400,'page_size':100}))
+              matches=[x for x in rows.get('history',[]) if x.get('voice_id')==vid and x.get('model_id')=='eleven_v4' and hashlib.sha256((x.get('text') or '').encode()).hexdigest()=='33b729fce70fe172062266d9b476c57c4007cb45d7013b45787966aa7a2758d8']
+              report['history_exact_text_matches']=len(matches)
+              report['history_has_more']=bool(rows.get('has_more'))
+              if len(matches)==1:
+                  x=matches[0];report['history_voice_category']=x.get('voice_category')
+                  audio=get('history/'+urllib.parse.quote(x['history_item_id'],safe='')+'/audio')
+                  report['historical_audio_sha_match']=hashlib.sha256(audio).hexdigest()=='c348c4312246497e5bad10b9eaf8c70be7aa6a0a688a5c2fc44fdf6abe59ed57'
+          except Exception:report['history_lookup']='UNAVAILABLE'
+          report['limits']='Current ownership and history evidence only; not a legal attestation of third-party consent or historical plan continuity.'
+          Path('voice_provenance.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CORDELIA_VOICE_PROVENANCE_READONLY
+          path: voice_provenance.json
