@@ -1,3 +1,9 @@
+## DIRETTIVA OWNER — COMANDO UNICO PRODUZIONE COMPLETA (30/11/2026)
+
+Applicare la direttiva PRODUZIONE VIDEO END-TO-END IN UN SOLO COMANDO in `docs/REGOLE_ATTIVE.md`: completare tutti gli stadi autorizzati fino al pacchetto verificato e al gate pubblicazione, senza richiedere «continua» per passaggi ordinari. HOLD esplicito per verifiche o autorizzazioni mancanti; non duplicare render o voce, non attivare spese, cron o pubblicazioni implicite. Nessuna promessa di esecuzione in background senza orchestratore attivo e verificato.
+
+---
+
 ## DIRETTIVA OWNER — CAMPIONE LEGACY ESCLUSO DALL'APPRENDIMENTO (30/11/2026)
 
 Tutti i Reel già online alla direttiva owner sono storici/LEGACY: conservarne dati e audit, non usarli per dedurre regole strategiche né eliminarli per scarso reach. Learning allowlist azzerata; ammettere solo nuove produzioni conformi a Viral First, gate V3, audio/diritti, verifica release e post-pubblicazione legata all'ID nativo. Prima di 30 nuovi Reel conformi, soltanto diagnostica e ipotesi esplorative; 30–50 obiettivo prudenziale, non garanzia. Leggere `docs/FACEBOOK_REELS_LEARNING_V3_20261130.md`. Nessun nuovo invio, spesa o cancellazione implicita.
