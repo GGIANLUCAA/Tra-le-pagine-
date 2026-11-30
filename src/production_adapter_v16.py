@@ -94,6 +94,8 @@ def execute(job,out):
     viral= require_viral_first(project,project_file,ROOT)
     sources=[project_file,Path(__file__).resolve()]
     if viral:
+        from scripts.artvision_new_work_guard_v3 import require as require_new_work
+        require_new_work(ROOT,project['work_id'],project['topic'],project.get('artist'))
         sources.extend([viral['plan_file'],viral['benchmark_file']])
     if project.get('serial_mode') == 'artvision_4x1':
         sources.append(bound)
