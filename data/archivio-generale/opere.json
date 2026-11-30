@@ -1,11 +1,11 @@
 {
   "schema": "artvision-master-registry-v1",
-  "generated_at": "2026-11-30T14:51:23+00:00",
+  "generated_at": "2026-11-30T15:09:09+00:00",
   "site_state": "live_api",
   "stats": {
     "works": 121,
-    "render_documented_slots": 159,
-    "not_documented_slots": 225,
+    "render_documented_slots": 161,
+    "not_documented_slots": 223,
     "site_items": 568,
     "site_cloudflare": 557,
     "site_unavailable": 11,
@@ -1759,7 +1759,7 @@
           "evidence": [
             {
               "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json",
-              "status_claim": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_VOICE_AND_RENDER",
+              "status_claim": "SOURCE_VERIFIED_SCRIPT_PREPARED_VOICE_AND_RENDER_PENDING",
               "classification": "in_coda_o_preflight"
             }
           ],
@@ -3999,12 +3999,13 @@
           "site_candidates": []
         },
         "cinema_standard": {
-          "state": "non_documentato",
+          "state": "render_documentato",
           "evidence": [
             {
               "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json",
-              "status_claim": "UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF",
-              "classification": "non_documentato"
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING",
+              "classification": "render_documentato",
+              "sha256": "1d38fd7ae40bc081cb313f95ce78ec853fbd21f011f0ea38831b2cc8df630f2e"
             }
           ],
           "site_candidates": []
@@ -4022,10 +4023,9 @@
       "missing_variants": [
         "critico_standard",
         "critico_museum",
-        "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },
@@ -5212,12 +5212,13 @@
           "site_candidates": []
         },
         "cinema_standard": {
-          "state": "in_coda_o_preflight",
+          "state": "render_documentato",
           "evidence": [
             {
               "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json",
-              "status_claim": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER",
-              "classification": "in_coda_o_preflight"
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING",
+              "classification": "render_documentato",
+              "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6"
             }
           ],
           "site_candidates": []
@@ -5235,10 +5236,9 @@
       "missing_variants": [
         "critico_standard",
         "critico_museum",
-        "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },

@@ -70,7 +70,7 @@ Questi stati non implicano pubblicazione né playback.
 | James Ensor | Skeletons Warming Themselves | ? | — | — | — | — | Non abbinato |
 | James Ensor | The Intrigue | 1890 | — | — | D | — | Non abbinato |
 | Jan van Eyck | The Arnolfini Portrait — The Secret in the Mirror | ? | — | — | — | — | Non abbinato |
-| Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | c. 1838 | — | — | — | — | Non abbinato |
+| Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | c. 1838 | — | — | D | — | Non abbinato |
 | Jean-Léon Gérôme | The Duel After the Masquerade | ? | — | — | D | — | Non abbinato |
 | John Everett Millais | La ragazza cieca | ? | D | D | D | D | Non abbinato |
 | John Linnell | Noah: The Eve of the Deluge | 1848 | — | — | — | — | Non abbinato |
@@ -89,7 +89,7 @@ Questi stati non implicano pubblicazione né playback.
 | Karl Bryullov | The Last Day of Pompeii | 1833 | — | — | D | — | Non abbinato |
 | Katsushika Hokusai | The Great Wave | circa 1830–1832 | D | D | D | D | Non abbinato |
 | Konstantin Flavitsky | Princess Tarakanova | ? | — | — | D | — | Possibili 2 |
-| Lawrence Alma-Tadema | Glaucus and Nydia | 1867 | — | — | C | — | Non abbinato |
+| Lawrence Alma-Tadema | Glaucus and Nydia | 1867 | — | — | D | — | Non abbinato |
 | Mikhail Vrubel | The Demon Seated | ? | — | — | — | — | Non abbinato |
 | Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | ? | D | — | — | — | Non abbinato |
 | Odilon Redon | The Cyclops | ? | — | — | — | — | Non abbinato |
@@ -404,7 +404,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: 1854; Museo: Cleveland Museum of Art
 - Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [PENDING_FRESH_REGISTRY_SOURCE_MUSIC_VOICE_AND_RENDER]
+- critico_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [SOURCE_VERIFIED_SCRIPT_PREPARED_VOICE_AND_RENDER_PENDING]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
@@ -786,7 +786,7 @@ Questi stati non implicano pubblicazione né playback.
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
-- cinema_standard: non_documentato; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF]
+- cinema_standard: render_documentato; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Jean-Léon Gérôme — The Duel After the Masquerade
@@ -976,7 +976,7 @@ Questi stati non implicano pubblicazione né playback.
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
-- cinema_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER]
+- cinema_standard: render_documentato; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Mikhail Vrubel — The Demon Seated

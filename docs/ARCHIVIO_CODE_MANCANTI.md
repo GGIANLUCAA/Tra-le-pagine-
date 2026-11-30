@@ -43,7 +43,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Jakub Schikaneder | Murder in the House | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | James Ensor | Skeletons Warming Themselves | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | James Ensor | The Intrigue | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint, cicli_v31 |
-| Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | critico_standard, critico_museum, cinema_museum | checkpoint |
 | Jean-Léon Gérôme | The Duel After the Masquerade | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | John Linnell | Noah: The Eve of the Deluge | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | John William Waterhouse | The Mermaid | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -52,7 +52,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Joseph Wright of Derby | The Alchemist | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Karl Bryullov | The Last Day of Pompeii | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Konstantin Flavitsky | Princess Tarakanova | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
-| Lawrence Alma-Tadema | Glaucus and Nydia | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Lawrence Alma-Tadema | Glaucus and Nydia | critico_standard, critico_museum, cinema_museum | checkpoint |
 | Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Paul Klee | Fish Magic | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Peter Nicolai Arbo | The Wild Hunt of Odin | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
