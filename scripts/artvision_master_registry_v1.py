@@ -197,6 +197,28 @@ def build(root,site,source,stamp):
                 w["priority"]=obj.get("provisional_production_priority")
     for path in sorted((root/"queue").glob("*checkpoint*.json")):
         d=load(path);rel=str(path.relative_to(root))
+        # V362 has nested batch receipts, not top-level individual checkpoints.
+        # Only the named MP4 hash plus explicit full decode establishes a historical
+        # render claim. Chat-only delivery is not evidence of present file access.
+        if d.get("schema")=="artvision-five-critico-standard-rework-completed-v362":
+            batch=d.get("new_five",{})
+            qa=val(batch,"qa")
+            if batch.get("format")=="CRITICO_DARTE_STANDARD_NARRATED" and "FULL_H264_AAC_FFMPEG_DECODE_PASS" in qa:
+                for obj in batch.get("works",[]):
+                    w=get(obj,rel,"checkpoint")
+                    sha=val(obj,"full_hd_mp4_sha256")
+                    if w and re.fullmatch(r"[a-fA-F0-9]{64}",sha):
+                        put(w,"critico_standard",{"status":"RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING","mp4_sha256":sha},rel+"#new_five")
+        if d.get("schema")=="artvision-five-new-artworks-visual-critico-v3601-20261122":
+            fix=d.get("design_fix",{})
+            hashes=fix.get("mp4_hashes_sha256",{})
+            if "Full FFmpeg A/V decode" in val(fix,"independently_verified"):
+                for obj in d.get("works",[]):
+                    w=get(obj,rel,"checkpoint")
+                    sha=hashes.get(obj.get("id"),"")
+                    if w and isinstance(sha,str) and re.fullmatch(r"[a-fA-F0-9]{64}",sha):
+                        claim={"source":rel,"status":"OWNER_DEFECT_REPORTED_TEXTUAL_PREVIOUS_RENDER","sha256":sha,"note":"Prior textual render, not a valid narrated Critico or approved Cinema; do not treat as new artwork."}
+                        if claim not in w["legacy_video_claims"]:w["legacy_video_claims"].append(claim)
         # Some checkpoints contain two or more independent artworks in works[].
         objects=d.get("works") if isinstance(d,dict) and isinstance(d.get("works"),list) else [d]
         for original in objects:
