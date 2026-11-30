@@ -1,11 +1,11 @@
 {
   "schema": "artvision-master-registry-v1",
-  "generated_at": "2026-11-29T20:17:14+00:00",
+  "generated_at": "2026-11-30T08:45:27+00:00",
   "site_state": "live_api",
   "stats": {
     "works": 118,
-    "render_documented_slots": 153,
-    "not_documented_slots": 219,
+    "render_documented_slots": 158,
+    "not_documented_slots": 214,
     "site_items": 568,
     "site_cloudflare": 557,
     "site_unavailable": 11,
@@ -471,12 +471,20 @@
         "checkpoint"
       ],
       "sources": [
+        "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json",
         "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json"
       ],
       "variants": {
         "critico_standard": {
-          "state": "non_documentato",
-          "evidence": [],
+          "state": "render_documentato",
+          "evidence": [
+            {
+              "source": "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five",
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING",
+              "classification": "render_documentato",
+              "sha256": "5d8741bd567b7cfbbd2582c2b28fe23dd1d6aa71844da67887db335bb7480e2a"
+            }
+          ],
           "site_candidates": []
         },
         "critico_museum": {
@@ -495,17 +503,23 @@
           "site_candidates": []
         }
       },
-      "legacy_video_claims": [],
+      "legacy_video_claims": [
+        {
+          "source": "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json",
+          "status": "OWNER_DEFECT_REPORTED_TEXTUAL_PREVIOUS_RENDER",
+          "sha256": "2f7573728ed8009c48aaa53430cf2880e05b111d3ce155186a8cf0d4bfb3dc2e",
+          "note": "Prior textual render, not a valid narrated Critico or approved Cinema; do not treat as new artwork."
+        }
+      ],
       "site_candidates": [],
       "excluded": false,
       "four_by_one_target": true,
       "missing_variants": [
-        "critico_standard",
         "critico_museum",
         "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },
@@ -520,12 +534,20 @@
         "checkpoint"
       ],
       "sources": [
+        "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json",
         "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json"
       ],
       "variants": {
         "critico_standard": {
-          "state": "non_documentato",
-          "evidence": [],
+          "state": "render_documentato",
+          "evidence": [
+            {
+              "source": "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five",
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING",
+              "classification": "render_documentato",
+              "sha256": "42b64a4a64ccd873745dd2e3736df533266776848e81ac49b092a36907c070da"
+            }
+          ],
           "site_candidates": []
         },
         "critico_museum": {
@@ -544,17 +566,23 @@
           "site_candidates": []
         }
       },
-      "legacy_video_claims": [],
+      "legacy_video_claims": [
+        {
+          "source": "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json",
+          "status": "OWNER_DEFECT_REPORTED_TEXTUAL_PREVIOUS_RENDER",
+          "sha256": "b90be9a4c5cab74dc3aa63dc5c031a73da51474b42ae2fb2032a1818acde3276",
+          "note": "Prior textual render, not a valid narrated Critico or approved Cinema; do not treat as new artwork."
+        }
+      ],
       "site_candidates": [],
       "excluded": false,
       "four_by_one_target": true,
       "missing_variants": [
-        "critico_standard",
         "critico_museum",
         "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },
@@ -2025,12 +2053,20 @@
         "checkpoint"
       ],
       "sources": [
+        "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json",
         "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json"
       ],
       "variants": {
         "critico_standard": {
-          "state": "non_documentato",
-          "evidence": [],
+          "state": "render_documentato",
+          "evidence": [
+            {
+              "source": "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five",
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING",
+              "classification": "render_documentato",
+              "sha256": "74f8bce2027012ce0a0ad35470d0129a8dad4e22695b040df849a161452667a7"
+            }
+          ],
           "site_candidates": []
         },
         "critico_museum": {
@@ -2049,17 +2085,23 @@
           "site_candidates": []
         }
       },
-      "legacy_video_claims": [],
+      "legacy_video_claims": [
+        {
+          "source": "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json",
+          "status": "OWNER_DEFECT_REPORTED_TEXTUAL_PREVIOUS_RENDER",
+          "sha256": "fa2c0034129c043c60f2dcaffe3a17982413baecee86d284aa2b28ef7d5c0c99",
+          "note": "Prior textual render, not a valid narrated Critico or approved Cinema; do not treat as new artwork."
+        }
+      ],
       "site_candidates": [],
       "excluded": false,
       "four_by_one_target": true,
       "missing_variants": [
-        "critico_standard",
         "critico_museum",
         "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },
@@ -5096,12 +5138,20 @@
         "checkpoint"
       ],
       "sources": [
+        "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json",
         "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json"
       ],
       "variants": {
         "critico_standard": {
-          "state": "non_documentato",
-          "evidence": [],
+          "state": "render_documentato",
+          "evidence": [
+            {
+              "source": "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five",
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING",
+              "classification": "render_documentato",
+              "sha256": "98aa976d8696ac525782d7fd6dd9b2793ad094b9d7193c2a8e150922f7c99386"
+            }
+          ],
           "site_candidates": []
         },
         "critico_museum": {
@@ -5120,17 +5170,23 @@
           "site_candidates": []
         }
       },
-      "legacy_video_claims": [],
+      "legacy_video_claims": [
+        {
+          "source": "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json",
+          "status": "OWNER_DEFECT_REPORTED_TEXTUAL_PREVIOUS_RENDER",
+          "sha256": "0182945fb00410a67e057233222625a1145344d075e694bc23381e8077768805",
+          "note": "Prior textual render, not a valid narrated Critico or approved Cinema; do not treat as new artwork."
+        }
+      ],
       "site_candidates": [],
       "excluded": false,
       "four_by_one_target": true,
       "missing_variants": [
-        "critico_standard",
         "critico_museum",
         "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },
@@ -6823,12 +6879,20 @@
         "checkpoint"
       ],
       "sources": [
+        "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json",
         "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json"
       ],
       "variants": {
         "critico_standard": {
-          "state": "non_documentato",
-          "evidence": [],
+          "state": "render_documentato",
+          "evidence": [
+            {
+              "source": "queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five",
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING",
+              "classification": "render_documentato",
+              "sha256": "221c41345a5f9bde0bedb776b035d3a7c2e89873ae0ece3503dc311accfe1c8c"
+            }
+          ],
           "site_candidates": []
         },
         "critico_museum": {
@@ -6847,17 +6911,23 @@
           "site_candidates": []
         }
       },
-      "legacy_video_claims": [],
+      "legacy_video_claims": [
+        {
+          "source": "queue/artvision_five_new_critico_textual_v3601_checkpoint_20261122.json",
+          "status": "OWNER_DEFECT_REPORTED_TEXTUAL_PREVIOUS_RENDER",
+          "sha256": "3786035ba11bbb2638a14c7733427bc83fc9f4c3d5dad102b43d3b1189019c13",
+          "note": "Prior textual render, not a valid narrated Critico or approved Cinema; do not treat as new artwork."
+        }
+      ],
       "site_candidates": [],
       "excluded": false,
       "four_by_one_target": true,
       "missing_variants": [
-        "critico_standard",
         "critico_museum",
         "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },

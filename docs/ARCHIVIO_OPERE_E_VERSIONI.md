@@ -12,8 +12,8 @@ Questi stati non implicano pubblicazione né playback.
 | Arnold Böcklin | Isle of the Dead (first version, 1880) | ? | — | — | — | — | Non abbinato |
 | Arnold Böcklin | Ruin by the Sea | ? | — | — | — | — | Non abbinato |
 | Arnold Böcklin | The Plague (Die Pest) | ? | — | — | — | — | Non abbinato |
-| attributed to Pierre Guérin | The Death of Sophonisba | ? | — | — | — | — | Non abbinato |
-| Augustus Leopold Egg | The Life of Buckingham | ? | — | — | — | — | Non abbinato |
+| attributed to Pierre Guérin | The Death of Sophonisba | ? | D | — | — | — | Non abbinato |
+| Augustus Leopold Egg | The Life of Buckingham | ? | D | — | — | — | Non abbinato |
 | Briton Rivière | La risposta di Daniele al re | ? | D | D | D | D | Non abbinato |
 | Carel Fabritius | The Goldfinch | 1654 | D | D | D | D | Non abbinato |
 | Caspar David Friedrich | The Sea of Ice | ? | — | — | — | — | Non abbinato |
@@ -37,7 +37,7 @@ Questi stati non implicano pubblicazione né playback.
 | Franz Sedlacek | The Strange Garden | verify exact year | — | — | — | — | Non abbinato |
 | Franz von Stuck | The Sin (Die Sünde) | c. 1912 | C | C | D | D | Non abbinato |
 | Frederic Edwin Church | Heart of the Andes | ? | — | — | — | — | Non abbinato |
-| Frederic Edwin Church | Twilight in the Wilderness | ? | — | — | — | — | Non abbinato |
+| Frederic Edwin Church | Twilight in the Wilderness | ? | D | — | — | — | Non abbinato |
 | Frederic Leighton | The Garden of the Hesperides | ? | — | — | — | — | Non abbinato |
 | Gabriel von Max | Monkeys as Judges of Art | 1889 | — | — | — | — | Non abbinato |
 | George Bellows | Cliff Dwellers | 1913 | — | — | D | — | Non abbinato |
@@ -88,7 +88,7 @@ Questi stati non implicano pubblicazione né playback.
 | Katsushika Hokusai | The Great Wave | circa 1830–1832 | D | D | D | D | Non abbinato |
 | Konstantin Flavitsky | Princess Tarakanova | ? | — | — | D | — | Possibili 2 |
 | Mikhail Vrubel | The Demon Seated | ? | — | — | — | — | Non abbinato |
-| Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | ? | — | — | — | — | Non abbinato |
+| Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | ? | D | — | — | — | Non abbinato |
 | Odilon Redon | The Cyclops | ? | — | — | — | — | Non abbinato |
 | Odilon Redon; Evelyn De Morgan; Hugo Simberg | The Other Side of Beauty | ? | — | — | — | — | Non abbinato |
 | Odilon Redon; Gustave Moreau; Arnold Böcklin | Visions of Symbolism | ? | — | — | — | — | Non abbinato |
@@ -116,7 +116,7 @@ Questi stati non implicano pubblicazione né playback.
 | Utagawa Hiroshige | Plum Garden at Kameido | ? | — | — | — | — | Non abbinato |
 | Utagawa Hiroshige; Vincent van Gogh | Japan Through Van Gogh | ? | — | — | — | — | Non abbinato |
 | Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | 1896 | — | — | — | — | Non abbinato |
-| Walter MacEwen | The Ghost Story | ? | — | — | — | — | Non abbinato |
+| Walter MacEwen | The Ghost Story | ? | D | — | — | — | Non abbinato |
 | William Blake | The Ghost of a Flea | 1819–1820 | D | D | D | D | Possibili 3 |
 | William Blake | The Great Red Dragon and the Woman Clothed with the Sun | ? | — | — | — | — | Non abbinato |
 | William Holbrook Beard | The Bulls and Bears | 1879 | — | — | — | — | Non abbinato |
@@ -201,7 +201,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: da verificare; Museo: da verificare
 - Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: nessuna
+- critico_standard: render_documentato; prove: queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five [RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
@@ -211,7 +211,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: da verificare; Museo: da verificare
 - Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: nessuna
+- critico_standard: render_documentato; prove: queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five [RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
@@ -451,7 +451,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: da verificare; Museo: da verificare
 - Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: nessuna
+- critico_standard: render_documentato; prove: queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five [RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
@@ -961,7 +961,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: da verificare; Museo: da verificare
 - Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: nessuna
+- critico_standard: render_documentato; prove: queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five [RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
@@ -1241,7 +1241,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: da verificare; Museo: da verificare
 - Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: nessuna
+- critico_standard: render_documentato; prove: queue/artvision_five_critico_standard_v362_render_checkpoint_20261122.json#new_five [RENDERED_TECH_QA_DOCUMENTED_CHAT_ONLY_ARTISTIC_PENDING]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna

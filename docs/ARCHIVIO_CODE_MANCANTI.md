@@ -9,8 +9,8 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Albert Pinkham Ryder | The Race Track (Death on a Pale Horse) | critico_standard, critico_museum | nuova_serie, checkpoint |
 | Arnold Böcklin | Ruin by the Sea | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Arnold Böcklin | The Plague (Die Pest) | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
-| attributed to Pierre Guérin | The Death of Sophonisba | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
-| Augustus Leopold Egg | The Life of Buckingham | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| attributed to Pierre Guérin | The Death of Sophonisba | critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Augustus Leopold Egg | The Life of Buckingham | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Cornelius Norbertus Gijsbrechts | The Reverse of a Framed Painting | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Edvard Munch | The Dead Mother and Child | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Edvard Munch | The Vampire | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -25,7 +25,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Franz Sedlacek | The Strange Garden | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Franz von Stuck | The Sin (Die Sünde) | critico_standard, critico_museum | nuova_serie, checkpoint |
 | Frederic Edwin Church | Heart of the Andes | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
-| Frederic Edwin Church | Twilight in the Wilderness | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Frederic Edwin Church | Twilight in the Wilderness | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Frederic Leighton | The Garden of the Hesperides | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Gabriel von Max | Monkeys as Judges of Art | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | George Bellows | Cliff Dwellers | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -50,7 +50,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Joseph Wright of Derby | The Alchemist | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Karl Bryullov | The Last Day of Pompeii | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Konstantin Flavitsky | Princess Tarakanova | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
-| Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Odilon Redon | Below, I Saw the Vaporous Contours of a Human Form | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Paul Klee | Fish Magic | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Peter Nicolai Arbo | The Wild Hunt of Odin | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Peter Paul Rubens | The Battle of the Amazons | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -67,7 +67,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Thomas Cole | The Titan's Goblet | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Thomas Cole | The Voyage of Life: Manhood | critico_standard, critico_museum, cinema_museum | checkpoint |
 | Viktor Vasnetsov | Sirin and Alkonost: The Birds of Joy and Sorrow | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
-| Walter MacEwen | The Ghost Story | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Walter MacEwen | The Ghost Story | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | William Holbrook Beard | The Bulls and Bears | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | William Holman Hunt | The Awakening Conscience | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Winslow Homer | The Herring Net | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
