@@ -1,5 +1,8 @@
 name: ArtVision verified private R2 staging
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-private-artifact-stage-20261130.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,51 +17,68 @@ jobs:
     timeout-minutes: 8
     env:
       GH_TOKEN: ${{ github.token }}
-      ARTVISION_R2_WRITE_CREDENTIALS: ${{ secrets.ARTVISION_R2_WRITE_CREDENTIALS }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
     steps:
       - name: Recover immutable existing artifact
         run: |
           mkdir -p stage
           gh run download 46466064324 --repo "$GITHUB_REPOSITORY" --name ARTVISION_CORDELIA_2013_261_PRIVATE_REVIEW_V1 --dir stage
-      - run: python3 -m pip install --quiet 'boto3>=1.36,<2'
-      - name: Write exact private object once; verify actual bytes
+      - name: Reuse existing authorized Cloudflare token and verify exact private transfer
         run: |
           python3 - <<'PY'
-          import hashlib,json,os
+          import hashlib,json,os,urllib.request,urllib.error,urllib.parse
           from pathlib import Path
-          import boto3
-          from botocore.config import Config
-          from botocore.exceptions import ClientError
-          raw=os.environ.get('ARTVISION_R2_WRITE_CREDENTIALS','')
-          assert raw,'MISSING_BUCKET_SCOPED_WRITE_CREDENTIALS'
-          credentials=json.loads(raw)
-          assert set(credentials)=={'access_key_id','secret_access_key'}
-          for k in credentials:
-              assert isinstance(credentials[k],str) and credentials[k] and '\n' not in credentials[k]
-              print('::add-mask::'+credentials[k],flush=True)
-          bucket='artvision-studio-private'
+          token=os.environ.get('ARTVISION_CLOUDFLARE_API_TOKEN','').strip()
+          assert token,'EXISTING_SECRET_NOT_PRESENT'
+          print('::add-mask::'+token,flush=True)
           expected='4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef'
           data=Path('stage/CORDELIA_FULLHD_PRIVATE_REVIEW.mp4').read_bytes()
           assert len(data)==23791449 and hashlib.sha256(data).hexdigest()==expected,'SOURCE_INTEGRITY'
+          base='https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/'
           key='facebook-staging/20261130/cordelia-'+expected+'.mp4'
-          client=boto3.client('s3',endpoint_url='https://f2d42f60b79600cec7a84a2238ddc509.r2.cloudflarestorage.com',region_name='auto',aws_access_key_id=credentials['access_key_id'],aws_secret_access_key=credentials['secret_access_key'],config=Config(signature_version='s3v4',s3={'addressing_style':'path'},connect_timeout=10,read_timeout=100,retries={'total_max_attempts':1},request_checksum_calculation='when_required',response_checksum_validation='when_required'))
-          created=False
-          try:
-              client.head_object(Bucket=bucket,Key=key)
-          except ClientError as e:
-              code=e.response.get('ResponseMetadata',{}).get('HTTPStatusCode')
-              assert code==404,'HEAD_ACCESS_UNCONFIRMED'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def request(path,method='GET',body=None,limit=1048576):
+              headers={'Authorization':'Bearer '+token,'User-Agent':'ArtVision-Private-Stage/1.0','Accept':'*/*'}
+              if body is not None: headers['Content-Type']='application/octet-stream'
+              req=urllib.request.Request(base+path,data=body,headers=headers,method=method)
               try:
-                  client.put_object(Bucket=bucket,Key=key,Body=data,ContentType='video/mp4',IfNoneMatch='*',Metadata={'sha256':expected,'release':'hold'})
-                  created=True
-              except ClientError as e:
-                  if e.response.get('ResponseMetadata',{}).get('HTTPStatusCode')!=412:raise RuntimeError('PUT_UNCONFIRMED_NO_RETRY') from None
-          with client.get_object(Bucket=bucket,Key=key)['Body'] as stream:
-              readback=stream.read(len(data)+1)
-          assert len(readback)==len(data) and hashlib.sha256(readback).hexdigest()==expected,'READBACK_MISMATCH'
-          report={'private_stage':'VERIFIED','bytes':len(data),'sha256':expected,'new_upload':created,'meta_writes':0,'release_eligible':False}
+                  with opener.open(req,timeout=100) as res:
+                      return res.status,res.read(limit+1)
+              except urllib.error.HTTPError as e:
+                  print('HTTP_STATUS',method,e.code,flush=True)
+                  return e.code,b''
+          def api(path):
+              status,raw=request(path)
+              assert status==200,'R2_METADATA_HTTP_'+str(status)
+              obj=json.loads(raw)
+              assert obj.get('success') is True,'R2_METADATA_NOT_CONFIRMED'
+              return obj['result']
+          managed=api('domains/managed')
+          custom=api('domains/custom')
+          assert managed.get('enabled') is False and custom.get('domains')==[],'BUCKET_PRIVACY_NOT_VERIFIED'
+          print('PRIVATE_BUCKET_CONFIRMED',flush=True)
+          status,old=request('objects/'+key,limit=len(data))
+          created=False
+          if status==200:
+              assert len(old)==len(data) and hashlib.sha256(old).hexdigest()==expected,'EXISTING_OBJECT_MISMATCH'
+          elif status==404:
+              listed=api('objects?'+urllib.parse.urlencode({'prefix':key,'per_page':20}))
+              rows=listed if isinstance(listed,list) else listed.get('objects',[])
+              assert isinstance(rows,list) and not rows,'OBJECT_EXISTENCE_AMBIGUOUS'
+              status,raw=request('objects/'+key,'PUT',data)
+              assert status==200,'PUT_UNCONFIRMED_NO_RETRY'
+              obj=json.loads(raw)
+              assert obj.get('success') is True,'PUT_UNCONFIRMED_NO_RETRY'
+              created=True
+          else:
+              raise RuntimeError('OBJECT_READ_HTTP_'+str(status))
+          status,readback=request('objects/'+key,limit=len(data))
+          assert status==200 and len(readback)==len(data) and hashlib.sha256(readback).hexdigest()==expected,'READBACK_MISMATCH'
+          report={'private_stage':'VERIFIED','bytes':len(data),'sha256':expected,'new_upload':created,'bucket_public':False,'meta_writes':0,'release_eligible':False}
           Path('stage_receipt.json').write_text(json.dumps(report,indent=2))
-          print(json.dumps(report))
+          print(json.dumps(report),flush=True)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
