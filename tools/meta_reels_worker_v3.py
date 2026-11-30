@@ -91,7 +91,7 @@ IMMUTABLE=("page_id","platform","work_id","version","format","master_sha256",
     "listening_verified","rights_worldwide_commercial_verified","source_verified","full_decode",
     "audio_present","cover_visual_verified","caption_facts_verified","policy_review_verified",
     "ai_disclosure_reviewed","ai_disclosure_supported_and_set","voice_verified","credits_verified",
-    "aspect_ratio","master_lufs","master_lra")
+    "aspect_ratio","master_lufs","master_lra","editorial_review_digest")
 
 class Worker:
     """Adapter protocol:
