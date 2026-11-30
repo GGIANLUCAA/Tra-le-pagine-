@@ -523,6 +523,127 @@
         "Image metrics are low-level proxies; not evidence of subject recognition, motion, attention, click-through or causation.",
         "No recoloring authentic artwork to fit a numerical target."
       ]
+    },
+    {
+      "id": "EP-012",
+      "formats": [
+        "critico_standard",
+        "critico_museum",
+        "cinema_standard",
+        "cinema_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46032871585"
+      ],
+      "sample": {
+        "job_id": "140620817728",
+        "reels": 158,
+        "total_views": 58788357,
+        "top1_views": 3000000,
+        "top10_views": 20400000,
+        "top21_views": 33600000,
+        "top32_views": 42772000,
+        "bottom79_views": 2294357,
+        "first_observed": "2026-06-14",
+        "last_observed": "2026-11-27",
+        "first_10_observed_views": [
+          361000,
+          1000000,
+          1300000,
+          3000000,
+          1200000,
+          526000,
+          400000,
+          217000,
+          1500000,
+          606000
+        ]
+      },
+      "finding": "Views are concentrated: top 32/158 account for 72.76% of cumulative views, bottom 79 for 3.90%. Five of first ten observed posts have at least one million views at the historical snapshot.",
+      "hypothesis": "Diversify subject experiments and reserve more editorial review for candidate breakout content; measure median and top-tail outcomes separately. Do not equate historical first observed with account launch.",
+      "limits": [
+        "Cumulative snapshot; first observed posts are not verified first-ever posts.",
+        "Unknown time to gain views, follower conversion, promotion and deletion/survivorship effects.",
+        "No evidence that removing low-view posts, posting less, or selecting only predicted winners preserves aggregate reach."
+      ]
+    },
+    {
+      "id": "EP-013",
+      "formats": [
+        "critico_standard",
+        "critico_museum",
+        "cinema_standard",
+        "cinema_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46045680583",
+        "46045957759"
+      ],
+      "sample": {
+        "jobs": [
+          "140664227491",
+          "140665181013"
+        ],
+        "pages": [
+          {
+            "name": "Art Beyond Time",
+            "n": 35,
+            "followers": 3293,
+            "median": 3100,
+            "total": 1341714,
+            "top": 873000
+          },
+          {
+            "name": "Mas Alla del Lienzo",
+            "n": 35,
+            "followers": 71682,
+            "median": 6900,
+            "total": 1665600,
+            "top": 580000
+          },
+          {
+            "name": "Old History01",
+            "n": 35,
+            "followers": 66679,
+            "median": 37000,
+            "total": 18926800,
+            "top": 13000000
+          },
+          {
+            "name": "Antiche Leggende",
+            "n": 35,
+            "followers": 52192,
+            "median": 60000,
+            "total": 3089000,
+            "top": 320000
+          },
+          {
+            "name": "Tell me Everything",
+            "n": 45,
+            "followers": 1653,
+            "median": 432,
+            "total": 1016158,
+            "top": 423000
+          },
+          {
+            "name": "Don Filosofo",
+            "n": 35,
+            "followers": 896564,
+            "median": 29000,
+            "total": 4449600,
+            "top": 1000000
+          }
+        ]
+      },
+      "finding": "Art Beyond Time and Old History01 had a single sampled Reel responsible for approximately 65% and 69% of sampled views, while Antiche Leggende had about 10%. A breakout-heavy profile and a more distributed profile both exist.",
+      "hypothesis": "Track two distinct goals: repeatable median reach and occasional breakout. Use same-age within-format comparisons on own page; treat adjacent niches as exploratory strategy references, not direct art benchmarks.",
+      "limits": [
+        "Samples have different date ranges and incomplete archive coverage; follower counts are snapshots, not historical denominators.",
+        "Mixed niches, distribution histories and unknown paid exposure.",
+        "No inference about actual follower growth from individual posts or optimal frequency."
+      ]
     }
   ]
 }
