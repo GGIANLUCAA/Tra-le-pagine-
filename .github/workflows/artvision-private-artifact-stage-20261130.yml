@@ -53,8 +53,8 @@ jobs:
           print('TOKEN_TIME_VALID',claims.get('exp',0)>time.time(),flush=True)
           sub=str(claims.get('sub','')); expect=expected_claims['sub']
           print('SUB_DIAGNOSTIC',json.dumps({'casefold_equal':sub.casefold()==expect.casefold(),'repo_prefix':sub.casefold().startswith('repo:ggianlucaa/tra-le-pagine-:'),'ref_suffix':sub.endswith(':ref:refs/heads/main'),'type':('ref' if ':ref:' in sub else 'environment' if ':environment:' in sub else 'other'),'digest':hashlib.sha256(sub.encode()).hexdigest()}),flush=True)
-          # Diagnostic only: do not send media until expected subject is confirmed.
-          raise SystemExit(0)
+          assert hashlib.sha256(sub.encode()).hexdigest()=='8047721932032ac796ee3bd8780f73a73acae066f2139474953f775b97f71ef1','SUBJECT_CHANGED'
+          assert all(str(claims.get(k))==v for k,v in expected_claims.items() if k!='sub'),'IDENTITY_CHANGED'
           req=urllib.request.Request(endpoint,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':'application/octet-stream','User-Agent':'ArtVision-Private-Stage/1.0'},method='PUT')
           # No retry on uncertain transfer. Worker permits only this exact SHA.
           try:
