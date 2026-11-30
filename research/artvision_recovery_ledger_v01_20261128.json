@@ -832,5 +832,81 @@
     "new_render": false,
     "paid_calls": 0,
     "published": false
+  },
+  "stable_1_0_consolidation_20261130": {
+    "status": "BASELINE_REVIEWED_PROPOSED_OWNER_APPROVAL_REQUIRED; PRODUCTION_NOT_STABLE",
+    "scope": "Consolidate existing V16 prepared production and V3 release gates; freeze additional prototype features; diagnostic checkpoint only.",
+    "rule_guard_blob": "84210b71b30740edb8caef8261cf88b607fc124e",
+    "prior_baseline": {
+      "AGENTS.md": "831fa600fed183f7c03ffc62e128377131bdaa4d",
+      "START_HERE_GPT.md": "b040e99fca1167f40be4e1fc95f36a4605a39954",
+      "docs/REGOLE_ATTIVE.md": "d24d25f79333065db4a1eaa0c81bad1c9e274853",
+      "config/editorial_rules.json": "9714a558511151479949eb656b11136b781b5336",
+      "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": "8ae015ffccaee775a2180d57428d2acd6d8b769f"
+    },
+    "proposed_baseline": {
+      "AGENTS.md": "fe7879a52975a4cb1726e6196f641f1b836c5660",
+      "START_HERE_GPT.md": "2599bb3f31751d0cbb74ac732abbe9c8c932a359",
+      "docs/REGOLE_ATTIVE.md": "79402379d2461d338e49d09cf66f70d33d8a417d",
+      "config/editorial_rules.json": "9714a558511151479949eb656b11136b781b5336",
+      "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md": "77e91bb55cd183611118d1065796ee92f0b01576"
+    },
+    "reviewed_delta": [
+      "AGENTS: adds command complete end-to-end, legacy excluded from learning, Viral First, Facebook V3; no removed distinct lines.",
+      "START_HERE: adds legacy, Viral First, Facebook V3; replaces Gacrux new Critico with Marco Romeo; historical Gacrux retained.",
+      "REGOLE_ATTIVE: adds end-to-end including IT/EN separate SRT for narrated formats, Viral First with reverse engineering, Facebook V3; no removed distinct lines.",
+      "Audio: Cordelia master accepted unchanged; future Critico compare at least three tracks and assess semantic fit; no removed distinct lines.",
+      "Config unchanged. All seven existing guard rule marker sets present. This is a line-difference and marker review, not certification of every renderer or all editorial semantics."
+    ],
+    "approval_pending": true,
+    "guard_changed": false,
+    "existing_components": {
+      "runner": {
+        "path": "src/production_runner_v16.py",
+        "blob": "2d6e991d982a2da6adff66b30e88125a204ae1be"
+      },
+      "adapter": {
+        "path": "src/production_adapter_v16.py",
+        "blob": "5d8b76e20e2ed4832a5352b8f108c28894b4e09a"
+      },
+      "social_preflight": {
+        "path": "src/artvision_social_preflight_v3.py",
+        "blob": "e335c8c52e5e5a24585c96918486c8e67831daeb"
+      },
+      "delivery": {
+        "path": "src/artvision_delivery_v55.py",
+        "blob": "f7a419c92bd241bb4485bf77bb0c35dc988198aa"
+      },
+      "batch": {
+        "path": "src/production_batch_v15.py",
+        "blob": "e2cb4d66c2180a04df7043e4553eda3ecf77782a"
+      }
+    },
+    "new_static_finding": {
+      "id": "V16_DIRECT_QUALIFY_REVIEW_BINDING",
+      "severity": "release_blocker_if_confirmed_by_runtime_test",
+      "evidence": "runner V16 lines 260-281 qualify reads review_file reviews but does not check review item_id/video_sha256/recipe_sha256; lines 289-295 apply_reviews checks hashes outside qualify lock; CLI direct qualify calls qualify. batch.record validates passed review notes then computes hash of current media. This allows a potential stale/misbound review on direct path; no runtime reproduction yet.",
+      "minimal_fix": "Require matching item id, current master SHA and recipe SHA from same review inside qualification lock before calling batch.record; add stale review regression on direct path. Do not equate qualified with social READY."
+    },
+    "local_retest": {
+      "subtitle_v12": 15,
+      "recovery_v13": 15,
+      "music_v14": 12,
+      "total_passed": 42,
+      "total_tests": 42,
+      "master_hash_readback": "Piero V369, Ensor V371, Tissot V3; three verified; two voice recordings recovered. No new artistic playback/listening.",
+      "scope": "Actual local re-execution of existing diagnostic tests, not integrated CI."
+    },
+    "closure_order": [
+      "Review and owner-approve exact baseline; retain fail-closed on change.",
+      "Use existing runner/adapter and release gate, not a new engine. Integrate exact review binding, music quarantine and three-track review for future Critico, subtitle/delivery validation, resume without duplicate TTS/render. Test one unified path, not separate prototypes.",
+      "Use already rendered 30/11 Ingres V2A, Cordelia V1, Glaucus V1 as recovery/packaging acceptance cases, preserve all accepted masters; no new renders unless needed and authorized.",
+      "Prove real site exact-file playback/download, listening, track-specific and voice rights, release gate; explicit social authorization remains independent. Then one genuine new end-to-end production and batch acceptance test when authorized."
+    ],
+    "no_new_features": true,
+    "production_changes": false,
+    "publish": false,
+    "paid_calls": 0,
+    "masters_modified": false
   }
 }
