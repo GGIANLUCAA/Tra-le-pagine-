@@ -834,7 +834,7 @@
     "published": false
   },
   "stable_1_0_consolidation_20261130": {
-    "status": "THREE_MASTERS_VERIFIED; CORDELIA_PRIVATE_STAGE_AND_V16_VOICE_REUSE_VERIFIED; RULE_SOURCE_DELTA_REVIEW_PENDING; FULL_CI_AND_RELEASE_PENDING",
+    "status": "V16_CORE_FULL_LOCAL_SUITES_PASS; DIAGNOSTIC_RULE_BASELINE_ALIGNED; V3_FULL_AND_LIVE_ART_RELEASE_PENDING",
     "scope": "Consolidate existing V16 prepared production and V3 release gates; freeze additional prototype features; diagnostic checkpoint only.",
     "rule_guard_blob": "84210b71b30740edb8caef8261cf88b607fc124e",
     "prior_baseline": {
@@ -1034,11 +1034,11 @@
         "inner_zip_shared_members_identical": "17/17"
       },
       "remaining": [
-        "Full candidate CI not executed: local snapshot missing six recent V3 modules and updated tests; connector does not expose Actions dispatch or billing quota. Do not incur unverified CI costs or create another workflow as a workaround.",
-        "Reuse verified private transfer route; local-only Cinema masters still require exact authorized binary handoff.",
-        "Recover later Cordelia six-language sidecars; no new render or voice.",
-        "Live site access/playback, full listening and rights/native copyright gate, explicit release authorization.",
-        "Review latest additive resource-cost directive before any production changes; no auto repin."
+        "V16 core tests complete; finish V3 bridge and release validation using exact historical evidence and current dependencies, not full CI claim.",
+        "Three real accepted masters preserved; private Cordelia transfer proved, other two exact private handoffs not proved. Site playback/download not verified.",
+        "Six-language Cordelia revised sidecar bundle not present in consulted Library (original two tracks preserved); recover without regenerating video or voice.",
+        "Actual listening, track-specific and voice rights, copyright scan and separate authorization for any release.",
+        "No main rollout before end-to-end production acceptance."
       ],
       "no_new_features": true,
       "rendered_new_artwork_count": 0,
@@ -1103,7 +1103,36 @@
       "added_directive": "30 November 2026: reuse already authorized resources, verify quotas and costs before expensive calls, no duplicate render/TTS/transfers/analysis, no new spending without specific authorization, no secret extraction or unnecessary permission expansion; quality, rights and release gates unchanged.",
       "removed_distinct_lines": 0,
       "interpretation": "Additive resource/cost constraint consistent with earlier approved directives. No automatic baseline repin; affected production remains HOLD until reviewed baseline is explicitly accepted. Read-only diagnostics and offline verification only.",
-      "guard_blob_unchanged": "1c66b6490c783d588c4a1af21a9d9374c0b2ffaf"
+      "guard_blob_unchanged": "1c66b6490c783d588c4a1af21a9d9374c0b2ffaf",
+      "review_result": {
+        "status": "PINNED_DIAGNOSTIC",
+        "user_response": "Continua",
+        "interpretation": "Continuation of requested authorized diagnostic baseline alignment, not production deployment or permission expansion.",
+        "commit": "99c93eb5bdc0466aab3f17e73367018e8f7b1107",
+        "guard_blob": "308089c7af308e85a86c7ff8a0f3a5a39864784d",
+        "rules": 13,
+        "retained_prior_rules": 12,
+        "matched_sources": 5,
+        "missing_markers": 0,
+        "guard_logic_unchanged": true,
+        "production_authorized": false
+      }
+    },
+    "core_v16_acceptance": {
+      "candidate_commit": "c08489c7d796f366ed2b6ff6cc46feb10ae926e8",
+      "report_sha256": "266e744b6e5726e3d03a11a75c2f19399ad667748722ff4a083ab540a8b7c0d0",
+      "tests": {
+        "runner": 8,
+        "adapter": 8,
+        "batch": 5,
+        "passed": 21,
+        "total": 21
+      },
+      "scope": "Executed all three existing V16 core test suites on restored 28 November repository snapshot overlaid with exact candidate source/test files. Verified 18 relevant Git blobs. Five missing modules recovered with exact SHA: social preflight, editorial, external benchmark, worker, gate. Real fixture H264/AAC render, pack/restore, idempotency, exact review bind and six direct invalid-review subcases, Cinema 1080x1920 6-second fixture render/full decode. No artistic render or external API invocation. V3 modules imported but full V3 bridge/publication suites and historical dataset not exercised; not full repo CI.",
+      "production_ready": false,
+      "paid_calls": 0,
+      "main_modified": false,
+      "master_modified": false
     }
   }
 }
