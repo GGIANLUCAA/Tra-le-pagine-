@@ -309,6 +309,220 @@
         "November cohort contradicts an unconditional duration rule.",
         "No inference for silent Cinema; no claim that the first frame or soundtrack was inspected."
       ]
+    },
+    {
+      "id": "EP-009",
+      "formats": [
+        "critico_standard",
+        "critico_museum",
+        "cinema_standard",
+        "cinema_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46051974796"
+      ],
+      "sample": {
+        "job_id": "140685256701",
+        "pairs": 9,
+        "pages": 5,
+        "same_audio_label_pairs": 5,
+        "matched_captions": 10,
+        "target_captions": 18,
+        "examples": [
+          {
+            "page": "Art Beyond Time",
+            "high_id": "2620158768433604",
+            "low_id": "4498782107103899",
+            "views": [
+              873000,
+              6400
+            ],
+            "duration_seconds": [
+              10.51,
+              12.6
+            ],
+            "gap_days": 6.68,
+            "same_audio_label": true
+          },
+          {
+            "page": "Mas Alla del Lienzo",
+            "high_id": "1485372150145111",
+            "low_id": "1503583894990932",
+            "views": [
+              580000,
+              5200
+            ],
+            "duration_seconds": [
+              91.167,
+              86.967
+            ],
+            "gap_days": 1.06,
+            "same_audio_label": true
+          },
+          {
+            "page": "ExplicandoPinturas",
+            "high_id": "1038931015870136",
+            "low_id": "1733969867901978",
+            "views": [
+              761000,
+              9600
+            ],
+            "duration_seconds": [
+              88.003,
+              89.908
+            ],
+            "gap_days": 7,
+            "same_audio_label": true
+          },
+          {
+            "page": "ExplicandoPinturas",
+            "high_id": "1504188668242479",
+            "low_id": "1140605122165465",
+            "views": [
+              142000,
+              5100
+            ],
+            "duration_seconds": [
+              50.968,
+              50.866
+            ],
+            "gap_days": 7,
+            "same_audio_label": true
+          }
+        ],
+        "counterexample": {
+          "page": "History of Art Washington",
+          "views": [
+            125,
+            35
+          ],
+          "near_identical_caption_opening": true,
+          "duration_delta_seconds": 0.076
+        }
+      },
+      "finding": "Large cumulative outcome differences persist among selected high/low pairs on the same page with similar duration and date, even with matching track labels. High-caption examples involve a striking human contrast, family, affection or unsettling imagery. A landscape example has weak results but is not a matched high/low caption pair for Louis Wain.",
+      "hypothesis": "Compare actual subject tension, payoff and mobile opening before rendering. Inspect both winners and losers, rather than copying music or duration. Evaluate whether an unusual detail or real human story supplies a credible reason to watch.",
+      "limits": [
+        "Pairs deliberately selected for large view ratios; not a representative estimate.",
+        "Only 10 of 18 captions recovered; no reliable comparison of caption semantics for every pair.",
+        "Caption opening is not first video frame or spoken hook.",
+        "Audio label is not actual mix or a rights clearance; paid distribution and exact equal-age exposure unknown."
+      ]
+    },
+    {
+      "id": "EP-010",
+      "formats": [
+        "critico_standard",
+        "critico_museum",
+        "cinema_standard",
+        "cinema_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46052873380"
+      ],
+      "sample": {
+        "job_id": "140688244721",
+        "recent_n": 52,
+        "recent_median_views": 15000,
+        "recent_median_caption_chars": 815.5,
+        "recent_median_tags": 5,
+        "early_selected_n": 12,
+        "early_selected_median_views": 1550000,
+        "early_selected_median_caption_chars": 791,
+        "early_selected_median_tags": 5,
+        "recent_caption_length_groups": [
+          {
+            "group": "short",
+            "n": 7,
+            "median_views": 5100
+          },
+          {
+            "group": "medium",
+            "n": 33,
+            "median_views": 16000
+          },
+          {
+            "group": "long",
+            "n": 12,
+            "median_views": 17500
+          }
+        ],
+        "recent_commercial_n": 33,
+        "recent_noncommercial_n": 19,
+        "median_views_each": 15000
+      },
+      "finding": "Typical caption length and hashtag counts were similar in selected early winners and recent posts despite very different cumulative performance. Recent commercial and noncommercial captions had equal median views.",
+      "hypothesis": "Use precise, original and useful captions and existing 3–5 relevant hashtags. Do not treat length, tag count or commercial CTA as guaranteed reach levers.",
+      "limits": [
+        "Early group selected for success; older posts have longer exposure.",
+        "Only one recent caption had fewer than four hashtags; no valid hashtag-count effect comparison.",
+        "No causal effect of caption length, CTA or links established."
+      ]
+    },
+    {
+      "id": "EP-011",
+      "formats": [
+        "critico_standard",
+        "critico_museum",
+        "cinema_standard",
+        "cinema_museum"
+      ],
+      "type": "descriptive",
+      "runs": [
+        "46052956895"
+      ],
+      "sample": {
+        "job_id": "140688526868",
+        "images": 40,
+        "pages": 4,
+        "groups": [
+          {
+            "page": "Art Beyond Time",
+            "low_median_views": 466,
+            "high_median_views": 74000,
+            "low_cover_luma": 0.33,
+            "high_cover_luma": 0.392,
+            "low_cover_contrast": 0.211,
+            "high_cover_contrast": 0.158
+          },
+          {
+            "page": "Art Explained Arabic",
+            "low_median_views": 52000,
+            "high_median_views": 660000,
+            "low_cover_luma": 0.267,
+            "high_cover_luma": 0.353,
+            "low_cover_contrast": 0.217,
+            "high_cover_contrast": 0.23
+          },
+          {
+            "page": "ExplicandoPinturas",
+            "low_median_views": 5100,
+            "high_median_views": 203000,
+            "low_cover_luma": 0.456,
+            "high_cover_luma": 0.459,
+            "low_cover_contrast": 0.169,
+            "high_cover_contrast": 0.215
+          },
+          {
+            "page": "Hidden ART Explained",
+            "low_median_views": 19,
+            "high_median_views": 305,
+            "low_cover_luma": 0.256,
+            "high_cover_luma": 0.339,
+            "low_cover_contrast": 0.144,
+            "high_cover_contrast": 0.222
+          }
+        ]
+      },
+      "finding": "High-group cover median luminance was higher on four pages (negligible difference on ExplicandoPinturas); contrast was higher on three pages and lower on Art Beyond Time. On ExplicandoPinturas median first-frame versus cover perceptual hash distance was zero in both groups.",
+      "hypothesis": "Test mobile legibility, recognizability and intrigue; do not assume increased brightness, contrast or a separate thumbnail universally improves results. Inspect semantic content and actual first frames before choosing.",
+      "limits": [
+        "Five high and five low examples per page selected by views, not equal-age or exposure matched.",
+        "Image metrics are low-level proxies; not evidence of subject recognition, motion, attention, click-through or causation.",
+        "No recoloring authentic artwork to fit a numerical target."
+      ]
     }
   ]
 }
