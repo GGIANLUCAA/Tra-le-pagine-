@@ -24,6 +24,25 @@ def read_json(p):
     if not p.is_file() or p.is_symlink() or p.stat().st_size>1000000:raise Hold("MANIFEST_FILE_INVALID")
     return json.loads(p.read_text(encoding="utf-8"))
 
+def verify_music_bundle(root,m):
+    """Check exact source/stem/evidence bytes against owner-approved manifest.
+    File identity is not proof of legal clearance or of audible mix identity.
+    """
+    from tools.meta_reels_gate_v3 import music_gate
+    errors=music_gate(m)
+    if errors:raise Hold("MUSIC_HOLD:"+",".join(errors))
+    for t in m["music_tracks"]:
+        for name,sha in (("source_file","source_sha256"),("stem_file","stem_sha256"),
+                         ("license_file","license_sha256")):
+            rel=t.get(name)
+            if not isinstance(rel,str) or not rel or Path(rel).is_absolute():
+                raise Hold("MUSIC_EVIDENCE_FILE_REQUIRED")
+            file=root/rel
+            if file.is_symlink() or not file.resolve().is_relative_to(root) or not file.is_file():
+                raise Hold("MUSIC_EVIDENCE_FILE_INVALID")
+            file_check(file,t.get(sha))
+    return True
+
 def bundle(path,approved_sha):
     root=Path(path).resolve()
     for name in ("manifest.json","scan.json","reel.mp4","cover.jpg","editorial-review.json"):
@@ -34,6 +53,7 @@ def bundle(path,approved_sha):
     if not isinstance(m,dict) or not isinstance(scan,dict):raise Hold("BUNDLE_JSON_INVALID")
     if m.get("private_scan_digest")!=digest(scan):raise Hold("SCAN_DIGEST_HOLD")
     if m.get("page_id")!=PAGE or m.get("owner_authorized") is not True:raise Hold("OWNER_AUTH_HOLD")
+    verify_music_bundle(root,m)
     file_check(root/"reel.mp4",m["export_sha256"],m["export_bytes"])
     file_check(root/"cover.jpg",m["cover_sha256"])
     master=root/"reel.mp4" if m["master_sha256"]==m["export_sha256"] else root/"master.mp4"
