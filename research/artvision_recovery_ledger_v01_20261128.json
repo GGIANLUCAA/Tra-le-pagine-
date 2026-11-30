@@ -834,7 +834,7 @@
     "published": false
   },
   "stable_1_0_consolidation_20261130": {
-    "status": "THREE_ACCEPTED_MASTERS_RECOVERED_AND_VERIFIED; EXACT_V16_DIRECT_REGRESSION_PASS; FULL_CI_AND_RELEASE_PENDING",
+    "status": "THREE_MASTERS_VERIFIED; CORDELIA_PRIVATE_STAGE_AND_V16_VOICE_REUSE_VERIFIED; RULE_SOURCE_DELTA_REVIEW_PENDING; FULL_CI_AND_RELEASE_PENDING",
     "scope": "Consolidate existing V16 prepared production and V3 release gates; freeze additional prototype features; diagnostic checkpoint only.",
     "rule_guard_blob": "84210b71b30740edb8caef8261cf88b607fc124e",
     "prior_baseline": {
@@ -1034,17 +1034,76 @@
         "inner_zip_shared_members_identical": "17/17"
       },
       "remaining": [
-        "Recover later six-track subtitle package or recreate sidecars only if necessary, without voice or video regeneration.",
-        "Full candidate CI with current dependencies, no new billed runner without budget confirmation.",
-        "Private site transfer authorization and exact readback; existing R2 scoped credential issue documented in current production checkpoint. No bypass.",
-        "Listening/rights/native copyright clearance per exact export; social authorization separate."
+        "Full candidate CI not executed: local snapshot missing six recent V3 modules and updated tests; connector does not expose Actions dispatch or billing quota. Do not incur unverified CI costs or create another workflow as a workaround.",
+        "Reuse verified private transfer route; local-only Cinema masters still require exact authorized binary handoff.",
+        "Recover later Cordelia six-language sidecars; no new render or voice.",
+        "Live site access/playback, full listening and rights/native copyright gate, explicit release authorization.",
+        "Review latest additive resource-cost directive before any production changes; no auto repin."
       ],
       "no_new_features": true,
       "rendered_new_artwork_count": 0,
       "paid_calls": 0,
       "site_verified": false,
       "published": false,
-      "masters_modified": false
+      "masters_modified": false,
+      "private_transfer_readback": {
+        "batch_checkpoint_blob": "20c64d061919e7202a431698cdd9f43fee90dec7",
+        "run": 46522035102,
+        "job": 142213073535,
+        "artifact": 15427782375,
+        "receipt_archive_sha256": "b40cccddc0efcf17bef5787345e6201aa247f0a811e5ea7d2ba9372971a72bbc",
+        "archive_crc": "PASS",
+        "receipt": {
+          "private_stage": "VERIFIED",
+          "bytes": 23791449,
+          "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef",
+          "new_upload": true,
+          "bucket_public": false,
+          "meta_writes": 0,
+          "release_eligible": false
+        },
+        "scope": "Verified existing completed run and downloaded receipt bytes; no new transfer in this audit, not a live site playback check or independent R2 access."
+      },
+      "actual_voice_reuse_test": {
+        "adapter_blob": "5d8b76e20e2ed4832a5352b8f108c28894b4e09a",
+        "original_artifact": 15398999820,
+        "original_mp3_sha256": "c348c4312246497e5bad10b9eaf8c70be7aa6a0a688a5c2fc44fdf6abe59ed57",
+        "script_sha256": "33b729fce70fe172062266d9b476c57c4007cb45d7013b45787966aa7a2758d8",
+        "pcm_wav_sha256": "24a2f3c9641e468683b5ca538478deabef817483391dce627e9cb06f45c3501c",
+        "duration_seconds": 53.68,
+        "sample_rate": 44100,
+        "channels": 1,
+        "aligned_beats": 14,
+        "text_exact": true,
+        "tests_passed": 9,
+        "tests_total": 9,
+        "accepted": [
+          "original",
+          "original_again"
+        ],
+        "rejected": [
+          "wrong_voice",
+          "wrong_hash",
+          "wrong_script",
+          "missing_beat",
+          "out_of_order",
+          "outside_duration",
+          "altered_wav"
+        ],
+        "scope": "Actual candidate adapter prepared_critico_voice function on exact recovered MP3 decoded to temporary WAV, original character timing matched to 14 source cues. ROOT set to isolated temp directory; provider/subprocess inside loader forbidden. Source archive and master hash unchanged. Voice provenance rights and actual listening still pending; no fresh synthesis or video render.",
+        "paid_calls": 0,
+        "production_changed": false
+      }
+    },
+    "rule_source_delta_20261130": {
+      "source": "AGENTS.md",
+      "previous_reviewed_blob": "fe7879a52975a4cb1726e6196f641f1b836c5660",
+      "current_blob": "69aa2c720d57e7d559cba2869d5ab3a80762095b",
+      "unchanged_other_sources": 4,
+      "added_directive": "30 November 2026: reuse already authorized resources, verify quotas and costs before expensive calls, no duplicate render/TTS/transfers/analysis, no new spending without specific authorization, no secret extraction or unnecessary permission expansion; quality, rights and release gates unchanged.",
+      "removed_distinct_lines": 0,
+      "interpretation": "Additive resource/cost constraint consistent with earlier approved directives. No automatic baseline repin; affected production remains HOLD until reviewed baseline is explicitly accepted. Read-only diagnostics and offline verification only.",
+      "guard_blob_unchanged": "1c66b6490c783d588c4a1af21a9d9374c0b2ffaf"
     }
   }
 }
