@@ -28,6 +28,7 @@ jobs:
             python -m pip install --quiet requests pillow
           fi
       - name: Inspect native inventory and process at most one explicitly approved job
+        # No privileged general-token fallback. Push/dispatch are health-only.
         env:
           GH_TOKEN: ${{ github.token }}
           META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
