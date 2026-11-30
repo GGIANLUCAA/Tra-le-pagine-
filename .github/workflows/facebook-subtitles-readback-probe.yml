@@ -1,0 +1,35 @@
+name: Facebook subtitles readback probe
+on:
+  push:
+    branches: [test/facebook-subtitles-readback]
+    paths: ['.github/workflows/facebook-subtitles-readback-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Page authentication and read captions on the existing Reel
+        run: |
+          python - <<'PY'
+          from tools.meta_page_auth_v3 import PAGE_ID, _get, resolve_page_token
+
+          version, token, _ = resolve_page_token()
+          video_id = "2068237340558412"
+          video = _get(version, video_id, token, {"fields": "id,from"})
+          if video.get("id") != video_id or video.get("from", {}).get("id") != PAGE_ID:
+              raise SystemExit("REEL_OWNERSHIP_UNVERIFIED")
+          result = _get(version, f"{video_id}/captions", token, {})
+          rows = result.get("data")
+          if not isinstance(rows, list):
+              raise SystemExit("CAPTIONS_READBACK_UNEXPECTED")
+          print(f"CAPTIONS_READBACK_OK count_first_page={len(rows)}", flush=True)
+          PY
