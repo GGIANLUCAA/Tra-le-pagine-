@@ -178,6 +178,15 @@
         "run": 46522035102,
         "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef",
         "bytes": 23791449
+      },
+      "voice_provenance_recheck": {
+        "run": 46525419819,
+        "job": 142225022562,
+        "current_paid_tier": true,
+        "voice_lookup": "HTTP_401",
+        "history_lookup": "HTTP_401",
+        "synthesis_calls": 0,
+        "release_eligible": false
       }
     },
     {
@@ -504,5 +513,15 @@
       "meta_writes": 0,
       "release_eligible": false
     }
+  },
+  "cinema_exact_master_recheck": {
+    "status": "LOCAL_SHA_VERIFIED_REMOTE_HANDOFF_STILL_BLOCKED",
+    "verified": [
+      "1966.13",
+      "1977.128"
+    ],
+    "local_container_network": "DNS resolution unavailable for Cloudflare endpoint",
+    "new_render": false,
+    "meta_writes": 0
   }
 }
