@@ -57,6 +57,10 @@ def manifest_gate(m, now):
         tags=re.findall(r"(?<!\w)#[\w]+",caption)
         if not 3<=len(set(t.casefold() for t in tags))<=5: w.append("HASHTAG_EDITORIAL_REVIEW")
         if m.get("credits_verified") is not True: e.append("CREDITS_HOLD")
+        # Active precautionary quarantine: an otherwise valid license is not clearance.
+        # Check public credits in addition to the required independent rights dossier.
+        if re.search(r"mac[\s\W_]*leod|incompetech|\bUSUAN(?:1100859|1500027|1700033|1100235|1100748|1100238)\b",caption,re.I):
+            e.append("QUARANTINED_MUSIC_HOLD")
     try:
         if timestamp(m["scheduled_at"])-timestamp(now)<900: e.append("SLOT_TOO_CLOSE")
         if any(abs(timestamp(x)-timestamp(m["scheduled_at"]))<3600 for x in m["occupied_slots"]): e.append("SLOT_OCCUPIED")
