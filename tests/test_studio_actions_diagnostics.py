@@ -1,10 +1,19 @@
 import io,json,sys,unittest,urllib.error
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch,MagicMock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from studio_actions_runner import failure_diagnostic,ORIGIN
+from studio_actions_runner import failure_diagnostic,ORIGIN,Transport
 
 class ActionDiagnosticsTests(unittest.TestCase):
+    def test_runner_identifies_itself_to_edge_without_following_redirects(self):
+        transport=Transport('a'*32);opener=MagicMock()
+        with patch.object(transport,'token',return_value='private-identity'),patch('urllib.request.build_opener',return_value=opener) as factory:
+            transport.request('claim','POST',b'{}')
+        request=opener.open.call_args.args[0]
+        self.assertEqual(request.get_header('User-agent'),'ArtVision-Studio-Runner/1.0')
+        self.assertEqual(request.get_header('Authorization'),'Bearer private-identity')
+        self.assertIsNone(factory.call_args.args[0].redirect_request(None,None,None,None,None,None))
     def test_gateway_error_preserves_status_and_identity_without_credentials(self):
         pat='ghp_fixturePrivateCredential000000000';jwt='a'*25+'.'+'b'*25+'.'+'c'*25
         transport=SimpleNamespace(last_action='claim',identity_host='runner.actions.githubusercontent.com',identity_claims={'sha':'abc','actor':'GGIANLUCAA','private_token':pat})

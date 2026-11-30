@@ -51,7 +51,7 @@ class Transport:
         return value
     def request(self,action,method='GET',data=None,headers=None):
         self.last_action=action
-        req=urllib.request.Request(ORIGIN+'/api/runner/'+self.job+'/'+action,data=data,method=method,headers={'Authorization':'Bearer '+self.token(),**(headers or {})})
+        req=urllib.request.Request(ORIGIN+'/api/runner/'+self.job+'/'+action,data=data,method=method,headers={**(headers or {}),'User-Agent':'ArtVision-Studio-Runner/1.0','Authorization':'Bearer '+self.token()})
         # Never follow redirects carrying a runner identity or output stream.
         class NoRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self,*args,**kwargs):return None
