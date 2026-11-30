@@ -42,6 +42,9 @@ def manifest_gate(m, now):
         if not SHA.fullmatch(str(m.get(key,""))): e.append("BAD_"+key.upper())
     if m.get("format") not in ("cinema","critico","storico","documentario"): e.append("FORMAT_UNKNOWN")
     if m.get("format")=="critico" and m.get("voice_verified") is not True: e.append("VOICE_HOLD")
+    if m.get("format")=="critico" or m.get("subtitle_sha256") is not None:
+        from tools.meta_reels_captions_v3 import manifest_ok
+        if not manifest_ok(m):e.append("SUBTITLE_MANIFEST_HOLD")
     if m.get("ai_disclosure_required") not in (True,False) or type(m.get("ai_disclosure_required")) is not bool: e.append("AI_DECISION_MISSING")
     elif m["ai_disclosure_required"] and m.get("ai_disclosure_supported_and_set") is not True: e.append("AI_DISCLOSURE_HOLD")
     if m.get("privacy")!="EVERYONE" or m.get("organic") is not True: e.append("AUDIENCE_HOLD")
@@ -87,6 +90,9 @@ def finish_gate(m, original_scan, session, listings):
     if copy.get("status")!="complete" or copy.get("matches_found") is not False: e.append("COPYRIGHT_HOLD")
     if session.get("preferred_cover_verified") is not True or session.get("cover_sha256")!=m.get("cover_sha256"): e.append("COVER_HOLD")
     if session.get("published") not in (True,False) or type(session.get("published")) is not bool: e.append("RAW_FLAG_UNKNOWN")
+    if m.get("format")=="critico" or m.get("subtitle_sha256") is not None:
+        from tools.meta_reels_captions_v3 import readback_ok
+        if not readback_ok(m,vid,session.get("subtitle_proof")):e.append("SUBTITLE_NATIVE_READBACK_HOLD")
     for edge in ("published_posts","scheduled_posts","video_reels"):
         row=listings.get(edge) or {}
         if row.get("complete") is not True or row.get("matching_ids")!=[]: e.append("LISTING_HOLD_"+edge.upper())
