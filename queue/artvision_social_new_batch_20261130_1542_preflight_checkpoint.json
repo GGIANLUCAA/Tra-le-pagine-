@@ -73,7 +73,9 @@
         "duration_seconds": 27,
         "lufs": -17.54,
         "true_peak": -3.73
-      }
+      },
+      "next_gate": "FULL_PLAYBACK_BEFORE_META",
+      "independent_release_gate": true
     },
     {
       "artist": "Ford Madox Brown",
@@ -162,7 +164,9 @@
         "lufs": -16.35,
         "true_peak": -2.98
       },
-      "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED"
+      "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED",
+      "next_gate": "FULL_PLAYBACK_AND_VOICE_PROVENANCE_BEFORE_META",
+      "independent_release_gate": true
     },
     {
       "artist": "Lawrence Alma-Tadema",
@@ -215,7 +219,9 @@
         "official_track_page_checked": "2026-11-30",
         "original_music_sha_matches_archive": true,
         "meta_claim_status": "PENDING"
-      }
+      },
+      "next_gate": "FULL_PLAYBACK_BEFORE_META",
+      "independent_release_gate": true
     }
   ],
   "release_gates": [
@@ -346,6 +352,37 @@
     "historical_audio_sha_match": false,
     "writes": 0,
     "synthesis_calls": 0,
-    "interpretation": "No additional evidence; do not infer missing rights or an exact history mismatch from unavailable lookup. Current paid plan previously verified."
+    "interpretation": "No additional evidence; do not infer missing rights or an exact history mismatch from unavailable lookup. Current paid plan previously verified.",
+    "original_artifact_recheck": {
+      "artifact": 15398999820,
+      "voice_sha256": "c348c4312246497e5bad10b9eaf8c70be7aa6a0a688a5c2fc44fdf6abe59ed57",
+      "script_sha256": "33b729fce70fe172062266d9b476c57c4007cb45d7013b45787966aa7a2758d8",
+      "voice_duration": 53.68,
+      "one_post": true
+    },
+    "historical_context": "Prior project conversation records Starter activated 2026-11-21, renewal expected 2026-12-21; invoice and voice origin not independently verified in this run."
+  },
+  "review_handoff": {
+    "status": "AWAITING_ACTUAL_PLAYBACK_REVIEW",
+    "local_file": "ArtVision_revisione_unica.mp4",
+    "duration_seconds": 118.829333,
+    "sha256": "954a6281d5f8d92ae461d1b1f8fac345e6f6170e27111777ab104c7f85d10f6d",
+    "full_decode": "PASS",
+    "scope": "Private viewing convenience only; concatenated Android review copies, no master replacement. FFmpeg corrected one audio DTS at a join; exact individual master review files remain unchanged.",
+    "timeline": [
+      {
+        "object_id": "1966.13",
+        "start_seconds": 0
+      },
+      {
+        "object_id": "1977.128",
+        "start_seconds": 27.008
+      },
+      {
+        "object_id": "2013.261",
+        "start_seconds": 61.008
+      }
+    ],
+    "release_eligible": false
   }
 }
