@@ -834,7 +834,7 @@
     "published": false
   },
   "stable_1_0_consolidation_20261130": {
-    "status": "BASELINE_REVIEWED_PROPOSED_OWNER_APPROVAL_REQUIRED; PRODUCTION_NOT_STABLE",
+    "status": "BASELINE_PINNED_DIAGNOSTIC; V16_PATCH_IN_RELEASE_CANDIDATE; FULL_CI_AND_REAL_PRODUCTION_PENDING",
     "scope": "Consolidate existing V16 prepared production and V3 release gates; freeze additional prototype features; diagnostic checkpoint only.",
     "rule_guard_blob": "84210b71b30740edb8caef8261cf88b607fc124e",
     "prior_baseline": {
@@ -858,8 +858,8 @@
       "Audio: Cordelia master accepted unchanged; future Critico compare at least three tracks and assess semantic fit; no removed distinct lines.",
       "Config unchanged. All seven existing guard rule marker sets present. This is a line-difference and marker review, not certification of every renderer or all editorial semantics."
     ],
-    "approval_pending": true,
-    "guard_changed": false,
+    "approval_pending": false,
+    "guard_changed": true,
     "existing_components": {
       "runner": {
         "path": "src/production_runner_v16.py",
@@ -909,7 +909,7 @@
     "paid_calls": 0,
     "masters_modified": false,
     "review_binding_test": {
-      "status": "REPRODUCED_IN_ISOLATED_FUNCTION_HARNESS; PATCH_CANDIDATE_TESTED_NOT_INTEGRATED",
+      "status": "PATCH_COMMITTED_ISOLATED_RELEASE_BRANCH; LOCAL_HARNESS_PASS; FULL_CI_PENDING",
       "source_blob": "2d6e991d982a2da6adff66b30e88125a204ae1be",
       "source_function": "qualify",
       "test_scope": "Executed exact retrieved qualify function excerpt in Python with real temporary files and flock; stubbed batch.record and technical checks; synthetic fixture bytes, no full repo CI or actual media qualification.",
@@ -945,11 +945,32 @@
           "new": "review['reviews']"
         }
       },
-      "next_action": "After explicit approval of reviewed rule baseline, integrate narrow patch in isolated branch and run full existing runner tests plus regression; check legacy direct CLI callers for schema compatibility. Never treat qualified as social READY.",
+      "next_action": "Run existing repository offline test suite on isolated candidate after checking quota; no main rollout before actual regression evidence. Then consolidate recovery/delivery acceptance on existing three approved November 30 candidates.",
       "guard_changed": false,
       "production_modified": false,
       "paid_calls": 0,
-      "published": false
+      "published": false,
+      "branch": "release/artvision-1.0-candidate",
+      "patch_commit": "6bac66172a945a67e90fb2add59716da92d8fa27",
+      "patch_blob": "07720888e81267184db2413956c64cfc654ee540",
+      "regression_commit": "c08489c7d796f366ed2b6ff6cc46feb10ae926e8",
+      "regression_blob": "b0792534a40d128009efc9f3480ca326f13a75f6",
+      "local_retest": "11/11 rerun; exact patched function readback matches planned replacement; main source SHA unchanged; added six direct invalid-review fixtures in existing real subprocess test, not executed in full CI."
+    },
+    "baseline_owner_response": {
+      "text": "Ok continua",
+      "interpretation": "Affirmative response immediately following explicit request to approve reviewed baseline, limited to diagnostic update and isolated testing; not authorization for main rollout, render spending or publishing."
+    },
+    "guard_update": {
+      "commit": "0a379b909358d4277abfe199a609717b09c54e86",
+      "blob": "1c66b6490c783d588c4a1af21a9d9374c0b2ffaf",
+      "rules": 12,
+      "old_rules_retained": 7,
+      "sources_matching": 5,
+      "missing_markers": 0,
+      "guard_logic_unchanged": true,
+      "verification": "Direct readback of guard and canonical blobs, marker checks; Python coordinator execution pending.",
+      "production_authorized": false
     }
   }
 }
