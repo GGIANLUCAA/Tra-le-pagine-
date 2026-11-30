@@ -37,9 +37,9 @@ except ImportError:
     from artvision_four_variants_gate import (new_plan as new_four_plan, validate as validate_four_plan, VARIANTS as FOUR_VARIANTS)
 
 try:
-    from .viral_first_gate_v1 import new_plan as new_viral_plan, check as check_viral_plan
+    from .viral_first_gate_v1 import new_plan as new_viral_plan, check as check_viral_plan, decision_context
 except ImportError:
-    from viral_first_gate_v1 import new_plan as new_viral_plan, check as check_viral_plan
+    from viral_first_gate_v1 import new_plan as new_viral_plan, check as check_viral_plan, decision_context
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config/video_formats_v13.json"
@@ -114,6 +114,11 @@ def brief(kind, topic, out, references=()):
                "reviews": {key: {"status": "pending", "notes": ""} for key in ("story", "visuals", "rights")}}
     if kind in ("artvision_cinema", "artvision_critico"):
         project["viral_first"] = new_viral_plan()
+        try:
+            evidence = decision_context(kind)
+            write_json(out / "VIRAL_FIRST_CONTEXT.json", evidence)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            write_json(out / "VIRAL_FIRST_CONTEXT.json", {"status": "HOLD", "reason": type(exc).__name__})
     write_json(out / "PROJECT_V13.json", project)
     # Keep reference manifests with the new project, but never execute their content.
     if references:
@@ -142,6 +147,12 @@ def brief(kind, topic, out, references=()):
               "Prima del render: python src/creative_director_v21.py --brief PERCORSO/PROJECT_V13.json --out CARTELLA",
               "Dopo MP4 reale: aggiungere --video PERCORSO/FILE.mp4 per i fotogrammi e i testi social.",
               "Non presentare una bozza V21 come un video approvato o pubblicato."]
+    if kind in ("artvision_cinema", "artvision_critico"):
+        lines += ["", "## Viral First — reverse engineering operativo",
+                  "Leggere VIRAL_FIRST_CONTEXT.json per la variante corretta: evidenze, ipotesi e limiti per ciascuna decisione.",
+                  "Confrontare almeno due opere e due aperture; scegliere un fotogramma, dichiarare motivo di condivisione e variabile da testare.",
+                  "Per aree senza evidenze pertinenti, dichiarare un test: nessuna prova inventata.",
+                  "Il gate V13 verifica la pertinenza strutturale, non certifica viralità o autorizzazione social."]
     (out / "BRIEF_GPT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return project
 
