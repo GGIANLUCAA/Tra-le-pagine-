@@ -6,7 +6,7 @@
   "scope": "new_work_only",
   "publish": false,
   "paid_api_calls_authorized": false,
-  "status": "PREFLIGHT_PENDING_NOT_RENDERED",
+  "status": "THREE_ACTIVE_SUBJECTS_NO_RELEASE_VERIFIED",
   "benchmark": "research/visionevideo-apify-historical-evidence-20261127.json",
   "archive_snapshot": "data/archivio-generale/opere.json (2026-11-30 08:46 UTC) and catalogo_sito.json, 568 entries; exact title/accession checks plus repository search, fresh site recheck required",
   "works": [
@@ -21,12 +21,14 @@
       "image_url": "https://openaccess-cdn.clevelandart.org/1966.13/1966.13_print.jpg",
       "source_claim": "Official CC0; 3400×2547 declared; binary download from chat failed, verify on runner",
       "variant": "cinema_standard",
-      "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER",
+      "status": "WORKFLOW_COMMITTED_RUN_UNVERIFIED",
       "hook": "Il medico capisce che non è una malattia come le altre.",
       "story": "Contrasto fra il giovane a letto nella penombra, il padre e la donna illuminata; la relazione viene rivelata dal quadro intero.",
       "duration_s": 34,
       "notes": "Narrative reveal, private Cinema first; no artificial motion of painted people.",
-      "owner_subject_feedback": "APPROVED_SUBJECT_ONLY"
+      "owner_subject_feedback": "APPROVED_SUBJECT_ONLY",
+      "workflow_commit": "d54a4209eeaf6121d2cfd750c2af39e7e9f7209d",
+      "workflow": ".github/workflows/artvision-ingres-social-candidate-20261130.yml"
     },
     {
       "artist": "Ford Madox Brown",
@@ -35,7 +37,7 @@
       "museum": "Cleveland Museum of Art",
       "object_id": "2013.261",
       "official_object": "https://www.clevelandart.org/art/2013.261",
-      "source_claim": "Official Open Access page; binary and license metadata still to verify",
+      "source_claim": "Official CMA Open Access reuse notice verified; exact image binary and SHA pending",
       "variant": "critico_standard",
       "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_VOICE_AND_RENDER",
       "hook": "Cordelia perde tutto perché rifiuta di fingere.",
@@ -47,22 +49,23 @@
       "owner_subject_feedback": "APPROVED_SUBJECT_ONLY"
     },
     {
-      "artist": "Frederic Edwin Church",
-      "title": "The Monastery of San Pedro (Our Lady of the Snows)",
-      "year": "1879",
+      "artist": "Lawrence Alma-Tadema",
+      "title": "Glaucus and Nydia",
+      "year": "1867",
       "museum": "Cleveland Museum of Art",
-      "object_id": "1915.684",
-      "official_object": "https://www.clevelandart.org/art/1915.684",
-      "source_claim": "Official Open Access page; binary and license metadata still to verify",
+      "object_id": "1977.128",
+      "official_object": "https://www.clevelandart.org/art/1977.128",
+      "source_claim": "Official CMA Open Access reuse notice verified; exact source binary, pixel dimensions and SHA pending",
       "variant": "cinema_standard",
-      "status": "OWNER_REJECTED_DO_NOT_RENDER",
-      "hook": "Un uomo minuscolo percorre il buio verso un monastero illuminato.",
-      "story": "Dal viandante e dal sentiero all'edificio sulla rupe, quindi alla luce e alla vastità delle montagne. Non attribuire luogo preciso non accertato.",
+      "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER",
+      "owner_subject_feedback": "NOT_YET_REVIEWED",
+      "hook": "Una corona di rose e un sentimento che non riesce a confessare.",
+      "story": "Nydia, una giovane serva cieca, intreccia una corona di rose per Glaucus; il soggetto proviene dal romanzo Gli ultimi giorni di Pompei. Aprire sul gesto delle mani, rivelare la relazione, allargare a mosaico, statue e decorazione romana. Non mostrare eruzioni o personaggi inventati.",
       "duration_target_s": [
-        35,
-        50
+        32,
+        45
       ],
-      "owner_subject_feedback": "REJECTED_SUBJECT"
+      "duplicate_screen": "No exact title or accession match in GitHub code search or 568-item cached site catalog; live check required before rendering."
     }
   ],
   "release_gates": [
@@ -82,7 +85,9 @@
   ],
   "owner_feedback": "First two subjects approved for production only; third rejected. Keep target 3 with replacement slot unassigned; no approval of final video or publication implied.",
   "replacement_slot": {
-    "status": "UNASSIGNED",
-    "preference": "Prefer a human story, striking gesture or visual mystery over a landscape-only subject for this batch."
+    "status": "ASSIGNED_PRELIMINARY",
+    "work": "Glaucus and Nydia",
+    "source": "https://www.clevelandart.org/art/1977.128",
+    "not_final": true
   }
 }
