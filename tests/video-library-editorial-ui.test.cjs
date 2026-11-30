@@ -15,7 +15,7 @@ const record={schemaVersion:1,key,publicTitle:'Caravaggio — viaggio nelle oper
  imageCredits:'',imageSources:'',voiceCredits:'',sources:'',tags:'arte',rightsStatus:'da_verificare',publicationStatus:'bozza',
  publicationNotes:'',edition:'Unico',reprints:'2 copie',masterRef:'master-1',legacyNotes:'Storyboard storico'
 };
-let captured=null,copied='';
+let captured=null,copied='',playbackRequests=0,playCalls=[],denyPlayback=true;
 const errs=[],virtualConsole=new VirtualConsole();virtualConsole.on('jsdomError',e=>errs.push(e.stack||e.message));
 const dom=new JSDOM(html,{url:'https://video-library-studio.600led.workers.dev/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole,beforeParse(w){
  w.localStorage.setItem('vlsAdmin','a'.repeat(64));
@@ -23,12 +23,18 @@ const dom=new JSDOM(html,{url:'https://video-library-studio.600led.workers.dev/'
  w.IntersectionObserver=class{observe(){}disconnect(){}unobserve(){}};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
  w.HTMLDialogElement.prototype.close=function(){this.open=false};
- w.HTMLMediaElement.prototype.play=()=>Promise.resolve();
+ w.HTMLMediaElement.prototype.play=function(){playCalls.push({src:this.getAttribute('src'),sessionRequests:playbackRequests});return Promise.resolve()};
+ w.HTMLMediaElement.prototype.load=()=>{};
  w.HTMLMediaElement.prototype.pause=()=>{};
  w.confirm=()=>true;
  Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async text=>{copied=text}}});
  w.fetch=async(url,options)=>{
   const path=String(url);
+  if(path==='/api/owner-playback-session'){
+   if(options.method==='DELETE')return {ok:true};
+   assert.equal(options.method,'POST');assert.equal(options.credentials,'same-origin');assert.equal(options.headers.Authorization,'Bearer '+'a'.repeat(64));
+   playbackRequests++;return denyPlayback?{ok:false,status:401}:{ok:true,json:async()=>({ok:true,expiresAt:Date.now()+900000})};
+  }
   if(path.startsWith('/api/catalog'))return {ok:true,json:async()=>catalog};
   if(path.startsWith('/api/editorial?'))return {ok:true,json:async()=>({ok:true,record,generated:true,metadata:catalog.items[0],assets:[{name:'POST_ORIGINALE.txt',size:810}],missing:['licenza musica']})};
   if(path==='/api/editorial'&&options.method==='POST'){
@@ -49,6 +55,18 @@ async function pause(){await new Promise(resolve=>setTimeout(resolve,900))}
  const publicCard=d.querySelector('.card[data-video-key="'+key+'"]');
  const libraryCard=d.querySelector('.card[data-video-key="'+fkey+'"]');
  assert(publicCard&&libraryCard,'Expected public and ChatGPT-only cards');
+ const play=publicCard.querySelector('[data-act="play"]');assert(play,'Watch button missing');
+ play.click();await pause();
+ assert(d.querySelector('#player').open);assert(!d.querySelector('#video').getAttribute('src'),'Must not request media with failed owner session');
+ assert(d.querySelector('#playerInfo').textContent.includes('HTTP 401'),'Playback failure must be visible');
+ assert.equal(playCalls.length,0);assert.equal(playbackRequests,1);
+ denyPlayback=false;play.click();await pause();
+ assert.equal(playbackRequests,2);assert(d.querySelector('#video').getAttribute('src').includes('/media/'+key));
+ assert.equal(playCalls.length,1);assert.equal(playCalls[0].sessionRequests,2);
+ d.querySelector('[data-close="player"]').click();
+ play.click();await pause();assert.equal(playbackRequests,2,'Valid owner session must be reused');
+ d.querySelector('[data-close="player"]').click();
+ console.log('PASS owner Watch button: denied session reports error, authorized session precedes native media, session reuse');
  const watch=publicCard.querySelector('.video-share-row a');
  const copyCard=publicCard.querySelector('[data-act="copy-share"]');
  assert(watch&&copyCard,'Public card must provide direct watch link and poster copy');
