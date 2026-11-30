@@ -1,0 +1,91 @@
+name: "ArtVision | Cordelia | Critico V1 private review"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-cordelia-critico-private-v1.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  source_and_voice:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core)
+          python -m pip install 'requests>=2.31,<3' 'numpy>=1.26,<3' 'Pillow>=10,<13' 'opencv-python-headless>=4.8,<5'
+          python -m py_compile tools/artvision_cordelia_private_v1.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_NEW_SOCIAL_BATCH_SOURCE_PREFLIGHT_20261130
+          run-id: 46443709856
+          github-token: ${{ github.token }}
+          path: source-preflight
+      - uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Confirm source, rights evidence, live novelty and included credits; one voice attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          OWNER_MARCO_VOICE_ID: ${{ secrets.Voceromeomarco }}
+        run: python -u tools/artvision_cordelia_private_v1.py voice
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_CORDELIA_2013_261_ONE_VOICE_V1
+          path: output/cordelia-private-v1/
+          if-no-files-found: warn
+          retention-days: 30
+  render:
+    needs: source_and_voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core)
+          python -m pip install 'requests>=2.31,<3' 'numpy>=1.26,<3' 'Pillow>=10,<13' 'opencv-python-headless>=4.8,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_NEW_SOCIAL_BATCH_SOURCE_PREFLIGHT_20261130
+          run-id: 46443709856
+          github-token: ${{ github.token }}
+          path: source-preflight
+      - uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_CORDELIA_2013_261_ONE_VOICE_V1
+          path: output/cordelia-private-v1/
+      - name: Render exact artwork and actual voice timestamps; no Meta writes
+        run: python -u tools/artvision_cordelia_private_v1.py render
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_CORDELIA_2013_261_PRIVATE_REVIEW_V1
+          path: output/cordelia-private-v1/media/
+          if-no-files-found: warn
+          retention-days: 30
