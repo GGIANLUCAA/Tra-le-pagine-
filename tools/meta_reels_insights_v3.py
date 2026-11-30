@@ -61,10 +61,22 @@ def collect(reader,version,token,now=None):
     return {"schema":1,"observed_at":now.isoformat(),"source":"Meta native read-only","inventory_counts":{k:len(v) for k,v in inv.items()},"posts":out,"truncated":len(inv["published_posts"])>30,"decision":"OBSERVATION_ONLY","note":"Do not infer missing metrics, compare unequal age windows, or change editorial rules from this snapshot."}
 
 if __name__=="__main__":
-    from pathlib import Path
+    import os
     v,t,_=resolve_page_token()
     report=collect(NativeRead(v,t),v,t)
-    Path("reels-insights.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+    # Never write an analytics file to this public repository or upload it as an artifact.
+    if os.environ.get("REELS_D1_API_TOKEN"):
+        from tools.meta_reels_run_v3 import load_client
+        from tools.meta_reels_gate_v3 import PAGE
+        db=load_client()
+        run=os.environ["GITHUB_RUN_ID"]
+        payload=json.dumps(report,ensure_ascii=False,separators=(",",":"),allow_nan=False)
+        db.query("INSERT INTO reels_insights_snapshots(page,run_id,observed_at,report_json) VALUES(?,?,?,?) ON CONFLICT(page,run_id) DO NOTHING RETURNING run_id",(PAGE,run,report["observed_at"],payload))
+        rows=db.query("SELECT run_id FROM reels_insights_snapshots WHERE page=? AND run_id=?",(PAGE,run))
+        if rows!=[{"run_id":run}]:raise RuntimeError("PRIVATE_SNAPSHOT_READBACK_HOLD")
+        print("PRIVATE_INSIGHTS_STORED",flush=True)
+    else:
+        print("PRIVATE_INSIGHTS_STORAGE_HOLD_DEDICATED_D1_TOKEN_MISSING",flush=True)
     counts={}
     reasons={}
     for p in report["posts"]:
