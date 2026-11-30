@@ -115,7 +115,7 @@
         "At the centre, an open door lets in the light of another landscape. This is a small sketch from 1854 for an unrealised project.",
         "Yet in such a small space, the painter makes the cost of a choice visible. For Cordelia, being honest means losing her place in the family."
       ],
-      "subtitle_note": "IT/EN V3, 18 cues each, max 2 lines, max 19.78 cps, original timestamp alignment, selective condensed wording; playback review pending.",
+      "subtitle_note": "6 SRT tracks IT EN ES FR DE PT-BR, 18 cues each, max 42 chars per line, 2 lines, max 19.78 cps. Existing cue timing preserved. Player and native Meta readback pending.",
       "voice": "Marco Romeo ElevenLabs v4 only, existing included quota verified before single POST",
       "director_beats": [
         "Woman in white pointing and red cloak, then reveal family tension",
@@ -286,14 +286,14 @@
   },
   "final_local_preflight": {
     "status": "SIX_MP4_FULL_DECODE_PASS",
-    "bundle": "ArtVision_revisione_finale_30nov.zip",
+    "bundle": "ArtVision_3_video_6_lingue.zip",
     "music_license_pages_checked": true,
     "subtitle_max_cps": 19.78,
     "remaining": [
-      "Full playback and listening by actual reviewer",
-      "Native exact-file copyright check and draft reconciliation",
+      "Actual full audiovisual review; assistant cannot attest full listening",
+      "Native copyright scan and final six-language caption readback where applicable",
       "Authorized archive import and player/dossier verification",
-      "Confirm generation-time and voice-specific rights for Cordelia"
+      "Voice generation-time and voice-specific rights evidence for Cordelia"
     ],
     "site_import_note": "Existing importer blocks explicit private-only/rights restrictions; no override. Plugin requires user-selected file.",
     "published": false,
@@ -314,5 +314,38 @@
     "title_text_matches": 0,
     "calendar_limit": "Text matching only; native reels/drafts and exact hash reconciliation still required.",
     "release_eligible": false
+  },
+  "multilingual_caption_preflight": {
+    "status": "SIX_TRACKS_CREATED_AND_STRUCTURALLY_VALIDATED",
+    "local_bundle": "ArtVision_3_video_6_lingue.zip",
+    "locales": [
+      "it_IT",
+      "en_US",
+      "fr_FR",
+      "de_DE",
+      "es_ES",
+      "pt_BR"
+    ],
+    "cues_per_language": 18,
+    "total_cues": 108,
+    "max_chars_per_line": 42,
+    "max_lines": 2,
+    "max_cps": 19.78,
+    "all_timings_equal": true,
+    "video_sha256_unchanged": true,
+    "playback_review": false,
+    "meta_upload": false,
+    "meta_readback": false
+  },
+  "voice_provenance_attempt": {
+    "run": 46482237450,
+    "artifact": 15407542582,
+    "status": "EXECUTION_SUCCESS_LOOKUP_UNAVAILABLE",
+    "voice_lookup": "UNAVAILABLE",
+    "history_lookup": "UNAVAILABLE",
+    "historical_audio_sha_match": false,
+    "writes": 0,
+    "synthesis_calls": 0,
+    "interpretation": "No additional evidence; do not infer missing rights or an exact history mismatch from unavailable lookup. Current paid plan previously verified."
   }
 }
