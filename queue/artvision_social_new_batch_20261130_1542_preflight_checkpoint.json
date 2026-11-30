@@ -6,7 +6,7 @@
   "scope": "new_work_only",
   "publish": false,
   "paid_api_calls_authorized": false,
-  "status": "TWO_NEW_WORKS_RENDERED_PRIVATE_ONE_SOURCE_SCRIPT_READY_NO_RELEASE_VERIFIED",
+  "status": "THREE_NEW_WORKS_RENDERED_PRIVATE_REVIEW_HOLD",
   "benchmark": "research/visionevideo-apify-historical-evidence-20261127.json",
   "archive_snapshot": "data/archivio-generale/opere.json (2026-11-30 08:46 UTC) and catalogo_sito.json, 568 entries; exact title/accession checks plus repository search, fresh site recheck required",
   "works": [
@@ -70,7 +70,7 @@
       "official_object": "https://www.clevelandart.org/art/2013.261",
       "source_claim": "Official CMA Open Access reuse notice verified; exact image binary and SHA pending",
       "variant": "critico_standard",
-      "status": "SOURCE_VERIFIED_SCRIPT_PREPARED_VOICE_AND_RENDER_PENDING",
+      "status": "RENDERED_PRIVATE_REVIEW_HOLD",
       "hook": "Cordelia perde tutto perché rifiuta di fingere.",
       "story": "Shakespeare, separazione dalle sorelle; contrasto fra i gesti, la donna in rosso e la porta aperta verso l'esterno. Verify exact source and text before narration.",
       "duration_target_s": [
@@ -118,7 +118,22 @@
         "source": "https://creatorchords.com/music/simple-ballad/",
         "sha256": "57539bd6756caf23ee6134bbcf397d9520275716d6d29c2699fb2876f50ed9bf",
         "release_clearance": "PENDING"
-      }
+      },
+      "current_version": "V1",
+      "render": {
+        "run": 46466064324,
+        "artifact": 15400718735,
+        "artifact_sha256": "e5a4c1a7c91ca11f48274119f909aeceaa8a3675f6214ab19e020f139f0e61c1",
+        "artifact_bytes": 61653794,
+        "completed_at": "2026-11-30T17:50:50+01:00",
+        "voice_artifact": 15398999820,
+        "voice_job": "success",
+        "render_job": "success"
+      },
+      "release_eligible": false,
+      "site_verified": false,
+      "platform_copyright_scan": false,
+      "full_listening_verified": false
     },
     {
       "artist": "Lawrence Alma-Tadema",
@@ -183,15 +198,15 @@
     "The Strange Garden: identity unresolved",
     "The Monastery of San Pedro (Our Lady of the Snows): owner rejected subject 2026-11-30; do not render for this batch"
   ],
-  "owner_feedback": "First two subjects approved for production only; third rejected. Keep target 3 with replacement slot unassigned; no approval of final video or publication implied.",
+  "owner_feedback": "First two subjects approved for production only; third original rejected and replaced by Glaucus. No final approval or publication implied.",
   "replacement_slot": {
     "status": "ASSIGNED_PRELIMINARY",
     "work": "Glaucus and Nydia",
     "source": "https://www.clevelandart.org/art/1977.128",
     "not_final": true
   },
-  "new_work_rendered_count": 2,
+  "new_work_rendered_count": 3,
   "ready_for_publication_count": 0,
   "published_count": 0,
-  "release_gate_note": "Local copies of current Ingres V2 and Glaucus delivered in chat only, not site verified; preserve originals and do not rerender as new works. No TTS POST performed in this cycle yet."
+  "release_gate_note": "Cordelia V1 voice and render jobs successful; artifact exists on GitHub. Ingres V2 and Glaucus V1 previously rendered locally. All three remain HOLD pending actual playback, audio, rights, platform and site evidence. Reuse existing voice and render artifacts; no repeated TTS POST. No publication authorized."
 }
