@@ -25,7 +25,8 @@
       "hook": "Il medico capisce che non è una malattia come le altre.",
       "story": "Contrasto fra il giovane a letto nella penombra, il padre e la donna illuminata; la relazione viene rivelata dal quadro intero.",
       "duration_s": 34,
-      "notes": "Narrative reveal, private Cinema first; no artificial motion of painted people."
+      "notes": "Narrative reveal, private Cinema first; no artificial motion of painted people.",
+      "owner_subject_feedback": "APPROVED_SUBJECT_ONLY"
     },
     {
       "artist": "Ford Madox Brown",
@@ -42,7 +43,8 @@
       "duration_target_s": [
         61,
         85
-      ]
+      ],
+      "owner_subject_feedback": "APPROVED_SUBJECT_ONLY"
     },
     {
       "artist": "Frederic Edwin Church",
@@ -53,13 +55,14 @@
       "official_object": "https://www.clevelandart.org/art/1915.684",
       "source_claim": "Official Open Access page; binary and license metadata still to verify",
       "variant": "cinema_standard",
-      "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER",
+      "status": "OWNER_REJECTED_DO_NOT_RENDER",
       "hook": "Un uomo minuscolo percorre il buio verso un monastero illuminato.",
       "story": "Dal viandante e dal sentiero all'edificio sulla rupe, quindi alla luce e alla vastità delle montagne. Non attribuire luogo preciso non accertato.",
       "duration_target_s": [
         35,
         50
-      ]
+      ],
+      "owner_subject_feedback": "REJECTED_SUBJECT"
     }
   ],
   "release_gates": [
@@ -74,6 +77,12 @@
     "King Arthur in Avalon: historical duplicate audit",
     "Salvator Rosa Day/Evening/Night: prior render claims even if registry state shows only preflight",
     "Bulls and Bears: rights/HD unresolved",
-    "The Strange Garden: identity unresolved"
-  ]
+    "The Strange Garden: identity unresolved",
+    "The Monastery of San Pedro (Our Lady of the Snows): owner rejected subject 2026-11-30; do not render for this batch"
+  ],
+  "owner_feedback": "First two subjects approved for production only; third rejected. Keep target 3 with replacement slot unassigned; no approval of final video or publication implied.",
+  "replacement_slot": {
+    "status": "UNASSIGNED",
+    "preference": "Prefer a human story, striking gesture or visual mystery over a landscape-only subject for this batch."
+  }
 }
