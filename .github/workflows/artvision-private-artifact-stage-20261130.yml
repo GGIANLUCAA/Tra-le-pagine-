@@ -1,0 +1,78 @@
+name: ArtVision verified private artifact staging
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-private-artifact-stage-20261130.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-private-artifact-stage-20261130
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Recover exact existing master (no synthesis or render)
+        run: |
+          mkdir -p stage
+          gh run download 46466064324 --repo "$GITHUB_REPOSITORY" --name ARTVISION_CORDELIA_2013_261_PRIVATE_REVIEW_V1 --dir stage
+      - name: Verify bucket privacy and stage immutable master only
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,urllib.request,urllib.error
+          from pathlib import Path
+          file=Path('stage/CORDELIA_FULLHD_PRIVATE_REVIEW.mp4')
+          expected='4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef'
+          data=file.read_bytes()
+          assert len(data)==23791449 and hashlib.sha256(data).hexdigest()==expected,'SOURCE_HASH_MISMATCH'
+          token=os.environ.get('CLOUDFLARE_API_TOKEN')
+          assert token,'NO_CONFIGURED_CLOUDFLARE_TOKEN'
+          base='https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def call(path,method='GET',body=None):
+              req=urllib.request.Request(base+path,data=body,headers={'Authorization':'Bearer '+token,**({'Content-Type':'application/octet-stream'} if body is not None else {})},method=method)
+              with opener.open(req,timeout=100) as r: return r.read()
+          def result(path):
+              j=json.loads(call(path))
+              assert j.get('success') is True,'API_NOT_CONFIRMED'
+              return j['result']
+          managed=result('domains/managed')
+          custom=result('domains/custom')
+          assert managed.get('enabled') is False and custom.get('domains')==[],'BUCKET_PRIVACY_NOT_VERIFIED'
+          # Only the existing private bucket, isolated prefix, no public importer.
+          key='facebook-staging/20261130/cordelia-'+expected+'.mp4'
+          route='objects/'+key
+          # Never overwrite: reuse exact bytes or stop. On uncertain PUT, do not retry.
+          try:
+              existing=call(route)
+          except urllib.error.HTTPError as e:
+              if e.code!=404: raise RuntimeError('EXISTENCE_CHECK_HTTP_'+str(e.code)) from None
+              existing=None
+          wrote=False
+          if existing is None:
+              try: call(route,'PUT',data)
+              except urllib.error.HTTPError as e: raise RuntimeError('PUT_HTTP_'+str(e.code)) from None
+              wrote=True
+          else:
+              assert hashlib.sha256(existing).hexdigest()==expected and len(existing)==len(data),'EXISTING_OBJECT_MISMATCH'
+          readback=call(route)
+          assert len(readback)==len(data) and hashlib.sha256(readback).hexdigest()==expected,'READBACK_MISMATCH'
+          report={'private_stage':'VERIFIED','bytes':len(data),'sha256':expected,'new_upload':wrote,'public_domain_enabled':False,'custom_domains':0,'meta_writes':0,'release_eligible':False}
+          Path('stage_receipt.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_PRIVATE_STAGE_RECEIPT
+          path: stage_receipt.json
+          if-no-files-found: ignore
+          retention-days: 30
