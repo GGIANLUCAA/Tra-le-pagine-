@@ -17,7 +17,8 @@ def check(plan,benchmark,manifest=None,tech=None):
     if plan.get("stage")!=("release" if manifest is not None else "plan"):errors.append("REVIEW_STAGE")
     if plan.get("benchmark_digest")!=digest(benchmark):errors.append("BENCHMARK_VERSION")
     if plan.get("benchmark_claim")!="HISTORICAL_HYPOTHESIS_ONLY":errors.append("BENCHMARK_OVERCLAIM")
-    for k in ("work_id","audience","promise","payoff","subject_choice","benchmark_application","benchmark_limit"):
+    if not isinstance(plan.get("work_id"),str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,159}",plan["work_id"]):errors.append("WORK_ID_INVALID")
+    for k in ("audience","promise","payoff","subject_choice","benchmark_application","benchmark_limit"):
         if not specific(plan.get(k)):errors.append("MISSING_"+k.upper())
     alternatives=plan.get("alternatives")
     if not isinstance(alternatives,list) or not any(isinstance(x,dict) and specific(x.get("work")) and specific(x.get("why_not")) for x in alternatives):
