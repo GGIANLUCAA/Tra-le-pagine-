@@ -1,0 +1,77 @@
+name: Meta Reels V3 | approve exact bundle for hourly queue
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_run_id:
+        description: Successful main run containing REELS_V3_APPROVED_BUNDLE
+        required: true
+        type: string
+      manifest_sha256:
+        description: Reviewed manifest SHA256
+        required: true
+        type: string
+      approve:
+        description: I authorize this exact Reel, slot and reviewed evidence for automatic scheduling
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: meta-reels-v3-queue-approval
+  cancel-in-progress: false
+jobs:
+  approve:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.run_attempt == 1 && inputs.approve
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate artifact provenance, exact manifest and approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_RUN_ID: ${{ inputs.bundle_run_id }}
+          MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
+        run: |
+          python - <<'PY'
+          import os,re
+          assert re.fullmatch(r'[1-9][0-9]{0,19}',os.environ['BUNDLE_RUN_ID'])
+          assert re.fullmatch(r'[0-9a-f]{64}',os.environ['MANIFEST_SHA'])
+          PY
+          gh run view "$BUNDLE_RUN_ID" --json conclusion,headBranch > run.json
+          python - <<'PY'
+          import json
+          r=json.load(open('run.json'))
+          assert r['conclusion']=='success' and r['headBranch']=='main'
+          PY
+          gh run download "$BUNDLE_RUN_ID" --name REELS_V3_APPROVED_BUNDLE --dir "$RUNNER_TEMP/approved-bundle"
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          import json,os,time
+          from pathlib import Path
+          from tools.meta_reels_run_v3 import bundle
+          from tools.meta_reels_gate_v3 import manifest_gate,timestamp
+          from tools.meta_reels_periodic_v3 import QUEUE,read_queue,validate_entry
+          root,m,scan=bundle(Path(os.environ["RUNNER_TEMP"])/"approved-bundle",os.environ["MANIFEST_SHA"])
+          now=int(time.time())
+          assert timestamp(m["scheduled_at"])>=now+7200, "Allow two hours for the hourly scheduler"
+          assert timestamp(m["scheduled_at"])<=now+7*86400
+          assert m.get("ai_disclosure_required") is False,"Unsupported AI disclosure must HOLD"
+          result=manifest_gate(dict(m,calendar_complete=True,ledger_complete=True,lock_acquired=True,occupied_slots=[],matching_public_or_scheduled_count=0,unreconciled_session_count=0),now)
+          assert result["decision"]=="PASS","Manifest policy incomplete"
+          q=read_queue()
+          assert q["enabled"]
+          assert not any(e["work_id"]==m["work_id"] for e in q["entries"]),"Existing approval must be reconciled, not overwritten"
+          entry=validate_entry(dict(work_id=m["work_id"],bundle_run_id=os.environ["BUNDLE_RUN_ID"],manifest_sha256=os.environ["MANIFEST_SHA"],scheduled_at=m["scheduled_at"],authorization_ref="owner-dispatch:"+os.environ["GITHUB_RUN_ID"]))
+          q["entries"].append(entry)
+          QUEUE.write_text(json.dumps(q,ensure_ascii=False,indent=2)+"\n")
+          PY
+      - name: Record owner-approved queue entry
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add integrations/meta-reels-v3/approved-queue.json
+          git commit -m "Owner approved exact V3 queue bundle (run $GITHUB_RUN_ID)"
+          git push origin HEAD:main
