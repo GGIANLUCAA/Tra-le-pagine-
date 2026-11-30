@@ -26,6 +26,37 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):a.cache('Changed text.','cache',self.root/'bad')
         entry['timed']=None;(cache/'VOICE_CACHE_V13.json').write_text(json.dumps(entry))
         with self.assertRaises(ValueError):a.cache(script,'cache',self.root/'bad')
+    def test_critico_reuses_exact_audio_and_measured_beat_starts(self):
+        cache = self.root / 'cache'
+        cache.mkdir()
+        wav = cache / 'VOCE.wav'
+        sf.write(wav, np.zeros(48000, dtype='float32'), 24000)
+        manifest = cache / 'CRITICO_VOICE_V16.json'
+        entry = {
+            'schema': 'critico-voice-v16',
+            'voice': 'ElevenLabs Marco Romeo',
+            'wav_sha256': voice._sha(wav),
+            'beats': [
+                {'text': 'Prima frase.', 'start_seconds': 0.1},
+                {'text': 'Seconda frase.', 'start_seconds': 1.2},
+            ],
+        }
+        manifest.write_text(json.dumps(entry))
+        beats = [{'speech': row['text']} for row in entry['beats']]
+        audio, duration, bounds, engine = a.prepared_critico_voice(beats, 'cache', self.root / 'out')
+        self.assertEqual(audio.read_bytes(), wav.read_bytes())
+        self.assertEqual((duration, bounds, engine), (2.0, [1.2, 2.0], entry['voice']))
+        with self.assertRaisesRegex(ValueError, 'copione diverso'):
+            a.prepared_critico_voice([beats[0], {'speech': 'Altro testo.'}], 'cache', self.root / 'bad')
+        entry['beats'][1]['start_seconds'] = 0.05
+        manifest.write_text(json.dumps(entry))
+        with self.assertRaisesRegex(ValueError, 'fuori ordine'):
+            a.prepared_critico_voice(beats, 'cache', self.root / 'bad')
+        entry['voice'] = 'Gemini Gacrux'
+        manifest.write_text(json.dumps(entry))
+        with self.assertRaisesRegex(ValueError, 'Marco Romeo'):
+            a.prepared_critico_voice(beats, 'cache', self.root / 'bad')
+
     def test_format_mismatch_and_unapproved_adapter(self):
         p=self.root/'project.json';p.write_text(json.dumps({'format':'libri','assets':[]}))
         with self.assertRaises(ValueError):a.execute({'adapter':'critico_v2_prepared','project_file':'project.json'},self.root/'out')

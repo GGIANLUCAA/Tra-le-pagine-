@@ -17,7 +17,7 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 import production_batch_v15 as batch
-from production_adapter_v16 import ADAPTERS
+from production_adapter_v16 import ADAPTERS, CRITICO_VOICE_FILES, GOOGLE_VOICE_FILES
 from video_director_v13 import ROOT, read_json, write_json, digest, local_file, probe_video, linked_four_plan
 
 SCHEMA='production-state-v16'
@@ -64,10 +64,11 @@ def inputs(job):
         if adapter=='cinema_v55_prepared':files.append(inside(job['cinema_plan_file']))
     if adapter not in ('cinema_v6_vangogh_prepared','cinema_v55_prepared'):
         folder=inside(job['voice_cache_dir'],True)
-        required=('VOCE.wav','VOICE_CACHE_V13.json','VOICE_PROFILE_V13.json','ALLINEAMENTO_VOCE.json')
+        required=CRITICO_VOICE_FILES if adapter=='critico_v2_prepared' else GOOGLE_VOICE_FILES
         missing=[name for name in required if not (folder/name).is_file()]
         if missing:
-            raise ValueError('Cache voce Google incompleta: '+', '.join(missing))
+            voice_type = 'Cache voce Google' if adapter == 'books_gemini_cache' else 'Registrazione Marco Romeo'
+            raise ValueError(voice_type + ' incompleta: ' + ', '.join(missing))
         files += [folder/name for name in required]
     for p in files:
         if not p.resolve().is_relative_to(ROOT.resolve()) or p.is_symlink() or not p.is_file():raise ValueError('Input non locale o non valido')

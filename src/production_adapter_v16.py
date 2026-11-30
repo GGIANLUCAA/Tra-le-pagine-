@@ -1,6 +1,7 @@
 """Allowlisted, offline adapters for already prepared assets. No paid API fallback."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -13,6 +14,10 @@ from video_director_v13 import ROOT, capture, local_file, linked_four_plan, chec
 from editorial_rules import validate as validate_editorial, POLICY
 
 ADAPTERS={'books_gemini_cache':'libri','critico_v2_prepared':'artvision_critico','cinema_v6_vangogh_prepared':'artvision_cinema','cinema_v55_prepared':'artvision_cinema'}
+
+GOOGLE_VOICE_FILES = ('VOCE.wav', 'VOICE_CACHE_V13.json', 'VOICE_PROFILE_V13.json', 'ALLINEAMENTO_VOCE.json')
+CRITICO_VOICE_FILES = ('VOCE.wav', 'CRITICO_VOICE_V16.json')
+
 
 def path(name, directory=False):
     if not isinstance(name,str) or not name or Path(name).is_absolute():raise ValueError('Percorso relativo richiesto')
@@ -28,9 +33,43 @@ def cache(script,source,out):
     audio,manifest=cached
     if not _valid_timing(manifest.get('timed'),sentences(script),len(audio)/SAMPLE_RATE) or not isinstance(manifest.get('alignment'),dict):raise ValueError('Allineamento cache incompleto: prepararlo prima del render, senza fallback automatici')
     out.mkdir(parents=True,exist_ok=True)
-    for name in ('VOCE.wav','VOICE_CACHE_V13.json','VOICE_PROFILE_V13.json','ALLINEAMENTO_VOCE.json'):
+    for name in GOOGLE_VOICE_FILES:
         f=source/name
         if f.is_file():shutil.copy2(f,out/name)
+
+def prepared_critico_voice(beats, source, out):
+    """Load one prepared Marco Romeo take with measured starts for each beat."""
+    import soundfile as sf
+
+    source = path(source, True)
+    wav, manifest = (source / name for name in CRITICO_VOICE_FILES)
+    entry = json.loads(manifest.read_text(encoding='utf-8'))
+    engine = 'ElevenLabs Marco Romeo'
+    if not isinstance(entry, dict) or entry.get('schema') != 'critico-voice-v16' or entry.get('voice') != engine:
+        raise ValueError('Il Critico richiede una registrazione preparata ElevenLabs Marco Romeo')
+    if entry.get('wav_sha256') != hashlib.sha256(wav.read_bytes()).hexdigest():
+        raise ValueError('Checksum della registrazione Critico discordante')
+    info = sf.info(wav)
+    if info.format != 'WAV' or info.frames <= 0 or info.channels not in (1, 2):
+        raise ValueError('Registrazione Critico WAV non valida')
+    timed = entry.get('beats')
+    if not isinstance(timed, list) or len(beats) != len(timed):
+        raise ValueError('Allineamento Critico incompleto')
+    starts = []
+    previous = -1.0
+    for beat, row in zip(beats, timed):
+        if not isinstance(row, dict) or row.get('text') != beat['speech']:
+            raise ValueError('Allineamento Critico riferito a un copione diverso')
+        start = row.get('start_seconds')
+        if type(start) not in (int, float) or not previous < start < info.duration or start < 0:
+            raise ValueError('Tempi Critico fuori durata o fuori ordine')
+        starts.append(start)
+        previous = start
+    out.mkdir(parents=True, exist_ok=True)
+    for file in (wav, manifest):
+        shutil.copy2(file, out / file.name)
+    return out / wav.name, info.duration, starts[1:] + [info.duration], engine
+
 
 def execute(job,out):
     adapter=job.get('adapter')
@@ -82,7 +121,6 @@ def execute(job,out):
         sys.path.insert(0,str(ROOT/'modules/artvision_critico/production_series'))
         sys.path.insert(0,str(ROOT/'modules/artvision_critico'))
         import render_series_v2 as series
-        from render_dali import audio_gemini
         import cv2
         cfgfile=path(job['config_file']);cfg=json.loads(cfgfile.read_text())
         if not isinstance(cfg.get('beats'),list) or not cfg['beats']:raise ValueError('Critico richiede beat curati e pertinenti al copione')
@@ -93,8 +131,7 @@ def execute(job,out):
         if painting not in approved or music not in approved:raise ValueError('Quadro e musica effettivi devono essere nel preflight approvato')
         from PIL import Image
         with Image.open(painting) as im:series.check_image(cfg,im)
-        cache(script,job['voice_cache_dir'],out)
-        voice,sec,bounds,engine=audio_gemini(cfg['beats'],out)
+        voice,sec,bounds,engine=prepared_critico_voice(cfg['beats'],job['voice_cache_dir'],out)
         series.produce(cfg,cv2.imread(str(painting)),{'file':str(painting),'sha256':__import__('hashlib').sha256(painting.read_bytes()).hexdigest()},voice,sec,bounds,engine,music,{'status':'prepared_local_asset_reviewed_in_project'},out)
         rights={a['file']:{'source':a['source'],'rights':a['rights']} for a in project['assets']}
         (out/'DIRITTI_E_FONTI.txt').write_text('Fonti e diritti del pacchetto preparato, da verificare per la destinazione. Nessuna licenza dedotta dal nome del renderer.\n'+json.dumps(rights,ensure_ascii=False,indent=2)+'\n')
