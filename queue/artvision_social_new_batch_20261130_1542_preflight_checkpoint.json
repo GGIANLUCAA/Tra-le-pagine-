@@ -236,5 +236,15 @@
     ],
     "publication_state": "HOLD_NO_SCHEDULE",
     "orchestration_state": "Command contract documented in AGENTS.md and docs/REGOLE_ATTIVE.md; end-to-end runtime not verified"
+  },
+  "technical_review_handoff": {
+    "status": "REQUEST_COMMITTED_EXECUTION_UNCONFIRMED",
+    "request": "requests/ai_director_v2/cordelia-2013-261-qa-20261130.json",
+    "commit": "741ecc1d096562a74b30069ba9e3983615bad2a3",
+    "existing_producer_run": 46466064324,
+    "artifact": 15400718735,
+    "workflow": ".github/workflows/ai-director-delivery-v2.yml",
+    "scope": "read-only diagnostics on exact existing artifact; no rerender, no TTS, no social publication",
+    "limitations": "Does not certify artistic quality, full listening, subtitle sync, rights, site playback or release eligibility. Ingres V2 and Glaucus V1 exact local export recovery remains required."
   }
 }
