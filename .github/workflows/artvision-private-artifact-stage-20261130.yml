@@ -51,6 +51,10 @@ jobs:
           expected_claims={'iss':'https://token.actions.githubusercontent.com','aud':'artvision-private-stage-v1','repository':'GGIANLUCAA/Tra-le-pagine-','repository_id':'1424142756','repository_owner_id':'249835809','ref':'refs/heads/main','workflow_ref':'GGIANLUCAA/Tra-le-pagine-/.github/workflows/artvision-private-artifact-stage-20261130.yml@refs/heads/main','sub':'repo:GGIANLUCAA/Tra-le-pagine-:ref:refs/heads/main','event_name':'push','run_attempt':'1'}
           print('CLAIM_MATCHES',json.dumps({k:str(claims.get(k))==v for k,v in expected_claims.items()}),flush=True)
           print('TOKEN_TIME_VALID',claims.get('exp',0)>time.time(),flush=True)
+          sub=str(claims.get('sub','')); expect=expected_claims['sub']
+          print('SUB_DIAGNOSTIC',json.dumps({'casefold_equal':sub.casefold()==expect.casefold(),'repo_prefix':sub.casefold().startswith('repo:ggianlucaa/tra-le-pagine-:'),'ref_suffix':sub.endswith(':ref:refs/heads/main'),'type':('ref' if ':ref:' in sub else 'environment' if ':environment:' in sub else 'other'),'digest':hashlib.sha256(sub.encode()).hexdigest()}),flush=True)
+          # Diagnostic only: do not send media until expected subject is confirmed.
+          raise SystemExit(0)
           req=urllib.request.Request(endpoint,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':'application/octet-stream','User-Agent':'ArtVision-Private-Stage/1.0'},method='PUT')
           # No retry on uncertain transfer. Worker permits only this exact SHA.
           try:
