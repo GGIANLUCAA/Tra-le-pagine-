@@ -6,7 +6,7 @@
   "scope": "new_work_only",
   "publish": false,
   "paid_api_calls_authorized": false,
-  "status": "THREE_ACTIVE_SUBJECTS_NO_RELEASE_VERIFIED",
+  "status": "TWO_NEW_WORKS_RENDERED_PRIVATE_ONE_SOURCE_SCRIPT_READY_NO_RELEASE_VERIFIED",
   "benchmark": "research/visionevideo-apify-historical-evidence-20261127.json",
   "archive_snapshot": "data/archivio-generale/opere.json (2026-11-30 08:46 UTC) and catalogo_sito.json, 568 entries; exact title/accession checks plus repository search, fresh site recheck required",
   "works": [
@@ -21,14 +21,45 @@
       "image_url": "https://openaccess-cdn.clevelandart.org/1966.13/1966.13_print.jpg",
       "source_claim": "Official CC0; 3400×2547 declared; binary download from chat failed, verify on runner",
       "variant": "cinema_standard",
-      "status": "WORKFLOW_COMMITTED_RUN_UNVERIFIED",
+      "status": "RENDERED_TECH_QA_DOCUMENTED_V2_PRIVATE_REVIEW_HOLD",
       "hook": "Il medico capisce che non è una malattia come le altre.",
       "story": "Contrasto fra il giovane a letto nella penombra, il padre e la donna illuminata; la relazione viene rivelata dal quadro intero.",
       "duration_s": 34,
       "notes": "Narrative reveal, private Cinema first; no artificial motion of painted people.",
       "owner_subject_feedback": "APPROVED_SUBJECT_ONLY",
       "workflow_commit": "d54a4209eeaf6121d2cfd750c2af39e7e9f7209d",
-      "workflow": ".github/workflows/artvision-ingres-social-candidate-20261130.yml"
+      "workflow": ".github/workflows/artvision-ingres-social-candidate-20261130.yml",
+      "source_preflight": {
+        "run": 46443709856,
+        "artifact": 15391031499,
+        "live_duplicate_check": "NO_MATCH_IN_CHECKED_LIVE_SOURCES",
+        "source_license": "CC0",
+        "width": 3400,
+        "height": 2547,
+        "sha256": "3ea18326cf5e7718e7d80447648e9d45325edb84c2e70f406ea0dc1dc4e9c418"
+      },
+      "mp4": {
+        "sha256": "1d38fd7ae40bc081cb313f95ce78ec853fbd21f011f0ea38831b2cc8df630f2e",
+        "android_sha256": "743c0436e6f62c7febea06a5ec69653bcf0496cce44994d1d9dc405cce315865",
+        "ffmpeg_full_decode": "PASS",
+        "duration_seconds": 27,
+        "lufs": -17.54,
+        "true_peak": -3.73
+      },
+      "prior_render": {
+        "version": "V1",
+        "run": 46442871554,
+        "artifact": 15390546747,
+        "sha256": "61d3d1b5173503c8cbe8aae0f3c8d6fad9d0831aa768c27415cc8086200fdff1",
+        "review": "Opening too dark/repetitive, HOLD, preserve original"
+      },
+      "current_version": "V2",
+      "local_review_only": true,
+      "site_verified": false,
+      "platform_copyright_scan": false,
+      "full_listening_verified": false,
+      "release_eligible": false,
+      "review_note": "Brighter opening and shorter rhythm, sampled visual inspection done; audio below target and full review still pending."
     },
     {
       "artist": "Ford Madox Brown",
@@ -39,14 +70,55 @@
       "official_object": "https://www.clevelandart.org/art/2013.261",
       "source_claim": "Official CMA Open Access reuse notice verified; exact image binary and SHA pending",
       "variant": "critico_standard",
-      "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_VOICE_AND_RENDER",
+      "status": "SOURCE_VERIFIED_SCRIPT_PREPARED_VOICE_AND_RENDER_PENDING",
       "hook": "Cordelia perde tutto perché rifiuta di fingere.",
       "story": "Shakespeare, separazione dalle sorelle; contrasto fra i gesti, la donna in rosso e la porta aperta verso l'esterno. Verify exact source and text before narration.",
       "duration_target_s": [
         61,
         85
       ],
-      "owner_subject_feedback": "APPROVED_SUBJECT_ONLY"
+      "owner_subject_feedback": "APPROVED_SUBJECT_ONLY",
+      "source_preflight": {
+        "run": 46443709856,
+        "artifact": 15391031499,
+        "live_duplicate_check": "NO_MATCH_IN_CHECKED_LIVE_SOURCES",
+        "source_license": "CC0",
+        "width": 3400,
+        "height": 2469,
+        "sha256": "6174a9746f8aa875666d2120252f1421aae0c7da0d2ea4421a6ed295f532acda"
+      },
+      "narration_it": [
+        "Dire la verità può costare tutto. Cordelia è la figlia più giovane di re Lear. Quando il padre chiede alle figlie di dichiarargli quanto lo amano, le due maggiori gli offrono le parole che desidera sentire.",
+        "Lei, invece, rifiuta di fingere. Non perché non ami suo padre: perché non vuole trasformare l'affetto in una prova di obbedienza. Il re interpreta quel rifiuto come un'offesa e la disereda.",
+        "Ford Madox Brown sceglie il momento del distacco. Il rosso del mantello a sinistra contrasta con la veste chiara della figura che indica l'uscita. I gesti sembrano dividere la stanza in due.",
+        "Al centro, una porta lascia entrare la luce di un altro paesaggio. È un piccolo bozzetto del milleottocentocinquantaquattro, per un progetto che non fu realizzato.",
+        "Eppure, in questo spazio così piccolo, il pittore rende visibile il prezzo di una scelta. Per Cordelia, essere sincera significa perdere il proprio posto in famiglia."
+      ],
+      "subtitle_translation_en": [
+        "Telling the truth can cost everything. Cordelia is King Lear's youngest daughter. When he asks his daughters to declare their love, the two eldest tell him what he wants to hear.",
+        "She refuses to pretend. Not because she does not love her father, but because she will not turn affection into a test of obedience. The king takes her refusal as an insult and disinherits her.",
+        "Ford Madox Brown chooses the moment of separation. The red cloak on the left contrasts with the light gown of the figure pointing towards the exit. Their gestures seem to split the room in two.",
+        "At the centre, an open door lets in the light of another landscape. This is a small sketch from 1854 for an unrealised project.",
+        "Yet in such a small space, the painter makes the cost of a choice visible. For Cordelia, being honest means losing her place in the family."
+      ],
+      "subtitle_note": "Draft translations not yet timestamped; split into readable cues from actual voice alignment, no burned subtitles",
+      "voice": "Marco Romeo ElevenLabs v4 only, existing included quota verified before single POST",
+      "director_beats": [
+        "Woman in white pointing and red cloak, then reveal family tension",
+        "Crowned man and pointing gesture",
+        "Red cloak and composition dividing room",
+        "Open central doorway and landscape",
+        "Slow return to full original with title and artist"
+      ],
+      "historical_alias": "Goneril and Regan (1862 sale title per CMA)",
+      "music_candidate": {
+        "title": "Simple Ballad",
+        "artist": "Alexander Nakarada",
+        "license": "CC BY 4.0",
+        "source": "https://creatorchords.com/music/simple-ballad/",
+        "sha256": "57539bd6756caf23ee6134bbcf397d9520275716d6d29c2699fb2876f50ed9bf",
+        "release_clearance": "PENDING"
+      }
     },
     {
       "artist": "Lawrence Alma-Tadema",
@@ -57,7 +129,7 @@
       "official_object": "https://www.clevelandart.org/art/1977.128",
       "source_claim": "Official CMA Open Access reuse notice verified; exact source binary, pixel dimensions and SHA pending",
       "variant": "cinema_standard",
-      "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER",
+      "status": "RENDERED_TECH_QA_DOCUMENTED_V1_PRIVATE_REVIEW_HOLD",
       "owner_subject_feedback": "NOT_YET_REVIEWED",
       "hook": "Una corona di rose e un sentimento che non riesce a confessare.",
       "story": "Nydia, una giovane serva cieca, intreccia una corona di rose per Glaucus; il soggetto proviene dal romanzo Gli ultimi giorni di Pompei. Aprire sul gesto delle mani, rivelare la relazione, allargare a mosaico, statue e decorazione romana. Non mostrare eruzioni o personaggi inventati.",
@@ -65,7 +137,35 @@
         32,
         45
       ],
-      "duplicate_screen": "No exact title or accession match in GitHub code search or 568-item cached site catalog; live check required before rendering."
+      "duplicate_screen": "No exact title or accession match in GitHub code search or 568-item cached site catalog; live check required before rendering.",
+      "source_preflight": {
+        "run": 46443709856,
+        "artifact": 15391031499,
+        "live_duplicate_check": "NO_MATCH_IN_CHECKED_LIVE_SOURCES",
+        "source_license": "CC0",
+        "width": 3400,
+        "height": 2070,
+        "sha256": "8dc7991677a318b94578647670afa6f077330657fe240e7a5a2b965a9b8ca3cf"
+      },
+      "mp4": {
+        "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6",
+        "android_sha256": "d71acf5ff4ee4db51d85feb0835bc96549966e94dd21488040a191ef27a95bf0",
+        "ffmpeg_full_decode": "PASS",
+        "duration_seconds": 34,
+        "lufs": -16.24,
+        "true_peak": -1.97
+      },
+      "local_review_only": true,
+      "site_verified": false,
+      "platform_copyright_scan": false,
+      "full_listening_verified": false,
+      "release_eligible": false,
+      "music": {
+        "title": "A Kind Of Hope",
+        "artist": "Scott Buckley",
+        "license": "CC BY 4.0",
+        "sha256": "d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1"
+      }
     }
   ],
   "release_gates": [
@@ -89,5 +189,9 @@
     "work": "Glaucus and Nydia",
     "source": "https://www.clevelandart.org/art/1977.128",
     "not_final": true
-  }
+  },
+  "new_work_rendered_count": 2,
+  "ready_for_publication_count": 0,
+  "published_count": 0,
+  "release_gate_note": "Local copies of current Ingres V2 and Glaucus delivered in chat only, not site verified; preserve originals and do not rerender as new works. No TTS POST performed in this cycle yet."
 }
