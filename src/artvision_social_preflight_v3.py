@@ -31,6 +31,6 @@ def require(project,project_file,root=ROOT):
     if p.get("asset_class") not in ("unreviewed","planned"):raise ValueError("VIRAL_FIRST_PLAN_NOT_RELEASE")
     # Bind the actual creative project, excluding the plan pointer itself.
     if p.get("project_digest")!=digest({k:v for k,v in project.items() if k!="viral_first_plan"}):raise ValueError("VIRAL_FIRST_PROJECT_CHANGED")
-    result=check(p,b)
+    result=check(p,b,project=project)
     if result["decision"]=="HOLD":raise ValueError("VIRAL_FIRST_HOLD:"+",".join(result["errors"]))
     return {"plan_file":planfile,"benchmark_file":evidencefile,"plan_digest":digest(p),"decision":"PLAN_DOCUMENTED","automatic_approval":False}
