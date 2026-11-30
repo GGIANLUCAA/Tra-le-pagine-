@@ -1,5 +1,11 @@
 # Centro di produzione — collegamento Cloudflare + GitHub Actions V2
 
+**Stato successivo, 30/11/2026:** distribuito sul servizio esistente e prima
+consegna reale GitHub Actions riuscita. Vedere
+[studio online e guida Android](STUDIO_LIVE_ANDROID_20261130.md) per prove,
+guasti corretti e limiti residui. Le indicazioni «non ancora distribuito» e
+«attivazione da completare» sotto descrivono lo stato storico del 23 novembre.
+
 ## Risultato
 
 Implementato un secondo backend per il centro già costruito: **Worker + bucket
