@@ -3,6 +3,11 @@ on:
   push:
     paths:
       - 'tools/meta_reels_gate_v3.py'
+      - 'tools/meta_reels_captions_v3.py'
+      - 'tools/meta_reels_caption_transport_v3.py'
+      - 'tools/meta_reels_caption_journal_v3.py'
+      - 'tests/test_meta_reels_captions_v3.py'
+      - 'tests/test_meta_reels_caption_transport_v3.py'
       - 'tools/meta_reels_live_quality_v3.py'
       - 'tools/meta_reels_legacy_audit_v3.py'
       - 'tests/test_meta_reels_legacy_audit_v3.py'
