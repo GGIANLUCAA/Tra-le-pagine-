@@ -66,6 +66,7 @@ jobs:
           assert not any(e["work_id"]==m["work_id"] for e in q["entries"]),"Existing approval must be reconciled, not overwritten"
           entry=validate_entry(dict(work_id=m["work_id"],bundle_run_id=os.environ["BUNDLE_RUN_ID"],manifest_sha256=os.environ["MANIFEST_SHA"],scheduled_at=m["scheduled_at"],authorization_ref="owner-dispatch:"+os.environ["GITHUB_RUN_ID"]))
           q["entries"].append(entry)
+          Path(os.environ["RUNNER_TEMP"],"approved-entry.json").write_text(json.dumps(entry,sort_keys=True)+"\n")
           QUEUE.write_text(json.dumps(q,ensure_ascii=False,indent=2)+"\n")
           PY
       - name: Record owner-approved queue entry
@@ -75,3 +76,9 @@ jobs:
           git add integrations/meta-reels-v3/approved-queue.json
           git commit -m "Owner approved exact V3 queue bundle (run $GITHUB_RUN_ID)"
           git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: REELS_V3_QUEUE_APPROVAL
+          path: ${{ runner.temp }}/approved-entry.json
+          retention-days: 14
+          if-no-files-found: error
