@@ -93,6 +93,13 @@ IMMUTABLE=("page_id","platform","work_id","version","format","master_sha256",
     "ai_disclosure_reviewed","ai_disclosure_supported_and_set","voice_verified","credits_verified",
     "aspect_ratio","master_lufs","master_lra","editorial_review_digest")
 
+def immutable_values(m):
+    # Preserve the fingerprint of legacy non-subtitled jobs. Bind new captions.
+    values={k:m.get(k) for k in IMMUTABLE}
+    for k in ("subtitle_sha256","subtitle_default_locale","subtitle_translation_reviewed"):
+        if k in m:values[k]=m[k]
+    return values
+
 class Worker:
     """Adapter protocol:
       preflight(manifest, known_video) -> fresh evidence mapping (no mutation)
@@ -116,7 +123,7 @@ class Worker:
         if not isinstance(work,str) or not work.strip():raise Hold("WORK_ID_REQUIRED")
         if m.get("page_id")!=PAGE or m.get("owner_authorized") is not True:raise Hold("EXPLICIT_AUTH_REQUIRED")
         if not isinstance(m.get("title"),str) or not m["title"].strip():raise Hold("TITLE_REQUIRED")
-        fp=digest({k:m.get(k) for k in IMMUTABLE})
+        fp=digest(immutable_values(m))
         row=self.ledger.register(work,fp,timestamp(m["scheduled_at"]));state=row["state"];vid=row["video"]
         if state in ("START_INTENT","HOLD"):
             return row # unknown new session ID cannot be safely recovered automatically
