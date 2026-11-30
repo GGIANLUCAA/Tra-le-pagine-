@@ -32,11 +32,13 @@ Questi stati non implicano pubblicazione né playback.
 | Evelyn De Morgan | The Dryad | 1884–1885 | R | — | D | — | Non abbinato |
 | Evelyn De Morgan | The Storm Spirits | 1900 | — | — | D | D | Possibili 2 |
 | Evelyn De Morgan; Caspar David Friedrich; Utagawa Hiroshige; Vincent van Gogh | After the Storm | ? | — | — | — | — | Non abbinato |
+| Ford Madox Brown | Cordelia Parting from her Sisters | 1854 | C | — | — | — | Non abbinato |
 | Ford Madox Brown | L'ultimo saluto all'Inghilterra | ? | D | D | D | D | Non abbinato |
 | Francisco Goya | The Witches' Flight | 1798 | — | — | D | D | Non abbinato |
 | Franz Sedlacek | The Strange Garden | verify exact year | — | — | — | — | Non abbinato |
 | Franz von Stuck | The Sin (Die Sünde) | c. 1912 | C | C | D | D | Non abbinato |
 | Frederic Edwin Church | Heart of the Andes | ? | — | — | — | — | Non abbinato |
+| Frederic Edwin Church | The Monastery of San Pedro (Our Lady of the Snows) | 1879 | — | — | C | — | Non abbinato |
 | Frederic Edwin Church | Twilight in the Wilderness | ? | D | — | — | — | Non abbinato |
 | Frederic Leighton | The Garden of the Hesperides | ? | — | — | — | — | Non abbinato |
 | Gabriel von Max | Monkeys as Judges of Art | 1889 | — | — | — | — | Non abbinato |
@@ -69,6 +71,7 @@ Questi stati non implicano pubblicazione né playback.
 | James Ensor | Skeletons Warming Themselves | ? | — | — | — | — | Non abbinato |
 | James Ensor | The Intrigue | 1890 | — | — | D | — | Non abbinato |
 | Jan van Eyck | The Arnolfini Portrait — The Secret in the Mirror | ? | — | — | — | — | Non abbinato |
+| Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | c. 1838 | — | — | C | — | Non abbinato |
 | Jean-Léon Gérôme | The Duel After the Masquerade | ? | — | — | D | — | Non abbinato |
 | John Everett Millais | La ragazza cieca | ? | D | D | D | D | Non abbinato |
 | John Linnell | Noah: The Eve of the Deluge | 1848 | — | — | — | — | Non abbinato |
@@ -396,6 +399,16 @@ Questi stati non implicano pubblicazione né playback.
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
 
+### Ford Madox Brown — Cordelia Parting from her Sisters
+
+- Anno: 1854; Museo: Cleveland Museum of Art
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [PENDING_FRESH_REGISTRY_SOURCE_MUSIC_VOICE_AND_RENDER]
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
 ### Ford Madox Brown — L'ultimo saluto all'Inghilterra
 
 - Anno: da verificare; Museo: Birmingham Museum and Art Gallery
@@ -444,6 +457,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### Frederic Edwin Church — The Monastery of San Pedro (Our Lady of the Snows)
+
+- Anno: 1879; Museo: Cleveland Museum of Art
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Frederic Edwin Church — Twilight in the Wilderness
@@ -764,6 +787,16 @@ Questi stati non implicano pubblicazione né playback.
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
+- cinema_museum: non_documentato; prove: nessuna
+
+### Jean-Auguste-Dominique Ingres — Antiochus and Stratonice
+
+- Anno: c. 1838; Museo: Cleveland Museum of Art
+- Code: checkpoint
+- Candidati sul sito (nome compatibile soltanto): nessuno
+- critico_standard: non_documentato; prove: nessuna
+- critico_museum: non_documentato; prove: nessuna
+- cinema_standard: in_coda_o_preflight; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### Jean-Léon Gérôme — The Duel After the Masquerade

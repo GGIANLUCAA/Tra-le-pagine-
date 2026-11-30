@@ -21,10 +21,12 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Eugène Delacroix | The Barque of Dante | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Evelyn De Morgan | The Dryad | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Evelyn De Morgan | The Storm Spirits | critico_standard, critico_museum | selezione_30, checkpoint, cicli_v31 |
+| Ford Madox Brown | Cordelia Parting from her Sisters | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Francisco Goya | The Witches' Flight | critico_standard, critico_museum | selezione_30, checkpoint |
 | Franz Sedlacek | The Strange Garden | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Franz von Stuck | The Sin (Die Sünde) | critico_standard, critico_museum | nuova_serie, checkpoint |
 | Frederic Edwin Church | Heart of the Andes | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Frederic Edwin Church | The Monastery of San Pedro (Our Lady of the Snows) | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Frederic Edwin Church | Twilight in the Wilderness | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Frederic Leighton | The Garden of the Hesperides | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Gabriel von Max | Monkeys as Judges of Art | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
@@ -42,6 +44,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Jakub Schikaneder | Murder in the House | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | James Ensor | Skeletons Warming Themselves | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | James Ensor | The Intrigue | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint, cicli_v31 |
+| Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Jean-Léon Gérôme | The Duel After the Masquerade | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | John Linnell | Noah: The Eve of the Deluge | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | John William Waterhouse | The Mermaid | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
@@ -230,6 +233,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision_schikaneder_murder_cinema_v1_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_schikaneder_murder_cinema_v1_checkpoint.json) | checkpoint | n.d. |
 | [queue/artvision_schikaneder_murder_v1_delivery_20261125.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_schikaneder_murder_v1_delivery_20261125.json) | supporto | n.d. |
 | [queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_simberg_garden_critico_gacrux_v334_20261113.json) | supporto | n.d. |
+| [queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json) | checkpoint | 3 |
 | [queue/artvision_spilliaert_v11_fix_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_spilliaert_v11_fix_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_spilliaert_v1_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_spilliaert_v1_launch_20261122.json) | supporto | n.d. |
 | [queue/artvision_stabrowski_v1_delivered_20261123.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_stabrowski_v1_delivered_20261123.json) | supporto | n.d. |
