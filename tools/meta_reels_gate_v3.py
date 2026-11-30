@@ -56,6 +56,9 @@ def music_gate(m):
         identity=" ".join(str(track.get(k,"")) for k in ("title","artist","provider","isrc","license_ref","recording_identity_ref"))
         if QUARANTINE.search(identity) or re.search(r"\bcalmant\b",identity,re.I):
             errors.append("QUARANTINED_MUSIC_HOLD")
+        # Temporary precaution, not a confirmed claim: the live replacement caption names this track.
+        if re.search(r"\bcylinder\s+two\b", str(track.get("title","")),re.I):
+            errors.append("INCIDENT_TRACK_IDENTITY_PENDING_HOLD")
     return sorted(set(errors))
 
 def manifest_gate(m, now):
