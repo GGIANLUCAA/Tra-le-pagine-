@@ -1,0 +1,36 @@
+name: ArtVision | The Ghost Story | Cinema V1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-ghost-story-cinema-v1.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  cinema:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pip install --quiet numpy pillow opencv-python-headless
+          python -u tools/artvision_ghost_story_cinema_v1.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GHOST_STORY_CINEMA_V1_REVIEW
+          path: |
+            output/ghost-story-cinema-v1/THE_GHOST_STORY_CINEMA_V1.mp4
+            output/ghost-story-cinema-v1/COVER.jpg
+            output/ghost-story-cinema-v1/FACEBOOK.txt
+            output/ghost-story-cinema-v1/QA.json
+            output/ghost-story-cinema-v1/SOURCE.json
+            output/ghost-story-cinema-v1/EDITORIAL_PLAN.json
+            output/ghost-story-cinema-v1/ORIGINAL_SCORE.wav
+          retention-days: 30
+          if-no-files-found: error
