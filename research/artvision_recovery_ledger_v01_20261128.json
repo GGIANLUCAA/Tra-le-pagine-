@@ -907,6 +907,49 @@
     "production_changes": false,
     "publish": false,
     "paid_calls": 0,
-    "masters_modified": false
+    "masters_modified": false,
+    "review_binding_test": {
+      "status": "REPRODUCED_IN_ISOLATED_FUNCTION_HARNESS; PATCH_CANDIDATE_TESTED_NOT_INTEGRATED",
+      "source_blob": "2d6e991d982a2da6adff66b30e88125a204ae1be",
+      "source_function": "qualify",
+      "test_scope": "Executed exact retrieved qualify function excerpt in Python with real temporary files and flock; stubbed batch.record and technical checks; synthetic fixture bytes, no full repo CI or actual media qualification.",
+      "total": 11,
+      "candidate_passed": 11,
+      "original_false_qualifications": 5,
+      "false_cases": [
+        "wrong_item",
+        "wrong_video",
+        "wrong_recipe",
+        "unbound_legacy",
+        "missing_hash"
+      ],
+      "candidate_expected_accepted": [
+        "correct"
+      ],
+      "candidate_expected_blocked": [
+        "wrong_item",
+        "wrong_video",
+        "wrong_recipe",
+        "unbound_legacy",
+        "missing_hash",
+        "changed_master",
+        "missing_creative",
+        "failed_audio_review",
+        "malformed_review",
+        "missing_reviews"
+      ],
+      "patch": {
+        "insert_before_receipt": "        review=read_json(review_file)\n        if not isinstance(review,dict) or review.get('item_id')!=ident or review.get('video_sha256')!=row['video_sha256'] or review.get('recipe_sha256')!=row['recipe_sha256'] or not isinstance(review.get('reviews'),dict):\n            raise ValueError('Revisione non legata agli hash del master corrente')",
+        "replace_receipt_expression": {
+          "old": "(lambda x:x.get('reviews',x))(read_json(review_file))",
+          "new": "review['reviews']"
+        }
+      },
+      "next_action": "After explicit approval of reviewed rule baseline, integrate narrow patch in isolated branch and run full existing runner tests plus regression; check legacy direct CLI callers for schema compatibility. Never treat qualified as social READY.",
+      "guard_changed": false,
+      "production_modified": false,
+      "paid_calls": 0,
+      "published": false
+    }
   }
 }
