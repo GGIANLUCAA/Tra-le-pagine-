@@ -1,0 +1,5790 @@
+{
+  "schema": "artvision-social-research-index-v1",
+  "date": "2026-11-30",
+  "purpose": "Read before planning any Apify or Bright Data query. Index of historical evidence, not a new dataset or automatic authorization.",
+  "coverage_counts": {
+    "facebook": 329,
+    "instagram": 25
+  },
+  "source_run_count": 38,
+  "archives": [
+    {
+      "path": "research/visionevideo-apify-log-recovery-20261130.json",
+      "blob_sha": "8667df9760284c8614a9d904303cd511224524dd"
+    },
+    {
+      "path": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+      "blob_sha": "8b11b2e22b0cf3d262785f471b41492caeb8e92b"
+    },
+    {
+      "path": "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+      "blob_sha": "3ae9d5950e787888cce911044cdcacd7f408dac6"
+    },
+    {
+      "path": "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json",
+      "blob_sha": "a4428f1f2ad39db7275754c46df3d7b673dbaa67"
+    },
+    {
+      "path": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "blob_sha": "b9d7148b4606e35a9f4425612b7188b31af8f163"
+    }
+  ],
+  "other_sources": [
+    "research/visionevideo-apify-historical-evidence-20261127.json",
+    "research/visionevideo-apify-age-stratified-20261130.md",
+    "research/artvision-music-candidate-registry-v2-20261130.json",
+    "docs/FACEBOOK_REELS_LEARNING_V3_20261130.md"
+  ],
+  "policy": {
+    "new_paid_calls_allowed": false,
+    "bright_data_billing_readback": "HOLD_HTTP_403_PERMISSIONS",
+    "cache_lookup": "platform + canonical content ID + metric field + source observation timestamp",
+    "reuse": "Reuse historical stable metadata and completed analyses; query missing fields or justified fresh snapshots only. Missing is not zero. Historical public counters are not comparable to current counters or unique reach.",
+    "limitations": "Presence index derived from selected logged rows, not all 450 Reel IDs; some observations have only aggregate statistics. Fields indicate recorded metadata, not necessarily valid/comparable measurements; exact timestamps are in source logs. No automatic editorial rule changes."
+  },
+  "runs": [
+    {
+      "run": 46031556539,
+      "job": 141435628269,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46031556539/job/141435628269",
+      "records": 0,
+      "status": "REFERENCE_ONLY_NO_STRUCTURED_ROWS"
+    },
+    {
+      "run": 46031960884,
+      "job": 140617736884,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46031960884/job/140617736884",
+      "records": 5,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46032055265,
+      "job": 140618036934,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46032055265/job/140618036934",
+      "records": 19,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46032192872,
+      "job": 140618502528,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46032192872/job/140618502528",
+      "records": 10,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46032871585,
+      "job": 140620817728,
+      "archive": "research/visionevideo-apify-log-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46032871585/job/140620817728",
+      "records": 223,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46033103821,
+      "job": 140621614829,
+      "archive": "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46033103821/job/140621614829",
+      "records": 2,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46033515664,
+      "job": 140623014633,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46033515664/job/140623014633",
+      "records": 24,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46033575140,
+      "job": 140623217288,
+      "archive": "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46033575140/job/140623217288",
+      "records": 12,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46033804611,
+      "job": 140624004048,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46033804611/job/140624004048",
+      "records": 21,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46040897142,
+      "job": 140648066511,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46040897142/job/140648066511",
+      "records": 10,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46041113127,
+      "job": 141436215768,
+      "archive": "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46041113127/job/141436215768",
+      "records": 13,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46043635290,
+      "job": 140657327501,
+      "archive": "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46043635290/job/140657327501",
+      "records": 27,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46043758361,
+      "job": 140657733756,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46043758361/job/140657733756",
+      "records": 5,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46043913232,
+      "job": 140658267377,
+      "archive": "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46043913232/job/140658267377",
+      "records": 28,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46044226197,
+      "job": 140659329864,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46044226197/job/140659329864",
+      "records": 6,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46044299166,
+      "job": 140659563947,
+      "archive": "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46044299166/job/140659563947",
+      "records": 6,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46045569998,
+      "job": 140663849511,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46045569998/job/140663849511",
+      "records": 6,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46045680583,
+      "job": 140664227491,
+      "archive": "research/visionevideo-apify-log-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46045680583/job/140664227491",
+      "records": 23,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46045857164,
+      "job": 140664830811,
+      "archive": "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46045857164/job/140664830811",
+      "records": 17,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46045957759,
+      "job": 140665181013,
+      "archive": "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46045957759/job/140665181013",
+      "records": 5,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46046640103,
+      "job": 140667440619,
+      "archive": "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46046640103/job/140667440619",
+      "records": 34,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46047400983,
+      "job": 140669985561,
+      "archive": "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46047400983/job/140669985561",
+      "records": 5,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46047473459,
+      "job": 140670222224,
+      "archive": "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46047473459/job/140670222224",
+      "records": 14,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46048301932,
+      "job": 140672974458,
+      "archive": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46048301932/job/140672974458",
+      "records": 55,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46048652907,
+      "job": 140674179170,
+      "archive": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46048652907/job/140674179170",
+      "records": 10,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46049372274,
+      "job": 141436210334,
+      "archive": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46049372274/job/141436210334",
+      "records": 6,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46049874066,
+      "job": 140678262919,
+      "archive": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46049874066/job/140678262919",
+      "records": 15,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46050443705,
+      "job": 140680129632,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46050443705/job/140680129632",
+      "records": 5,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46050553679,
+      "job": 140680493658,
+      "archive": "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46050553679/job/140680493658",
+      "records": 22,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46050646164,
+      "job": 140680793818,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46050646164/job/140680793818",
+      "records": 5,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46051055622,
+      "job": 140682166958,
+      "archive": "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46051055622/job/140682166958",
+      "records": 23,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46051974796,
+      "job": 140685256701,
+      "archive": "research/visionevideo-apify-log-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46051974796/job/140685256701",
+      "records": 20,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46052223151,
+      "job": 140686099698,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46052223151/job/140686099698",
+      "records": 1,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46052873380,
+      "job": 140688244721,
+      "archive": "research/visionevideo-apify-log-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46052873380/job/140688244721",
+      "records": 6,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46052956895,
+      "job": 140688526868,
+      "archive": "research/visionevideo-apify-log-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46052956895/job/140688526868",
+      "records": 48,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46055047444,
+      "job": 140695373128,
+      "archive": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46055047444/job/140695373128",
+      "records": 65,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46112719605,
+      "job": 140879618430,
+      "archive": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46112719605/job/140879618430",
+      "records": 1,
+      "status": "RECOVERED_SELECTED_METADATA"
+    },
+    {
+      "run": 46327553050,
+      "job": 141549729126,
+      "archive": "research/visionevideo-apify-diagnostics-recovery-20261130.json",
+      "source": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46327553050/job/141549729126",
+      "records": 6,
+      "status": "RECOVERED_SELECTED_METADATA"
+    }
+  ],
+  "known_content": [
+    {
+      "key": "facebook:1005341902201294",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=CAPTION_METRICS",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1006679831948997",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1008334671549591",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1013108234803868",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_HIGH",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1016706804694337",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1018721917433108",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1019985031092172",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1022161313750008",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1024184657301778",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1026549296858213",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1027860400241361",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1028164306253832",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1028800343015436",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1028815319787446",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1031976449202639",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_LOW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1033037112877451",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1037272902403099",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1038931015870136",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1039828245722709",
+      "fields": [
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1053129664010569",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1058105060203318",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1068579639586847",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1070946609323382",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1071721902052189",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1075270014914331",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1076156738220375",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1077555241957351",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1078298451415873",
+      "fields": [
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1078315595239784",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1081666681513789",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT"
+      ]
+    },
+    {
+      "key": "facebook:1082760547729802",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1084424054644021",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT"
+      ]
+    },
+    {
+      "key": "facebook:1087046043939540",
+      "fields": [
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME"
+      ]
+    },
+    {
+      "key": "facebook:1096998976098280",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1097433553111177",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "comments",
+        "duration",
+        "hashtags",
+        "likes",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR"
+      ]
+    },
+    {
+      "key": "facebook:1103779851933348",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1106425948758943",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT"
+      ]
+    },
+    {
+      "key": "facebook:1106697011712886",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1119811447416575",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1122042220223577",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1123926837196249",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1132294346010493",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1132453486318033",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1140605122165465",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "cover_measurements",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1142235098222559",
+      "fields": [
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1145175024607234",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1147016927735514",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=MEDIA_UNAVAILABLE",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1148440578184275",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1150693214021334",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1154692667023197",
+      "fields": [
+        "duration",
+        "public_counter",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE"
+      ]
+    },
+    {
+      "key": "facebook:1157382556978404",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1157878637101057",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT"
+      ]
+    },
+    {
+      "key": "facebook:1161242079683487",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1164938166345673",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1167377838993633",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1172325925483796",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "caption_presence",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=MEDIA_UNAVAILABLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1174996658340527",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1182759434727730",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1186796304031970",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1189810343153719",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1281610617379518",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1291342743003918",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1294708459390029",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1300430365348363",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1303856577851621",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME"
+      ]
+    },
+    {
+      "key": "facebook:1321777233211975",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1346373720702900",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE"
+      ]
+    },
+    {
+      "key": "facebook:1351434807157994",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1353389816838746",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1354417233283518",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=CAPTION_METRICS",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1359673882920327",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1362710482575722",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME"
+      ]
+    },
+    {
+      "key": "facebook:1366238271808541",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1368834788436707",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1370273438399150",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1371743674923477",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1372519408383888",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1375581374774880",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "cover_measurements",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1375766374565749",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1385839643358731",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1389596093242255",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1390885029327575",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1391396042413139",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1391669486191439",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1392466453008354",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1397880438941546",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1400380918949409",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1401651645259239",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1407186301511771",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1413011494116250",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1415433344003904",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1417386740425503",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=CAPTION_METRICS",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1419822196497334",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1422725843099224",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1424568953051735",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1425202962861224",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1428979955934187",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1431624982190943",
+      "fields": [
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1433814941384373",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1438566835155220",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1440247717452982",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1442556277973802",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1450337593292025",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1451772006415902",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1455312943063558",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1455418213388755",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1457229793132611",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1459789442213527",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1467708981900235",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1469989295107402",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1479512230263381",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1480576747306145",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1484654156573503",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1485372150145111",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "comments",
+        "duration",
+        "hashtags",
+        "likes",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR"
+      ]
+    },
+    {
+      "key": "facebook:1491585399550684",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1491588446316927",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1495498648524804",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME"
+      ]
+    },
+    {
+      "key": "facebook:1498369098873145",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1503368364708226",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1503583894990932",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR"
+      ]
+    },
+    {
+      "key": "facebook:1504188668242479",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR"
+      ]
+    },
+    {
+      "key": "facebook:1521186536482859",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1522572042315173",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1523689089231391",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1531485458442385",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1540990174063141",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1547794643327654",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1552436009917311",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1561317462685865",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1571387187717071",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_LOW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1577399913941713",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1578677220609631",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1591682969256627",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1594152849103673",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1598764094752446",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_LOW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1599552808227084",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1609061593997669",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1618021666624984",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1619066429996274",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1620900216077180",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1622118666224437",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1622992242751763",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1623230582509692",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1628332074885699",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1629856525226639",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1637777111408709",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1644046310363739",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR"
+      ]
+    },
+    {
+      "key": "facebook:1644729170584329",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1648581869599391",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1648885943612842",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1651263313325562",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1651644353248098",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1653493912824419",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1659632319216496",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1659663562234930",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1661937642134970",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1666842487753647",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1676220790828726",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1677911269890758",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1686398522548954",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1687349412824476",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1689231325881604",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1689363738801948",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1700130245169718",
+      "fields": [
+        "caption_presence",
+        "cover_measurements",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1702891591498930",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1705017217946748",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1707343810722598",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1710873263395122",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1713476433231838",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE"
+      ]
+    },
+    {
+      "key": "facebook:1721619223016274",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1722985052508078",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1723809189314866",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1728643991578400",
+      "fields": [
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1730828402080553",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1731656897851444",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_HIGH",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=MEDIA_UNAVAILABLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1732429287822541",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1733969867901978",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1737196053946040",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1740681984727045",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1745879793167137",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1752032922471385",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1756939658875653",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1763162198197239",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_LOW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1767103848464855",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1769336344075051",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1770931977351539",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1771581980854104",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1787194028913383",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1788285062376156",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1788874895439294",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1795487288961487",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1797468188230677",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1808609113878666",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE"
+      ]
+    },
+    {
+      "key": "facebook:1812922086735729",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1818278026154000",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1826172471844178",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1827008658329699",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1833253838088935",
+      "fields": [
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1850491679617454",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1850778172787397",
+      "fields": [
+        "duration",
+        "public_counter",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE"
+      ]
+    },
+    {
+      "key": "facebook:1855744285878316",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1857000885360667",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:1865454284478870",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT"
+      ]
+    },
+    {
+      "key": "facebook:1890040028333910",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1891989968823437",
+      "fields": [
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:1900884884655794",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:1957878381834971",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:1973648083310375",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:1977285650324127",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:1981118342593085",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=CAPTION_METRICS",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2019397822087632",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:2031931147492423",
+      "fields": [
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:2041917043163155",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2045645012813719",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2072385830383455",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2087607215206415",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:2091761758099791",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:2095534717821537",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2099205140763467",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2116305402629673",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:2120419701933836",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2121177972141656",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2126148271353682",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2131302391090175",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2142045626389862",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT"
+      ]
+    },
+    {
+      "key": "facebook:2148910279304348",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2160495264553924",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2171795750241088",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:2172076550247258",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:2181894055738371",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT"
+      ]
+    },
+    {
+      "key": "facebook:2183733919222060",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2186881052206227",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2198224974425722",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2208083069747321",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:2219657122758350",
+      "fields": [
+        "duration",
+        "public_counter",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE"
+      ]
+    },
+    {
+      "key": "facebook:2231903810878632",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:2250228738861805",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2255118472076599",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2255665942019594",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:2291811818320712",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2297674327302895",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46045957759;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:2300499100792219",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2304257837042026",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2306885670067072",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2331073330756964",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2332929997519601",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:2339507806814130",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2342268869917177",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2361349008021357",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047400983;tag=COHORT",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2377790702990967",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2387863458360670",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME"
+      ]
+    },
+    {
+      "key": "facebook:2450813105730223",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:2494602994299068",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2535713450250742",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2536516980177786",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2566517807193761",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2583485568813608",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032055265;tag=REEL_DATA",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46032192872;tag=EXISTING_REEL",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:26067095792987588",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:2620158768433604",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "comments",
+        "cover_measurements",
+        "duration",
+        "hashtags",
+        "likes",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:2644838165968006",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:26495607226738614",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:2676240142879425",
+      "fields": [
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:2685936725176046",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2692565511159688",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_HIGH",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=MEDIA_UNAVAILABLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2716576725405098",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:27822364780727582",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:27895388650137457",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:28043625845230475",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:28078607968439519",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:28410175068641962",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:2844945325905525",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_HIGH",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:28988627357428775",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2900137243676651",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:29010333541896334",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:29106908372331156",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:29278068658527317",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:2936754540014028",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:3025444687805117",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:3063202657352745",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:3138050826395939",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:3237074183166242",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:3241955692669407",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:3303843946562031",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:3492093844290556",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:3516495535177841",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:3575685895938877",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:37057093017215152",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:3777332292423465",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:38930479493234656",
+      "fields": [
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048652907;tag=VOLUME"
+      ]
+    },
+    {
+      "key": "facebook:4137133186424175",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:4139706886335893",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:4293658220765583",
+      "fields": [
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:4498782107103899",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR"
+      ]
+    },
+    {
+      "key": "facebook:4530535800545205",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:4538463619739443",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:4551005395111630",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:4573823099568411",
+      "fields": [
+        "caption_presence",
+        "cover_measurements",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:4631189110475032",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:4690596774497699",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:4732797467045861",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:4751523558499964",
+      "fields": [
+        "audio_label",
+        "duration",
+        "public_counter",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:4803547299866121",
+      "fields": [
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK"
+      ]
+    },
+    {
+      "key": "facebook:807175679109023",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:817792238029748",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:843371112159739",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:856211363982418",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:863220659682291",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:869128066263297",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:890766963672662",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_LOW",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:893858037050904",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:922860150815984",
+      "fields": [
+        "audio_label",
+        "cover_measurements",
+        "duration",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46045680583;tag=BENCHMARK",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW"
+      ]
+    },
+    {
+      "key": "facebook:931860423039301",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:933989169712194",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:947915957905038",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "cover_measurements",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46047473459;tag=LOW_SAMPLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-log-recovery-20261130.json#run=46052956895;tag=COVER_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:951946067946902",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:952855363913265",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:959434303110869",
+      "fields": [
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics",
+        "subtitle_metadata"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46050553679;tag=SUBTITLE",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:963149083125896",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:968911619470514",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46041113127;tag=MARITZA_HIGH",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46040897142;tag=MEDIA_UNAVAILABLE",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:970273242508786",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:972125528978895",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:974723058609258",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS"
+      ]
+    },
+    {
+      "key": "facebook:979291524580420",
+      "fields": [
+        "caption_presence",
+        "comments",
+        "duration",
+        "likes",
+        "original_audio_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "facebook:979703365001663",
+      "fields": [
+        "audio_label",
+        "caption_length",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH"
+      ]
+    },
+    {
+      "key": "facebook:981111057989500",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:986708297359454",
+      "fields": [
+        "audio_label"
+      ],
+      "sources": [
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:989840146985866",
+      "fields": [
+        "audio_label",
+        "caption_presence",
+        "dimensions",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46033575140;tag=ENGAGEMENT",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043635290;tag=POST_AD_FIELD",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033515664;tag=VIDEO_META",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46033804611;tag=FORMAT",
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46055047444;tag=TRACK"
+      ]
+    },
+    {
+      "key": "facebook:991614553955186",
+      "fields": [
+        "caption_length",
+        "caption_presence",
+        "comments",
+        "dimensions",
+        "duration",
+        "hashtags",
+        "likes",
+        "original_audio_flag",
+        "paid_partnership_flag",
+        "public_counter",
+        "published_at",
+        "shares"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=MATCHED_POST",
+        "visionevideo-apify-log-recovery-20261130.json#run=46051974796;tag=PAIR",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=POST",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46048301932;tag=REELS",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049372274;tag=LAUNCH",
+        "visionevideo-apify-music-young-creators-recovery-20261130.json#run=46049874066;tag=CONTROL"
+      ]
+    },
+    {
+      "key": "facebook:998623123248056",
+      "fields": [
+        "caption_presence",
+        "duration",
+        "original_audio_flag",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-log-recovery-20261130.json#run=46032871585;tag=PUBLIC_ROW"
+      ]
+    },
+    {
+      "key": "instagram:Df-CUJiHBWN",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "comments",
+        "dimensions",
+        "duration",
+        "likes",
+        "motion_measurements",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46044299166;tag=IG_AV",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46044226197;tag=IG_AV_FAIL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=DOWNLOAD",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=MOTION_MODEL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=VISUAL"
+      ]
+    },
+    {
+      "key": "instagram:Df2T6MsD14i",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_measurements",
+        "comments",
+        "dimensions",
+        "duration",
+        "likes",
+        "motion_measurements",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46044299166;tag=IG_AV",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46044226197;tag=IG_AV_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050443705;tag=SPEECH_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050646164;tag=SPEECH_FAIL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=AUDIO",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=DOWNLOAD",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=MOTION_MODEL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=SPEECH",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=VISUAL"
+      ]
+    },
+    {
+      "key": "instagram:Df44ugigTAU",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:Df6LF6mmeRA",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:Df8iIdSl2GJ",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:Dfcj-X_D-Vi",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DffIzL-k1e-",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:Dfhtlp9gCfG",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfkSXY_j9V7",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:Dfm3K8XAb08",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfphwJ3jp-L",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfsAsEAknPy",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfsAumgCnbq",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfulfiiGT9C",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfxKTOhCfd_",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfZ_MT5kYQw",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfZrcPgjJG6",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DfzvIpPjUAf",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DgAnHcngjUF",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_measurements",
+        "comments",
+        "dimensions",
+        "duration",
+        "likes",
+        "motion_measurements",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46044299166;tag=IG_AV",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46044226197;tag=IG_AV_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050443705;tag=SPEECH_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050646164;tag=SPEECH_FAIL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=AUDIO",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=DOWNLOAD",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=MOTION_MODEL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=SPEECH",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=VISUAL"
+      ]
+    },
+    {
+      "key": "instagram:DgDL5nlAo0W",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DgFwtBUDUBB",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    },
+    {
+      "key": "instagram:DgIVfvICQkF",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_measurements",
+        "comments",
+        "dimensions",
+        "duration",
+        "likes",
+        "motion_measurements",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46044299166;tag=IG_AV",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46044226197;tag=IG_AV_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050443705;tag=SPEECH_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050646164;tag=SPEECH_FAIL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=AUDIO",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=DOWNLOAD",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=MOTION_MODEL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=SPEECH",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=VISUAL"
+      ]
+    },
+    {
+      "key": "instagram:DgK6PfTHLCG",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_measurements",
+        "comments",
+        "dimensions",
+        "duration",
+        "likes",
+        "motion_measurements",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46044299166;tag=IG_AV",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46044226197;tag=IG_AV_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050443705;tag=SPEECH_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050646164;tag=SPEECH_FAIL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=AUDIO",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=DOWNLOAD",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=MOTION_MODEL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=SPEECH",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=VISUAL"
+      ]
+    },
+    {
+      "key": "instagram:DgNfC67EQpt",
+      "fields": [
+        "access_or_measurement_error_recorded",
+        "audio_measurements",
+        "comments",
+        "dimensions",
+        "duration",
+        "likes",
+        "motion_measurements",
+        "public_counter",
+        "published_at",
+        "speech_or_subtitle_metrics"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL",
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46044299166;tag=IG_AV",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46044226197;tag=IG_AV_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050443705;tag=SPEECH_FAIL",
+        "visionevideo-apify-diagnostics-recovery-20261130.json#run=46050646164;tag=SPEECH_FAIL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=AUDIO",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=DOWNLOAD",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=MOTION_MODEL",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=SPEECH",
+        "visionevideo-apify-discovery-av-recovery-20261130.json#run=46051055622;tag=VISUAL"
+      ]
+    },
+    {
+      "key": "instagram:DgQD0iKoKTw",
+      "fields": [
+        "comments",
+        "duration",
+        "likes",
+        "public_counter",
+        "published_at"
+      ],
+      "sources": [
+        "visionevideo-apify-crossplatform-engagement-recovery-20261130.json#run=46043913232;tag=IG_REEL"
+      ]
+    }
+  ]
+}
