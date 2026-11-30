@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 SOURCES = {
-    "AGENTS.md": "fe7879a52975a4cb1726e6196f641f1b836c5660",
+    "AGENTS.md": "69aa2c720d57e7d559cba2869d5ab3a80762095b",
     "START_HERE_GPT.md": "2599bb3f31751d0cbb74ac732abbe9c8c932a359",
     "docs/REGOLE_ATTIVE.md": "79402379d2461d338e49d09cf66f70d33d8a417d",
     "config/editorial_rules.json": "9714a558511151479949eb656b11136b781b5336",
@@ -27,6 +27,7 @@ RULES = [
     {"id":"R-LEARNING-LEGACY-20261130","source":"AGENTS.md","scope":"social learning","markers":["CAMPIONE LEGACY ESCLUSO DALL'APPRENDIMENTO","Prima di 30 nuovi Reel conformi"],"check":"Legacy excluded from strategic learning; retain history; evidence-based hypotheses only."},
     {"id":"R-VIRAL-FIRST-20261130","source":"docs/REGOLE_ATTIVE.md","scope":"new social ArtVision","markers":["VIRAL FIRST / SOCIAL WOW","REVERSE ENGINEERING 360°"],"check":"Benchmark grounded plan and verified release; no guarantees or copying."},
     {"id":"R-FACEBOOK-V3-20261129","source":"AGENTS.md","scope":"explicitly authorized Facebook publication","markers":["FACEBOOK REELS V3, AUDIT COMPLETO E PROCEDURA VERIFICATA","Ogni incertezza: HOLD, niente retry cieco"],"check":"Exact export and native readback; no automatic publication or blind retries."},
+    {"id":"R-RESOURCE-REUSE-20261130","source":"AGENTS.md","scope":"all authorized production and diagnostics","markers":["riuso risorse e controllo costi","nessuna nuova spesa o sottoscrizione senza autorizzazione specifica","Qualità, sicurezza, licenze e gate di pubblicazione restano invariati"],"check":"Reuse authorized resources, verify effective cost and quota, prevent duplicate render/TTS/transfers/analysis, no secret extraction or permission expansion."},
 ]
 CONFLICTS = [{"id":"C-VOICE-LEGACY","older_source":"START_HERE_GPT.md","older_marker":"Gacrux","governing_source":"docs/REGOLE_ATTIVE.md","governing_markers":["V349","Marco Romeo"],"resolution":"For new Critico follow latest specific approved voice directive V349; no alteration to approved old masters. Re-review if source changes."}]
 
