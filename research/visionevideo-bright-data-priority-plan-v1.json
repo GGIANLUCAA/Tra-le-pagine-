@@ -1,0 +1,209 @@
+{
+  "schema": "artvision-research-priorities-v1",
+  "date": "2026-12-01",
+  "status": "HOLD_PROVIDER_BILLING",
+  "execution_enabled": false,
+  "budget_eur": 0,
+  "source_files": [
+    {
+      "path": "research/visionevideo-social-research-index-v1.json",
+      "blob_sha": "f0cf4171f7b61a14a8a026e3266df1cf5bb0acb5"
+    },
+    {
+      "path": "research/visionevideo-apify-log-recovery-20261130.json",
+      "blob_sha": "8667df9760284c8614a9d904303cd511224524dd"
+    }
+  ],
+  "facebook_ids": 329,
+  "coverage_counts": {
+    "audio_label": 177,
+    "caption_presence": 216,
+    "dimensions": 79,
+    "duration": 300,
+    "original_audio_flag": 216,
+    "public_counter": 300,
+    "published_at": 295,
+    "speech_or_subtitle_metrics": 20,
+    "subtitle_metadata": 20,
+    "caption_length": 48,
+    "hashtags": 48,
+    "likes": 99,
+    "paid_partnership_flag": 48,
+    "shares": 99,
+    "comments": 70,
+    "cover_measurements": 40,
+    "access_or_measurement_error_recorded": 5
+  },
+  "coverage_warning": "Index presence only, not validation of metric, timestamp, or absence. Not all providers expose all fields. Do not fetch a field merely because it is absent; first assess usefulness and check primary source logs.",
+  "priority_batches": [
+    {
+      "priority": 0,
+      "mode": "offline_then_authorized_review",
+      "goal": "Two same-label pairs separated by less than two days; study hook, subject, progression, voice, camera, editing, text, cover, ending. Review separately before inferring; same label does not prove same recording. No new extraction needed for existing counts.",
+      "targets": [
+        {
+          "key": "facebook:1644046310363739",
+          "url": "https://www.facebook.com/reel/1644046310363739/",
+          "pair": 2,
+          "page": "Mas Alla del Lienzo",
+          "role": "high",
+          "historical": {
+            "plays": 101000,
+            "date": "2026-11-21T07:06:07.000Z",
+            "duration": 67.167,
+            "audio_label": "Sylvie Vartan · La Maritza",
+            "gap_days": 0.85
+          },
+          "fields_indexed": [
+            "public_counter",
+            "published_at",
+            "duration",
+            "audio_label"
+          ],
+          "fields_not_indexed": [
+            "likes",
+            "comments",
+            "shares",
+            "caption_length",
+            "hashtags",
+            "cover_measurements",
+            "subtitle_metadata"
+          ],
+          "next": "Inspect source logs for missing fields first; review public audiovisual content by authorized access only; no media bypass. A new counter snapshot must be dated and comparable."
+        },
+        {
+          "key": "facebook:1097433553111177",
+          "url": "https://www.facebook.com/reel/1097433553111177/",
+          "pair": 2,
+          "page": "Mas Alla del Lienzo",
+          "role": "low",
+          "historical": {
+            "plays": 3300,
+            "date": "2026-11-22T03:28:33.000Z",
+            "duration": 63.567,
+            "audio_label": "Sylvie Vartan · La Maritza",
+            "gap_days": 0.85
+          },
+          "fields_indexed": [
+            "public_counter",
+            "published_at",
+            "duration",
+            "audio_label",
+            "likes",
+            "comments",
+            "shares",
+            "caption_length",
+            "hashtags"
+          ],
+          "fields_not_indexed": [
+            "cover_measurements",
+            "subtitle_metadata"
+          ],
+          "next": "Inspect source logs for missing fields first; review public audiovisual content by authorized access only; no media bypass. A new counter snapshot must be dated and comparable."
+        },
+        {
+          "key": "facebook:1485372150145111",
+          "url": "https://www.facebook.com/reel/1485372150145111/",
+          "pair": 1,
+          "page": "Mas Alla del Lienzo",
+          "role": "high",
+          "historical": {
+            "plays": 580000,
+            "date": "2026-11-19T09:40:05.000Z",
+            "duration": 91.167,
+            "audio_label": "Sylvie Vartan · La Maritza",
+            "gap_days": 1.06
+          },
+          "fields_indexed": [
+            "public_counter",
+            "published_at",
+            "duration",
+            "audio_label",
+            "likes",
+            "comments",
+            "shares",
+            "caption_length",
+            "hashtags"
+          ],
+          "fields_not_indexed": [
+            "cover_measurements",
+            "subtitle_metadata"
+          ],
+          "next": "Inspect source logs for missing fields first; review public audiovisual content by authorized access only; no media bypass. A new counter snapshot must be dated and comparable."
+        },
+        {
+          "key": "facebook:1503583894990932",
+          "url": "https://www.facebook.com/reel/1503583894990932/",
+          "pair": 1,
+          "page": "Mas Alla del Lienzo",
+          "role": "low",
+          "historical": {
+            "plays": 5200,
+            "date": "2026-11-18T08:15:46.000Z",
+            "duration": 86.967,
+            "audio_label": "Sylvie Vartan · La Maritza",
+            "gap_days": 1.06
+          },
+          "fields_indexed": [
+            "public_counter",
+            "published_at",
+            "duration",
+            "audio_label"
+          ],
+          "fields_not_indexed": [
+            "likes",
+            "comments",
+            "shares",
+            "caption_length",
+            "hashtags",
+            "cover_measurements",
+            "subtitle_metadata"
+          ],
+          "next": "Inspect source logs for missing fields first; review public audiovisual content by authorized access only; no media bypass. A new counter snapshot must be dated and comparable."
+        }
+      ]
+    },
+    {
+      "priority": 1,
+      "mode": "provider_pilot_after_hold_resolved",
+      "goal": "Check exact permitted scraper schema against one matched pair; verify canonical ID, date, semantics of views, available engagement, caption metadata, exact usage delta. Use smallest supported bounded input; if only unbounded page discovery is offered, HOLD.",
+      "maximum_target_ids": 2,
+      "maximum_new_rows": 2
+    },
+    {
+      "priority": 2,
+      "mode": "provider_after_pilot",
+      "goal": "Five young/mid/strong comparable art pages, at most 20 recent eligible reels per page. Exclude duplicates and personal profiles; stratify by age, format and page size. Reserve 20% quota; no paid overage.",
+      "maximum_pages": 5,
+      "maximum_new_rows": 100
+    },
+    {
+      "priority": 3,
+      "mode": "longitudinal",
+      "goal": "New dated public counters for a small cohort after 7/30 days; compare growth within same metric. Own Meta Insights remains separate."
+    }
+  ],
+  "stop_conditions": [
+    "Billing readback HTTP 403 (current)",
+    "No confirmed zero-cost eligibility and hard cap for exact service",
+    "No bounded output or estimate of worst-case debit",
+    "Missing platform authorization",
+    "Mismatched ID/schema/metric",
+    "Provider error or uncertain job state; do not retry blindly",
+    "Quota reserve or any positive monetary charge"
+  ],
+  "not_obtainable_from_public_metadata": [
+    "Private retention",
+    "True ad spend without evidence",
+    "Proof of exact soundtrack license",
+    "Proof of video editing software/AI tool",
+    "Actual video/audio quality without observation"
+  ],
+  "official_docs": [
+    "https://docs.brightdata.com/ai/mcp-server/overview",
+    "https://brightdata.com/products/web-scraper/facebook",
+    "https://docs.brightdata.com/api-reference/web-scraper-api/management-apis/monitor-progress"
+  ],
+  "last_verified_preflight": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46529810355",
+  "new_provider_calls_this_plan": 0
+}
