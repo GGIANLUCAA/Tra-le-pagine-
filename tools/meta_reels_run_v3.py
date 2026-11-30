@@ -7,7 +7,7 @@ No credentials or raw response data are written to the public repository.
 """
 import argparse,hashlib,importlib.util,json,os,sys,time
 from pathlib import Path
-from tools.meta_reels_gate_v3 import PAGE,manifest_gate
+from tools.meta_reels_gate_v3 import PAGE,manifest_gate,media_audio_gate
 from tools.meta_reels_worker_v3 import Hold,file_check,digest,IMMUTABLE
 from tools.meta_reels_native_read_v3 import NativeRead
 from tools.meta_page_auth_v3 import resolve_page_token
@@ -41,6 +41,9 @@ def bundle(path,approved_sha):
     file_check(master,m["master_sha256"])
     tech=analyze_media(root/"reel.mp4")
     if not tech["full_decode"] or not tech["audio_present"] or tech["video_codec"]!="h264" or tech["audio_codec"]!="aac" or abs(tech["width"]/tech["height"]-9/16)>.01:raise Hold("TECH_QA_HOLD")
+    audio_gate=media_audio_gate(tech,m.get("format"))
+    if audio_gate["decision"]!="PASS":raise Hold("AUDIO_HOLD:"+",".join(audio_gate["errors"]))
+    print("AUDIO_QA",",".join(audio_gate["warnings"]) or "NO_REVIEW_FLAGS",flush=True)
     master_tech=tech if master==root/"reel.mp4" else analyze_media(master)
     if not master_tech["full_decode"] or not master_tech["audio_present"] or abs(master_tech["lufs"]-float(m["master_lufs"]))>.5 or abs(master_tech["lra"]-float(m["master_lra"]))>1:raise Hold("MASTER_QA_MISMATCH")
     from PIL import Image
