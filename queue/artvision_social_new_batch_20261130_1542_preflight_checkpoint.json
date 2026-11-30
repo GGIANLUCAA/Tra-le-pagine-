@@ -21,7 +21,7 @@
       "image_url": "https://openaccess-cdn.clevelandart.org/1966.13/1966.13_print.jpg",
       "source_claim": "Official CC0; 3400×2547 declared; binary download from chat failed, verify on runner",
       "variant": "cinema_standard",
-      "status": "RENDERED_TECH_QA_DOCUMENTED_V2_PRIVATE_REVIEW_HOLD",
+      "status": "V2A_AUDIO_CORRECTED_TECH_PASS_PRIVATE_HOLD",
       "hook": "Il medico capisce che non è una malattia come le altre.",
       "story": "Contrasto fra il giovane a letto nella penombra, il padre e la donna illuminata; la relazione viene rivelata dal quadro intero.",
       "duration_s": 34,
@@ -39,12 +39,12 @@
         "sha256": "3ea18326cf5e7718e7d80447648e9d45325edb84c2e70f406ea0dc1dc4e9c418"
       },
       "mp4": {
-        "sha256": "1d38fd7ae40bc081cb313f95ce78ec853fbd21f011f0ea38831b2cc8df630f2e",
-        "android_sha256": "743c0436e6f62c7febea06a5ec69653bcf0496cce44994d1d9dc405cce315865",
+        "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881",
+        "android_sha256": "368117375ef8d6af7565995f250b1eb3f12629c189426c4cdd8b137f6cd91d54",
         "ffmpeg_full_decode": "PASS",
         "duration_seconds": 27,
-        "lufs": -17.54,
-        "true_peak": -3.73
+        "lufs": -15.8,
+        "true_peak": -1.98
       },
       "prior_render": {
         "version": "V1",
@@ -53,13 +53,27 @@
         "sha256": "61d3d1b5173503c8cbe8aae0f3c8d6fad9d0831aa768c27415cc8086200fdff1",
         "review": "Opening too dark/repetitive, HOLD, preserve original"
       },
-      "current_version": "V2",
+      "current_version": "V2A",
       "local_review_only": true,
       "site_verified": false,
       "platform_copyright_scan": false,
       "full_listening_verified": false,
       "release_eligible": false,
-      "review_note": "Brighter opening and shorter rhythm, sampled visual inspection done; audio below target and full review still pending."
+      "review_note": "Audio gain +1.75 dB, video bitstream identical to V2. Full listening pending.",
+      "rights_review": {
+        "license": "CC BY 4.0",
+        "official_track_page_checked": "2026-11-30",
+        "original_music_sha_matches_archive": true,
+        "meta_claim_status": "PENDING"
+      },
+      "prior_v2": {
+        "sha256": "1d38fd7ae40bc081cb313f95ce78ec853fbd21f011f0ea38831b2cc8df630f2e",
+        "android_sha256": "743c0436e6f62c7febea06a5ec69653bcf0496cce44994d1d9dc405cce315865",
+        "ffmpeg_full_decode": "PASS",
+        "duration_seconds": 27,
+        "lufs": -17.54,
+        "true_peak": -3.73
+      }
     },
     {
       "artist": "Ford Madox Brown",
@@ -101,7 +115,7 @@
         "At the centre, an open door lets in the light of another landscape. This is a small sketch from 1854 for an unrealised project.",
         "Yet in such a small space, the painter makes the cost of a choice visible. For Cordelia, being honest means losing her place in the family."
       ],
-      "subtitle_note": "Draft translations not yet timestamped; split into readable cues from actual voice alignment, no burned subtitles",
+      "subtitle_note": "IT/EN V3, 18 cues each, max 2 lines, max 19.78 cps, original timestamp alignment, selective condensed wording; playback review pending.",
       "voice": "Marco Romeo ElevenLabs v4 only, existing included quota verified before single POST",
       "director_beats": [
         "Woman in white pointing and red cloak, then reveal family tension",
@@ -133,7 +147,22 @@
       "release_eligible": false,
       "site_verified": false,
       "platform_copyright_scan": false,
-      "full_listening_verified": false
+      "full_listening_verified": false,
+      "rights_review": {
+        "license": "CC BY 4.0",
+        "official_track_page_checked": "2026-11-30",
+        "original_music_sha_matches_archive": true,
+        "meta_claim_status": "PENDING"
+      },
+      "mp4": {
+        "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef",
+        "android_sha256": "a4e4624d7f853887e32d97d8df2032bbb7be84ba3a7b24fca6dc3d13199246b2",
+        "duration_seconds": 57.8,
+        "ffmpeg_full_decode": "PASS",
+        "lufs": -16.35,
+        "true_peak": -2.98
+      },
+      "voice_commercial_plan_evidence": "PENDING"
     },
     {
       "artist": "Lawrence Alma-Tadema",
@@ -180,6 +209,12 @@
         "artist": "Scott Buckley",
         "license": "CC BY 4.0",
         "sha256": "d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1"
+      },
+      "rights_review": {
+        "license": "CC BY 4.0",
+        "official_track_page_checked": "2026-11-30",
+        "original_music_sha_matches_archive": true,
+        "meta_claim_status": "PENDING"
       }
     }
   ],
@@ -238,13 +273,30 @@
     "orchestration_state": "Command contract documented in AGENTS.md and docs/REGOLE_ATTIVE.md; end-to-end runtime not verified"
   },
   "technical_review_handoff": {
-    "status": "REQUEST_COMMITTED_EXECUTION_UNCONFIRMED",
+    "status": "WORKFLOW_SUCCESS",
     "request": "requests/ai_director_v2/cordelia-2013-261-qa-20261130.json",
     "commit": "741ecc1d096562a74b30069ba9e3983615bad2a3",
     "existing_producer_run": 46466064324,
     "artifact": 15400718735,
     "workflow": ".github/workflows/ai-director-delivery-v2.yml",
     "scope": "read-only diagnostics on exact existing artifact; no rerender, no TTS, no social publication",
-    "limitations": "Does not certify artistic quality, full listening, subtitle sync, rights, site playback or release eligibility. Ingres V2 and Glaucus V1 exact local export recovery remains required."
+    "limitations": "Does not certify artistic quality, full listening, subtitle sync, rights, site playback or release eligibility. Ingres V2 and Glaucus V1 exact local export recovery remains required.",
+    "qa_run": 46479154015,
+    "qa_artifact": 15407310936
+  },
+  "final_local_preflight": {
+    "status": "SIX_MP4_FULL_DECODE_PASS",
+    "bundle": "ArtVision_revisione_finale_30nov.zip",
+    "music_license_pages_checked": true,
+    "subtitle_max_cps": 19.78,
+    "remaining": [
+      "Actual full audiovisual review",
+      "Meta native exact-file copyright check and disclosure if needed",
+      "Authorized archive import and player/dossier verification",
+      "Commercial voice plan evidence Cordelia"
+    ],
+    "site_import_note": "Existing importer blocks explicit private-only/rights restrictions; no override. Plugin requires user-selected file.",
+    "published": false,
+    "ready": 0
   }
 }
