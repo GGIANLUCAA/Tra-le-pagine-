@@ -1,3 +1,9 @@
+## DIRETTIVA OWNER — CAMPIONE LEGACY ESCLUSO DALL'APPRENDIMENTO (30/11/2026)
+
+Tutti i Reel già online alla direttiva owner sono storici/LEGACY: conservarne dati e audit, non usarli per dedurre regole strategiche né eliminarli per scarso reach. Learning allowlist azzerata; ammettere solo nuove produzioni conformi a Viral First, gate V3, audio/diritti, verifica release e post-pubblicazione legata all'ID nativo. Prima di 30 nuovi Reel conformi, soltanto diagnostica e ipotesi esplorative; 30–50 obiettivo prudenziale, non garanzia. Leggere `docs/FACEBOOK_REELS_LEARNING_V3_20261130.md`. Nessun nuovo invio, spesa o cancellazione implicita.
+
+---
+
 ## DIRETTIVA OWNER PRIORITARIA — VIRAL FIRST / SOCIAL WOW (30/11/2026)
 
 Prima di scegliere, progettare, produrre, selezionare o pubblicare un contenuto social VisioneVideo / ArtVision applicare integralmente la direttiva VIRAL FIRST in `docs/REGOLE_ATTIVE.md` (30/11/2026). Obiettivo: massimo potenziale organico e condivisione dalla scelta del soggetto e prima immagine fino a regia, audio, metadati, pubblicazione e apprendimento dai dati Meta/Apify. Bellezza e QA tecnica da sole non bastano; nessuna promessa di viralità, dati inventati, clickbait, compromessi su diritti/qualità o nuove autorizzazioni implicite. I gate audio e Facebook Reels V3 restano obbligatori.
