@@ -75,6 +75,11 @@ if __name__=="__main__":
         rows=db.query("SELECT run_id FROM reels_insights_snapshots WHERE page=? AND run_id=?",(PAGE,run))
         if rows!=[{"run_id":run}]:raise RuntimeError("PRIVATE_SNAPSHOT_READBACK_HOLD")
         print("PRIVATE_INSIGHTS_STORED",flush=True)
+        from tools.meta_reels_learning_v3 import evaluate_private
+        from pathlib import Path
+        labels=json.loads(Path("integrations/meta-reels-v3/learning-labels.json").read_text())
+        decision=evaluate_private(db,PAGE,labels)
+        print("LEARNING_DECISION",decision["decision"],flush=True)
     else:
         print("PRIVATE_INSIGHTS_STORAGE_HOLD_DEDICATED_D1_TOKEN_MISSING",flush=True)
     counts={}
