@@ -14,12 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Check free credits and billing safeguards (GET only)
+      - name: Check billing safeguards and MCP handshake (no collection)
         env:
           BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
+          import json, os, urllib.request, urllib.error, urllib.parse
           token = os.environ.get("BRIGHT_DATA_API_TOKEN")
           if not token:
               raise SystemExit("HOLD: BRIGHT_DATA_API_TOKEN missing")
@@ -27,6 +27,23 @@ jobs:
               def redirect_request(self, *args, **kwargs):
                   return None
           opener = urllib.request.build_opener(NoRedirect())
+          def reason(error):
+              # Never print raw provider responses, URLs, credentials or account metadata.
+              try:
+                  msg = error.read(8192).decode("utf-8", "replace").lower()
+                  if "lacks the required permissions" in msg or "insufficient permission" in msg:
+                      return "PERMISSIONS"
+                  if "authentication is required" in msg or "invalid token" in msg:
+                      return "AUTHENTICATION"
+                  if "verification" in msg or "verify your account" in msg:
+                      return "VERIFICATION"
+                  if "suspended" in msg:
+                      return "SUSPENDED"
+                  if "allowlist" in msg or "whitelist" in msg:
+                      return "IP_POLICY"
+              except Exception:
+                  pass
+              return "UNCLASSIFIED"
           def get(path):
               req = urllib.request.Request("https://api.brightdata.com" + path,
                   headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
@@ -39,10 +56,42 @@ jobs:
                   print(path + ": HTTP 200")
                   return data
               except urllib.error.HTTPError as error:
-                  print(path + ": HTTP " + str(error.code))
+                  print(path + ": HTTP " + str(error.code) + " " + reason(error))
               except Exception:
                   print(path + ": response unavailable or invalid")
               return {}
+          # Protocol negotiation only: no tools/call, no search or scrape.
+          def mcp_handshake():
+              url = "https://mcp.brightdata.com/mcp?" + urllib.parse.urlencode({"token": token})
+              payload = {"jsonrpc":"2.0","id":1,"method":"initialize","params":{
+                  "protocolVersion":"2025-03-26","capabilities":{},
+                  "clientInfo":{"name":"artvision-readonly-diagnostics","version":"1.0"}}}
+              req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                  headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream"},
+                  method="POST")
+              try:
+                  with opener.open(req, timeout=15) as response:
+                      # Read a bounded number of lines, stop as soon as the reply arrives.
+                      for _ in range(32):
+                          raw = response.readline(16384)
+                          if not raw:
+                              break
+                          line = raw.decode("utf-8", "replace").strip()
+                          if line.startswith("data:"):
+                              line = line[5:].strip()
+                          try:
+                              obj = json.loads(line)
+                          except ValueError:
+                              continue
+                          if isinstance(obj, dict) and obj.get("id") == 1:
+                              print("MCP initialize:", "PASS" if isinstance(obj.get("result"), dict) and obj["result"].get("protocolVersion") else "RPC_ERROR")
+                              return
+                      print("MCP initialize: INCONCLUSIVE")
+              except urllib.error.HTTPError as error:
+                  print("MCP initialize: HTTP " + str(error.code) + " " + reason(error))
+              except Exception:
+                  print("MCP initialize: INCONCLUSIVE")
+          mcp_handshake()
           free = get("/trials/free_tier")
           recharge = get("/billing/autorecharge")
           methods = get("/billing/pmethods")
