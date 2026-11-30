@@ -1,3 +1,11 @@
+## DIRETTIVA OWNER — PRODUZIONE VIDEO END-TO-END IN UN SOLO COMANDO (30/11/2026)
+
+«Produci un nuovo video», «crea nuovi video» e richieste equivalenti significano completare l'intero ciclo del format richiesto, non soltanto scegliere un soggetto, creare un work order o lanciare il render. L'agente continua autonomamente gli stadi autorizzati senza attendere ulteriori «continua», riusa checkpoint, asset e voce esistenti e non riparte da zero. Per ogni opera: preflight anti-duplicati e fonte/diritti; selezione Viral First e regia; testo e voce se previsti; sottotitoli IT/EN separati sincronizzati alla voce effettiva per i format parlati (Cinema senza parlato: N/A motivato, non inventare narrazione); musica autorizzata; render; QA tecnico e visione/ascolto integrali con correzioni mirate e nuovo QA; copertina e testi social con crediti/hashtag; pacchetto MP4/ZIP con hash e verifica riproduzione/download; archivio e sito Video Library Studio secondo permessi e regole di visibilità; gate diritti e Facebook Reels V3. Registrare evidenze per stadio e distinguere RENDERED, HOLD, READY e PUBLISHED.
+
+Non chiedere all'owner decisioni tecniche ordinarie, ma fermarsi su autorizzazioni realmente mancanti, budget, diritti incerti, impossibilità di verificare o revisione owner obbligatoria. Non aggirare gate, non ripetere POST TTS o render già riusciti; nessuna spesa nuova, cron, upload social o pubblicazione implicita. Se un workflow termina dopo il turno, solo un orchestratore realmente attivo e verificato può proseguire automaticamente; in sua assenza registrare il checkpoint e dichiarare il blocco, senza promettere lavoro in background. Questa direttiva definisce il contratto operativo, non certifica che tutti i renderer lo implementino già.
+
+---
+
 ## DIRETTIVA OWNER PRIORITARIA — VIRAL FIRST / SOCIAL WOW (30/11/2026)
 
 Per tutti i contenuti destinati a VisioneVideo / ArtVision social (Critico, Cinema, Standard, Museum e contenuti editoriali), l'obiettivo strategico permanente è massimizzare il potenziale di diffusione organica, condivisione e acquisizione di follower, dalla scelta del soggetto fino all'audit post-pubblicazione. Un'opera bella e un MP4 tecnicamente valido non bastano. La viralità è un obiettivo, non una promessa.
