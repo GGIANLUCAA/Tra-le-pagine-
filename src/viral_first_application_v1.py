@@ -1,5 +1,8 @@
 """Apply the existing Viral First evidence to actual editorial decisions."""
-from .benchmark_context_v1 import context
+try:
+    from .benchmark_context_v1 import context
+except ImportError:
+    from benchmark_context_v1 import context
 
 # Scope is explicit: descriptive evidence supports a hypothesis, never a proof.
 # Empty scope means there is no directly relevant benchmark in the current cache.
