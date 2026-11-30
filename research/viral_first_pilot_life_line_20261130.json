@@ -1,0 +1,180 @@
+{
+  "schema": "viral-first-editorial-pilot-v1",
+  "format": "artvision_critico",
+  "topic": "The Life Line — Winslow Homer (1884)",
+  "status": "HOLD_PREPRODUCTION",
+  "publication_authorized": false,
+  "rendered": false,
+  "source_refs": {
+    "museum": "https://www.philamuseum.org/objects/102970",
+    "candidate_reproduction": "https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_The_Life_Line_(1884).jpg",
+    "candidate_rights": "PD-Art / Public Domain Mark as stated on Commons; actual file and hash not yet verified",
+    "catalog": "data/archivio-generale/opere.json",
+    "catalog_sha": "b6df0bef880e9414080018065949ef4d76fa90f8"
+  },
+  "blockers": [
+    "Deduplica finale su sito e release reali; assente nel catalogo letto, non prova di assenza assoluta.",
+    "Scaricare e verificare immagine 5168x3304, orientamento, fedeltà e licenza singolo file.",
+    "Verificare crop mobile, preset grafico, fonte voce, musica autorizzata, storyboard e tutti i gate di produzione.",
+    "Nessun invio o render autorizzato da questa scheda; nessuna prova di viralità."
+  ],
+  "viral_first": {
+    "schema": "viral-first-plan-v1",
+    "benchmark_format": "critico_standard",
+    "snapshot_date": "2026-11-27",
+    "selected_topic": "The Life Line — Winslow Homer (1884)",
+    "audience": "Adulti italiani interessati a storie umane e dettagli sorprendenti, anche non esperti di arte.",
+    "viewer_promise": "Capire il salvataggio rappresentato da Homer e perché la fune è essenziale.",
+    "payoff": "Spiegazione del dispositivo breeches buoy e ritorno alla composizione completa.",
+    "reason_to_share": "La scena di solidarietà e rischio umano può far pensare al valore di aiutare uno sconosciuto.",
+    "candidates": [
+      {
+        "topic": "The Life Line — Winslow Homer (1884)",
+        "reason": "Salvataggio e dettagli tecnici documentati dal museo; non trovato nel catalogo letto.",
+        "selected": true
+      },
+      {
+        "topic": "The Gulf Stream — Winslow Homer",
+        "reason": "Temi di pericolo e sopravvivenza, ma presente nel catalogo con render documentati: evitare duplicazione.",
+        "selected": false
+      },
+      {
+        "topic": "The Herring Net — Winslow Homer",
+        "reason": "Dramma del lavoro in mare, già presente nel catalogo: non selezionare senza riconciliazione.",
+        "selected": false
+      }
+    ],
+    "opening_alternatives": [
+      {
+        "first_frame": "Dettaglio ravvicinato della coppia sospesa alla fune, con acqua agitata leggibile; titolo e autore nel preset approvato.",
+        "reason": "Tensione umana immediata; da verificare su crop effettivo.",
+        "selected": true
+      },
+      {
+        "first_frame": "Composizione intera con fune, figure e mare.",
+        "reason": "Migliore orientamento spaziale ma possibile minore leggibilità delle figure su mobile.",
+        "selected": false
+      }
+    ],
+    "decisions": {
+      "subject": {
+        "choice": "Salvataggio in mare e fragilità umana",
+        "reason": "Tensione immediata, meccanismo reale di salvataggio e identità del soccorritore non visibile.",
+        "evidence_ids": [
+          "EP-002",
+          "EP-009",
+          "EP-014"
+        ],
+        "evidence_limit": "Temi desunti da un campione selezionato, non prova di successo.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "first_frame": {
+        "choice": "Dettaglio ravvicinato della coppia sospesa alla fune, con acqua agitata leggibile; titolo e autore nel preset approvato.",
+        "reason": "Rende riconoscibile la situazione umana prima del contesto paesaggistico.",
+        "evidence_ids": [
+          "EP-011",
+          "EP-015"
+        ],
+        "evidence_limit": "Le misure Instagram e cover non provano la risposta Facebook.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "hook": {
+        "choice": "Una fune, due vite e il mare in tempesta: come funziona il salvataggio?",
+        "reason": "Domanda specifica, verificabile nella composizione e nella fonte museale.",
+        "evidence_ids": [
+          "EP-009",
+          "EP-014"
+        ],
+        "evidence_limit": "Le descrizioni dei concorrenti non sono trascrizioni del parlato.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "direction_camera": {
+        "choice": "Inquadrature ferme sui dettagli significativi, raccordi motivati e breve allargamento alla composizione intera.",
+        "reason": "Seguire il percorso visivo della fune, delle figure e delle onde senza simulare movimento dei personaggi.",
+        "evidence_ids": [
+          "EP-015"
+        ],
+        "evidence_limit": "Correlazione osservata su un campione Instagram.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "narrative": {
+        "choice": "Pericolo, dispositivo di salvataggio, gesto umano, quadro intero.",
+        "reason": "La spiegazione tecnica risolve la domanda senza inventare esito o identità.",
+        "evidence_ids": [
+          "EP-002",
+          "EP-009"
+        ],
+        "evidence_limit": "L'associazione dei temi è descrittiva.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "audio_voice_music": {
+        "choice": "Voce italiana Critico già approvata; musica strumentale autorizzata, subordinata alla voce.",
+        "reason": "Sostenere la tensione senza coprire il parlato.",
+        "evidence_ids": [
+          "EP-004"
+        ],
+        "evidence_limit": "Etichetta audio dei concorrenti non equivale a mix o licenza.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "duration_pacing": {
+        "choice": "Durata orientativa 65–85 s da ricavare dal copione e dalla voce, senza riempitivi.",
+        "reason": "Permette di spiegare un dispositivo reale e conservare pause visive motivate.",
+        "evidence_ids": [
+          "EP-008",
+          "EP-015"
+        ],
+        "evidence_limit": "A novembre l'associazione durata/view si inverte; nessun tempo ottimale dimostrato.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "ending": {
+        "choice": "Tornare all'opera intera e al titolo, sciogliere la musica con una riflessione sul salvataggio tra sconosciuti.",
+        "reason": "La promessa iniziale è risolta dal funzionamento della fune; non inventare se i due raggiungono la riva.",
+        "evidence_ids": [],
+        "evidence_limit": "",
+        "test": "Review privata del finale e del payoff"
+      },
+      "cover": {
+        "choice": "Coppia sospesa e fune leggibile su schermo piccolo; nessuna alterazione cromatica.",
+        "reason": "Controllare il crop rispetto alla composizione orizzontale.",
+        "evidence_ids": [
+          "EP-011"
+        ],
+        "evidence_limit": "Contrasto e luminosità non sono cause dimostrate.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "title_caption_hashtags": {
+        "choice": "Titolo ufficiale, anno e autore, descrizione originale in italiano, crediti e 3–5 hashtag pertinenti.",
+        "reason": "La curiosità deve essere specifica; niente hashtag generici a cascata.",
+        "evidence_ids": [
+          "EP-010"
+        ],
+        "evidence_limit": "Non è dimostrato che cinque hashtag aumentino le visualizzazioni.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      },
+      "distribution": {
+        "choice": "Proporre un singolo Reel organico, senza boost né duplicati, solo dopo QA e autorizzazione.",
+        "reason": "Non abbiamo evidenze sufficienti per fissare un orario vincente.",
+        "evidence_ids": [],
+        "evidence_limit": "",
+        "test": "Confronto organico a pari età e formato, senza nuove pubblicazioni duplicate"
+      },
+      "audience_growth": {
+        "choice": "Misurare la capacità di generare interesse ripetibile e condivisioni per reach.",
+        "reason": "Distinguere contenuti esplosivi e fidelizzazione.",
+        "evidence_ids": [
+          "EP-012",
+          "EP-013",
+          "EP-014"
+        ],
+        "evidence_limit": "Nessuna conversione a follower concorrenti verificata.",
+        "test": "Verifica del dossier e dell'effettiva applicazione al video"
+      }
+    },
+    "measurement": {
+      "metric": "retention 3s e metà, condivisioni/reach, follower/reach se disponibili; primaria retention 3s",
+      "comparison": "Reel Critico di età e condizioni comparabili; apertura unica variabile in confronto privato, nessun duplicato pubblico",
+      "window": "24h/72h/7d",
+      "variable": "Inquadratura di apertura: coppia ravvicinata vs composizione intera"
+    }
+  }
+}
