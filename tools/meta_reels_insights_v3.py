@@ -11,8 +11,8 @@ from tools.meta_reels_native_read_v3 import NativeRead
 from tools.meta_reels_gate_v3 import timestamp
 
 # Probe exact provider names; unsupported or restricted metrics remain missing.
-VIDEO_METRICS=("total_video_views","total_video_avg_time_watched","total_video_view_total_time","total_video_complete_views")
-POST_METRICS=("post_impressions_unique","post_video_views","post_video_view_time")
+VIDEO_METRICS=("fb_reels_total_plays","blue_reels_play_count","fb_reels_replay_count","post_video_avg_time_watched","post_video_followers","post_video_view_time")
+POST_METRICS=("post_total_media_view_unique",)
 def numeric(value):
     return value if type(value) in (int,float) and math.isfinite(value) and value>=0 else None
 
@@ -66,8 +66,12 @@ if __name__=="__main__":
     report=collect(NativeRead(v,t),v,t)
     Path("reels-insights.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     counts={}
+    reasons={}
     for p in report["posts"]:
         for name,m in p["metrics"].items():
             counts.setdefault(name,{"observed":0,"missing_or_unavailable":0})
             counts[name]["observed" if m["status"]=="observed" else "missing_or_unavailable"]+=1
-    print("INSIGHTS_SNAPSHOT",json.dumps({"posts":len(report["posts"]),"coverage":counts}),flush=True)
+            if m["status"]!="observed":
+                why=m.get("reason",m["status"])
+                reasons[why]=reasons.get(why,0)+1
+    print("INSIGHTS_SNAPSHOT",json.dumps({"posts":len(report["posts"]),"coverage":counts,"unavailable_reasons":reasons}),flush=True)
