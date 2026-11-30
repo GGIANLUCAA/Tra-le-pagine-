@@ -1,0 +1,79 @@
+{
+  "schema": "artvision-social-production-batch-v1",
+  "created_at": "2026-11-30T15:42:00+01:00",
+  "owner_request": "Creazione nuovi video pronti per publicazione",
+  "target_count": 3,
+  "scope": "new_work_only",
+  "publish": false,
+  "paid_api_calls_authorized": false,
+  "status": "PREFLIGHT_PENDING_NOT_RENDERED",
+  "benchmark": "research/visionevideo-apify-historical-evidence-20261127.json",
+  "archive_snapshot": "data/archivio-generale/opere.json (2026-11-30 08:46 UTC) and catalogo_sito.json, 568 entries; exact title/accession checks plus repository search, fresh site recheck required",
+  "works": [
+    {
+      "artist": "Jean-Auguste-Dominique Ingres",
+      "title": "Antiochus and Stratonice",
+      "year": "c. 1838",
+      "museum": "Cleveland Museum of Art",
+      "object_id": "1966.13",
+      "official_object": "https://www.clevelandart.org/art/1966.13",
+      "source_api": "https://openaccess-api.clevelandart.org/api/artworks/1966.13",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1966.13/1966.13_print.jpg",
+      "source_claim": "Official CC0; 3400×2547 declared; binary download from chat failed, verify on runner",
+      "variant": "cinema_standard",
+      "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER",
+      "hook": "Il medico capisce che non è una malattia come le altre.",
+      "story": "Contrasto fra il giovane a letto nella penombra, il padre e la donna illuminata; la relazione viene rivelata dal quadro intero.",
+      "duration_s": 34,
+      "notes": "Narrative reveal, private Cinema first; no artificial motion of painted people."
+    },
+    {
+      "artist": "Ford Madox Brown",
+      "title": "Cordelia Parting from her Sisters",
+      "year": "1854",
+      "museum": "Cleveland Museum of Art",
+      "object_id": "2013.261",
+      "official_object": "https://www.clevelandart.org/art/2013.261",
+      "source_claim": "Official Open Access page; binary and license metadata still to verify",
+      "variant": "critico_standard",
+      "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_VOICE_AND_RENDER",
+      "hook": "Cordelia perde tutto perché rifiuta di fingere.",
+      "story": "Shakespeare, separazione dalle sorelle; contrasto fra i gesti, la donna in rosso e la porta aperta verso l'esterno. Verify exact source and text before narration.",
+      "duration_target_s": [
+        61,
+        85
+      ]
+    },
+    {
+      "artist": "Frederic Edwin Church",
+      "title": "The Monastery of San Pedro (Our Lady of the Snows)",
+      "year": "1879",
+      "museum": "Cleveland Museum of Art",
+      "object_id": "1915.684",
+      "official_object": "https://www.clevelandart.org/art/1915.684",
+      "source_claim": "Official Open Access page; binary and license metadata still to verify",
+      "variant": "cinema_standard",
+      "status": "PENDING_FRESH_REGISTRY_SOURCE_MUSIC_AND_RENDER",
+      "hook": "Un uomo minuscolo percorre il buio verso un monastero illuminato.",
+      "story": "Dal viandante e dal sentiero all'edificio sulla rupe, quindi alla luce e alla vastità delle montagne. Non attribuire luogo preciso non accertato.",
+      "duration_target_s": [
+        35,
+        50
+      ]
+    }
+  ],
+  "release_gates": [
+    "Fresh native/site/registry anti-duplicate and aliases; prior claims HOLD even without hash",
+    "Exact image binary, SHA and CC0, adequate pixels",
+    "Viral First 13 dimensions and benchmark limitations",
+    "Track exact proof, full playback review, V3 private copyright check on exact export; no fallback or quarantined music",
+    "Full technical and artistic QA, cover, four social captions, source provenance, ZIP CRC, exact player/download; do not mark ready until verified"
+  ],
+  "excluded": [
+    "The Ghost Story: confirmed duplicate",
+    "King Arthur in Avalon: historical duplicate audit",
+    "Salvator Rosa Day/Evening/Night: prior render claims even if registry state shows only preflight",
+    "Bulls and Bears: rights/HD unresolved",
+    "The Strange Garden: identity unresolved"
+  ]
+}
