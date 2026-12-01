@@ -132,3 +132,51 @@ class RunnerTests(unittest.TestCase):
         (self.root/'voice/ALLINEAMENTO_VOCE.json').unlink()
         with self.assertRaisesRegex(ValueError,'Cache voce Google incompleta'):
             r.inputs(self.job)
+
+    def test_artvision_v17_hold_preserves_master_and_allows_recheck(self):
+        self.run_batch()
+        stage=self.workspace/'jobs/test-one/repo'
+        jobfile=stage.parent/'job.json'
+        job=json.loads(jobfile.read_text())
+        job['adapter']='cinema_v6_vangogh_prepared'
+        write_json(jobfile,job)
+        project=stage/job['project_file']
+        p=json.loads(project.read_text());p['format']='artvision_cinema';write_json(project,p)
+        statefile=self.workspace/'state.json'
+        state=r.load_state(statefile);row=state['jobs']['test-one']
+        row['production_format']='artvision_cinema';write_json(statefile,state)
+        master=self.root/row['video_file'];before=master.read_bytes()
+        reviews=self.root/'review.json'
+        receipt={'video_sha256':row['video_sha256'],'recipe_sha256':row['recipe_sha256'],
+                 'reviews':{k:{'status':'passed','notes':'Fixture only'} for k in b.REVIEWS}}
+        write_json(reviews,receipt)
+        bad={'schema':'quality-director-v17','format':'artvision_cinema',
+             'status':'technical_blocked','blocking':['fixture technical defect']}
+        good={**bad,'status':'needs_artistic_review','blocking':[]}
+        with patch('quality_director_v17.inspect',return_value=bad):
+            with self.assertRaisesRegex(ValueError,'ARTVISION_V17_HOLD'):
+                r.qualify(self.workspace,'test-one',reviews)
+        self.assertEqual(r.load_state(statefile)['jobs']['test-one']['status'],'rendered_needs_review')
+        self.assertEqual(master.read_bytes(),before)
+        with patch('quality_director_v17.inspect',side_effect=RuntimeError('fixture failure')):
+            with self.assertRaisesRegex(ValueError,'inspection_failed'):
+                r.qualify(self.workspace,'test-one',reviews)
+        self.assertEqual(r.load_state(statefile)['jobs']['test-one']['quality_v17']['status'],'inspection_failed')
+        with patch('quality_director_v17.inspect',return_value=good) as inspect:
+            write_json(reviews,{**receipt,'video_sha256':'wrong'})
+            with self.assertRaisesRegex(ValueError,'not bound'):
+                r.qualify(self.workspace,'test-one',reviews)
+            inspect.assert_not_called()
+            write_json(reviews,receipt)
+            with patch.object(r,'spawn') as spawn:
+                r.qualify(self.workspace,'test-one',reviews)
+                spawn.assert_not_called()
+        self.assertEqual(r.load_state(statefile)['jobs']['test-one']['status'],'qualified')
+        self.assertEqual(master.read_bytes(),before)
+
+    def test_v17_unknown_report_fails_closed(self):
+        project=self.root/'prepared/project.json'
+        with patch('quality_director_v17.inspect',return_value={'schema':'quality-director-v17','format':'libri','status':'unexpected','blocking':[]}):
+            result=r.inspect_quality_v17(self.root/'fixture.mp4',project,self.root)
+        self.assertEqual(result['status'],'inspection_failed')
+        self.assertTrue(result['blocking'])
