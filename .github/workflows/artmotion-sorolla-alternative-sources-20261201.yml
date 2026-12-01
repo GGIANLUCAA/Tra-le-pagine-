@@ -1,0 +1,86 @@
+name: ArtMotion - Sorolla alternate source bytes and opening plan
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-sorolla-alternative-sources-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46705704209
+          name: ARTMOTION_SOROLLA_SOURCES
+          path: originals
+      - name: Verify originals, retrieve independent source alternatives, prepare opening
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,pathlib,urllib.request,io
+          from PIL import Image,ImageOps,ImageDraw
+          from src.vidu_project_gateway_v1 import fingerprint,quote,credit_rows
+          root=pathlib.Path('output/sorolla_v2');root.mkdir(parents=True,exist_ok=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtMotion research/1.0'}),timeout=30) as f:
+                  b=f.read(40000001)
+              if len(b)>40000000:raise ValueError('size_cap')
+              return b
+          manifest=json.loads(pathlib.Path('originals/sources.json').read_text())
+          records=[]
+          for r in manifest:
+              if r.get('status')!='BYTES_VERIFIED_REVIEW_PENDING':continue
+              b=pathlib.Path('originals/'+r['key']+'_original.jpg').read_bytes()
+              if sha(b)!=r['sha256']:raise ValueError('artifact source mismatch')
+              (root/(r['key']+'_original.jpg')).write_bytes(b);records.append(r)
+          items=[
+            ('fishing','The Return from Fishing','https://secondhang.art/art/the-return-from-fishing-joaquin-sorolla','https://secondhang.b-cdn.net/artworks/wiki-Q17495469/master.jpg?download=the-return-from-fishing-joaquin-sorolla.jpg','https://www.musee-orsay.fr/en/artworks/retour-de-la-peche-halage-de-la-barque-9226'),
+            ('whiteboat','Rocks at Jávea and the White Boat','https://secondhang.art/art/rocks-at-javea-and-the-white-boat-joaquin-sorolla','https://secondhang.b-cdn.net/artworks/wiki-Q124173299/master.jpg?download=rocks-at-javea-and-the-white-boat-joaquin-sorolla.jpg',''),
+            ('sail','Sewing the Sail','https://commons.wikimedia.org/wiki/File:Sewing_the_Sail_by_Joaqu%C3%ADn_Sorolla_y_Bastida,_1896.jpg','https://upload.wikimedia.org/wikipedia/commons/1/15/Sewing_the_Sail_by_Joaqu%C3%ADn_Sorolla_y_Bastida%2C_1896.jpg','https://artsandculture.google.com/asset/sewing-the-sail-joaquin-sorolla-y-bastida/ggHMkbvZk1yLaw?hl=en')
+          ]
+          for key,title,source,url,museum in items:
+              try:
+                  b=get(url);im=Image.open(io.BytesIO(b));im.load()
+                  if min(im.size)<700:raise ValueError('small')
+                  (root/(key+'_original.jpg')).write_bytes(b)
+                  records.append({'key':key,'title':title,'source':source,'image_url':url,'museum':museum,'license_evidence':'PDM indicated on exact source page; final reproduction reuse review pending','sha256':sha(b),'pixels':im.size,'bytes':len(b),'status':'BYTES_VERIFIED_REVIEW_PENDING'})
+                  print('SOURCE_OK',key,im.size,sha(b))
+              except Exception as e:
+                  print('SOURCE_HOLD',key,type(e).__name__)
+          im=Image.open(root/'walk_original.jpg').convert('RGB')
+          crop=im.crop((2079,0,4832,4894)).resize((720,1280),Image.Resampling.LANCZOS)
+          crop.save(root/'SCENE01.jpg',quality=95,subsampling=0)
+          b=(root/'SCENE01.jpg').read_bytes()
+          prompt="Animate this exact oil painting of a woman walking by the sea. From the first frame her white dress and translucent train flow gently leftward in the sea breeze, the distant painted surf advances naturally, she takes a very small physically plausible step while keeping the straw hat securely in her existing hand and her face recognizable. Preserve the brushstrokes, original color palette, anatomy, composition and all existing objects. Stable fingers, no added people or objects, no photorealism, no sudden camera movement, no cuts. Subtle smooth tracking only, never reveal unpainted geometry."
+          d={'format':'artvision','source':{'sha256':sha(b),'provenance_url':records[0]['source'],'subject_reviewed_by_user':False},'clip':{'model':'viduq2-pro-fast','resolution':'720p','seconds':5,'off_peak':False,'audio':False,'color_reveal_first_second':False,'prompt':prompt}}
+          d.update({'estimated_credits':quote(d),'plan_code':fingerprint(d),'status':'EXACT_LOCAL_FINGERPRINT_NOT_PAID_OR_GATEWAY_APPROVED','source_crop_box':[2079,0,4832,4894],'original_sha256':records[0]['sha256'],'publication':False})
+          try:d['balance_sufficient']=any(x['remaining']>=quote(d) for x in credit_rows())
+          except Exception:d['balance_sufficient']=False
+          (root/'SCENE01_PLAN.json').write_text(json.dumps(d,indent=2))
+          print('OPENING_PLAN',d['plan_code'],d['estimated_credits'],'balance sufficient',d['balance_sufficient'],'crop sha',sha(b))
+          (root/'sources.json').write_text(json.dumps(records,indent=2))
+          s=Image.new('RGB',(1080,490*((len(records)+2)//3)),(24,24,24));dr=ImageDraw.Draw(s)
+          for i,r in enumerate(records):
+              im=ImageOps.contain(Image.open(root/(r['key']+'_original.jpg')).convert('RGB'),(360,440))
+              x=i%3*360;y=i//3*490;s.paste(im,(x+(360-im.width)//2,y+(440-im.height)//2));dr.text((x+8,y+450),r['title'][:43],fill='white')
+          s.save(root/'CONTACT.jpg',quality=92)
+          print('TOTAL_BYTES_VERIFIED',len(records),'PAID_POSTS',0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_SOROLLA_OPENING_PLAN
+          path: output/sorolla_v2/
+          retention-days: 14
