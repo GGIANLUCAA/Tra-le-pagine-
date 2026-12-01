@@ -72,7 +72,7 @@ Questi stati non implicano pubblicazione né playback.
 | Jan van Eyck | The Arnolfini Portrait — The Secret in the Mirror | ? | — | — | — | — | Non abbinato |
 | Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | c. 1838 | — | — | D | — | Non abbinato |
 | Jean-Léon Gérôme | The Duel After the Masquerade | ? | — | — | D | — | Non abbinato |
-| Jehan-Georges Vibert | A Night Class | c. 1881 | — | — | C | — | Non abbinato |
+| Jehan-Georges Vibert | A Night Class | c. 1881 | — | — | — | — | Non abbinato |
 | John Everett Millais | La ragazza cieca | ? | D | D | D | D | Non abbinato |
 | John Linnell | Noah: The Eve of the Deluge | 1848 | — | — | — | — | Non abbinato |
 | John Martin | The Country of the Iguanodon | ? | — | — | — | — | Non abbinato |
@@ -807,7 +807,7 @@ Questi stati non implicano pubblicazione né playback.
 - Candidati sul sito (nome compatibile soltanto): nessuno
 - critico_standard: non_documentato; prove: nessuna
 - critico_museum: non_documentato; prove: nessuna
-- cinema_standard: in_coda_o_preflight; prove: queue/artvision_vibert_night_class_20261201_checkpoint.json [PLANNED_SOURCE_DUPLICATE_PREFLIGHT_PENDING]
+- cinema_standard: non_documentato; prove: queue/artvision_vibert_night_class_20261201_checkpoint.json [UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF]
 - cinema_museum: non_documentato; prove: nessuna
 
 ### John Everett Millais — La ragazza cieca
