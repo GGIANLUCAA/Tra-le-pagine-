@@ -2172,5 +2172,70 @@
     "lufs": -24.1,
     "dbtp": -9.8,
     "decision": "Treat as one audio provenance/technical correction candidate for five files across three artworks; review musical fit individually, no automatic gain or shared replacement before rights, listening and rule baseline. Distinguish variants from unique works. No new render or spend."
+  },
+  "shared_cinema_audio_provenance_20261201": {
+    "status": "LOCAL_SYNTHESIS_PROVENANCE_STRONGLY_CORROBORATED_BY_DIRECT_PCM_COMPARISON",
+    "canonical_rule_state": "Five canonical blobs unchanged; rule guard baseline review still required, no repin or master changes.",
+    "source_functions": [
+      {
+        "path": "src/artvision_garden_v134.py",
+        "blob": "9ab2a335cea790cfb9e0e49b845cea83d3962bc2"
+      },
+      {
+        "path": "src/artvision_bruegel_triumph_cinema_v150.py",
+        "blob": "ad29c071217269004ddc009c09966632182e83b6"
+      },
+      {
+        "path": "src/artvision_blake_ghost_flea_cinema_v158.py",
+        "blob": "dffeb6dba596f62672fb3277c7b0c72a8bfe081b"
+      },
+      {
+        "path": "src/artvision_rebel_cinema_replacement_v153.py",
+        "blob": "4d4a9434d8710c5d68b12beecc7590accb780df3"
+      },
+      {
+        "path": "src/artvision_waterhouse_lady_shalott_cinema_v155.py",
+        "blob": "f626571548107fbf741179df0dc02a7e99ff97c7"
+      },
+      {
+        "path": "src/artvision_waterhouse_magic_circle_cinema_v158.py",
+        "blob": "12bb277758eb2be215c4bbc098c1fcab576678b8"
+      },
+      {
+        "path": "src/artvision_delacroix_sardanapalus_cinema_v168.py",
+        "blob": "5c5f25317ed4d29ab1730c03aa448b178c19928c"
+      }
+    ],
+    "function_comparison": "All seven fetched original_score() bodies identical by direct source inspection: deterministic NumPy sine pads, four chords, seven decaying notes, 32kHz mono WAV, 48s, fade in 1.5s, fade out 3.5s, no input samples or network.",
+    "local_test": {
+      "reconstructed_wav_sha256": "c1eb7daee30eebae9c366ebe5744c44b1ec200dfa7ea57205e7a96c8906cef49",
+      "aac_sha256": "ee095d8747f3e9aba2769817ec2abedb94f9748427ae96a9c334f58ddc23b2d5",
+      "confirmed_mp4_count": 5,
+      "decoded_sample_rate": 16000,
+      "full_zero_lag_samples": 768000,
+      "duration_s": 48,
+      "pearson": 0.9999953420956834,
+      "gain": 0.9993361670917025,
+      "relative_rms_error": 0.003121618950041881,
+      "last_window_44_to_46_zero_lag": 0.9999951700294155,
+      "report_sha256": "834957ce62c45620b5f60f67263432c5a7e9533425266d6d893aada5924bf0a0",
+      "method": "Reconstructed original_score in local sandbox (diagnostic WAV only), extracted AAC ADTS from five existing exact MP4s, decoded reference and one identical AAC stream to mono 16kHz, compared full waveform at zero lag; six 2s windows on each. All five AAC hashes identical. Raw unnormalized lag search is ambiguous on periodic/fading signal at 44s; full zero-lag test resolves this, not a sync defect."
+    },
+    "other_documented_matches": {
+      "scope": "Additional historical documentation, not new byte-level checks",
+      "paths": [
+        "docs/productions/2026-11-06-artvision-triumph-v192-real-frame-review.md",
+        "docs/productions/2026-11-07-artvision-blake-v202-v203-real-new-review-mp4s.md",
+        "docs/productions/2026-11-06-artvision-rebel-v196-real-frame-video-review.md",
+        "docs/productions/2026-11-07-artvision-rebel-room-v200-four-real-mp4-review.md",
+        "docs/productions/2026-11-08-artvision-triumph-v217-private-cinema-museum-review.md",
+        "docs/productions/2026-11-07-artvision-magic-circle-v210-v211-two-new-scenographic-mp4s.md"
+      ]
+    },
+    "conclusion": "Local procedural origin strongly evidenced. Does not itself establish legal ownership, territorial rights, artistic fit, full listening or absence of platform claims. Separate confirmed audio group from documented and possible matches. Current benchmark preference requires diversity and subject-specific fit, not a global shared soundtrack replacement. Preserve originals. Next: verify attribution/licensing and applicable baseline; decide per work whether original score is artistically suitable before gain-only or replacement test. No production modification or MP4 render.",
+    "paid_calls": 0,
+    "main_modified": false,
+    "master_modified": false,
+    "published": false
   }
 }
