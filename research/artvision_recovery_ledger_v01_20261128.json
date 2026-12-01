@@ -1134,5 +1134,129 @@
       "main_modified": false,
       "master_modified": false
     }
+  },
+  "editorial_review_20261201_ingres_glaucus_hesperides": {
+    "status": "NEW_DIRECT_PARTIAL_VISUAL_AND_TECHNICAL_EVIDENCE",
+    "source_rules": {
+      "AGENTS": "51625a14e4c03044607ff0f6cc4691076eff778d",
+      "START_HERE_GPT": "2599bb3f31751d0cbb74ac732abbe9c8c932a359",
+      "REGOLE_ATTIVE": "79402379d2461d338e49d09cf66f70d33d8a417d",
+      "editorial_rules": "9714a558511151479949eb656b11136b781b5336",
+      "AUDIO": "77e91bb55cd183611118d1065796ee92f0b01576",
+      "guard": "308089c7af308e85a86c7ff8a0f3a5a39864784d",
+      "guard_expected_agents": "69aa2c720d57e7d559cba2869d5ab3a80762095b",
+      "status": "RULE_SOURCE_REVIEW_REQUIRED; read-only evidence collection only; no repin"
+    },
+    "masters": [
+      {
+        "work": "Ingres V2A",
+        "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881",
+        "file": "Ingres_FullHD.mp4",
+        "package": "Ingres_Facebook_preflight.zip",
+        "crc": "PASS",
+        "full_decode": "PASS",
+        "lufs": -15.8,
+        "dbtp": -1.98,
+        "lra": 6.5,
+        "frames_s": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          10,
+          15,
+          20,
+          22,
+          25,
+          26.8
+        ],
+        "contact_sha256": "0d1203acb71ea91e543e401fda2d361e2835942da524892b556afd5fd909fcb7",
+        "cover_sha256": "176f741dd4ab888e34912ba106180f458413ade2bde27a36238e6c002e7a3ae7",
+        "caption_sha256": "8c4fcdf234db224f7be5563c31ff8d9942224a5efc85c97969640c4ebcf87e33",
+        "observed": [
+          "Artwork visible at 0s",
+          "3s and 25/26.8s title and artist coherent",
+          "0–5s similar dark composition, 7/10s notably dark details; legibility and hook concern not a mandatory remake",
+          "22–26.8s full artwork restored with dark matte and final title",
+          "Cover authentic-looking composition and correct title, artist line relatively small; original source pixels not independently compared",
+          "Facebook caption specific, source/music credit links and 4 hashtags present"
+        ],
+        "music": "Cylinder Two — Chris Zabriskie; documented, not listened",
+        "subtitles": "N/A Cinema",
+        "native_scan_receipt_prior_verified": "46561170028 NO_MATCH"
+      },
+      {
+        "work": "Glaucus V1",
+        "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6",
+        "file": "Glaucus_FullHD.mp4",
+        "package": "Glaucus_Facebook_preflight.zip",
+        "crc": "PASS",
+        "full_decode": "PASS",
+        "lufs": -16.24,
+        "dbtp": -1.97,
+        "lra": 7.9,
+        "frames_s": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          10,
+          15,
+          20,
+          29,
+          32,
+          33.8
+        ],
+        "contact_sha256": "0d3448b745346185f1a4df35a0e09e81701d860e5cf22af86ea28445560e2512",
+        "cover_sha256": "dcdd2f01740c4de22a6a22088ba07ac6556c7361f3885cd06e13ec796b0a1ddb",
+        "caption_sha256": "adbaa4d665274a154c343e547d3753d8d3cbd1ae8812b0b4e3717b31aaf4c799",
+        "observed": [
+          "0/1s face and rose garland, 3/5s detail, 7/10s male face, 15s pair, 20s statue",
+          "3s and 32/33.8s title and artist coherent",
+          "29s widening, 32s full painting and final title; dark matte",
+          "Cover same artwork, artist line relatively small; original source pixels not independently compared",
+          "Facebook caption specific, source/music credit links and 4 hashtags present"
+        ],
+        "music": "A Kind Of Hope — Scott Buckley; documented, not listened",
+        "subtitles": "N/A Cinema",
+        "native_scan_receipt_prior_verified": "46561170028 NO_MATCH"
+      }
+    ],
+    "hesperides_subtitles": {
+      "file": "Hesperides_V4_sottotitoli_6_lingue.zip",
+      "sha256": "ac6927487098e00d808d111ef9ba1e733565f8f44efa2a765a1bb1a2d3c8e0aa",
+      "crc": "PASS",
+      "locales": [
+        "de_DE",
+        "en_US",
+        "es_ES",
+        "fr_FR",
+        "it_IT",
+        "pt_BR"
+      ],
+      "cues": 108,
+      "max_lines": 2,
+      "max_line_chars": 42,
+      "max_cps": 20.11,
+      "all_times_equal": true,
+      "no_overlap": true,
+      "last_end_s": 65.24,
+      "scope": "Structural checks only; exact V4 player sync, translation review and native Meta readback not verified."
+    },
+    "cordelia_revised_srt": "Not recovered in current retrieval; preserve original and avoid duplicate regeneration",
+    "limitations": [
+      "11 sampled frames per master, not continuous vision; audio decoded/measured but not listened",
+      "Cover actual JPG inspected; no pixel-level source fidelity comparison or phone player review",
+      "Caption presence checked, museum facts and full rights not independently revalidated",
+      "No complete V2 score, no release authorization inferred"
+    ],
+    "decision": "Keep exact accepted masters; no remake based on partial evidence. Glaucus stronger sampled opening; optional title-size improvement is a hypothesis, not a validated universal rule.",
+    "paid_calls": 0,
+    "main_modified": false,
+    "master_modified": false,
+    "published": false,
+    "rendered": false
   }
 }
