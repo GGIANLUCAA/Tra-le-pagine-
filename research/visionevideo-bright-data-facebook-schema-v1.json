@@ -1,0 +1,345 @@
+{
+  "schema": "artvision-bright-data-facebook-schema-v1",
+  "date": "2026-12-01",
+  "source": {
+    "run": 46547150416,
+    "job": 142300796312,
+    "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46547150416/job/142300796312"
+  },
+  "scrapers": [
+    {
+      "dataset_id": "gd_lyclm3ey2q6rww027t",
+      "name": "Facebook - Reels by profile URL",
+      "method": "collect_by_url",
+      "input_fields": [
+        {
+          "name": "url",
+          "type": "url",
+          "required": true
+        },
+        {
+          "name": "num_of_posts",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "posts_to_not_include",
+          "type": "array",
+          "required": false
+        },
+        {
+          "name": "start_date",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "end_date",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "output_fields": [
+        {
+          "name": "url",
+          "description": "URL of the reel"
+        },
+        {
+          "name": "post_id",
+          "description": "Unique identifier for each Facebook reel"
+        },
+        {
+          "name": "user_url",
+          "description": "Unique identifier for each Facebook reel"
+        },
+        {
+          "name": "user_username_raw",
+          "description": "Username of the user who posted the content"
+        },
+        {
+          "name": "content",
+          "description": "Text or media content of the reel"
+        },
+        {
+          "name": "date_posted",
+          "description": "Date and time when the reel was published"
+        },
+        {
+          "name": "hashtags",
+          "description": "Hashtags used in the reel"
+        },
+        {
+          "name": "num_comments",
+          "description": "Number of comments on the post"
+        },
+        {
+          "name": "num_shares",
+          "description": "Number of shares of the post"
+        },
+        {
+          "name": "video_view_count",
+          "description": "The number of views"
+        },
+        {
+          "name": "likes",
+          "description": "The number of likes on the reel"
+        },
+        {
+          "name": "page_name",
+          "description": "Name of the Facebook page where the reel was published"
+        },
+        {
+          "name": "profile_id",
+          "description": "Unique identifier for the user's profile"
+        },
+        {
+          "name": "page_logo",
+          "description": "URL of the Logo of the Facebook page"
+        },
+        {
+          "name": "page_likes",
+          "description": "Number of likes on the Facebook page"
+        },
+        {
+          "name": "page_followers",
+          "description": "Number of followers of the Facebook page"
+        },
+        {
+          "name": "page_is_verified",
+          "description": "Verification status of the Facebook page"
+        },
+        {
+          "name": "thumbnail",
+          "description": "URL of the reel thumbnail"
+        },
+        {
+          "name": "external_link",
+          "description": "External link included in the reel"
+        },
+        {
+          "name": "page_url",
+          "description": "Web address of the Facebook page"
+        },
+        {
+          "name": "header_image",
+          "description": "URL of the header image of the Facebook page"
+        },
+        {
+          "name": "avatar_image_url",
+          "description": "The URL of the avatar image of the Facebook page"
+        },
+        {
+          "name": "profile_handle",
+          "description": "The handle or username of the Facebook page"
+        },
+        {
+          "name": "shortcode",
+          "description": "The shortcode of the post URL"
+        },
+        {
+          "name": "length",
+          "description": "Length of the reel"
+        },
+        {
+          "name": "audio",
+          "description": "Audio of the reel"
+        },
+        {
+          "name": "video_url",
+          "description": "The Reel video URL"
+        }
+      ]
+    },
+    {
+      "dataset_id": "gd_lyclm1571iy3mv57zw",
+      "name": "Facebook - Posts by post URL",
+      "method": "collect_by_url",
+      "input_fields": [
+        {
+          "name": "url",
+          "type": "url",
+          "required": true
+        }
+      ],
+      "output_fields": [
+        {
+          "name": "url",
+          "description": "URL"
+        },
+        {
+          "name": "post_id",
+          "description": "Unique identifier for each Facebook post"
+        },
+        {
+          "name": "user_url",
+          "description": "Unique identifier for each Facebook post"
+        },
+        {
+          "name": "user_username_raw",
+          "description": "Username of the user who posted the content"
+        },
+        {
+          "name": "content",
+          "description": "Text or media content of the post"
+        },
+        {
+          "name": "date_posted",
+          "description": "Date and time when the post was published"
+        },
+        {
+          "name": "hashtags",
+          "description": "Hashtags used in the post"
+        },
+        {
+          "name": "num_comments",
+          "description": "Number of comments on the post"
+        },
+        {
+          "name": "num_shares",
+          "description": "Number of shares of the post"
+        },
+        {
+          "name": "num_likes_type",
+          "description": "Type of likes received (e.g., reactions, thumbs-up)"
+        },
+        {
+          "name": "profile_id",
+          "description": "Unique identifier for the user's profile"
+        },
+        {
+          "name": "page_logo",
+          "description": "Logo of the Facebook page"
+        },
+        {
+          "name": "page_likes",
+          "description": "Number of likes on the Facebook page"
+        },
+        {
+          "name": "page_followers",
+          "description": "Number of followers of the Facebook page"
+        },
+        {
+          "name": "page_is_verified",
+          "description": "Verification status of the Facebook page"
+        },
+        {
+          "name": "original_post",
+          "description": "Indicates if the post is original or a repost"
+        },
+        {
+          "name": "attachments",
+          "description": "Attachments"
+        },
+        {
+          "name": "post_external_link",
+          "description": "External link included in the post"
+        },
+        {
+          "name": "post_external_title",
+          "description": "Title of the external link"
+        },
+        {
+          "name": "page_url",
+          "description": "Web address of the Facebook page"
+        },
+        {
+          "name": "header_image",
+          "description": "Header image of the Facebook page"
+        },
+        {
+          "name": "avatar_image_url",
+          "description": "The URL of the avatar image of the Facebook page"
+        },
+        {
+          "name": "profile_handle",
+          "description": "The handle or username of the Facebook page"
+        },
+        {
+          "name": "has_handshake",
+          "description": "Indicates if the post has a handshake"
+        },
+        {
+          "name": "is_sponsored",
+          "description": "Indicates whether the post is sponsored or not"
+        },
+        {
+          "name": "sponsor_name",
+          "description": "The name of the sponsor if the post is sponsored"
+        },
+        {
+          "name": "shortcode",
+          "description": "The shortcode of the post URL"
+        },
+        {
+          "name": "video_view_count",
+          "description": "The number of views if the post contains a video"
+        },
+        {
+          "name": "likes",
+          "description": "The number of likes on the post"
+        },
+        {
+          "name": "post_image",
+          "description": "post image url if exists"
+        },
+        {
+          "name": "post_type",
+          "description": "The type of the post"
+        },
+        {
+          "name": "user_handle",
+          "description": "User handle"
+        },
+        {
+          "name": "play_count",
+          "description": "Play count"
+        },
+        {
+          "name": "video_title",
+          "description": "Video title"
+        },
+        {
+          "name": "marketplace_price",
+          "description": "Price of the item from market place. This value is relevant for marketplace items that were shared in groups."
+        },
+        {
+          "name": "delegate_page_id",
+          "description": "ID of the page delegated as “responsible for this Page”"
+        },
+        {
+          "name": "marketplace_is_sold",
+          "description": "Indicates whether the product has been sold, applicable only to marketplace posts"
+        },
+        {
+          "name": "comments",
+          "description": "Comments of the post"
+        }
+      ]
+    }
+  ],
+  "pilot": {
+    "status": "HOLD_BALANCE_UNVERIFIED",
+    "operation": "run_scraper",
+    "arguments": {
+      "dataset_id": "gd_lyclm3ey2q6rww027t",
+      "method": "collect_by_url",
+      "input": [
+        {
+          "url": "https://www.facebook.com/61590894236437",
+          "num_of_posts": 2
+        }
+      ]
+    },
+    "purpose": "Validate field semantics and missing values on two recent public competitor reels, compare canonical IDs to Apify index before preserving as dated new observation.",
+    "requested_max_records": 2,
+    "hard_cost_cap_provider_verified": false,
+    "credits_authorized": true,
+    "monetary_spend_authorized": false,
+    "stop": "Do not run until zero-charge eligibility and available credit or no deposited funds verified; no blind retries. Actual row cap behavior not yet tested. No personal comments, raw media or signed URLs stored."
+  },
+  "billing": {
+    "last_verified": "403 PERMISSIONS for free-tier and balance endpoints",
+    "official_product": "https://brightdata.com/products/web-scraper/facebook",
+    "note": "Facebook scraper advertised 5000 monthly free credits; continues at PAYG when deposited funds exist after exhaustion. Account balance not readable using current token."
+  },
+  "collection_calls": 0
+}
