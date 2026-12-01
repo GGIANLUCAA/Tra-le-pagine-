@@ -1,0 +1,71 @@
+name: ArtVision - recover three exact private candidates
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-top30-private-recovery-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rank: 14
+            run_id: 45428881031
+            artifact: ARTVISION_AHINORA_SINGLE_V1_ANDROID
+          - rank: 25
+            run_id: 45428034858
+            artifact: ARTVISION_LEIGHTON_HESPERIDES_CRITICO_V375_LH_FULLHD_PRIVATE
+          - rank: 28
+            run_id: 45438403238
+            artifact: ARTVISION_REFUGEES_SINGLE_V1_ANDROID
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RANK: ${{ matrix.rank }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover existing artifact, hash-bind exact MP4, no upload
+        run: |
+          gh run download ${{ matrix.run_id }} --name ${{ matrix.artifact }} --dir review
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -u - <<'PY'
+          import json,os,hashlib,zipfile,tempfile,shutil
+          from pathlib import Path
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          rank=int(os.environ["RANK"])
+          item=next(x for x in json.load(open("research/artvision-top30-audit-20261201.json"))["items"] if x["rank"]==rank)
+          expected=item["private_delivery"]["sha256"]
+          limit=100*1024*1024
+          def digest(p):
+              h=hashlib.sha256()
+              with p.open("rb") as f:
+                  for b in iter(lambda:f.read(1024*1024),b""):h.update(b)
+              return h.hexdigest()
+          with tempfile.TemporaryDirectory() as td:
+              out=Path(td)/"candidate.mp4"
+              found=None
+              for p in Path("review").rglob("*"):
+                  if not p.is_file():continue
+                  if p.suffix.lower()==".mp4" and p.stat().st_size<=limit and digest(p)==expected:
+                      found=p;break
+                  if p.suffix.lower()==".zip" and p.stat().st_size<=300*1024*1024:
+                      with zipfile.ZipFile(p) as z:
+                          for m in z.infolist():
+                              if not m.filename.lower().endswith(".mp4") or not 0<m.file_size<=limit:continue
+                              with z.open(m) as r,out.open("wb") as w:shutil.copyfileobj(r,w)
+                              if digest(out)==expected:found=out;break
+                      if found:break
+              if not found:
+                  print("PRIVATE_HOLD",json.dumps({"rank":rank,"reason":"EXACT_SHA_NOT_FOUND"}));raise SystemExit(1)
+              try:
+                  info=analyze_media(found)
+                  print("PRIVATE_RESULT",json.dumps({"rank":rank,"sha256":expected,"bytes":found.stat().st_size,"technical":info,"artistic_review":"PENDING","rights":"PENDING","publication":"HOLD"}))
+              except Exception as e:
+                  print("PRIVATE_HOLD",json.dumps({"rank":rank,"reason":type(e).__name__}));raise SystemExit(1)
+          PY
