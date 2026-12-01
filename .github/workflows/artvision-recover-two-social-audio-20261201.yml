@@ -1,0 +1,121 @@
+name: ArtVision | recover existing corrected social masters
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-recover-two-social-audio-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-social-private-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover immutable source artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p recovery
+          for pair in 14677358450:source0 14678270161:source3 15239118495:music; do
+            id=${pair%:*}; name=${pair#*:}
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > "recovery/$name.zip"
+          done
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - name: Prefer exact existing corrected copy; otherwise restore soundtrack only
+        run: |
+          python3 - <<'PY'
+          import hashlib,io,json,os,re,subprocess,zipfile
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,stage,require,sha
+          root=Path('recovery')
+          specs={
+              'wild-hunt-of-odin':{'rank':7,'source':'6af9bc7eeae1dab7290f0eeac74748005227b18b997979b8f297b42713726d02','corrected':'15d1abe0e118c92aebf357160ae248deefb2e66e15cc169a1bab502d02f3ede7','music':'fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da','start':70,'duration':53.3,'fadein':0.22,'fadeout':2.3,'music_title':'The Long Dark — Scott Buckley','license':'CC BY 4.0','source_url':'https://www.scottbuckley.com.au/library/the-long-dark/'},
+              'princess-tarakanova':{'rank':6,'source':'14a03bd3a6652f8f2594e0b733f47a3e901732fcc6b02eb3e227a0d11c075121','corrected':'47298878a64e3610f91c04b9a9fa2bcc51cf54fa10ca7a206a0c734c5dab6f8e','music':'fc4fdb9c1df40d008133f8d83ef69ee231986120627485edfedc3f06c169d632','start':27,'duration':51.9,'fadein':0.45,'fadeout':3.2,'music_title':'Nocturne op. 62 no. 1 — Chopin, Olga Gurevich','license':'CC0','source_url':'https://commons.wikimedia.org/wiki/File:Frederic_Chopin_-_nocturne_no._1_in_b_major,_op._62.oga'}
+          }
+          q=json.loads(Path('research/visionevideo-next10-selection-20261201.json').read_text())
+          wanted={s[k] for s in specs.values() for k in ('source','corrected','music')}
+          found={}
+          def inspect(z,depth=0):
+              require(depth<=3,'ZIP_DEPTH')
+              for member in z.infolist():
+                  suffix=Path(member.filename).suffix.lower()
+                  if member.is_dir() or suffix not in ('.zip','.mp4','.mp3','.oga','.ogg','.wav','.m4a','.aac','.flac'):continue
+                  require(member.file_size<=200*1024*1024,'MEMBER_LIMIT')
+                  data=z.read(member)
+                  if suffix=='.zip':
+                      with zipfile.ZipFile(io.BytesIO(data)) as zz:inspect(zz,depth+1)
+                  else:
+                      h=sha(data)
+                      if h in wanted:
+                          dest=root/(h+suffix)
+                          if not dest.exists():dest.write_bytes(data)
+                          found[h]=dest
+          for name in ('source0','source3','music'):
+              with zipfile.ZipFile(root/(name+'.zip')) as z:inspect(z)
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          def run(args):
+              p=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=180,check=True)
+              return p.stdout.decode(errors='replace'),p.stderr.decode(errors='replace')
+          def video_hash(p):
+              a,_=run(['ffmpeg','-nostdin','-v','error','-i',str(p),'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-'])
+              return a.strip().removeprefix('SHA256=')
+          report={'meta_writes':0,'new_video_generation':False,'release_eligible':False,'works':{}}
+          for work,s in specs.items():
+              entry=next(x for x in q['entries'] if x['audit_rank']==s['rank'])
+              require(entry['release']=='HOLD' and entry['reference_sha256']==s['source'],'SOURCE_QUEUE_MISMATCH')
+              require(s['source'] in found and s['music'] in found,'EXACT_SOURCE_OR_TRACK_MISSING')
+              src=found[s['source']]
+              original_video=video_hash(src)
+              # Check content-addressed private copy first; never regenerate if present.
+              key='objects/facebook-staging/verified/'+work+'/'+s['corrected']+'.mp4'
+              st,data=api.request(key,limit=20*1024*1024)
+              if st==200:
+                  require(sha(data)==s['corrected'],'EXISTING_CORRECTED_HASH')
+                  out=root/(work+'.mp4');out.write_bytes(data);mode='EXISTING_PRIVATE_EXACT'
+              elif s['corrected'] in found:
+                  require(st==404,'UNKNOWN_EXISTING_OBJECT')
+                  out=found[s['corrected']];mode='RECOVERED_EXACT_ARCHIVED'
+              else:
+                  require(st==404,'UNKNOWN_EXISTING_OBJECT')
+                  # Prior corrected export exists only in historical review notes.
+                  # Restore from exact original source and same documented music.
+                  # Video bitstream copied, no frame generation or video encoding.
+                  out=root/(work+'_audio_restored.mp4')
+                  d=s['duration']
+                  filt=f"atrim=start=0:end={d},asetpts=PTS-STARTPTS,afade=t=in:st=0:d={s['fadein']},afade=t=out:st={d-s['fadeout']}:d={s['fadeout']},loudnorm=I=-15:TP=-2.5:LRA=9,aresample=48000"
+                  run(['ffmpeg','-nostdin','-v','error','-i',str(src),'-ss',str(s['start']),'-i',str(found[s['music']]),'-map','0:v:0','-map','1:a:0','-c:v','copy','-af',filt,'-c:a','aac','-b:a','192k','-ac','2','-ar','48000','-t',str(d),'-movflags','+faststart',str(out)])
+                  mode='AUDIO_ONLY_RESTORATION_NEW_HASH'
+              require(video_hash(out)==original_video,'VIDEO_BITSTREAM_CHANGED')
+              run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(out),'-map','0:v:0','-map','0:a:0','-f','null','-'])
+              meta,_=run(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(out)])
+              m=json.loads(meta);a=next(x for x in m['streams'] if x['codec_type']=='audio');v=next(x for x in m['streams'] if x['codec_type']=='video')
+              require(abs(float(m['format']['duration'])-s['duration'])<0.25,'DURATION_CHANGED')
+              _,meter=run(['ffmpeg','-nostdin','-hide_banner','-i',str(out),'-map','0:a:0','-af','loudnorm=I=-16:TP=-2:LRA=9:print_format=json','-f','null','-'])
+              j=json.loads(re.findall(r'\{[^{}]*"input_i"[^{}]*\}',meter,re.S)[-1])
+              h=sha(out.read_bytes());stage_result=stage(api,out.read_bytes(),work,h,out.stat().st_size,True)
+              report['works'][work]={'mode':mode,'historical_corrected_sha_matches':h==s['corrected'],'original_source_sha256':s['source'],'historical_corrected_sha256':s['corrected'],'output_sha256':h,'video_stream_sha256':original_video,'video_stream_unchanged':True,'audio_source_sha256':s['music'],'music':s['music_title'],'license':s['license'],'license_source':s['source_url'],'duration':float(m['format']['duration']),'width':v['width'],'height':v['height'],'audio_channels':a['channels'],'full_decode':True,'lufs':float(j['input_i']),'peak_dbtp':float(j['input_tp']),'lra':float(j['input_lra']),'private_stage':stage_result,'human_audiovisual_review':False,'rights_final_verified':False,'release_eligible':False}
+              Path('recovery/'+work+'_QA.json').write_text(json.dumps(report['works'][work],indent=2))
+              print('RECOVERY',json.dumps(report['works'][work]),flush=True)
+          Path('recovery/summary.json').write_text(json.dumps(report,indent=2))
+          print('RECOVERY_SUMMARY',json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_EXISTING_SOCIAL_AUDIO_RECOVERY_20261201
+          path: |
+            recovery/*_QA.json
+            recovery/summary.json
+            recovery/*_audio_restored.mp4
+          if-no-files-found: ignore
+          retention-days: 7
