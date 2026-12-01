@@ -1,0 +1,116 @@
+name: ArtMotion - painted texture fidelity comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-fidelity-comparison-20261201.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: vidu-chatgpt-gateway-single-provider-billable-post
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install and verify tools BEFORE spending
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install pillow
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+          python -m unittest discover -s tests -p test_vidu_project_gateway_v1.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46703866227
+          name: ARTMOTION_DEGAS_SOURCE_PREFLIGHT
+          path: originals
+      - name: Generate two distinct controlled tests using prepaid credits only
+        run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, base64, time, subprocess, urllib.request, re
+          from PIL import Image,ImageDraw,ImageOps
+          from src import vidu_project_gateway_v1 as g
+          root=pathlib.Path('output/artmotion_fidelity');root.mkdir(parents=True,exist_ok=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def dump(p,d):p.write_text(json.dumps(d,indent=2))
+          assert pathlib.Path('docs/ARTMOTION_VIDU_OWNER_MANDATE_20261201.md').is_file()
+          src=pathlib.Path('originals/436140_original.jpg')
+          original_sha='5ac2f48ac08bb167a253fb7e7fcd1376572ac6e32a5cd0855003d0353640b973'
+          if sha(src.read_bytes())!=original_sha:raise SystemExit('HOLD_SOURCE_SHA')
+          manifest=json.loads(pathlib.Path('originals/sources.json').read_text())
+          if not any(r.get('sha256')==original_sha and 'public domain' in r.get('rights','').lower() for r in manifest):raise SystemExit('HOLD_SOURCE_RIGHTS')
+          im=Image.open(src).convert('RGB')
+          crop=im.crop((525,48,2721,3952))
+          prompt=("The supplied image is a finished original Edgar Degas pastel painting, not a photograph or illustration to redraw. Keep its exact pigment grain, rough pastel marks, soft unfinished contours, shadows, color relationships and dark background unchanged throughout. The front dancer gently shifts her weight and adjusts the existing tutu with one restrained hand movement, the dancer behind briefly moves her existing hand near her hair. Cloth responds subtly. The painted marks move with the figures; never replace the pastel strokes with clean digital surfaces. Locked camera, fixed framing, no zoom, no new details or objects, no face restoration, no smooth skin, no photographic lighting. Return to the original pose naturally by the end, one continuous shot.")
+          specs=[('q2-first','viduq2-pro-fast','720p','/ent/v2/img2video',16,720,1280),('q3-anchored','viduq3-pro','1080p','/ent/v2/start-end2video',120,1080,1920)]
+          results=[]
+          for key,model,res,route,cost,w,h in specs:
+              directory=root/key;directory.mkdir(exist_ok=True)
+              source=directory/'SOURCE.png'
+              crop.resize((w,h),Image.Resampling.LANCZOS).save(source)
+              b=source.read_bytes()
+              if not 10000<=len(b)<9500000:raise SystemExit('HOLD_SOURCE_SIZE')
+              plan={'series':'artmotion','key':key,'artwork':'Dancers, Pink and Green','source_url':'https://www.metmuseum.org/art/collection/search/436140','source_sha256':original_sha,'crop_sha256':sha(b),'crop_box':[525,48,2721,3952],'model':model,'resolution':res,'duration':5,'route':route,'audio':False,'off_peak':False,'max_credits':cost,'prompt':prompt,'authorization':'standing_prepaid_artmotion_owner_20261201','artistic_qa':'PENDING','rights':'Met Open Access public domain'}
+              dump(directory/'PLAN.json',plan)
+              fp=sha(json.dumps(plan,sort_keys=True).encode())
+              request_id='artmotion-fidelity-'+fp[:28]
+              # Same global concurrency group, one paid POST per unique content-addressed plan.
+              rows=g.credit_rows()
+              if not any(r['type']=='metered' and r['remaining']>=cost for r in rows):raise SystemExit('HOLD_PREPAID_BALANCE')
+              ledger={'status':'reserved_before_paid_post','paid_post_count':0,'max_credits':cost,'model':model,'seconds':5,'source_sha256':sha(b),'plan_sha256':fp,'authorization':'standing_prepaid_artmotion_owner_20261201','created_unix':int(time.time()),'color_reveal_first_second':False}
+              g.ledger_create(request_id,ledger)
+              uri='data:image/png;base64,'+base64.b64encode(b).decode()
+              body={'model':model,'images':[uri] if key=='q2-first' else [uri,uri],'prompt':prompt,'duration':5,'resolution':res,'audio':False,'off_peak':False,'is_rec':False,'payload':request_id}
+              try:reply=g.provider(route,body,'POST',75)
+              except Exception as e:
+                  ledger.update(status='submission_unknown_NO_PAID_RETRY',paid_post_count=1,exception_type=type(e).__name__)
+                  g.ledger_update(request_id,ledger);raise SystemExit('HOLD_UNKNOWN_SUBMIT_NO_RETRY')
+              task=str(reply.get('task_id') or '')
+              ledger.update(status='accepted' if task else 'missing_task_id_NO_RETRY',paid_post_count=1,task_id=task,provider_reported_credits=reply.get('credits'))
+              g.ledger_update(request_id,ledger)
+              print('FIDELITY_SUBMITTED',key,task,'credits',reply.get('credits'))
+              if not re.fullmatch(r'[A-Za-z0-9_-]{8,120}',task) or type(reply.get('credits')) is not int or not 0<=reply['credits']<=cost:raise SystemExit('HOLD_BILLING_OR_ID')
+              for _ in range(50):
+                  time.sleep(8)
+                  try:state=g.provider('/ent/v2/tasks/'+task+'/creations',timeout=30)
+                  except Exception:continue
+                  if state.get('state') in ('success','failed','cancelled'):break
+              else:
+                  ledger['status']='pending_collect';g.ledger_update(request_id,ledger);raise SystemExit('HOLD_PENDING_TASK_NO_RETRY')
+              if state.get('state')!='success':
+                  ledger['status']=state.get('state');g.ledger_update(request_id,ledger);raise SystemExit('HOLD_PROVIDER_FAILURE')
+              url=state['creations'][0]['url']
+              if not url.startswith('https://'):raise SystemExit('HOLD_OUTPUT_URL')
+              p=directory/'ORIGINAL.mp4'
+              with urllib.request.urlopen(url,timeout=90) as f,p.open('wb') as o:
+                  while chunk:=f.read(1048576):
+                      o.write(chunk)
+                      if o.tell()>100_000_000:raise SystemExit('HOLD_OUTPUT_SIZE')
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
+              probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)]))
+              v=next(x for x in probe['streams'] if x['codec_type']=='video')
+              if (v['width'],v['height'])!=(w,h) or not 4.5<=float(probe['format']['duration'])<=5.7:raise SystemExit('HOLD_UNEXPECTED_VIDEO')
+              ledger.update(status='video_collected',original_sha256=sha(p.read_bytes()),technical_qa='PASS',artistic_qa='PENDING')
+              g.ledger_update(request_id,ledger)
+              result={'key':key,'task_id':task,'credits':reply['credits'],'sha256':ledger['original_sha256'],'status':'TECHNICAL_PASS_ARTISTIC_REVIEW_PENDING'}
+              dump(directory/'RESULT.json',result);results.append(result);dump(root/'INDEX.json',results)
+              print('FIDELITY_COLLECTED',key,ledger['original_sha256'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_FIDELITY_COMPARISON
+          path: output/artmotion_fidelity/
+          retention-days: 90
