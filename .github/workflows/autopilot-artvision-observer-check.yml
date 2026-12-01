@@ -1,0 +1,41 @@
+name: AutoPilot ArtVision observation bridge
+on:
+  push:
+    branches:
+      - feature/autopilot-free-pilot-20261128
+    paths:
+      - '.github/workflows/autopilot-artvision-observer-check.yml'
+      - 'src/autopilot_artvision_observer_v1.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: autopilot-artvision-observer-check
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            src/autopilot_artvision_observer_v1.py
+            src/autopilot_cloudflare_advisor_v1.py
+            src/autopilot_free_pilot_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Validate and observe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 src/autopilot_free_pilot_v1.py
+          python3 src/autopilot_cloudflare_advisor_v1.py --selftest
+          python3 src/autopilot_artvision_observer_v1.py
+      - name: Preserve observation report and ledger
+        uses: actions/upload-artifact@v4
+        with:
+          name: autopilot-artvision-observations
+          path: autopilot-observation-output/
+          if-no-files-found: error
+          retention-days: 7
