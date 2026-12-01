@@ -4,7 +4,7 @@
   "source_catalog": "data/archivio-generale/catalogo_sito.json",
   "source_blob": "5b22e211b8f4d63404ba858505763e4ad347d79f",
   "source_checked_at": "2026-12-01T01:50:24+00:00",
-  "stage": "MEDIA_RUN_COMPLETE_REVIEW_PENDING",
+  "stage": "RECOVERY_TECHNICAL_RESULTS_EDITORIAL_RIGHTS_PENDING",
   "criteria": "Preliminary editorial potential, not measured viral probability. One version per work. No publish/rerender.",
   "items": [
     {
@@ -51,6 +51,12 @@
       "technical_audit": {
         "rank": 1,
         "reason": "HTTPError"
+      },
+      "recovery_audit": {
+        "rank": 1,
+        "reason": "ALREADY_PUBLISHED",
+        "run_id": 46580117636,
+        "job_id": 142412241471
       }
     },
     {
@@ -73,14 +79,125 @@
         "identity_evidence": "nessuna",
         "url": "https://video-library-studio.600led.workers.dev/video/ARTVISION_FUSELI_L_INCUBO_CRITICO_V3_DIRECTORS_CUT.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 2,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 2,
+        "sha256": "191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2",
+        "bytes": 10164829,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 1080,
+          "height": 1920,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 86,
+          "lufs": -20.61,
+          "peak": -4.41,
+          "lra": 3,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 1.38,
+          "quiet_intervals": [
+            [
+              1.526,
+              2.517
+            ],
+            [
+              5.165,
+              6.181
+            ],
+            [
+              10.664,
+              12.03
+            ],
+            [
+              22.673,
+              23.849
+            ],
+            [
+              25.696,
+              26.236
+            ],
+            [
+              30.297,
+              30.924
+            ],
+            [
+              35.48,
+              36.219
+            ],
+            [
+              43.859,
+              44.361
+            ],
+            [
+              47.851,
+              49.108
+            ],
+            [
+              61.124,
+              62.503
+            ],
+            [
+              70.483,
+              71.401
+            ],
+            [
+              74.692,
+              75.676
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "6f1a71fa6ef8166dd9e9ee9ee07fe5048158663168c99c7953344e1465d259e1"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "b77c96cd17ab4b187cd28af7c9281d1f3df4e7d6a949cac995cd4a936ed97ba0"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "220584183c1cc218f1a447bf490f21846108190f4fc792e0c0abbfb52624a8a1"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "75ab0e9045fdfbf16b6c2cedebbdf3cb97a134e8c269c2929760a08e25c9dd49"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "eda39adc1890077046782fcdfe520b3860d8078d12fcfe3f1c73606e43dc6cd6"
+          },
+          {
+            "t": 85,
+            "decoded": true,
+            "sha256": "fbec8f13faae372d86738d499a1d52ed0b556a9345ccacbb193869a37858a607"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241471
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW"
+      ]
     },
     {
       "rank": 3,
@@ -102,14 +219,93 @@
         "identity_evidence": "indizio_solo_artista",
         "url": "https://video-library-studio.600led.workers.dev/video/OFELIA_CRITICO_FINAL.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 3,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 3,
+        "sha256": "5551de1442f22e4f8e33cfcab44563957f21d32aa7ddef5d76a2e45549786442",
+        "bytes": 43639660,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 1080,
+          "height": 1920,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 69.05,
+          "lufs": -22.35,
+          "peak": -2.09,
+          "lra": 5.7,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 1.712,
+          "quiet_intervals": [
+            [
+              1.944,
+              2.835
+            ],
+            [
+              6.984,
+              7.754
+            ],
+            [
+              9.172,
+              10.885
+            ],
+            [
+              24.162,
+              24.753
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "e4a1380453ada6f9fe763aab31e9d391734b1c89fb7dc5a3ae2c0f6c295c7de5"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "749b9ba1b04013bfef40d591db3efcb69b54bc10fc6199773e47a2c9afe0d5e4"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "101e450fdcca5345bef9045214a2640c7bf07364bd431ac079c947b735042f35"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "e85d3c726226e6b0c38b38ed0462b6b2622aa4c026fe239d4e6ff33e5b19581d"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "e5d26b8e6b20161437226d49aa575fd85bd208315625bde567cf6dcc8c0ce734"
+          },
+          {
+            "t": 68.05,
+            "decoded": true,
+            "sha256": "872ef244c5bcd74fdd3d3465eead3a179ed5311fbec13c16f444503e6e4652de"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241471
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW"
+      ]
     },
     {
       "rank": 4,
@@ -156,6 +352,12 @@
       "technical_audit": {
         "rank": 4,
         "reason": "HTTPError"
+      },
+      "recovery_audit": {
+        "rank": 4,
+        "reason": "ALREADY_PUBLISHED",
+        "run_id": 46580117636,
+        "job_id": 142412241471
       }
     },
     {
@@ -179,14 +381,76 @@
         "identity_evidence": "indizio_solo_artista",
         "url": "https://video-library-studio.600led.workers.dev/video/MALCZEWSKI_CRITICO_STANDARD_V111_ANDROID_REVIEW.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 5,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 5,
+        "sha256": "be5fca2d01fdb7e8584ebf1319a16f35b04420412d0ea9de6a38114bc997412b",
+        "bytes": 9292892,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 89.1,
+          "lufs": -24.44,
+          "peak": -6.53,
+          "lra": 5.7,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "b90aecf83fec764bf26aaf8cd78054f74280ae6829af6c96f255f84350183151"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "52a93f3306bb54e884908a4497d0abd4bec8268acda9a81b53fe2927b3a3cb45"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "59bb901a6e15364f2c9634b8e4ed94c7be9542fcffb9e48d9a98cd093bafb79d"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "937aa289a470b4f299be5a515b0f9f705be8a97e3950932c51b3c967f5fc3ea0"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "8d9132071a0951aa16e7ba456001a0ffb63b77f60a5fffc15bf2fd55a1dd9967"
+          },
+          {
+            "t": 88.1,
+            "decoded": true,
+            "sha256": "fbf7a9cd37046bcd3008b2ab31ff20658ffe653cc4ed0c21aa9fddb79f3f01ef"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241471
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW"
+      ]
     },
     {
       "rank": 6,
@@ -207,14 +471,76 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/04_PRINCESS_TARAKANOVA_ARTVISION_REEL.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 6,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 6,
+        "sha256": "14a03bd3a6652f8f2594e0b733f47a3e901732fcc6b02eb3e227a0d11c075121",
+        "bytes": 14030951,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 51.9,
+          "lufs": -14.99,
+          "peak": -1.29,
+          "lra": 7.5,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "0d477f58042d5598e1f85260a4af1f1a02aa343bbea373fd188691d7665e990d"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "2dfccfa78d80b5068ecfe61a99e12ff5353d417a1eaf5ccce8ab736c178c7c36"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "eae07b9f74ccce1d02251a3e1a7bccda830d5fa131ac0d17a279c69ce44a1115"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "29508b5aa2ab6d1787aedab2133d2e25c6199d7b2da27e36a14b1186e448ec1a"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "e5873b80dbd3a8f12cfb4f90a6671fdee35daca750ef4b046f79bdebbcc5a162"
+          },
+          {
+            "t": 50.9,
+            "decoded": true,
+            "sha256": "f6aa20f6cf81995210331dbce80c9d35cd318e9725883dacbad9d51c0486d1c8"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241471
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 7,
@@ -236,14 +562,76 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 7,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 7,
+        "sha256": "6af9bc7eeae1dab7290f0eeac74748005227b18b997979b8f297b42713726d02",
+        "bytes": 5949360,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 53.3,
+          "lufs": -14.5,
+          "peak": -1.37,
+          "lra": 5.4,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "f56987a0f0b0ac9eaea6ff9b76945eeee46865bebeb3587a2fd8bd6be8e6cf03"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "e451ca1b39926ed849271b161565fed83c88fc7011e68a42d3ac88b7d17c769f"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "2bed5191289695c3e591d042d040b6f5d23d4641b4ea19cf8655be9a8881e8df"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "2cddc439dc96781e7b9d530c83693185749ed066769fcbe5bae1d7c55a1e857e"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "53d1140df774f70aee9c57f3e26fec645aa85c4fcb9c2e6a3eae0f9ec3a1e3a2"
+          },
+          {
+            "t": 52.3,
+            "decoded": true,
+            "sha256": "9cf8a0b4f7490510aff8e4598115939943fd037400841dc82eaee3a0570a57b9"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241471
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 8,
@@ -265,14 +653,102 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/BLAKE_THE_GHOST_OF_A_FLEA_CRITICO_STANDARD_V159_REVIEW.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 8,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 8,
+        "sha256": "579217cee4eb80d43296e7ac52f62c6ed355c5b479bfea89fe4cb37edd222bcb",
+        "bytes": 12044640,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 135.45,
+          "lufs": -23.64,
+          "peak": -5.63,
+          "lra": 5.7,
+          "opening_quiet_seconds": 3.568,
+          "longest_quiet_seconds": 3.568,
+          "quiet_intervals": [
+            [
+              0,
+              3.568
+            ],
+            [
+              33.782,
+              34.399
+            ],
+            [
+              102.041,
+              103.125
+            ],
+            [
+              107.647,
+              108.196
+            ],
+            [
+              118.664,
+              119.273
+            ],
+            [
+              133.645,
+              135.45
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "f2724aca4d58088303f671c43c984c8554ee994f76287186878e314b32329a81"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "c0800d270ec7f28387b831cbd02d95dc8db12f2c34a4edbcfd449b0aad924ac5"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "188a9a1f3ac15ce546921130375030c8b5645eac8a6d590749427641a396bfc6"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "fe1cb1ff073cf4ce18ed34fd3bcae380a83064f27d2270a4e3bc561aa273bc97"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "6d0ef80082009c433a0572babdae730d825564c66fbae351bc235a193bbb2eaa"
+          },
+          {
+            "t": 134.45,
+            "decoded": true,
+            "sha256": "f1ee253dab4f2a1b0956643211ccf6d852e0268bec92c9e7a383e2b7ac6e836a"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241471
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW",
+        "OPENING_QUIET_REVIEW"
+      ]
     },
     {
       "rank": 9,
@@ -293,14 +769,102 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/WATERHOUSE_THE_LADY_OF_SHALOTT_CRITICO_STANDARD_V156_REVIEW.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 9,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 9,
+        "sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028",
+        "bytes": 8592255,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 113.35,
+          "lufs": -25.24,
+          "peak": -5.85,
+          "lra": 4.5,
+          "opening_quiet_seconds": 3.6,
+          "longest_quiet_seconds": 3.6,
+          "quiet_intervals": [
+            [
+              0,
+              3.6
+            ],
+            [
+              6.765,
+              7.284
+            ],
+            [
+              85.507,
+              86.016
+            ],
+            [
+              92.171,
+              92.923
+            ],
+            [
+              96.802,
+              97.61
+            ],
+            [
+              111.713,
+              113.35
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "0c96775b09d65b5b6e275c14f1b0b03f56c4f95682e847d9089c5ce3a20b8ce9"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "3439196368a9a73d6237422d7819e22f606cd6c737f98241318754591ee6b62c"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "36cd935ff3fb94a6a415d5c45f44603049059cd214bbebc2279763419183d94b"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "a35ca7fa7424ffcf2797927c675b6069edfc815790c906a98e058a88f8df537d"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "d599758f2842fe21e150d020aec80916ba4bbfb358dd2b622f94591ba611a752"
+          },
+          {
+            "t": 112.35,
+            "decoded": true,
+            "sha256": "55b73ad5f4c18092e32bde345cdb83198b60e17d9b1ee9f7c67c24834aa8aa48"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241471
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW",
+        "OPENING_QUIET_REVIEW"
+      ]
     },
     {
       "rank": 10,
@@ -322,14 +886,94 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/WATERHOUSE_THE_MAGIC_CIRCLE_CRITICO_STANDARD_V159_REVIEW.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 10,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 10,
+        "sha256": "aa3931949b31ace5ff021c6d3f92e8f8d0cc2c05aecbfe8c0bf1b062fa4e57e3",
+        "bytes": 25990556,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 1080,
+          "height": 1920,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 127.65,
+          "lufs": -24.77,
+          "peak": -6.39,
+          "lra": 6.3,
+          "opening_quiet_seconds": 3.569,
+          "longest_quiet_seconds": 3.569,
+          "quiet_intervals": [
+            [
+              0,
+              3.569
+            ],
+            [
+              96.56,
+              97.691
+            ],
+            [
+              102.062,
+              102.898
+            ],
+            [
+              126.11,
+              127.65
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "828889aded513b10e2e7ee7936a6962ce2e2c8795886d471547d3a1def58c858"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "6be4a4c03f559a4a4df471608a64fcd601468b855e5074d17ba4ced5c551d6a9"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "9423189262f2a0832955f5a22e9ae4e6b50d71f7ad4aa2a0f1fdc86a800feb9d"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "fedf2fbd160c1e7049a6472283fa91888e69a75401bb41e87675478dcf371d3c"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "43ac55afcd6e02342a2107c57ee0df9277718f4bfb3ebb3fdb599f7c08417388"
+          },
+          {
+            "t": 126.65,
+            "decoded": true,
+            "sha256": "47026b6632ea971f1dcd62eebd1455db3f803c98f2e79915fb6caa51350d5534"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241471
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW",
+        "OPENING_QUIET_REVIEW"
+      ]
     },
     {
       "rank": 11,
@@ -351,14 +995,106 @@
         "identity_evidence": "indizio_solo_artista",
         "url": "https://video-library-studio.600led.workers.dev/video/ARTVISION_CRITICO_BRJULLOV_POMPEI_V23.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 11,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 11,
+        "sha256": "c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7",
+        "bytes": 42928639,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 1080,
+          "height": 1920,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 106,
+          "lufs": -20.55,
+          "peak": -1.47,
+          "lra": 6.2,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 3.268,
+          "quiet_intervals": [
+            [
+              2.587,
+              3.385
+            ],
+            [
+              5.391,
+              6.076
+            ],
+            [
+              8.829,
+              9.691
+            ],
+            [
+              10.995,
+              11.583
+            ],
+            [
+              25.512,
+              26.078
+            ],
+            [
+              47.13,
+              47.986
+            ],
+            [
+              102.732,
+              106
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "6d928bf2db41d213d950703fffda91a433e15155b70f42a62b61edbf78cbde64"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "bf51518e1ffd8eb78e90ef975fe7fb689ddc2196ce275f3236a1ceae2d901944"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "bf51518e1ffd8eb78e90ef975fe7fb689ddc2196ce275f3236a1ceae2d901944"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "bc2b61e054e3dd0ab5fec85502b97eb35a19d5b0f3fb51aedd72b778277e66c4"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "bc2b61e054e3dd0ab5fec85502b97eb35a19d5b0f3fb51aedd72b778277e66c4"
+          },
+          {
+            "t": 105,
+            "decoded": true,
+            "sha256": "7d7a31a1ff19a5063b7e7ad3ffd7490d5a724a893690807086107c606f4723dd"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241485
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD",
+        "LOW_INTEGRATED_LOUDNESS_REVIEW"
+      ]
     },
     {
       "rank": 12,
@@ -380,14 +1116,102 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/BRUEGEL_THE_FALL_OF_THE_REBEL_ANGELS_CRITICO_STANDARD_V331_REVIEW.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 12,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 12,
+        "sha256": "8010e97455cd5adb693074e16db9b1aecd9c9d0096ea6d8f8b959ad3cede59f9",
+        "bytes": 22763516,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 115.8,
+          "lufs": -26.03,
+          "peak": -6.88,
+          "lra": 5.8,
+          "opening_quiet_seconds": 3.813,
+          "longest_quiet_seconds": 3.813,
+          "quiet_intervals": [
+            [
+              0,
+              3.813
+            ],
+            [
+              24.395,
+              24.919
+            ],
+            [
+              29.247,
+              29.805
+            ],
+            [
+              87.824,
+              88.604
+            ],
+            [
+              98.32,
+              98.903
+            ],
+            [
+              114.091,
+              115.8
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "74698fead0a800acf1c122f3cca51d6808bbe6fd6d2e22b0caaf0a106b8d9217"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "8e13e2de84ff701f3373e15aba08430fa9f629934ebad030542dcef1ef00b66e"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "2ef4330b67e5a778ea0983216347eae1c8625ffb7ec3932f2bec083ab7af1d57"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "0269c626223737a91aec7593a57238bd441fed44a1da6e1be89ef3827c80f4a6"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "8b3f294796bab723306ca1087e07f4a65b622a262658597fd41647b6eceafd85"
+          },
+          {
+            "t": 114.8,
+            "decoded": true,
+            "sha256": "236c136cf3088403832461a8bffee37c0fc83ac09dc76f8b233cb06f669fb8cb"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241485
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW",
+        "OPENING_QUIET_REVIEW"
+      ]
     },
     {
       "rank": 13,
@@ -408,14 +1232,76 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/03_REPIN_SADKO_ARTVISION_REEL.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 13,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 13,
+        "sha256": "348089d3f451e9c17a9504e8902566b3e76a66f17f1333b9ea04e7f1f87181dc",
+        "bytes": 9219373,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 54.7,
+          "lufs": -16.16,
+          "peak": -0.77,
+          "lra": 4.6,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "e27d7433fe1d0fa0721e26cd89eec568fba7057f2ddd89411be004ce289a53c9"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "09df453f6aac14e05f050ef3958a277d9f67212f85f1448706e8e34ee17dc13b"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "6fa8213603bd81a72e40b30822435f932383a8ad034d20015478562449138f88"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "fb0c8050df909502e32531257029050585054fd70873d1f935a469bb9217688a"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "81c9c46bb3284535003e6ee4aef9b505007e44496029b4dc0918335d301b7a23"
+          },
+          {
+            "t": 53.7,
+            "decoded": true,
+            "sha256": "ccf3c5c49060b94997e90a69ea843f528eeaaa9781feffb2050e93e521ac5688"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241485
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 14,
@@ -425,7 +1311,7 @@
         "ahinora"
       ],
       "source": null,
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": {
         "run_id": 45428881031,
@@ -436,7 +1322,36 @@
       "technical_audit": {
         "rank": 14,
         "reason": "PRIVATE_ARTIFACT_SEPARATE_RECOVERY"
-      }
+      },
+      "recovery_audit": {
+        "rank": 14,
+        "sha256": "6262f0190e0903b5e73238de81d3ee1038fd20fd0545e67ff6f8da75b5cd426f",
+        "bytes": 17535343,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 44,
+          "lufs": -16.47,
+          "peak": -1.09,
+          "lra": 4.8,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580189245,
+        "job_id": 142412485068
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 15,
@@ -458,14 +1373,86 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/the_wounded_angel_museum.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 15,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 15,
+        "sha256": "3014bf1ec0f3e7e368e2ad9902867d2e556417b03c5040b03a2a8524ab2f6d51",
+        "bytes": 21068280,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 83.416016,
+          "lufs": -12.15,
+          "peak": -1.47,
+          "lra": 1.5,
+          "opening_quiet_seconds": 4.014,
+          "longest_quiet_seconds": 4.04,
+          "quiet_intervals": [
+            [
+              0,
+              4.014
+            ],
+            [
+              79.343,
+              83.383
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "5c0882d7a9b7469794d09b987a2ba772dfa5203356634a071ec0460e59d55674"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "e86ea9113abc8a8b3217e3b0fcaa1e8648fe88f3128a74e1229d404a3cbe2128"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "e86ea9113abc8a8b3217e3b0fcaa1e8648fe88f3128a74e1229d404a3cbe2128"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "418121365291b6a0bd09d62fe5de7948440cd58538606aec556d951948e30c06"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "6be07ba1312a026718815be0087ec015dcba885a2a17114cfd3f9569bc9cc674"
+          },
+          {
+            "t": 82.416016,
+            "decoded": true,
+            "sha256": "161c2cc0edee774500f08c833cc980d3b4b05259669235046a45379bf1b0c4fe"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241485
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD",
+        "OPENING_QUIET_REVIEW"
+      ]
     },
     {
       "rank": 16,
@@ -487,14 +1474,145 @@
         "identity_evidence": "indizio_solo_artista",
         "url": "https://video-library-studio.600led.workers.dev/video/IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 16,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 16,
+        "sha256": "2c59c58185ed3d7c51d280bf9c8442414cddf163a231fef08fd7a37d657b0ded",
+        "bytes": 82328457,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 1080,
+          "height": 1920,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 124.192667,
+          "lufs": -17.13,
+          "peak": 1.36,
+          "lra": 5.1,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 2.393,
+          "quiet_intervals": [
+            [
+              1.658,
+              2.412
+            ],
+            [
+              3.551,
+              4.062
+            ],
+            [
+              5.915,
+              6.504
+            ],
+            [
+              8.596,
+              9.19
+            ],
+            [
+              10.317,
+              10.936
+            ],
+            [
+              25.537,
+              26.218
+            ],
+            [
+              36.288,
+              36.917
+            ],
+            [
+              47.002,
+              47.582
+            ],
+            [
+              56.999,
+              57.575
+            ],
+            [
+              60.51,
+              61.274
+            ],
+            [
+              69.394,
+              69.94
+            ],
+            [
+              76.458,
+              76.99
+            ],
+            [
+              106.051,
+              106.568
+            ],
+            [
+              107.541,
+              108.266
+            ],
+            [
+              110.434,
+              111.099
+            ],
+            [
+              113.113,
+              113.823
+            ],
+            [
+              121.8,
+              124.193
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "0ec61d4bce5600d70cc307b0337cff98f1100d9ad506779262425c827009337b"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "c9c6a690e28a096306c2f0f70ec5c6d72ed2699d6259dd32f86cf6188327dbf6"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "717c4be858271056c204a24ddd44ffdaef953c4834d9379b3b3336114c967226"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "d629f61fb4a89898b8828e26d9be6b87b40cd5af47d6b9698c12660478927eb9"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "75bd5ac75e5899f850913e4121779bbfbc641eea5dfbd33e2553277d11e6f3a6"
+          },
+          {
+            "t": 123.192667,
+            "decoded": true,
+            "sha256": "9c7eec3665356c95b33d4f78fc6f92ce26a57fc5ccd4534e733bf305f0f9d995"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241485
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 17,
@@ -516,14 +1634,105 @@
         "identity_evidence": "indizio_solo_artista",
         "url": "https://video-library-studio.600led.workers.dev/video/ARTVISION_CRITICO_GERICAULT_LA_ZATTERA_V23.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 17,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 17,
+        "sha256": "73cbcff828ca7b66a478bec49fb0585ebed9876d80320fc2178273ae9ffdf6c1",
+        "bytes": 52438879,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 1080,
+          "height": 1920,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 105,
+          "lufs": -18.72,
+          "peak": -1.11,
+          "lra": 5.7,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 2.5,
+          "quiet_intervals": [
+            [
+              1.68,
+              2.341
+            ],
+            [
+              5.714,
+              6.23
+            ],
+            [
+              10.611,
+              11.457
+            ],
+            [
+              59.644,
+              60.285
+            ],
+            [
+              70.602,
+              71.214
+            ],
+            [
+              88.037,
+              88.618
+            ],
+            [
+              102.5,
+              105
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "a8e0406445fb6217281b015be2abdb9e29955222bf4707a7157ea93b7f49ac1b"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "6b4e3064bfb7a04379562eb39c9aa8452accb55922685736c431546d9a4336a6"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "2d904efe3424c9ca3ae2937b2c364118beb289e23d9a34e67e7584a77bf888cb"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "d6a8ad5a83d20e9ac502d194965e0f12c73c0e8125dfe8a406177640e50e0ef9"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "3c80fd8887abfdc8cb9b8be26ef85d315062ed6577ac1b95f01458562d2893d5"
+          },
+          {
+            "t": 104,
+            "decoded": true,
+            "sha256": "5d1fd9cd432543512a4777bba81793b7df2be46e37fb610961438a8ae54bf4b5"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241485
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 18,
@@ -569,6 +1778,12 @@
       "technical_audit": {
         "rank": 18,
         "reason": "HTTPError"
+      },
+      "recovery_audit": {
+        "rank": 18,
+        "reason": "ALREADY_PUBLISHED",
+        "run_id": 46580117636,
+        "job_id": 142412241485
       }
     },
     {
@@ -591,14 +1806,74 @@
         "identity_evidence": "nessuna",
         "url": "https://video-library-studio.600led.workers.dev/video/Boecklin_1883_cinema_standard_V100_REVIEW.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 19,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 19,
+        "sha256": "b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26",
+        "bytes": 5169480,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 44,
+          "lufs": -15.52,
+          "peak": -5.35,
+          "lra": 1.8,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "ab57d3be95d7e14d09685f75bae6999d615c3630c01a92eff225e237da0851b9"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "9776621fcf71bc54cfc40a9c0111fe842f8a3836565d30ab66a2f32ebecadb33"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "a18dc986c0fa72610d66874c53dee3f26cd5d09cfaaea9d1c864ed3da813618f"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "5f9e110f7d9d400a357b1597c4226898776d1276116ffbea2b36437ee32db34f"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "0aaee5953c084215f3cf7025a21389f4769d20d39f173f23dfd6187f0c39d625"
+          },
+          {
+            "t": 43,
+            "decoded": true,
+            "sha256": "0a54571d45a787b58897faca1f4a4fe2f97222d890e49332828a13ccf894b9b0"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241485
+      },
+      "technical_review_flags": []
     },
     {
       "rank": 20,
@@ -620,14 +1895,76 @@
         "identity_evidence": "indizio_solo_artista",
         "url": "https://video-library-studio.600led.workers.dev/video/BRUEGEL_THE_FIGHT_BETWEEN_CARNIVAL_AND_LENT_CRITICO_COMICO.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 20,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 20,
+        "sha256": "c93d90249229eaf0777ce40df106aa765c951d28ad88eb6e6ef4beb191c14167",
+        "bytes": 5782902,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 98.75,
+          "lufs": -24.83,
+          "peak": -6.14,
+          "lra": 2.8,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "6ce45bb64e269d7101c9683eceb25737d8869e483bf4a9e72312e9d907169749"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "834e7cf073541869dfaa594aa50651ec32b124f22730a82a7225bd82893fe8df"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "834e7cf073541869dfaa594aa50651ec32b124f22730a82a7225bd82893fe8df"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "834e7cf073541869dfaa594aa50651ec32b124f22730a82a7225bd82893fe8df"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "834e7cf073541869dfaa594aa50651ec32b124f22730a82a7225bd82893fe8df"
+          },
+          {
+            "t": 97.75,
+            "decoded": true,
+            "sha256": "effe48262c536e0ea26060928db2c4cef384fe20c39eed7bac55da7d978b3a5e"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241485
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW"
+      ]
     },
     {
       "rank": 21,
@@ -649,14 +1986,79 @@
         "identity_evidence": "nessuna",
         "url": "https://video-library-studio.600led.workers.dev/video/ARTVISION_WRIGHT_CINEMA_MUSEUM_V55_CORRETTO.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 21,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 21,
+        "sha256": "5352f3f49546b97d70c58478120a71855727a3c4b3a25db4bbb071acbb7d04b3",
+        "bytes": 10666216,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 1080,
+          "height": 1920,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 53.083333,
+          "lufs": -19.21,
+          "peak": -4.48,
+          "lra": 5.3,
+          "opening_quiet_seconds": 0.607,
+          "longest_quiet_seconds": 0.607,
+          "quiet_intervals": [
+            [
+              0,
+              0.607
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "73fc6239bfdb7553e0e8c4e1342177e618e47e38593e0113a435284b17f8cd65"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "4bc144fee0617d0dca44bb73c86ea4e213c76245c21c8ded1da67f3292b3c5bb"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "7f0334a7a9868f588863b53666d7ec7ec6dba39c31a457165541013dcccef243"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "d190a07308e56f91c486f2b3de760e429cc3a6cb1cf459f0f520641a042b8b77"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "0cf43b6326595d59959c65c44e2ee26a767df37e5d6e249f12390d2285f67ed1"
+          },
+          {
+            "t": 52.083333,
+            "decoded": true,
+            "sha256": "64993faa343666e4dc20f68515c354adaab12fdbc2077f19e78118b3934f3d89"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241170
+      },
+      "technical_review_flags": []
     },
     {
       "rank": 22,
@@ -678,14 +2080,76 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/05_WATERHOUSE_MERMAID_ARTVISION_REEL.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 22,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 22,
+        "sha256": "7cd69490d5464b23c02d45f8e78015d612e550b90d2b928fd4cf67d01f431ace",
+        "bytes": 11286422,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 52.5,
+          "lufs": -13.33,
+          "peak": -1.24,
+          "lra": 10.4,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "1aa76958e7eb5c5a3470dd126d9cb1ea8c8306c0c5b608131958cc3069f92df1"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "ac172b1f778d2107cf3b1416b7112c075400ef1a0ed2a3b5fe4775ed856397eb"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "0a44b3e2975b4fdc471bc162cdca8b0355ba5c7dad70b25ba944a9a89aa2a294"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "c1dc90c9342d02c8239f94b94c8d226c39a92296ade779fcb8bc18bb06b7d6bb"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "a9f3fc50f89046f61f8971a8b24ee96b9f58eb7f6a66c172cc7f9073c8d6015f"
+          },
+          {
+            "t": 51.5,
+            "decoded": true,
+            "sha256": "1344192e6a6ef8284e4daf94b0bc8a88052078727e82cda5753958bb0d255f18"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241170
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 23,
@@ -707,14 +2171,76 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/06_DE_MORGAN_STORM_SPIRITS_ARTVISION_REEL.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 23,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 23,
+        "sha256": "40539763710ee313ae79b476f8e87933d3728cd2599ac69172d53d8eb7f54e71",
+        "bytes": 11331939,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 54.3,
+          "lufs": -14.48,
+          "peak": -1.24,
+          "lra": 3.1,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "4a2922ba655d4c5049213c9ed88177cd010137e59a304b24220e4ffac380153c"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "7831659a7af8d147885348bf3f3a3dfff9d57039f4a61bfc78522bca173c1a83"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "24ea024983393b6482f695eb0df59deb44e90bd83d982e24e9a16eb511d55c00"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "3a0bcaa48bc390ffa5e0af844dccebbbb9e185fe8577ddc4ee7397d9df6d67bc"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "2b6adfc18e122c3b7c4bb1be0b5c8607955411afe81552a617c597a16148d8fa"
+          },
+          {
+            "t": 53.3,
+            "decoded": true,
+            "sha256": "1969351c0b71ead1e33d3cd3ab063540a34f7d4e4858854adb6e3423d501eece"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241170
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 24,
@@ -761,6 +2287,12 @@
       "technical_audit": {
         "rank": 24,
         "reason": "HTTPError"
+      },
+      "recovery_audit": {
+        "rank": 24,
+        "reason": "ALREADY_PUBLISHED",
+        "run_id": 46580117636,
+        "job_id": 142412241170
       }
     },
     {
@@ -772,7 +2304,7 @@
         "giardino delle esperidi"
       ],
       "source": null,
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": {
         "run_id": 45428034858,
@@ -783,7 +2315,39 @@
       "technical_audit": {
         "rank": 25,
         "reason": "PRIVATE_ARTIFACT_SEPARATE_RECOVERY"
-      }
+      },
+      "recovery_audit": {
+        "rank": 25,
+        "sha256": "30ce0ac61771ea7759ef832fd28a3f44634d07ff328669b425b10c034d151aa2",
+        "bytes": 8242809,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 69.539,
+          "lufs": -16.84,
+          "peak": -2.65,
+          "lra": 4.1,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0.536,
+          "quiet_intervals": [
+            [
+              69.003,
+              69.539
+            ]
+          ]
+        },
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580189245,
+        "job_id": 142412485153
+      },
+      "technical_review_flags": []
     },
     {
       "rank": 26,
@@ -805,14 +2369,76 @@
         "identity_evidence": "indizio_solo_artista",
         "url": "https://video-library-studio.600led.workers.dev/video/ARTVISION_WOW_HOKUSAI_ONDA_11S.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 26,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 26,
+        "sha256": "c1c431c3f6892bf4c3d49176234c8765fe8419a2079f8c327ab5a2ea716e68d3",
+        "bytes": 1049675,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 11,
+          "lufs": -22.88,
+          "peak": -4.31,
+          "lra": 8.7,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "8c3f37350b64886c8b4bca03a544b74d38b44ca8c816733331dba58927964a8a"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "417f84a3ed5c4e97377d933fcb0f4f84640b2a2bbcef4377081589056c700c75"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "30225c3c09a93ddc82e588d18ff856fe3a3219d50d87b497492dd608d2b2eac3"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "793b84c8b73f7d913c830b76060fea9134e7c88dbe4a0349b805a7c2ab657a1a"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "d4b732bb3d4fa115b3bcba0ee6af2aff558df85bc791dc36758b536b848071e3"
+          },
+          {
+            "t": 10,
+            "decoded": true,
+            "sha256": "e8ad8a29a560ddcc414cb6eb55dde9517425f0706ba219b5ca673c166f4b45d5"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241170
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW"
+      ]
     },
     {
       "rank": 27,
@@ -834,14 +2460,86 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/BRUEGEL_THE_TOWER_OF_BABEL_CRITICO_STANDARD_V138_REVIEW.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 27,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 27,
+        "sha256": "125ce39ad907b51e1d07f8d9b78e3871b27c02d92969771f0ae41819016b08a0",
+        "bytes": 24606149,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 1,
+          "duration": 113.7,
+          "lufs": -23.77,
+          "peak": -6.55,
+          "lra": 4.4,
+          "opening_quiet_seconds": 3.044,
+          "longest_quiet_seconds": 3.044,
+          "quiet_intervals": [
+            [
+              0,
+              3.044
+            ],
+            [
+              112.171,
+              113.7
+            ]
+          ]
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "06d3fb750179d58ebaf26212534a81f0b199c1c8948be955d55eaadd6d5bcbeb"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "c7088e222c709961355f1cd4498ed982865183a73a548508a60f8aaf1b4c209d"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "f1caebf74e689e58f7326d320a65402fc3250498f49b03727a68b26b3d067354"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "810c7be73d42e1711ed6814f0c424da4c118ee7ab9635f91540ece1165f2ea6b"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "eb1d33c1bc3648ce23bc20af711434578964d69ce6e33098ce0fce20d9c8e4ae"
+          },
+          {
+            "t": 112.7,
+            "decoded": true,
+            "sha256": "33f76ad23c0464e78408dce988376cbb20d282b9923d7c536083a312387653e1"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241170
+      },
+      "technical_review_flags": [
+        "LOW_INTEGRATED_LOUDNESS_REVIEW",
+        "OPENING_QUIET_REVIEW"
+      ]
     },
     {
       "rank": 28,
@@ -852,7 +2550,7 @@
         "rifugiati"
       ],
       "source": null,
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": {
         "run_id": 45438403238,
@@ -863,7 +2561,36 @@
       "technical_audit": {
         "rank": 28,
         "reason": "PRIVATE_ARTIFACT_SEPARATE_RECOVERY"
-      }
+      },
+      "recovery_audit": {
+        "rank": 28,
+        "sha256": "3c84a320549bd808684406d8586330de1c6c6790d58c4029de72347864d91397",
+        "bytes": 6307209,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 44.309,
+          "lufs": -16.47,
+          "peak": -1.09,
+          "lra": 8,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580189245,
+        "job_id": 142412484851
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 29,
@@ -885,14 +2612,76 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/07_RHEAM_SLEEPING_BEAUTY_ARTVISION_REEL.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 29,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 29,
+        "sha256": "edf4e1ca8b81b2c9cc2354ed4339cb5f3a0ebcf83ee7cf7fcc2cebd7fa3e3dac",
+        "bytes": 20161606,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 53.5,
+          "lufs": -15,
+          "peak": -1.2,
+          "lra": 6.8,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "01076007dd9f3ab3690a10676f5cd6ed70488e0424212de73d9996400b6a772a"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "64775afd10081bc4ffe59b3d6f496fbe00ed4c3508425779e7cc6f769125a9e5"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "aef1e448ee4502ad977757089e184752afd64a0fbfcfebb3a9fc58eb4857d970"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "8a5ad2bc654d870b958e599fc5361a7e7dab27250fec146101906345205f3589"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "6ed8e80594a7616c9d62cf4bc1d21b1a9e5c17d70cf903aaab0e1224a4b68605"
+          },
+          {
+            "t": 52.5,
+            "decoded": true,
+            "sha256": "28d9892a4ba80cb2f72fe64637e176166bc555088a97d2a52aae5b0768531adc"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241170
+      },
+      "technical_review_flags": [
+        "TRUE_PEAK_ABOVE_INTERNAL_THRESHOLD"
+      ]
     },
     {
       "rank": 30,
@@ -914,14 +2703,74 @@
         "identity_evidence": "ipotesi_nome_non_hash",
         "url": "https://video-library-studio.600led.workers.dev/video/ARTVISION_TURNER_CINEMA_STANDARD_V55_REVIEW.mp4"
       },
-      "release": "HOLD_PENDING_FULL_QA",
+      "release": "HOLD_PENDING_EDITORIAL_RIGHTS_AND_AUDIO_REVIEW",
       "publication": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "private_delivery": null,
       "native_matches": [],
       "technical_audit": {
         "rank": 30,
         "reason": "HTTPError"
-      }
+      },
+      "recovery_audit": {
+        "rank": 30,
+        "sha256": "59da265649c6d7a7f0eb7b34d85e40fefa25f2cb422ccd77ad427b360b570bd4",
+        "bytes": 7705037,
+        "catalog_bytes_match": true,
+        "technical": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 1080,
+          "height": 1920,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 47.8,
+          "lufs": -17.93,
+          "peak": -3.1,
+          "lra": 6.5,
+          "opening_quiet_seconds": 0,
+          "longest_quiet_seconds": 0,
+          "quiet_intervals": []
+        },
+        "frame_samples": [
+          {
+            "t": 0,
+            "decoded": true,
+            "sha256": "2efaf9180f4568633cf20242eb5d95df5f95efb358057b96537d193ad4da8398"
+          },
+          {
+            "t": 1,
+            "decoded": true,
+            "sha256": "87941447e928ecdc13f8df0f6bf6a2c785bd894071c7e33049f7051f965aa6fa"
+          },
+          {
+            "t": 3,
+            "decoded": true,
+            "sha256": "d094b624b3bc5c2f68af959274cc04a44e2eb541c9133974f0e25bb6a9c414ad"
+          },
+          {
+            "t": 5,
+            "decoded": true,
+            "sha256": "57fe1c76dc1678e63f7422edb78cd471d06245832df500a773a7bc956f575f59"
+          },
+          {
+            "t": 7,
+            "decoded": true,
+            "sha256": "e5c452793a467d6b23c2bfc06098a8d8e11228926d5d36e6fa79fdcaf082e482"
+          },
+          {
+            "t": 46.8,
+            "decoded": true,
+            "sha256": "b4849971ec87f5b24093716cfc1af9ad8ceb474c06dcc712d49e7decf8a04c72"
+          }
+        ],
+        "artistic_review": "PENDING",
+        "rights": "PENDING",
+        "publication": "HOLD",
+        "run_id": 46580117636,
+        "job_id": 142412241170
+      },
+      "technical_review_flags": []
     }
   ],
   "audit_run": {
@@ -1021,5 +2870,59 @@
       }
     ],
     "media_records": 30
+  },
+  "recovery": {
+    "date": "2026-12-01",
+    "cause": "Incorrect /video/ path in generated catalog URLs; actual website source uses /media/ and /download/. Corrected audit uses /download/ without changing site or bypassing access controls.",
+    "jobs": [
+      {
+        "run_id": 46580117636,
+        "id": 142412241170,
+        "name": "media (2)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "run_id": 46580117636,
+        "id": 142412241471,
+        "name": "media (0)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "run_id": 46580117636,
+        "id": 142412241485,
+        "name": "media (1)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "run_id": 46580189245,
+        "id": 142412484851,
+        "name": "recover (28, 45438403238, ARTVISION_REFUGEES_SINGLE_V1_ANDROID)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "run_id": 46580189245,
+        "id": 142412485068,
+        "name": "recover (14, 45428881031, ARTVISION_AHINORA_SINGLE_V1_ANDROID)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "run_id": 46580189245,
+        "id": 142412485153,
+        "name": "recover (25, 45428034858, ARTVISION_LEIGHTON_HESPERIDES_CRITICO_V375_LH_FULLHD_PRIVATE)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "records_success": 26,
+    "private_sha_verified": 3,
+    "all_jobs_completed": true,
+    "publications": 0,
+    "rerenders": 0,
+    "bright_data_credits": 0
   }
 }
