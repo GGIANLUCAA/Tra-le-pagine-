@@ -123,6 +123,50 @@ def review_kit(video,out):
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(video),'-vn','-c:a','libmp3lame','-b:a','96k',str(out/'REVIEW_AUDIO.mp3')],check=True,timeout=120)
     (out/'REVIEW_REQUIRED.txt').write_text('Campioni visivi e audio completo per la revisione dell’agente. Non certificano pertinenza di tutte le scene. Visione completa e controllo fonti ancora richiesti.\n')
 
+def inspect_quality_v17(video,project,out):
+    """Run the existing V17 inspector; an exception or unknown result is a HOLD."""
+    try:
+        from quality_director_v17 import inspect
+        report=inspect(video=video,project=project,out=out)
+        if (not isinstance(report,dict) or report.get('schema')!='quality-director-v17'
+                or not isinstance(report.get('blocking'),list)
+                or report.get('format')!=read_json(project).get('format')):
+            raise ValueError('V17 report invalid')
+        if report['blocking'] or report.get('status')=='technical_blocked':
+            return {'status':'technical_blocked','blocking':report['blocking']}
+        if report.get('status') not in ('needs_review_with_warnings','needs_artistic_review'):
+            raise ValueError('V17 status unknown')
+        return {'status':report['status'],'blocking':[]}
+    except Exception as exc:
+        (out/'QUALITY_V17_ERROR.txt').write_text(type(exc).__name__+': '+str(exc)[:500]+'\n',encoding='utf-8')
+        return {'status':'inspection_failed','blocking':['V17_INSPECTION_FAILED']}
+
+
+def require_artvision_quality(workspace,ident,row,review):
+    """Recheck the exact retained master at qualification, never rerender."""
+    job_folder=Path(workspace)/'jobs'/ident
+    job=read_json(job_folder/'job.json')
+    fmt=ADAPTERS.get(job.get('adapter'))
+    if fmt is None or (row.get('production_format') is not None and row['production_format']!=fmt):
+        raise ValueError('V16 format missing or inconsistent')
+    if fmt not in ('artvision_cinema','artvision_critico'):
+        return
+    if (review.get('video_sha256')!=row['video_sha256']
+            or review.get('recipe_sha256')!=row['recipe_sha256']):
+        raise ValueError('ArtVision review not bound to exact master and recipe')
+    stage=(job_folder/'repo').resolve()
+    project=(stage/job['project_file']).resolve()
+    video=inside(row['video_file'])
+    if (not project.is_relative_to(stage) or not video.is_relative_to(stage/'output'/'final')
+            or read_json(project).get('format')!=fmt):
+        raise ValueError('ArtVision staged inputs inconsistent')
+    row['quality_v17']=inspect_quality_v17(video,project,video.parent)
+    if row['quality_v17']['status'] not in ('needs_review_with_warnings','needs_artistic_review') or row['quality_v17']['blocking']:
+        raise ValueError('ARTVISION_V17_HOLD:'+row['quality_v17']['status'])
+    if digest(video)!=row['video_sha256']:
+        raise ValueError('ArtVision master changed during quality inspection')
+
+
 def valid_result(row):
     try:
         return row.get('status') in TERMINAL and digest(inside(row['video_file']))==row['video_sha256'] and digest(inside(row['recipe_file']))==row['recipe_sha256']
@@ -209,14 +253,9 @@ def run_locked(queue_file,workspace,fallback_state,timeout):
             info=probe_video(video);rec=read_json(recipe)
             if rec.get('schema')!='video-recipe-v13' or rec.get('video',{}).get('sha256')!=digest(video):raise ValueError('Ricetta e master non corrispondenti')
             review_kit(video,out)
-            # V17 is additive: its failure never deletes a master or changes V16 qualification.
-            try:
-                from quality_director_v17 import inspect as quality_inspect_v17
-                quality_inspect_v17(video=video, project=stage/job['project_file'], out=out)
-            except Exception as qa_error:
-                (out/'QUALITY_V17_ERROR.txt').write_text(
-                    type(qa_error).__name__ + ': ' + str(qa_error)[:500] + '\n',
-                    encoding='utf-8')
+            # Preserve the rendered bytes even when V17 fails. ArtVision qualification
+            # rechecks V17 against the retained master, so a technical HOLD cannot pass.
+            quality_v17=inspect_quality_v17(video,stage/job['project_file'],out)
             # Standard creativo V21 per TUTTI i nuovi master V16: senza toccare
             # film/preset/cover. Un errore produce un blocco di qualifica, non distrugge l'MP4.
             creative_package=None
@@ -229,7 +268,7 @@ def run_locked(queue_file,workspace,fallback_state,timeout):
                     type(creative_error).__name__ + ': ' + str(creative_error)[:500] + '\n',
                     encoding='utf-8')
             with mutex:
-                state['jobs'][ident].update({'status':'rendered_needs_review','finished_utc':stamp(),'video_file':video.relative_to(ROOT).as_posix(),'video_sha256':digest(video),'recipe_file':recipe.relative_to(ROOT).as_posix(),'recipe_sha256':digest(recipe),'technical':info,'review':'pending_agent_playback_and_sources','creative_v21_required':True,'creative_v21_file':creative_package.relative_to(ROOT).as_posix() if creative_package else None,'creative_v21_sha256':digest(creative_package) if creative_package else None,'creative_v21_status':'needs_editorial_review' if creative_package else 'packaging_failed'});save()
+                state['jobs'][ident].update({'status':'rendered_needs_review','finished_utc':stamp(),'video_file':video.relative_to(ROOT).as_posix(),'video_sha256':digest(video),'recipe_file':recipe.relative_to(ROOT).as_posix(),'recipe_sha256':digest(recipe),'technical':info,'production_format':ADAPTERS[job['adapter']],'quality_v17':quality_v17,'review':'pending_agent_playback_and_sources','creative_v21_required':True,'creative_v21_file':creative_package.relative_to(ROOT).as_posix() if creative_package else None,'creative_v21_sha256':digest(creative_package) if creative_package else None,'creative_v21_status':'needs_editorial_review' if creative_package else 'packaging_failed'});save()
         except Exception as exc:
             with mutex:
                 state['jobs'][ident].update({'status':'failed','finished_utc':stamp(),'error':type(exc).__name__+': '+str(exc)[:600]});save()
@@ -263,6 +302,13 @@ def qualify(workspace,ident,review_file):
     with (workspace/'runner.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);state=load_state(statefile);row=state['jobs'][ident]
         if not valid_result(row):raise ValueError('Master non disponibile o modificato')
+        if row.get('status')=='qualified':raise ValueError('Master already qualified; preserve historical state')
+        review=read_json(review_file)
+        try:
+            require_artvision_quality(workspace,ident,row,review)
+        except (ValueError,OSError,KeyError,TypeError):
+            write_json(statefile,state)
+            raise
         if row.get('creative_v21_required'):
             package_name=row.get('creative_v21_file')
             if not package_name or not row.get('creative_v21_sha256'):
@@ -276,7 +322,7 @@ def qualify(workspace,ident,review_file):
             # Il V21 non dichiara MAI da solo la pubblicazione pronta.
             # La qualifica tecnica avviene dopo revisione editoriale V16 gia prevista.
 
-        receipt={'item_id':ident,'content_key':row['content_key'],'day':batch.today(),'video_file':row['video_file'],'recipe_file':row['recipe_file'],'reviews':(lambda x:x.get('reviews',x))(read_json(review_file))}
+        receipt={'item_id':ident,'content_key':row['content_key'],'day':batch.today(),'video_file':row['video_file'],'recipe_file':row['recipe_file'],'reviews':review.get('reviews',review)}
         ledger_path=workspace/'ledger.json';ledger=batch.record(batch.ledger_or_empty(ledger_path),receipt);write_json(ledger_path,ledger)
         row['status']='qualified';row['qualified_day']=receipt['day'];row['qualified_utc']=stamp();row['review']='passed_agent_declaration';write_json(statefile,state)
 
