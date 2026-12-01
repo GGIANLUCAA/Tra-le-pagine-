@@ -1,0 +1,75 @@
+{
+  "schema": "image-studio-live-inventory-v1",
+  "date": "2026-12-02",
+  "mode": "READ_ONLY",
+  "source": "R2 live catalog/manage.json and catalog/info.json",
+  "counts": {
+    "manage": 833,
+    "info": 557,
+    "art": 198,
+    "critico": 45,
+    "art_total": 243,
+    "art_hidden": 12,
+    "art_not_marked_hidden": 231,
+    "not_hidden_title_strings": 212,
+    "not_hidden_with_info": 217,
+    "backstage": 351
+  },
+  "limitations": [
+    "Unique title strings are not distinct works",
+    "Not marked hidden is not approval or playable media",
+    "No live extraction: local runtime cannot resolve media host"
+  ],
+  "object_checks": [
+    {
+      "key": "ARTVISION_AHINORA_SINGLE_V1_FULLHD.mp4",
+      "size": 99567714,
+      "status": "OBJECT_METADATA_PRESENT"
+    },
+    {
+      "key": "ARTVISION_AHINORA_SINGLE_V1_ANDROID.mp4",
+      "size": 17535343,
+      "status": "OBJECT_METADATA_PRESENT"
+    },
+    {
+      "key": "ARTVISION_MONET_RED_KERCHIEF_V361_FULLHD.mp4",
+      "size": 80305757,
+      "status": "OBJECT_METADATA_PRESENT"
+    },
+    {
+      "key": "ARTVISION_BRESDIN_ENCHANTED_V361_ANDROID.mp4",
+      "size": 16043836,
+      "status": "OBJECT_METADATA_PRESENT"
+    }
+  ],
+  "poster_reviews": [
+    {
+      "work": "The Wild Hunt of Odin",
+      "bytes_read": 7972,
+      "observation": "640x360 thumbnail: dark pillarboxes, title overlaid, compressed; do not use as photo",
+      "status": "REJECT_POSTER_AS_PHOTO"
+    },
+    {
+      "work": "Ahinora",
+      "bytes_read": 333333,
+      "observation": "1080x1350 composed poster; title, frame and conspicuous glass reflections; prefer clean authorized reproduction",
+      "status": "REJECT_POSTER_AS_PHOTO"
+    }
+  ],
+  "source_recovery": {
+    "reference": "queue/artvision-nine-editorial-release-proposal-20261202.json",
+    "priority": [
+      "The Red Kerchief — Claude Monet (CMA 1958.39)",
+      "The Tired Gleaner — Jules Breton (CMA 1915.721)",
+      "The Enchanted House — Rodolphe Bresdin (CMA 1945.350)",
+      "Pierrot in Criminal Court — Thomas Couture (CMA 1980.250)"
+    ],
+    "rights": "Prior documented CC0 source review; exact image bytes and image-specific QA pending",
+    "ahinora": "Previously documented source photo CC BY 3.0; reflections and residual rights review require HOLD"
+  },
+  "new_rule": "Poster presence is not source-image quality. Separate image rights and QA from audio and video review.",
+  "next": "Retrieve exact authorized original images or existing artifact using approved runner, hash, perform visual QA, extract uncaptioned frames only as secondary source. No publication or deployment.",
+  "approved": 0,
+  "extracted": 0,
+  "published": 0
+}
