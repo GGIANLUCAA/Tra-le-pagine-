@@ -1971,5 +1971,93 @@
     "master_modified": false,
     "rendered": false,
     "published": false
+  },
+  "simberg_v225_v226_direct_comparison_20261201": {
+    "status": "EXACT_TWO_PRIVATE_EXPORTS_VERIFIED__V226_VERSION_COLLISION__HOOK_CORRECTION_NOT_RECOVERED",
+    "rule_state": "Canonical five hashes unchanged; rule guard baseline review required; no repin or rendering",
+    "source": {
+      "path": "docs/productions/2026-11-08-artvision-simberg-v226-real-hook-correction-qa.md",
+      "blob": "34b4cc21afe6e51d66584f31a2dd762cba51ab9f"
+    },
+    "variants": [
+      {
+        "version": "V225",
+        "mp4_sha256": "6e8a5bbf0e1a37bfa1b5352c3c7da5e317f8f5068412448f7646115094c2eb26",
+        "bytes": 11925911,
+        "zip_sha256": "721e02574a9bb436fe56107e3bb7ea9a683f17dbf69e09889f2c57c1acc7bc95",
+        "zip_crc": "PASS",
+        "full_decode": "PASS_LOCAL",
+        "library": "/ArtVision/Simberg_Garden_V225/SIMBERG_THE_GARDEN_OF_DEATH_V225_REVIEW_PACKAGE.zip"
+      },
+      {
+        "version": "V226 Director Review",
+        "mp4_sha256": "c99b86995b3a5ab7e9aafac7d1dbf5243557ceb1d605eb5dd07681e14e443cb9",
+        "bytes": 14930977,
+        "zip_sha256": "d971470388f7352f6bba4fc2e080b182933f139b74c16b7fc88fecfc72efb4cf",
+        "zip_crc": "PASS",
+        "full_decode": "PASS_LOCAL",
+        "library": "/ArtVision/Simberg_Garden_V226/SIMBERG_CINEMA_MUSEUM_V226_PRIVATE_REVIEW_COMPLETE.zip",
+        "recipe_note": "QA embedded in actual package describes revised center camera path 12–38s; not near-entry correction."
+      },
+      {
+        "version": "V226 hook correction",
+        "mp4_sha256": "8a95482610e2209d01651df3c921bedf0f120de06f79818b599bbbf21a82f3cd",
+        "bytes": 11573244,
+        "zip_sha256": "bcfc22fdf9f7aa754e1f2464001db7f47bb1551de8e2ec6b339dfd00a678f979",
+        "status": "DOCUMENTED_ONLY_NOT_RECOVERED_IN_THIS_CYCLE",
+        "claimed_opening": "2.5–3s enters artwork according to historical dossier; not independently verified"
+      }
+    ],
+    "shared": {
+      "duration_s": 48,
+      "resolution": [
+        720,
+        1280
+      ],
+      "fps": 20,
+      "aac_adts_sha256": "ee095d8747f3e9aba2769817ec2abedb94f9748427ae96a9c334f58ddc23b2d5",
+      "aac_exact_match": true,
+      "lufs": -24.1,
+      "true_peak_dbtp": -9.8,
+      "lra": 5.1,
+      "source": "Actual local extraction and EBU R128 measurements for both accessible MP4s."
+    },
+    "visual": {
+      "samples_per_file": 13,
+      "times_s": [
+        0,
+        1,
+        3,
+        5,
+        7,
+        10,
+        12,
+        16,
+        24,
+        32,
+        38,
+        42,
+        47.8
+      ],
+      "contact_sha256": "d34f1798772b844eb05d4c19fd00b062844ec3107e4a83ea715ce2ab48fb24e1",
+      "observations": [
+        "Both accessible variants show visually similar wide dark room and tiny painting at 0–5s. Opening title visible in 1s/3s samples.",
+        "Both show close framed artwork at 10s and enter artwork by sampled 12s frame.",
+        "Different framing at 16,24,32s; both show same composition by 38s and similar framed view at 42s.",
+        "47.8s wide room and tiny artwork, no title visible in sample. Full outro title timing not assessed."
+      ],
+      "scope": "Actual paired decoded stills, not continuous full-speed viewing, soundtrack listening, or verified retention."
+    },
+    "rights": "Source artwork PD-Art and Daniel Naber CC BY4 room photograph documented; reconstruction not real Ateneum installation, frame neutral editorial, territorial commercial and soundtrack clearance pending.",
+    "learning_proposal": "Track revision purpose alongside SHA; a shared version label is not sufficient proof that a particular fix is present. Do not mark opening correction PASS based on central-camera revision. No change to production validator or rule baseline.",
+    "next": "Retrieve exact 8a954826... hook-corrected export through authorized archive if accessible; compare opening and ending at same times. Preserve Director Review as distinct candidate. Do not rerender or normalize while rule baseline and rights unresolved. Audio identical to Magic Circle V222 measured prior; verify source-track reuse scope and rights before proposing shared gain correction.",
+    "full_listening": "NON VALUTATO",
+    "full_speed_visual": "NON VALUTATO",
+    "release_eligible": false,
+    "artistic_score": null,
+    "paid_calls": 0,
+    "rendered": false,
+    "main_modified": false,
+    "published": false
   }
 }
