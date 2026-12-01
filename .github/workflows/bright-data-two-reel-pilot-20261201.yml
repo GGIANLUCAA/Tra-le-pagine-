@@ -1,0 +1,199 @@
+name: Bright Data - two Reel pilot 20261201
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bright-data-two-reel-pilot-20261201.yml'
+permissions: {}
+concurrency:
+  group: bright-data-two-reel-pilot-20261201
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Run one bounded Facebook Reel pilot against verified free quota'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Submit one bounded two-Reel request; no retry
+        env:
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error, urllib.parse
+          token = os.environ.get("BRIGHT_DATA_API_TOKEN")
+          if not token:
+              raise SystemExit("HOLD: BRIGHT_DATA_API_TOKEN missing")
+          billing_token = os.environ.get("BRIGHT_DATA_BILLING_TOKEN")
+          print("Separate billing credential configured:", bool(billing_token))
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def reason(error):
+              # Never print raw provider responses, URLs, credentials or account metadata.
+              try:
+                  msg = error.read(8192).decode("utf-8", "replace").lower()
+                  if "lacks the required permissions" in msg or "insufficient permission" in msg:
+                      return "PERMISSIONS"
+                  if "authentication is required" in msg or "invalid token" in msg:
+                      return "AUTHENTICATION"
+                  if "verification" in msg or "verify your account" in msg:
+                      return "VERIFICATION"
+                  if "suspended" in msg:
+                      return "SUSPENDED"
+                  if "allowlist" in msg or "whitelist" in msg:
+                      return "IP_POLICY"
+              except Exception:
+                  pass
+              return "UNCLASSIFIED"
+          def get(path):
+              req = urllib.request.Request("https://api.brightdata.com" + path,
+                  headers={"Authorization": "Bearer " + (billing_token or token), "Accept": "application/json"},
+                  method="GET")
+              try:
+                  with opener.open(req, timeout=15) as response:
+                      data = json.loads(response.read(100000))
+                  if not isinstance(data, dict):
+                      raise ValueError()
+                  print(path + ": HTTP 200")
+                  return data
+              except urllib.error.HTTPError as error:
+                  print(path + ": HTTP " + str(error.code) + " " + reason(error))
+              except Exception:
+                  print(path + ": response unavailable or invalid")
+              return {}
+          # Owner screenshot: 5000/5000 free credits, 0 consumed, $7 balance; official Facebook scraper eligibility verified 2026-12-01. One request only, no repeats.
+          def mcp_pilot():
+              import re
+              url = "https://mcp.brightdata.com/mcp?" + urllib.parse.urlencode({"token": token, "groups":"social"})
+              session = None
+              protocol = "2025-03-26"
+              def rpc(payload, notification=False):
+                  nonlocal session
+                  headers = {"Content-Type":"application/json","Accept":"application/json, text/event-stream",
+                             "MCP-Protocol-Version":protocol}
+                  if session:
+                      headers["Mcp-Session-Id"] = session
+                  req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                      headers=headers, method="POST")
+                  with opener.open(req, timeout=15) as response:
+                      session = response.headers.get("Mcp-Session-Id") or session
+                      if notification:
+                          return {}
+                      for _ in range(64):
+                          raw = response.readline(262144)
+                          if not raw:
+                              break
+                          line = raw.decode("utf-8", "replace").strip()
+                          if line.startswith("data:"):
+                              line = line[5:].strip()
+                          try:
+                              obj = json.loads(line)
+                          except ValueError:
+                              continue
+                          if isinstance(obj, dict) and obj.get("id") == payload.get("id"):
+                              return obj
+                  return {}
+              try:
+                  init = rpc({"jsonrpc":"2.0","id":1,"method":"initialize","params":{
+                      "protocolVersion":protocol,"capabilities":{},
+                      "clientInfo":{"name":"artvision-readonly-diagnostics","version":"1.1"}}})
+                  result = init.get("result",{})
+                  if not isinstance(result,dict) or not re.fullmatch(r"20\d\d-\d\d-\d\d",str(result.get("protocolVersion",""))):
+                      print("MCP initialize: INCONCLUSIVE")
+                      return
+                  protocol = result["protocolVersion"]
+                  print("MCP initialize: PASS")
+                  rpc({"jsonrpc":"2.0","method":"notifications/initialized"}, notification=True)
+                  names=set()
+                  schemas={}
+                  cursor=None
+                  for i in range(3):
+                      params = {"cursor":cursor} if cursor else {}
+                      obj=rpc({"jsonrpc":"2.0","id":i+2,"method":"tools/list","params":params})
+                      result=obj.get("result",{})
+                      if not isinstance(result,dict) or not isinstance(result.get("tools"),list):
+                          print("MCP inventory: INCONCLUSIVE")
+                          return
+                      for tool in result["tools"]:
+                          name=tool.get("name","") if isinstance(tool,dict) else ""
+                          if isinstance(name,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,100}",name):
+                              names.add(name)
+                              schemas[name]=tool.get("inputSchema",{})
+                      cursor=result.get("nextCursor")
+                      if not cursor:
+                          break
+                  print("MCP inventory:", "PARTIAL" if cursor else "PASS")
+                  print("MCP tool count:",len(names))
+                  schema=schemas.get("run_scraper",{})
+                  if set(schema.get("required",[]))!={"dataset_id","method","input"}:
+                      raise SystemExit("HOLD: run schema changed")
+                  # One collection request. No auto retry even on ambiguous outcome.
+                  args={"dataset_id":"gd_lyclm3ey2q6rww027t","method":"collect_by_url","input":[{"url":"https://www.facebook.com/61590894236437","num_of_posts":2}]}
+                  print("PILOT_SUBMIT_ONCE: requested_records=2")
+                  out=rpc({"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"run_scraper","arguments":args}})
+                  result=out.get("result",{})
+                  def parse(result):
+                      if not isinstance(result,dict) or result.get("isError"):
+                          return None
+                      for item in result.get("content",[]):
+                          if item.get("type")=="text":
+                              try: return json.loads(item.get("text",""))
+                              except (ValueError,TypeError): pass
+                      return result.get("structuredContent")
+                  payload=parse(result)
+                  if not isinstance(payload,dict):
+                      print("PILOT_RESPONSE_UNRECOGNIZED; no retry")
+                      raise SystemExit(1)
+                  snapshot=payload.get("snapshot_id")
+                  if not isinstance(snapshot,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}",snapshot):
+                      print("PILOT_NO_SNAPSHOT", "error" if "error" in payload else "unknown response", "no retry")
+                      raise SystemExit(1)
+                  print("PILOT_SNAPSHOT",snapshot,flush=True)
+                  import time
+                  for i in range(10):
+                      time.sleep(5)
+                      progress=parse(rpc({"jsonrpc":"2.0","id":20+i,"method":"tools/call","params":{"name":"get_scraper_progress","arguments":{"snapshot_id":snapshot}}}).get("result",{}))
+                      status=progress.get("status","unknown") if isinstance(progress,dict) else "unknown"
+                      print("PILOT_STATUS",status if status in ("starting","running","ready","failed","completed") else "unknown",flush=True)
+                      if status in ("ready","completed"):
+                          break
+                      if status=="failed":
+                          raise SystemExit("PILOT_FAILED: no retry")
+                  else:
+                      raise SystemExit("PILOT_PENDING: resume existing snapshot only")
+                  data=parse(rpc({"jsonrpc":"2.0","id":40,"method":"tools/call","params":{"name":"get_scraper_results","arguments":{"snapshot_id":snapshot}}}).get("result",{}))
+                  if isinstance(data,dict):
+                      data=data.get("data",data.get("records",data.get("results")))
+                  if not isinstance(data,list):
+                      raise SystemExit("PILOT_RESULT_UNRECOGNIZED: no retry")
+                  print("PILOT_ROW_COUNT",len(data))
+                  if len(data)>2:
+                      raise SystemExit("PILOT_LIMIT_EXCEEDED: no further calls")
+                  if not data:
+                      raise SystemExit("PILOT_NO_ROWS")
+                  from datetime import datetime,timezone
+                  def scalar(v):
+                      if isinstance(v,(int,float,bool)) or v is None:return v
+                      if isinstance(v,str):return v.replace(token,"[REDACTED]")[:180]
+                      return None
+                  fields=("post_id","profile_id","page_name","date_posted","video_view_count","likes","num_comments","num_shares","page_followers","length")
+                  for row in data:
+                      if not isinstance(row,dict):continue
+                      # Never log creative captions, signed media URLs, personal comments or tokens.
+                      record={k:scalar(row.get(k)) for k in fields}
+                      record["observed_utc"]=datetime.now(timezone.utc).isoformat()
+                      record["caption_length"]=len(row["content"]) if isinstance(row.get("content"),str) else None
+                      record["hashtag_count"]=len(row["hashtags"]) if isinstance(row.get("hashtags"),list) else None
+                      record["audio_field_present"]=bool(row.get("audio"))
+                      record["thumbnail_present"]=bool(row.get("thumbnail"))
+                      record["video_url_present"]=bool(row.get("video_url"))
+                      print("PILOT_ROW",json.dumps(record,ensure_ascii=True))
+                  print("PILOT_RESULT_DELIVERED; debit not independently verified")
+              except urllib.error.HTTPError as error:
+                  print("PILOT_HTTP",error.code,reason(error))
+                  raise SystemExit("STOP: no retry")
+              except Exception:
+                  raise SystemExit("PILOT_INCONCLUSIVE: no retry")
+          mcp_pilot()
+          PY
