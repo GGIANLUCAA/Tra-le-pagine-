@@ -228,6 +228,37 @@ def licensed_music_suggestions(brief,history=None):
     """
     return []
 
+def _archived_music_evidence(track,data):
+    """Reuse a recorded acquisition reference only on exact identity/hash agreement.
+    Historical logs are not proof of currently available bytes or release clearance.
+    """
+    e=track.get("archived_recording_evidence")
+    a=data.get("archive_reconciliation_20261201")
+    if not isinstance(e,dict) or not isinstance(a,dict):
+        return None
+    if e.get("verification")!="HISTORICAL_ACQUISITION_LOG_ONLY_RECHECK_REQUIRED":
+        return None
+    if e.get("run_id")!=a.get("run_id") or e.get("artifact_id")!=a.get("artifact_id"):
+        return None
+    if type(e.get("run_id")) is not int or type(e.get("artifact_id")) is not int:
+        return None
+    if not re.fullmatch(r"[a-f0-9]{64}",str(e.get("sha256",""))):
+        return None
+    if not isinstance(a.get("tracks"),list):
+        return None
+    rows=[r for r in a["tracks"] if isinstance(r,dict)
+        and r.get("archive_track_id")==e.get("archive_track_id")
+        and r.get("status")=="ARCHIVE_BYTES_RECORDED_REVALIDATION_HOLD"
+        and r.get("eligible_for_production") is False
+        and r.get("eligible_for_publication") is False
+        and all(r.get(k)==track.get(k) for k in ("title","artist","source_url","license_url"))
+        and all(r.get(k)==e.get(k) for k in ("sha256","bytes","duration_seconds"))
+        and not music_quarantined(r)]
+    if len(rows)!=1:
+        return None
+    return dict(e)
+
+
 def music_research_leads(brief,registry=MUSIC_RESEARCH_REGISTRY):
     """Metadata-only candidates, not an audio match, download or release clearance."""
     fmt=brief.get("format")
@@ -254,10 +285,12 @@ def music_research_leads(brief,registry=MUSIC_RESEARCH_REGISTRY):
         fit=set(re.findall(r"[^\W\d_]{4,}",clean(t.get("editorial_fit_hypothesis")).casefold()))
         matched=sorted(terms & fit)
         if matched:
-            ranked.append((len(matched),t["id"],t,matched))
-    ranked.sort(key=lambda x:(-x[0],x[1]))
+            evidence=_archived_music_evidence(t,data)
+            ranked.append((len(matched),bool(evidence),t["id"],t,matched,evidence))
+    # Emotional fit first; among equally matched leads, recover existing files first.
+    ranked.sort(key=lambda x:(-x[0],-int(x[1]),x[2]))
     leads=[];artists=set()
-    for _,_,t,matched in ranked:
+    for _,_,_,t,matched,evidence in ranked:
         artist=clean(t["artist"]).casefold()
         if artist in artists:
             continue
@@ -265,6 +298,8 @@ def music_research_leads(brief,registry=MUSIC_RESEARCH_REGISTRY):
         leads.append({"candidate_id":t["id"],"title":t["title"],"artist":t["artist"],
             "source_url":t["source_url"],"metadata_match":matched,"status":"HOLD_RESEARCH_ONLY",
             "eligible_for_production":False,"eligible_for_publication":False,
+            "archived_recording_evidence":evidence,
+            "next_action":"RECOVER_AND_REVALIDATE_EXISTING_BYTES" if evidence else "VERIFY_AND_ACQUIRE_EXACT_RECORDING",
             "note":"Confrontare con altre tracce, verificare registrazione, diritti, ascolto e sincronizzazione; nessun via libera."})
         if len(leads)==3:
             break
