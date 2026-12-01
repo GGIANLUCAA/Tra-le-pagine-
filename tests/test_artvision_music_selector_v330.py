@@ -17,7 +17,7 @@ class FixedMusicPaletteTests(unittest.TestCase):
 
     def pick(self,title,moods=None,artist="",history=None,pin=None,duration=None):
         return music.select_music(title=title,artist=artist,moods=moods,
-            history=history,pinned_track_id=pin,duration=duration,catalog=self.catalog)
+            history=history,pinned_track_id=pin,duration=duration,catalog=self.catalog,historical_analysis=True)
 
     def test_exactly_twenty_unique_real_recordings_metadata(self):
         data=self.catalog
@@ -103,5 +103,36 @@ class FixedMusicPaletteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as cache:
             with self.assertRaisesRegex(ValueError,"non-official"):
                 music.acquire_recording(bogus,Path(cache))
+
+    def test_default_legacy_selection_blocks_even_with_pin(self):
+        for pin in (None, "calmant"):
+            with self.assertRaisesRegex(ValueError,"QUARANTINE_HOLD"):
+                music.select_music(title="New social",pinned_track_id=pin,catalog=self.catalog)
+        report=self.pick("Historical artwork",["calm"])
+        self.assertFalse(report["eligible_for_production"])
+        self.assertFalse(report["eligible_for_publication"])
+
+    def test_quarantined_acquisition_blocks_before_cache_or_network(self):
+        from unittest.mock import patch
+        track=self.pick("Historical artwork",["calm"])["selected"]
+        with tempfile.TemporaryDirectory() as tmp:
+            cache=Path(tmp)/"new-cache"
+            with patch.object(music.urllib.request,"urlopen") as network:
+                with self.assertRaisesRegex(ValueError,"QUARANTINE_HOLD"):
+                    music.acquire_recording(track,cache)
+                network.assert_not_called()
+            self.assertFalse(cache.exists())
+
+    def test_quarantined_remix_cannot_create_new_export(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)/"master.mp4";source.write_bytes(b"untouched")
+            out=Path(tmp)/"new.mp4"
+            with patch.object(music,"run") as process:
+                with self.assertRaisesRegex(ValueError,"QUARANTINE_HOLD"):
+                    music.private_remix(source_video=source,out_video=out,recording=source,track={})
+                process.assert_not_called()
+            self.assertEqual(source.read_bytes(),b"untouched")
+            self.assertFalse(out.exists())
 
 if __name__=="__main__":unittest.main()
