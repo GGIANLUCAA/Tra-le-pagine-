@@ -1,0 +1,108 @@
+name: ArtMotion - Renoir dance expressive motion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-renoir-dance-creative-20261201.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: vidu-chatgpt-gateway-single-provider-billable-post
+  cancel-in-progress: false
+jobs:
+  clip:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install pillow imageio-ffmpeg
+          python -m unittest discover -s tests -p test_vidu_project_gateway_v1.py
+      - name: Verify source and generate exactly one prepaid creative clip
+        run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, base64, time, subprocess, urllib.request, re
+          from PIL import Image
+          import imageio_ffmpeg
+          from src import vidu_project_gateway_v1 as g
+          root=pathlib.Path('output/artmotion_renoir_dance_creative');root.mkdir(parents=True,exist_ok=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def dump(p,d):p.write_text(json.dumps(d,indent=2))
+          assert pathlib.Path('docs/ARTMOTION_VIDU_OWNER_MANDATE_20261201.md').is_file()
+          ff=imageio_ffmpeg.get_ffmpeg_exe()
+          subprocess.run([ff,'-version'],stdout=subprocess.DEVNULL,check=True)
+          import io
+          from PIL import ImageOps,ImageDraw
+          records=[
+            ('bougival','Dance at Bougival','https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir_-_Suzanne_Valadon_-_Dance_at_Bougival.jpg','https://upload.wikimedia.org/wikipedia/commons/f/f9/Pierre-Auguste_Renoir_-_Suzanne_Valadon_-_Dance_at_Bougival.jpg',(1576,2971)),
+            ('country','Dance in the Country','https://commons.wikimedia.org/wiki/File:Pierre_Auguste_Renoir_-_Country_Dance_-_Google_Art_Project.jpg','https://upload.wikimedia.org/wikipedia/commons/c/c0/Pierre_Auguste_Renoir_-_Country_Dance_-_Google_Art_Project.jpg',(2926,6076)),
+            ('galette','Dance at Le Moulin de la Galette','https://commons.wikimedia.org/wiki/File:Auguste_Renoir_-_Dance_at_Le_Moulin_de_la_Galette_-_Google_Art_Project.jpg','https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Auguste_Renoir_-_Dance_at_Le_Moulin_de_la_Galette_-_Google_Art_Project.jpg/3840px-Auguste_Renoir_-_Dance_at_Le_Moulin_de_la_Galette_-_Google_Art_Project.jpg',(3840,2854))]
+          manifest=[]; sheet=Image.new('RGB',(1260,420),(24,24,24));draw=ImageDraw.Draw(sheet)
+          for n,(key,title,page,url,size) in enumerate(records):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtMotion research/1.0 (public domain artwork selection)'}),timeout=45) as response:
+                  raw=response.read(25000001)
+              if len(raw)>25000000:raise SystemExit('HOLD_SOURCE_SIZE')
+              img=Image.open(io.BytesIO(raw)).convert('RGB')
+              if img.size!=size:raise SystemExit('HOLD_SOURCE_DIMENSIONS_'+key+str(img.size))
+              (root/(key+'_original.jpg')).write_bytes(raw)
+              manifest.append({'key':key,'title':title,'source_url':page,'image_url':url,'rights':'Wikimedia Commons public domain faithful reproduction, PDM','sha256':sha(raw),'pixels':img.size})
+              thumb=ImageOps.contain(img,(410,380));sheet.paste(thumb,(n*420+(420-thumb.width)//2,(380-thumb.height)//2));draw.text((n*420+8,390),title,fill='white')
+          dump(root/'FAMILY_SOURCES.json',manifest);sheet.save(root/'FAMILY_CONTACT.jpg',quality=92)
+          src=root/'bougival_original.jpg';original_sha=manifest[0]['sha256']
+          im=Image.open(src).convert('RGB')
+          # Original source and neighboring compositions inspected before submission.
+          # Near-full-height crop preserves the dancers' feet and linked hands.
+          box=(0,75,1576,2877)
+          im.crop(box).resize((720,1280),Image.Resampling.LANCZOS).save(root/'SOURCE.jpg',quality=97,subsampling=0)
+          b=(root/'SOURCE.jpg').read_bytes()
+          if not 10000<=len(b)<9500000:raise SystemExit('HOLD_SOURCE_SIZE')
+          prompt="This authentic Renoir painting awakens into a joyful outdoor waltz. The couple takes two graceful coordinated dance steps and makes a gentle quarter turn together, their feet shifting naturally, their joined hands guiding the movement and her pink skirt sweeping softly as they turn. Behind them the seated guests exchange lively glances and gestures, sunlit leaves stir in the breeze. Begin in the original painted pose, then let the dance develop continuously. Rich impressionist oil brushwork, warm color, graceful natural human motion, subtle cinematic camera drift. A beautiful living painting."
+          plan={'series':'artmotion','title':'Dance at Bougival','source_url':'https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir_-_Suzanne_Valadon_-_Dance_at_Bougival.jpg','family_id':'renoir-social-dance-v1','role':'expressive dance peak','shot_scale':'full figure','focal_point':'dancing couple','palette':'rose, navy, sunlit green','primary_action':'coordinated waltz steps and gentle turn','secondary_action':'skirt sweep, guests, foliage','motion':'expressive progressive full-body','camera':'gentle drift','predecessor_candidates':['Dance at Le Moulin de la Galette'],'successor_candidates':['Dance in the Country'],'raccord':'dance gestures, outdoor light and period costume','family_source_hashes':[r['sha256'] for r in manifest],'original_sha256':original_sha,'crop_sha256':sha(b),'crop_box':box,'model':'viduq2-pro-fast','resolution':'720p','duration':5,'route':'/ent/v2/img2video','max_credits':16,'audio':False,'off_peak':False,'prompt':prompt,'authorization':'standing_prepaid_artmotion_owner_20261201','artistic_qa':'PENDING','rights':'Wikimedia Commons public domain faithful reproduction, PDM'}
+          dump(root/'PLAN.json',plan)
+          fp=sha(json.dumps(plan,sort_keys=True).encode()); rid='artmotion-dance-creative-'+fp[:25]
+          if not any(r['type']=='metered' and r['remaining']>=16 for r in g.credit_rows()):raise SystemExit('HOLD_PREPAID_BALANCE')
+          ledger={'status':'reserved_before_paid_post','paid_post_count':0,'max_credits':16,'model':'viduq2-pro-fast','seconds':5,'source_sha256':sha(b),'plan_sha256':fp,'authorization':'standing_prepaid_artmotion_owner_20261201','created_unix':int(time.time()),'color_reveal_first_second':False}
+          g.ledger_create(rid,ledger)
+          uri='data:image/jpeg;base64,'+base64.b64encode(b).decode()
+          body={'model':'viduq2-pro-fast','images':[uri],'prompt':prompt,'duration':5,'resolution':'720p','audio':False,'off_peak':False,'payload':rid}
+          try:reply=g.provider('/ent/v2/img2video',body,'POST',75)
+          except Exception as e:
+              ledger.update(status='submission_unknown_NO_PAID_RETRY',paid_post_count=1,exception_type=type(e).__name__);g.ledger_update(rid,ledger);raise SystemExit('HOLD_UNKNOWN_SUBMIT_NO_RETRY')
+          task=str(reply.get('task_id') or '')
+          ledger.update(status='accepted' if task else 'missing_task_id_NO_RETRY',paid_post_count=1,task_id=task,provider_reported_credits=reply.get('credits'));g.ledger_update(rid,ledger)
+          print('DANCE_SUBMITTED',task,'credits',reply.get('credits'))
+          if not re.fullmatch(r'[A-Za-z0-9_-]{8,120}',task) or type(reply.get('credits')) is not int or not 0<=reply['credits']<=16:raise SystemExit('HOLD_BILLING_OR_ID')
+          for _ in range(55):
+              time.sleep(8)
+              try:state=g.provider('/ent/v2/tasks/'+task+'/creations',timeout=30)
+              except Exception:continue
+              if state.get('state') in ('success','failed','cancelled'):break
+          else:
+              ledger['status']='pending_collect';g.ledger_update(rid,ledger);raise SystemExit('HOLD_PENDING_TASK_NO_RETRY')
+          if state.get('state')!='success':
+              ledger.update(status=state.get('state'),error_code=state.get('err_code'));g.ledger_update(rid,ledger);print('RENOIR_PROVIDER_FAILURE',state.get('err_code'));raise SystemExit('HOLD_PROVIDER_FAILURE')
+          url=state['creations'][0]['url']
+          if not url.startswith('https://'):raise SystemExit('HOLD_OUTPUT_URL')
+          p=root/'DANCE_ORIGINAL.mp4'
+          with urllib.request.urlopen(url,timeout=90) as f,p.open('wb') as o:
+              while chunk:=f.read(1048576):
+                  o.write(chunk)
+                  if o.tell()>100_000_000:raise SystemExit('HOLD_OUTPUT_SIZE')
+          subprocess.run([ff,'-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
+          ledger.update(status='video_collected',original_sha256=sha(p.read_bytes()),technical_decode='PASS',artistic_qa='PENDING');g.ledger_update(rid,ledger)
+          dump(root/'RESULT.json',{'task_id':task,'credits':reply['credits'],'sha256':ledger['original_sha256'],'status':'DECODE_PASS_ARTISTIC_REVIEW_PENDING'})
+          print('DANCE_COLLECTED',ledger['original_sha256'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_RENOIR_DANCE_CREATIVE
+          path: output/artmotion_renoir_dance_creative/
+          retention-days: 90
