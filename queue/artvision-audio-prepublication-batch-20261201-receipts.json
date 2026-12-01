@@ -1,9 +1,9 @@
 {
   "date": "2026-12-01",
   "scope": "Private future publication preparation only; no scheduling or publication",
-  "state": "4_TECH_PASS_1_AUDIO_QA_RETRY",
+  "state": "5_TECH_PASS_FINAL_REVIEW_PENDING",
   "ready_for_publication": 0,
-  "technical_pass": 4,
+  "technical_pass": 5,
   "items": [
     {
       "work": "couture",
@@ -138,19 +138,83 @@
       "next_gate": "FULL_LISTENING_AND_EXACT_LICENSE_REVIEW_THEN_NATIVE_PRIVATE_SCAN",
       "run_id": 46705282437,
       "artifact_id": 15516944954
-    }
-  ],
-  "pending": [
+    },
     {
       "work": "ahinora",
-      "state": "AUDIO_QA_HOLD_RETRY",
-      "commit": "daaedcaeb4b7cee5b93d866fe64fa3785dc609b4"
+      "title": "Ahinora",
+      "artist": "Ivan Milev",
+      "old_master_sha256": "8cba60d451f77948cf992e6025a214f8edfeebcd20ae59b159b0bf1bdfe030c6",
+      "state": "AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW",
+      "public_write": false,
+      "scheduled": false,
+      "native_scan": false,
+      "full_listening": false,
+      "release_eligible": false,
+      "benchmark_reference": "research/artvision-benchmark-music-priority-v1-20261201.json",
+      "music_fit_hypothesis": "Malinconia e delicatezza; riferimento emotivo da confrontare con il benchmark Adagio. Non equivalenza musicale dimostrata.",
+      "music_title": "A Kind Of Hope",
+      "music_artist": "Scott Buckley",
+      "music_sha256": "d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1",
+      "official_source": "https://www.scottbuckley.com.au/library/a-kind-of-hope/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_sha256": "9f624906e9cc3b38c621c8ccf901c7a8a50964d7cc75da8960038dc519a395b8",
+      "license_link_found_in_indexed_official_page": true,
+      "raw_track_page_recovered": true,
+      "rights_final_review_pending": true,
+      "attempts": [
+        {
+          "target_i": -15.5,
+          "target_tp": -2.5,
+          "actual": {
+            "full_decode": true,
+            "audio_present": true,
+            "width": 1080,
+            "height": 1920,
+            "video_codec": "h264",
+            "audio_codec": "aac",
+            "channels": 2,
+            "duration": 44,
+            "lufs": -15.7,
+            "peak": -2.36,
+            "lra": 9.9,
+            "opening_quiet_seconds": 2.671,
+            "longest_quiet_seconds": 2.671,
+            "quiet_intervals": [
+              [
+                0,
+                2.671
+              ]
+            ]
+          },
+          "gate": {
+            "decision": "PASS",
+            "errors": [],
+            "warnings": [
+              "OPENING_QUIET_REVIEW"
+            ]
+          }
+        }
+      ],
+      "export_sha256": "8257b00919d22db5d78889ab21e24f9ef3c8b310246195725d44e9cbd3814a52",
+      "bytes": 99743217,
+      "video_stream_unchanged": true,
+      "video_stream_hash": "SHA256=c485e5bce5c2ce882bbca2684ca8a0a7af990f3af0688b9349e2ddeee6579847",
+      "lufs": -15.7,
+      "peak": -2.36,
+      "duration": 44,
+      "full_decode": true,
+      "cover_sha256": "6c93aa3e6054df1a956dc32f6a23e778be4f1d099858aae962584791aa58a55b",
+      "next_gate": "FULL_LISTENING_AND_EXACT_LICENSE_REVIEW_THEN_NATIVE_PRIVATE_SCAN",
+      "run_id": 46706875250,
+      "artifact_id": 15517867349
     }
   ],
+  "pending": [],
   "next": "Final exact license review and full artistic listening; private native scan on exact export; retain original visual streams; no publication until authorized.",
   "notes": [
     "Eakins measured -13.69 LUFS, slight target review warning; not automatic release.",
     "Bresdin raw official HTML unavailable; recorded evidence not complete clearance.",
-    "Do not repeat completed masters. Original social texts preserved; improve new captions before release."
+    "Do not repeat completed masters. Original social texts preserved; improve new captions before release.",
+    "Ahinora: 2.671 s opening quiet, -15.7 LUFS/-2.36 dBTP; review opening rhythm before release; 99,743,217-byte fullHD master, private staging size limit requires alternate approved archival path or mobile derivative separately verified."
   ]
 }
