@@ -30,6 +30,8 @@ jobs:
           mkdir -p stage
           gh run download 46466064324 --repo "$GITHUB_REPOSITORY" --name ARTVISION_CORDELIA_2013_261_PRIVATE_REVIEW_V1 --dir stage
           python3 tools/artvision_private_r2_stage_v1.py --file stage/CORDELIA_FULLHD_PRIVATE_REVIEW.mp4 --work cordelia --sha256 4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef --bytes 23791449 --receipt stage/verified.json --legacy-cordelia
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -c 'import requests' || python3 -m pip install --quiet requests
           ffmpeg -nostdin -v error -xerror -i stage/CORDELIA_FULLHD_PRIVATE_REVIEW.mp4 -map 0:v:0 -map 0:a:0 -f null -
       - name: Native private scan only, durable checkpoint, no scheduling
         run: |
