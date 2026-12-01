@@ -1,27 +1,10 @@
 {
   "date": "2026-12-01",
   "scope": "Private future publication preparation only",
-  "state": "3_TECH_PASS_3_PRIVATE_STAGED_TANNER_QA_RECONCILIATION",
-  "technical_pass": 3,
+  "state": "4_TECH_PASS_3_PRIVATE_STAGED_TANNER_CHAT_DELIVERY",
+  "technical_pass": 4,
   "ready_for_publication": 0,
   "items": [
-    {
-      "work": "tanner",
-      "title": "Between Light and Silence",
-      "artist": "Henry Ossawa Tanner",
-      "old_master_sha256": "9fa9fa81138f04b5cd3b8d685ab89ec0377732120291f538943de97d4c284dbc",
-      "state": "HOLD",
-      "public_write": false,
-      "scheduled": false,
-      "native_scan": false,
-      "full_listening": false,
-      "release_eligible": false,
-      "benchmark_reference": "research/artvision-benchmark-music-priority-v1-20261201.json",
-      "music_fit_hypothesis": "Contemplazione, spiritualita e luce; musica riflessiva da confrontare con il benchmark Adagio.",
-      "blocker": "KIT_IDENTITY",
-      "run_id": 46712392844,
-      "artifact_id": 15521357559
-    },
     {
       "work": "puvis",
       "title": "The Poor Fisherman",
@@ -240,15 +223,62 @@
         "run_id": 46713426836,
         "receipt_artifact_id": 15523192843
       }
+    },
+    {
+      "work": "tanner",
+      "state": "AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW",
+      "title": "Between Light and Silence",
+      "artist": "Henry Ossawa Tanner",
+      "source_run": 45697119772,
+      "source_artifact": 15062121015,
+      "old_master_sha256": "9fa9fa81138f04b5cd3b8d685ab89ec0377732120291f538943de97d4c284dbc",
+      "export_sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+      "bytes": 18733079,
+      "video_stream_unchanged": true,
+      "video_stream_hash": "SHA256=a9c0d26e157117b6e1c4acfee33a4535215b801116a473e761c96ba3dacfba11",
+      "duration": 57.504,
+      "lufs": -15.72,
+      "peak": -2.4,
+      "lra": 13.5,
+      "opening_quiet_seconds": 0.847083,
+      "full_decode": true,
+      "music_title": "Reflections",
+      "music_artist": "Alexander Nakarada",
+      "music_sha256": "fcedbda6ce76d66da937e153c436bf7ba4610da81d03982c43333446e8732371",
+      "official_source": "https://creatorchords.com/music/reflections/",
+      "official_music_license_review": {
+        "checked": "2026-12-01",
+        "official": [
+          "https://creatorchords.com/music/reflections/",
+          "https://creatorchords.com/faq/"
+        ],
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "status": "OFFICIAL_CC_BY_4_0_TERMS_RECHECKED",
+        "attribution_required": true
+      },
+      "cover_sha256": "ebfdfe5d664f5219e44540ccede7d6867e2f41f59137488d1eb8c3bd311395e4",
+      "source_archive_reconciled": "Exact named ART VISION TANNER MUSEUM V1 COMPLETE.zip members match loose current files; generic V361 COMPLETO.zip historical wrong museum credit excluded. All four Smithsonian sources retained.",
+      "package": {
+        "filename": "ArtVision_Tanner_audio_V2.zip",
+        "sha256": "e5f5a18217b0103077663028410ffef5e1e22a0771148d8f00d28446d6ec4f11",
+        "bytes": 19431023,
+        "crc": "PASS",
+        "delivery": "ChatGPT conversation file, exact bytes verified, R2 not yet staged"
+      },
+      "full_listening": false,
+      "native_scan": false,
+      "release_eligible": false,
+      "published": false,
+      "artwork_rights_final_review_pending": true
     }
   ],
-  "next": "Finish Tanner reconciliation; complete group artistic and license review before native private scan, no publication.",
+  "next": "Grouped artistic review and exact rights; private native copyright checks only after required approvals; R2 staging of exact Tanner chat export pending.",
   "tanner_recovery_commit": "c2b1f90a75220504d3b3040cf1def73a7c88554d",
   "private_stage_count": 3,
   "tanner_recovery": {
-    "prior_run": 46713348714,
-    "blocker": "CONFLICTING_KIT_MEMBER_QA.json",
-    "reconciliation_commit": "ffb6baaf6960025ce1252a4df03ba6d9250ceb87",
-    "method": "Preserve both QA versions, require exact delivered MP4 SHA and common technical provenance; no artwork regeneration."
+    "state": "LOCAL_EXACT_RECONCILIATION_AND_REMUX_SUCCESS",
+    "prior_failed_run": 46728173880,
+    "prior_blocker": "CONFLICTING_KIT_MEMBER_SOURCE_CREDITS.txt",
+    "actual_result": "Exact named final package and loose archive match; preliminary generic package contains stale Met/CMA wording. Fresh independent full decode and stream hash equality verified. No render, no social writes."
   }
 }
