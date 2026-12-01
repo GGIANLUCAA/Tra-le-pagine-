@@ -82,6 +82,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 |---|---|---:|
 | [queue/alice_wonderland_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/alice_wonderland_20261028.json) | supporto | n.d. |
 | [queue/artvision-audio-prepublication-batch-20261201-receipts.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-batch-20261201-receipts.json) | supporto | n.d. |
+| [queue/artvision-audio-prepublication-batch2-20261201-receipts.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-batch2-20261201-receipts.json) | supporto | n.d. |
 | [queue/artvision-audio-prepublication-editorial-kit-20261201.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-editorial-kit-20261201.json) | supporto | n.d. |
 | [queue/artvision_19_delville_kikirpa_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_delville_kikirpa_launch.json) | supporto | n.d. |
 | [queue/artvision_19_rijks_v357_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_rijks_v357_launch.json) | supporto | n.d. |
@@ -305,6 +306,8 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/vidu_api_attempts/20261029_V86_SF1906_43S_SINGLE.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/20261029_V86_SF1906_43S_SINGLE.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/20261030_V98_BOMBAY_1929_PEOPLE_08_SINGLE.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/20261030_V98_BOMBAY_1929_PEOPLE_08_SINGLE.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CANE_Q3_PRO_cane-olympic-q3-generate-20261031-2201.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CANE_Q3_PRO_cane-olympic-q3-generate-20261031-2201.json) | supporto | n.d. |
+| [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-ae71229aaecc563e9a9456a5681b6039.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-ae71229aaecc563e9a9456a5681b6039.json) | supporto | n.d. |
+| [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-sorolla-opening-gen-20261201.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-sorolla-opening-gen-20261201.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_cane-olimpico-salto-mortale-20261031-v3.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_cane-olimpico-salto-mortale-20261031-v3.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_cane-piscina-tuffo-generate-v2-20261031-2018.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_cane-piscina-tuffo-generate-v2-20261031-2018.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_cane-trampolino-video-20261031-1905.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_cane-trampolino-video-20261031-1905.json) | supporto | n.d. |
