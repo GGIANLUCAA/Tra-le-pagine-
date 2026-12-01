@@ -146,5 +146,69 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Observe current GitHub state and compare only against verified prior records; record changes without claiming missing rows are resolved. Isolate unchanged failures and do not resubmit provider jobs."
+  "next": "Observe current GitHub state and compare only against verified prior records; record changes without claiming missing rows are resolved. Isolate unchanged failures and do not resubmit provider jobs.",
+  "latest_cycle": {
+    "previous_blob_sha": "dd12bf5b1d22b7282f499705bb3fea239f1005f0",
+    "observed_through": "2026-12-01T22:54:47Z",
+    "processes": 8,
+    "observations": [
+      {
+        "run": 46764609704,
+        "result": "SKIPPED",
+        "action": "ATTENDI",
+        "note": "Prior partial R2 failure retained; no recovery proof"
+      },
+      {
+        "run": 46759527875,
+        "result": "SUCCESS_METADATA_ONLY",
+        "action": "CONTINUA"
+      },
+      {
+        "run": 46759281180,
+        "artifact": 15546391669,
+        "result": "UPLOAD_UNCONFIRMED_NO_RETRY",
+        "action": "STOP_RETRY_CONTINUA_NATIVE_READBACK"
+      },
+      {
+        "run": 46759272696,
+        "artifact": 15547282552,
+        "result": "DRAFT_FINISH_UNCONFIRMED_NO_RETRY",
+        "http_status": 500,
+        "action": "STOP_RETRY_CONTINUA_NATIVE_READBACK"
+      },
+      {
+        "run": 46759108636,
+        "artifact": 15545558331,
+        "result": "LEDGER_WRITE_CONFLICT_409_PROVIDER_ACCEPTED",
+        "task_id": "1025474945200709632",
+        "provider_reported_credits": 16,
+        "ledger_sha": "3605de413984098997d830b47e5d78d4ace53b11",
+        "action": "STOP_REISSUE_CORREGGI_CAS_RECONCILIATION_PROPOSAL"
+      },
+      {
+        "run": 46758600333,
+        "artifact": 15547500506,
+        "result": "RECOVERY_ARTIFACT_AVAILABLE_NOT_MEDIA_VERIFIED",
+        "action": "CONTINUA"
+      },
+      {
+        "run": 46758321377,
+        "artifact": 15543849872,
+        "result": "PRIVATE_STAGE_VERIFIED_REVIEW_PENDING",
+        "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+        "bytes": 18733079,
+        "action": "STOP_TRANSFER_PRIVATE_HOLD"
+      },
+      {
+        "run": 46758245899,
+        "artifact": 15545902786,
+        "result": "SUCCESS_ARTIFACT_AVAILABLE",
+        "task_id": "1025473743742328832",
+        "provider_reported_credits": 16,
+        "action": "CONTINUA_REVIEW_NO_REISSUE"
+      }
+    ],
+    "new_paid_calls": 0,
+    "publication": false
+  }
 }
