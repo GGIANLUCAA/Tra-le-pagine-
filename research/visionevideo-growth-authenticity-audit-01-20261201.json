@@ -1,0 +1,94 @@
+{
+  "schema": "artvision-growth-authenticity-audit-v1",
+  "date": "2026-12-01",
+  "status": "PARTIAL_COMMENT_JOB_PENDING",
+  "subject": {
+    "name": "Art Beyond Time",
+    "page_id": "61596135027215",
+    "historical_snapshot": {
+      "followers": 3293,
+      "ad_status": "This Page isn't currently running ads.",
+      "date": "2026-11-27",
+      "source": "research/visionevideo-apify-log-recovery-20261130.json"
+    },
+    "current_snapshot": {
+      "followers": 4300,
+      "date": "2026-12-01",
+      "source": "research/visionevideo-bright-data-cohort-01-20261201.json"
+    },
+    "follower_growth_pct_indicative": 30.580018220467654,
+    "limitations": "Cross-provider rounded counts, two timepoints only. Follower source and gross gains/losses unavailable."
+  },
+  "comparisons": [
+    {
+      "id": "2620158768433604",
+      "views": 973000,
+      "likes": 9670,
+      "comments": 197,
+      "shares": 186,
+      "seconds": 10.51,
+      "prior_views": 873000,
+      "likes_per_1000": 9.938335046248714,
+      "shares_per_1000": 0.19116135662898254
+    },
+    {
+      "id": "4530535800545205",
+      "views": 85000,
+      "likes": 322,
+      "comments": 9,
+      "shares": 5,
+      "seconds": 9.403,
+      "prior_views": 85000,
+      "likes_per_1000": 3.788235294117647,
+      "shares_per_1000": 0.058823529411764705
+    },
+    {
+      "id": "4139706886335893",
+      "views": 74000,
+      "likes": 4809,
+      "comments": 88,
+      "shares": 520,
+      "seconds": 17.275,
+      "prior_views": 70000,
+      "likes_per_1000": 64.98648648648648,
+      "shares_per_1000": 7.027027027027027
+    },
+    {
+      "id": "1850307236307639",
+      "views": 63000,
+      "likes": 3200,
+      "comments": 45,
+      "shares": 299,
+      "seconds": 17.415,
+      "likes_per_1000": 50.79365079365079,
+      "shares_per_1000": 4.746031746031746
+    }
+  ],
+  "ad_check": {
+    "current_status": "UNAVAILABLE",
+    "direct_public_url": "https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&view_all_page_id=61596135027215",
+    "reason": "Direct current Ad Library access failed; earlier Zernio tool requires card, not added. Historical no active ads is not proof of no past advertising."
+  },
+  "comment_job": {
+    "run": 46577553304,
+    "job": 142403732435,
+    "requested_max": 69,
+    "status": "in_progress",
+    "dataset": "gd_lkay758p1eanlolqw8",
+    "fields": "public comments; aggregate only; no commenter identity stored",
+    "method": "20+9+20+20, no replies; count exact repeated normalized text, short texts, links, minute clustering; non-random provider sample",
+    "result": null
+  },
+  "assessment": {
+    "status": "GROWTH_SOURCE_UNKNOWN",
+    "conclusion": "Substantial engagement differences; short videos, repeat plays, distribution, audience, promotion, and inauthentic traffic all possible. No proof of purchased traffic or organic-only distribution. Do not rank as confirmed organic benchmark. Creative analysis can proceed separately.",
+    "future": "Take time-matched public counter snapshots and compare to owner organic/paid separated insights. Do not infer fake identity from short comments or language."
+  },
+  "budget": {
+    "previous_confirmed_remaining": 4998,
+    "prior_cohort_expected": 50,
+    "new_requested": 69,
+    "estimated_remaining_if_full": 4879,
+    "actual_debit_unknown": true
+  }
+}
