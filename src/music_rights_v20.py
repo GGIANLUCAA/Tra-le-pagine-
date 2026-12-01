@@ -3,6 +3,7 @@
 import argparse
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 SOURCES = {"external_licensed", "meta_sound_collection", "meta_native_library", "original"}
@@ -56,6 +57,13 @@ def check(data):
                 review.append("La data di verifica licenza e' nel futuro")
         except (ValueError, TypeError):
             review.append("Data licenza: usare AAAA-MM-GG")
+    # Owner audio policy 26/11 supersedes legacy V20 CC BY approval.
+    # Check all identity/provenance fields, not just public credits.
+    identity = " ".join(str(m.get(k) or "") for k in (
+        "title","artist","composer","source_url","download_url","recording_proof_url",
+        "isrc","credit_text"))
+    bad(bool(re.search(r"mac[\s\W_]*leod|incompetech|\bcalmant\b|\bUSUAN(?:1100859|1500027|1700033|1100235|1100748|1100238)\b", identity, re.I)),
+        "AUDIO_QUARANTINE_HOLD: traccia o fonte in quarantena per nuovi export social")
     claim = m.get("rights_holder_claim_status")
     bad(claim == "disputed", "Contenzioso diritti audio irrisolto")
     missing(claim == "cleared", "Verificare/risolvere possibili claim musicali")
