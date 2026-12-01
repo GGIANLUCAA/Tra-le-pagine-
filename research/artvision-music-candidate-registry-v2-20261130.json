@@ -935,7 +935,9 @@
       "exact_export_meta_clearance": false,
       "apify_track_match_verified": false,
       "eligible_for_publication": false,
-      "status": "SOURCE_METADATA_ONLY_HOLD"
+      "status": "HOLD_AUTHORSHIP_AND_RECORDING_LICENSE_RECONCILIATION",
+      "identity_review_ref": "archive_reconciliation_20261201.tracks[archive_track_id=34]",
+      "eligible_for_production": false
     },
     {
       "id": "candidate-39",
@@ -1011,7 +1013,9 @@
       "non_quarantined": 18,
       "exact_candidate_matches": 5,
       "cleared_for_production": 0,
-      "cleared_for_publication": 0
+      "cleared_for_publication": 0,
+      "additional_identity_hold": 1,
+      "non_quarantined_with_no_specific_identity_hold": 17
     },
     "limitations": [
       "Recovered evidence from original successful acquisition job log and exact historical manifest, not fresh binary readback.",
@@ -1720,7 +1724,7 @@
         "sha256": "164707acc66a814bbc6cbad2ae684e67a5160156144cc62e2f19a7e3dcbba502",
         "bytes": 1980608,
         "duration_seconds": 122.130438,
-        "status": "ARCHIVE_BYTES_RECORDED_REVALIDATION_HOLD",
+        "status": "HOLD_AUTHORSHIP_AND_RECORDING_LICENSE_RECONCILIATION",
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
@@ -1750,6 +1754,19 @@
           "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
           "eligible_for_production": false,
           "eligible_for_publication": false
+        },
+        "identity_review": {
+          "date": "2026-12-01",
+          "catalog_previous_artist": "Jason Shaw",
+          "embedded_composer": "HUGH SHAW",
+          "embedded_isrc": "QM-QFZ-15-00017",
+          "catalog_title": "A Moment's Reflection (2:02) Hs",
+          "source": "https://mail.audionautix.com/free-music/soundtrack",
+          "generic_license_terms": "https://audionautix.com/creative-commons-music",
+          "guest_composers_reference": "https://audionautix.com/about-jason.php",
+          "source_mp3_sha256": "164707acc66a814bbc6cbad2ae684e67a5160156144cc62e2f19a7e3dcbba502",
+          "reason": "Exact master recovered; embedded composer and previous catalog attribution differ. Do not select for new production or publish without reconciled recording/composition rights and corrected attribution. Not a copyright infringement finding.",
+          "production_ref": "queue/artvision_vibert_night_class_20261201_checkpoint.json"
         }
       },
       {
