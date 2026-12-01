@@ -7,8 +7,9 @@
   "criteria": "Editorial potential, variety, existing video, previous native title scan, proportionate correction; not a measured viral prediction.",
   "cordelia": {
     "work": "2013.261",
-    "status": "HOLD_PENDING_VOICE_SPECIFIC_RESTRICTIONS_CAPTION_DEFAULT_CONTENT_AND_AI_DISCLOSURE",
-    "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json"
+    "status": "HOLD_VOICE_SPECIFIC_RESTRICTIONS_AI_DISCLOSURE_FINAL_SESSION_CAPTIONS_AND_AV_REVIEW",
+    "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json",
+    "private_italian_default_verified": true
   },
   "entries": [
     {
@@ -68,7 +69,21 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Preserve master unless material defect; rights and copyright gate."
+      "next": "Preserve master unless material defect; rights and copyright gate.",
+      "private_stage": {
+        "status": "VERIFIED",
+        "source": "Authenticated R2 source GET; verified SHA256 and byte count; content-addressed private PUT and independent exact SHA256 readback. Private domains disabled; no Meta writes.",
+        "work": "boecklin-isle-of-the-dead",
+        "sha256": "b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26",
+        "bytes": 5169480,
+        "new_upload": true,
+        "release_eligible": false
+      },
+      "rights_reconciliation": {
+        "source": "docs/productions/2026-10-31-artvision-bocklin-v101-two-cinema-real-mp4-readback.md",
+        "music_evidence": "Original local synthesis; actual score() uses sine waves and generated PCM, no third-party recording. Source: src/artvision_bocklin_sixth_v100.py. Final territorial rights/editorial and Meta copyright still pending.",
+        "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
+      }
     },
     {
       "priority": 6,
@@ -116,7 +131,21 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Verify exact artwork and sound recording rights; preserve master if valid."
+      "next": "Verify exact artwork and sound recording rights; preserve master if valid.",
+      "private_stage": {
+        "status": "VERIFIED",
+        "source": "Authenticated R2 source GET; verified SHA256 and byte count; content-addressed private PUT and independent exact SHA256 readback. Private domains disabled; no Meta writes.",
+        "work": "wright-air-pump",
+        "sha256": "5352f3f49546b97d70c58478120a71855727a3c4b3a25db4bbb071acbb7d04b3",
+        "bytes": 10666216,
+        "new_upload": true,
+        "release_eligible": false
+      },
+      "rights_reconciliation": {
+        "source": "docs/productions/2026-10-28-wright-cinema-museum-v55/ARCHIVE_STAGING_V55.json",
+        "music_evidence": "The Descent — Kevin MacLeod; CC BY 4.0 documented but policy quarantine/reconciliation required before release. Facebook text lacks music credit. Check exact recording and compare newer existing V85, no blind rerender.",
+        "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
+      }
     },
     {
       "priority": 10,
@@ -128,7 +157,21 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Verify music and artwork license; preserve master if valid."
+      "next": "Verify music and artwork license; preserve master if valid.",
+      "private_stage": {
+        "status": "VERIFIED",
+        "source": "Authenticated R2 source GET; verified SHA256 and byte count; content-addressed private PUT and independent exact SHA256 readback. Private domains disabled; no Meta writes.",
+        "work": "turner-fighting-temeraire",
+        "sha256": "59da265649c6d7a7f0eb7b34d85e40fefa25f2cb422ccd77ad427b360b570bd4",
+        "bytes": 7705037,
+        "new_upload": true,
+        "release_eligible": false
+      },
+      "rights_reconciliation": {
+        "source": "docs/productions/2026-10-28-turner-cinema-standard-v55/ARCHIVE_STAGING_V55.json",
+        "music_evidence": "Water Lily — Kevin MacLeod; CC BY 4.0 documented but policy quarantine/reconciliation required before release. Source and existing text recovered; no assumption of current clearance.",
+        "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
+      }
     }
   ],
   "rules": [
@@ -186,5 +229,6 @@
       }
     ],
     "policy": "Target only; maintain all release gates, recheck native calendar, no publishing merely to meet quota. Cordelia separately pending."
-  }
+  },
+  "private_stage_count": 3
 }
