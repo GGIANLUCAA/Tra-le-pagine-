@@ -1,0 +1,177 @@
+name: Meta | seven approved audio revisions private copyright scan
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-audio-nine-private-scan-20261202.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-page-1510949542095441-cinema-native-scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        work: [monet, breton, bresdin, couture, eakins, puvis, daumier]
+    env:
+      WORK: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover authorized exact existing master and verify
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -c 'import requests' || python3 -m pip install --quiet requests
+          python3 - <<'PY'
+          import hashlib,os,json
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          specs=json.loads("{\"monet\":{\"id\":\"1958.39\",\"size\":9775365,\"sha\":\"dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab\",\"storage\":\"audio-monet\",\"music_sha\":\"95d4d22ad284ffd07c3df0d80a92afb699da3d98d9c1202d4006ba50cff67e35\",\"aliases\":[\"redkerchief\",\"fazzolettorosso\",\"195839\"],\"title\":\"The Red Kerchief — Claude Monet\",\"caption\":\"Camille, la prima moglie di Monet, passa davanti alle porte a vetri della casa di Argenteuil. Il rosso del suo copricapo risalta nella neve.\\n\\nThe Red Kerchief (c. 1868–73) — Claude Monet. Cleveland Museum of Art, 1958.39. https://www.clevelandart.org/art/1958.39\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Cylinder Six — Chris Zabriskie, dall'album Cylinders (2014), https://chriszabriskie.com. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte: https://chriszabriskie.com/cylinders/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#ClaudeMonet #Impressionismo #Arte #VisioneVideo\"},\"breton\":{\"id\":\"1915.721\",\"size\":3786460,\"sha\":\"249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918\",\"storage\":\"audio-breton\",\"music_sha\":\"57539bd6756caf23ee6134bbcf397d9520275716d6d29c2699fb2876f50ed9bf\",\"aliases\":[\"tiredgleaner\",\"spigolatricestanca\",\"1915721\"],\"title\":\"The Tired Gleaner — Jules Breton\",\"caption\":\"Al tramonto, una spigolatrice si stiracchia mentre altre persone continuano a lavorare nei campi. Jules Breton racconta la fatica della vita rurale attraverso un gesto semplice.\\n\\nThe Tired Gleaner (1880) — Jules Breton. Cleveland Museum of Art, 1915.721. https://www.clevelandart.org/art/1915.721\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Simple Ballad — Alexander Nakarada (https://creatorchords.com). Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte del brano: https://creatorchords.com/music/simple-ballad/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#JulesBreton #Realismo #Arte #VisioneVideo\"},\"bresdin\":{\"id\":\"1945.350\",\"size\":16223421,\"sha\":\"2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142\",\"storage\":\"audio-bresdin\",\"music_sha\":\"fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da\",\"aliases\":[\"enchantedhouse\",\"casaincantata\",\"1945350\"],\"title\":\"The Enchanted House — Rodolphe Bresdin\",\"caption\":\"Un intrico di linee, vegetazione e architetture: la litografia di Rodolphe Bresdin invita a fermarsi sui dettagli.\\n\\nThe Enchanted House — Rodolphe Bresdin. Cleveland Museum of Art, 1945.350. https://www.clevelandart.org/art/1945.350\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: The Long Dark — Scott Buckley, CC BY 4.0, www.scottbuckley.com.au. Licenza: https://creativecommons.org/licenses/by/4.0/. Fonte: https://www.scottbuckley.com.au/2023/02/new-library-track-the-long-dark/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#RodolpheBresdin #Litografia #Arte #VisioneVideo\"},\"couture\":{\"id\":\"1980.250\",\"size\":33802979,\"sha\":\"16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef\",\"storage\":\"audio-couture\",\"music_sha\":\"13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e\",\"aliases\":[\"pierrotincriminalcourt\",\"pierrotintribunale\",\"1980250\"],\"title\":\"Pierrot in Criminal Court — Thomas Couture\",\"caption\":\"Pierrot è sotto processo per aver rubato del cibo. Arlecchino lo difende, mentre i giudici dormono. Thomas Couture trasforma una scena di tribunale in una satira delle ingiustizie del suo tempo.\\n\\nPierrot in Criminal Court (c. 1864–70) — Thomas Couture. Cleveland Museum of Art, 1980.250. https://www.clevelandart.org/art/1980.250\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Cylinder One — Chris Zabriskie, dall'album Cylinders (2014), https://chriszabriskie.com. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte: https://chriszabriskie.com/cylinders/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#ThomasCouture #Pierrot #StoriaDellArte #VisioneVideo\"},\"eakins\":{\"id\":\"1927.1984\",\"size\":15673880,\"sha\":\"4a4a005e24e59ba0208e95b672535ff357c81741609eddfae7323ca64577df1c\",\"storage\":\"audio-eakins\",\"music_sha\":\"f05476196a5c42cfde31734ade1e8360c6eae9e25ebfdd12cd6427dce43a0121\",\"aliases\":[\"biglinbrothers\",\"fratellibiglin\",\"19271984\"],\"title\":\"The Biglin Brothers Turning the Stake — Thomas Eakins\",\"caption\":\"Due fratelli affrontano la virata decisiva davanti al pubblico sulla riva. Thomas Eakins racconta una vera gara di canottaggio disputata a Filadelfia nel 1872, attraverso il ritmo dei remi e la precisione dei gesti.\\n\\nThe Biglin Brothers Turning the Stake (1873) — Thomas Eakins. Cleveland Museum of Art, 1927.1984. https://www.clevelandart.org/art/1927.1984\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Explorer — Alexander Nakarada (https://creatorchords.com). Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte del brano: https://creatorchords.com/music/explorer/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#ThomasEakins #Canottaggio #StoriaDellArte #VisioneVideo\"},\"puvis\":{\"id\":\"1925.802\",\"size\":9495565,\"sha\":\"6c67530ea8bcfcfe8f18d4f33f5ab0754f9c6a36ced250b5cefe5257a821bae0\",\"storage\":\"audio-puvis\",\"music_sha\":\"13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e\",\"aliases\":[\"poorfisherman\",\"poveropescatore\",\"1925802\"],\"title\":\"The Poor Fisherman — Pierre Puvis de Chavannes\",\"caption\":\"Un pescatore e un paesaggio spoglio: pochi elementi raccontano una condizione di solitudine. Questa litografia a colori del 1897 è stata pubblicata da Ambroise Vollard.\\n\\nThe Poor Fisherman (1897) — Pierre Puvis de Chavannes. Cleveland Museum of Art, 1925.802. https://www.clevelandart.org/art/1925.802\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Cylinder One — Chris Zabriskie, dall'album Cylinders (2014), https://chriszabriskie.com. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte: https://chriszabriskie.com/cylinders/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#PuvisDeChavannes #Simbolismo #Litografia #VisioneVideo\"},\"daumier\":{\"id\":\"1929.874\",\"size\":18420050,\"sha\":\"35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676\",\"storage\":\"audio-daumier\",\"music_sha\":\"803f6d75a235c527326b16e2ea2e7f961bdc144f087b4839975cca40edb46fea\",\"aliases\":[\"thenightmare\",\"incubo\",\"1929874\"],\"title\":\"The Nightmare — Honoré Daumier\",\"caption\":\"Una pera gigantesca opprime un uomo addormentato. È il generale Lafayette, e il frutto allude a Luigi Filippo. Daumier usa l'assurdo per raccontare una tensione politica nella Francia del 1832.\\n\\nThe Nightmare (1832) — Honoré Daumier. Cleveland Museum of Art, 1929.874. https://www.clevelandart.org/art/1929.874\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Untold Stories — Alexander Nakarada (https://creatorchords.com). Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte del brano: https://creatorchords.com/music/untold-stories/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#HonoreDaumier #TheNightmare #Satira #VisioneVideo\"}}")
+          expected={k:(s['size'],s['sha']) for k,s in specs.items()}
+          work=os.environ['WORK'];size,sha=expected[work]
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          status,data=api.request('objects/facebook-staging/verified/'+specs[work]['storage']+'/'+sha+'.mp4',limit=size)
+          require(status==200 and len(data)==size and hashlib.sha256(data).hexdigest()==sha,'EXACT_MASTER_NOT_AVAILABLE')
+          Path('stage/master.mp4').write_bytes(data)
+          PY
+          ffmpeg -nostdin -v error -xerror -i stage/master.mp4 -map 0:v:0 -map 0:a:0 -f null -
+      - name: Native private scan only, durable checkpoint, no scheduling
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,re,time,unicodedata,requests
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID
+          from tools.artvision_private_r2_stage_v1 import API,require
+          specs=json.loads("{\"monet\":{\"id\":\"1958.39\",\"size\":9775365,\"sha\":\"dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab\",\"storage\":\"audio-monet\",\"music_sha\":\"95d4d22ad284ffd07c3df0d80a92afb699da3d98d9c1202d4006ba50cff67e35\",\"aliases\":[\"redkerchief\",\"fazzolettorosso\",\"195839\"],\"title\":\"The Red Kerchief — Claude Monet\",\"caption\":\"Camille, la prima moglie di Monet, passa davanti alle porte a vetri della casa di Argenteuil. Il rosso del suo copricapo risalta nella neve.\\n\\nThe Red Kerchief (c. 1868–73) — Claude Monet. Cleveland Museum of Art, 1958.39. https://www.clevelandart.org/art/1958.39\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Cylinder Six — Chris Zabriskie, dall'album Cylinders (2014), https://chriszabriskie.com. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte: https://chriszabriskie.com/cylinders/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#ClaudeMonet #Impressionismo #Arte #VisioneVideo\"},\"breton\":{\"id\":\"1915.721\",\"size\":3786460,\"sha\":\"249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918\",\"storage\":\"audio-breton\",\"music_sha\":\"57539bd6756caf23ee6134bbcf397d9520275716d6d29c2699fb2876f50ed9bf\",\"aliases\":[\"tiredgleaner\",\"spigolatricestanca\",\"1915721\"],\"title\":\"The Tired Gleaner — Jules Breton\",\"caption\":\"Al tramonto, una spigolatrice si stiracchia mentre altre persone continuano a lavorare nei campi. Jules Breton racconta la fatica della vita rurale attraverso un gesto semplice.\\n\\nThe Tired Gleaner (1880) — Jules Breton. Cleveland Museum of Art, 1915.721. https://www.clevelandart.org/art/1915.721\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Simple Ballad — Alexander Nakarada (https://creatorchords.com). Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte del brano: https://creatorchords.com/music/simple-ballad/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#JulesBreton #Realismo #Arte #VisioneVideo\"},\"bresdin\":{\"id\":\"1945.350\",\"size\":16223421,\"sha\":\"2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142\",\"storage\":\"audio-bresdin\",\"music_sha\":\"fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da\",\"aliases\":[\"enchantedhouse\",\"casaincantata\",\"1945350\"],\"title\":\"The Enchanted House — Rodolphe Bresdin\",\"caption\":\"Un intrico di linee, vegetazione e architetture: la litografia di Rodolphe Bresdin invita a fermarsi sui dettagli.\\n\\nThe Enchanted House — Rodolphe Bresdin. Cleveland Museum of Art, 1945.350. https://www.clevelandart.org/art/1945.350\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: The Long Dark — Scott Buckley, CC BY 4.0, www.scottbuckley.com.au. Licenza: https://creativecommons.org/licenses/by/4.0/. Fonte: https://www.scottbuckley.com.au/2023/02/new-library-track-the-long-dark/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#RodolpheBresdin #Litografia #Arte #VisioneVideo\"},\"couture\":{\"id\":\"1980.250\",\"size\":33802979,\"sha\":\"16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef\",\"storage\":\"audio-couture\",\"music_sha\":\"13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e\",\"aliases\":[\"pierrotincriminalcourt\",\"pierrotintribunale\",\"1980250\"],\"title\":\"Pierrot in Criminal Court — Thomas Couture\",\"caption\":\"Pierrot è sotto processo per aver rubato del cibo. Arlecchino lo difende, mentre i giudici dormono. Thomas Couture trasforma una scena di tribunale in una satira delle ingiustizie del suo tempo.\\n\\nPierrot in Criminal Court (c. 1864–70) — Thomas Couture. Cleveland Museum of Art, 1980.250. https://www.clevelandart.org/art/1980.250\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Cylinder One — Chris Zabriskie, dall'album Cylinders (2014), https://chriszabriskie.com. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte: https://chriszabriskie.com/cylinders/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#ThomasCouture #Pierrot #StoriaDellArte #VisioneVideo\"},\"eakins\":{\"id\":\"1927.1984\",\"size\":15673880,\"sha\":\"4a4a005e24e59ba0208e95b672535ff357c81741609eddfae7323ca64577df1c\",\"storage\":\"audio-eakins\",\"music_sha\":\"f05476196a5c42cfde31734ade1e8360c6eae9e25ebfdd12cd6427dce43a0121\",\"aliases\":[\"biglinbrothers\",\"fratellibiglin\",\"19271984\"],\"title\":\"The Biglin Brothers Turning the Stake — Thomas Eakins\",\"caption\":\"Due fratelli affrontano la virata decisiva davanti al pubblico sulla riva. Thomas Eakins racconta una vera gara di canottaggio disputata a Filadelfia nel 1872, attraverso il ritmo dei remi e la precisione dei gesti.\\n\\nThe Biglin Brothers Turning the Stake (1873) — Thomas Eakins. Cleveland Museum of Art, 1927.1984. https://www.clevelandart.org/art/1927.1984\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Explorer — Alexander Nakarada (https://creatorchords.com). Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte del brano: https://creatorchords.com/music/explorer/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#ThomasEakins #Canottaggio #StoriaDellArte #VisioneVideo\"},\"puvis\":{\"id\":\"1925.802\",\"size\":9495565,\"sha\":\"6c67530ea8bcfcfe8f18d4f33f5ab0754f9c6a36ced250b5cefe5257a821bae0\",\"storage\":\"audio-puvis\",\"music_sha\":\"13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e\",\"aliases\":[\"poorfisherman\",\"poveropescatore\",\"1925802\"],\"title\":\"The Poor Fisherman — Pierre Puvis de Chavannes\",\"caption\":\"Un pescatore e un paesaggio spoglio: pochi elementi raccontano una condizione di solitudine. Questa litografia a colori del 1897 è stata pubblicata da Ambroise Vollard.\\n\\nThe Poor Fisherman (1897) — Pierre Puvis de Chavannes. Cleveland Museum of Art, 1925.802. https://www.clevelandart.org/art/1925.802\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Cylinder One — Chris Zabriskie, dall'album Cylinders (2014), https://chriszabriskie.com. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte: https://chriszabriskie.com/cylinders/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#PuvisDeChavannes #Simbolismo #Litografia #VisioneVideo\"},\"daumier\":{\"id\":\"1929.874\",\"size\":18420050,\"sha\":\"35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676\",\"storage\":\"audio-daumier\",\"music_sha\":\"803f6d75a235c527326b16e2ea2e7f961bdc144f087b4839975cca40edb46fea\",\"aliases\":[\"thenightmare\",\"incubo\",\"1929874\"],\"title\":\"The Nightmare — Honoré Daumier\",\"caption\":\"Una pera gigantesca opprime un uomo addormentato. È il generale Lafayette, e il frutto allude a Luigi Filippo. Daumier usa l'assurdo per raccontare una tensione politica nella Francia del 1832.\\n\\nThe Nightmare (1832) — Honoré Daumier. Cleveland Museum of Art, 1929.874. https://www.clevelandart.org/art/1929.874\\nRiproduzione Open Access CC0; ritagli e movimenti di camera.\\nMusica: Untold Stories — Alexander Nakarada (https://creatorchords.com). Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Fonte del brano: https://creatorchords.com/music/untold-stories/. Estratto con dissolvenze e normalizzazione audio.\\n\\n#HonoreDaumier #TheNightmare #Satira #VisioneVideo\"}}")
+          work=os.environ['WORK'];spec=specs[work];expected=spec['sha'];size=spec['size']
+          p=Path('stage/master.mp4')
+          q=json.loads(Path('queue/artvision-nine-editorial-release-proposal-20261202.json').read_text())
+          h=json.loads(Path('queue/artvision-audio-prepublication-nine-review-handoff-20261201.json').read_text())
+          w=next(x for x in q['items'] if x['work']==work)
+          hitem=next(x for x in h['items'] if x['work']==work)
+          assert q['owner_playback_confirmation']['reply']=='Ok'
+          assert w['private_scan_authorized'] is True and w['full_listening']=='OWNER_CONFIRMED_IN_CHAT' and w['release_authorized'] is False
+          assert w['native_copyright']=='PENDING_PRIVATE_SCAN' and w['schedule_state']=='PROPOSAL_ONLY'
+          assert w['exact_review_sha256']==expected and hitem['review_sha256']==expected and hitem['storage']['private_stage']=='VERIFIED' and hitem['storage']['sha256']==expected
+          assert w['artwork_rights']['status']=='OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED' and w['artwork_rights']['object_id']==spec['id']
+          assert w['music']['license_url']=='https://creativecommons.org/licenses/by/4.0/' and w['music']['source_sha256']==spec['music_sha']
+          assert w['music_credit_check']['status']=='SUPPLIER_ATTRIBUTION_ELEMENTS_PRESENT' and w['caption']==spec['caption']
+          assert p.stat().st_size==size and hashlib.sha256(p.read_bytes()).hexdigest()==expected
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          key='facebook-staging/receipts/'+spec['storage']+'-'+expected+'/native-private-scan.json'
+          report={'work':work,'object_id':spec['id'],'sha256':expected,'bytes':size,'run':os.environ['GITHUB_RUN_ID'],'phase':'PRECHECK','scheduled':False,'release_eligible':False,'meta_writes':0}
+          def summary():
+              sanitized={k:v for k,v in report.items() if k!='video_id'}
+              Path('stage/scan_summary.json').write_text(json.dumps(sanitized,indent=2))
+              print(json.dumps(sanitized),flush=True)
+          def persist():
+              raw=json.dumps(report,sort_keys=True).encode()
+              status,res=api.request('objects/'+key,'PUT',raw)
+              require(status==200,'PRIVATE_RECEIPT_WRITE_UNCONFIRMED')
+              require(json.loads(res).get('success') is True,'PRIVATE_RECEIPT_WRITE_UNCONFIRMED')
+              status,back=api.request('objects/'+key,limit=65536)
+              require(status==200 and back==raw,'PRIVATE_RECEIPT_READBACK_FAILED')
+              summary()
+          def stop(reason):
+              report['blocker']=reason
+              summary()
+              raise SystemExit(1)
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          code,_=api.request('objects/'+key,limit=65536)
+          if code!=404: stop('EXISTING_OR_UNKNOWN_SCAN_LEDGER_NO_RETRY')
+          v,t,_=resolve_page_token()
+          assert PAGE_ID=='1510949542095441'
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if c.isalnum())
+          for edge,fields in {'published_posts':'id,message','scheduled_posts':'id,message','video_reels':'id,title,description','videos':'id,title,description,published'}.items():
+              rows=list(_pages(v,PAGE_ID+'/'+edge,t,fields))
+              for row in rows:
+                  label=norm(' '.join(str(row.get(k) or '') for k in ('title','description','message')))
+                  if not row.get('id') or not label:stop('UNIDENTIFIED_NATIVE_MEDIA')
+                  if any(a in label for a in spec['aliases']):stop('EXISTING_WORK_RECONCILE_FIRST')
+          report['native_inventory_checked']=True
+          report['phase']='START_INTENT'
+          persist()
+          base='https://graph.facebook.com/'+v+'/'
+          def post(path,data):
+              try:
+                  r=requests.post(base+path,data=data,headers={'Authorization':'Bearer '+t},timeout=30,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code!=200 or 'error' in j:
+                      err=j.get('error') or {}
+                      report['http_status']=r.status_code
+                      report['error_code']=err.get('code')
+                      report['error_subcode']=err.get('error_subcode')
+                      return {}
+                  return j
+              except Exception:return {}
+          report['meta_writes']+=1
+          start=post(PAGE_ID+'/video_reels',{'upload_phase':'start'})
+          vid=str(start.get('video_id',''));url=start.get('upload_url','')
+          parsed=urlparse(url)
+          if not vid.isdecimal() or parsed.scheme!='https' or parsed.hostname!='rupload.facebook.com' or parsed.username or parsed.password or parsed.port not in (None,443):
+              report['phase']='START_UNCONFIRMED';persist();stop('START_UNCONFIRMED_NO_RETRY')
+          report['video_id']=vid
+          report['phase']='START_ACCEPTED';persist()
+          report['phase']='UPLOAD_INTENT';persist()
+          try:
+              with p.open('rb') as f:
+                  report['meta_writes']+=1
+                  r=requests.post(url,headers={'Authorization':'OAuth '+t,'offset':'0','file_size':str(p.stat().st_size),'Content-Type':'application/octet-stream'},data=f,timeout=120,allow_redirects=False)
+              if r.status_code!=200 or r.json().get('success') is not True:raise RuntimeError('UPLOAD_UNCONFIRMED')
+          except Exception:
+              report['phase']='UPLOAD_UNCONFIRMED';persist();stop('UPLOAD_UNCONFIRMED_NO_RETRY')
+          report['phase']='UPLOAD_ACCEPTED';persist()
+          report['phase']='DRAFT_FINISH_INTENT';persist()
+          report['meta_writes']+=1
+          fin=post(PAGE_ID+'/video_reels',{'upload_phase':'finish','video_id':vid,'video_state':'DRAFT','title':spec['title'],'description':spec['caption']})
+          if fin.get('success') is not True:
+              report['phase']='DRAFT_FINISH_UNCONFIRMED';persist();stop('DRAFT_FINISH_UNCONFIRMED_NO_RETRY')
+          report['phase']='DRAFT_FINISH_ACCEPTED';persist()
+          for n in range(10):
+              try:
+                  row=_get(v,vid,t,{'fields':'id,from,published,status,copyright_check_information'})
+                  report['published_readback']=row.get('published')
+                  info=row.get('copyright_check_information') or {}
+                  native=(row.get('status') or {}).get('copyright_check_status') or {}
+                  if isinstance(info.get('status'),dict):info=info['status']
+                  if not isinstance(info,dict):info={}
+                  statuses=[x for x in (info,native) if isinstance(x,dict) and x.get('status') in ('complete','completed') and type(x.get('matches_found')) is bool]
+                  report['owner_verified']=str((row.get('from') or {}).get('id',''))==PAGE_ID and str(row.get('id',''))==vid
+                  report['matches_found']=True if any(x['matches_found'] for x in statuses) else False if statuses else None
+                  report['copyright_complete']=bool(statuses)
+                  if report['published_readback'] is True:
+                      report['phase']='UNEXPECTED_PUBLIC_FLAG_HOLD';persist();stop('UNEXPECTED_PUBLIC_FLAG')
+                  if report['owner_verified'] and report['published_readback'] is False and report['copyright_complete']:
+                      report['phase']='PRIVATE_SCAN_NO_MATCH' if report['matches_found'] is False else 'PRIVATE_SCAN_MATCH_HOLD'
+                      persist()
+                      if report['matches_found']:stop('COPYRIGHT_MATCH')
+                      break
+              except SystemExit:raise
+              except Exception:pass
+              if n<9:time.sleep(5)
+          else:
+              report['phase']='PRIVATE_SCAN_INCONCLUSIVE';persist();stop('COPYRIGHT_OR_DRAFT_READBACK_INCONCLUSIVE')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AUDIO_PRIVATE_SCAN_SUMMARY_${{ matrix.work }}
+          path: stage/scan_summary.json
+          if-no-files-found: ignore
+          retention-days: 30
