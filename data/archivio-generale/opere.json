@@ -1,11 +1,11 @@
 {
   "schema": "artvision-master-registry-v1",
-  "generated_at": "2026-12-01T05:20:33+00:00",
+  "generated_at": "2026-12-01T05:25:42+00:00",
   "site_state": "live_api",
   "stats": {
     "works": 122,
-    "render_documented_slots": 162,
-    "not_documented_slots": 226,
+    "render_documented_slots": 163,
+    "not_documented_slots": 225,
     "site_items": 568,
     "site_cloudflare": 557,
     "site_unavailable": 11,
@@ -4114,12 +4114,13 @@
           "site_candidates": []
         },
         "cinema_standard": {
-          "state": "non_documentato",
+          "state": "render_documentato",
           "evidence": [
             {
               "source": "queue/artvision_vibert_night_class_20261201_checkpoint.json",
-              "status_claim": "UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF",
-              "classification": "non_documentato"
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING",
+              "classification": "render_documentato",
+              "sha256": "96d7c39790399b30f5df889a872091a9d6541a0620010be746da7b4c33c0c5c1"
             }
           ],
           "site_candidates": []
@@ -4137,10 +4138,9 @@
       "missing_variants": [
         "critico_standard",
         "critico_museum",
-        "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },

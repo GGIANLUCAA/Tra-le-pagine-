@@ -45,7 +45,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | James Ensor | The Intrigue | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint, cicli_v31 |
 | Jean-Auguste-Dominique Ingres | Antiochus and Stratonice | critico_standard, critico_museum, cinema_museum | checkpoint |
 | Jean-Léon Gérôme | The Duel After the Masquerade | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
-| Jehan-Georges Vibert | A Night Class | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Jehan-Georges Vibert | A Night Class | critico_standard, critico_museum, cinema_museum | checkpoint |
 | John Linnell | Noah: The Eve of the Deluge | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
 | John William Waterhouse | The Mermaid | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | John William Waterhouse | Ulysses and the Sirens | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
