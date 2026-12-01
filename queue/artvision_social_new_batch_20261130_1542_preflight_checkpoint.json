@@ -547,5 +547,34 @@
       }
     ],
     "limitation": "Reusable but not yet wired to every producer. Serialized workflow and exact readback; REST PUT not atomic against independent writers. Local Cinema exact masters still require authorized private file handoff."
+  },
+  "ai_director_private_archive_integration": {
+    "status": "EXACT_MASTER_QA_TO_PRIVATE_READBACK_VERIFIED",
+    "first_run": {
+      "id": 46547871314,
+      "result": "HOLD_EXACT_MASTER_QA_MISSING",
+      "reason": "Android selected instead of FullHD; no private transfer attempted"
+    },
+    "corrected_run": {
+      "id": 46548002169,
+      "job_id": 142303731067,
+      "conclusion": "success",
+      "director_tests": 19,
+      "storage_tests": 10,
+      "video": "CORDELIA_FULLHD_PRIVATE_REVIEW.mp4",
+      "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef",
+      "bytes": 23791449,
+      "private_readback_verified": true,
+      "new_upload": false,
+      "meta_writes": 0,
+      "release_eligible": false
+    },
+    "workflow": ".github/workflows/ai-director-delivery-v2.yml",
+    "limitations": [
+      "Explicit optional private-stage contract is integrated; not automatically connected to every producer",
+      "Manifest advisory finding remains; no rights or artistic clearance inferred",
+      "Live integrated test was read-only on existing Cordelia object, not a new creation",
+      "Cinema local exact handoff remains blocked"
+    ]
   }
 }
