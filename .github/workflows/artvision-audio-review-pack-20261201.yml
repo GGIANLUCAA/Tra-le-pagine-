@@ -1,0 +1,85 @@
+name: ArtVision | five audio reviews one mobile review pack
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-audio-review-pack-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-audio-review-pack-20261201
+  cancel-in-progress: false
+jobs:
+  pack:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_AUDIO_PREPUBLICATION_BATCH_5_PRIVATE_REVIEW
+          run-id: 46642672002
+          github-token: ${{ github.token }}
+          path: recovered/first
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_AUDIO_PREPUBLICATION_RECOVERY_2_PRIVATE_REVIEW
+          run-id: 46705282437
+          github-token: ${{ github.token }}
+          path: recovered/second
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_AHINORA_AUDIO_QA_PRIVATE_REVIEW
+          run-id: 46706875250
+          github-token: ${{ github.token }}
+          path: recovered/third
+      - name: Package exact reviewed exports, no re-encoding or public social writes
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,zipfile,shutil
+          from pathlib import Path
+          q=json.loads(Path('queue/artvision-audio-prepublication-batch-20261201-receipts.json').read_text())
+          assert q['technical_pass']==5 and q['private_stage_count']==4
+          root=Path('recovered')
+          folders={'couture':'first','daumier':'first','eakins':'first','bresdin':'second','ahinora':'third'}
+          order=['couture','daumier','eakins','bresdin','ahinora']
+          out=Path('review-pack');out.mkdir()
+          by={x['work']:x for x in q['items']}
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          manifest={'state':'EXACT_FILES_FOR_GROUPED_REVIEW_ONLY','items':[],'release_eligible':False,'public_writes':0,'native_scans':0}
+          lines=['ARTVISION — REVISIONE AUDIO DI 5 VIDEO', '', 'I cinque MP4 sono esattamente i file misurati dal controllo tecnico. Nessuna nuova codifica. Non sono ancora approvati per la pubblicazione.','Ascoltare per intero a volume normale e verificare la regia; registrare il giudizio per ogni file. Le verifiche copyright native sono ancora da effettuare.','']
+          with zipfile.ZipFile(out/'ARTVISION_5_AUDIO_REVIEW.zip','w',zipfile.ZIP_STORED) as z:
+              for i,w in enumerate(order,1):
+                  item=by[w];folder=root/folders[w]/w
+                  source=folder/'REVIEW.mp4';cover=folder/'COVER_9x16.jpg'
+                  assert source.stat().st_size==item['bytes'] and sha(source)==item['export_sha256']
+                  assert sha(cover)==item['cover_sha256']
+                  rec=json.loads((folder/'receipt.json').read_text())
+                  assert rec['state']=='AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW' and rec['export_sha256']==item['export_sha256']
+                  stem=f'{i:02d}_{w}'
+                  z.write(source,stem+'.mp4')
+                  z.write(cover,stem+'_cover.jpg')
+                  for name in ('SOURCE_CREDITS_NEW.txt','SOCIAL_DRAFT.txt'):
+                      z.write(folder/name,stem+'_'+name)
+                  manifest['items'].append({'file':stem+'.mp4','title':item['title'],'artist':item['artist'],'music':item['music_title']+' — '+item['music_artist'],'sha256':item['export_sha256'],'bytes':item['bytes'],'duration_seconds':item['duration'],'lufs':item['lufs'],'peak_dbtp':item['peak'],'owner_full_listen':None,'owner_visual_review':None,'native_scan':None,'release_eligible':False,'review_note':{'ahinora':'Apertura molto quieta per 2,67 secondi; valutare se appropriata.','eakins':'Volume lievemente sopra il target; valutare se disturba.'}.get(w,'Nessuna anomalia tecnica bloccante nel precedente controllo.')})
+                  lines.append(f"{i}. {item['title']} — {item['music_title']} ({item['duration']:.1f} s).")
+              lines+=['','Risposta unica possibile: indicare approvazione dei cinque file, oppure i numeri e i difetti da correggere.','L’approvazione artistica non autorizza automaticamente una pubblicazione.']
+              z.writestr('LEGGIMI.txt','\n'.join(lines)+'\n')
+              z.writestr('REVIEW_MANIFEST.json',json.dumps(manifest,ensure_ascii=False,indent=2))
+          with zipfile.ZipFile(out/'ARTVISION_5_AUDIO_REVIEW.zip') as z:
+              assert z.testzip() is None
+              for item in manifest['items']:
+                  assert hashlib.sha256(z.read(item['file'])).hexdigest()==item['sha256']
+          manifest.update(package_sha256=sha(out/'ARTVISION_5_AUDIO_REVIEW.zip'),package_bytes=(out/'ARTVISION_5_AUDIO_REVIEW.zip').stat().st_size,exact_exports_verified=5)
+          (out/'PACK_RECEIPT.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
+          print('REVIEW_PACK',json.dumps({'exact_exports':5,'bytes':manifest['package_bytes'],'sha256':manifest['package_sha256'],'public_writes':0,'native_scans':0}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_5_AUDIO_GROUPED_REVIEW
+          path: review-pack/
+          retention-days: 7
+          compression-level: 0
