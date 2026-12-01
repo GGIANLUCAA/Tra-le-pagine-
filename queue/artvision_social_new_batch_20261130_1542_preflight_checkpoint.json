@@ -74,11 +74,20 @@
         "lufs": -17.54,
         "true_peak": -3.73
       },
-      "next_gate": "META_COPYRIGHT_EXACT_EXPORT",
+      "next_gate": "META_NATIVE_PRIVATE_COPYRIGHT_SCAN_EXACT_EXPORT",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
-      "owner_music_feedback": null
+      "owner_music_feedback": null,
+      "private_r2_stage": {
+        "status": "VERIFIED",
+        "run": 46560894847,
+        "job": 142347791735,
+        "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881",
+        "bytes": 14579229,
+        "full_decode": "PASS",
+        "source": "Authenticated vidIQ file attachment bridge to private transient handoff; hash verified and handoff deleted"
+      }
     },
     {
       "artist": "Ford Madox Brown",
@@ -151,7 +160,7 @@
       },
       "release_eligible": false,
       "site_verified": false,
-      "platform_copyright_scan": false,
+      "platform_copyright_scan": true,
       "full_listening_verified": false,
       "rights_review": {
         "license": "CC BY 4.0",
@@ -168,7 +177,7 @@
         "true_peak": -2.98
       },
       "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED",
-      "next_gate": "META_NATIVE_PRIVATE_COPYRIGHT_SCAN_EXACT_EXPORT_THEN_RELEASE_GATE",
+      "next_gate": "FINAL_RELEASE_GATE_COVER_CAPTIONS_DISCLOSURE_AND_SCHEDULE",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -227,6 +236,17 @@
           "successful_generation": true
         },
         "limitations": "Voice identity anchored to original source and successful execution, not a current official voice metadata read; API history and library endpoints remain 401. No independent proof of bespoke restrictions. Ordinary private copyright preflight only. No public release authorized by this evidence alone."
+      },
+      "native_private_copyright": {
+        "run": 46560517579,
+        "job": 142346499372,
+        "status": "COMPLETE_NO_MATCH",
+        "matches_found": false,
+        "owner_verified": true,
+        "published": false,
+        "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef",
+        "private_receipt": true,
+        "meta_writes": 3
       }
     },
     {
@@ -281,11 +301,20 @@
         "original_music_sha_matches_archive": true,
         "meta_claim_status": "PENDING"
       },
-      "next_gate": "META_COPYRIGHT_EXACT_EXPORT",
+      "next_gate": "META_NATIVE_PRIVATE_COPYRIGHT_SCAN_EXACT_EXPORT",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
-      "owner_music_feedback": null
+      "owner_music_feedback": null,
+      "private_r2_stage": {
+        "status": "VERIFIED",
+        "run": 46560894847,
+        "job": 142347791735,
+        "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6",
+        "bytes": 10576480,
+        "full_decode": "PASS",
+        "source": "Authenticated vidIQ file attachment bridge to private transient handoff; hash verified and handoff deleted"
+      }
     }
   ],
   "release_gates": [
@@ -555,13 +584,17 @@
     }
   },
   "cinema_exact_master_recheck": {
-    "status": "LOCAL_SHA_VERIFIED_REMOTE_HANDOFF_STILL_BLOCKED",
+    "status": "TRANSFER_RESOLVED_EXACT_SHA_VERIFIED",
+    "run": 46560894847,
+    "job": 142347791735,
+    "tests": 10,
     "verified": [
       "1966.13",
       "1977.128"
     ],
-    "local_container_network": "DNS resolution unavailable for Cloudflare endpoint",
+    "temporary_handoff_deleted": true,
     "new_render": false,
+    "vidiq_credits_used": 0,
     "meta_writes": 0
   },
   "private_r2_reusable_workflow": {
@@ -649,7 +682,7 @@
     "auto_publish_without_gate": false
   },
   "private_chatgpt_bridge": {
-    "state": "DEPLOYED_PRIVATE_EXACT_HASH_ROUTE__OWNER_FILE_SELECTION_REQUIRED",
+    "state": "MENU_NOT_REQUIRED__VIDIQ_FILE_ATTACHMENT_HANDOFF_VERIFIED",
     "worker": "video-library-chatgpt-bridge",
     "version": "0.2.2",
     "active_version": "fec451dd-a094-4c67-a0bf-a89f63d99b1e",
@@ -664,6 +697,7 @@
     "new_matching_private_objects": 0,
     "meta_writes": 0,
     "release_eligible": false,
-    "owner_action": "Select the two exact approved masters via native importer; do not confirm public import if widget does not explicitly show private staging."
+    "owner_action": "NONE",
+    "manual_menu_used": false
   }
 }
