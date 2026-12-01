@@ -1,4 +1,4 @@
-name: ArtVision | Turner and Wright audio-only private preparation
+name: ArtVision | Turner audio-only retry (Wright already verified)
 on:
   push:
     branches: [main]
@@ -45,8 +45,7 @@ jobs:
           from tools.meta_reels_live_quality_v3 import analyze_media
           from tools.meta_reels_gate_v3 import media_audio_gate
           specs=[
-            dict(work="turner-fighting-temeraire",sha="59da265649c6d7a7f0eb7b34d85e40fefa25f2cb422ccd77ad427b360b570bd4",size=7705037,track=26,title="A Kind Of Hope",artist="Scott Buckley",track_sha="d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1",url="https://www.scottbuckley.com.au/library/a-kind-of-hope/",old="Water Lily",reason="Elegiac, quiet final voyage; review emotional fit."),
-            dict(work="wright-air-pump",sha="5352f3f49546b97d70c58478120a71855727a3c4b3a25db4bbb071acbb7d04b3",size=10666216,track=10,title="Untold Stories",artist="Alexander Nakarada",track_sha="803f6d75a235c527326b16e2ea2e7f961bdc144f087b4839975cca40edb46fea",url="https://creatorchords.com/music/untold-stories/",old="The Descent",reason="Suspense and human curiosity; review emotional fit.")
+            dict(work="turner-fighting-temeraire",sha="59da265649c6d7a7f0eb7b34d85e40fefa25f2cb422ccd77ad427b360b570bd4",size=7705037,track=26,title="A Kind Of Hope",artist="Scott Buckley",track_sha="d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1",url="https://www.scottbuckley.com.au/library/a-kind-of-hope/",old="Water Lily",reason="Elegiac, quiet final voyage; review emotional fit.")
           ]
           root=Path("audio-review").resolve()
           archive=json.loads((root/"report.json").read_text())
@@ -84,16 +83,24 @@ jobs:
                       before=analyze_media(original)
                       duration=before["duration"]
                       require(before["full_decode"] and 10<=duration<=90 and float(tracks[0]["duration_s"])>=duration,"SOURCE_QA")
-                      phase="audio_mux"
-                      af=f"atrim=duration={duration},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st={duration-2.5}:d=2.5,loudnorm=I=-15.5:TP=-2.5:LRA=10"
-                      subprocess.run(["ffmpeg","-v","error","-y","-threads","2","-i",str(original),"-i",str(audio),"-map","0:v:0","-map","1:a:0","-c:v","copy","-af",af,"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",str(duration),"-movflags","+faststart",str(target)],check=True,timeout=120)
-                      phase="encoded_video_compare"
+                      report["attempts"]=[]
                       vh=stream_hash(original)
-                      require(vh==stream_hash(target),"ENCODED_VIDEO_CHANGED")
-                      phase="output_media_probe"
-                      after=analyze_media(target)
-                      gate=media_audio_gate(after,"cinema")
-                      require(after["full_decode"] and after["audio_present"] and abs(after["duration"]-duration)<.3 and gate["decision"]=="PASS","NEW_AUDIO_QA")
+                      base_af=f"atrim=duration={duration},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st={duration-2.5}:d=2.5"
+                      for target_i,target_tp in [(-15.5,-2.5),(-15.5,-4.0),(-15.0,-5.0)]:
+                          phase="audio_mux"
+                          af=base_af+f",loudnorm=I={target_i}:TP={target_tp}:LRA=10"
+                          subprocess.run(["ffmpeg","-v","error","-y","-threads","2","-i",str(original),"-i",str(audio),"-map","0:v:0","-map","1:a:0","-c:v","copy","-af",af,"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",str(duration),"-movflags","+faststart",str(target)],check=True,timeout=120)
+                          phase="encoded_video_compare"
+                          require(vh==stream_hash(target),"ENCODED_VIDEO_CHANGED")
+                          phase="output_media_probe"
+                          after=analyze_media(target)
+                          gate=media_audio_gate(after,"cinema")
+                          report["attempts"].append(dict(target_i=target_i,target_tp=target_tp,measured=after,gate=gate))
+                          require(after["full_decode"] and after["audio_present"] and abs(after["duration"]-duration)<.3,"MEDIA_INTEGRITY_HOLD")
+                          if gate["decision"]=="PASS":break
+                          # Do not retry unrecognized failure, missing audio, or video changes.
+                          if not set(gate.get("errors",[])) <= {"EXPORT_AUDIO_PEAK_HOLD","EXPORT_AUDIO_TOO_QUIET_HOLD"}:break
+                      require(gate["decision"]=="PASS","NEW_AUDIO_QA")
                       export=target.read_bytes();h=sha(export)
                       phase="private_stage"
                       receipt=stage(api,export,s["work"]+"-audio-review",h,len(export),allow_create=True)
