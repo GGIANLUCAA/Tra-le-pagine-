@@ -82,6 +82,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 |---|---|---:|
 | [queue/alice_wonderland_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/alice_wonderland_20261028.json) | supporto | n.d. |
 | [queue/artvision-audio-prepublication-batch-20261201-receipts.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-batch-20261201-receipts.json) | supporto | n.d. |
+| [queue/artvision-audio-prepublication-editorial-kit-20261201.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-editorial-kit-20261201.json) | supporto | n.d. |
 | [queue/artvision_19_delville_kikirpa_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_delville_kikirpa_launch.json) | supporto | n.d. |
 | [queue/artvision_19_rijks_v357_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_rijks_v357_launch.json) | supporto | n.d. |
 | [queue/artvision_19_source_scout_launch_20261122.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_source_scout_launch_20261122.json) | supporto | n.d. |
