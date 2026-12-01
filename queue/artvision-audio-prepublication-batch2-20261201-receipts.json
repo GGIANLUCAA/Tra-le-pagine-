@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
   "scope": "Private future publication preparation only",
-  "state": "3_TECH_PASS_TANNER_RECOVERY",
+  "state": "3_TECH_PASS_3_PRIVATE_STAGED_TANNER_QA_RECONCILIATION",
   "technical_pass": 3,
   "ready_for_publication": 0,
   "items": [
@@ -74,7 +74,26 @@
       "cover_sha256": "bc4d64bceed9662567c9b7fc71375c2aab32980ce90a9b9da4f521f746e444d7",
       "next_gate": "FULL_LISTENING_AND_EXACT_LICENSE_REVIEW_THEN_NATIVE_PRIVATE_SCAN",
       "run_id": 46712392844,
-      "artifact_id": 15521357559
+      "artifact_id": 15521357559,
+      "private_staging": {
+        "work": "audio-puvis",
+        "title": "The Poor Fisherman",
+        "export_sha256": "6c67530ea8bcfcfe8f18d4f33f5ab0754f9c6a36ced250b5cefe5257a821bae0",
+        "state": "PRIVATE_MASTER_STAGED_REVIEW_PENDING",
+        "private_stage": "VERIFIED",
+        "release_eligible": false,
+        "meta_writes": 0,
+        "exact_file_and_cover_verified": true,
+        "bytes": 9495565,
+        "sha256": "6c67530ea8bcfcfe8f18d4f33f5ab0754f9c6a36ced250b5cefe5257a821bae0",
+        "new_upload": true,
+        "bucket_public": false,
+        "full_listening_pending": true,
+        "native_scan_pending": true,
+        "artwork_rights_final_review_pending": true,
+        "run_id": 46713426836,
+        "receipt_artifact_id": 15523192843
+      }
     },
     {
       "work": "monet",
@@ -128,7 +147,26 @@
       "cover_sha256": "0fa7983fba1c10dea93ac23015d77036bffec7ce429f2c139077523c8f905915",
       "next_gate": "FULL_LISTENING_AND_EXACT_LICENSE_REVIEW_THEN_NATIVE_PRIVATE_SCAN",
       "run_id": 46712392844,
-      "artifact_id": 15521357559
+      "artifact_id": 15521357559,
+      "private_staging": {
+        "work": "audio-monet",
+        "title": "The Red Kerchief",
+        "export_sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab",
+        "state": "PRIVATE_MASTER_STAGED_REVIEW_PENDING",
+        "private_stage": "VERIFIED",
+        "release_eligible": false,
+        "meta_writes": 0,
+        "exact_file_and_cover_verified": true,
+        "bytes": 9775365,
+        "sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab",
+        "new_upload": true,
+        "bucket_public": false,
+        "full_listening_pending": true,
+        "native_scan_pending": true,
+        "artwork_rights_final_review_pending": true,
+        "run_id": 46713426836,
+        "receipt_artifact_id": 15523192843
+      }
     },
     {
       "work": "breton",
@@ -182,9 +220,35 @@
       "cover_sha256": "9bad3f8c675a9b4f13c36946f0c08823449f3f35886329a10ae15fdf9f515a6a",
       "next_gate": "FULL_LISTENING_AND_EXACT_LICENSE_REVIEW_THEN_NATIVE_PRIVATE_SCAN",
       "run_id": 46712392844,
-      "artifact_id": 15521357559
+      "artifact_id": 15521357559,
+      "private_staging": {
+        "work": "audio-breton",
+        "title": "The Tired Gleaner",
+        "export_sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
+        "state": "PRIVATE_MASTER_STAGED_REVIEW_PENDING",
+        "private_stage": "VERIFIED",
+        "release_eligible": false,
+        "meta_writes": 0,
+        "exact_file_and_cover_verified": true,
+        "bytes": 3786460,
+        "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
+        "new_upload": true,
+        "bucket_public": false,
+        "full_listening_pending": true,
+        "native_scan_pending": true,
+        "artwork_rights_final_review_pending": true,
+        "run_id": 46713426836,
+        "receipt_artifact_id": 15523192843
+      }
     }
   ],
-  "next": "Stage three completed masters without re-rendering; recover Tanner separately. Final exact rights, artistic and private native copyright review remain pending.",
-  "tanner_recovery_commit": "c2b1f90a75220504d3b3040cf1def73a7c88554d"
+  "next": "Finish Tanner reconciliation; complete group artistic and license review before native private scan, no publication.",
+  "tanner_recovery_commit": "c2b1f90a75220504d3b3040cf1def73a7c88554d",
+  "private_stage_count": 3,
+  "tanner_recovery": {
+    "prior_run": 46713348714,
+    "blocker": "CONFLICTING_KIT_MEMBER_QA.json",
+    "reconciliation_commit": "ffb6baaf6960025ce1252a4df03ba6d9250ceb87",
+    "method": "Preserve both QA versions, require exact delivered MP4 SHA and common technical provenance; no artwork regeneration."
+  }
 }
