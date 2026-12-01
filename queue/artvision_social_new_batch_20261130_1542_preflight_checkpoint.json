@@ -393,7 +393,7 @@
       "official_object": "https://www.clevelandart.org/art/1977.128",
       "source_claim": "Official CMA Open Access reuse notice verified; exact source binary, pixel dimensions and SHA pending",
       "variant": "cinema_standard",
-      "status": "NATIVE_SCHEDULE_CONFIRMED",
+      "status": "PUBLISHED_API_VERIFIED_POST_REVIEW_PENDING",
       "owner_subject_feedback": "NOT_YET_REVIEWED",
       "hook": "Una corona di rose e un sentimento che non riesce a confessare.",
       "story": "Nydia, una giovane serva cieca, intreccia una corona di rose per Glaucus; il soggetto proviene dal romanzo Gli ultimi giorni di Pompei. Aprire sul gesto delle mani, rivelare la relazione, allargare a mosaico, statue e decorazione romana. Non mostrare eruzioni o personaggi inventati.",
@@ -436,7 +436,7 @@
         "original_music_sha_matches_archive": true,
         "meta_claim_status": "PENDING"
       },
-      "next_gate": "POST_PUBLICATION_NATIVE_PLAYBACK_AUDIT",
+      "next_gate": "HUMAN_PLAYBACK_AND_TERRITORY_MONETIZATION_REVIEW",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -475,6 +475,26 @@
         "exact_video_attachment_verified": true,
         "native_copyright_no_match": true,
         "cover_preferred_visually_verified": true
+      },
+      "post_publication_audit": {
+        "run": 46741031299,
+        "job": 142977936802,
+        "published": true,
+        "permalink": "https://www.facebook.com/reel/1805798980723328/",
+        "created_time": "2026-12-01T18:45:00+0000",
+        "copyright_no_match": true,
+        "cover_visual_match": true,
+        "served_full_decode": true,
+        "served_audio_present": true,
+        "matching_public_posts": 1,
+        "served_lufs": -14.29,
+        "served_true_peak": -0.98,
+        "served_lra": 7.7,
+        "review_flags": [
+          "SERVE_PEAK_ABOVE_INTERNAL_TARGET",
+          "HUMAN_PLAYBACK_TERRITORY_MONETIZATION_UNVERIFIED"
+        ],
+        "no_reupload": true
       }
     }
   ],
