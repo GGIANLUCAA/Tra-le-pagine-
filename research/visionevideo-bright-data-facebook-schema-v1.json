@@ -317,7 +317,7 @@
     }
   ],
   "pilot": {
-    "status": "HOLD_BALANCE_UNVERIFIED",
+    "status": "SUBMITTED_RESPONSE_UNRECOGNIZED_NO_RETRY",
     "operation": "run_scraper",
     "arguments": {
       "dataset_id": "gd_lyclm3ey2q6rww027t",
@@ -334,12 +334,39 @@
     "hard_cost_cap_provider_verified": false,
     "credits_authorized": true,
     "monetary_spend_authorized": false,
-    "stop": "Do not run until zero-charge eligibility and available credit or no deposited funds verified; no blind retries. Actual row cap behavior not yet tested. No personal comments, raw media or signed URLs stored."
+    "stop": "No new submission until the first request is reconciled via provider job history and post-pilot usage; no blind retries. Hard provider cap not independently confirmed.",
+    "run": {
+      "id": 46548108909,
+      "job": 142304095029,
+      "conclusion": "failure",
+      "evidence": [
+        "MCP initialize PASS",
+        "MCP inventory PASS",
+        "PILOT_SUBMIT_ONCE: requested_records=2",
+        "PILOT_RESPONSE_UNRECOGNIZED; no retry"
+      ],
+      "snapshot_id": null,
+      "rows_received": 0,
+      "actual_debit": "unknown",
+      "submission_accepted": "unknown"
+    }
   },
   "billing": {
     "last_verified": "403 PERMISSIONS for free-tier and balance endpoints",
     "official_product": "https://brightdata.com/products/web-scraper/facebook",
-    "note": "Facebook scraper advertised 5000 monthly free credits; continues at PAYG when deposited funds exist after exhaustion. Account balance not readable using current token."
+    "note": "Facebook scraper advertised 5000 monthly free credits; continues at PAYG when deposited funds exist after exhaustion. Account balance not readable using current token.",
+    "owner_screenshot": {
+      "date": "2026-12-01",
+      "local_time_display": "01:46",
+      "free_remaining": 5000,
+      "free_total": 5000,
+      "balance_usd": 7,
+      "consumed_usd": 0,
+      "account_status": "Active",
+      "next_renewal": "2027-01-01",
+      "active_products_this_month": "No active products this month",
+      "note": "Before pilot. Not a post-pilot receipt. Official Facebook scraper pricing confirms free quota applies before balance."
+    }
   },
-  "collection_calls": 0
+  "collection_calls": 1
 }
