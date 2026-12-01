@@ -296,7 +296,7 @@
       "official_object": "https://www.clevelandart.org/art/1977.128",
       "source_claim": "Official CMA Open Access reuse notice verified; exact source binary, pixel dimensions and SHA pending",
       "variant": "cinema_standard",
-      "status": "RENDERED_TECH_QA_DOCUMENTED_V1_PRIVATE_REVIEW_HOLD",
+      "status": "NATIVE_SCHEDULE_CONFIRMED",
       "owner_subject_feedback": "NOT_YET_REVIEWED",
       "hook": "Una corona di rose e un sentimento che non riesce a confessare.",
       "story": "Nydia, una giovane serva cieca, intreccia una corona di rose per Glaucus; il soggetto proviene dal romanzo Gli ultimi giorni di Pompei. Aprire sul gesto delle mani, rivelare la relazione, allargare a mosaico, statue e decorazione romana. Non mostrare eruzioni o personaggi inventati.",
@@ -326,7 +326,7 @@
       "site_verified": false,
       "platform_copyright_scan": true,
       "full_listening_verified": false,
-      "release_eligible": false,
+      "release_eligible": true,
       "music": {
         "title": "A Kind Of Hope",
         "artist": "Scott Buckley",
@@ -339,7 +339,7 @@
         "original_music_sha_matches_archive": true,
         "meta_claim_status": "PENDING"
       },
-      "next_gate": "NATIVE_SCHEDULE",
+      "next_gate": "POST_PUBLICATION_NATIVE_PLAYBACK_AUDIT",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -370,6 +370,14 @@
         "cover_dated_sha256": "150c9bd61746801af6c8ed30dffbad6f5c42a76eda6374160b56477179ef0408",
         "audio_stream_identical_to_approved_android": true,
         "description_verified": true
+      },
+      "native_schedule": {
+        "status": "SCHEDULE_CONFIRMED",
+        "when": "2026-12-01T19:45:00+01:00",
+        "submission_run": 46579932475,
+        "exact_video_attachment_verified": true,
+        "native_copyright_no_match": true,
+        "cover_preferred_visually_verified": true
       }
     }
   ],
@@ -396,7 +404,7 @@
     "not_final": true
   },
   "new_work_rendered_count": 3,
-  "ready_for_publication_count": 1,
+  "ready_for_publication_count": 2,
   "published_count": 0,
   "release_gate_note": "Cordelia V1 voice and render jobs successful; artifact exists on GitHub. Ingres V2 and Glaucus V1 previously rendered locally. All three remain HOLD pending actual playback, audio, rights, platform and site evidence. Reuse existing voice and render artifacts; no repeated TTS POST. No publication authorized.",
   "latest_release_gate_audit": {
@@ -756,7 +764,7 @@
     "owner_action": "NONE",
     "manual_menu_used": false
   },
-  "native_scheduled_count": 1,
+  "native_scheduled_count": 2,
   "final_release_batch": {
     "run": 46579303776,
     "readback_run": 46579717481,
@@ -764,12 +772,13 @@
     "history_reconciled_count": 9,
     "temporary_signed_link_deleted": true,
     "scheduled": [
-      "1966.13"
+      "1966.13",
+      "1977.128"
     ],
     "remaining": [
-      "1977.128",
       "2013.261"
     ],
-    "report_note": "Initial summary public_writes counter stayed zero erroneously despite acknowledged Ingres FINISH. Native calendar readback authoritative; fixed counter in subsequent script."
+    "report_note": "Initial summary public_writes counter stayed zero erroneously despite acknowledged Ingres FINISH. Native calendar readback authoritative; fixed counter in subsequent script.",
+    "glaucus_run": 46579932475
   }
 }
