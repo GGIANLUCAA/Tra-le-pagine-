@@ -21,7 +21,7 @@
       "image_url": "https://openaccess-cdn.clevelandart.org/1966.13/1966.13_print.jpg",
       "source_claim": "Official CC0; 3400×2547 declared; binary download from chat failed, verify on runner",
       "variant": "cinema_standard",
-      "status": "V2A_AUDIO_CORRECTED_TECH_PASS_PRIVATE_HOLD",
+      "status": "NATIVE_SCHEDULE_CONFIRMED",
       "hook": "Il medico capisce che non è una malattia come le altre.",
       "story": "Contrasto fra il giovane a letto nella penombra, il padre e la donna illuminata; la relazione viene rivelata dal quadro intero.",
       "duration_s": 34,
@@ -58,7 +58,7 @@
       "site_verified": false,
       "platform_copyright_scan": true,
       "full_listening_verified": false,
-      "release_eligible": false,
+      "release_eligible": true,
       "review_note": "Audio gain +1.75 dB, video bitstream identical to V2. Full listening pending.",
       "rights_review": {
         "license": "CC BY 4.0",
@@ -74,7 +74,7 @@
         "lufs": -17.54,
         "true_peak": -3.73
       },
-      "next_gate": "FINAL_RELEASE_GATE_COVER_AND_SCHEDULE",
+      "next_gate": "POST_PUBLICATION_NATIVE_PLAYBACK_AUDIT",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -98,6 +98,23 @@
         "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881",
         "private_receipt": true,
         "meta_writes": 3
+      },
+      "private_final_kit": {
+        "run": 46579303776,
+        "original_zip_verified": true,
+        "cover_dated_sha256": "51454224e91b8e3c3d39ed3b1267f7d9687aebefaac8c6a4462aadbedd8db03a",
+        "audio_stream_identical_to_approved_android": true,
+        "description_verified": true
+      },
+      "native_schedule": {
+        "status": "SCHEDULE_CONFIRMED",
+        "when": "2026-12-01T13:00:00+01:00",
+        "submission_run": 46579303776,
+        "readback_run": 46579717481,
+        "exact_video_attachment_verified": true,
+        "title_and_description_verified": true,
+        "native_copyright_no_match": true,
+        "cover_preferred_visually_verified": true
       }
     },
     {
@@ -188,7 +205,7 @@
         "true_peak": -2.98
       },
       "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED",
-      "next_gate": "FINAL_RELEASE_GATE_COVER_CAPTIONS_DISCLOSURE_AND_SCHEDULE",
+      "next_gate": "VOICE_SPECIFIC_RIGHTS_SUPPORTED_AI_DISCLOSURE_AND_FINAL_CAPTION_READBACK",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -258,7 +275,17 @@
         "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef",
         "private_receipt": true,
         "meta_writes": 3
-      }
+      },
+      "private_final_kit": {
+        "run": 46579303776,
+        "original_zip_verified": true,
+        "cover_dated_sha256": "a199d4072278c6ecf4c5ec135016da38032710e6d70ab7eb30f6035e28a2983b",
+        "audio_stream_identical_to_approved_android": true,
+        "description_verified": true
+      },
+      "native_cover": "PREFERRED_VISUALLY_CONFIRMED",
+      "native_caption_read_endpoint": "AVAILABLE_ONE_ROW",
+      "subtitle_files_verified": 6
     },
     {
       "artist": "Lawrence Alma-Tadema",
@@ -312,7 +339,7 @@
         "original_music_sha_matches_archive": true,
         "meta_claim_status": "PENDING"
       },
-      "next_gate": "FINAL_RELEASE_GATE_COVER_AND_SCHEDULE",
+      "next_gate": "NATIVE_SCHEDULE",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -336,6 +363,13 @@
         "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6",
         "private_receipt": true,
         "meta_writes": 3
+      },
+      "private_final_kit": {
+        "run": 46579303776,
+        "original_zip_verified": true,
+        "cover_dated_sha256": "150c9bd61746801af6c8ed30dffbad6f5c42a76eda6374160b56477179ef0408",
+        "audio_stream_identical_to_approved_android": true,
+        "description_verified": true
       }
     }
   ],
@@ -362,7 +396,7 @@
     "not_final": true
   },
   "new_work_rendered_count": 3,
-  "ready_for_publication_count": 0,
+  "ready_for_publication_count": 1,
   "published_count": 0,
   "release_gate_note": "Cordelia V1 voice and render jobs successful; artifact exists on GitHub. Ingres V2 and Glaucus V1 previously rendered locally. All three remain HOLD pending actual playback, audio, rights, platform and site evidence. Reuse existing voice and render artifacts; no repeated TTS POST. No publication authorized.",
   "latest_release_gate_audit": {
@@ -721,5 +755,21 @@
     "release_eligible": false,
     "owner_action": "NONE",
     "manual_menu_used": false
+  },
+  "native_scheduled_count": 1,
+  "final_release_batch": {
+    "run": 46579303776,
+    "readback_run": 46579717481,
+    "kit_verified": true,
+    "history_reconciled_count": 9,
+    "temporary_signed_link_deleted": true,
+    "scheduled": [
+      "1966.13"
+    ],
+    "remaining": [
+      "1977.128",
+      "2013.261"
+    ],
+    "report_note": "Initial summary public_writes counter stayed zero erroneously despite acknowledged Ingres FINISH. Native calendar readback authoritative; fixed counter in subsequent script."
   }
 }
