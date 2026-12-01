@@ -1,0 +1,37 @@
+{
+  "schema": "artmotion_scene_plan_v1",
+  "status": "LOCAL_PLAN_NOT_GATEWAY_RUN",
+  "preflight_run": 46703866227,
+  "source_artifact_id": 15517840975,
+  "source": {
+    "museum": "https://www.metmuseum.org/art/collection/search/436140",
+    "title": "Dancers, Pink and Green",
+    "rights": "Met Open Access public domain",
+    "original_sha256": "5ac2f48ac08bb167a253fb7e7fcd1376572ac6e32a5cd0855003d0353640b973",
+    "crop_box": [
+      525,
+      48,
+      2721,
+      3952
+    ],
+    "resize": "720x1280 LANCZOS",
+    "jpeg_quality": 95,
+    "jpeg_subsampling": 0,
+    "crop_sha256": "cb088537c8bcf1aad02e63f3492470eebe7cf1c6d4a74499e1f1014a2596c537",
+    "review": "visually inspected by assistant; owner exact scene approval not yet recorded"
+  },
+  "clip": {
+    "model": "viduq2-pro-fast",
+    "resolution": "720p",
+    "seconds": 5,
+    "off_peak": false,
+    "audio": false,
+    "color_reveal_first_second": false,
+    "prompt": "A living pastel painting, not a realistic live-action film. The foreground dancer makes one small natural adjustment of her bodice with her existing hands, then shifts her weight gently from one foot to the other. The dancer behind her makes a restrained head tilt and hair adjustment, and the third dancer breathes softly. Preserve the exact existing faces, limbs, hands, costume shapes, green and pink palette, brush marks and original composition. No extra people, no added objects, no camera cut, no limb duplication, no photorealistic skin. Camera nearly still, subtle smooth forward drift, no reframing. Natural cloth motion, consistent feet and floor contact throughout five seconds."
+  },
+  "estimated_credits": 16,
+  "local_plan_code": "5E9241390D12",
+  "balance_at_least_16": true,
+  "notes": "Local fingerprint matches canonical gateway inputs, not evidence of gateway plan execution. Stage exact source bytes in gateway-compatible storage before official plan. No paid POST or publication. Q3 comparison only after quality evaluation.",
+  "publication": false
+}
