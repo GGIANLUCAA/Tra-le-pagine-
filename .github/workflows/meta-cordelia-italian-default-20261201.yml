@@ -1,0 +1,128 @@
+name: Meta | Cordelia exact Italian default on existing private draft
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-cordelia-italian-default-20261201.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-page-1510949542095441-finalize-batch
+  cancel-in-progress: false
+jobs:
+  captions:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m pip install --quiet requests
+          python3 - <<'PY'
+          import json,os,hashlib,time,re,requests
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID
+          from tools.meta_reels_captions_v3 import parse
+          SHA='4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef'
+          tracks={'de_DE':'a2f12a1417368b65266fd61c4613d6d703059019f1f443169fe076f73c220cf0','en_US':'d13969b59df0780847d57e4d2062ae609eca8c4f11e6fd78392ec3cf429c50e3','es_ES':'e72d9094c0ed42e5660900c71af38a0b9fe3cbef543871cd5c95697520aeceda','fr_FR':'505c43a1fca02586c12f281bf3d37aba9b4f2fd7d32af84ac7b4877bf8653aad','it_IT':'7ba823b716223be9e600b2ca3cd5ca44ba034cbb8823cbb49dea5d957d2bbbf2','pt_BR':'32232e4ff49b580766eac1d769e51c18638b8353908e74d7b03d9c726cd7d0d0'}
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          root='facebook-staging/receipts/cordelia-'+SHA+'/'
+          key=root+'italian-default-v1.json'
+          report={'phase':'PRECHECK','meta_caption_writes':0,'schedule_writes':0,'published':False,'release_eligible':False,'acknowledged':[]}
+          def summary():
+              safe={k:v for k,v in report.items() if k!='video_id'}
+              Path('summary.json').write_text(json.dumps(safe,indent=2))
+              print('CAPTIONS',json.dumps(safe),flush=True)
+          def persist():
+              raw=json.dumps(report,sort_keys=True).encode()
+              st,b=api.request('objects/'+key,'PUT',raw)
+              require(st==200 and json.loads(b).get('success') is True,'JOURNAL_WRITE')
+              st,back=api.request('objects/'+key,limit=65536)
+              require(st==200 and back==raw,'JOURNAL_READBACK')
+              summary()
+          def get_json(k):
+              st,raw=api.request('objects/'+k,limit=65536);require(st==200,'PRIVATE_RECEIPT_MISSING');return json.loads(raw)
+          def stop(reason):
+              report['blocker']=reason;summary();raise SystemExit(1)
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          q=json.loads(Path('queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json').read_text())
+          w=next(x for x in q['works'] if x['object_id']=='2013.261')
+          assert q['owner_release_authorization']['received'] is True and w['owner_editorial_review']=='ACCEPTED_CURRENT_VERSION' and w['mp4']['sha256']==SHA
+          scan=get_json(root+'native-private-scan.json')
+          assert scan['phase']=='PRIVATE_SCAN_NO_MATCH' and scan['sha256']==SHA and scan['owner_verified'] is True and scan['published_readback'] is False
+          vid=str(scan['video_id']);assert vid.isdecimal()
+          report['video_id']=vid
+          assert api.request('objects/'+key,limit=65536)[0]==404,'EXISTING_JOURNAL_RECONCILE_ONLY'
+          prior=get_json(root+'six-caption-probe-v2-mime.json')
+          assert prior['phase']=='PRIVATE_CAPTION_PROBE_COMPLETE' and prior['all_six_locales_present'] is True and set(prior['acknowledged'])==set(tracks)-{'it_IT'}
+          data={};timings=None
+          for loc,h in tracks.items():
+              status,raw=api.request('objects/facebook-staging/kits/20261201/cordelia/'+SHA+'/reel.'+loc+'.srt',limit=200000)
+              assert status==200 and hashlib.sha256(raw).hexdigest()==h
+              times=parse(raw,57800);assert len(times)==18 and (timings is None or timings==times)
+              timings=times;data[loc]=raw
+          v,t,_=resolve_page_token();assert PAGE_ID=='1510949542095441'
+          def verify_draft():
+              row=_get(v,vid,t,{'fields':'id,from,published,status'})
+              assert str(row['id'])==vid and str(row['from']['id'])==PAGE_ID and row.get('published') is False
+              ci=row['status']['copyright_check_status'];assert ci['status']=='complete' and ci['matches_found'] is False
+          def locales():
+              rows=list(_pages(v,vid+'/captions',t,'locale'))
+              assert all(isinstance(x.get('locale'),str) for x in rows)
+              return sorted(x['locale'] for x in rows)
+          verify_draft()
+          report['initial_locales']=locales()
+          assert report['initial_locales']==sorted(tracks),'PRIOR_STATE_CHANGED_RECONCILE_ONLY'
+          initial=list(_pages(v,vid+'/captions',t,'locale,is_default,is_auto_generated'))
+          assert len(initial)==6 and all(x.get('is_default') is False for x in initial)
+          assert all(x.get('is_auto_generated') is (x.get('locale')=='it_IT') for x in initial)
+          report['prior_italian_auto_generated']=True
+          report['six_source_tracks_verified']=True
+          # Owner confirmed Italian primary. Replace only the automatic Italian
+          # draft track with exact approved Italian SRT; no delete, no other write.
+          loc='it_IT'
+          report['phase']='CAPTION_INTENT';report['intent_locale']=loc
+          persist()
+          try:
+              report['meta_caption_writes']+=1
+              rr=requests.post('https://graph.facebook.com/'+v+'/'+vid+'/captions',headers={'Authorization':'Bearer '+t},data={'default_locale':'it_IT'},files={'captions_file':('reel.it_IT.srt',data[loc],'application/octet-stream')},timeout=35,allow_redirects=False)
+              j=rr.json()
+          except Exception:
+              report['phase']='WRITE_UNCERTAIN';persist();stop('NO_RETRY')
+          if rr.status_code!=200 or j.get('success') is not True:
+              report['phase']='WRITE_REJECTED_OR_UNCONFIRMED';report['http']=rr.status_code;report['error_code']=(j.get('error') or {}).get('code');persist();stop('CAPTION_WRITE_HOLD')
+          report['acknowledged'].append(loc);report['phase']='WRITE_ACK';persist()
+          for attempt in range(5):
+              rows=list(_pages(v,vid+'/captions',t,'locale,is_default,is_auto_generated'))
+              report['native_locales']=sorted(x.get('locale','') for x in rows)
+              report['italian_manual_confirmed']=any(x.get('locale')=='it_IT' and x.get('is_auto_generated') is False for x in rows)
+              report['default_italian_confirmed']=any(x.get('locale')=='it_IT' and x.get('is_default') is True for x in rows)
+              if report['native_locales']==sorted(tracks) and report['italian_manual_confirmed'] and report['default_italian_confirmed'] and all(x.get('is_auto_generated') is False for x in rows):break
+              if attempt<4:time.sleep(3)
+          else:
+              report['phase']='READBACK_HOLD';persist();stop('ITALIAN_DEFAULT_OR_MANUAL_NOT_CONFIRMED')
+          report['italian_verified_upload_sha256']=tracks['it_IT']
+          verify_draft()
+          report['native_locales']=locales()
+          report['all_six_locales_present']=set(tracks)<=set(report['native_locales'])
+          # Locale presence and upload ACK are not proof of served exact bytes or default.
+          try:
+              rows=list(_pages(v,vid+'/captions',t,'locale,is_default'))
+              report['default_italian_confirmed']=any(x.get('locale')=='it_IT' and x.get('is_default') is True for x in rows)
+          except Exception:report['default_italian_confirmed']=False
+          report['phase']='PRIVATE_ITALIAN_DEFAULT_VERIFIED'
+          persist()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CORDELIA_PRIVATE_ITALIAN_DEFAULT
+          path: summary.json
+          if-no-files-found: ignore
