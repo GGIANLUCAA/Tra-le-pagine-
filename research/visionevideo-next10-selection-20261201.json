@@ -261,6 +261,12 @@
           "full_listening": false,
           "release_eligible": false
         }
+      },
+      "release_caption_draft": {
+        "text": "Un cacatua bianco dentro una campana di vetro. La bambina si copre gli occhi, mentre gli altri osservano un esperimento di cui non conosciamo il finale.\n\nAn Experiment on a Bird in the Air Pump (1768) — Joseph Wright of Derby. National Gallery, NG725. https://www.nationalgallery.org.uk/paintings/joseph-wright-of-derby-an-experiment-on-a-bird-in-the-air-pump\nRiproduzione del dipinto in pubblico dominio; fotografia della cornice Sailko, Wikimedia Commons, CC BY 3.0, adattata. https://commons.wikimedia.org/wiki/File:Joseph_wright_of_derby,_esperimento_di_un_uccello_in_una_pompa_penumatica,_1768,_01.jpg — https://creativecommons.org/licenses/by/3.0/\nAmbiente museale ricostruito digitalmente, non ripresa della sala attuale.\nMusica: Untold Stories — Alexander Nakarada. https://creatorchords.com/music/untold-stories/ — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Estratto con dissolvenze e normalizzazione.\n\n#JosephWright #ArteEScienza #StoriaDellArte #VisioneVideo",
+        "status": "DRAFT_FOR_FINAL_REVIEW_NOT_APPROVED",
+        "export_sha256": "bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c",
+        "old_music_credit_removed": true
       }
     },
     {
@@ -289,7 +295,7 @@
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
       },
       "audio_repair_preparation": {
-        "status": "OUTPUT_AUDIO_QA_HOLD",
+        "status": "BOUNDED_TURNER_ONLY_RETRY_COMMITTED_RESULT_NOT_VERIFIED",
         "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "A Kind Of Hope — Scott Buckley",
@@ -326,7 +332,9 @@
           "actual_measurements_not_logged": true,
           "meta_writes": 0,
           "release_eligible": false
-        }
+        },
+        "retry_commit": "2e7a5e2da9e38d3e2249c71d0a11c0c728fbd4f9",
+        "retry_policy": "Maximum three measured audio normalization attempts, only audio headroom/quietness retryable; preserve exact video stream; no Wright repeat or Meta write."
       }
     }
   ],
