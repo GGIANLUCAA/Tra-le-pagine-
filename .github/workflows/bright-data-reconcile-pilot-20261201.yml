@@ -1,0 +1,93 @@
+name: Bright Data - reconcile existing two Reel pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bright-data-reconcile-pilot-20261201.yml'
+permissions: {}
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read existing snapshot inventory and recover matching result only
+        env:
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error, urllib.parse
+          from datetime import datetime, timezone
+          token=os.environ.get("BRIGHT_DATA_API_TOKEN")
+          if not token: raise SystemExit("HOLD_MISSING_TOKEN")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          dataset="gd_lyclm3ey2q6rww027t"
+          def get(path,params=None):
+              url="https://api.brightdata.com"+path
+              if params: url+="?"+urllib.parse.urlencode(params)
+              req=urllib.request.Request(url,method="GET",headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+              try:
+                  with opener.open(req,timeout=20) as r:
+                      print("READ_HTTP",path,r.status)
+                      raw=r.read(4000001)
+                      if len(raw)>4000000: raise SystemExit("HOLD_RESPONSE_TOO_LARGE")
+                      return json.loads(raw)
+              except urllib.error.HTTPError as e:
+                  print("READ_HTTP",path,e.code)
+                  return None
+              except Exception:
+                  print("READ_INCONCLUSIVE",path)
+                  return None
+          data=get("/datasets/v3/snapshots",{"dataset_id":dataset,"limit":100,"from_date":"2026-12-01"})
+          if data is None: raise SystemExit("HOLD_SNAPSHOT_LIST_UNAVAILABLE")
+          if isinstance(data,dict):
+              print("LIST_KEYS",sorted(str(k)[:60] for k in data))
+              data=data.get("snapshots",data.get("data",data.get("results")))
+          if not isinstance(data,list): raise SystemExit("HOLD_UNKNOWN_LIST_FORMAT")
+          print("LIST_COUNT",len(data))
+          candidates=[]
+          event=datetime.fromisoformat("2026-12-01T00:47:44+00:00")
+          for row in data:
+              if not isinstance(row,dict):continue
+              sid=row.get("id",row.get("snapshot_id"))
+              created=row.get("created",row.get("created_at"))
+              if not isinstance(sid,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}",sid):continue
+              if row.get("dataset_id",dataset)!=dataset:continue
+              try:
+                  t=datetime.fromisoformat(created.replace("Z","+00:00"))
+                  if t.tzinfo is None:continue
+                  if abs((t-event).total_seconds())>120:continue
+              except Exception:continue
+              state=row.get("status")
+              size=row.get("dataset_size")
+              print("MATCH_CANDIDATE",json.dumps({"id":sid,"created":t.isoformat(),"status":state if state in ("starting","running","ready","failed") else "unknown","size":size if type(size)==int else None}))
+              candidates.append((sid,state,size))
+          if len(candidates)!=1: raise SystemExit("HOLD_MATCH_COUNT_"+str(len(candidates)))
+          sid,state,size=candidates[0]
+          inputs=get("/datasets/v3/snapshot/"+sid+"/input")
+          if isinstance(inputs,dict):inputs=inputs.get("input",inputs.get("data"))
+          if not isinstance(inputs,list) or len(inputs)!=1 or not isinstance(inputs[0],dict):raise SystemExit("HOLD_INPUT_UNVERIFIED")
+          entry=inputs[0]
+          if str(entry.get("url","")).rstrip("/")!="https://www.facebook.com/61590894236437" or str(entry.get("num_of_posts"))!="2":raise SystemExit("HOLD_INPUT_MISMATCH")
+          print("INPUT_MATCH_VERIFIED",sid)
+          if state!="ready":raise SystemExit("HOLD_NOT_READY")
+          if type(size)!=int or not 0<size<=2:raise SystemExit("HOLD_RECORD_COUNT_UNVERIFIED")
+          data=get("/datasets/v3/snapshot/"+sid,{"format":"json"})
+          if not isinstance(data,list) or len(data)!=size:raise SystemExit("HOLD_RESULT_MISMATCH")
+          fields=("post_id","profile_id","page_name","date_posted","video_view_count","likes","num_comments","num_shares","page_followers","length")
+          def scalar(v):
+              if type(v) in (int,float,bool) or v is None:return v
+              if isinstance(v,str):return v.replace(token,"[REDACTED]")[:180]
+              return None
+          for row in data:
+              if not isinstance(row,dict):raise SystemExit("HOLD_ROW_INVALID")
+              record={k:scalar(row.get(k)) for k in fields}
+              record["observed_utc"]=datetime.now(timezone.utc).isoformat()
+              record["caption_length"]=len(row["content"]) if isinstance(row.get("content"),str) else None
+              record["hashtag_count"]=len(row["hashtags"]) if isinstance(row.get("hashtags"),list) else None
+              record["audio_field_present"]=bool(row.get("audio"))
+              print("RECOVERED_ROW",json.dumps(record,ensure_ascii=True))
+          print("RECOVERED_EXISTING",sid,len(data))
+          PY
