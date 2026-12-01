@@ -21,7 +21,7 @@
       "image_url": "https://openaccess-cdn.clevelandart.org/1966.13/1966.13_print.jpg",
       "source_claim": "Official CC0; 3400×2547 declared; binary download from chat failed, verify on runner",
       "variant": "cinema_standard",
-      "status": "NATIVE_SCHEDULE_CONFIRMED",
+      "status": "PUBLISHED_API_VERIFIED_POST_REVIEW_PENDING",
       "hook": "Il medico capisce che non è una malattia come le altre.",
       "story": "Contrasto fra il giovane a letto nella penombra, il padre e la donna illuminata; la relazione viene rivelata dal quadro intero.",
       "duration_s": 34,
@@ -74,7 +74,7 @@
         "lufs": -17.54,
         "true_peak": -3.73
       },
-      "next_gate": "POST_PUBLICATION_NATIVE_PLAYBACK_AUDIT",
+      "next_gate": "HUMAN_PLAYBACK_AND_TERRITORY_MONETIZATION_REVIEW",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -115,6 +115,27 @@
         "title_and_description_verified": true,
         "native_copyright_no_match": true,
         "cover_preferred_visually_verified": true
+      },
+      "post_publication_audit": {
+        "run": 46707064230,
+        "job": 142855990230,
+        "published": true,
+        "permalink": "https://www.facebook.com/reel/1704696367943016/",
+        "created_time": "2026-12-01T12:00:13+0000",
+        "copyright_no_match": true,
+        "cover_visual_match": true,
+        "served_full_decode": true,
+        "served_audio_present": true,
+        "matching_public_posts": 1,
+        "served_lufs": -14.17,
+        "served_true_peak": -1.01,
+        "served_lra": 6.5,
+        "review_flags": [
+          "SERVE_PEAK_ABOVE_INTERNAL_TARGET",
+          "MASTER_TO_SERVED_LOUDNESS_APPROX_1_6_LU",
+          "HUMAN_PLAYBACK_TERRITORY_MONETIZATION_UNVERIFIED"
+        ],
+        "no_reupload": true
       }
     },
     {
@@ -205,7 +226,7 @@
         "true_peak": -2.98
       },
       "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED",
-      "next_gate": "VERIFY_VOICE_SPECIFIC_RESTRICTIONS__SUPPORTED_AI_DISCLOSURE__FINAL_SESSION_CAPTIONS_AND_AV_REVIEW",
+      "next_gate": "VOICE_SPECIFIC_RESTRICTIONS_AND_NATIVE_AI_DISCLOSURE_THEN_FINAL_SESSION_CAPTIONS",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -340,6 +361,26 @@
         "italian_manual_confirmed": true,
         "italian_verified_upload_sha256": "7ba823b716223be9e600b2ca3cd5ca44ba034cbb8823cbb49dea5d957d2bbbf2",
         "published": false,
+        "release_eligible": false
+      },
+      "final_private_readback": {
+        "run": 46707064230,
+        "job": 142855990230,
+        "private": true,
+        "caption_locales": [
+          "de_DE",
+          "en_US",
+          "es_ES",
+          "fr_FR",
+          "it_IT",
+          "pt_BR"
+        ],
+        "all_manual": true,
+        "italian_default": true,
+        "description_voice_disclosure": true,
+        "copyright_no_match": true,
+        "ai_platform_label_unverified": true,
+        "voice_specific_restrictions_unverified": true,
         "release_eligible": false
       }
     },
