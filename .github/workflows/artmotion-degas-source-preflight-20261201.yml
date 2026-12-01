@@ -1,0 +1,75 @@
+name: ArtMotion - Degas source and Vidu budget preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-degas-source-preflight-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Fetch official museum sources and prepare private storyboard
+        run: |
+          python -u - <<'PY'
+          import json, hashlib, urllib.request, pathlib, io
+          from PIL import Image, ImageOps, ImageDraw, ImageFont
+          from src.vidu_project_gateway_v1 import credit_rows
+          out=pathlib.Path('output/artmotion_degas_preflight');out.mkdir(parents=True,exist_ok=True)
+          ids=[438518,436139,436138,436140,436163,436134,436132]
+          records=[]; thumbs=[]
+          def get(url,cap):
+              req=urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum open access research'})
+              with urllib.request.urlopen(req,timeout=35) as res:
+                  b=res.read(cap+1)
+              if len(b)>cap:raise ValueError('size cap')
+              return b
+          for i in ids:
+              try:
+                  d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(i),2000000))
+                  if d.get('objectID')!=i or d.get('artistDisplayName')!='Edgar Degas' or d.get('isPublicDomain') is not True:raise ValueError('identity or rights')
+                  url=d.get('primaryImage')
+                  if not isinstance(url,str) or not url.startswith('https://images.metmuseum.org/'):raise ValueError('source host')
+                  b=get(url,30000000)
+                  im=Image.open(io.BytesIO(b));im.load();im=im.convert('RGB')
+                  if min(im.size)<700:raise ValueError('insufficient original resolution')
+                  (out/f'{i}_original.jpg').write_bytes(b)
+                  # Contact sheet is only a selection aid; vertical framing not approved yet.
+                  t=ImageOps.contain(im,(320,420));thumbs.append((i,d['title'],t))
+                  records.append({'id':i,'title':d['title'],'date':d.get('objectDate'),'rights':'Met Open Access public domain','source':d['objectURL'],'image_url':url,'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b),'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING'})
+                  print('SOURCE_OK',i,d['title'],im.size,hashlib.sha256(b).hexdigest())
+              except Exception as e:
+                  print('SOURCE_HOLD',i,type(e).__name__)
+                  records.append({'id':i,'status':'HOLD','error_type':type(e).__name__})
+          if thumbs:
+              sheet=Image.new('RGB',(960,480*((len(thumbs)+2)//3)),(24,24,24));draw=ImageDraw.Draw(sheet)
+              for n,(i,title,im) in enumerate(thumbs):
+                  x=(n%3)*320;y=(n//3)*480
+                  sheet.paste(im,(x+(320-im.width)//2,y+(420-im.height)//2))
+                  draw.text((x+8,y+425),str(i)+' '+title[:38],fill='white')
+              sheet.save(out/'SOURCE_CONTACT.jpg',quality=92)
+          (out/'sources.json').write_text(json.dumps(records,indent=2))
+          try:
+              rows=credit_rows()
+              print('VIDU_API_BALANCE_OK; enough for 16 credit test:',any(r['remaining']>=16 for r in rows))
+              balance={'api_access_ok':True,'at_least_16_credits_in_one_pool':any(r['remaining']>=16 for r in rows)}
+          except Exception as e:
+              balance={'api_access_ok':False,'error_type':type(e).__name__}
+          (out/'status.json').write_text(json.dumps({'balance':balance,'source_count':len(thumbs),'paid_posts':0,'state':'SOURCE_REVIEW_REQUIRED','publication':False},indent=2))
+          if not thumbs:raise SystemExit('HOLD_NO_MUSEUM_BYTES')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_DEGAS_SOURCE_PREFLIGHT
+          path: output/artmotion_degas_preflight/
+          retention-days: 14
