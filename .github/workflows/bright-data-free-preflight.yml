@@ -17,12 +17,15 @@ jobs:
       - name: Check billing safeguards and MCP handshake (no collection)
         env:
           BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+          BRIGHT_DATA_BILLING_TOKEN: ${{ secrets.BRIGHT_DATA_BILLING_TOKEN }}
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error, urllib.parse
           token = os.environ.get("BRIGHT_DATA_API_TOKEN")
           if not token:
               raise SystemExit("HOLD: BRIGHT_DATA_API_TOKEN missing")
+          billing_token = os.environ.get("BRIGHT_DATA_BILLING_TOKEN")
+          print("Separate billing credential configured:", bool(billing_token))
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, *args, **kwargs):
                   return None
@@ -46,7 +49,7 @@ jobs:
               return "UNCLASSIFIED"
           def get(path):
               req = urllib.request.Request("https://api.brightdata.com" + path,
-                  headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
+                  headers={"Authorization": "Bearer " + (billing_token or token), "Accept": "application/json"},
                   method="GET")
               try:
                   with opener.open(req, timeout=15) as response:
