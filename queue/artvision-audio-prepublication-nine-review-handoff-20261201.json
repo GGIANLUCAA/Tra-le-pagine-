@@ -41,7 +41,13 @@
       "technical_pass": true,
       "owner_listening": "PENDING",
       "artwork_rights": {
-        "status": "SEE_ORIGINAL_SOURCE_RECORD_FINAL_REVIEW_PENDING"
+        "status": "OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED",
+        "checked": "2026-12-01",
+        "object_id": "1980.250",
+        "source": "https://www.clevelandart.org/art/1980.250",
+        "policy": "https://www.clevelandart.org/open-access",
+        "rights": "Museum explicitly permits copying, modification and distribution; CC0 Open Access",
+        "release_eligible": false
       },
       "native_scan": "PENDING",
       "release_eligible": false
@@ -74,7 +80,13 @@
       "technical_pass": true,
       "owner_listening": "PENDING",
       "artwork_rights": {
-        "status": "SEE_ORIGINAL_SOURCE_RECORD_FINAL_REVIEW_PENDING"
+        "status": "OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED",
+        "checked": "2026-12-01",
+        "object_id": "1929.874",
+        "source": "https://www.clevelandart.org/art/1929.874",
+        "policy": "https://www.clevelandart.org/open-access",
+        "rights": "Museum explicitly permits copying, modification and distribution; CC0 Open Access",
+        "release_eligible": false
       },
       "native_scan": "PENDING",
       "release_eligible": false
@@ -107,7 +119,13 @@
       "technical_pass": true,
       "owner_listening": "PENDING",
       "artwork_rights": {
-        "status": "SEE_ORIGINAL_SOURCE_RECORD_FINAL_REVIEW_PENDING"
+        "status": "OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED",
+        "checked": "2026-12-01",
+        "object_id": "1927.1984",
+        "source": "https://www.clevelandart.org/art/1927.1984",
+        "policy": "https://www.clevelandart.org/open-access",
+        "rights": "Museum explicitly permits copying, modification and distribution; CC0 Open Access",
+        "release_eligible": false
       },
       "native_scan": "PENDING",
       "release_eligible": false
@@ -140,7 +158,13 @@
       "technical_pass": true,
       "owner_listening": "PENDING",
       "artwork_rights": {
-        "status": "SEE_ORIGINAL_SOURCE_RECORD_FINAL_REVIEW_PENDING"
+        "status": "OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED",
+        "checked": "2026-12-01",
+        "object_id": "1945.350",
+        "source": "https://www.clevelandart.org/art/1945.350",
+        "policy": "https://www.clevelandart.org/open-access",
+        "rights": "Museum explicitly permits copying, modification and distribution; CC0 Open Access",
+        "release_eligible": false
       },
       "native_scan": "PENDING",
       "release_eligible": false
@@ -201,7 +225,13 @@
       "technical_pass": true,
       "owner_listening": "PENDING",
       "artwork_rights": {
-        "status": "SEE_ORIGINAL_SOURCE_RECORD_FINAL_REVIEW_PENDING"
+        "status": "OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED",
+        "checked": "2026-12-01",
+        "object_id": "1925.802",
+        "source": "https://www.clevelandart.org/art/1925.802",
+        "policy": "https://www.clevelandart.org/open-access",
+        "rights": "Museum explicitly permits copying, modification and distribution; CC0 Open Access",
+        "release_eligible": false
       },
       "native_scan": "PENDING",
       "release_eligible": false
@@ -234,7 +264,13 @@
       "technical_pass": true,
       "owner_listening": "PENDING",
       "artwork_rights": {
-        "status": "SEE_ORIGINAL_SOURCE_RECORD_FINAL_REVIEW_PENDING"
+        "status": "OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED",
+        "checked": "2026-12-01",
+        "object_id": "1958.39",
+        "source": "https://www.clevelandart.org/art/1958.39",
+        "policy": "https://www.clevelandart.org/open-access",
+        "rights": "Museum explicitly permits copying, modification and distribution; CC0 Open Access",
+        "release_eligible": false
       },
       "native_scan": "PENDING",
       "release_eligible": false
@@ -267,7 +303,13 @@
       "technical_pass": true,
       "owner_listening": "PENDING",
       "artwork_rights": {
-        "status": "SEE_ORIGINAL_SOURCE_RECORD_FINAL_REVIEW_PENDING"
+        "status": "OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED",
+        "checked": "2026-12-01",
+        "object_id": "1915.721",
+        "source": "https://www.clevelandart.org/art/1915.721",
+        "policy": "https://www.clevelandart.org/open-access",
+        "rights": "Museum explicitly permits copying, modification and distribution; CC0 Open Access",
+        "release_eligible": false
       },
       "native_scan": "PENDING",
       "release_eligible": false
@@ -299,7 +341,7 @@
     }
   ],
   "blockers": [
-    "Tanner exact MP4 verified in conversation but no verified R2 transfer route for local file; do not generate another variant blindly.",
+    "Tanner exact MP4 verified in conversation; private transfer run 46758321377 started; await exact byte identity and R2 readback before counting as archived.",
     "Ahinora FullHD temporary artifact; separately verified Android candidate staged.",
     "Do not equate license documentation or audio measurements with listening or Meta no-match.",
     "Owner/reviewer full listening and applicable rights gate before native private scan; final approval before scheduling."
@@ -318,5 +360,12 @@
       "storage": "Conversation attachment; not durable R2 package"
     }
   ],
-  "next": "One grouped artistic review of existing exact candidates; no redundant renders or repeated technical QA unless bytes change."
+  "next": "One grouped artistic review of existing exact candidates; no redundant renders or repeated technical QA unless bytes change.",
+  "tanner_handoff": {
+    "state": "PRIVATE_TRANSFER_STARTED",
+    "run_id": 46758321377,
+    "source": "Exact existing conversation MP4 via temporary vidIQ private signed handoff; no credits charged",
+    "expected_sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+    "expected_bytes": 18733079
+  }
 }
