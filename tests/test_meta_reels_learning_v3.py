@@ -39,4 +39,27 @@ class LearningTests(unittest.TestCase):
     def test_missing_follower_not_zero(self):
         p=[obs(str(i),followers=None) for i in range(5)]
         self.assertIsNone(evaluate([snap(p)],labels(p))["cohorts"][0]["median_followers_per_1000_plays"])
+    def test_flash_separate_from_standard_short_cinema(self):
+        p=[obs(str(i),d=15) for i in range(10)]
+        l=labels(p)
+        for i in range(5):l[str(i)]["experiment"]="cinema_flash_v1"
+        r=evaluate([snap(p)],l)
+        self.assertEqual(len(r["cohorts"]),2)
+        self.assertEqual(sorted(x["n"] for x in r["cohorts"]),[5,5])
+        self.assertEqual(sum(x.get("experiment")=="cinema_flash_v1" for x in r["cohorts"]),1)
+        self.assertFalse(r["automatic_rule_changes"])
+    def test_flash_requires_explicit_valid_label(self):
+        p=[obs("0",d=15),obs("1",d=25),obs("2",d=15),obs("3",d=15)]
+        l=labels(p)
+        l["1"]["experiment"]="cinema_flash_v1"
+        l["2"].update(format="critico",experiment="cinema_flash_v1")
+        l["3"]["experiment"]="unknown"
+        rows=observations([snap(p)],l)
+        self.assertEqual([x["video_id"] for x in rows],["0"])
+        self.assertNotIn("experiment",rows[0])
+    def test_flash_small_sample_does_not_pool(self):
+        p=[obs(str(i),d=15) for i in range(5)]
+        l=labels(p)
+        l["0"]["experiment"]="cinema_flash_v1"
+        self.assertEqual(evaluate([snap(p)],l)["decision"],"HOLD_INSUFFICIENT_EVIDENCE")
 if __name__=="__main__":unittest.main()
