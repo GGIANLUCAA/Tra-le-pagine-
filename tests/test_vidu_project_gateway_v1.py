@@ -132,5 +132,42 @@ class GatewayChecks(unittest.TestCase):
                 g.provider("/v1/unknown-command", method="POST")
 
 
+    def test_artmotion_private_artifact_free_plan_only(self):
+        v = payload()
+        v["format"] = "artmotion"
+        v["clip"]["color_reveal_first_second"] = False
+        v["source"].pop("release_tag")
+        v["source"].update(artifact_run_id=46706679412,
+                           artifact_name="ARTMOTION_SOROLLA_OPENING_PLAN",
+                           subject_reviewed_by_user=False, assistant_reviewed=True)
+        g.validate_common(v)
+        v["mode"] = "generate"
+        with self.assertRaises(g.GateError):
+            g.validate_common(v)
+        v["mode"] = "plan"
+        v["source"]["asset_name"] = "../bad.jpg"
+        with self.assertRaises(g.GateError):
+            g.validate_common(v)
+        v["source"]["asset_name"] = "verified_source.jpg"
+        v["source"]["artifact_run_id"] = "46706679412"
+        with self.assertRaises(g.GateError):
+            g.validate_common(v)
+
+    def test_artmotion_no_color_ramp(self):
+        v = payload()
+        v["format"] = "artmotion"
+        with self.assertRaises(g.GateError):
+            g.validate_common(v)
+
+    def test_artmotion_wrong_approval_never_fetches(self):
+        v = payload()
+        v["format"] = "artmotion"
+        v["clip"]["color_reveal_first_second"] = False
+        v["mode"] = "generate"
+        with mock.patch.object(g, "source_image", side_effect=AssertionError("MUST_NOT_FETCH")):
+            with mock.patch.object(g, "provider", side_effect=AssertionError("MUST_NOT_POST")):
+                with self.assertRaises(g.GateError):
+                    g.generate(v, pathlib.Path("output/test-no-billing"))
+
 if __name__ == "__main__":
     unittest.main()
