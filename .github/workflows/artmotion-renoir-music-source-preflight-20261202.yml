@@ -1,0 +1,53 @@
+name: ArtMotion - Renoir music source preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-renoir-music-source-preflight-20261202.yml']
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, urllib.request, io
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('sources');root.mkdir()
+          records=[]
+          for oid,title in [(459112,'Two Young Girls at the Piano'),(437434,'In the Meadow')]:
+              try:
+                  def get(url,cap):
+                      with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtMotion open access research'}),timeout=45) as f:
+                          b=f.read(cap+1)
+                      if len(b)>cap:raise ValueError('size')
+                      return b
+                  d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),2000000))
+                  assert d['objectID']==oid and d['title']==title and 'Renoir' in d['artistDisplayName'] and d['isPublicDomain'] is True
+                  url=d['primaryImage'];assert url.startswith('https://images.metmuseum.org/')
+                  b=get(url,60000000); im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
+                  (root/(str(oid)+'.jpg')).write_bytes(b)
+                  records.append({'id':oid,'title':title,'source_url':d['objectURL'],'image_url':url,'rights':'Met Open Access public domain','sha256':hashlib.sha256(b).hexdigest(),'pixels':im.size,'status':'SOURCE_VERIFIED_VISUAL_REVIEW_PENDING'})
+                  print('SOURCE_VERIFIED',oid)
+              except Exception as e:
+                  records.append({'id':oid,'title':title,'status':'HOLD','error_type':type(e).__name__})
+          (root/'INDEX.json').write_text(json.dumps(records,indent=2))
+          good=[r for r in records if r['status'].startswith('SOURCE_VERIFIED')]
+          if good:
+              sheet=Image.new('RGB',(480*len(good),440),(26,26,26)); draw=ImageDraw.Draw(sheet)
+              for i,r in enumerate(good):
+                  im=ImageOps.contain(Image.open(root/(str(r['id'])+'.jpg')).convert('RGB'),(460,400));sheet.paste(im,(i*480+(480-im.width)//2,(400-im.height)//2));draw.text((i*480+8,410),r['title'],fill='white')
+              sheet.save(root/'CONTACT.jpg',quality=92)
+          if len(good)!=2:raise SystemExit('HOLD_INCOMPLETE_SOURCE_FAMILY')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_RENOIR_MUSIC_SOURCE_PREFLIGHT
+          path: sources/
+          retention-days: 90
