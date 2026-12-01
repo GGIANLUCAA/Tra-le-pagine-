@@ -1,0 +1,126 @@
+name: ArtMotion - prepaid Q3 clip bank pilot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-bank-q3-pilot-20261201.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: vidu-chatgpt-gateway-single-provider-billable-post
+  cancel-in-progress: false
+jobs:
+  bank:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46706679412
+          name: ARTMOTION_SOROLLA_OPENING_PLAN
+          path: sorolla
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46703866227
+          name: ARTMOTION_DEGAS_SOURCE_PREFLIGHT
+          path: degas
+      - name: Generate distinct reviewed paintings within existing credit pool
+        run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, base64, time, subprocess, urllib.request, re
+          from PIL import Image,ImageOps
+          from src import vidu_project_gateway_v1 as g
+          root=pathlib.Path('output/artmotion_bank');root.mkdir(parents=True,exist_ok=True)
+          # Owner standing authorization recorded in docs/ARTMOTION_VIDU_OWNER_MANDATE_20261201.md.
+          # Distinct bounded pilot. No repeat POST, no purchases, no publication.
+          assert pathlib.Path('docs/ARTMOTION_VIDU_OWNER_MANDATE_20261201.md').is_file()
+          specs=[
+            ('sorolla-clotilde','sorolla/clotilde_original.jpg','aaa1365159131dd7582928dcd2777e91582f1b6fa956c483eab2b569be88f869',(600,0,1540,1671),'viduq3-pro',120,'Clotilde on the Beach','https://commons.wikimedia.org/wiki/File:Joaqu%C3%ADn_Sorolla_y_Bastida_-_Clotilde_on_the_Beach_-_Google_Art_Project.jpg','Preserve the visible oil brush marks and impressionist texture throughout. The seated woman makes a very subtle natural head turn toward the sea while maintaining her original seated posture and the existing parasol handle grip. Soft wind ripples the white dress and parasol edge, painted surf moves gently in the background. Keep face and hands identical, no new objects, no camera orbit, no photorealism, no sudden cut. Restrained slow camera drift; one continuous painted shot.'),
+            ('degas-pink-green','degas/436140_original.jpg','5ac2f48ac08bb167a253fb7e7fcd1376572ac6e32a5cd0855003d0353640b973',(525,48,2721,3952),'viduq3-pro-fast',80,'Dancers, Pink and Green','https://www.metmuseum.org/art/collection/search/436140','A living pastel painting, not live action. Preserve Degas pastel marks, palette and exact anatomy. The foreground dancer gently adjusts her existing bodice with her existing hands and shifts her weight without moving her feet unnaturally. The other dancers make very small head movements. Tulle moves softly. Static or almost static camera, no extra limbs, no added figures, no photographic texture, no morph, no cut. One continuous graceful shot.')
+          ]
+          assert sum(s[5] for s in specs)==200
+          def write(p,d):p.write_text(json.dumps(d,indent=2))
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          # Numeric balances and package IDs never appear in logs or artifacts.
+          def prepaid_check(cost):
+              rows=g.credit_rows()
+              return any(r['type'] in ('metered','test') and r['remaining']>=cost for r in rows)
+          def inspect_packages():
+              try:
+                  d=g.provider('/ent/v2/credits?show_detail=true')
+                  packages=d.get('packages')
+                  print('DETAIL_PACKAGE_SCHEMA_PRESENT',isinstance(packages,list),'EXPIRY_FIELD_PRESENT',bool(packages) and all('valid_to' in p for p in packages if isinstance(p,dict)))
+              except Exception:print('DETAIL_PACKAGE_SCHEMA_UNAVAILABLE')
+          inspect_packages()
+          results=[]
+          for key,file,original_sha,box,model,cost,title,source,prompt in specs:
+              directory=root/key;directory.mkdir(exist_ok=True)
+              b=pathlib.Path(file).read_bytes()
+              if sha(b)!=original_sha:raise SystemExit('HOLD_SOURCE_SHA')
+              im=Image.open(pathlib.Path(file)).convert('RGB')
+              if box[2]>im.width or box[3]>im.height:raise SystemExit('HOLD_CROP')
+              crop=im.crop(box)
+              crop.resize((1080,1920),Image.Resampling.LANCZOS).save(directory/'SOURCE.jpg',quality=95,subsampling=0)
+              image=(directory/'SOURCE.jpg').read_bytes()
+              plan={'series':'artmotion','key':key,'title':title,'source_url':source,'source_sha256':original_sha,'crop_sha256':sha(image),'crop_box':box,'model':model,'resolution':'1080p','duration':5,'audio':False,'off_peak':False,'max_credits':cost,'prompt':prompt,'authorization':'standing_prepaid_artmotion_owner_20261201','artistic_review':'pending','rights':'public domain source previously checked'}
+              write(directory/'PLAN.json',plan)
+              fp=sha(json.dumps(plan,sort_keys=True).encode())
+              request_id='artmotion-bank-'+fp[:32]
+              if not prepaid_check(cost):
+                  print('HOLD_INSUFFICIENT_PREPAID',key);break
+              ledger={'status':'reserved_before_paid_post','paid_post_count':0,'max_credits':cost,'model':model,'seconds':5,'source_sha256':sha(image),'plan_sha256':fp,'authorization':'standing_prepaid_artmotion_owner_20261201','created_unix':int(time.time()),'color_reveal_first_second':False}
+              # Atomic exclusive reservation using content-addressed plan, never retry.
+              g.ledger_create(request_id,ledger)
+              body={'model':model,'images':['data:image/jpeg;base64,'+base64.b64encode(image).decode()],'prompt':prompt,'duration':5,'resolution':'1080p','audio':False,'off_peak':False,'is_rec':False,'payload':request_id}
+              try: reply=g.provider('/ent/v2/img2video',body,'POST',75)
+              except Exception as e:
+                  ledger.update(status='submission_unknown_NO_PAID_RETRY',paid_post_count=1,exception_type=type(e).__name__)
+                  g.ledger_update(request_id,ledger);raise SystemExit('HOLD_UNKNOWN_SUBMIT_NO_RETRY')
+              task=reply.get('task_id')
+              ledger.update(status='accepted' if task else 'missing_task_id_NO_RETRY',paid_post_count=1,task_id=str(task or ''),provider_reported_credits=reply.get('credits'))
+              g.ledger_update(request_id,ledger)
+              print('SUBMITTED',key,task,'credits',reply.get('credits'))
+              if not task or type(reply.get('credits')) is not int or not 0<=reply['credits']<=cost:raise SystemExit('HOLD_BILLING_OR_ID')
+              for _ in range(50):
+                  time.sleep(8)
+                  try: state=g.provider('/ent/v2/tasks/'+str(task)+'/creations',timeout=30)
+                  except Exception:continue
+                  if state.get('state') in ('success','failed','cancelled'):break
+              else:
+                  ledger['status']='pending_collect';g.ledger_update(request_id,ledger);raise SystemExit('HOLD_PENDING_TASK_NO_RETRY')
+              if state.get('state')!='success':
+                  ledger['status']=state.get('state');g.ledger_update(request_id,ledger);raise SystemExit('HOLD_PROVIDER_FAILURE')
+              url=state['creations'][0]['url']
+              if not url.startswith('https://'):raise SystemExit('HOLD_OUTPUT_URL')
+              p=directory/'ORIGINAL.mp4'
+              with urllib.request.urlopen(url,timeout=90) as f,p.open('wb') as o:
+                  while chunk:=f.read(1048576):
+                      o.write(chunk)
+                      if o.tell()>100_000_000:raise SystemExit('HOLD_OUTPUT_SIZE')
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
+              probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)]))
+              v=next(x for x in probe['streams'] if x['codec_type']=='video')
+              if (v['width'],v['height'])!=(1080,1920) or not 4.5<=float(probe['format']['duration'])<=5.7:raise SystemExit('HOLD_UNEXPECTED_VIDEO')
+              ledger.update(status='video_collected',original_sha256=sha(p.read_bytes()),technical_qa='PASS',artistic_qa='PENDING')
+              g.ledger_update(request_id,ledger)
+              results.append({'key':key,'task_id':str(task),'model':model,'credits':reply['credits'],'sha256':ledger['original_sha256'],'status':'TECHNICAL_PASS_ARTISTIC_REVIEW_PENDING'})
+              write(directory/'RESULT.json',results[-1]);write(root/'INDEX.json',results)
+              print('COLLECTED',key,ledger['original_sha256'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_Q3_BANK_PILOT
+          path: output/artmotion_bank/
+          retention-days: 90
