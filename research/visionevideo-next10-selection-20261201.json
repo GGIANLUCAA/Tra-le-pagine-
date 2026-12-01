@@ -214,13 +214,13 @@
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
       },
       "audio_repair_preparation": {
-        "status": "DIAGNOSTIC_RECOVERY_COMMITTED_RESULT_NOT_VERIFIED",
+        "status": "CONFIRMED_DEPENDENCY_FIX_COMMITTED_AWAITING_RUN_RESULT",
         "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "Untold Stories — Alexander Nakarada",
         "source_master_unchanged": true,
         "release_eligible": false,
-        "latest_readback": "Previous run failure confirmed from logs, not simply missing output. Revised workspace and diagnostics; exact failure phase still unverified.",
+        "latest_readback": "Confirmed exact FFMPEG_MISSING from job log. Previous bash && check failed to abort if first command was missing. Explicit install and individual executable checks added, no change to publication gates.",
         "prior_failure": {
           "run_id": 46711199146,
           "job_id": 142870832747,
@@ -231,7 +231,17 @@
           "meta_writes": 0,
           "scheduled": 0
         },
-        "recovery_commit": "92b7ddc7f99171f1698c7b44a073ef8808a7e4a0"
+        "recovery_commit": "92b7ddc7f99171f1698c7b44a073ef8808a7e4a0",
+        "diagnostic_failure": {
+          "run_id": 46744532277,
+          "job_id": 142990460399,
+          "result": "FAILURE_BEFORE_RENDER",
+          "reason": "FFMPEG_MISSING",
+          "tests_passed": 10,
+          "verified_outputs": 0,
+          "meta_writes": 0
+        },
+        "dependency_fix_commit": "566d161790e3085ca74cbde95feef0453d458fe1"
       }
     },
     {
@@ -260,13 +270,13 @@
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
       },
       "audio_repair_preparation": {
-        "status": "DIAGNOSTIC_RECOVERY_COMMITTED_RESULT_NOT_VERIFIED",
+        "status": "CONFIRMED_DEPENDENCY_FIX_COMMITTED_AWAITING_RUN_RESULT",
         "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "A Kind Of Hope — Scott Buckley",
         "source_master_unchanged": true,
         "release_eligible": false,
-        "latest_readback": "Previous run failure confirmed from logs, not simply missing output. Revised workspace and diagnostics; exact failure phase still unverified.",
+        "latest_readback": "Confirmed exact FFMPEG_MISSING from job log. Previous bash && check failed to abort if first command was missing. Explicit install and individual executable checks added, no change to publication gates.",
         "prior_failure": {
           "run_id": 46711199146,
           "job_id": 142870832747,
@@ -277,7 +287,17 @@
           "meta_writes": 0,
           "scheduled": 0
         },
-        "recovery_commit": "92b7ddc7f99171f1698c7b44a073ef8808a7e4a0"
+        "recovery_commit": "92b7ddc7f99171f1698c7b44a073ef8808a7e4a0",
+        "diagnostic_failure": {
+          "run_id": 46744532277,
+          "job_id": 142990460399,
+          "result": "FAILURE_BEFORE_RENDER",
+          "reason": "FFMPEG_MISSING",
+          "tests_passed": 10,
+          "verified_outputs": 0,
+          "meta_writes": 0
+        },
+        "dependency_fix_commit": "566d161790e3085ca74cbde95feef0453d458fe1"
       }
     }
   ],
