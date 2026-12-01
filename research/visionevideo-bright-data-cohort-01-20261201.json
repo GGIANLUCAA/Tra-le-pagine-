@@ -1,0 +1,58 @@
+{
+  "schema": "artvision-bright-data-cohort-v1",
+  "date": "2026-12-01",
+  "status": "RUN_SUBMITTED_RESULT_NOT_YET_VERIFIED",
+  "source": {
+    "provider": "Bright Data REST",
+    "run": 46576252494,
+    "job": 142399356130,
+    "workflow_commit": "3bd04cd6164e26e0f6ef5bf8acdd74b19b96111d"
+  },
+  "authorization": {
+    "research_credit_budget": 500,
+    "batch_requested": 50,
+    "last_verified_free_credit_balance": 4998,
+    "last_verified_money_balance_usd": 7,
+    "min_reserve": 1000,
+    "monetary_spend_authorized": false
+  },
+  "targets": [
+    {
+      "profile_id": "61591640980450",
+      "name": "Más Allá del Lienzo",
+      "historical_followers": 71682,
+      "historical_median_views": 6900
+    },
+    {
+      "profile_id": "61596135027215",
+      "name": "Art Beyond Time",
+      "historical_followers": 3293,
+      "historical_median_views": 3100
+    },
+    {
+      "profile_id": "61591033370091",
+      "name": "Art Explained Arabic",
+      "historical_followers": 197918,
+      "historical_median_views": 299500
+    },
+    {
+      "profile_id": "61596765470715",
+      "name": "Stories Through Paintings",
+      "historical_followers": 9,
+      "historical_median_views": 2
+    },
+    {
+      "profile_id": "61579500955019",
+      "name": "Hidden ART Explained",
+      "historical_followers": 18,
+      "historical_median_views": 196
+    }
+  ],
+  "method": {
+    "requested_per_profile": 10,
+    "purpose": "Fresh dated public counter snapshots and additional fields (audio, caption length, hashtags, engagement); latest available videos including older observations for comparison. Not 50 presumed new unique videos.",
+    "dedup": "Match verified canonical reel URLs against Apify index; keep provider post IDs separate; exact dates and metrics retained. Missing is not zero.",
+    "stop": "One submission only, no automatic retry. On pending recover existing snapshot, do not submit new collection. Actual debit and row count unknown until result."
+  },
+  "records": []
+}
