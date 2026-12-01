@@ -56,11 +56,28 @@
       "unexpired_artifacts": 1
     },
     ".github/workflows/video-library-r2-import.yml": {
-      "run": 46711838686,
-      "result": "HOLD_DIAGNOSIS_REQUIRED",
-      "action": "INSPECT_FAILURE",
+      "run": 46749487760,
+      "result": "PARTIAL_TRANSFER_HTTP_400_PRIVATE_AUDIO_PACKAGES",
+      "action": "CORREGGI_PROPOSAL_ONLY",
       "artifact_count": 0,
-      "unexpired_artifacts": 0
+      "unexpired_artifacts": 0,
+      "evidence": {
+        "job_id": 143008331707,
+        "observed_utc": "2026-12-01T21:37:25Z",
+        "new_files": 10,
+        "errors": 3,
+        "r2_verified": 161,
+        "blocked_or_private": 85,
+        "failed_artifacts": [
+          "ARTVISION_AUDIO_PREPUBLICATION_BATCH2_4_PRIVATE_REVIEW",
+          "ARTVISION_AUDIO_PREPUBLICATION_RECOVERY_2_PRIVATE_REVIEW",
+          "ARTVISION_AUDIO_PREPUBLICATION_BATCH_5_PRIVATE_REVIEW"
+        ],
+        "http_status": 400,
+        "root_cause": "unverified",
+        "previous_blob_sha": "e8a8bbd961e84014b6aac145f82d725db58ba8cb"
+      },
+      "next": "Inspect request validation and private-stage receipts; propose targeted recovery with mocked HTTP 400 and idempotency tests; no dispatch or promotion."
     },
     ".github/workflows/meta-glaucus-published-audit-20261201.yml": {
       "run": 46741031299,
