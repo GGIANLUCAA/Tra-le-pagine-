@@ -116,6 +116,15 @@
         },
         "paid_calls": 0,
         "rendered_mp4": false
+      },
+      "source_search_20261201": {
+        "status": "LONG_148S_RECIPE_STILL_UNRESOLVED",
+        "commits_reviewed": [
+          "b05783fba1761282bd8fa9695151e2e6ac16d99e",
+          "b96dc3008efeb54e8f0424d5e081de1c4c730ba8"
+        ],
+        "finding": "Both relate to WOW7 shortfilm, not verified source for long Carceri 148s. No re-download of measured pilot files.",
+        "next": "Keep 73s separate and defer exact long version music identity until a source dossier or owner archive is accessible."
       }
     },
     {
@@ -275,7 +284,7 @@
     },
     {
       "id": "bosch-giardino-v21",
-      "status": "EXISTING_V22_SAME_PEAK_ALERT_REVIEW_PENDING",
+      "status": "V22_EXACT_REFERENCE_RECOVERED_SHARED_MIX_MUSIC_IDENTITY_RECONCILIATION_REQUIRED",
       "type": "audio_peak",
       "baseline": {
         "name": "BOSCH_GIARDINO_DELLE_DELIZIE_CRITICO_V21.mp4",
@@ -284,7 +293,7 @@
         "duration_s": 129.65,
         "lufs": -17.1
       },
-      "next_action": "Recover exact audio stems and track rights; both V21 and V22 report +1.4 dB peak, no evidence of improvement in this axis; no clipping or listening conclusion; do not render before source verification.",
+      "next_action": "Recover exact historical complete ZIP and identify whether WAV is isolated narration; compare SHA to original V22, establish actual embedded score via exact provenance. Existing fixed-gain test cannot resolve quarantined recording or author attribution. Preserve V22 owner reference and Museum V84, avoid duplicated renders. If verified stems and authorized music are available, propose one common audio-only social derivative for both Critico variants after applicable rule baseline review; no automatic replacement.",
       "candidate": {
         "name": "IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4",
         "lufs": -17,
@@ -313,6 +322,56 @@
         "workflow_runs_connector": "empty; wrapper PR-only, push run not established",
         "combined_status": "empty",
         "decision": "Not proof of no run. No duplicate trigger or render."
+      },
+      "source_reconciliation_20261201": {
+        "status": "DOCUMENTARY_EVIDENCE_ONLY_MUSIC_IDENTITY_NOT_RESOLVED",
+        "v22_recipe": {
+          "path": "modules/artvision_critico/production_series/bosch_director_cut_v22.json",
+          "blob": "21b6310b887adca9874df33a0c553f1e8245f67c",
+          "exact_master_sha256": "2c59c58185ed3d7c51d280bf9c8442414cddf163a231fef08fd7a37d657b0ded",
+          "shots": 23,
+          "owner_feedback": "Explanation and Gacrux voice approved; excessive motion and unrelated final question rejected in earlier version",
+          "planned_motion": "Locked or slow one-way push/pull <=1%, 0.6s transitions, no oscillation",
+          "trim_at_s": 121.86,
+          "final_sentence": "È un viaggio tra innocenza, desiderio e conseguenze.",
+          "scope": "Recipe and historical owner feedback, not verified playback."
+        },
+        "v21_recipe": {
+          "path": "modules/artvision_critico/production_series/bosch_giardino_delizie_v21.json",
+          "blob": "3904c7ccfd856b7f65f6f5eb44333e7ee80f5e38",
+          "planned_music": "Night on the Docks - Piano — Kevin MacLeod",
+          "source_license": "CC BY 4.0",
+          "scope": "Historical planned music not proof of actual V22 recording."
+        },
+        "archive_manifest": {
+          "path": "docs/productions/2026-10-30-bosch-4x1-v84/CRITICO_STANDARD_ARCHIVE_STAGING_V55.json",
+          "blob": "bfdf6a1d8df5a55197ecfb49deb56b5df4b413db",
+          "master_sha256": "2c59c58185ed3d7c51d280bf9c8442414cddf163a231fef08fd7a37d657b0ded",
+          "listed_music": "Water Lily — Kevin MacLeod",
+          "listed_music_sha256": "b8c4f3b03a50af34c01a3f3b986a3d411f56a6c0c9a5b00807ccb5d83c74e8c6",
+          "scope": "Possible common 4x1 metadata inherited from Cinema variants; not proof of embedded V22 music. Both listed tracks subject to existing new-social-export quarantine."
+        },
+        "shared_audio": {
+          "source": "docs/productions/2026-10-30-bosch-4x1-v84/FOUR_REAL_MP4S_QA_AND_DELIVERY.md",
+          "blob": "0e1c1d0390f6c715a993045a9290d338e2b3b4f0",
+          "standard": "2c59c58185ed3d7c51d280bf9c8442414cddf163a231fef08fd7a37d657b0ded",
+          "museum": "73b1a97d0640123e38184db7f20334c0de4db318594a8dd728ff0e537253854b",
+          "documented_shared_aac_sha256": "775232ee40d06176bb4f4462c82d66e7ac0cdcfefc4b4d8c67e9427370b15edb",
+          "verification": "Historical exact AAC extraction documented; no new extraction or listening this cycle.",
+          "implication": "One shared mix issue potentially affects both versions; confirm before applying one correction to both. Fixed gain alone cannot resolve music rights."
+        },
+        "package": {
+          "name": "BOSCH_4X1_PACCHETTO_COMPLETO_V84.zip",
+          "sha256": "7b9ca1f274cf5cffbd585f42b4b550424b5813c57f4c0d60a9a64c4450c74f56",
+          "expected_bytes": 154136164,
+          "documented_contents": "4 MP4, 42 entries including WAV/recording and source docs",
+          "retrieval": "Library semantic search returned related documents, no exact ZIP; existence in current archive unproven. No new download/render.",
+          "isolated_voice": "NON VALUTATO"
+        },
+        "rights": "PENDING",
+        "full_listening": "NON VALUTATO",
+        "new_render": false,
+        "paid_calls": 0
       }
     },
     {
