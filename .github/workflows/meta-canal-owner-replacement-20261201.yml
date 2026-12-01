@@ -1,0 +1,233 @@
+name: Meta | authorized Canal in Autumn replacement only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-canal-owner-replacement-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+concurrency:
+  group: meta-page-1510949542095441-finalize-batch
+  cancel-in-progress: false
+jobs:
+  replace:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: CANAL_AUDIO_REPAIR_PRIVATE_REVIEW
+          run-id: 46550125694
+          github-token: ${{ github.token }}
+          path: repair
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_LESIDANER_CANAL_V1_COMPLETE
+          run-id: 45587315832
+          github-token: ${{ github.token }}
+          path: original
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_LESIDANER_CANAL_V1_SOURCE_QA
+          run-id: 45587315832
+          github-token: ${{ github.token }}
+          path: sourceqa
+      - uses: actions/download-artifact@v4
+        with:
+          name: music-p0-source-review
+          run-id: 46543376594
+          github-token: ${{ github.token }}
+          path: music
+      - name: Dependencies
+        run: |
+          set -e
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install --quiet requests pillow numpy
+      - name: One exact replacement; old post retained until public readback
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,os,re,time,zipfile,subprocess
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from urllib.request import Request,urlopen
+          import requests,numpy as np
+          from PIL import Image
+          from tools.meta_page_auth_v3 import resolve_page_token,PAGE_ID
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import fetch_cdn,analyze_media,compare_cover
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          from tools.meta_reels_run_v3 import load_client
+          OLD="1642054364075951"; OLDPOST="1510949542095441_122106105405557976"; DRAFT="1868369750822574"
+          HASH="b0ca722154682aaca57e32429b52a8abfb28b3ab2b848544361d74ed1d125abd"
+          title="Canal in Autumn — Henri Le Sidaner (1913)"
+          out=Path("replacement");out.mkdir()
+          rec=dict(state="HOLD",old_video=OLD,old_post=OLDPOST,private_scan=DRAFT,export_sha256=HASH,owner_approved="2026-12-01 09:56 Europe/Rome",new_video=None,new_post=None,new_public_verified=False,old_removed=False,territory_verified=False)
+          def save():
+              (out/"receipt.json").write_text(json.dumps(rec,indent=2))
+              print("CANAL_REPLACE",json.dumps(rec),flush=True)
+          def require(x,reason):
+              if not x:rec["blocker"]=reason;save();raise SystemExit(1)
+          def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+          def one(root,name):
+              rows=list(Path(root).rglob(name));require(len(rows)==1,"EXPECTED_ASSET_MISSING");return rows[0]
+          def journal(phase,description):
+              # Persistent write-ahead receipt; a failed/uncertain POST is never retried.
+              req=Request("https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/statuses/"+os.environ["GITHUB_SHA"],data=json.dumps({"state":"pending","context":"meta/canal-replacement/"+phase,"description":description[:140]}).encode(),headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+              with urlopen(req,timeout=20) as res:require(res.status==201,"JOURNAL_FAILED")
+              rec["last_journal"]=phase;save()
+          save()
+          try:
+              f=one("repair","*.mp4");require(sha(f)==HASH and f.stat().st_size==16394881,"EXPORT_IDENTITY")
+              receipt=json.loads(one("repair","receipt.json").read_text())
+              require(receipt.get("export_sha256")==HASH and receipt.get("video_stream_unchanged") is True,"REPAIR_PROVENANCE")
+              proof=one("music","candidate-01.html");track=one("music","candidate-01.mp3")
+              require(sha(proof)=="58b79c6318c0855e5ebef26fa52f5f0d3533feedba676c35051c1116d4045ba4" and sha(track)=="d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1","MUSIC_SOURCE_IDENTITY")
+              src=json.loads(one("sourceqa","SOURCE_AUDIT.json").read_text())
+              require(src.get("license")=="CC0" and src.get("source_gate")=="PASS" and "sidaner" in str(src.get("artist","")).lower(),"ART_RIGHTS_HOLD")
+              z=one("original","*.zip");cover=out/"cover.jpg"
+              with zipfile.ZipFile(z) as archive:
+                  names=[x for x in archive.namelist() if x.split("/")[-1]=="COVER_9x16.jpg"]
+                  require(len(names)==1,"ORIGINAL_COVER_MISSING");cover.write_bytes(archive.read(names[0]))
+              with Image.open(cover) as im:require(im.format=="JPEG" and abs(im.width/im.height-9/16)<.01,"COVER_RATIO")
+              tech=analyze_media(f);require(tech["full_decode"] and tech["audio_present"] and tech["video_codec"]=="h264" and tech["audio_codec"]=="aac" and abs(tech["duration"]-46)<.2 and abs(tech["width"]/tech["height"]-9/16)<.01,"MEDIA_QA")
+              require(media_audio_gate(tech,"cinema")["decision"]=="PASS","AUDIO_GATE")
+              caption=one("repair","SOCIAL_DRAFT.txt").read_text().strip()
+              require("Scott Buckley" in caption and "A Kind Of Hope" in caption and "creativecommons.org/licenses/by/4.0/" in caption and "#VisioneVideo" in caption,"CREDITS_HOLD")
+              require("MUSICA GUIDATA DAI BENCHMARK APIFY (01/12/2026)" in Path("docs/REGOLE_ATTIVE.md").read_text(),"OWNER_APPROVAL_NOT_RECORDED")
+              rec.update(technical_pass=True,cover_sha256=sha(cover),source_license="CC0",music_license="CC BY 4.0");save()
+              v,p,_=resolve_page_token();require(PAGE_ID=="1510949542095441","PAGE_HOLD");reader=NativeRead(v,p);db=load_client()
+              work=dict(artist="Henri Le Sidaner",title_aliases=["Canal in Autumn","Canal in Autumn (Gisors)"],known_ids=[OLD,OLDPOST,DRAFT])
+              def idle():
+                  require(not db.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE_ID,)),"PAGE_LOCKED")
+                  require(not db.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE_ID,)),"OTHER_JOB_PENDING")
+              def inventory_before(new=None):
+                  inv=reader.inventory();m=reader.reconcile(work,inv)
+                  require(m["published_posts"]["matching_ids"]==[OLDPOST] and not m["scheduled_posts"]["matching_ids"],"OLD_ONLY_PUBLIC_REQUIRED")
+                  require(set(m["video_reels"]["matching_ids"])<=set([OLD,DRAFT]),"UNEXPECTED_REEL_DUPLICATE")
+                  if new:require(all(new!=str(x.get("id")) for rows in inv.values() for x in rows),"NEW_SESSION_ALREADY_LISTED")
+                  return inv
+              idle();inventory_before()
+              old=reader.published_identity(OLD,OLDPOST)
+              require(old["native_published"] is True and old["owner_page"]==PAGE_ID and old["privacy"]=="EVERYONE","OLD_OWNER_HOLD")
+              def session(id):
+                  row=reader.get(id,"id,from,published,status")
+                  require(str(row.get("id"))==id and str(row.get("from",{}).get("id"))==PAGE_ID,"SESSION_OWNER_HOLD")
+                  return row
+              def no_match(row):
+                  c=row.get("status",{}).get("copyright_check_status",{})
+                  return c.get("status")=="complete" and c.get("matches_found") is False
+              draft=session(DRAFT);require(draft.get("published") is False and no_match(draft),"PRIVATE_SCAN_READBACK")
+              base="https://graph.facebook.com/"+v+"/";headers={"Authorization":"Bearer "+p}
+              def write(path,data=None,files=None,method="POST"):
+                  try:
+                      rr=requests.request(method,base+path,headers=headers,data=data,files=files,timeout=45,allow_redirects=False)
+                      j=rr.json()
+                  except Exception:require(False,"META_WRITE_UNCERTAIN")
+                  if rr.status_code!=200 or not isinstance(j,dict) or "error" in j:
+                      e=j.get("error",{}) if isinstance(j,dict) else {}
+                      rec["meta_http"]=rr.status_code;rec["meta_code"]=e.get("code") if type(e.get("code")) is int else None
+                      require(False,"META_WRITE_REJECTED")
+                  return j
+              journal("START_INTENT","One authorized fresh upload, old remains public")
+              start=write(PAGE_ID+"/video_reels",{"upload_phase":"start"});vid=str(start.get("video_id",""))
+              rec["new_video"]=vid;save()
+              u=urlparse(start.get("upload_url",""));require(vid.isdecimal() and vid not in (OLD,DRAFT) and u.scheme=="https" and u.hostname=="rupload.facebook.com" and not u.username and not u.password and u.port in (None,443),"UPLOAD_TARGET_HOLD")
+              journal("SESSION_"+vid,"New exact replacement session ID")
+              idle();journal("UPLOAD_INTENT","Exact approved MP4 only")
+              with f.open("rb") as stream:
+                  rr=requests.post(start["upload_url"],headers={"Authorization":"OAuth "+p,"offset":"0","file_size":str(f.stat().st_size),"Content-Type":"application/octet-stream"},data=stream,timeout=120,allow_redirects=False)
+              require(rr.status_code==200 and rr.json().get("success") is True,"UPLOAD_UNCONFIRMED")
+              journal("UPLOAD_ACK","Exact bytes accepted")
+              for _ in range(10):
+                  row=session(vid);up=row.get("status",{}).get("uploading_phase",{})
+                  if up.get("status")=="complete" and up.get("bytes_transferred")==f.stat().st_size:break
+                  time.sleep(3)
+              else:require(False,"UPLOAD_READBACK_HOLD")
+              idle();journal("COVER_INTENT","Original artwork cover only")
+              with cover.open("rb") as stream:
+                  j=write(vid+"/thumbnails",{"is_preferred":"true"},{"source":("cover.jpg",stream,"image/jpeg")})
+              require(j.get("success") is True or str(j.get("id","")).isdecimal(),"COVER_REJECTED")
+              for _ in range(6):
+                  try:
+                      if compare_cover(reader,vid,cover):break
+                  except Exception:pass
+                  time.sleep(3)
+              else:require(False,"COVER_READBACK_HOLD")
+              idle();inventory_before(vid)
+              row=session(vid);st=row.get("status",{});up=st.get("uploading_phase",{})
+              require(up.get("status")=="complete" and up.get("bytes_transferred")==f.stat().st_size and st.get("processing_phase",{}).get("status")=="not_started" and st.get("publishing_phase",{}).get("status")=="not_started" and st.get("video_status")=="upload_complete","SESSION_LIFECYCLE_HOLD")
+              require(row.get("published") is False or row.get("published") is True,"SESSION_FLAG_UNKNOWN")
+              require(no_match(row) or no_match(session(DRAFT)),"COPYRIGHT_HOLD")
+              # Fresh session may have no completed scan yet; identical private scan is required, and no positive match permitted.
+              require(st.get("copyright_check_status",{}).get("matches_found") is not True and no_match(session(DRAFT)),"COPYRIGHT_MATCH_HOLD")
+              require(compare_cover(reader,vid,cover),"COVER_RECHECK_HOLD")
+              journal("FINISH_INTENT","Publish approved replacement once; do not refinalize draft")
+              ack=write(PAGE_ID+"/video_reels",{"upload_phase":"finish","video_id":vid,"video_state":"PUBLISHED","title":title,"description":caption})
+              require(ack.get("success") is True,"FINISH_ACK_UNKNOWN")
+              rec["finish_accepted"]=True;journal("FINISH_ACK","Publication accepted, verifying actual public post")
+              pid=str(ack.get("post_id",""))
+              for _ in range(20):
+                  inv=reader.inventory()
+                  rows=[x for x in inv["published_posts"] if x.get("message")==caption and str(x.get("id"))!=OLDPOST]
+                  if len(rows)==1:
+                      got=str(rows[0]["id"])
+                      if not pid or pid==got or PAGE_ID+"_"+pid==got:
+                          pid=got
+                          try:
+                              new=reader.published_identity(vid,pid)
+                              if new.get("native_published") and new.get("processing_complete") and new.get("publishing_complete") and new.get("copyright_no_match"):break
+                          except Exception:pass
+                  time.sleep(5)
+              else:require(False,"NEW_PUBLIC_READBACK_PENDING")
+              rec["new_post"]=pid;rec["new_permalink"]="https://www.facebook.com/reel/"+vid+"/";save()
+              require(new["owner_page"]==PAGE_ID and new["caption"]==caption and new["title"]==title and new["caption_video_agrees"] and new["privacy"]=="EVERYONE" and new["hidden"] is False and new["expired"] is False,"NEW_PUBLIC_IDENTITY_HOLD")
+              require(compare_cover(reader,vid,cover),"NEW_PUBLIC_COVER_HOLD")
+              served=out/"served.mp4";url=reader.get(vid,"source").get("source");require(bool(url),"NEW_SOURCE_UNAVAILABLE")
+              served.write_bytes(fetch_cdn(url,100000000));a=analyze_media(served)
+              require(a["full_decode"] and a["audio_present"] and abs(a["duration"]-tech["duration"])<.4 and abs(a["lufs"]-tech["lufs"])<=2 and a["peak"]<0,"NEW_SERVED_MEDIA_HOLD")
+              def pcm(path):
+                  b=subprocess.check_output(["ffmpeg","-v","error","-i",str(path),"-vn","-ac","1","-ar","2000","-f","f32le","-"])
+                  return np.frombuffer(b,dtype=np.float32)
+              x,y=pcm(f),pcm(served);n=min(len(x),len(y));x=x[:n];y=y[:n]
+              corr=max(float(np.corrcoef(x[1000:n-1000],y[1000+i:n-1000+i])[0,1]) for i in range(-400,401,4))
+              require(np.isfinite(corr) and corr>=.80,"NEW_AUDIO_IDENTITY_HOLD")
+              served.unlink();rec.update(new_public_verified=True,served_lufs=a["lufs"],served_peak=a["peak"],audio_correlation=round(corr,4),state="NEW_PUBLIC_VERIFIED");save()
+              # Delete ONLY the exact authorized prior PagePost, never the draft or another Reel.
+              idle();inv=reader.inventory();matches=reader.reconcile(work,inv)
+              require(set(matches["published_posts"]["matching_ids"])=={OLDPOST,pid} and not matches["scheduled_posts"]["matching_ids"],"REPLACEMENT_PAIR_NOT_UNIQUE")
+              require(reader.published_identity(OLD,OLDPOST)["owner_page"]==PAGE_ID,"OLD_OWNER_RECHECK")
+              journal("OLD_DELETE_INTENT","Authorized removal of old post only after verified replacement")
+              gone=write(OLDPOST,method="DELETE");require(gone.get("success") is True,"OLD_DELETE_UNCONFIRMED")
+              for _ in range(6):
+                  inv=reader.inventory();matches=reader.reconcile(work,inv)
+                  if matches["published_posts"]["matching_ids"]==[pid] and OLD not in matches["video_reels"]["matching_ids"]:
+                      rec["old_removed"]=True;rec["state"]="REPLACED_API_VERIFIED";save();break
+                  time.sleep(5)
+              else:require(False,"OLD_REMOVAL_READBACK_PENDING")
+          except SystemExit:raise
+          except Exception as exc:
+              rec["blocker"]="EXCEPTION_"+type(exc).__name__;save();raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CANAL_OWNER_REPLACEMENT_RECEIPT
+          path: replacement/receipt.json
+          retention-days: 30
+          if-no-files-found: warn
