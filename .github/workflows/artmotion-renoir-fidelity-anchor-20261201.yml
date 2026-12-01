@@ -1,0 +1,101 @@
+name: ArtMotion - Renoir authentic painting anchor
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-renoir-fidelity-anchor-20261201.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: vidu-chatgpt-gateway-single-provider-billable-post
+  cancel-in-progress: false
+jobs:
+  clip:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install pillow imageio-ffmpeg
+          python -m unittest discover -s tests -p test_vidu_project_gateway_v1.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46736436103
+          name: ARTMOTION_MUSEUM_DIRECT_IDS
+          path: originals
+      - name: Verify source and generate exactly one prepaid anchored clip
+        run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, base64, time, subprocess, urllib.request, re
+          from PIL import Image
+          import imageio_ffmpeg
+          from src import vidu_project_gateway_v1 as g
+          root=pathlib.Path('output/artmotion_renoir');root.mkdir(parents=True,exist_ok=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def dump(p,d):p.write_text(json.dumps(d,indent=2))
+          assert pathlib.Path('docs/ARTMOTION_VIDU_OWNER_MANDATE_20261201.md').is_file()
+          ff=imageio_ffmpeg.get_ffmpeg_exe()
+          subprocess.run([ff,'-version'],stdout=subprocess.DEVNULL,check=True)
+          old=g.provider('/ent/v2/tasks/1025444208695062528/creations')
+          print('PREVIOUS_DEGAS_STATE',old.get('state'),'credits_reported',old.get('credits'),'error_code',old.get('err_code'))
+          if old.get('state') not in ('failed','cancelled','success'):raise SystemExit('HOLD_OLD_TASK_NOT_TERMINAL')
+          src=pathlib.Path('originals/437430.jpg')
+          original_sha='0a10f596c64b2af72359a6ba25a90801d1355a473746b82237ecfd095bbe0780'
+          manifest=json.loads(pathlib.Path('originals/INDEX.json').read_text())
+          if sha(src.read_bytes())!=original_sha or not any(r.get('sha256')==original_sha and 'public domain' in r.get('rights','').lower() for r in manifest):raise SystemExit('HOLD_SOURCE')
+          im=Image.open(src).convert('RGB')
+          box=(420,80,2535,3840)
+          im.crop(box).resize((1080,1920),Image.Resampling.LANCZOS).save(root/'SOURCE.jpg',quality=97,subsampling=0)
+          b=(root/'SOURCE.jpg').read_bytes()
+          if not 10000<=len(b)<9500000:raise SystemExit('HOLD_SOURCE_SIZE')
+          prompt="A single continuous living oil painting by Auguste Renoir. Use the supplied painting as both the exact first and last image. Keep the original painted face, softly defined eyes, rose-colored cheeks, blue fabric, visible broken impressionist brushstrokes and rough pigment texture. The seated woman gently glances toward the painted sea and back, her scarf flutters in the breeze, the water shimmers with the same painted strokes. Her hands and chair remain in their exact original position and shape. All motion must take place within the existing brushwork, without redrawing or smoothing it. Fixed camera, no zoom, no new objects, no face enhancement, no photographic skin, no modern lighting, no cuts. Preserve the painter's color relationships and the material quality of oil on canvas in every frame."
+          plan={'series':'artmotion','title':'By the Seashore','source_url':'https://www.metmuseum.org/art/collection/search/437430','original_sha256':original_sha,'crop_sha256':sha(b),'crop_box':box,'model':'viduq3-pro','resolution':'1080p','duration':5,'route':'/ent/v2/start-end2video','max_credits':120,'audio':False,'off_peak':False,'prompt':prompt,'authorization':'standing_prepaid_artmotion_owner_20261201','artistic_qa':'PENDING','rights':'Met Open Access public domain'}
+          dump(root/'PLAN.json',plan)
+          fp=sha(json.dumps(plan,sort_keys=True).encode()); rid='artmotion-renoir-'+fp[:30]
+          if not any(r['type']=='metered' and r['remaining']>=120 for r in g.credit_rows()):raise SystemExit('HOLD_PREPAID_BALANCE')
+          ledger={'status':'reserved_before_paid_post','paid_post_count':0,'max_credits':120,'model':'viduq3-pro','seconds':5,'source_sha256':sha(b),'plan_sha256':fp,'authorization':'standing_prepaid_artmotion_owner_20261201','created_unix':int(time.time()),'color_reveal_first_second':False}
+          g.ledger_create(rid,ledger)
+          uri='data:image/jpeg;base64,'+base64.b64encode(b).decode()
+          body={'model':'viduq3-pro','images':[uri,uri],'prompt':prompt,'duration':5,'resolution':'1080p','audio':False,'off_peak':False,'payload':rid}
+          try:reply=g.provider('/ent/v2/start-end2video',body,'POST',75)
+          except Exception as e:
+              ledger.update(status='submission_unknown_NO_PAID_RETRY',paid_post_count=1,exception_type=type(e).__name__);g.ledger_update(rid,ledger);raise SystemExit('HOLD_UNKNOWN_SUBMIT_NO_RETRY')
+          task=str(reply.get('task_id') or '')
+          ledger.update(status='accepted' if task else 'missing_task_id_NO_RETRY',paid_post_count=1,task_id=task,provider_reported_credits=reply.get('credits'));g.ledger_update(rid,ledger)
+          print('RENOIR_SUBMITTED',task,'credits',reply.get('credits'))
+          if not re.fullmatch(r'[A-Za-z0-9_-]{8,120}',task) or type(reply.get('credits')) is not int or not 0<=reply['credits']<=120:raise SystemExit('HOLD_BILLING_OR_ID')
+          for _ in range(55):
+              time.sleep(8)
+              try:state=g.provider('/ent/v2/tasks/'+task+'/creations',timeout=30)
+              except Exception:continue
+              if state.get('state') in ('success','failed','cancelled'):break
+          else:
+              ledger['status']='pending_collect';g.ledger_update(rid,ledger);raise SystemExit('HOLD_PENDING_TASK_NO_RETRY')
+          if state.get('state')!='success':
+              ledger.update(status=state.get('state'),error_code=state.get('err_code'));g.ledger_update(rid,ledger);print('RENOIR_PROVIDER_FAILURE',state.get('err_code'));raise SystemExit('HOLD_PROVIDER_FAILURE')
+          url=state['creations'][0]['url']
+          if not url.startswith('https://'):raise SystemExit('HOLD_OUTPUT_URL')
+          p=root/'RENOIR_ORIGINAL.mp4'
+          with urllib.request.urlopen(url,timeout=90) as f,p.open('wb') as o:
+              while chunk:=f.read(1048576):
+                  o.write(chunk)
+                  if o.tell()>100_000_000:raise SystemExit('HOLD_OUTPUT_SIZE')
+          subprocess.run([ff,'-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
+          ledger.update(status='video_collected',original_sha256=sha(p.read_bytes()),technical_decode='PASS',artistic_qa='PENDING');g.ledger_update(rid,ledger)
+          dump(root/'RESULT.json',{'task_id':task,'credits':reply['credits'],'sha256':ledger['original_sha256'],'status':'DECODE_PASS_ARTISTIC_REVIEW_PENDING'})
+          print('RENOIR_COLLECTED',ledger['original_sha256'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_RENOIR_ANCHORED
+          path: output/artmotion_renoir/
+          retention-days: 90
