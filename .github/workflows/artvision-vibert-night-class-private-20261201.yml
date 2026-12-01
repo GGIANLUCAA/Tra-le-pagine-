@@ -1,0 +1,164 @@
+name: "ArtVision | Vibert A Night Class | private social candidate"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-vibert-night-class-private-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  cinema:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Recover already documented music for private review only
+        uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Install existing renderer dependencies
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core)
+          python -m pip install "numpy>=1.26,<3" "Pillow>=10,<13" "opencv-python-headless>=4.8,<5"
+          python tools/artvision_title_safe_v1.py
+      - name: Fresh duplicate checks, authentic source, Viral First plan and private render
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -u - <<'PY'
+          import sys,json,hashlib,io,zipfile,shutil,types,urllib.request,os
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          root=Path.cwd()
+          sys.path.insert(0,str(root))
+          sys.path.insert(0,str(root/'tools'))
+          from scripts.artvision_master_registry_v1 import build,SITE,norm
+          from scripts.artvision_new_work_guard_v3 import decision
+          from tools.meta_reels_editorial_v3 import check
+          from tools.meta_reels_worker_v3 import digest
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          def get_json(url,headers):
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=45) as f:
+                  return json.loads(f.read(8000001))
+          site=get_json(SITE+'/api/catalog',{'Accept':'application/json','User-Agent':'ArtVision-Inventory-V1'})
+          assert isinstance(site.get('items'),list) and site['items'], 'HOLD_LIVE_CATALOG_MISSING'
+          registry=build(root,site,'live_api','2026-12-01')
+          title='A Night Class'; artist='Jehan-Georges Vibert'
+          matches=[w for w in registry['works'] if norm(w['artist'])==norm(artist) and norm(w['title'])==norm(title)]
+          assert len(matches)==1, 'HOLD_REGISTRY_IDENTITY'
+          w=matches[0]
+          assert decision(registry,w['id'],title,artist)=='NO_PRIOR_MATCH_IN_CHECKED_SOURCES', 'HOLD_PRIOR_ARTWORK'
+          assert not any('night class' in norm(str(x)) or '1980 292' in norm(str(x)) for x in site['items']), 'HOLD_SITE_ALIAS_MATCH'
+          hdr={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'}
+          prev=get_json('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?name=ARTVISION_VIBERT_1980_292_PRIVATE_CANDIDATE_V1&per_page=100',hdr)
+          assert not prev['artifacts'],'HOLD_PREVIOUS_ARTIFACT'
+          renderer=root/'tools/artvision_five_new_cinema_v361.py'
+          src=renderer.read_text()
+          # Reuse V361 only for camera, typography and rendering. Supply the
+          # verified non-quarantined recording explicitly; do not invoke V330.
+          old="Music: {proof['title']} — Kevin MacLeod"
+          assert src.count(old)==1 and src.count('loudnorm=I=-16:TP=-1.5:LRA=10')==1
+          src=src.replace(old,"Music: {proof['title']} — {proof['artist']}").replace('loudnorm=I=-16:TP=-1.5:LRA=10','loudnorm=I=-16:TP=-2.2:LRA=10')
+          v=types.ModuleType('vibert_local_renderer');v.__file__=str(renderer);sys.modules[v.__name__]=v
+          exec(compile(src,str(renderer),'exec'),v.__dict__)
+          m=v.cma('1980.292')
+          assert m['title'].casefold()==title.casefold() and 'vibert' in m['artist'].casefold() and m['rights']=='CMA CC0; share_license_status=CC0'
+          raw=v.get(m['image_url'],30000000)
+          with Image.open(io.BytesIO(raw)) as im: im.verify()
+          with Image.open(io.BytesIO(raw)) as im:
+              assert min(im.size)>=1800
+              arr=np.array(im.convert('RGB'))
+          m.update(image_size=[arr.shape[1],arr.shape[0]],bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),license='CC0')
+          benchmark=json.loads((root/'research/visionevideo-apify-historical-evidence-20261127.json').read_text())
+          choices={
+            'opening':('Begin close on the model in red breeches and his conspicuous theatrical pose','An apparently ordinary lesson becomes an unexpected encounter with a costumed sitter'),
+            'subject':('Reveal the rows of attentive students and the electric lights of the late nineteenth century studio','The museum describes the work as a humorous reflection on academic art training'),
+            'progression':('Costumed sitter then students and drawing surfaces then electric lights and whole classroom','Build a visual joke through the contrast of the historical costume and modern classroom'),
+            'camera':('Restrained close crops and deliberate reveals of authentic painted details','No generative animation, fabricated figures or changes to the museum artwork'),
+            'rhythm':('Initial close view, measured reveals, then longer whole composition','Allow the spectator to discover the expressions rather than force arbitrary fast cuts'),
+            'voice':('No narrator in this Cinema Standard interpretation','Let the historical painting and a discreet score carry the observation'),
+            'music':('Compare recovered A Moment’s Reflection, Cylinder Six and Tuba Waddle from the documented archive','The first is a provisional reflective candidate; avoid excessive comic scoring or another ambient repetition; actual listening remains mandatory'),
+            'text':('Use matching safe-zone original artwork title and artist at the beginning and end','Let the first detail lead instead of covering it immediately with typography'),
+            'subtitles':('No speech is present in this Cinema candidate','No spoken words to transcribe or translate'),
+            'cover':('Use the authentic work with the established mobile-safe typography','Retain the classroom and costumed sitter as the primary recognizable subjects'),
+            'caption':('Describe Vibert’s playful critique of academic training in a night class','Use the official museum interpretation, not fictional claims about individual students'),
+            'hashtags':('Four precise hashtags for artist, painting, art history and channel','Avoid unrelated reach tags and engagement bait'),
+            'ending':('Return to the complete composition with the same closing title','Allow the contrast between the sitter and students to resolve in the whole painting')}
+          plan=dict(schema=1,stage='plan',format='cinema',work_id=w['id'],version='v1',benchmark_digest=digest(benchmark),benchmark_claim='HISTORICAL_HYPOTHESIS_ONLY',audience='People who enjoy discovering unusual moments in the history of art and everyday life',promise='Discover why a man dressed from another century is posing in an electrically lit room',payoff='The full composition reveals an academic drawing class and its humorous historical costume',subject_choice='Unusual human scene and visual contrast, a documented museum interpretation and a vertical source favorable to mobile viewing',alternatives=[dict(work='Italian Night, Capri',why_not='Beautiful nocturne but less immediate human narrative and fewer expressive details'),dict(work='Mount Vesuvius at Midnight',why_not='Powerful spectacle but less of the social and historical irony sought in this episode')],benchmark_application='Test a concrete opening visual question and sequential reveal without copying a competitor or imposing a universal duration',benchmark_limit='Historical cumulative competitor counters do not establish causal retention, ranking or guaranteed reach',dimensions={k:dict(choice=a,reason=b,status='not_applicable' if k in ('voice','subtitles') else 'planned') for k,(a,b) in choices.items()},asset_class='planned')
+          assert check(plan,benchmark)['decision']=='REVIEW_DOCUMENTED'
+          def prep(cfg,folder):
+              (folder/'VERIFIED_MUSEUM_SOURCES.json').write_text(json.dumps({'work':m},ensure_ascii=False,indent=2))
+              return {'work':arr},{'work':m}
+          v.source_prep=prep
+          # Original artwork only; use the approved renderer and safe typography, not the last film's shot list.
+          v.title_alpha=lambda t,total: v.eased((t-1.6)/.45)*v.eased((5.1-t)/.55) if t<5.1 else v.eased((t-(total-4.2))/.65) if t>total-4.2 else 0.0
+          folder=root/'audio-review';report=json.loads((folder/'report.json').read_text())
+          tracks=[r for r in report['tracks'] if r['id']==34 and r.get('downloaded') and r.get('artist')=='Jason Shaw' and r.get('title')=="A Moment's Reflection" and r.get('license_url')=='https://creativecommons.org/licenses/by/4.0/' and not r.get('errors')]
+          assert len(tracks)==1,'HOLD_AUDIO'
+          track=tracks[0];audio=(folder/track['file']).resolve()
+          assert audio.is_relative_to(folder.resolve()) and audio.is_file() and not audio.is_symlink() and v.sha(audio)==track['sha256']=='164707acc66a814bbc6cbad2ae684e67a5160156144cc62e2f19a7e3dcbba502'
+          assert float(track['duration_s'])>=44
+          proof=dict(track,license='CC BY 4.0',social_clearance='PENDING',platform_preflight_verified=False,full_listening_verified=False)
+          v.load_catalog=lambda: {'tracks':[track]}
+          v.select_music=lambda **kwargs: {'selected':track}
+          v.acquire_recording=lambda selected,*args: (audio,proof) if selected==track else (_ for _ in ()).throw(ValueError('HOLD_EXACT_TRACK_MISMATCH'))
+          code='vibert_night_class'
+          v.EPISODES[code]={'artist':'JEHAN-GEORGES VIBERT','title':'A NIGHT CLASS','hero':'work','music':'archive-34','sources':[],'min_sources':1,'sequence':[
+              ('work',5,(.26,.66,.55),(.29,.64,.65),'Costumed model and the unusual pose'),
+              ('work',6,(.29,.64,.65),(.52,.67,.85),'Reveal the adjacent students'),
+              ('work',7,(.52,.67,.85),(.73,.65,.68),'Faces and drawing surfaces'),
+              ('work',7,(.72,.65,.68),(.62,.44,.90),'Reveal the overhead electric light and dark studio'),
+              ('work',8,(.62,.44,.90),(.50,.50,1.3),'Reconnect model and class in the full painting'),
+              ('work',9,(.50,.50,1.3),(.50,.50,1.3),'Whole composition and matching closing title')]}
+          v.main(code)
+          out=root/'output/artvision_five_v361'/code
+          qa=json.loads((out/'QA.json').read_text())
+          assert qa['complete_ffmpeg_decode'] and qa['V356_title_layout'] and qa['sources_count']==1
+          hd=out/f'ARTVISION_{code.upper()}_V361_FULLHD.mp4'
+          mobile=out/f'ARTVISION_{code.upper()}_V361_ANDROID.mp4'
+          technical=analyze_media(hd)
+          assert technical['full_decode'] and technical['audio_present'] and abs(technical['duration']-42)<.4
+          qa.update(status='TECH_PASS_PRIVATE_REVIEW_ARTISTIC_AND_COPYRIGHT_PENDING',asset_class='private_review',content_type='single_artwork_cinema_standard',published=False,approved=False,commercial_release='HOLD',artistic_review='PENDING',actual_media_analysis=technical)
+          credit="A Night Class (c. 1881) — Jehan-Georges Vibert. Cleveland Museum of Art 1980.292, CC0: https://www.clevelandart.org/art/1980.292. Musica: A Moment's Reflection — Jason Shaw (Audionautix), CC BY 4.0, https://mail.audionautix.com/free-music/soundtrack ; https://creativecommons.org/licenses/by/4.0/ ; estratto, dissolvenze e normalizzazione. Revisione privata, clearance per il nuovo export ancora da verificare."
+          captions={
+            'Facebook':'Un uomo in costume d’epoca posa sotto le luci elettriche. Intorno a lui, gli allievi disegnano con ambizione: Vibert osserva con ironia la formazione accademica del suo tempo.',
+            'Instagram':'Un costume di altri tempi, una scuola d’arte illuminata dalla modernità. Vibert racconta la lezione serale attraverso la luce e i gesti degli studenti.',
+            'TikTok':'Che cosa ci fa un uomo vestito così in una stanza illuminata da lampade elettriche? È il modello di una lezione d’arte, osservata con ironia da Vibert.',
+            'YouTube Shorts':'A Night Class (c. 1881): la scuola d’arte secondo Jehan-Georges Vibert, tra costumi storici e luci moderne.'}
+          d=root/'private-review';d.mkdir()
+          (d/'QA.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          (d/'EDITORIAL_PLAN.json').write_text(json.dumps(plan,ensure_ascii=False,indent=2))
+          (d/'SOURCE_CREDITS.txt').write_text(credit)
+          (d/'SOCIAL_4_DRAFT.txt').write_text('\n\n'.join(k+': '+val+' #Vibert #ANightClass #StoriaDellArte #VisioneVideo\n'+credit for k,val in captions.items()))
+          for p,k in [(hd,'FULLHD'),(mobile,'ANDROID')]:
+              assert v.sha(p)==qa['fullhd_sha256' if k=='FULLHD' else 'android_sha256']
+              shutil.copy2(p,d/f'VIBERT_1980_292_{k}_PRIVATE_REVIEW.mp4')
+          for n in ('COVER_9x16.jpg','COVER_4x5.jpg','QA_CONTACT_SHEET.jpg','VERIFIED_MUSEUM_SOURCES.json'):
+              shutil.copy2(out/n,d/n)
+          shutil.copy2(audio,d/('MUSIC_ORIGINAL'+audio.suffix))
+          z=d/'VIBERT_1980_292_PRIVATE_REVIEW.zip'
+          with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
+              for p in d.iterdir():
+                  if p!=z:f.write(p,p.name)
+          with zipfile.ZipFile(z) as f:assert f.testzip() is None
+          print('PRIVATE_CANDIDATE_TECH_ONLY',qa['fullhd_sha256'],v.sha(z))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTVISION_VIBERT_1980_292_PRIVATE_CANDIDATE_V1
+          path: private-review/
+          if-no-files-found: error
+          retention-days: 7
