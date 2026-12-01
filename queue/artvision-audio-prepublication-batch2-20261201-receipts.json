@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
   "scope": "Private future publication preparation only",
-  "state": "4_TECH_PASS_3_PRIVATE_STAGED_TANNER_CHAT_DELIVERY",
+  "state": "4_TECH_PASS_4_PRIVATE_STAGED_REVIEW_PENDING",
   "technical_pass": 4,
   "ready_for_publication": 0,
   "items": [
@@ -269,12 +269,25 @@
       "native_scan": false,
       "release_eligible": false,
       "published": false,
-      "artwork_rights_final_review_pending": true
+      "artwork_rights_final_review_pending": true,
+      "private_staging": {
+        "private_stage": "VERIFIED",
+        "work": "audio-tanner",
+        "bytes": 18733079,
+        "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+        "new_upload": true,
+        "bucket_public": false,
+        "meta_writes": 0,
+        "release_eligible": false,
+        "run_id": 46758321377,
+        "receipt_artifact_id": 15543849872,
+        "temporary_handoff_deleted": true
+      }
     }
   ],
-  "next": "Grouped artistic review and exact rights; private native copyright checks only after required approvals; R2 staging of exact Tanner chat export pending.",
+  "next": "Grouped artistic review and applicable rights before private Meta copyright scan; no publication.",
   "tanner_recovery_commit": "c2b1f90a75220504d3b3040cf1def73a7c88554d",
-  "private_stage_count": 3,
+  "private_stage_count": 4,
   "tanner_recovery": {
     "state": "LOCAL_EXACT_RECONCILIATION_AND_REMUX_SUCCESS",
     "prior_failed_run": 46728173880,
