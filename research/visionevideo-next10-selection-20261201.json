@@ -214,13 +214,24 @@
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
       },
       "audio_repair_preparation": {
-        "status": "WORKFLOW_COMMITTED_RESULT_NOT_VERIFIED",
+        "status": "DIAGNOSTIC_RECOVERY_COMMITTED_RESULT_NOT_VERIFIED",
         "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "Untold Stories — Alexander Nakarada",
         "source_master_unchanged": true,
         "release_eligible": false,
-        "latest_readback": "2026-12-01 21:49 CET: no repaired private output found, push workflow result unavailable; do not retry blindly"
+        "latest_readback": "Previous run failure confirmed from logs, not simply missing output. Revised workspace and diagnostics; exact failure phase still unverified.",
+        "prior_failure": {
+          "run_id": 46711199146,
+          "job_id": 142870832747,
+          "result": "FAILURE",
+          "reason": "FileNotFoundError in both candidates; exact filename not logged",
+          "tests_passed": 10,
+          "verified_outputs": 0,
+          "meta_writes": 0,
+          "scheduled": 0
+        },
+        "recovery_commit": "92b7ddc7f99171f1698c7b44a073ef8808a7e4a0"
       }
     },
     {
@@ -249,13 +260,24 @@
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
       },
       "audio_repair_preparation": {
-        "status": "WORKFLOW_COMMITTED_RESULT_NOT_VERIFIED",
+        "status": "DIAGNOSTIC_RECOVERY_COMMITTED_RESULT_NOT_VERIFIED",
         "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "A Kind Of Hope — Scott Buckley",
         "source_master_unchanged": true,
         "release_eligible": false,
-        "latest_readback": "2026-12-01 21:49 CET: no repaired private output found, push workflow result unavailable; do not retry blindly"
+        "latest_readback": "Previous run failure confirmed from logs, not simply missing output. Revised workspace and diagnostics; exact failure phase still unverified.",
+        "prior_failure": {
+          "run_id": 46711199146,
+          "job_id": 142870832747,
+          "result": "FAILURE",
+          "reason": "FileNotFoundError in both candidates; exact filename not logged",
+          "tests_passed": 10,
+          "verified_outputs": 0,
+          "meta_writes": 0,
+          "scheduled": 0
+        },
+        "recovery_commit": "92b7ddc7f99171f1698c7b44a073ef8808a7e4a0"
       }
     }
   ],
@@ -506,5 +528,25 @@
     ],
     "cordelia": "HOLD_VOICE_SPECIFIC_RESTRICTIONS_AND_NATIVE_AI_DISCLOSURE",
     "next10_scheduled": 0
+  },
+  "next_action": {
+    "scope": "No more shortlist expansion until four exact existing CMA review candidates pass",
+    "candidate_order": [
+      "couture",
+      "eakins",
+      "bresdin",
+      "daumier"
+    ],
+    "blockers": [
+      "FULL_LISTENING_AND_CONTINUOUS_VISUAL_REVIEW_ON_EXACT_EXPORT",
+      "EDITORIAL_APPROVAL_AND_FINAL_RIGHTS",
+      "NATIVE_PRIVATE_COPYRIGHT_SCAN",
+      "NATIVE_SCHEDULE_READBACK"
+    ],
+    "review_pack": {
+      "run": 46708206895,
+      "artifact": 15520571288
+    },
+    "note": "User requested 3–4 daily, not a basis for inventing listening approval. Keep separate from publishing ledger."
   }
 }
