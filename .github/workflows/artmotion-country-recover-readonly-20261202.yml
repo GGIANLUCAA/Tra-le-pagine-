@@ -1,0 +1,73 @@
+name: ArtMotion - recover Country Dance without paid POST
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-country-recover-readonly-20261202.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow imageio-ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46767913652
+          name: ARTMOTION_RENOIR_COUNTRY_DANCE
+          path: recovered
+      - run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, urllib.request, urllib.parse, subprocess, re
+          from src import vidu_project_gateway_v1 as g
+          import imageio_ffmpeg
+          from PIL import Image
+          root=pathlib.Path('recovered')
+          plan=json.loads((root/'PLAN.json').read_text())
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          rid='artmotion-country-dance-1f91452a51236f19977e2e520'
+          assert sha(json.dumps(plan,sort_keys=True).encode()).startswith('1f91452a51236f19977e2e520')
+          assert sha((root/'SOURCE.jpg').read_bytes())==plan['crop_sha256']
+          params={'created_at.from':'2026-12-01T23:14:00Z','created_at.to':'2026-12-01T23:18:00Z','pager.pagesz':100}
+          listing=g.provider('/ent/v2/tasks?'+urllib.parse.urlencode(params))
+          rows=listing.get('tasks',[])
+          matches=[]
+          for r in rows:
+              if r.get('prompt')!=plan['prompt']:continue
+              task=str(r.get('id') or '')
+              if not re.fullmatch(r'[0-9]{8,40}',task):continue
+              detail=g.provider('/ent/v2/tasks/'+task+'/creations')
+              if detail.get('payload')==rid:matches.append((task,detail))
+          print('RECOVERY_EXACT_MATCHES',len(matches),'page_complete',not bool(listing.get('next_page_token')))
+          if len(matches)!=1:raise SystemExit('HOLD_UNCONFIRMED_TASK_NO_POST')
+          task,detail=matches[0]
+          print('RECOVERED_TASK',task,detail.get('state'),'credits',detail.get('credits'))
+          if detail.get('state')!='success':raise SystemExit('HOLD_NOT_SUCCESS')
+          assert type(detail.get('credits')) is int and 0<=detail['credits']<=16
+          url=detail['creations'][0]['url']
+          assert url.startswith('https://')
+          p=root/'COUNTRY_ORIGINAL.mp4'
+          with urllib.request.urlopen(url,timeout=90) as f,p.open('wb') as o:
+              while chunk:=f.read(1048576):
+                  o.write(chunk)
+                  if o.tell()>100_000_000:raise SystemExit('HOLD_SIZE')
+          ff=imageio_ffmpeg.get_ffmpeg_exe()
+          subprocess.run([ff,'-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
+          (root/'RESULT.json').write_text(json.dumps({'task_id':task,'credits':detail['credits'],'sha256':sha(p.read_bytes()),'status':'RECOVERED_DECODE_PASS_ARTISTIC_PENDING'},indent=2))
+          print('RECOVERED_SHA',sha(p.read_bytes()))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_COUNTRY_RECOVERED
+          path: recovered/
+          retention-days: 90
