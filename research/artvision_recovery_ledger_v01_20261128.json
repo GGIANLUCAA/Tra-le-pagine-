@@ -2059,5 +2059,118 @@
     "rendered": false,
     "main_modified": false,
     "published": false
+  },
+  "blake_v220_v227_direct_review_20261201": {
+    "status": "EXACT_TWO_EXISTING_MUSEUM_EXPORTS_VERIFIED_PARTIAL_VISUAL_REVIEW",
+    "source": {
+      "path": "docs/productions/2026-11-08-artvision-blake-v220-private-museum-continuous-review.md",
+      "blob": "1887a7cdc312070e5b26719172eb6a691933af97"
+    },
+    "rule_state": "Five canonical source hashes unchanged; rule guard baseline review remains pending; no repin, no new render",
+    "variants": [
+      {
+        "version": "V220",
+        "mp4_sha256": "64dcf69d8dc8ed3169d0d3036b8801b3c562b3519e7f5163fa4e78c3e96367c6",
+        "zip_sha256": "ea921d6ba62b755ad79b8f0ba700d5749b2d89b99194d8fb6eb2d4d0812c7d30",
+        "bytes": 7519562,
+        "zip_crc": "PASS",
+        "full_decode": "PASS_LOCAL",
+        "library": "/ArtVision/Blake_Ghost_Flea_V220/BLAKE_GHOST_OF_A_FLEA_V220_ANDROID_REVIEW_PACKAGE.zip"
+      },
+      {
+        "version": "V227 Director Review",
+        "mp4_sha256": "b127e6c1481dfd298f5b7144779cbfa55a45db3c24030a096c813b351e43eac0",
+        "zip_sha256": "e468df3f18d1c8809bd7fb4444247724216453df6bc4b4ace066a45c340e6697",
+        "bytes": 13137041,
+        "zip_crc": "PASS_LOCAL (embedded QA says PENDING)",
+        "full_decode": "PASS_LOCAL",
+        "library": "/ArtVision/Blake_Ghost_Flea_V227/BLAKE_CINEMA_MUSEUM_V227_PRIVATE_REVIEW_COMPLETE.zip",
+        "cover_sha256": "b6806f19d519dce58cabcd633e11310bdbeaacb233aa20a52eaae8293b57a408",
+        "cover_observation": "Actual image inspected: small framed painting on wall, no title or artist text; weak mobile legibility candidate, not final cover approval."
+      }
+    ],
+    "shared": {
+      "duration_s": 48,
+      "resolution": [
+        720,
+        1280
+      ],
+      "fps": 20,
+      "channels": 1,
+      "lufs": -24.1,
+      "dbtp": -9.8,
+      "lra": 5.1,
+      "aac_sha256": "ee095d8747f3e9aba2769817ec2abedb94f9748427ae96a9c334f58ddc23b2d5"
+    },
+    "visual": {
+      "samples_per_file": 16,
+      "times_s": [
+        0,
+        1,
+        3,
+        5,
+        7,
+        8,
+        11.5,
+        15,
+        19.25,
+        23,
+        27,
+        31,
+        34.5,
+        38,
+        42,
+        47.8
+      ],
+      "contacts_sha256": [
+        "9718e33165c312ff02892ef5bd794a169b619a5e547f8b739be9037c3f558e28",
+        "e1936f51d6156238c3d7c65ecfded4263b6b907cf09b4b1f464f0fcd5f1345bc"
+      ],
+      "observations": [
+        "Both 0–3s small painting in room; by 5s recognizable in frame, 7–8s art fills image. No text visible in sampled opening/closing.",
+        "Central V227 framing changes: at 11.5s face/star, at 19.25s bowl and torso, at 34.5s wider full creature vs V220 feet crop; no full-speed artistic superiority established.",
+        "Both 42s framed work, 47.8s distant room. Preserve Museum context; assess opening pace and title/cover independently."
+      ]
+    },
+    "rights": "PD-Art reproduction, Sailko CC BY3 frame photo, Daniel Naber CC BY4 room documented, not real Tate installation; exact recording license and territorial review pending.",
+    "full_listening": "NON VALUTATO",
+    "full_speed": "NON VALUTATO",
+    "artistic_score": null,
+    "release_eligible": false,
+    "next": "Preserve both revisions; no remake on sampled evidence alone. Verify soundtrack provenance and listening; assess mobile cover and closer initial view only as private test after baseline clearance.",
+    "paid_calls": 0,
+    "rendered": false,
+    "main_modified": false,
+    "published": false
+  },
+  "shared_cinema_audio_cluster_20261201": {
+    "status": "FIVE_EXACT_AAC_STREAMS_MATCH_LOCALLY",
+    "aac_adts_sha256": "ee095d8747f3e9aba2769817ec2abedb94f9748427ae96a9c334f58ddc23b2d5",
+    "confirmed_files": [
+      {
+        "work": "Blake",
+        "version": "V220"
+      },
+      {
+        "work": "Blake",
+        "version": "V227"
+      },
+      {
+        "work": "Simberg",
+        "version": "V225"
+      },
+      {
+        "work": "Simberg",
+        "version": "V226 Director Review"
+      },
+      {
+        "work": "Waterhouse",
+        "version": "V222"
+      }
+    ],
+    "method": "FFmpeg -map 0:a:0 -c copy -f adts, sha256sum on accessible local MP4s; Magic V222 extracted from existing verified ZIP, SHA d38b992015bd026ea2ece3267cd5ee72f96accc7c67f90180b869f53e977c60f. Same encoded audio bytes, not just similar loudness.",
+    "lufs": -24.1,
+    "dbtp": -9.8,
+    "decision": "Treat as one audio provenance/technical correction candidate for five files across three artworks; review musical fit individually, no automatic gain or shared replacement before rights, listening and rule baseline. Distinguish variants from unique works. No new render or spend."
   }
 }
