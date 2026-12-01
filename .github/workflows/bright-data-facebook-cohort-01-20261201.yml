@@ -1,0 +1,142 @@
+name: Bright Data - Facebook cohort 01 (50 record cap)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bright-data-facebook-cohort-01-20261201.yml'
+permissions: {}
+concurrency:
+  group: bright-data-facebook-cohort-01-20261201
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Collect authorized Facebook cohort 01, maximum 50 records'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Submit once and recover existing snapshot
+        env:
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+        run: |
+          python3 -u - <<'PY'
+          import json, os, re, time, urllib.request, urllib.error, urllib.parse
+          from datetime import datetime, timezone
+          token=os.environ.get("BRIGHT_DATA_API_TOKEN")
+          if not token: raise SystemExit("HOLD_MISSING_TOKEN")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          dataset="gd_lyclm3ey2q6rww027t"
+          fields=("url","post_id","profile_id","page_name","date_posted","video_view_count","likes","num_comments","num_shares","page_followers","length","content","hashtags","audio","thumbnail","video_url")
+          def classify(raw):
+              s=raw.decode("utf-8","replace").lower()
+              labels=[]
+              for label,terms in {
+                "PERMISSION":("permission","forbidden","not authorized"),
+                "PAYMENT":("payment","balance","billing","credit","funds","prepaid"),
+                "VERIFICATION":("verify","verification","kyc","compliance"),
+                "DATASET":("dataset","scraper"),
+                "INPUT":("invalid input","validation","num_of_posts","required","invalid url"),
+                "AUTH":("invalid token","authentication","unauthorized"),
+                "ACTIVATION":("activate","subscription","not enabled","not active","not subscribed"),
+                "RATE_LIMIT":("rate limit","too many requests")}.items():
+                  if any(term in s for term in terms):labels.append(label)
+              print("ERROR_CLASSES",",".join(labels) or "UNKNOWN")
+              try:
+                  obj=json.loads(raw)
+                  if isinstance(obj,dict):
+                      print("ERROR_KEYS",sorted(str(k)[:60] for k in obj))
+                      for k in ("code","error_code","errorCode"):
+                          v=obj.get(k)
+                          if isinstance(v,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",v):
+                              print("ERROR_CODE",v.replace(token,"REDACTED"))
+              except Exception:pass
+          def call(path,params=None,body=None):
+              url="https://api.brightdata.com"+path
+              if params:url+="?"+urllib.parse.urlencode(params)
+              req=urllib.request.Request(url,method="POST" if body is not None else "GET",
+                    data=json.dumps(body).encode() if body is not None else None,
+                    headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"})
+              try:
+                  with opener.open(req,timeout=25) as r:
+                      print("REST_HTTP",path,r.status)
+                      raw=r.read(4000001)
+                      if len(raw)>4000000:raise SystemExit("HOLD_RESPONSE_TOO_LARGE")
+                      try:return json.loads(raw)
+                      except ValueError:
+                          classify(raw)
+                          raise SystemExit("HOLD_NON_JSON")
+              except urllib.error.HTTPError as e:
+                  print("REST_HTTP",path,e.code)
+                  classify(e.read(16000))
+                  raise SystemExit("STOP_HTTP_ERROR_NO_RETRY")
+              except (OSError,ValueError):
+                  raise SystemExit("HOLD_TRANSPORT_UNKNOWN_NO_RETRY")
+          # Owner-authorized research plan: 500 credits total, first batch 50 requested.
+          # Latest screenshot: 4998 free, $7 balance unchanged. Keep at least 1000 reserve.
+          # No automatic repeat, no paid spending, no schedule. One bounded batch.
+          targets=["61591640980450","61596135027215","61591033370091","61596765470715","61579500955019"]
+          cap=10*len(targets)
+          assert cap==50 and 4998-cap>=1000
+          inputs=[{"url":"https://www.facebook.com/"+pid,"num_of_posts":10} for pid in targets]
+          print("REST_SUBMIT_ONCE",dataset,"requested_records=50",flush=True)
+          result=call("/datasets/v3/trigger",{"dataset_id":dataset,"format":"json","include_errors":"true","custom_output_fields":"|".join(fields)},inputs)
+          sid=result.get("snapshot_id") if isinstance(result,dict) else None
+          if not isinstance(sid,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}",sid):
+              print("RESPONSE_KEYS",sorted(str(k)[:60] for k in result) if isinstance(result,dict) else type(result).__name__)
+              classify(json.dumps(result).encode())
+              raise SystemExit("HOLD_NO_SNAPSHOT_NO_RETRY")
+          print("REST_SNAPSHOT",sid)
+          for _ in range(30):
+              progress=call("/datasets/v3/progress/"+sid)
+              status=progress.get("status") if isinstance(progress,dict) else None
+              print("REST_PROGRESS",status if status in ("starting","running","ready","failed") else "unknown")
+              if status=="ready":break
+              if status=="failed":raise SystemExit("STOP_PROVIDER_FAILED")
+              time.sleep(5)
+          else:raise SystemExit("PENDING_SNAPSHOT_RESUME_ONLY")
+          rows=call("/datasets/v3/snapshot/"+sid,{"format":"json"})
+          if not isinstance(rows,list):raise SystemExit("HOLD_UNEXPECTED_RESULT")
+          print("REST_ROW_COUNT",len(rows))
+          if len(rows)>cap:raise SystemExit("HOLD_LIMIT_EXCEEDED")
+          from collections import Counter
+          counts=Counter(str(row.get("profile_id")) for row in rows if isinstance(row,dict) and row.get("post_id"))
+          print("PROFILE_COUNTS",json.dumps(dict(counts)))
+          if any(v>10 for v in counts.values()):raise SystemExit("HOLD_PER_PROFILE_LIMIT_EXCEEDED")
+          n=0
+          for row in rows:
+              if not isinstance(row,dict):continue
+              if row.get("error") or row.get("error_code"):
+                  classify(json.dumps(row).encode())
+                  continue
+              if not row.get("post_id"):continue
+              if str(row.get("profile_id")) not in targets:
+                  print("REJECT_UNEXPECTED_PROFILE")
+                  continue
+              def scalar(v):
+                  if type(v) in (int,float,bool) or v is None:return v
+                  if isinstance(v,str):return v.replace(token,"REDACTED")[:160]
+                  return None
+              record={k:scalar(row.get(k)) for k in fields if k not in ("url","content","hashtags","audio","thumbnail","video_url")}
+              record["observed_utc"]=datetime.now(timezone.utc).isoformat()
+              record["caption_length"]=len(row["content"]) if isinstance(row.get("content"),str) else None
+              record["hashtag_count"]=len(row["hashtags"]) if isinstance(row.get("hashtags"),list) else None
+              record["audio_present"]=bool(row.get("audio"))
+              audio=row.get("audio")
+              record["audio_type"]=type(audio).__name__
+              if isinstance(audio,str) and not re.search(r"https?://|@",audio):
+                  record["audio_label"]=scalar(audio)
+              elif isinstance(audio,dict):
+                  record["audio_metadata"]={k:scalar(audio.get(k)) for k in ("name","title","artist","audio_title","audio_name","artist_name","music_title","music_artist","is_original_audio") if isinstance(audio.get(k),(str,int,float,bool)) and not re.search(r"https?://",str(audio[k]))}
+              record["thumbnail_present"]=bool(row.get("thumbnail"))
+              record["video_url_present"]=bool(row.get("video_url"))
+              u=str(row.get("url") or "")
+              p=urllib.parse.urlparse(u)
+              if p.scheme=="https" and p.hostname in ("facebook.com","www.facebook.com","m.facebook.com") and re.fullmatch(r"/(?:reel|videos)/[0-9]+/?",p.path):
+                  record["public_reel_url"]="https://www.facebook.com"+p.path
+              record["caption_has_question"]=("?" in row["content"][:250]) if isinstance(row.get("content"),str) else None
+              print("REST_ROW",json.dumps(record,ensure_ascii=True))
+              n+=1
+          print("REST_SUCCESS_COUNT",n)
+          if not n:raise SystemExit("NO_VALID_RECORDS")
+          PY
