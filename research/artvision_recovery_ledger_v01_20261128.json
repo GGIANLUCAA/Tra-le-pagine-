@@ -1258,5 +1258,70 @@
     "master_modified": false,
     "published": false,
     "rendered": false
+  },
+  "historical_technical_reconciliation_20261201": {
+    "status": "ART_CONFIRMED_217_OF_217_MEASURED__ARTISTIC_REVIEW_INCOMPLETE",
+    "runs": [
+      46111802898,
+      46111725704,
+      46112033693,
+      46112719605
+    ],
+    "artifacts": [
+      15251444115,
+      15249489724,
+      15249049458,
+      15249803369,
+      15249829454
+    ],
+    "all_five_zip_crc": "PASS",
+    "batch01_sha_crosscheck": "16/16",
+    "confirmed": {
+      "files": 217,
+      "unique_sha": 211,
+      "exact_duplicate_groups": 6,
+      "files_with_alerts": 123,
+      "peak_alerts": 74,
+      "quiet_mix": 43,
+      "near_black_tail": 9,
+      "regular_cut_spacing": 7,
+      "size_mismatches": 0
+    },
+    "metadata_candidates": {
+      "files": 6,
+      "unique_sha": 6,
+      "files_with_alerts": 4
+    },
+    "ambiguous": {
+      "files": 137,
+      "unique_sha": 134,
+      "files_with_alerts": 103
+    },
+    "report": {
+      "filename": "ArtVision_audit_tecnico_20261201.zip",
+      "sha256": "81cf4d3eba8e688fa4600cb3aa7a0717a12ab189dc8bcedb0626819687360d07",
+      "contents": [
+        "217_arte_confermata.csv",
+        "06_candidati_metadati.csv",
+        "137_ambigui_da_classificare.csv",
+        "audit_arte_20261201_riepilogo.json",
+        "LEGGIMI_audit_arte.md"
+      ],
+      "crc": "PASS",
+      "storage": "Private chat delivery only; original source artifacts retained. No public media links newly verified."
+    },
+    "rules_status": "RULE_SOURCE_REVIEW_REQUIRED; AGENTS.md 51625a14e4c03044607ff0f6cc4691076eff778d vs guard 69aa2c720d57e7d559cba2869d5ab3a80762095b; other four sources unchanged; no repin",
+    "limits": [
+      "Technical measures historical; not new direct playback or listening.",
+      "Alerts are overlapping screening flags, not established artistic defects.",
+      "All nine rubric axes unscored; existing partial V158 observations carried by SHA. No top 20 or publication approval.",
+      "Adaptive Director-specific source not located via this cycle's search."
+    ],
+    "next": "Use SHA-indexed rows and exact master provenance to prioritize severe confirmed mix anomalies, identity reconciliation and actual playback; preserve valid aliases, no repeat measurements without cause.",
+    "new_actor_runs": 0,
+    "paid_calls": 0,
+    "rendered": false,
+    "main_modified": false,
+    "published": false
   }
 }
