@@ -132,10 +132,10 @@ jobs:
                   props=schema.get("properties",{})
                   required=schema.get("required",[])
                   key=next((k for k in ("dataset_id","scraper_id","id") if props.get(k,{}).get("type")=="string"),None)
-                  if not key or any(k!=key for k in required):
+                  if not key or set(required)!={key,"method"} or props.get("method",{}).get("type")!="string":
                       raise ValueError("unexpected detail schema")
                   for i,dataset in enumerate(("gd_lyclm3ey2q6rww027t","gd_lyclm1571iy3mv57zw")):
-                      result=rpc({"jsonrpc":"2.0","id":9+i,"method":"tools/call","params":{"name":"get_scraper_details","arguments":{key:dataset}}})
+                      result=rpc({"jsonrpc":"2.0","id":9+i,"method":"tools/call","params":{"name":"get_scraper_details","arguments":{key:dataset,"method":"collect_by_url"}}})
                       payload=result.get("result",{})
                       if not isinstance(payload,dict) or payload.get("isError") or "error" in result or not payload.get("content"):
                           raise ValueError("catalog details unavailable")
