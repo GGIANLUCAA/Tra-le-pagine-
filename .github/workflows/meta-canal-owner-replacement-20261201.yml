@@ -108,6 +108,10 @@ jobs:
               tech=analyze_media(f);require(tech["full_decode"] and tech["audio_present"] and tech["video_codec"]=="h264" and tech["audio_codec"]=="aac" and abs(tech["duration"]-46)<.2 and abs(tech["width"]/tech["height"]-9/16)<.01,"MEDIA_QA")
               require(media_audio_gate(tech,"cinema")["decision"]=="PASS","AUDIO_GATE")
               caption=one("repair","SOCIAL_DRAFT.txt").read_text().strip()
+              # Preserve approved description; complete mandatory attribution link missing in the repair draft.
+              if "creativecommons.org/licenses/by/4.0/" not in caption:
+                  caption=caption.replace("CC BY 4.0;","CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/);",1)
+              require("scottbuckley.com.au/library/a-kind-of-hope/" in caption,"AUTHOR_SOURCE_LINK_HOLD")
               require("Scott Buckley" in caption and "A Kind Of Hope" in caption and "creativecommons.org/licenses/by/4.0/" in caption and "#VisioneVideo" in caption,"CREDITS_HOLD")
               require("MUSICA GUIDATA DAI BENCHMARK APIFY (01/12/2026)" in Path("docs/REGOLE_ATTIVE.md").read_text(),"OWNER_APPROVAL_NOT_RECORDED")
               rec.update(technical_pass=True,cover_sha256=sha(cover),source_license="CC0",music_license="CC BY 4.0");save()
