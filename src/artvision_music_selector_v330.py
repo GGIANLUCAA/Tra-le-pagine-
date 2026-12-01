@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""ArtVision V330: curated reusable 20-recording music palette.
+"""ArtVision V330: historical 20-recording Incompetech metadata.
 
-Selection is artwork/mood first, repeat avoidance second. Actual audio is
-fetched from the composer's catalogue ONLY when explicitly preparing a
-private review; no speculative use of a URL as evidence of a valid recording.
-Master videos are never changed in place. No billed APIs, publishing, or Gold.
+Retained for diagnosis and identification only. New selection, acquisition,
+cache reuse and remix through this legacy route are blocked by audio quarantine.
+Existing master files remain unchanged.
 """
 from __future__ import annotations
 import argparse, hashlib, json, math, os, re, subprocess, urllib.request
@@ -166,7 +165,11 @@ def _history_recent(history: list[dict], work_id: str) -> list[str]:
 def select_music(*, title: str, artist: str = "", moods: list[str] | None = None,
                  synopsis: str = "", history: list[dict] | None = None,
                  pinned_track_id: str | None = None, duration: float | None = None,
-                 catalog: dict | None = None) -> dict:
+                 catalog: dict | None = None, historical_analysis: bool = False) -> dict:
+    # V330 is exclusively the historical Incompetech palette. Its metadata and
+    # mood ranking remain available for diagnosis, never new social production.
+    if historical_analysis is not True:
+        raise ValueError("V330_AUDIO_QUARANTINE_HOLD: use current rights-reviewed sources; no legacy fallback")
     data = catalog or load_catalog()
     work_id = canon_work(title, artist)
     explicit = [m.strip().casefold() for m in (moods or []) if m.strip()]
@@ -217,12 +220,13 @@ def select_music(*, title: str, artist: str = "", moods: list[str] | None = None
         "selected":ranked[0], "alternates":ranked[1:3],
         "recent_3_other_works":recent,
         "shared_four_variants":True,
-        "license_status":"TRACK_LICENSE_METADATA_DOCUMENTED_RECORDING_BINARY_NOT_YET_VERIFIED",
+        "license_status":"HISTORICAL_AUDIO_QUARANTINE_HOLD",
+        "eligible_for_production":False, "eligible_for_publication":False,
         "human_listening_review":"PENDING",
         "human_artistic_review":"PENDING",
         "rights_final_commercial":"PENDING_PER_TARGET",
         "published":False,
-        "note":"Score is an editorial suggestion, NOT auditory similarity or final clearance. Download, decode, verify real recording and make rights attribution before video work."
+        "note":"Historical ranking only; all tracks remain quarantined. No acquisition, remix or new social export."
     }
 
 def credit(t: dict) -> str:
@@ -231,122 +235,19 @@ def credit(t: dict) -> str:
             f'{CREDIT_LICENSE}. Music edited: excerpt, volume, fades.')
 
 def acquire_recording(track: dict, cache: Path = FALLBACK_CACHE) -> tuple[Path, dict]:
-    """Fetch official MP3 and verify actual audio. Reuse only a checksum-valid cache."""
-    cache.mkdir(parents=True, exist_ok=True)
-    isrc = track["isrc"]
-    path = cache / (isrc + ".mp3")
-    proof = cache / (isrc + "_SHA256_RIGHTS.json")
-    if path.exists() and proof.exists():
-        info = json.loads(proof.read_text("utf8"))
-        if info.get("sha256") == sha256_file(path) and info.get("isrc") == isrc:
-            meta = recording_metadata(path)
-            if meta["sha256"] == info["sha256"] and \
-               abs(meta["seconds"] - float(track["source_duration_seconds"])) < 24:
-                return path, info
-        raise ValueError("Cached recording changed: refuse unsafe reuse")
-    url = track["download_url"]
-    if not url.startswith(OFFICIAL_DOMAIN):
+    """Retired acquisition route; never download or reuse quarantined audio."""
+    if not str(track.get("download_url","")).startswith(OFFICIAL_DOMAIN):
         raise ValueError("Refusing non-official music source")
-    max_bytes = 85 * 1024 * 1024
-    req = urllib.request.Request(url, headers={
-        "User-Agent":"ArtVision-Music-V330/1.0 (https://github.com/GGIANLUCAA/Tra-le-pagine-; CC BY 4.0 attribution)"})
-    with urllib.request.urlopen(req, timeout=100) as resp:
-        b = resp.read(max_bytes + 1)
-    if not (80_000 < len(b) <= max_bytes):
-        raise ValueError("Recording file absent, too short, too large or download failed")
-    tmp = path.with_suffix(".part.mp3")
-    try:
-        tmp.write_bytes(b)
-        meta = recording_metadata(tmp)
-        if abs(meta["seconds"] - float(track["source_duration_seconds"])) > 24:
-            raise ValueError("Unexpected audio duration; possibly wrong music recording")
-        if meta["channels"] not in (1, 2):
-            raise ValueError("Unexpected channel layout")
-        path.write_bytes(b)
-        verified = {
-            "track_id":track["track_id"], "isrc":isrc,
-            "title":track["title"], "composer":track["composer"],
-            "page":track["source_url"], "download_url":url,
-            "license":"CC BY 4.0", "license_url":CREDIT_LICENSE,
-            "credit":credit(track), "rights_basis":"composer_incompetech_CC_BY_4",
-            "verified_on":date.today().isoformat(),
-            **meta, "real_byte_readback":"PASS",
-            "auditory_artistic_review":"PENDING", "commercial_distribution_video":"PENDING_FINAL"
-        }
-        proof.write_text(json.dumps(verified,ensure_ascii=False,indent=2)+"\n","utf8")
-        return path, verified
-    finally:
-        tmp.unlink(missing_ok=True)
+    raise ValueError("V330_AUDIO_QUARANTINE_HOLD: acquisition and cache reuse disabled")
+
 
 def private_remix(*, source_video: Path, out_video: Path, recording: Path,
                   track: dict, voice_wav: Path | None = None,
                   allow_replace_score: bool = True) -> dict:
-    """Create an independent review copy; NEVER change a source master in place.
-    Cinema: replace synthetic background with licensed track.
-    Critico: requires isolated approved voice WAV; never extract/damage mixed
-    voice audio. This is NOT a way to change narration timing.
-    """
+    """Retired legacy remix route. Preserve existing source and output files."""
     source_video = source_video.resolve();out_video = out_video.resolve()
     if source_video == out_video: raise ValueError("Never overwrite the original master")
-    if not source_video.is_file(): raise FileNotFoundError(source_video)
-    if not recording.is_file(): raise FileNotFoundError(recording)
-    if not allow_replace_score: raise ValueError("Music remaster not approved")
-    dur = float(probe(source_video)["format"]["duration"])
-    rec_meta = recording_metadata(recording)
-    if rec_meta["seconds"] < dur + 0.4:
-        raise ValueError("Chosen recording too short, avoid poor audible looping")
-    source_hash = sha256_file(source_video)
-    out_video.parent.mkdir(parents=True,exist_ok=True)
-    end = max(0.01,dur-1.8)
-    # Licensed recording mix: preserve video bitstream exactly, without image recompression.
-    filters = (f"[1:a]atrim=duration={dur:.3f},asetpts=PTS-STARTPTS,"
-               f"aresample=48000,loudnorm=I=-17:TP=-2:LRA=9,"
-               f"afade=t=in:st=0:d=1.3,afade=t=out:st={end:.3f}:d=1.8")
-    args=["ffmpeg","-hide_banner","-loglevel","error","-y",
-          "-i",str(source_video),"-i",str(recording)]
-    if voice_wav:
-        if not voice_wav.is_file():raise FileNotFoundError(voice_wav)
-        args.extend(["-i",str(voice_wav)])
-        # Conservative loudness and speech sidechain. Separate voice only.
-        filters += (f",volume=-17dB[bed];[2:a]aresample=48000,"
-                    "loudnorm=I=-16:TP=-2:LRA=8,asplit=2[v1][v2];"
-                    "[bed][v1]sidechaincompress=threshold=0.025:ratio=9:"
-                    "attack=70:release=480[duck];"
-                    "[duck][v2]amix=inputs=2:duration=longest:normalize=0,"
-                    "alimiter=limit=0.90[mix]")
-    else:
-        filters += "[mix]"
-    args.extend(["-filter_complex",filters,
-        "-map","0:v:0","-map","[mix]","-c:v","copy",
-        "-c:a","aac","-b:a","160k","-ac","2",
-        "-movflags","+faststart","-t",f"{dur:.3f}",str(out_video)])
-    run(args)
-    # Decode both audio and video, not just inspect ffprobe tags.
-    run(["ffmpeg","-hide_banner","-v","error","-xerror","-i",str(out_video),"-map","0",
-         "-f","null","-"])
-    if sha256_file(source_video)!=source_hash:
-        raise RuntimeError("Input master changed unexpectedly")
-    video_meta = probe(out_video)
-    if not any(s.get("codec_type")=="video" for s in video_meta.get("streams",[])):
-        raise RuntimeError("Video absent from review copy")
-    if not any(s.get("codec_type")=="audio" for s in video_meta.get("streams",[])):
-        raise RuntimeError("Music absent from review copy")
-    report={
-        "status":"PRIVATE_REVIEW_NOT_GOLD_NOT_PUBLISHED",
-        "source_video":str(source_video), "source_video_sha256":source_hash,
-        "review_video":str(out_video), "review_video_sha256":sha256_file(out_video),
-        "recording_sha256":rec_meta["sha256"],
-        "track_id":track["track_id"], "track_isrc":track["isrc"],
-        "music_credit":credit(track),
-        "music_type":"licensed_external_real_recording",
-        "voice_preserved_separately":bool(voice_wav),
-        "full_decode_video_audio":"PASS",
-        "human_listening_and_rights_review":"PENDING",
-        "published":False,
-    }
-    out_video.with_suffix(".MUSIC_REPORT_V330.json").write_text(
-        json.dumps(report,ensure_ascii=False,indent=2)+"\n","utf8")
-    return report
+    raise ValueError("V330_AUDIO_QUARANTINE_HOLD: legacy remix disabled")
 
 def main():
     ap=argparse.ArgumentParser(description="20-track ArtVision music director: source-locked & reuse-safe")
@@ -354,22 +255,25 @@ def main():
     ap.add_argument("--moods",default="",help="comma separated mood tags, e.g. grief,melancholic")
     ap.add_argument("--synopsis",default="")
     ap.add_argument("--history",type=Path,help="array of real prior work/track selections")
-    ap.add_argument("--pin",default=None,help="reuse the approved track from the same work's 4x1 variants")
+    ap.add_argument("--pin",default=None,help="identify a historical track, not approval for reuse")
     ap.add_argument("--duration",type=float,default=None)
-    ap.add_argument("--prepare",action="store_true",help="download official MP3 and verify actual bytes")
+    ap.add_argument("--prepare",action="store_true",help="retired operation (always HOLD)")
     ap.add_argument("--source-video",type=Path)
     ap.add_argument("--voice-wav",type=Path)
     ap.add_argument("--review-video",type=Path)
     ap.add_argument("--out-json",type=Path)
     ap.add_argument("--cache",type=Path,default=FALLBACK_CACHE)
     ap.add_argument("--catalog-only",action="store_true")
+    ap.add_argument("--historical-analysis",action="store_true",help="read-only rank of quarantined historical metadata; no acquisition or remix")
     a=ap.parse_args()
     catalog=load_catalog()
     if a.catalog_only:
         print(json.dumps({"slots":len(catalog["tracks"]),
           "unique_isrc":len({x["isrc"] for x in catalog["tracks"]}),
-          "binary_status":"verify each exact MP3 on first use"},indent=2))
+          "binary_status":"HISTORICAL_AUDIO_QUARANTINE_HOLD"},indent=2))
         return
+    if a.prepare or a.review_video:ap.error("V330_AUDIO_QUARANTINE_HOLD: no legacy acquisition or remix")
+    if not a.historical_analysis:ap.error("V330_AUDIO_QUARANTINE_HOLD: historical-analysis only")
     if not a.title:ap.error("title required")
     hist=json.loads(a.history.read_text("utf8")) if a.history else []
     if not isinstance(hist,list):ap.error("history JSON must be an array")
@@ -378,17 +282,7 @@ def main():
         duration=float(probe(a.source_video)["format"]["duration"])
     choice=select_music(title=a.title,artist=a.artist,
         moods=[m for m in a.moods.split(",") if m.strip()] or None,
-        synopsis=a.synopsis,history=hist,pinned_track_id=a.pin,duration=duration,catalog=catalog)
-    picked=choice["selected"]
-    if a.prepare or a.review_video:
-        path, proof=acquire_recording(picked,a.cache)
-        choice["license_status"]="ACTUAL_BINARY_SHA256_FFPROBE_VERIFIED"
-        choice["recording_proof"]=proof
-        if a.review_video:
-            if not a.source_video:ap.error("--review-video requires --source-video")
-            choice["review"]=private_remix(source_video=a.source_video,
-                out_video=a.review_video, recording=path,track=picked,
-                voice_wav=a.voice_wav)
+        synopsis=a.synopsis,history=hist,pinned_track_id=a.pin,duration=duration,catalog=catalog,historical_analysis=True)
     serialized=json.dumps(choice,ensure_ascii=False,indent=2)+"\n"
     if a.out_json:
         a.out_json.parent.mkdir(parents=True,exist_ok=True)

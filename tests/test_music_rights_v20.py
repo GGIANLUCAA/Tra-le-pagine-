@@ -77,6 +77,15 @@ class MusicRightsTests(unittest.TestCase):
         x["video"]["visual_rights_evidence"] = []
         self.assertEqual(check(x)["status"], "REVIEW_REQUIRED")
 
+    def test_current_audio_quarantine_overrides_legacy_license(self):
+        for fields in ({"artist":"Kevin Mac Leod"},{"title":"Calmant"},
+                       {"source_url":"https://incompetech.com/music/"},{"isrc":"USUAN1100859"}):
+            with self.subTest(fields=fields):
+                x=approved();x["music"].update(fields)
+                result=check(x)
+                self.assertEqual(result["status"],"BLOCKED")
+                self.assertTrue(any("AUDIO_QUARANTINE_HOLD" in b for b in result["blockers"]))
+
     def test_disputed_claim_blocks(self):
         x = approved()
         x["music"]["rights_holder_claim_status"] = "disputed"
