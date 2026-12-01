@@ -1,0 +1,91 @@
+{
+  "schema": "artvision-editorial-experiment-v1",
+  "date": "2026-12-01",
+  "status": "REVIEW_ONLY_NOT_APPROVED_FOR_PUBLICATION",
+  "sources": [
+    "research/artvision-top30-audit-20261201.json",
+    "research/visionevideo-bright-data-cohort-01-20261201.json",
+    "research/visionevideo-bright-data-cohort-01-matched-analysis-20261201.json",
+    "research/visionevideo-research-05-direct-creator-comparison-20261201.json",
+    "docs/FACEBOOK_REELS_LEARNING_V3_20261130.md"
+  ],
+  "findings": {
+    "existing_candidates": 26,
+    "flash_duration_qualified": 1,
+    "flash_candidate": {
+      "rank": 26,
+      "key": "ARTVISION_WOW_HOKUSAI_ONDA_11S.mp4",
+      "sha256": "c1c431c3f6892bf4c3d49176234c8765fe8419a2079f8c327ab5a2ea716e68d3",
+      "duration": 11,
+      "open": [
+        "identity/source and music rights",
+        "actual visual review and listening",
+        "caption and cover"
+      ]
+    },
+    "competitor": "Art Beyond Time short videos 4500 to 973000 plays; no causal claim or verified organic-only traffic."
+  },
+  "version_reconciliation": [
+    {
+      "rank": 6,
+      "work": "Princess Tarakanova",
+      "sha256": "47298878a64e3610f91c04b9a9fa2bcc51cf54fa10ca7a206a0c734c5dab6f8e",
+      "status": "PRIOR_PRIVATE_AUDIO_REVISION_RECOVERY_PENDING"
+    },
+    {
+      "rank": 7,
+      "work": "Wild Hunt of Odin",
+      "sha256": "15d1abe0e118c92aebf357160ae248deefb2e66e15cc169a1bab502d02f3ede7",
+      "status": "PRIOR_PRIVATE_AUDIO_REVISION_RECOVERY_PENDING"
+    },
+    {
+      "rank": 25,
+      "work": "Garden of Hesperides V4",
+      "sha256": "9d743228ae6d479561e2e977cab8e1e54a883baf60093b5f3708c7f56ee94eb0",
+      "status": "PRIOR_PRIVATE_V4_RECOVERY_PENDING_SIX_SRT_PREPARED_NATIVE_READBACK_UNVERIFIED"
+    },
+    {
+      "rank": 16,
+      "work": "Garden of Earthly Delights",
+      "sha256": "aa99c3a173c6d2ebcdf87e6f840418d322b1c5b33a5ec13e90c2c72e56ed22b4",
+      "artifact_id": 15455582952,
+      "run_id": 46582437454,
+      "status": "TECHNICAL_PASS_LISTEN_BEFORE_ADOPTING",
+      "peak_before": 1.36,
+      "peak_after": -2.04,
+      "lufs_before": -17.13,
+      "lufs_after": -20.62,
+      "video_identical": true
+    }
+  ],
+  "experiment": {
+    "format": "cinema",
+    "label": "cinema_flash_v1",
+    "duration_seconds": [
+      10,
+      20
+    ],
+    "plan": "Review the existing 11-second study first; no batch rerender. Distinct works only. Meaningful authentic first frame, deliberate movement, musical and visual payoff. Keep Standard and Critico unchanged. 30 new compliant Reels as exploratory sample target, not a rigid 10/10/10 quota.",
+    "windows_hours": [
+      24,
+      72,
+      168
+    ],
+    "metrics": [
+      "plays",
+      "average watch time",
+      "watch-to-duration ratio, not completion",
+      "followers per 1000 plays when observed",
+      "shares/reach if available"
+    ],
+    "minimum_comparable_group": 5,
+    "minimum_plays_per_reel": 100,
+    "code": "tools/meta_reels_learning_v3.py",
+    "test_commit": "34a3a460f630f19b975d02a38c89c3430b9f4cd6",
+    "test_run": 46583640188,
+    "tests_passed": 123,
+    "actual_labels_added": 0,
+    "automatic_rule_changes": false
+  },
+  "release": "All rights, editorial review, copyright, duplicate and authorization gates unchanged. No uploads to Meta or rerenders in this cycle. Existing versions must be recovered and verified before selecting."
+}
