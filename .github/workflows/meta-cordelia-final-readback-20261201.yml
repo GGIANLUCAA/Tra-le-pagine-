@@ -1,0 +1,75 @@
+name: Meta | Cordelia final readback and native field discovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-cordelia-final-readback-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID,MetaAuthError
+          sha='4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef'
+          a=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(a.metadata('domains/managed').get('enabled') is False and a.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          st,b=a.request('objects/facebook-staging/receipts/cordelia-'+sha+'/native-private-scan.json',limit=65536)
+          assert st==200
+          scan=json.loads(b);assert scan['sha256']==sha and scan['phase']=='PRIVATE_SCAN_NO_MATCH'
+          vid=str(scan['video_id']);assert vid.isdecimal()
+          v,t,_=resolve_page_token()
+          row=_get(v,vid,t,{'fields':'id,from,published,status'})
+          assert row['id']==vid and str(row['from']['id'])==PAGE_ID and row['published'] is False
+          c=row['status']['copyright_check_status']
+          out={'published':False,'copyright_no_match':c['status']=='complete' and c['matches_found'] is False,'writes':0,'caption_fields':{},'video_fields':{},'calendar':{}}
+          for field in ('locale','is_default','default_locale','is_auto_generated','caption','text','url','download_url'):
+              try:
+                  rows=list(_pages(v,vid+'/captions',t,'locale' if field=='locale' else 'locale,'+field))
+                  r={'supported':True,'locales':sorted(x.get('locale','') for x in rows)}
+                  if field in ('is_default','default_locale','is_auto_generated'):
+                      r['values']={x['locale']:x[field] for x in rows if isinstance(x.get(field),(str,bool))}
+                  elif field in ('caption','text'):
+                      r['present_count']=sum(isinstance(x.get(field),str) for x in rows)
+                      r['exact_source_matches']=[]
+                      for x in rows:
+                          loc=x.get('locale')
+                          if loc not in ('it_IT','en_US','es_ES','fr_FR','de_DE','pt_BR') or not isinstance(x.get(field),str):continue
+                          code,raw=a.request('objects/facebook-staging/kits/20261201/cordelia/'+sha+'/reel.'+loc+'.srt',limit=200000)
+                          if code==200 and raw==x[field].encode():r['exact_source_matches'].append(loc)
+                  elif field in ('url','download_url'):
+                      r['present_count']=sum(isinstance(x.get(field),str) for x in rows)
+                  out['caption_fields'][field]=r
+              except MetaAuthError as e:out['caption_fields'][field]={'supported':False,'error':str(e)}
+          for field in ('is_ai_generated','default_locale','caption_locale','is_ai_labeled','description'):
+              try:
+                  r=_get(v,vid,t,{'fields':field})
+                  out['video_fields'][field]={'supported':True,'present':field in r}
+                  if field=='description':out['video_fields'][field]['synthetic_voice_disclosed_in_text']='voce sintetica' in str(r.get(field,'')).lower()
+                  elif isinstance(r.get(field),(bool,str)):out['video_fields'][field]['value']=r[field]
+              except MetaAuthError as e:out['video_fields'][field]={'supported':False,'error':str(e)}
+          for edge in ('scheduled_posts','published_posts'):
+              rows=list(_pages(v,PAGE_ID+'/'+edge,t,'id,message'))
+              out['calendar'][edge]={'count':len(rows),'ingres_matches':sum('stratonice' in str(x.get('message','')).lower() for x in rows),'glaucus_matches':sum('nydia' in str(x.get('message','')).lower() for x in rows),'cordelia_matches':sum('cordelia' in str(x.get('message','')).lower() for x in rows)}
+          Path('readback.json').write_text(json.dumps(out,indent=2))
+          print('FINAL_READBACK',json.dumps(out),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CORDELIA_FINAL_READBACK
+          path: readback.json
+          if-no-files-found: ignore
