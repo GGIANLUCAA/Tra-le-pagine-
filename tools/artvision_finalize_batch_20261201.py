@@ -30,7 +30,7 @@ SPECS={
 }
 TRACKS={"de_DE":"a2f12a1417368b65266fd61c4613d6d703059019f1f443169fe076f73c220cf0","en_US":"d13969b59df0780847d57e4d2062ae609eca8c4f11e6fd78392ec3cf429c50e3","es_ES":"e72d9094c0ed42e5660900c71af38a0b9fe3cbef543871cd5c95697520aeceda","fr_FR":"505c43a1fca02586c12f281bf3d37aba9b4f2fd7d32af84ac7b4877bf8653aad","it_IT":"7ba823b716223be9e600b2ca3cd5ca44ba034cbb8823cbb49dea5d957d2bbbf2","pt_BR":"32232e4ff49b580766eac1d769e51c18638b8353908e74d7b03d9c726cd7d0d0"}
 api=API(os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"].strip())
-report={"kit":"PENDING","works":{},"public_writes":0,"new_generation":False}
+report={"kit":"PENDING","works":{},"schedule_requests_accepted":0,"new_generation":False}
 def save():
     (ROOT/"summary.json").write_text(json.dumps(report,indent=2))
     print("BATCH",json.dumps(report,ensure_ascii=False),flush=True)
@@ -218,8 +218,25 @@ def schedule_cinema(reader,ledger,work):
     clock=lambda:int(time.time())
     adapter=CoordinatorAdapter(ledger,reader,requests,reader._token,m,scan,lambda vid,path:compare_cover(reader,vid,path),lambda *_:None,clock,enabled=True)
     for i in range(10):
-        row=step(ledger,adapter,clock,m,p/"reel.mp4",p/"cover.jpg")
+        try:
+            row=step(ledger,adapter,clock,m,p/"reel.mp4",p/"cover.jpg")
+        except Exception as exc:
+            observed=ledger.load(s["work_id"])
+            if str(exc)!="CALENDAR_READBACK_HOLD" or not observed or observed["state"]!="FINISH_ACK":
+                raise
+            # Reconcile a previously acknowledged finish; no retry of any POST.
+            for attempt in range(6):
+                time.sleep(5)
+                try:
+                    row=step(ledger,adapter,clock,m,p/"reel.mp4",p/"cover.jpg")
+                    break
+                except Exception as read_exc:
+                    if str(read_exc)!="CALENDAR_READBACK_HOLD":raise
+            else:raise Hold("CALENDAR_READBACK_HOLD")
         rec["ledger_state"]=row["state"]
+        if row["state"] in ("FINISH_ACK","SCHEDULE_CONFIRMED"):
+            rec["schedule_request_accepted"]=True
+            report["schedule_requests_accepted"]=sum(x.get("schedule_request_accepted") is True for x in report["works"].values())
         if row["state"]=="SCHEDULE_CONFIRMED":
             rec["scheduled"]=True;rec["native_calendar_verified"]=True;save();return
         save()
