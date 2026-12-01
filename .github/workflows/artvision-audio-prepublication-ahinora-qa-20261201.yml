@@ -1,0 +1,157 @@
+name: ArtVision | prepublication Ahinora exact audio QA
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-audio-prepublication-ahinora-qa-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-audio-prepublication-ahinora-qa-20261201
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_AHINORA_SINGLE_V1_COMPLETE
+          run-id: 45428881031
+          github-token: ${{ github.token }}
+          path: inputs/ahinora
+      - uses: actions/download-artifact@v4
+        with:
+          name: music-p0-source-review
+          run-id: 46543376594
+          github-token: ${{ github.token }}
+          path: prior-official-proof
+      - name: Existing tools
+        run: |
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet requests pillow
+      - name: Exact archived masters, no new visual render, private output only
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,subprocess,zipfile,re,sys,concurrent.futures
+          from pathlib import Path
+          import requests
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          specs=json.loads("[{\"key\":\"ahinora\",\"title\":\"Ahinora\",\"artist\":\"Ivan Milev\",\"run\":45428881031,\"artifact\":\"ARTVISION_AHINORA_SINGLE_V1_COMPLETE\",\"sha\":\"8cba60d451f77948cf992e6025a214f8edfeebcd20ae59b159b0bf1bdfe030c6\",\"track\":26,\"reason\":\"Malinconia e delicatezza; riferimento emotivo da confrontare con il benchmark Adagio. Non equivalenza musicale dimostrata.\"},{\"key\":\"bresdin\",\"title\":\"The Enchanted House\",\"artist\":\"Rodolphe Bresdin\",\"run\":45469000712,\"artifact\":\"ARTVISION_BRESDIN_ENCHANTED_V1_COMPLETE\",\"sha\":\"a65f5a14d9118ef049da7eea63463068bae5f9e707ff68149be5fba512cc99b8\",\"track\":1,\"reason\":\"Mistero e atmosfera notturna, ipotesi per confronto con riferimenti contemplativi.\"},{\"key\":\"couture\",\"title\":\"Pierrot in Criminal Court\",\"artist\":\"Thomas Couture\",\"run\":45691906995,\"artifact\":\"ARTVISION_COUTURE_PIERROT_V1_COMPLETE\",\"sha\":\"49e9fc1731cd6fda07a4e415efb35b0f762893f00d1f6d68b5a63526b75d24de\",\"track\":4,\"reason\":\"Tensione discreta e introspezione, evitando comicità forzata.\"},{\"key\":\"daumier\",\"title\":\"The Nightmare\",\"artist\":\"Honoré Daumier\",\"run\":45704507543,\"artifact\":\"ARTVISION_DAUMIER_NIGHTMARE_V1_COMPLETE\",\"sha\":\"568411cf9c0247b0f204a0bef17ea1514bb609113a715e6a7e744685d5f758fd\",\"track\":10,\"reason\":\"Narrazione visiva e contrasto drammatico, senza crescendo imposto.\"},{\"key\":\"eakins\",\"title\":\"The Biglin Brothers Turning the Stake\",\"artist\":\"Thomas Eakins\",\"run\":45731774354,\"artifact\":\"ARTVISION_EAKINS_BIGLIN_BROTHERS_V1_COMPLETE\",\"sha\":\"0acaff06a24d127cc873df03e72f8e307177eccc65505d7beeb971e0484c05e0\",\"track\":9,\"reason\":\"Movimento e ritmo dei remi; alternativa dinamica da ascoltare.\"}]")
+          tracks=json.loads("{\"1\":[\"The Long Dark\",\"Scott Buckley\",\"fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da\",\"https://www.scottbuckley.com.au/library/the-long-dark/\"],\"4\":[\"Cylinder One\",\"Chris Zabriskie\",\"13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e\",\"https://chriszabriskie.com/cylinders/\"],\"9\":[\"Explorer\",\"Alexander Nakarada\",\"f05476196a5c42cfde31734ade1e8360c6eae9e25ebfdd12cd6427dce43a0121\",\"https://creatorchords.com/music/explorer/\"],\"10\":[\"Untold Stories\",\"Alexander Nakarada\",\"803f6d75a235c527326b16e2ea2e7f961bdc144f087b4839975cca40edb46fea\",\"https://creatorchords.com/music/untold-stories/\"],\"26\":[\"A Kind Of Hope\",\"Scott Buckley\",\"d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1\",\"https://www.scottbuckley.com.au/library/a-kind-of-hope/\"]}")
+          specs=[s for s in specs if s["key"]=="ahinora"]
+          root=Path("audio-review").resolve();report=json.loads((root/"report.json").read_text())
+          out=Path("prepared");out.mkdir()
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def video_hash(p):
+              return subprocess.check_output(["ffmpeg","-v","error","-i",str(p),"-map","0:v:0","-c","copy","-f","hash","-hash","sha256","-"],timeout=120).decode().strip()
+          reader=NativeRead.connect();inv=reader.inventory()
+          eligible=[]
+          summaries=[]
+          for s in specs:
+              m=reader.reconcile({"artist":s["artist"],"title_aliases":[s["title"]]},inv)
+              if any(v["matching_ids"] for v in m.values()):
+                  summaries.append({"work":s["key"],"status":"HOLD_NATIVE_MATCH","matches":{k:v["matching_ids"] for k,v in m.items()}})
+              else:eligible.append(s)
+          def prepare(s):
+              dest=out/s["key"];dest.mkdir()
+              rec={"work":s["key"],"title":s["title"],"artist":s["artist"],"old_master_sha256":s["sha"],"state":"HOLD","public_write":False,"scheduled":False,"native_scan":False,"full_listening":False,"release_eligible":False,"benchmark_reference":"research/artvision-benchmark-music-priority-v1-20261201.json","music_fit_hypothesis":s["reason"]}
+              try:
+                  zips=list((Path("inputs")/s["key"]).rglob("*.zip"));assert len(zips)==1,"KIT_IDENTITY"
+                  with zipfile.ZipFile(zips[0]) as z:
+                      assert z.testzip() is None,"KIT_CRC"
+                      matches=[n for n in z.namelist() if n.lower().endswith(".mp4") and hashlib.sha256(z.read(n)).hexdigest()==s["sha"]]
+                      assert len(matches)==1,"MASTER_HASH"
+                      original=dest/"original.mp4";original.write_bytes(z.read(matches[0]))
+                      for name in ("COVER_9x16.jpg","COVER_4x5.jpg","SOURCE_CREDITS.txt","SOCIAL_4.txt","QA.json","VERIFIED_MUSEUM_SOURCES.json","SOURCE_AUDIT.json"):
+                          ns=[n for n in z.namelist() if n.split("/")[-1]==name]
+                          if len(ns)==1:(dest/name).write_bytes(z.read(ns[0]))
+                  old=(dest/"SOURCE_CREDITS.txt").read_text()
+                  assert "Kevin MacLeod" in old,"ORIGINAL_MUSIC_NOT_QUARANTINED"
+                  assert (dest/"COVER_9x16.jpg").is_file(),"COVER_MISSING"
+                  tech=analyze_media(original)
+                  assert tech["full_decode"] and tech["audio_present"],"SOURCE_DECODE"
+                  title,artist,h,url=tracks[str(s["track"])]
+                  t=[x for x in report["tracks"] if x.get("id")==s["track"] and x.get("downloaded") and not x.get("errors") and x.get("sha256")==h and x.get("title")==title and x.get("artist")==artist and x.get("license_url")=="https://creativecommons.org/licenses/by/4.0/"]
+                  assert len(t)==1,"EXACT_AUDIO_MANIFEST"
+                  audio=(root/t[0]["file"]).resolve()
+                  assert audio.is_relative_to(root) and audio.is_file() and sha(audio)==h,"EXACT_AUDIO_BYTES"
+                  # Preserve exact provenance; no second blind request to the rate-limited track pages.
+                  # The owner authorized private preparation, NOT publication.
+                  proof={"checked_at":"2026-12-01","official_track_page":url,"official_terms":"https://www.scottbuckley.com.au/library/using-this-music/","track_page_direct_fetch":"HTTP_429","official_indexed_track_page_review":"CC BY 4.0, commercial use with attribution; full mix","exact_source_recording_sha256":h,"historical_archive_run":46087016150,"license_scope_review":"PRIVATE_PREVIEW_ONLY_FINAL_RIGHTS_REVIEW_PENDING"}
+                  if s["track"]==26:
+                      archived=list(Path("prior-official-proof").rglob("candidate-01.html"))
+                      assert len(archived)==1 and sha(archived[0])=="58b79c6318c0855e5ebef26fa52f5f0d3533feedba676c35051c1116d4045ba4","ARCHIVED_LICENSE_PROOF_HASH"
+                      (dest/"MUSIC_SOURCE_PAGE.html").write_bytes(archived[0].read_bytes())
+                      proof["historical_official_html_sha256"]=sha(archived[0])
+                  else:
+                      proof["raw_track_page_not_recovered"]=True
+                  (dest/"MUSIC_LICENSE_EVIDENCE.json").write_text(json.dumps(proof,indent=2))
+                  rec.update(music_title=title,music_artist=artist,music_sha256=h,official_source=url,license_url="https://creativecommons.org/licenses/by/4.0/",license_evidence_sha256=sha(dest/"MUSIC_LICENSE_EVIDENCE.json"),license_link_found_in_indexed_official_page=True,raw_track_page_recovered=s["track"]==26,rights_final_review_pending=True)
+                  duration=tech["duration"];assert 10<=duration<=90 and float(t[0]["duration_s"])>=duration,"DURATION"
+                  target=dest/"REVIEW.mp4"
+                  # Preserve exact encoded picture. No narrator on these five Cinema masters.
+                  # Two-pass normalization on actual excerpt; never lower the QA thresholds.
+                  import math
+                  prefix=f"atrim=duration={duration},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st={duration-2}:d=2"
+                  rec["attempts"]=[]
+                  for target_i,target_tp in [(-15.5,-2.5),(-15.0,-3.0)]:
+                      norm=f"loudnorm=I={target_i}:TP={target_tp}:LRA=10"
+                      measured=subprocess.run(["ffmpeg","-hide_banner","-i",str(audio),"-vn","-af",prefix+","+norm+":print_format=json","-f","null","-"],capture_output=True,text=True,check=True,timeout=120)
+                      blocks=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',measured.stderr,re.S)
+                      assert blocks,"LOUDNORM_ANALYSIS_MISSING"
+                      m=json.loads(blocks[-1])
+                      keys=("input_i","input_tp","input_lra","input_thresh","target_offset")
+                      assert all(math.isfinite(float(m[k])) for k in keys),"LOUDNORM_NONFINITE"
+                      af=prefix+","+norm+f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+                      subprocess.run(["ffmpeg","-v","error","-y","-threads","2","-i",str(original),"-i",str(audio),"-map","0:v:0","-map","1:a:0","-c:v","copy","-af",af,"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",str(duration),"-movflags","+faststart",str(target)],check=True,timeout=120)
+                      assert video_hash(original)==video_hash(target),"VIDEO_CHANGED"
+                      new=analyze_media(target)
+                      gate=media_audio_gate(new,"cinema")
+                      rec["attempts"].append({"target_i":target_i,"target_tp":target_tp,"actual":new,"gate":gate})
+                      print("AHINORA_MEASURED",json.dumps(rec["attempts"][-1]),flush=True)
+                      if new["full_decode"] and new["audio_present"] and abs(new["duration"]-duration)<.3 and gate["decision"]=="PASS":break
+                  else:raise AssertionError("NEW_AUDIO_QA")
+                  credit=f"Musica: {title} — {artist}; fonte: {url}; CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; estratto, dissolvenze e normalizzazione."
+                  # Preserve the art attribution, discard old music attribution from the new caption.
+                  art=old.split("Music:")[0].strip();assert art and "Kevin MacLeod" not in art,"ART_CREDIT"
+                  (dest/"SOURCE_CREDITS_NEW.txt").write_text(art+"\n"+credit+"\n")
+                  # Original social text preserved as historical evidence only. New text uses verified source credits.
+                  (dest/"SOCIAL_DRAFT.txt").write_text(f"{s['title']} — {s['artist']}.\n\n{art}\n{credit}\n#VisioneVideo #Arte #StoriaDellArte")
+                  rec.update(state="AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW",export_sha256=sha(target),bytes=target.stat().st_size,video_stream_unchanged=True,video_stream_hash=video_hash(target),lufs=new["lufs"],peak=new["peak"],duration=new["duration"],full_decode=True,cover_sha256=sha(dest/"COVER_9x16.jpg"),next_gate="FULL_LISTENING_AND_EXACT_LICENSE_REVIEW_THEN_NATIVE_PRIVATE_SCAN")
+                  original.unlink()
+              except Exception as e:
+                  rec["blocker"]=str(e) if isinstance(e,AssertionError) else type(e).__name__
+              finally:
+                  (dest/"receipt.json").write_text(json.dumps(rec,indent=2,ensure_ascii=False))
+                  print("BATCH_AUDIO",json.dumps(rec,ensure_ascii=False),flush=True)
+              return rec
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              summaries.extend(pool.map(prepare,eligible))
+          (out/"batch.json").write_text(json.dumps(summaries,indent=2,ensure_ascii=False))
+          print("BATCH_TOTAL",json.dumps({"selected":len(specs),"technical_pass":sum(x.get("state")=="AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW" for x in summaries),"public_writes":0,"native_scans":0}),flush=True)
+          if sum(x.get("state")=="AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW" for x in summaries)!=len(specs):sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_AHINORA_AUDIO_QA_PRIVATE_REVIEW
+          path: prepared/
+          retention-days: 30
+          if-no-files-found: warn
