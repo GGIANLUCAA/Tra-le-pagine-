@@ -1,0 +1,33 @@
+name: ArtMotion - exact credit expiry read only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-credit-expiry-readonly-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    env:
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read provider quota without paid requests
+        run: |
+          python -u - <<'PY'
+          from src import vidu_project_gateway_v1 as g
+          import json,re,datetime
+          d=g.provider('/ent/v2/credits?show_detail=true')
+          # Only show numerical balances and expiration dates; never package IDs or secrets.
+          rows=g.credit_rows()
+          print('API_CREDIT_POOLS',json.dumps(rows))
+          for p in d.get('packages',[]):
+              if not isinstance(p,dict):continue
+              expiry=p.get('valid_to')
+              if isinstance(expiry,(int,float)) and expiry>0:
+                  try:expiry=datetime.datetime.fromtimestamp(expiry/(1000 if expiry>1e11 else 1),datetime.timezone.utc).isoformat()
+                  except Exception:expiry='unrecognized'
+              elif not isinstance(expiry,str) or not re.fullmatch(r'[0-9TtZz:.+ -]{8,40}',expiry):expiry='unrecognized'
+              values={k:v for k,v in p.items() if isinstance(v,(int,float)) and not isinstance(v,bool) and re.search(r'credit|remain|balance|amount',k,re.I)}
+              print('API_PACKAGE_EXPIRY',json.dumps({'valid_to':expiry,'credit_fields':values,'field_names':sorted(p.keys())}))
+          PY
