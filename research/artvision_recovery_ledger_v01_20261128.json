@@ -307,6 +307,12 @@
         "workflow_blob": "7309229c28b9632571723ce0ef492a5c0b395a31",
         "test_result": "NOT_VERIFIED",
         "decision": "Do not duplicate test; recover existing result and compare loudness/intelligibility, not peak alone. No main modifications."
+      },
+      "headroom_retrieval_20261201": {
+        "commit": "ac09043ee2063e21cee6866560abeed37dc7071c",
+        "workflow_runs_connector": "empty; wrapper PR-only, push run not established",
+        "combined_status": "empty",
+        "decision": "Not proof of no run. No duplicate trigger or render."
       }
     },
     {
@@ -1596,5 +1602,70 @@
     "master_modified": false,
     "rendered": false,
     "meta_writes": 0
+  },
+  "vibert_v2_direct_review_20261201": {
+    "status": "EXACT_EXISTING_PRIVATE_MASTER_VERIFIED_SAMPLED_VISUAL_REVIEW_PENDING_LISTENING",
+    "source_checkpoint": "queue/artvision_vibert_night_class_20261201_checkpoint.json",
+    "source_checkpoint_blob": "15cf60f031d6e4ef762daafe3f538300baae2ff6",
+    "rule_guard": "RULE_SOURCE_REVIEW_REQUIRED; canonical hashes unchanged from prior review, no repin",
+    "archive_sha256": "1509d31927a5a83c2e6fd2529f235239546b0472f5cf1f6ef657faae9ff02876",
+    "archive_crc": "PASS",
+    "archive_members": 7,
+    "master_sha256": "dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62",
+    "master_bytes": 13511784,
+    "encoded_video_hash": "5bf9f93c08d2373d8f34fb75937444385cc39f07e042a2b97bf8ce1ee433e3f5",
+    "encoded_video_matches_checkpoint": true,
+    "original_stream_comparison": "Historical checkpoint reports unchanged; original V1 not independently reopened this cycle",
+    "full_decode": "PASS_LOCAL",
+    "duration": 42,
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "channels": 2,
+    "local_ffmpeg_ebur128": {
+      "lufs": -15.8,
+      "peak_dbtp": -2.5,
+      "lra": 4.4
+    },
+    "prior_measurement": {
+      "lufs": -15.98,
+      "peak_dbtp": -2.53,
+      "lra": 4.1
+    },
+    "samples_s": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      10,
+      14,
+      18,
+      22,
+      27,
+      32,
+      34,
+      37,
+      40,
+      41.8
+    ],
+    "observations": [
+      "0–7s dark authentic-looking scene with standing costumed figure and red garment; title visible at 3s, fades by 5s; no opening card in sampled frames",
+      "10–27s progressive view of bright lamp and students, then wider composition",
+      "32–41.8s similar whole-painting composition, title returns by 40s; contemplative ending or pacing concern, not established defect",
+      "Both actual cover JPGs display title, artist and c.1881; small artist/year lines, dark surround; no visible clipping in samples",
+      "Caption includes museum/music credit and four hashtags; accuracy of 'luci elettriche' not independently checked"
+    ],
+    "cover_sha256": "3ee96ab1824629ce824687a35e3023191960cc714514b26c2b8611bd50ea2a7e",
+    "caption_sha256": "e9c49c8cfa53a05892a931cd52bd13496444bdad376db4534fb925b1343a6b9d",
+    "music": "Cylinder Six — Chris Zabriskie, CC BY 4.0 documented in package; exact recording source not reverified",
+    "artwork_rights": "CMA 1980.292 CC0 documented; exact source image not compared this cycle",
+    "full_listening": "NON VALUTATO",
+    "continuous_motion": "NON VALUTATO",
+    "artistic_score": null,
+    "release_eligible": false,
+    "decision": "Preserve V2. No further render justified on sampled evidence. Resolve actual listening, caption factual accuracy, private persistence and native copyright scan; retain V1 as historical attribution hold."
   }
 }
