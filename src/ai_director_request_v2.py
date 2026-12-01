@@ -18,9 +18,9 @@ ARTIFACT = re.compile(r"[A-Za-z0-9_.-]{1,160}\Z")
 
 
 def validate_request(obj):
-    if not isinstance(obj, dict) or set(obj) != {
-            "schema", "producer_run_id", "video_format", "artifact_name",
-            "publish", "external_paid_calls"}:
+    required = {"schema", "producer_run_id", "video_format", "artifact_name",
+                "publish", "external_paid_calls"}
+    if not isinstance(obj, dict) or set(obj) not in (required, required | {"private_stage"}):
         raise ValueError("Invalid request fields")
     if obj["schema"] != "ai-director-review-request-v1":
         raise ValueError("Wrong schema")
@@ -32,6 +32,22 @@ def validate_request(obj):
         raise ValueError("Exact artifact name required for requested replay")
     if obj["publish"] is not False or obj["external_paid_calls"] is not False:
         raise ValueError("Publication and paid calls forbidden")
+    if "private_stage" in obj:
+        s = obj["private_stage"]
+        if not isinstance(s, dict) or set(s) != {"filename", "work", "sha256", "bytes", "allow_create", "legacy_cordelia"}:
+            raise ValueError("Invalid private staging contract")
+        if not isinstance(s["filename"], str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,150}\.mp4", s["filename"]):
+            raise ValueError("Invalid private filename")
+        if not isinstance(s["work"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", s["work"]):
+            raise ValueError("Invalid private work")
+        if not isinstance(s["sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", s["sha256"]):
+            raise ValueError("Invalid private hash")
+        if type(s["bytes"]) is not int or not 1 <= s["bytes"] <= 90*1024*1024:
+            raise ValueError("Invalid private size")
+        if type(s["allow_create"]) is not bool or type(s["legacy_cordelia"]) is not bool:
+            raise ValueError("Invalid staging flags")
+        if s["legacy_cordelia"] and (s["allow_create"] or s["work"] != "cordelia" or s["sha256"] != "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef"):
+            raise ValueError("Legacy object is read-only and exact")
     return obj
 
 
@@ -60,6 +76,16 @@ def main(argv=None):
         out.write("SAFE_RUN_ID=" + str(r["producer_run_id"]) + "\n")
         out.write("DIRECTOR_FORMAT=" + r["video_format"] + "\n")
         out.write("SAFE_ARTIFACT_NAME=" + r["artifact_name"] + "\n")
+        if "private_stage" in r:
+            s = r["private_stage"]
+            for key, value in {
+                "PRIVATE_STAGE_REQUESTED": "true", "PRIVATE_STAGE_FILENAME": s["filename"],
+                "PRIVATE_STAGE_WORK": s["work"], "PRIVATE_STAGE_SHA": s["sha256"],
+                "PRIVATE_STAGE_BYTES": str(s["bytes"]),
+                "PRIVATE_STAGE_CREATE": str(s["allow_create"]).lower(),
+                "PRIVATE_STAGE_LEGACY": str(s["legacy_cordelia"]).lower(),
+            }.items():
+                out.write(key + "=" + value + "\n")
     print("AI_DIRECTOR_EXPLICIT_SAFE_REQUEST", r["producer_run_id"], r["video_format"])
     return 0
 
