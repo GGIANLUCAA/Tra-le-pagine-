@@ -1,0 +1,117 @@
+name: Bright Data - REST pilot two public Reels
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bright-data-rest-pilot-20261201.yml'
+permissions: {}
+concurrency:
+  group: bright-data-rest-pilot-20261201
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Submit one authorized bounded REST Facebook pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Submit once and recover existing snapshot
+        env:
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+        run: |
+          python3 -u - <<'PY'
+          import json, os, re, time, urllib.request, urllib.error, urllib.parse
+          from datetime import datetime, timezone
+          token=os.environ.get("BRIGHT_DATA_API_TOKEN")
+          if not token: raise SystemExit("HOLD_MISSING_TOKEN")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          dataset="gd_lyclm3ey2q6rww027t"
+          fields=("post_id","profile_id","page_name","date_posted","video_view_count","likes","num_comments","num_shares","page_followers","length","content","hashtags","audio")
+          def classify(raw):
+              s=raw.decode("utf-8","replace").lower()
+              labels=[]
+              for label,terms in {
+                "PERMISSION":("permission","forbidden","not authorized"),
+                "PAYMENT":("payment","balance","billing","credit","funds","prepaid"),
+                "VERIFICATION":("verify","verification","kyc","compliance"),
+                "DATASET":("dataset","scraper"),
+                "INPUT":("invalid input","validation","num_of_posts","required","invalid url"),
+                "AUTH":("invalid token","authentication","unauthorized"),
+                "ACTIVATION":("activate","subscription","not enabled","not active","not subscribed"),
+                "RATE_LIMIT":("rate limit","too many requests")}.items():
+                  if any(term in s for term in terms):labels.append(label)
+              print("ERROR_CLASSES",",".join(labels) or "UNKNOWN")
+              try:
+                  obj=json.loads(raw)
+                  if isinstance(obj,dict):
+                      print("ERROR_KEYS",sorted(str(k)[:60] for k in obj))
+                      for k in ("code","error_code","errorCode"):
+                          v=obj.get(k)
+                          if isinstance(v,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",v):
+                              print("ERROR_CODE",v.replace(token,"REDACTED"))
+              except Exception:pass
+          def call(path,params=None,body=None):
+              url="https://api.brightdata.com"+path
+              if params:url+="?"+urllib.parse.urlencode(params)
+              req=urllib.request.Request(url,method="POST" if body is not None else "GET",
+                    data=json.dumps(body).encode() if body is not None else None,
+                    headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"})
+              try:
+                  with opener.open(req,timeout=25) as r:
+                      print("REST_HTTP",path,r.status)
+                      raw=r.read(4000001)
+                      if len(raw)>4000000:raise SystemExit("HOLD_RESPONSE_TOO_LARGE")
+                      try:return json.loads(raw)
+                      except ValueError:
+                          classify(raw)
+                          raise SystemExit("HOLD_NON_JSON")
+              except urllib.error.HTTPError as e:
+                  print("REST_HTTP",path,e.code)
+                  classify(e.read(16000))
+                  raise SystemExit("STOP_HTTP_ERROR_NO_RETRY")
+              except (OSError,ValueError):
+                  raise SystemExit("HOLD_TRANSPORT_UNKNOWN_NO_RETRY")
+          # One authorized request after previous MCP job inventory returned no visible snapshots.
+          # Free quota previously shown as 5000; no funds added, no retries, no schedules.
+          print("REST_SUBMIT_ONCE",dataset,"requested_records=2")
+          result=call("/datasets/v3/trigger",{"dataset_id":dataset,"format":"json","include_errors":"true","custom_output_fields":"|".join(fields)},[{"url":"https://www.facebook.com/61590894236437","num_of_posts":2}])
+          sid=result.get("snapshot_id") if isinstance(result,dict) else None
+          if not isinstance(sid,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}",sid):
+              print("RESPONSE_KEYS",sorted(str(k)[:60] for k in result) if isinstance(result,dict) else type(result).__name__)
+              classify(json.dumps(result).encode())
+              raise SystemExit("HOLD_NO_SNAPSHOT_NO_RETRY")
+          print("REST_SNAPSHOT",sid)
+          for _ in range(12):
+              progress=call("/datasets/v3/progress/"+sid)
+              status=progress.get("status") if isinstance(progress,dict) else None
+              print("REST_PROGRESS",status if status in ("starting","running","ready","failed") else "unknown")
+              if status=="ready":break
+              if status=="failed":raise SystemExit("STOP_PROVIDER_FAILED")
+              time.sleep(5)
+          else:raise SystemExit("PENDING_SNAPSHOT_RESUME_ONLY")
+          rows=call("/datasets/v3/snapshot/"+sid,{"format":"json"})
+          if not isinstance(rows,list):raise SystemExit("HOLD_UNEXPECTED_RESULT")
+          print("REST_ROW_COUNT",len(rows))
+          if len(rows)>2:raise SystemExit("HOLD_LIMIT_EXCEEDED")
+          n=0
+          for row in rows:
+              if not isinstance(row,dict):continue
+              if row.get("error") or row.get("error_code"):
+                  classify(json.dumps(row).encode())
+                  continue
+              if not row.get("post_id"):continue
+              def scalar(v):
+                  if type(v) in (int,float,bool) or v is None:return v
+                  if isinstance(v,str):return v.replace(token,"REDACTED")[:160]
+                  return None
+              record={k:scalar(row.get(k)) for k in fields if k not in ("content","hashtags","audio")}
+              record["observed_utc"]=datetime.now(timezone.utc).isoformat()
+              record["caption_length"]=len(row["content"]) if isinstance(row.get("content"),str) else None
+              record["hashtag_count"]=len(row["hashtags"]) if isinstance(row.get("hashtags"),list) else None
+              record["audio_present"]=bool(row.get("audio"))
+              print("REST_ROW",json.dumps(record,ensure_ascii=True))
+              n+=1
+          print("REST_SUCCESS_COUNT",n)
+          if not n:raise SystemExit("NO_VALID_RECORDS")
+          PY
