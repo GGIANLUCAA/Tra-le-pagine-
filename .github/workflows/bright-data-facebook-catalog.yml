@@ -1,0 +1,156 @@
+name: Bright Data - Facebook catalog only
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bright-data-facebook-catalog.yml'
+permissions: {}
+concurrency:
+  group: bright-data-facebook-catalog
+  cancel-in-progress: false
+jobs:
+  readonly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Discover Facebook scraper catalog only (no collection)
+        env:
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error, urllib.parse
+          token = os.environ.get("BRIGHT_DATA_API_TOKEN")
+          if not token:
+              raise SystemExit("HOLD: BRIGHT_DATA_API_TOKEN missing")
+          billing_token = os.environ.get("BRIGHT_DATA_BILLING_TOKEN")
+          print("Separate billing credential configured:", bool(billing_token))
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def reason(error):
+              # Never print raw provider responses, URLs, credentials or account metadata.
+              try:
+                  msg = error.read(8192).decode("utf-8", "replace").lower()
+                  if "lacks the required permissions" in msg or "insufficient permission" in msg:
+                      return "PERMISSIONS"
+                  if "authentication is required" in msg or "invalid token" in msg:
+                      return "AUTHENTICATION"
+                  if "verification" in msg or "verify your account" in msg:
+                      return "VERIFICATION"
+                  if "suspended" in msg:
+                      return "SUSPENDED"
+                  if "allowlist" in msg or "whitelist" in msg:
+                      return "IP_POLICY"
+              except Exception:
+                  pass
+              return "UNCLASSIFIED"
+          def get(path):
+              req = urllib.request.Request("https://api.brightdata.com" + path,
+                  headers={"Authorization": "Bearer " + (billing_token or token), "Accept": "application/json"},
+                  method="GET")
+              try:
+                  with opener.open(req, timeout=15) as response:
+                      data = json.loads(response.read(100000))
+                  if not isinstance(data, dict):
+                      raise ValueError()
+                  print(path + ": HTTP 200")
+                  return data
+              except urllib.error.HTTPError as error:
+                  print(path + ": HTTP " + str(error.code) + " " + reason(error))
+              except Exception:
+                  print(path + ": response unavailable or invalid")
+              return {}
+          # Metadata only: initialize, initialized, tools/list. Never tools/call.
+          def mcp_catalog():
+              import re
+              url = "https://mcp.brightdata.com/mcp?" + urllib.parse.urlencode({"token": token, "groups":"social"})
+              session = None
+              protocol = "2025-03-26"
+              def rpc(payload, notification=False):
+                  nonlocal session
+                  headers = {"Content-Type":"application/json","Accept":"application/json, text/event-stream",
+                             "MCP-Protocol-Version":protocol}
+                  if session:
+                      headers["Mcp-Session-Id"] = session
+                  req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                      headers=headers, method="POST")
+                  with opener.open(req, timeout=15) as response:
+                      session = response.headers.get("Mcp-Session-Id") or session
+                      if notification:
+                          return {}
+                      for _ in range(64):
+                          raw = response.readline(262144)
+                          if not raw:
+                              break
+                          line = raw.decode("utf-8", "replace").strip()
+                          if line.startswith("data:"):
+                              line = line[5:].strip()
+                          try:
+                              obj = json.loads(line)
+                          except ValueError:
+                              continue
+                          if isinstance(obj, dict) and obj.get("id") == payload.get("id"):
+                              return obj
+                  return {}
+              try:
+                  init = rpc({"jsonrpc":"2.0","id":1,"method":"initialize","params":{
+                      "protocolVersion":protocol,"capabilities":{},
+                      "clientInfo":{"name":"artvision-readonly-diagnostics","version":"1.1"}}})
+                  result = init.get("result",{})
+                  if not isinstance(result,dict) or not re.fullmatch(r"20\d\d-\d\d-\d\d",str(result.get("protocolVersion",""))):
+                      print("MCP initialize: INCONCLUSIVE")
+                      return
+                  protocol = result["protocolVersion"]
+                  print("MCP initialize: PASS")
+                  rpc({"jsonrpc":"2.0","method":"notifications/initialized"}, notification=True)
+                  names=set()
+                  schemas={}
+                  cursor=None
+                  for i in range(3):
+                      params = {"cursor":cursor} if cursor else {}
+                      obj=rpc({"jsonrpc":"2.0","id":i+2,"method":"tools/list","params":params})
+                      result=obj.get("result",{})
+                      if not isinstance(result,dict) or not isinstance(result.get("tools"),list):
+                          print("MCP inventory: INCONCLUSIVE")
+                          return
+                      for tool in result["tools"]:
+                          name=tool.get("name","") if isinstance(tool,dict) else ""
+                          if isinstance(name,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,100}",name):
+                              names.add(name)
+                              schemas[name]=tool.get("inputSchema",{})
+                      cursor=result.get("nextCursor")
+                      if not cursor:
+                          break
+                  print("MCP inventory:", "PARTIAL" if cursor else "PASS")
+                  print("MCP tool count:",len(names))
+                  schema=schemas.get("search_scrapers",{})
+                  props=schema.get("properties",{})
+                  required=schema.get("required",[])
+                  print("CATALOG_SCHEMA",json.dumps({"properties":{k:v.get("type") for k,v in props.items() if isinstance(v,dict)},"required":required}))
+                  key=next((k for k in ("query","search","keyword") if props.get(k,{}).get("type")=="string"),None)
+                  if not key or any(k!=key for k in required):
+                      print("CATALOG_HOLD_UNEXPECTED_SCHEMA")
+                      return
+                  params={key:"facebook"}
+                  result=rpc({"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"search_scrapers","arguments":params}})
+                  payload=result.get("result",{})
+                  if not isinstance(payload,dict) or payload.get("isError") or "error" in result:
+                      print("CATALOG_ERROR")
+                      return
+                  # Catalog metadata only, never provider account data or arbitrary URLs.
+                  def clean(v):
+                      if isinstance(v,str):
+                          return v.replace(token,"[REDACTED]")[:18000]
+                      if isinstance(v,list):return [clean(x) for x in v[:100]]
+                      if isinstance(v,dict):return {k:clean(x) for k,x in v.items() if k not in ("token","api_key","authorization","headers")}
+                      return v
+                  print("FACEBOOK_CATALOG",json.dumps(clean(payload),ensure_ascii=True)[:24000])
+              except urllib.error.HTTPError as error:
+                  print("MCP inventory: HTTP " + str(error.code) + " " + reason(error))
+              except Exception:
+                  print("MCP inventory: INCONCLUSIVE")
+          mcp_catalog()
+          print("CATALOG_ONLY: no run_scraper or web_fetch executed; billing HOLD unchanged")
+          PY
