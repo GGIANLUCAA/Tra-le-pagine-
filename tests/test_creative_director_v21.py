@@ -100,5 +100,39 @@ class CreativeDirectorV21Tests(unittest.TestCase):
       self.assertTrue(data["cover"]["approved_original_must_remain"])
       self.assertFalse(data["ready_to_publish"])
 
+class MusicQuarantineRegressionTests(unittest.TestCase):
+ def test_legacy_recommendations_no_longer_appear_in_new_social_package(self):
+    from src.creative_director_v21 import licensed_music_suggestions
+    self.assertEqual(licensed_music_suggestions(E),[])
+    m=mood_music(E,["facebook"])
+    self.assertTrue(any("BLOCCO AUDIO SOCIAL" in w for w in m["warnings"]))
+    for fields in ({"title":"Calmant"},{"composer":"Kevin Mac Leod"},
+                   {"source_url":"https://incompetech.com/music/"},{"isrc":"USUAN1100859"}):
+      m=mood_music({"music":{"origin":"external_licensed",**fields}},["facebook"])
+      self.assertTrue(any("BLOCCO AUDIO SOCIAL" in w for w in m["warnings"]))
+
+ def test_registry_metadata_never_promoted_to_ready_and_respects_format(self):
+    from src.creative_director_v21 import music_research_leads
+    brief={"format":"artvision_critico","music_mood":"malinconia, contemplazione"}
+    leads=music_research_leads(brief)
+    self.assertGreater(len(leads),0)
+    self.assertLessEqual(len(leads),3)
+    self.assertEqual(len({x["artist"] for x in leads}),len(leads))
+    self.assertTrue(all(x["status"]=="HOLD_RESEARCH_ONLY" and not x["eligible_for_production"]
+                        and not x["eligible_for_publication"] for x in leads))
+    with tempfile.TemporaryDirectory() as tmp:
+      p=Path(tmp)/"missing.json"
+      self.assertEqual(music_research_leads(brief,p),[])
+      p.write_text("{}")
+      self.assertEqual(music_research_leads(brief,p),[])
+      p.write_text(json.dumps({"schema":"artvision-music-candidate-registry-v2","tracks":[
+        {"id":"old","title":"Calmant","artist":"Kevin MacLeod","source_url":"https://incompetech.com",
+         "format_hypothesis":"critico/cinema","editorial_fit_hypothesis":"malinconia","status":"SOURCE_METADATA_ONLY_HOLD"},
+        {"id":"cinema","title":"Other","artist":"Other","source_url":"https://example.org",
+         "format_hypothesis":"cinema","editorial_fit_hypothesis":"malinconia","status":"SOURCE_METADATA_ONLY_HOLD"},
+        {"id":"fake","title":"Other","artist":"Other","source_url":"https://example.org",
+         "format_hypothesis":"critico","editorial_fit_hypothesis":"malinconia","status":"APPROVED"}]}))
+      self.assertEqual(music_research_leads(brief,p),[])
+
 if __name__=="__main__":
  unittest.main()
