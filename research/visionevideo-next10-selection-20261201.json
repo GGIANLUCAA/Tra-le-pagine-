@@ -9,7 +9,9 @@
     "work": "2013.261",
     "status": "VOICE_SPECIFIC_RESTRICTIONS_AND_NATIVE_AI_DISCLOSURE_THEN_FINAL_SESSION_CAPTIONS",
     "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json",
-    "private_italian_default_verified": true
+    "private_italian_default_verified": true,
+    "private_six_manual_tracks_verified": true,
+    "private_description_voice_disclosure_verified": true
   },
   "entries": [
     {
@@ -173,6 +175,14 @@
         "source": "docs/productions/2026-10-28-wright-cinema-museum-v55/ARCHIVE_STAGING_V55.json",
         "music_evidence": "The Descent — Kevin MacLeod; CC BY 4.0 documented but policy quarantine/reconciliation required before release. Facebook text lacks music credit. Check exact recording and compare newer existing V85, no blind rerender.",
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
+      },
+      "audio_repair_preparation": {
+        "status": "WORKFLOW_COMMITTED_RESULT_NOT_VERIFIED",
+        "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
+        "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
+        "replacement": "Untold Stories — Alexander Nakarada",
+        "source_master_unchanged": true,
+        "release_eligible": false
       }
     },
     {
@@ -199,6 +209,14 @@
         "source": "docs/productions/2026-10-28-turner-cinema-standard-v55/ARCHIVE_STAGING_V55.json",
         "music_evidence": "Water Lily — Kevin MacLeod; CC BY 4.0 documented but policy quarantine/reconciliation required before release. Source and existing text recovered; no assumption of current clearance.",
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
+      },
+      "audio_repair_preparation": {
+        "status": "WORKFLOW_COMMITTED_RESULT_NOT_VERIFIED",
+        "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
+        "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
+        "replacement": "A Kind Of Hope — Scott Buckley",
+        "source_master_unchanged": true,
+        "release_eligible": false
       }
     }
   ],
