@@ -80,7 +80,7 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Exact existing draft copyright NO_MATCH; local master recovered and cover/caption prepared. Confirm actual audiovisual review, territorial rights and cover native readback before authorized final session; no rerender.",
+      "next": "Existing private draft has verified exact cover and description, no copyright match. Full audiovisual listening/continuous review and remaining rights assessment needed before final scheduling session; no new generation.",
       "private_stage": {
         "status": "VERIFIED",
         "source": "Authenticated R2 source GET; verified SHA256 and byte count; content-addressed private PUT and independent exact SHA256 readback. Private domains disabled; no Meta writes.",
@@ -102,7 +102,9 @@
           "identity": "NG 2/80, 1883, 4933x2628 exact historic image dimensions consistent with source dossier",
           "music": "Original score code confirmed deterministic generated PCM using sine oscillators; no sample or external recording in score() function",
           "source_code": "src/artvision_bocklin_sixth_v100.py",
-          "limitations": "Exact historical source image hash documented, not redownloaded this cycle; no final territorial, audiovisual or native copyright clearance."
+          "limitations": "Exact historical source image hash documented, not redownloaded this cycle; no final territorial, audiovisual or native copyright clearance.",
+          "official_commercial_use_terms": "https://www.smb.museum/en/open-science/use/",
+          "official_terms_observation": "Museum states that illustrations designated public domain may be shared, adapted and used commercially. Commons faithful reproduction PDM; artist died 1901. Territory-specific exceptions and full asset review not independently certified."
         }
       },
       "latest_private_preflight": {
@@ -138,9 +140,23 @@
         "caption_sha256": "50fdff06b3a48d0559535f3b2b120040a9b19cf564bb437d19ba1cf68118b1a3",
         "cover_1080x1920": true,
         "cover_visual_review": true,
-        "cover_uploaded_to_meta": false,
+        "cover_uploaded_to_meta": true,
         "full_listening_verified": false,
         "continuous_playback_verified": false
+      },
+      "private_cover_caption_readback": {
+        "run": 46751104404,
+        "job": 143014163610,
+        "status": "PRIVATE_COVER_VERIFIED",
+        "cover_visual_match": true,
+        "existing_description_matches_kit": true,
+        "private_assets_verified": true,
+        "temporary_handoff_removed": true,
+        "cover_sha256": "c3812d6542f2eae3ecadaae22aaf64e2f282d9e2c42e986ecab3c1d6f44f982d",
+        "caption_sha256": "50fdff06b3a48d0559535f3b2b120040a9b19cf564bb437d19ba1cf68118b1a3",
+        "published": false,
+        "schedule_writes": 0,
+        "release_eligible": false
       }
     },
     {
