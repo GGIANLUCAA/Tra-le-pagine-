@@ -219,7 +219,8 @@
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "Untold Stories — Alexander Nakarada",
         "source_master_unchanged": true,
-        "release_eligible": false
+        "release_eligible": false,
+        "latest_readback": "2026-12-01 21:49 CET: no repaired private output found, push workflow result unavailable; do not retry blindly"
       }
     },
     {
@@ -253,7 +254,8 @@
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "A Kind Of Hope — Scott Buckley",
         "source_master_unchanged": true,
-        "release_eligible": false
+        "release_eligible": false,
+        "latest_readback": "2026-12-01 21:49 CET: no repaired private output found, push workflow result unavailable; do not retry blindly"
       }
     }
   ],
@@ -370,7 +372,139 @@
       "source": "queue/artvision-audio-prepublication-batch-20261201-receipts.json",
       "release": "HOLD_FINAL_RIGHTS_FULL_REVIEW_NATIVE_COPYRIGHT",
       "scheduled": false
+    },
+    {
+      "work": "puvis",
+      "title": "The Poor Fisherman",
+      "artist": "Pierre Puvis de Chavannes",
+      "sha256": "6c67530ea8bcfcfe8f18d4f33f5ab0754f9c6a36ced250b5cefe5257a821bae0",
+      "bytes": 9495565,
+      "music_title": "Cylinder One",
+      "music_artist": "Chris Zabriskie",
+      "private_readback_verified": true,
+      "technical_pass": true,
+      "source": "queue/artvision-audio-prepublication-batch2-20261201-receipts.json",
+      "release": "HOLD_FINAL_RIGHTS_FULL_REVIEW_NATIVE_COPYRIGHT",
+      "scheduled": false
+    },
+    {
+      "work": "monet",
+      "title": "The Red Kerchief",
+      "artist": "Claude Monet",
+      "sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab",
+      "bytes": 9775365,
+      "music_title": "Cylinder Six",
+      "music_artist": "Chris Zabriskie",
+      "private_readback_verified": true,
+      "technical_pass": true,
+      "source": "queue/artvision-audio-prepublication-batch2-20261201-receipts.json",
+      "release": "HOLD_FINAL_RIGHTS_FULL_REVIEW_NATIVE_COPYRIGHT",
+      "scheduled": false
+    },
+    {
+      "work": "breton",
+      "title": "The Tired Gleaner",
+      "artist": "Jules Breton",
+      "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
+      "bytes": 3786460,
+      "music_title": "Simple Ballad",
+      "music_artist": "Alexander Nakarada",
+      "private_readback_verified": true,
+      "technical_pass": true,
+      "source": "queue/artvision-audio-prepublication-batch2-20261201-receipts.json",
+      "release": "HOLD_FINAL_RIGHTS_FULL_REVIEW_NATIVE_COPYRIGHT",
+      "scheduled": false
     }
   ],
-  "reserve_note": "Four additional existing Cinema candidates, actual independent R2 readback SHA verified, not additional daily schedule. Ahinora excluded from this reserve count: 99.7 MB exceeds current 90 MiB staging limit. Respect any active music quarantine and separate The Nightmare by Daumier from Fuseli by artist and work ID."
+  "reserve_note": "Seven reserve candidates independently byte-and-SHA verified in private R2; Ahinora verified artifact only, not counted; separate Daumier and Fuseli The Nightmare by artist and ID. Never infer release clearance.",
+  "first_review_group": {
+    "status": "EXACT_REVIEW_PACK_AVAILABLE_NOT_PUBLICATION_APPROVED",
+    "source": "queue/artvision-audio-prepublication-editorial-kit-20261201.json",
+    "run_id": 46708206895,
+    "artifact_id": 15520571288,
+    "artifact_not_expired_verified": true,
+    "sha256": "356a8071b13db8f4522ba717cb4e006bb38d275f75b2dfdc089c3aef8b94d255",
+    "items": [
+      {
+        "work": "couture",
+        "title": "Pierrot in Criminal Court",
+        "export_sha256": "16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef",
+        "cover_sha256": "50f806dbcfc7463f4a14ea2c4a9ac9ab9c8c5988a8f071eae890d1a0504cb446",
+        "artwork_source": "https://www.clevelandart.org/art/1980.250",
+        "artwork_rights_review": "CMA_OBJECT_OPEN_ACCESS_RECHECKED",
+        "caption_ready_for_review": true,
+        "full_listening_verified": false,
+        "native_scan": false
+      },
+      {
+        "work": "daumier",
+        "title": "The Nightmare",
+        "export_sha256": "35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676",
+        "cover_sha256": "4370da4acdb89e9e92b75fd062a47445410455eb16e8a84e1dab57072fb6102f",
+        "artwork_source": "https://www.clevelandart.org/art/1929.874",
+        "artwork_rights_review": "CMA_OBJECT_OPEN_ACCESS_RECHECKED",
+        "caption_ready_for_review": true,
+        "full_listening_verified": false,
+        "native_scan": false
+      },
+      {
+        "work": "eakins",
+        "title": "The Biglin Brothers Turning the Stake",
+        "export_sha256": "4a4a005e24e59ba0208e95b672535ff357c81741609eddfae7323ca64577df1c",
+        "cover_sha256": "eb84fadb9c87591a101261d2e8c8b6f65c08e34971d0d8e228e9065bba43e1ea",
+        "artwork_source": "https://www.clevelandart.org/art/1927.1984",
+        "artwork_rights_review": "CMA_OBJECT_OPEN_ACCESS_RECHECKED",
+        "caption_ready_for_review": true,
+        "full_listening_verified": false,
+        "native_scan": false
+      },
+      {
+        "work": "bresdin",
+        "title": "The Enchanted House",
+        "export_sha256": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142",
+        "cover_sha256": "9e8f5ac79722f8d01700a1b84376da24b15eb24b0041dfb0d3f6267014d362ff",
+        "artwork_source": "https://www.clevelandart.org/art/1945.350",
+        "artwork_rights_review": "CMA_OBJECT_OPEN_ACCESS_RECHECKED",
+        "caption_ready_for_review": true,
+        "full_listening_verified": false,
+        "native_scan": false
+      },
+      {
+        "work": "ahinora",
+        "title": "Ahinora",
+        "export_sha256": "8257b00919d22db5d78889ab21e24f9ef3c8b310246195725d44e9cbd3814a52",
+        "cover_sha256": "6c93aa3e6054df1a956dc32f6a23e778be4f1d099858aae962584791aa58a55b",
+        "artwork_source": "https://www.artgallerykazanlak.com/en/exhibitions/ahinora/",
+        "artwork_rights_review": "SOURCE_PHOTO_CC_BY_3_RECHECKED; TERRITORY_REVIEW_PENDING",
+        "caption_ready_for_review": true,
+        "full_listening_verified": false,
+        "native_scan": false
+      }
+    ],
+    "proposed_order_for_next_available_daily_slots": [
+      "couture",
+      "eakins",
+      "bresdin",
+      "daumier"
+    ],
+    "rationale": "Four CMA Open Access candidates with ready caption, cover and traceable music; alternate subject/tempo. Review exact exports, verify current music quarantine and fresh native duplicate inventory. This is a substitute order for blocked earlier slots, not a confirmed schedule; no requirement to publish merely to reach quota."
+  },
+  "last_facebook_readback": {
+    "checked_at": "2026-12-01T21:49:21+01:00",
+    "new_batch_published": 2,
+    "items": [
+      {
+        "work": "Ingres Antiochus and Stratonice",
+        "permalink": "https://www.facebook.com/reel/1704696367943016/",
+        "published": true
+      },
+      {
+        "work": "Glaucus and Nydia",
+        "permalink": "https://www.facebook.com/reel/1805798980723328/",
+        "published": true
+      }
+    ],
+    "cordelia": "HOLD_VOICE_SPECIFIC_RESTRICTIONS_AND_NATIVE_AI_DISCLOSURE",
+    "next10_scheduled": 0
+  }
 }
