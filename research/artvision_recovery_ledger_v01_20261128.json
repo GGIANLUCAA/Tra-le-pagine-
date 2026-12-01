@@ -388,7 +388,81 @@
           "duration_s": 113.35,
           "decode": "PASS historical job log independently retrieved this cycle",
           "audio_identical": "true in actual historical job log",
-          "current_bytes_rechecked": false
+          "current_bytes_rechecked": true,
+          "current_review_20261201": {
+            "archive_sha256": "85abf38fdba6afde5ccb74b6a261ccdf11219ae8a026c669f53355d80cc37a54",
+            "archive_members": 8,
+            "mp4_sha256": "2af1d47544edf5cbdb07f2daa3926930508aebe94ecc15db032572aa5ee12918",
+            "source_photo_sha256": "252d902543c094515cb337875eeaf973f4c7ae361d52cbf2bdf66312bd4557a2",
+            "aac_adts_sha256": "1af5b28d958b395bd5c1781d96e46972788ec46f15ff03baf7428aac82a00749",
+            "aac_matches_historical_v156": true,
+            "full_decode": "PASS",
+            "duration_s": 113.35,
+            "dimensions": [
+              720,
+              1280
+            ],
+            "fps": 20,
+            "lufs_i": -25.24,
+            "true_peak_dbtp": -5.85,
+            "lra": 4.5,
+            "frames_inspected_s": [
+              0,
+              1,
+              3,
+              5,
+              6.8,
+              7,
+              7.2,
+              10,
+              20,
+              40,
+              65,
+              79.25,
+              82.2,
+              85.15,
+              87.25,
+              100,
+              106.5,
+              110,
+              113.1
+            ],
+            "contact_sha256": "80679b43c7c6a61d33a49dd0e7c2777a680caa26629212c1147da0d31fd60fcf",
+            "cover_sha256": "62aa0bbbb837b495c8779778274a6518641e714be06e5d662d47b279cb0d93ba",
+            "observations": [
+              {
+                "time": "0–6.8s",
+                "result": "Framed painting with black neutral surround, title and artist at top, small incremental zoom; painting occupies limited central space. Deliberate Museum opening; retention effect unmeasured."
+              },
+              {
+                "time": "6.8–7.0s",
+                "result": "Abrupt change from real framed whole painting to unframed crop of seated woman, corroborating documented V164R1 target; do not duplicate existing revision."
+              },
+              {
+                "time": "79.25–85.15s",
+                "result": "Candles dominate, crucifix not readily identifiable in sampled frames; same issue documented in V156; 87.25s wider bow reveals adjacent object."
+              },
+              {
+                "time": "106.5–113.1s",
+                "result": "Real framed artwork and same title/artist, no black-only ending in samples."
+              },
+              {
+                "time": "cover",
+                "result": "Actual JPEG inspected; framed painting and accurate displayed title/artist/year, large neutral area; no clipped glyph visible; not a new cover."
+              },
+              {
+                "time": "audio",
+                "result": "Integrated -25.24 LUFS, below current reference; AAC is identical to archived V156. Actual listening and voice-only level not evaluated; do not infer poor intelligibility or authorize normalization."
+              }
+            ],
+            "social": "English private draft includes source and photo credit, lacks hashtags; not publication-ready.",
+            "captions": "No separate SRT in 8-member outer archive; presence of captions in any other package not assessed.",
+            "rights": "Source and photo hash confirmed; dossier explicitly requires commercial/territorial and artistic review before ANY distribution. Do not expose master or source photo.",
+            "decision": "Preserve original V164 and historical R1; no new render. Recover R1 if accessible, compare exact AAC and opening; rights and listening remain HOLD.",
+            "paid_calls": 0,
+            "main_modified": false,
+            "master_modified": false
+          }
         },
         "revision": {
           "version": "V164R1",
@@ -1323,5 +1397,28 @@
     "rendered": false,
     "main_modified": false,
     "published": false
+  },
+  "rule_source_delta_20261201": {
+    "status": "RULE_SOURCE_REVIEW_REQUIRED",
+    "guard_blob": "308089c7af308e85a86c7ff8a0f3a5a39864784d",
+    "changes": [
+      {
+        "path": "AGENTS.md",
+        "old": "69aa2c720d57e7d559cba2869d5ab3a80762095b",
+        "current": "51625a14e4c03044607ff0f6cc4691076eff778d",
+        "removed_lines": 0,
+        "meaning": "Authorized private R2 handoff, no mandatory manual import; preserve gates."
+      },
+      {
+        "path": "docs/REGOLE_ATTIVE.md",
+        "old": "79402379d2461d338e49d09cf66f70d33d8a417d",
+        "current": "abf87082c2fabcb3514d0e67de57ffafac99730b",
+        "removed_lines": 0,
+        "meaning": "Future music choices guided by historical Apify benchmark, only lawful recording, no copying or causal inference; specific Canal in Autumn repaired hash b0ca722154682aaca57e32429b52a8abfb28b3ab2b848544361d74ed1d125abd accepted for listening only; no blanket approval."
+      }
+    ],
+    "other_sources_unchanged": 3,
+    "interpretation": "Additive, no direct conflict identified. No automatic repin. Diagnostic read-only review and evidence logging only.",
+    "production_authorized": false
   }
 }
