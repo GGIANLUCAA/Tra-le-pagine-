@@ -88,13 +88,22 @@ def normalize(report):
     return {"source_commit":source,"rules":rules,"records":records}
 
 def prior_snapshot(raw,run):
-    if raw.get("schema")!=1 or raw.get("run_id")!=run or raw.get("dispatch")!=0 or raw.get("paid_posts")!=0:
+    if raw.get("schema")!=1 or raw.get("run_id")!=run or any(raw.get(k)!=0 for k in ("dispatch","paid_posts","production_writes","new_ai_calls")):
         raise ValueError("PRIOR_MEMORY_INVALID")
     current=raw["current"]
     if digest(current)!=raw["current_sha256"]:
         raise ValueError("PRIOR_MEMORY_HASH_MISMATCH")
-    if len(current["records"])>MAX_ROWS or not HEX.fullmatch(current["rules"]) or not HEX.fullmatch(current["source_commit"]):
+    if not isinstance(current["records"],dict) or len(current["records"])>MAX_ROWS or not HEX.fullmatch(current["rules"]) or not HEX.fullmatch(current["source_commit"]):
         raise ValueError("PRIOR_MEMORY_LIMIT")
+    for key,entry in current["records"].items():
+        safe_string(key)
+        if not isinstance(entry,dict) or entry.get("kind") not in {"work","workflow"}:
+            raise ValueError("PRIOR_ENTRY_INVALID")
+        safe_string(entry.get("result"))
+        if entry["kind"]=="workflow" and (not key.startswith("workflow:") or key[9:] not in ALLOWED or type(entry.get("run")) is not int):
+            raise ValueError("PRIOR_WORKFLOW_INVALID")
+        if entry["kind"]=="work" and (not key.startswith("work:") or entry["result"] not in WORK_STATES):
+            raise ValueError("PRIOR_WORK_INVALID")
     return current
 
 def compare(old,new):
@@ -116,16 +125,18 @@ def selftest():
     by={x["key"]:x["transition"] for x in compare(old,new)}
     assert by=={"a":"UNCHANGED","b":"CHANGED","c":"NOT_OBSERVED_NOW","d":"NEW"}
     assert compare(old,{**new,"rules":"d"*64})[0]["transition"]=="RULES_CHANGED_REVIEW"
-    p={"schema":1,"run_id":42,"dispatch":0,"paid_posts":0,"current":old,"current_sha256":digest(old)}
-    assert prior_snapshot(p,42)==old
-    for bad in [{**p,"current_sha256":"bad"},{**p,"run_id":43},{**p,"dispatch":1}]:
+    verified={"source_commit":"a"*40,"rules":"b"*64,"records":{"work:Test":{"kind":"work","result":"PRIVATE_HOLD_NO_RELEASE"}}}
+    p={"schema":1,"run_id":42,"dispatch":0,"paid_posts":0,"production_writes":0,"new_ai_calls":0,"current":verified,"current_sha256":digest(verified)}
+    assert prior_snapshot(p,42)==verified
+    invalid={**verified,"records":{"workflow:unknown":{"kind":"workflow","run":1,"result":"WAIT"}}}
+    for bad in [{**p,"current_sha256":"bad"},{**p,"run_id":43},{**p,"dispatch":1},{**p,"production_writes":1},{**p,"current":invalid,"current_sha256":digest(invalid)}]:
         try:
             prior_snapshot(bad,42);raise AssertionError("invalid memory accepted")
         except ValueError:pass
     try:
         normalize({"schema":1,"dispatch":1});raise AssertionError("unsafe report accepted")
     except ValueError:pass
-    print("CROSS_RUN_MEMORY_OFFLINE_OK: 7 checks")
+    print("CROSS_RUN_MEMORY_OFFLINE_OK: 9 checks")
 
 def run(kind,previous):
     selftest()
