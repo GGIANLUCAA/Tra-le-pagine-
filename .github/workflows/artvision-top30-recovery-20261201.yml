@@ -1,0 +1,77 @@
+name: ArtVision - top 30 corrected media route and recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/artvision-top30-recovery-20261201.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        chunk: [0,1,2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit existing public catalog copies, no rerender
+        env:
+          CHUNK: ${{ matrix.chunk }}
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -u - <<'PY'
+          import os,json,hashlib,tempfile,subprocess
+          from pathlib import Path
+          from urllib.request import Request,build_opener
+          from urllib.parse import urlparse,quote
+          from urllib.error import HTTPError
+          from tools.meta_page_auth_v3 import NoRedirect
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          items=json.load(open("research/artvision-top30-audit-20261201.json"))["items"]
+          chunk=int(os.environ["CHUNK"])
+          for x in items:
+              if (x["rank"]-1)//10!=chunk:continue
+              if x["release"]=="EXCLUDE_FROM_NEW_PUBLICATION":
+                  print("MEDIA_SKIP",json.dumps({"rank":x["rank"],"reason":"ALREADY_PUBLISHED"}));continue
+              source=x.get("source")
+              if not source:
+                  print("MEDIA_HOLD",json.dumps({"rank":x["rank"],"reason":"PRIVATE_ARTIFACT_SEPARATE_RECOVERY"}));continue
+              url="https://video-library-studio.600led.workers.dev/download/"+quote(x["key"],safe="")
+              u=urlparse(url)
+              if u.scheme!="https" or u.hostname!="video-library-studio.600led.workers.dev" or not u.path.startswith("/download/") or u.query or u.fragment:
+                  print("MEDIA_HOLD",json.dumps({"rank":x["rank"],"reason":"SOURCE_URL_HOLD"}));continue
+              try:
+                  with tempfile.TemporaryDirectory() as td:
+                      p=Path(td)/"candidate.mp4"
+                      h=hashlib.sha256();n=0
+                      with build_opener(NoRedirect()).open(Request(url,headers={"User-Agent":"ArtVisionAudit/1.0","Accept":"video/mp4,application/octet-stream"}),timeout=45) as r,p.open("wb") as w:
+                          if r.status!=200:raise ValueError("UNEXPECTED_STATUS")
+                          ct=r.headers.get("Content-Type","")
+                          if not ct.lower().startswith(("video/mp4","application/octet-stream")):raise ValueError("NOT_MP4_RESPONSE")
+                          while True:
+                              b=r.read(1024*1024)
+                              if not b:break
+                              n+=len(b)
+                              if n>100*1024*1024:raise ValueError("SIZE_LIMIT")
+                              h.update(b);w.write(b)
+                      a=analyze_media(p)
+                      # sample exact frames only for later human visual review, not editorial certification
+                      times=[0,1,3,5,7,max(0,a["duration"]-1)]
+                      frame_results=[]
+                      for t in times:
+                          cmd=["ffmpeg","-v","error","-ss",str(t),"-i",str(p),"-frames:v","1","-vf","scale=160:-2","-f","rawvideo","-pix_fmt","gray","-"]
+                          res=subprocess.run(cmd,capture_output=True,timeout=30)
+                          frame_results.append({"t":t,"decoded":res.returncode==0 and bool(res.stdout),"sha256":hashlib.sha256(res.stdout).hexdigest() if res.stdout else None})
+                      print("MEDIA_RESULT",json.dumps({"rank":x["rank"],"sha256":h.hexdigest(),"bytes":n,"catalog_bytes_match":n==source["bytes"],"technical":a,"frame_samples":frame_results,"artistic_review":"PENDING","rights":"PENDING","publication":"HOLD"}),flush=True)
+              except HTTPError as e:
+                  print("MEDIA_HOLD",json.dumps({"rank":x["rank"],"reason":"HTTP_"+str(e.code),"route":"download"}),flush=True)
+              except Exception as e:
+                  print("MEDIA_HOLD",json.dumps({"rank":x["rank"],"reason":type(e).__name__}),flush=True)
+          print("MEDIA_READONLY_DONE",chunk)
+          PY
