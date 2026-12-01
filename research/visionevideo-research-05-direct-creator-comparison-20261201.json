@@ -4,11 +4,11 @@
   "source": "vidIQ TikTok profile videos, three direct creator queries",
   "credits": {
     "profile_queries": 15,
-    "video_analysis_submitted": 20,
     "total_this_cycle": 35,
     "previous_cycles": 25,
     "cumulative_submitted": 60,
-    "remaining_balance_not_verified": true
+    "remaining_balance_not_verified": true,
+    "video_analysis_completed": 20
   },
   "records": [
     {
@@ -435,7 +435,32 @@
   "analysis": {
     "bymuseum": "5 recent non-pinned single artwork narrations 117–128s; compare Ghirlandaio and Alma-Tadema posted same calendar date; rounded counts 3000/10700; exact publication age not established.",
     "artrelit": "4 non-pinned 14s artist showcases 724–2600 plays, 5 84–93s art stories 227–628 plays; tiny selected recent sample, duration and subject confounded; no causal claim.",
-    "doom_lore": "Mostly general history/mystery rather than fine art; only 3 painting-related recent examples; manuscript 1.8M not equivalent to painting narrative; do not aggregate with direct competitors."
+    "doom_lore": "Mostly general history/mystery rather than fine art; only 3 painting-related recent examples; manuscript 1.8M not equivalent to painting narrative; do not aggregate with direct competitors.",
+    "matched_pair": {
+      "views_ratio_approx": 3.566666666666667,
+      "likes_per_1000_plays": [
+        88.50467289719627,
+        61
+      ],
+      "saves_per_1000_plays": [
+        12.242990654205606,
+        5.666666666666667
+      ],
+      "shares_per_1000_plays": [
+        2.6168224299065423,
+        1.6666666666666667
+      ],
+      "shared": [
+        "Slow pan/zoom",
+        "Immediate narration",
+        "White lower-third captions",
+        "Original artwork detail/full view",
+        "Music below voice",
+        "Reflective narrative ending then commercial pitch"
+      ],
+      "hypothesis": "Conflict and reversal in first 7 seconds vs visual feature reframed as tenderness; test in own matched cohorts. Both coherent; no demonstrated cause of view difference.",
+      "caution": "Same calendar date not same exposure; rounded views and no exact age or traffic mix; ratios per play not unique viewers."
+    }
   },
   "limits": [
     "Rounded counts from provider; fresh snapshots not final performance",
@@ -447,7 +472,64 @@
     {
       "id": "job_0ff95897-a169-47e9-a8d3-b466d09173c2",
       "video": "7713747733378567444",
-      "status": "inprogress"
+      "status": "completed",
+      "analysis": {
+        "source": "vidIQ audiovisual scene analysis; not independently viewed by assistant",
+        "duration_seconds": 128.086,
+        "opening": {
+          "seconds_0_3": "Vertical crop with princess, infant basket and carriers; slow upward drift; deep narrator states Pharaoh's decree.",
+          "seconds_3_7": "Slow reframing toward infant and princess's gaze; introduces contradiction that daughter protects child."
+        },
+        "timeline": [
+          [
+            "0–18s",
+            "Principal figures and basket, slow drift"
+          ],
+          [
+            "18–29s",
+            "Full artwork in vertical frame, brief line art"
+          ],
+          [
+            "29–50s",
+            "Infant basket, carriers and river detail"
+          ],
+          [
+            "50–74s",
+            "Princess, attendants, infant and litter"
+          ],
+          [
+            "74–96s",
+            "Closer basket, then gaze and feather fans"
+          ],
+          [
+            "96–107s",
+            "Lotus decorations and ribbons"
+          ],
+          [
+            "107–117s",
+            "Wider procession; reflective question"
+          ],
+          [
+            "117–127s",
+            "Commercial room mockup and reproduction pitch"
+          ]
+        ],
+        "voice": "Low, solemn, theatrical, measured pauses",
+        "music": "Low orchestral ambient under voice; exact recording/levels not verified",
+        "captions": "Bold white lower third phrase-aligned",
+        "ending": "Reflective question on who saved Moses, then commercial CTA",
+        "transferable": [
+          "Concrete contradiction in first 7s",
+          "Use authentic detail as visual evidence for narration",
+          "Alternate full artwork and detail crops",
+          "Reflective narrative payoff before ending"
+        ],
+        "limits": [
+          "Provider analysis only, no independent full review",
+          "Biblical narrative should be identified as such; historical factual claims require source verification",
+          "No causality, exact audio license, retention or monetization evidence"
+        ]
+      }
     },
     {
       "id": "job_4b384400-8247-49b6-8229-876c453661a5",
