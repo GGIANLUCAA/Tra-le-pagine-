@@ -198,7 +198,7 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Verify exact artwork and sound recording rights; preserve master if valid.",
+      "next": "Use corrected export, update music credit, complete full artistic listening and final rights then exact native copyright. No further audio repair absent a specific defect.",
       "private_stage": {
         "status": "VERIFIED",
         "source": "Authenticated R2 source GET; verified SHA256 and byte count; content-addressed private PUT and independent exact SHA256 readback. Private domains disabled; no Meta writes.",
@@ -214,7 +214,7 @@
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
       },
       "audio_repair_preparation": {
-        "status": "CONFIRMED_DEPENDENCY_FIX_COMMITTED_AWAITING_RUN_RESULT",
+        "status": "PRIVATE_STAGE_VERIFIED_REVIEW_ONLY",
         "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "Untold Stories — Alexander Nakarada",
@@ -241,7 +241,26 @@
           "verified_outputs": 0,
           "meta_writes": 0
         },
-        "dependency_fix_commit": "566d161790e3085ca74cbde95feef0453d458fe1"
+        "dependency_fix_commit": "566d161790e3085ca74cbde95feef0453d458fe1",
+        "result": {
+          "run": 46746283010,
+          "job": 142996810171,
+          "receipt_artifact": 15541985389,
+          "export_sha256": "bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c",
+          "bytes": 10678864,
+          "full_decode": true,
+          "encoded_video_unchanged": true,
+          "video_stream_sha256": "33baa346211acf70c095803b58f11fd1c9453ef3338df933776af699879b663a",
+          "lufs": -14.78,
+          "peak": -2.48,
+          "duration": 53.083333,
+          "private_readback_verified": true,
+          "audio_gate": "PASS",
+          "music": "Untold Stories — Alexander Nakarada",
+          "music_sha256": "803f6d75a235c527326b16e2ea2e7f961bdc144f087b4839975cca40edb46fea",
+          "full_listening": false,
+          "release_eligible": false
+        }
       }
     },
     {
@@ -254,7 +273,7 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Verify music and artwork license; preserve master if valid.",
+      "next": "Retry only Turner, retain Wright corrected export. Record actual metrics before gate and bounded adjustment rather than blindly repeating.",
       "private_stage": {
         "status": "VERIFIED",
         "source": "Authenticated R2 source GET; verified SHA256 and byte count; content-addressed private PUT and independent exact SHA256 readback. Private domains disabled; no Meta writes.",
@@ -270,7 +289,7 @@
         "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
       },
       "audio_repair_preparation": {
-        "status": "CONFIRMED_DEPENDENCY_FIX_COMMITTED_AWAITING_RUN_RESULT",
+        "status": "OUTPUT_AUDIO_QA_HOLD",
         "commit": "842399c66830b6b142c3a004d78beb070ec367aa",
         "workflow": ".github/workflows/artvision-turner-wright-audio-private-20261201.yml",
         "replacement": "A Kind Of Hope — Scott Buckley",
@@ -297,7 +316,17 @@
           "verified_outputs": 0,
           "meta_writes": 0
         },
-        "dependency_fix_commit": "566d161790e3085ca74cbde95feef0453d458fe1"
+        "dependency_fix_commit": "566d161790e3085ca74cbde95feef0453d458fe1",
+        "result": {
+          "run": 46746283010,
+          "job": 142996810171,
+          "receipt_artifact": 15541985389,
+          "phase": "output_media_probe",
+          "reason": "NEW_AUDIO_QA",
+          "actual_measurements_not_logged": true,
+          "meta_writes": 0,
+          "release_eligible": false
+        }
       }
     }
   ],
