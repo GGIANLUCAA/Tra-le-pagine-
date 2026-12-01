@@ -1,0 +1,67 @@
+name: ArtVision - Bosch targeted audio headroom test
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-bosch-audio-headroom-test-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Produce separate test derivative with original video stream unchanged
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -u - <<'PY'
+          import json,hashlib,subprocess,tempfile
+          from pathlib import Path
+          from urllib.request import Request,build_opener
+          from urllib.parse import quote
+          from tools.meta_page_auth_v3 import NoRedirect
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          item=next(x for x in json.load(open("research/artvision-top30-audit-20261201.json"))["items"] if x["rank"]==16)
+          expected=item["recovery_audit"]["sha256"]
+          size=item["recovery_audit"]["bytes"]
+          assert item["key"]=="IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4"
+          assert item["proportionate_review"]["severity"]=="PRIORITY_AUDIO_HEADROOM"
+          assert 0<size<=100*1024*1024
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          def video_hash(p):
+              return subprocess.run(["ffmpeg","-v","error","-i",str(p),"-map","0:v:0","-c","copy","-f","hash","-hash","sha256","-"],check=True,capture_output=True,text=True,timeout=120).stdout.strip()
+          with tempfile.TemporaryDirectory() as td:
+              master=Path(td)/"original.mp4"
+              url="https://video-library-studio.600led.workers.dev/download/"+quote(item["key"],safe="")
+              with build_opener(NoRedirect()).open(Request(url,headers={"User-Agent":"ArtVisionAudit/1.0"}),timeout=45) as r:
+                  data=r.read(size+1)
+              assert len(data)==size and hashlib.sha256(data).hexdigest()==expected
+              master.write_bytes(data)
+              before=analyze_media(master)
+              assert before["full_decode"] and before["audio_present"] and before["peak"]>0
+              # Fixed gain only: no compression, no music replacement, no video re-encode.
+              # Extra 0.6 dB for AAC re-encoding uncertainty.
+              gain=round(-1.5-before["peak"]-0.6,2)
+              output=Path("output/bosch_headroom_test")
+              output.mkdir(parents=True,exist_ok=True)
+              derivative=output/"BOSCH_GIARDINO_DELLE_DELIZIE_AUDIO_HEADROOM_TEST.mp4"
+              subprocess.run(["ffmpeg","-v","error","-y","-i",str(master),"-map","0:v:0","-map","0:a:0","-c:v","copy","-af","volume="+str(gain)+"dB","-c:a","aac","-b:a","192k","-movflags","+faststart",str(derivative)],check=True,timeout=180)
+              after=analyze_media(derivative)
+              same_video=video_hash(master)==video_hash(derivative)
+              passed=same_video and after["full_decode"] and after["audio_present"] and after["peak"]<=-1.5 and abs(before["duration"]-after["duration"])<=0.1
+              result={"rank":16,"master_sha256":expected,"derivative_sha256":sha(derivative),"gain_db":gain,"original_encoded_video_identical":same_video,"before":before,"after":after,"technical_pass":passed,"artistic_listening":"PENDING","rights":"UNCHANGED_PENDING_VERIFICATION","publish_authorized":False,"original_modified":False}
+              (output/"comparison.json").write_text(json.dumps(result,indent=2)+"\n")
+              print("BOSCH_COMPARISON",json.dumps(result))
+              if not passed:raise SystemExit(1)
+          PY
+      - name: Retain private review candidate only
+        uses: actions/upload-artifact@v4
+        with:
+          name: BOSCH_AUDIO_HEADROOM_TEST_NOT_APPROVED
+          path: output/bosch_headroom_test/
+          retention-days: 7
+          if-no-files-found: error
