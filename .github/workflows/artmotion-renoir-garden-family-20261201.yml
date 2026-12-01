@@ -1,0 +1,122 @@
+name: ArtMotion - Renoir garden family first action
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-renoir-garden-family-20261201.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: vidu-chatgpt-gateway-single-provider-billable-post
+  cancel-in-progress: false
+jobs:
+  clip:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install pillow imageio-ffmpeg
+          python -m unittest discover -s tests -p test_vidu_project_gateway_v1.py
+      - name: Verify source and generate exactly one prepaid garden clip
+        run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, base64, time, subprocess, urllib.request, re
+          from PIL import Image
+          import imageio_ffmpeg
+          from src import vidu_project_gateway_v1 as g
+          root=pathlib.Path('output/artmotion_renoir_garden');root.mkdir(parents=True,exist_ok=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def dump(p,d):p.write_text(json.dumps(d,indent=2))
+          assert pathlib.Path('docs/ARTMOTION_VIDU_OWNER_MANDATE_20261201.md').is_file()
+          ff=imageio_ffmpeg.get_ffmpeg_exe()
+          subprocess.run([ff,'-version'],stdout=subprocess.DEVNULL,check=True)
+          import io
+          from PIL import ImageOps,ImageDraw
+          # Museum records explicitly marked public domain; exact IIIF identifiers visually reviewed.
+          records=[
+            ('flowers','Picking Flowers','https://www.nga.gov/artworks/52205-picking-flowers','https://api.nga.gov/iiif/0191f5a7-69f5-4e95-a9cf-11fa232f6db2/full/full/0/default.jpg','NGA Open Access public domain'),
+            ('oarsmen','Oarsmen at Chatou','https://www.nga.gov/artworks/39759-oarsmen-chatou','https://api.nga.gov/iiif/1153f2b7-bfe6-4159-8ca4-211ce86564b1/full/full/0/default.jpg','NGA Open Access public domain')]
+          def get(url,cap):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtMotion open access artwork research'}),timeout=45) as f:
+                  raw=f.read(cap+1)
+              if len(raw)>cap:raise ValueError('source too large')
+              return raw
+          d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/459109',2000000))
+          if d.get('objectID')!=459109 or d.get('title')!='Figures on the Beach' or 'Renoir' not in d.get('artistDisplayName','') or d.get('isPublicDomain') is not True:raise SystemExit('HOLD_BEACH_IDENTITY')
+          if not d['primaryImage'].startswith('https://images.metmuseum.org/'):raise SystemExit('HOLD_IMAGE_HOST')
+          records.append(('beach',d['title'],'https://www.metmuseum.org/art/collection/search/459109',d['primaryImage'],'Met Open Access public domain'))
+          manifest=[]; thumbnails=[]
+          for key,title,page,url,rights in records:
+              raw=get(url,60000000); im=Image.open(io.BytesIO(raw)).convert('RGB')
+              if min(im.size)<1000:raise SystemExit('HOLD_SOURCE_SIZE_'+key)
+              (root/(key+'_original.jpg')).write_bytes(raw)
+              manifest.append({'key':key,'title':title,'source_url':page,'image_url':url,'rights':rights,'sha256':sha(raw),'pixels':im.size})
+              thumbnails.append((title,ImageOps.contain(im,(420,340))))
+          dump(root/'FAMILY_SOURCES.json',manifest)
+          sheet=Image.new('RGB',(1260,375),(24,24,24));draw=ImageDraw.Draw(sheet)
+          for n,(title,im) in enumerate(thumbnails):
+              sheet.paste(im,(n*420+(420-im.width)//2,(340-im.height)//2));draw.text((n*420+8,345),title,fill='white')
+          sheet.save(root/'FAMILY_CONTACT.jpg',quality=92)
+          print('FAMILY_SOURCES_VERIFIED',len(manifest))
+          src=root/'flowers_original.jpg';original_sha=manifest[0]['sha256']
+          im=Image.open(src).convert('RGB')
+          # Original museum preview 1000x834: both figures occupy x~185–490, y~220–600.
+          # 9:16 crop from x~0.12, full canvas height, retaining both figures and flowers.
+          iw,ih=im.size
+          if not 1.15<iw/ih<1.25:raise SystemExit('HOLD_SOURCE_COMPOSITION')
+          left=round(iw*0.115);cw=round(ih*9/16);box=(left,0,left+cw,ih)
+          if cw<800 or box[2]>iw:raise SystemExit('HOLD_CROP_RESOLUTION')
+          im.crop(box).resize((1080,1920),Image.Resampling.LANCZOS).save(root/'SOURCE.jpg',quality=97,subsampling=0)
+          b=(root/'SOURCE.jpg').read_bytes()
+          if not 10000<=len(b)<9500000:raise SystemExit('HOLD_SOURCE_SIZE')
+          prompt="Bring this exact 1875 Renoir oil painting to life, retaining its original soft indistinct faces, loose green and blue daubs and rose-pink flowers. Begin from the supplied image. The man already bending toward the flowers gently extends his existing pointing gesture toward the blossoms; the woman follows the gesture with her gaze and gives a small natural nod. Their bodies remain in their original positions. Foreground blooms and midground leaves sway at different rates in a light breeze, distant vegetation remains soft and painterly. One clear progressive shared moment, not a repetitive loop. Preserve the actual painted marks on moving forms, original composition, light and hues; no additional detail, no new flowers or objects, no clean faces, no photorealism, no smoothing, no change of costume. Fixed viewpoint, no zoom, no cuts, no text, no audio. End with the gesture naturally settled."
+          plan={'series':'artmotion','title':'Picking Flowers','source_url':'https://www.nga.gov/artworks/52205-picking-flowers','family_id':'renoir-outdoor-life-v1','role':'shared gesture','predecessor_candidates':['Oarsmen at Chatou'],'successor_candidates':['Figures on the Beach'],'raccord':'green foliage to blue water, gentle continuous natural movement','family_source_hashes':[r['sha256'] for r in manifest],'original_sha256':original_sha,'crop_sha256':sha(b),'crop_box':box,'model':'viduq3-pro','resolution':'1080p','duration':5,'route':'/ent/v2/img2video','max_credits':120,'audio':False,'off_peak':False,'prompt':prompt,'authorization':'standing_prepaid_artmotion_owner_20261201','artistic_qa':'PENDING','rights':'NGA Open Access public domain'}
+          dump(root/'PLAN.json',plan)
+          fp=sha(json.dumps(plan,sort_keys=True).encode()); rid='artmotion-renoir-'+fp[:30]
+          if not any(r['type']=='metered' and r['remaining']>=120 for r in g.credit_rows()):raise SystemExit('HOLD_PREPAID_BALANCE')
+          ledger={'status':'reserved_before_paid_post','paid_post_count':0,'max_credits':120,'model':'viduq3-pro','seconds':5,'source_sha256':sha(b),'plan_sha256':fp,'authorization':'standing_prepaid_artmotion_owner_20261201','created_unix':int(time.time()),'color_reveal_first_second':False}
+          g.ledger_create(rid,ledger)
+          uri='data:image/jpeg;base64,'+base64.b64encode(b).decode()
+          body={'model':'viduq3-pro','images':[uri],'prompt':prompt,'duration':5,'resolution':'1080p','audio':False,'off_peak':False,'payload':rid}
+          try:reply=g.provider('/ent/v2/img2video',body,'POST',75)
+          except Exception as e:
+              ledger.update(status='submission_unknown_NO_PAID_RETRY',paid_post_count=1,exception_type=type(e).__name__);g.ledger_update(rid,ledger);raise SystemExit('HOLD_UNKNOWN_SUBMIT_NO_RETRY')
+          task=str(reply.get('task_id') or '')
+          ledger.update(status='accepted' if task else 'missing_task_id_NO_RETRY',paid_post_count=1,task_id=task,provider_reported_credits=reply.get('credits'));g.ledger_update(rid,ledger)
+          print('FLOWERS_SUBMITTED',task,'credits',reply.get('credits'))
+          if not re.fullmatch(r'[A-Za-z0-9_-]{8,120}',task) or type(reply.get('credits')) is not int or not 0<=reply['credits']<=120:raise SystemExit('HOLD_BILLING_OR_ID')
+          for _ in range(55):
+              time.sleep(8)
+              try:state=g.provider('/ent/v2/tasks/'+task+'/creations',timeout=30)
+              except Exception:continue
+              if state.get('state') in ('success','failed','cancelled'):break
+          else:
+              ledger['status']='pending_collect';g.ledger_update(rid,ledger);raise SystemExit('HOLD_PENDING_TASK_NO_RETRY')
+          if state.get('state')!='success':
+              ledger.update(status=state.get('state'),error_code=state.get('err_code'));g.ledger_update(rid,ledger);print('RENOIR_PROVIDER_FAILURE',state.get('err_code'));raise SystemExit('HOLD_PROVIDER_FAILURE')
+          url=state['creations'][0]['url']
+          if not url.startswith('https://'):raise SystemExit('HOLD_OUTPUT_URL')
+          p=root/'RENOIR_FLOWERS_ORIGINAL.mp4'
+          with urllib.request.urlopen(url,timeout=90) as f,p.open('wb') as o:
+              while chunk:=f.read(1048576):
+                  o.write(chunk)
+                  if o.tell()>100_000_000:raise SystemExit('HOLD_OUTPUT_SIZE')
+          subprocess.run([ff,'-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
+          ledger.update(status='video_collected',original_sha256=sha(p.read_bytes()),technical_decode='PASS',artistic_qa='PENDING');g.ledger_update(rid,ledger)
+          dump(root/'RESULT.json',{'task_id':task,'credits':reply['credits'],'sha256':ledger['original_sha256'],'status':'DECODE_PASS_ARTISTIC_REVIEW_PENDING'})
+          print('FLOWERS_COLLECTED',ledger['original_sha256'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_RENOIR_GARDEN_FAMILY
+          path: output/artmotion_renoir_garden/
+          retention-days: 90
