@@ -137,5 +137,54 @@
     "No scheduling or release approval inferred from this shortlist; keep separate from approved queue.",
     "No new spend, no credential change."
   ],
-  "scheduled_count": 0
+  "scheduled_count": 0,
+  "editorial_cadence": {
+    "minimum_target_per_day": 3,
+    "preferred_target_per_day": 4,
+    "timezone": "Europe/Rome",
+    "status": "PROPOSED_SLOTS_NOT_NATIVE_SCHEDULE",
+    "slots": [
+      {
+        "local_time": "2026-12-02T09:00:00+01:00",
+        "priority": 1
+      },
+      {
+        "local_time": "2026-12-02T13:00:00+01:00",
+        "priority": 2
+      },
+      {
+        "local_time": "2026-12-02T17:30:00+01:00",
+        "priority": 3
+      },
+      {
+        "local_time": "2026-12-02T21:00:00+01:00",
+        "priority": 4
+      },
+      {
+        "local_time": "2026-12-03T09:00:00+01:00",
+        "priority": 5
+      },
+      {
+        "local_time": "2026-12-03T13:00:00+01:00",
+        "priority": 6
+      },
+      {
+        "local_time": "2026-12-03T21:00:00+01:00",
+        "priority": 7
+      },
+      {
+        "local_time": "2026-12-04T09:00:00+01:00",
+        "priority": 8
+      },
+      {
+        "local_time": "2026-12-04T13:00:00+01:00",
+        "priority": 9
+      },
+      {
+        "local_time": "2026-12-04T21:00:00+01:00",
+        "priority": 10
+      }
+    ],
+    "policy": "Target only; maintain all release gates, recheck native calendar, no publishing merely to meet quota. Cordelia separately pending."
+  }
 }
