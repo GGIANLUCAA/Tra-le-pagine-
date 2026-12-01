@@ -1,0 +1,33 @@
+{
+  "schema": "vidu_project_gateway_v1",
+  "request_id": "artmotion-sorolla-opening-gen-20261201",
+  "mode": "generate",
+  "format": "artmotion",
+  "source": {
+    "artifact_run_id": 46706679412,
+    "artifact_name": "ARTMOTION_SOROLLA_OPENING_PLAN",
+    "asset_name": "SCENE01.jpg",
+    "sha256": "e52c8a8ded00878f7214b37ed5eaf47280dea5cce547dbaa28503c7d90589f8d",
+    "provenance_url": "https://commons.wikimedia.org/wiki/File:Joaqu%C3%ADn_Sorolla_y_Bastida_-_Strolling_along_the_Seashore_-_Google_Art_Project.jpg",
+    "assistant_reviewed": true,
+    "subject_reviewed_by_user": true
+  },
+  "clip": {
+    "model": "viduq2-pro-fast",
+    "resolution": "720p",
+    "seconds": 5,
+    "off_peak": false,
+    "audio": false,
+    "color_reveal_first_second": false,
+    "prompt": "Animate this exact oil painting of a woman walking by the sea. From the first frame her white dress and translucent train flow gently leftward in the sea breeze, the distant painted surf advances naturally, she takes a very small physically plausible step while keeping the straw hat securely in her existing hand and her face recognizable. Preserve the brushstrokes, original color palette, anatomy, composition and all existing objects. Stable fingers, no added people or objects, no photorealism, no sudden camera movement, no cuts. Subtle smooth tracking only, never reveal unpainted geometry."
+  },
+  "distribution": {
+    "github_public_preview": false
+  },
+  "spend": {
+    "approved_max_credits": 16,
+    "approved_plan_code": "A652B5B40AE0",
+    "authorization_phrase": "AUTORIZZO_16_CREDITI_VIDU",
+    "user_approved_this_exact_scene": true
+  }
+}
