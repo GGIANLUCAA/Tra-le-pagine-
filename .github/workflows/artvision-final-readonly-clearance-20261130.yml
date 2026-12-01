@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/artvision-final-readonly-clearance-20261130.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -13,42 +14,55 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m pip install --quiet requests
-      - name: Read subscription and native calendar; no external writes
+      - name: Reconcile complete native Facebook inventory, no external writes
         env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
           META_PAGE_ID: ${{ vars.META_PAGE_ID }}
           META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
         run: |
-          PYTHONPATH=tools python3 - <<'PY'
-          import os,json,requests,unicodedata,re
+          python3 - <<'PY'
+          import json,unicodedata,re
           from pathlib import Path
           from datetime import datetime,timezone
-          report={'checked_at':datetime.now(timezone.utc).isoformat(),'external_writes':0,'voice_plan':'UNKNOWN','calendar':'UNKNOWN','copyright_scan':'NOT_PERFORMED','release_eligible':False}
+          from tools.meta_page_auth_v3 import resolve_page_token,MetaAuthError,_pages,PAGE_ID
+          aliases={'Ingres':['antioch','stratonic','antioco','stratonice','196613'],'Cordelia':['cordelia','goneril','2013261'],'Glaucus':['glaucus','glauco','nydia','nidia','1977128']}
+          def norm(x):return ''.join(c for c in unicodedata.normalize('NFKD',str(x).lower()) if c.isalnum())
+          report={'checked_at':datetime.now(timezone.utc).isoformat(),'external_writes':0,'inventory':{},'copyright_scan_exact_export':'NOT_PERFORMED','release_eligible':False}
           try:
-              response=requests.get('https://api.elevenlabs.io/v1/user/subscription',headers={'xi-api-key':os.environ['ELEVENLABS_API_KEY']},timeout=20,allow_redirects=False)
-              if response.ok:
-                  j=response.json()
-                  tier=str(j.get('tier','')).lower()
-                  report['voice_plan']='CURRENT_KNOWN_PAID_TIER' if tier in {'starter','creator','pro','scale','business','enterprise'} else 'CURRENT_TIER_UNCONFIRMED'
-                  report['voice_plan_note']='Current subscription only; not proof of tier at synthesis or voice-specific rights.'
-              else: report['voice_plan']='HTTP_'+str(response.status_code)
-          except Exception: report['voice_plan']='READ_FAILED'
-          try:
-              from meta_page_auth_v3 import resolve_page_token,audit_calendar
-              v,t,_=resolve_page_token()
-              data=audit_calendar(v,t)
-              def norm(x):return ''.join(c for c in unicodedata.normalize('NFKD',str(x).lower()) if c.isalnum())
-              aliases={'Ingres':['antioch','stratonic'],'Cordelia':['cordelia','goneril','2013261'],'Glaucus':['glaucus','nydia','1977128']}
-              report['calendar']={edge:{'count':len(rows),'possible_matches':{k:sum(any(a in norm(row.get('message','')) for a in aa) for row in rows) for k,aa in aliases.items()}} for edge,rows in data.items()}
-              report['calendar_note']='Text match only; native Reel and draft reconciliation and exact hash remain mandatory.'
-          except Exception: report['calendar']='READ_FAILED'
+              v,t,auth=resolve_page_token()
+              report['auth']='VERIFIED'
+              report['auth_lifetime_warning']=any(x for row in (auth['user'],auth['page']) for k,x in row.items() if k.endswith('_warning'))
+              edges={'published_posts':'id,message,created_time','scheduled_posts':'id,message,scheduled_publish_time','video_reels':'id,title,description','videos':'id,title,description,published,status'}
+              for edge,fields in edges.items():
+                  try:
+                      rows=list(_pages(v,PAGE_ID+'/'+edge,t,fields))
+                      assert all(str(x.get('id','')) for x in rows)
+                      words=[norm(' '.join(str(x.get(k) or '') for k in ('message','title','description'))) for x in rows]
+                      result={'complete':True,'count':len(rows),'unidentified_text_count':sum(not x for x in words),'possible_matches':{k:sum(any(a in row for a in aa) for row in words) for k,aa in aliases.items()}}
+                      if edge=='videos':
+                          result['unpublished_returned']=sum(x.get('published') is False for x in rows)
+                          result['published_unknown']=sum(type(x.get('published')) is not bool for x in rows)
+                          result['copyright_status_exposed']=sum(isinstance(x.get('status'),dict) and isinstance(x['status'].get('copyright_check_status'),dict) for x in rows)
+                          result['copyright_matches_returned']=sum(isinstance(x.get('status'),dict) and (x['status'].get('copyright_check_status') or {}).get('matches_found') is True for x in rows)
+                      report['inventory'][edge]=result
+                  except MetaAuthError as e:
+                      code=str(e)
+                      report['inventory'][edge]={'complete':False,'reason':code if re.fullmatch(r'[A-Z0-9_]+',code) else 'READ_FAILED'}
+                  except Exception as e:
+                      report['inventory'][edge]={'complete':False,'reason':type(e).__name__}
+              report['matching_title_check_complete']=all(report['inventory'].get(edge,{}).get('complete') is True for edge in edges)
+              report['unresolved_identity_count']=sum(row.get('unidentified_text_count',0) for row in report['inventory'].values())
+              report['possible_matches_by_work']={k:sum(row.get('possible_matches',{}).get(k,0) for row in report['inventory'].values()) for k in aliases}
+              report['note']='Read-only title/alias screen; videos edge may not enumerate every private draft or unfinished session. No exact-byte copyright test and no ledger reconciliation inferred.'
+          except MetaAuthError as e:
+              code=str(e)
+              report['auth']=code if re.fullmatch(r'[A-Z0-9_]+',code) else 'AUTH_FAILED'
+          except Exception as e:report['auth']=type(e).__name__
           Path('clearance.json').write_text(json.dumps(report,indent=2))
-          print(json.dumps(report))
+          print(json.dumps(report),flush=True)
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: ARTVISION_30NOV_READONLY_CLEARANCE
+          name: ARTVISION_NATIVE_INVENTORY_READONLY
           path: clearance.json
           retention-days: 30
