@@ -1,0 +1,98 @@
+{
+  "format": "artmotion_pilot_v1",
+  "status": "HOLD_sources_bytes_subscription_quote_and_exact_scene_approval",
+  "publication_authorized": false,
+  "title": "Edgar Degas — Quando la danza prende vita",
+  "reference": {
+    "filename": "68586.mp4",
+    "duration": 67.766667,
+    "fps": 30,
+    "width": 360,
+    "height": 640,
+    "benchmark": "true painted subject movement, no camera-only substitute; faithful brushwork and anatomy"
+  },
+  "provider": {
+    "priority": "vidu_consumer_official_cli",
+    "candidate_model": "3.2",
+    "resolution": "1080p",
+    "schedule_mode": "claw_pass",
+    "fallback": "nopeak only after verified quote; no new purchases",
+    "balance_run": 46701651529,
+    "subscription_run": 46701859870,
+    "paid_submissions": 0
+  },
+  "shots": [
+    {
+      "id": "01",
+      "title": "Dancers Practicing at the Barre",
+      "source": "https://www.metmuseum.org/art/collection/search/436139",
+      "source_image": "https://images.metmuseum.org/CRDImages/ep/original/DT840.jpg",
+      "rights": "Met API isPublicDomain true; exact bytes not yet downloaded",
+      "seconds": 6,
+      "prompt": "Animate the two painted dancers with a very small controlled ballet stretch: the left dancer gently straightens her supporting knee while keeping her raised leg on the barre; the right dancer breathes and slightly shifts her shoulders. Soft tutu movement. Preserve the exact painted faces, brushwork, composition, proportions, barre and floor. Static camera. No photorealism, no extra limbs, no added dancers, no text."
+    },
+    {
+      "id": "02",
+      "title": "The Dance Class",
+      "source": "https://www.metmuseum.org/art/collection/search/438817",
+      "seconds": 7,
+      "action": "one rehearsal gesture, restrained secondary reactions; exact crop to be visually verified"
+    },
+    {
+      "id": "03",
+      "title": "The Dance Lesson",
+      "source": "https://www.nga.gov/artworks/93045-dance-lesson",
+      "seconds": 7,
+      "action": "small adjustment of sash by standing dancer; seated dancer lifts head slightly; preserve cello"
+    },
+    {
+      "id": "04",
+      "title": "Before the Ballet",
+      "source": "https://www.nga.gov/artworks/1158-ballet",
+      "seconds": 7,
+      "action": "foreground dancer adjusts slipper; other dancers maintain controlled poses"
+    },
+    {
+      "id": "05",
+      "title": "Three Dancers Resting",
+      "source": "https://www.nga.gov/artworks/66488-three-dancers-resting",
+      "seconds": 6,
+      "action": "subtle posture shift and breathing; preserve drawing texture"
+    },
+    {
+      "id": "06",
+      "title": "The Ballet",
+      "source": "https://www.nga.gov/artworks/165301-ballet",
+      "seconds": 7,
+      "action": "determine exact gesture only after visual source verification"
+    },
+    {
+      "id": "07",
+      "title": "Ballet Scene",
+      "source": "https://www.nga.gov/artworks/46491-ballet-scene",
+      "seconds": 7,
+      "action": "determine exact stage gesture only after visual source verification"
+    }
+  ],
+  "post": {
+    "title": "Edgar Degas — Quando la danza prende vita",
+    "caption": "Prima del sipario, il silenzio della sala prove. Edgar Degas osservava la danza anche nei suoi gesti più quotidiani: l'attesa, la fatica, la grazia. In questa interpretazione animata le sue opere tornano a muoversi, conservando il carattere della pittura originale. Animazioni realizzate con IA da riproduzioni museali di pubblico dominio. #EdgarDegas #ArteInMovimento #Impressionismo #Balletto #ArtVision #VisioneVideo",
+    "cover": "Original Dancers Practicing at the Barre crop preserving dancers and anatomy, short title Edgar Degas, subtitle Arte in movimento; no borrowed branding",
+    "music": "Instrumental piano and chamber strings, 3/4, no vocals; exact track license pending"
+  },
+  "qa": {
+    "required": [
+      "source SHA and provenance",
+      "duplicate catalog check",
+      "actual generated clip comparison to benchmark",
+      "anatomy and facial identity",
+      "brushwork and temporal consistency",
+      "native motion not fake zoom",
+      "music recording/composition/sync/platform/territory rights",
+      "decode full master, audio and cover",
+      "publication gate V3"
+    ],
+    "scores": null
+  },
+  "notes": "Editorial plan only. No final video, cover, verified audio, API quota result or paid request. No change to existing ArtVision formats."
+}
