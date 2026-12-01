@@ -1,0 +1,136 @@
+name: ArtMotion - scout museum paintings for clip bank
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-bank-scout-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  scout:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Recover real open-access museum images, no paid requests
+        run: |
+          python -u - <<'PY'
+          import json,urllib.request,urllib.parse,time,pathlib,hashlib,io
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('output/artmotion_scout');root.mkdir(parents=True,exist_ok=True)
+          # Theme and intended motion are editorial hypotheses, not a measured popularity rank.
+          targets=[
+          ('Renoir','By the Seashore','elegance','wind, seated figure and surf'),
+          ('Renoir','Two Young Girls at the Piano','intimacy','piano and subtle gestures'),
+          ('Renoir','In the Meadow','garden','flowers, breeze, subtle movement'),
+          ('Renoir','The Umbrellas','Paris','rain and umbrellas'),
+          ('Renoir','Luncheon of the Boating Party','social life','table gestures and breeze'),
+          ('Monet','Garden at Sainte-Adresse','coast','flags, sailboats and sunlight'),
+          ('Monet','Regatta at Sainte-Adresse','coast','sailing boats and reflections'),
+          ('Monet','Bridge over a Pond of Water Lilies','garden','water and leaves'),
+          ('Monet','Water Lilies','garden','ripples and light'),
+          ('Monet','The Artist’s Garden at Vétheuil','garden','flowers swaying in wind'),
+          ('Monet','The Beach at Sainte-Adresse','coast','wind and boats'),
+          ('Caillebotte','Paris Street; Rainy Day','Paris','umbrellas, footsteps, wet street'),
+          ('Caillebotte','The Floor Scrapers','work','coordinated strokes, stable anatomy'),
+          ('Pissarro','The Boulevard Montmartre on a Winter Morning','Paris','carriages and pedestrians'),
+          ('Pissarro','Rue de l’Épicerie, Rouen','city','market movement'),
+          ('Béraud','Paris','Paris','street life, hats, carriages'),
+          ('Tissot','The Gallery of H.M.S. Calcutta','elegance','breeze in dresses'),
+          ('Tissot','The Ball on Shipboard','elegance','subtle dance and fabrics'),
+          ('Tissot','The Shop Girl','elegance','gesture and door movement'),
+          ('Sargent','Lady with the Rose','portrait','gaze and fabric'),
+          ('Sargent','Mrs. Hugh Hammersley','portrait','breathing and fabric'),
+          ('Sargent','The Fountain, Villa Torlonia, Frascati, Italy','garden','fountain and light'),
+          ('Hassam','Celia Thaxter’s Garden','garden','flowers and sea breeze'),
+          ('Hassam','July Fourteenth, Rue Daunou','city','flags fluttering'),
+          ('Hassam','The Water Garden','garden','light and flowers'),
+          ('Manet','The Monet Family in Their Garden at Argenteuil','garden','garden and quiet gestures'),
+          ('Cassatt','Lydia Crocheting in the Garden at Marly','intimacy','crochet and garden breeze'),
+          ('Cassatt','The Tea','intimacy','tea, hands, gentle head turn'),
+          ('Sisley','The Bridge at Villeneuve-la-Garenne','river','water and foliage'),
+          ('Homer','The Gulf Stream','sea','waves and sail, restrained motion'),
+          ('Homer','Breezing Up','sea','sail and water'),
+          ('Turner','Venice, from the Porch of Madonna della Salute','Venice','boats and golden water'),
+          ('Turner','The Fighting Temeraire','sea','water, smoke, evening light'),
+          ('Van Gogh','Wheat Field with Cypresses','landscape','wind through wheat and trees'),
+          ('Van Gogh','The Flowering Orchard','garden','breeze and blossom'),
+          ('Bastien-Lepage','Joan of Arc','poetry','foliage and restrained movement'),
+          ('Sorolla','Clotilde','coast','cloth, sea and light'),
+          ('Sorolla','Sewing the Sail','coast','light, large sail and subtle gestures'),
+          ('Boldini','Portrait','elegance','dress and graceful movement'),
+          ('Waterhouse','The Lady of Shalott','myth','water and cloth'),
+          ('Waterhouse','The Crystal Ball','myth','glance and candlelight'),
+          ('Alma-Tadema','A Reading from Homer','antiquity','cloth and subtle gestures'),
+          ('Alma-Tadema','The Roses of Heliogabalus','antiquity','petal movement'),
+          ('Leighton','Flaming June','poetry','breathing and fabric'),
+          ('Leighton','The Garden of the Hesperides','myth','foliage and fabric'),
+          ('Klimt','The Kiss','romance','restrained cloth movement'),
+          ('Botticelli','Primavera','myth','flowers and fabric'),
+          ('Botticelli','The Birth of Venus','myth','wind and waves'),
+          ('Hokusai','Under the Wave off Kanagawa','waves','dynamic waves and boats'),
+          ('Hiroshige','Sudden Shower over Shin-Ōhashi Bridge','rain','rain and walking silhouettes')
+          ]
+          def get(url,cap):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtMotion open access source research/1.0'}),timeout=15) as f:
+                  b=f.read(cap+1)
+              if len(b)>cap:raise ValueError('size_cap')
+              return b
+          def js(url):return json.loads(get(url,4000000))
+          def norm(s):return ''.join(c for c in s.casefold() if c.isalnum())
+          records=[]; thumbs=[]; seen=set()
+          # Candidate search. For each match, verify artist, title, public-domain status and actual bytes.
+          # Broad title requests are discovery only; a non-exact title remains HOLD until visual/editorial review.
+          for artist,title,theme,motion in targets:
+              item={'artist_requested':artist,'title_requested':title,'theme':theme,'motion_hypothesis':motion,'status':'HOLD_NO_EXACT_SOURCE'}
+              try:
+                  q=urllib.parse.urlencode({'q':title,'limit':8,'fields':'id,title,artist_display,image_id,is_public_domain,artwork_type_title,date_display'})
+                  hits=js('https://api.artic.edu/api/v1/artworks/search?'+q).get('data',[])
+                  matches=[r for r in hits if norm(artist) in norm(r.get('artist_display') or '') and norm(title) in norm(r.get('title') or '') and r.get('is_public_domain') is True and r.get('image_id') and r.get('artwork_type_title') in ('Painting','Print','Drawing')]
+                  if matches:
+                      r=matches[0];key='aic-'+str(r['id'])
+                      if key in seen:raise ValueError('duplicate')
+                      url='https://www.artic.edu/iiif/2/'+r['image_id']+'/full/!3000,3000/0/default.jpg'
+                      b=get(url,25000000); im=Image.open(io.BytesIO(b));im.load()
+                      item.update(id=key,artist=r['artist_display'],title=r['title'],source_url='https://www.artic.edu/artworks/'+str(r['id']),image_url=url,rights='Art Institute of Chicago API is_public_domain=true',date=r.get('date_display'))
+                  else:
+                      q=urllib.parse.urlencode({'q':title,'hasImages':'true','title':'true'})
+                      ids=js('https://collectionapi.metmuseum.org/public/collection/v1/search?'+q).get('objectIDs') or []
+                      found=None
+                      for i in ids[:7]:
+                          r=js('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(i))
+                          if r.get('isPublicDomain') is True and norm(artist) in norm(r.get('artistDisplayName') or '') and norm(title) in norm(r.get('title') or '') and r.get('primaryImage'):
+                              found=r;break
+                      if not found:raise ValueError('no_exact_open_source')
+                      r=found;key='met-'+str(r['objectID'])
+                      if key in seen:raise ValueError('duplicate')
+                      url=r['primaryImage']
+                      if not url.startswith('https://images.metmuseum.org/'):raise ValueError('source_host')
+                      b=get(url,30000000);im=Image.open(io.BytesIO(b));im.load()
+                      item.update(id=key,artist=r['artistDisplayName'],title=r['title'],source_url=r['objectURL'],image_url=url,rights='Met API isPublicDomain=true',date=r.get('objectDate'))
+                  if min(im.size)<750:raise ValueError('resolution')
+                  seen.add(key);(root/(key+'.jpg')).write_bytes(b)
+                  item.update(sha256=hashlib.sha256(b).hexdigest(),pixels=im.size,status='SOURCE_BYTES_VERIFIED_EDITORIAL_REVIEW_PENDING')
+                  thumbs.append((key,item['title'],ImageOps.contain(im.convert('RGB'),(280,320))))
+                  print('SOURCE_OK',key,item['title'],im.size)
+              except Exception as e:
+                  item['error']=type(e).__name__+': '+str(e)[:100];print('SOURCE_HOLD',artist,title,item['error'])
+              records.append(item)
+              (root/'INDEX.json').write_text(json.dumps(records,ensure_ascii=False,indent=2))
+              time.sleep(.25)
+          for page in range((len(thumbs)+11)//12):
+              group=thumbs[page*12:(page+1)*12];s=Image.new('RGB',(1120,360*((len(group)+3)//4)),(25,25,25));d=ImageDraw.Draw(s)
+              for i,(key,title,im) in enumerate(group):
+                  x=i%4*280;y=i//4*360;s.paste(im,(x+(280-im.width)//2,y+(320-im.height)//2));d.text((x+4,y+322),key,fill='white');d.text((x+4,y+338),title[:35].encode('ascii','replace').decode(),fill='white')
+              s.save(root/f'CONTACT_{page+1:02}.jpg',quality=90)
+          print('SCOUT_TOTAL',len(targets),'SOURCE_VERIFIED',len(thumbs),'PAID_POSTS',0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_SCOUT_50_PAINTINGS
+          path: output/artmotion_scout/
+          retention-days: 90
