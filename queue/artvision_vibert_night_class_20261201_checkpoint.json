@@ -7,7 +7,7 @@
   "museum": "Cleveland Museum of Art",
   "object_id": "1980.292",
   "variant": "cinema_standard",
-  "status": "PRODUCTION_WORKFLOW_COMMITTED_EXECUTION_UNVERIFIED",
+  "status": "RENDERED_TECH_QA_DOCUMENTED_PRIVATE_REVIEW_HOLD",
   "source": "https://www.clevelandart.org/art/1980.292",
   "owner_request": "Produce one new video from zero and publish on Facebook only if all release gates pass",
   "publication_authorized_conditionally": true,
@@ -23,7 +23,16 @@
     "archive_track_id": 34,
     "sha256": "164707acc66a814bbc6cbad2ae684e67a5160156144cc62e2f19a7e3dcbba502",
     "license": "CC BY 4.0",
-    "status": "PRIVATE_REVIEW_ONLY_REVALIDATE_RIGHTS_AND_LISTENING"
+    "status": "HOLD_AUTHORSHIP_AND_RECORDING_LICENSE_RECONCILIATION",
+    "source_recording_sha256_verified": true,
+    "source_catalog_title": "A Moment's Reflection (2:02) Hs",
+    "embedded_composer": "HUGH SHAW",
+    "embedded_isrc": "QM-QFZ-15-00017",
+    "catalog_artist_previous": "Jason Shaw",
+    "source_catalog": "https://mail.audionautix.com/free-music/soundtrack",
+    "generic_license_terms": "https://audionautix.com/creative-commons-music",
+    "guest_composer_exception_reference": "https://audionautix.com/about-jason.php",
+    "rights_note": "Generic catalog license and exact track listing corroborated, but embedded composer differs from existing credit. Do not claim exact composer/recording clearance or send to Meta until reconciled. Preserve original; audio-only replacement if rights remain unresolved."
   },
   "notes": "Original museum CC0 and exact identity to verify live. No new TTS or music download. Compare other existing recordings, no claim of audio artistic clearance. Final Meta writes forbidden until required evidence exists.",
   "workflow": {
@@ -31,14 +40,62 @@
     "commit": "ccccb74a66e13e700d77346b4a098644692d2a2e",
     "trigger": "push main exact workflow path, first attempt only, shared heavy-render concurrency",
     "expected_artifact": "ARTVISION_VIBERT_1980_292_PRIVATE_CANDIDATE_V1",
-    "run_id": null,
-    "execution_verified": false
+    "run_id": 46582025780,
+    "execution_verified": true,
+    "job_id": 142418689088,
+    "conclusion": "success",
+    "artifact_id": 15454948951,
+    "artifact_sha256": "9f674fb12dd9eb380487425c50eb598116980d09af329bd8d44e5c3d9fe26303",
+    "artifact_expires_at": "2026-12-08T05:20:19Z",
+    "artifact_crc_pass": true
   },
-  "next_gate": "VERIFY_EXISTING_WORKFLOW_RUN_AND_EXACT_ARTIFACT_NO_REDISPATCH",
+  "next_gate": "RESOLVE_EXACT_MUSIC_ATTRIBUTION_AND_RIGHTS_THEN_FULL_LISTENING_AND_NATIVE_PRIVATE_SCAN",
   "release_blockers": [
-    "live duplicate and source results pending verified workflow receipt",
-    "actual full MP4, opening/ending and full audio listening unverified",
-    "exact export music rights and Meta native copyright gate pending",
-    "cover and post readback, site playback, final release and schedule pending"
-  ]
+    "music composer credit mismatch (Hugh Shaw embedded tag vs Jason Shaw existing catalog) and guest-composer exception",
+    "full listening and continuous visual review",
+    "final cover/year/credit verification",
+    "native private Meta copyright scan, release gate, calendar and site readback"
+  ],
+  "source_preflight": {
+    "status": "PASS_EXACT_MUSEUM_IDENTITY_CC0",
+    "source_url": "https://openaccess-cdn.clevelandart.org/1980.292/1980.292_print.jpg",
+    "width": 2527,
+    "height": 3400,
+    "sha256": "8696db164ef86b14d5be69437aa3642f5ee142d114afd4a5b81d2f49560564f6",
+    "duplicate_preflight": "PASSED_IN_WORKFLOW",
+    "source_page_rechecked": "https://www.clevelandart.org/art/1980.292"
+  },
+  "mp4": {
+    "sha256": "96d7c39790399b30f5df889a872091a9d6541a0620010be746da7b4c33c0c5c1",
+    "bytes": 13341438,
+    "width": 1080,
+    "height": 1920,
+    "duration_seconds": 42,
+    "fps": 30,
+    "android_sha256": "7ddf00d0f51bc4885288be22ea6deabb8c79333c3c70868ce442eda09947c246",
+    "android_bytes": 3833907
+  },
+  "qa": {
+    "full_ffmpeg_decode": "PASS_INDEPENDENT_EXACT_MASTER",
+    "sha256": "PASS_INDEPENDENT_MASTER_AND_ANDROID",
+    "audio_present": true,
+    "lufs": -15.52,
+    "true_peak_dbtp": -2.65,
+    "lra": 2.9,
+    "opening_quiet_seconds": 0,
+    "longest_quiet_seconds": 0,
+    "measurement_source": "original workflow QA.json, verified artifact SHA",
+    "visual_sample_review": "CONTACT_SHEET_AND_COVER_INSPECTED; authentic dark scene, title readable, closing whole painting held nine seconds, possible pacing review; no full-speed visual certification",
+    "full_listening_verified": false,
+    "continuous_playback_visual_review_verified": false
+  },
+  "cover": {
+    "sha256": "7ff323536be8a39039c9242a95a5e32e8a05c135e056d7b9b4d49be772a80174",
+    "width": 1080,
+    "height": 1920,
+    "visual_sample": "title and artist legible, no year shown; final cover check pending"
+  },
+  "site_verified": false,
+  "platform_copyright_scan": false,
+  "full_listening_verified": false
 }
