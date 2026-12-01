@@ -1,0 +1,86 @@
+name: Meta | reconcile accepted Ingres schedule without another upload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-ingres-schedule-readback-20261201.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-page-1510949542095441-finalize-batch
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm exact scheduled item from current Meta records
+        run: |
+          python3 - <<'PY'
+          import json,re,os,time
+          from pathlib import Path
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_worker_v3 import digest,immutable_values
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_gate_v3 import PAGE,timestamp,calendar_gate
+          from tools.artvision_private_r2_stage_v1 import API,require
+          work="jean-auguste-dominique-ingres-antiochus-and-stratonice-1838"
+          sha="d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881"
+          api=API(os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"].strip())
+          require(api.metadata("domains/managed").get("enabled") is False and api.metadata("domains/custom").get("domains")==[],"BUCKET_PRIVACY")
+          st,raw=api.request("objects/facebook-staging/kits/20261201/ingres/"+sha+"/publication-manifest.json",limit=65536)
+          assert st==200
+          m=json.loads(raw);ledger=D1Ledger(load_client());job=ledger.load(work)
+          assert job["state"]=="FINISH_ACK" and job["fingerprint"]==digest(immutable_values(m)) and ledger.owns_page(work,job["fingerprint"])
+          vid=str(job["video"]);assert vid.isdecimal()
+          reader=NativeRead.connect()
+          out={"work":"ingres","requested_time":m["scheduled_at"],"schedule_verified":False,"meta_writes":0}
+          row=reader.get(vid,"id,from,published,status,title,description")
+          assert str(row.get("id"))==vid and str(row.get("from",{}).get("id"))==PAGE
+          status=row.get("status",{});pub=status.get("publishing_phase",{});copy=status.get("copyright_check_status",{})
+          out["native_video_state"]=status.get("video_status");out["native_publish_status"]=pub.get("publish_status");out["native_copyright_no_match"]=copy.get("status")=="complete" and copy.get("matches_found") is False
+          out["native_title_match"]=row.get("title")==m["title"]
+          out["native_description_match"]=row.get("description")==m["caption"]
+          rows=reader.edge("scheduled_posts","id,message,scheduled_publish_time,attachments{target},permalink_url")
+          out["calendar_count"]=len(rows);matches=[]
+          for x in rows:
+              if timestamp(x["scheduled_publish_time"])!=timestamp(m["scheduled_at"]) or x.get("message")!=m["caption"]:continue
+              targets=[str(a.get("target",{}).get("id","")) for a in x.get("attachments",{}).get("data",[])]
+              link=x.get("permalink_url","")
+              linked=vid in targets or bool(re.search(r"/reel/"+re.escape(vid)+r"(?:/|$|\?)",link))
+              # Post permalink/attachment must explicitly identify the exact video.
+              out["matching_slot_caption"]=True;out["attachment_identity_match"]=linked
+              if not linked:
+                  try:
+                      details=reader.get(str(x["id"]),"id,object_id,permalink_url")
+                      linked=str(details.get("object_id",""))==vid or bool(re.search(r"/reel/"+re.escape(vid)+r"(?:/|$|\?)",details.get("permalink_url","")))
+                      out["object_or_permalink_identity_match"]=linked
+                  except Exception:out["object_or_permalink_identity_match"]=False
+              if linked:matches.append(dict(work_id=work,video_id=vid,post_id=str(x["id"]),scheduled_at=x["scheduled_publish_time"]))
+          if calendar_gate(dict(work_id=work,video_id=vid,scheduled_at=m["scheduled_at"]),matches,True)["decision"]=="PASS" and out["native_title_match"] and out["native_description_match"] and out["native_copyright_no_match"]:
+              result=ledger.advance(work,"FINISH_ACK","SCHEDULE_CONFIRMED",post=matches[0]["post_id"])
+              assert result["state"]=="SCHEDULE_CONFIRMED" and ledger.release_page(work,job["fingerprint"])
+              out["schedule_verified"]=True
+          else:
+              out["blocker"]="NATIVE_EXACT_ID_OR_METADATA_UNCONFIRMED"
+          print("INGRES_READBACK",json.dumps(out),flush=True)
+          Path("readback.json").write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: INGRES_NATIVE_SCHEDULE_READBACK
+          path: readback.json
+          if-no-files-found: ignore
