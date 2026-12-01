@@ -1,0 +1,997 @@
+{
+  "schema": "artvision-benchmark-music-priority-v1",
+  "date": "2026-12-01",
+  "source": {
+    "path": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+    "blob_sha": "8b11b2e22b0cf3d262785f471b41492caeb8e92b",
+    "run": 46055047444,
+    "job": 140695373128,
+    "total": {
+      "pages": 14,
+      "reels": 450,
+      "named": 214,
+      "unique_tracks": 85,
+      "missing": 86,
+      "original_label": 150
+    }
+  },
+  "catalog": {
+    "path": "research/artvision-music-candidate-registry-v2-20261130.json",
+    "blob_sha": "e1cf7c6ce2da7c89cae6aa39d39d245b77afcf49"
+  },
+  "selection_order": [
+    "Compare artwork and format; use benchmark references with comparable duration and context, not duration alone as proof of format.",
+    "Prioritize repeated multi-page evidence; small samples are exploratory; no causal music effect inferred.",
+    "Search official exact recording/artist and permitted commercial synchronization, monetization, platform and territory terms first; title-only leads never imply identity.",
+    "If exact music unavailable or inappropriate, use official licensed alternatives only after actual musical comparison/listening and document reference and reason; avoid repeated artist/track.",
+    "No competitor audio extraction, generic licensing assumptions, automatic authorization or fallback. Check native copyright on exact export."
+  ],
+  "rows": [
+    {
+      "label": "Sylvie Vartan · La Maritza",
+      "artist": "Sylvie Vartan",
+      "title": "La Maritza",
+      "observed_reels": 80,
+      "pages": {
+        "ExplicandoPinturas": 62,
+        "Old History01": 2,
+        "Art Beyond Time": 2,
+        "Mas Alla del Lienzo": 11,
+        "Art History Explained": 2,
+        "Hidden Stories of Paintings": 1
+      },
+      "median_views": 251500,
+      "median_duration_seconds": 70.6165,
+      "source_example": "https://facebook.com/reel/1731656897851444/",
+      "evidence_class": "REPEATED_MULTI_PAGE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Herbert Rehbein · The World We Knew (Over and Over)",
+      "artist": "Herbert Rehbein",
+      "title": "The World We Knew (Over and Over)",
+      "observed_reels": 18,
+      "pages": {
+        "ExplicandoPinturas": 15,
+        "Old History01": 3
+      },
+      "median_views": 180000,
+      "median_duration_seconds": 51.4055,
+      "source_example": "https://facebook.com/reel/863220659682291/",
+      "evidence_class": "REPEATED_MULTI_PAGE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Secret Garden · Adagio",
+      "artist": "Secret Garden",
+      "title": "Adagio",
+      "observed_reels": 13,
+      "pages": {
+        "ExplicandoPinturas": 11,
+        "Mas Alla del Lienzo": 2
+      },
+      "median_views": 86000,
+      "median_duration_seconds": 74.542,
+      "source_example": "https://facebook.com/reel/1491588446316927/",
+      "evidence_class": "REPEATED_MULTI_PAGE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Hekla · Silfurofinn",
+      "artist": "Hekla",
+      "title": "Silfurofinn",
+      "observed_reels": 4,
+      "pages": {
+        "ExplicandoPinturas": 4
+      },
+      "median_views": 167500,
+      "median_duration_seconds": 91.441,
+      "source_example": "https://facebook.com/reel/989840146985866/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Inaban · Los Mil Colores",
+      "artist": "Inaban",
+      "title": "Los Mil Colores",
+      "observed_reels": 4,
+      "pages": {
+        "Old History01": 4
+      },
+      "median_views": 93050,
+      "median_duration_seconds": 14.9735,
+      "source_example": "https://facebook.com/reel/3777332292423465/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Hugh Sung · Beethoven Fur Elise",
+      "artist": "Hugh Sung",
+      "title": "Beethoven Fur Elise",
+      "observed_reels": 3,
+      "pages": {
+        "Art Beyond Time": 3
+      },
+      "median_views": 62000,
+      "median_duration_seconds": 20.85,
+      "source_example": "https://facebook.com/reel/4139706886335893/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Dhruv Goel · The Nature Of Memories",
+      "artist": "Dhruv Goel",
+      "title": "The Nature Of Memories",
+      "observed_reels": 2,
+      "pages": {
+        "Art Beyond Time": 2
+      },
+      "median_views": 43250,
+      "median_duration_seconds": 13.722000000000001,
+      "source_example": "https://facebook.com/reel/4530535800545205/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Armando Trovajoli · L'amore dice Ciao (Main Titles) (Remastered)",
+      "artist": "Armando Trovajoli",
+      "title": "L'amore dice Ciao (Main Titles) (Remastered)",
+      "observed_reels": 2,
+      "pages": {
+        "Old History01": 2
+      },
+      "median_views": 7100,
+      "median_duration_seconds": 14.701,
+      "source_example": "https://facebook.com/reel/2716576725405098/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Mike Block · Beethoven Symphony No. 5",
+      "artist": "Mike Block",
+      "title": "Beethoven Symphony No. 5",
+      "observed_reels": 3,
+      "pages": {
+        "Art Beyond Time": 3
+      },
+      "median_views": 6400,
+      "median_duration_seconds": 12.6,
+      "source_example": "https://facebook.com/reel/2620158768433604/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Ljova and the Kontraband · Fragile Rowan",
+      "artist": "Ljova and the Kontraband",
+      "title": "Fragile Rowan",
+      "observed_reels": 2,
+      "pages": {
+        "Art Beyond Time": 2
+      },
+      "median_views": 3650,
+      "median_duration_seconds": 16.729,
+      "source_example": "https://facebook.com/reel/4732797467045861/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [
+        "candidate-19"
+      ],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Scott Dugdale · Moments Emotional",
+      "artist": "Scott Dugdale",
+      "title": "Moments Emotional",
+      "observed_reels": 4,
+      "pages": {
+        "Art Beyond Time": 4
+      },
+      "median_views": 1058.5,
+      "median_duration_seconds": 19.2835,
+      "source_example": "https://facebook.com/reel/1705017217946748/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Mike Block · Swan Lake Waltz",
+      "artist": "Mike Block",
+      "title": "Swan Lake Waltz",
+      "observed_reels": 2,
+      "pages": {
+        "Tell me Everything": 2
+      },
+      "median_views": 867,
+      "median_duration_seconds": 29.975,
+      "source_example": "https://facebook.com/reel/1676220790828726/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Vendredi sur Mer · Écoute Chérie",
+      "artist": "Vendredi sur Mer",
+      "title": "Écoute Chérie",
+      "observed_reels": 2,
+      "pages": {
+        "Tell me Everything": 2
+      },
+      "median_views": 228.5,
+      "median_duration_seconds": 30.8835,
+      "source_example": "https://facebook.com/reel/1622118666224437/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Daria Novo · Endless Hope",
+      "artist": "Daria Novo",
+      "title": "Endless Hope",
+      "observed_reels": 2,
+      "pages": {
+        "Tell me Everything": 2
+      },
+      "median_views": 216.5,
+      "median_duration_seconds": 80.0335,
+      "source_example": "https://facebook.com/reel/3575685895938877/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Mike Block · Bach 3-5 Bourees",
+      "artist": "Mike Block",
+      "title": "Bach 3-5 Bourees",
+      "observed_reels": 2,
+      "pages": {
+        "Art History Explained": 2
+      },
+      "median_views": 61,
+      "median_duration_seconds": 51.257999999999996,
+      "source_example": "https://facebook.com/reel/1353389816838746/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Azam Ali · Celestial Invocation",
+      "artist": "Azam Ali",
+      "title": "Celestial Invocation",
+      "observed_reels": 2,
+      "pages": {
+        "Art History Explained": 2
+      },
+      "median_views": 57,
+      "median_duration_seconds": 84.2995,
+      "source_example": "https://facebook.com/reel/1503368364708226/",
+      "evidence_class": "REPEATED_SMALL_SAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [
+        "candidate-20"
+      ],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Abby Posner · Reflect And Rise",
+      "artist": "Abby Posner",
+      "title": "Reflect And Rise",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 423000,
+      "median_duration_seconds": 25.8,
+      "source_example": "https://facebook.com/reel/2377790702990967/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Nicholas Britell · Succession (Main Title Theme)",
+      "artist": "Nicholas Britell",
+      "title": "Succession (Main Title Theme)",
+      "observed_reels": 1,
+      "pages": {
+        "Old History01": 1
+      },
+      "median_views": 255000,
+      "median_duration_seconds": 14.533,
+      "source_example": "https://facebook.com/reel/1659632319216496/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "BronzeAndMedals · ARE YOU",
+      "artist": "BronzeAndMedals",
+      "title": "ARE YOU",
+      "observed_reels": 1,
+      "pages": {
+        "Old History01": 1
+      },
+      "median_views": 223000,
+      "median_duration_seconds": 15.701,
+      "source_example": "https://facebook.com/reel/986708297359454/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "James Newton Howard · The Hanging Tree",
+      "artist": "James Newton Howard",
+      "title": "The Hanging Tree",
+      "observed_reels": 1,
+      "pages": {
+        "Old History01": 1
+      },
+      "median_views": 209000,
+      "median_duration_seconds": 22.5,
+      "source_example": "https://facebook.com/reel/963149083125896/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Danger Twins · Thing of Beauty",
+      "artist": "Danger Twins",
+      "title": "Thing of Beauty",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 157000,
+      "median_duration_seconds": 37.933,
+      "source_example": "https://facebook.com/reel/1857000885360667/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Secession Studios · Demise of a Nation",
+      "artist": "Secession Studios",
+      "title": "Demise of a Nation",
+      "observed_reels": 1,
+      "pages": {
+        "Old History01": 1
+      },
+      "median_views": 119000,
+      "median_duration_seconds": 15.534,
+      "source_example": "https://facebook.com/reel/1855744285878316/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Ed Sheeran · All of the Stars",
+      "artist": "Ed Sheeran",
+      "title": "All of the Stars",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 94000,
+      "median_duration_seconds": 26.4,
+      "source_example": "https://facebook.com/reel/3025444687805117/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Nikolaus Harnoncourt · Symphony No. 5 - Beethoven",
+      "artist": "Nikolaus Harnoncourt",
+      "title": "Symphony No. 5 - Beethoven",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 73000,
+      "median_duration_seconds": 27.5,
+      "source_example": "https://facebook.com/reel/1653493912824419/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Mike Block · Barber Of Seville",
+      "artist": "Mike Block",
+      "title": "Barber Of Seville",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 70000,
+      "median_duration_seconds": 20.567,
+      "source_example": "https://facebook.com/reel/1390885029327575/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Company Money · I Love You More (feat. Lowen) (Instrumental)",
+      "artist": "Company Money",
+      "title": "I Love You More (feat. Lowen) (Instrumental)",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 67000,
+      "median_duration_seconds": 36.533,
+      "source_example": "https://facebook.com/reel/1450337593292025/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Lana Del Rey · Salvatore",
+      "artist": "Lana Del Rey",
+      "title": "Salvatore",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 47000,
+      "median_duration_seconds": 45.667,
+      "source_example": "https://facebook.com/reel/2041917043163155/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Róisín Murphy · Ramalama (Bang Bang)",
+      "artist": "Róisín Murphy",
+      "title": "Ramalama (Bang Bang)",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 47000,
+      "median_duration_seconds": 38.067,
+      "source_example": "https://facebook.com/reel/3063202657352745/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Symphonic Planet · Don't Say Goodbye",
+      "artist": "Symphonic Planet",
+      "title": "Don't Say Goodbye",
+      "observed_reels": 1,
+      "pages": {
+        "Art Beyond Time": 1
+      },
+      "median_views": 46000,
+      "median_duration_seconds": 11.076,
+      "source_example": "https://facebook.com/reel/1174996658340527/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Mardan Band · Paris in Lake",
+      "artist": "Mardan Band",
+      "title": "Paris in Lake",
+      "observed_reels": 1,
+      "pages": {
+        "Old History01": 1
+      },
+      "median_views": 37000,
+      "median_duration_seconds": 15,
+      "source_example": "https://facebook.com/reel/4538463619739443/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Max Richter · Richter: On the Nature of Daylight",
+      "artist": "Max Richter",
+      "title": "Richter: On the Nature of Daylight",
+      "observed_reels": 1,
+      "pages": {
+        "ExplicandoPinturas": 1
+      },
+      "median_views": 30000,
+      "median_duration_seconds": 51.127,
+      "source_example": "https://facebook.com/reel/1594152849103673/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Tom Jones · She's A Lady",
+      "artist": "Tom Jones",
+      "title": "She's A Lady",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 14000,
+      "median_duration_seconds": 43.433,
+      "source_example": "https://facebook.com/reel/1368834788436707/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "The Stranglers · Golden Brown (Slowed Down Version)",
+      "artist": "The Stranglers",
+      "title": "Golden Brown (Slowed Down Version)",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 11000,
+      "median_duration_seconds": 91.4,
+      "source_example": "https://facebook.com/reel/2045645012813719/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "MELODERS · Ruslan Life (Mave Version)",
+      "artist": "MELODERS",
+      "title": "Ruslan Life (Mave Version)",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 10000,
+      "median_duration_seconds": 102.4,
+      "source_example": "https://facebook.com/reel/1850491679617454/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Joel Sunny · Luminary",
+      "artist": "Joel Sunny",
+      "title": "Luminary",
+      "observed_reels": 1,
+      "pages": {
+        "Old History01": 1
+      },
+      "median_views": 9100,
+      "median_duration_seconds": 13.966,
+      "source_example": "https://facebook.com/reel/1707343810722598/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Gautier Capuçon · La foule",
+      "artist": "Gautier Capuçon",
+      "title": "La foule",
+      "observed_reels": 1,
+      "pages": {
+        "Old History01": 1
+      },
+      "median_views": 8900,
+      "median_duration_seconds": 17.109,
+      "source_example": "https://facebook.com/reel/2095534717821537/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "YAD Oud · Love Story (Arabic Version)",
+      "artist": "YAD Oud",
+      "title": "Love Story (Arabic Version)",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 7700,
+      "median_duration_seconds": 38.6,
+      "source_example": "https://facebook.com/reel/981111057989500/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Roxette · It Must Have Been Love (From the Film \"Pretty Woman\")",
+      "artist": "Roxette",
+      "title": "It Must Have Been Love (From the Film \"Pretty Woman\")",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 5600,
+      "median_duration_seconds": 44.8,
+      "source_example": "https://facebook.com/reel/1455418213388755/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Global Genius · Goof Town",
+      "artist": "Global Genius",
+      "title": "Goof Town",
+      "observed_reels": 1,
+      "pages": {
+        "Art Beyond Time": 1
+      },
+      "median_views": 5400,
+      "median_duration_seconds": 14.72,
+      "source_example": "https://facebook.com/reel/1491585399550684/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Sebastian Plano · Prelude to a Soul",
+      "artist": "Sebastian Plano",
+      "title": "Prelude to a Soul",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 5400,
+      "median_duration_seconds": 41.433,
+      "source_example": "https://facebook.com/reel/1451772006415902/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Shangó Dely · Rumba De Los Olivos (feat. Julian Olivares)",
+      "artist": "Shangó Dely",
+      "title": "Rumba De Los Olivos (feat. Julian Olivares)",
+      "observed_reels": 1,
+      "pages": {
+        "Art Beyond Time": 1
+      },
+      "median_views": 5100,
+      "median_duration_seconds": 23.638,
+      "source_example": "https://facebook.com/reel/2535713450250742/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Enya · Caribbean Blue (2009 Remaster)",
+      "artist": "Enya",
+      "title": "Caribbean Blue (2009 Remaster)",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 5000,
+      "median_duration_seconds": 19.733,
+      "source_example": "https://facebook.com/reel/2566517807193761/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Kavinsky · Nightcall",
+      "artist": "Kavinsky",
+      "title": "Nightcall",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 4400,
+      "median_duration_seconds": 60.7,
+      "source_example": "https://facebook.com/reel/4751523558499964/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Vprod Music · Calm",
+      "artist": "Vprod Music",
+      "title": "Calm",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 4300,
+      "median_duration_seconds": 15,
+      "source_example": "https://facebook.com/reel/2099205140763467/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Ellie Goulding · Love Me Like You Do (From \"Fifty Shades Of Grey\")",
+      "artist": "Ellie Goulding",
+      "title": "Love Me Like You Do (From \"Fifty Shades Of Grey\")",
+      "observed_reels": 1,
+      "pages": {
+        "Tell me Everything": 1
+      },
+      "median_views": 3200,
+      "median_duration_seconds": 62.967,
+      "source_example": "https://facebook.com/reel/1740681984727045/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Nicholas Britell · End Credits - \"Action That\"",
+      "artist": "Nicholas Britell",
+      "title": "End Credits - \"Action That\"",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 3200,
+      "median_duration_seconds": 14.285,
+      "source_example": "https://facebook.com/reel/970273242508786/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Mike Block (Producer) · I'm Rich And Famous / 모두가 원하는거_ (feat. DIA)",
+      "artist": "Mike Block (Producer)",
+      "title": "I'm Rich And Famous / 모두가 원하는거_ (feat. DIA)",
+      "observed_reels": 1,
+      "pages": {
+        "Art Beyond Time": 1
+      },
+      "median_views": 3100,
+      "median_duration_seconds": 16.81,
+      "source_example": "https://facebook.com/reel/1370273438399150/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Chilløut · Extraordinary Moment",
+      "artist": "Chilløut",
+      "title": "Extraordinary Moment",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 2800,
+      "median_duration_seconds": 11.8,
+      "source_example": "https://facebook.com/reel/1561317462685865/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Soft Blade · Yugoslavskiy Groove",
+      "artist": "Soft Blade",
+      "title": "Yugoslavskiy Groove",
+      "observed_reels": 1,
+      "pages": {
+        "Mas Alla del Lienzo": 1
+      },
+      "median_views": 2100,
+      "median_duration_seconds": 61.626,
+      "source_example": "https://facebook.com/reel/2361349008021357/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    },
+    {
+      "label": "Tony Dark Eyes · Ritual (Instrumental)",
+      "artist": "Tony Dark Eyes",
+      "title": "Ritual (Instrumental)",
+      "observed_reels": 1,
+      "pages": {
+        "Art Beyond Time": 1
+      },
+      "median_views": 2000,
+      "median_duration_seconds": 20.967,
+      "source_example": "https://facebook.com/reel/1479512230263381/",
+      "evidence_class": "SINGLE_EXAMPLE",
+      "exact_label_candidates": [],
+      "title_only_leads": [],
+      "recording_identity_verified": false,
+      "license_verified": false,
+      "publication_authorized": false,
+      "status": "REFERENCE_ONLY_RIGHTS_HOLD"
+    }
+  ],
+  "limitations": [
+    "Only TRACK records recovered in source, not all 85 labels; counts reflect public cumulative views at historical observation, not controlled uplift.",
+    "No actual music listening or license validation of competitor recordings in this index.",
+    "Exact title/artist label matches are discovery leads only, not recording identity. No new Apify calls."
+  ]
+}
