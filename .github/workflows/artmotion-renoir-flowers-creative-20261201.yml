@@ -31,6 +31,7 @@ jobs:
           run-id: 46741642913
           name: ARTMOTION_RENOIR_GARDEN_FAMILY
           path: originals
+      # Recovery of run 46746535855: failed at ledger_create before provider POST; same request ID, ledger absent. Never retry a paid submission.
       - name: Verify source and generate exactly one prepaid creative clip
         run: |
           python -u - <<'PY'
@@ -63,6 +64,7 @@ jobs:
           fp=sha(json.dumps(plan,sort_keys=True).encode()); rid='artmotion-flowers-creative-'+fp[:25]
           if not any(r['type']=='metered' and r['remaining']>=16 for r in g.credit_rows()):raise SystemExit('HOLD_PREPAID_BALANCE')
           ledger={'status':'reserved_before_paid_post','paid_post_count':0,'max_credits':16,'model':'viduq2-pro-fast','seconds':5,'source_sha256':sha(b),'plan_sha256':fp,'authorization':'standing_prepaid_artmotion_owner_20261201','created_unix':int(time.time()),'color_reveal_first_second':False}
+          assert rid=='artmotion-flowers-creative-40066358cf8d412ea366a2b5b', 'HOLD_CHANGED_PLAN'
           g.ledger_create(rid,ledger)
           uri='data:image/jpeg;base64,'+base64.b64encode(b).decode()
           body={'model':'viduq2-pro-fast','images':[uri],'prompt':prompt,'duration':5,'resolution':'720p','audio':False,'off_peak':False,'payload':rid}
