@@ -1,0 +1,53 @@
+name: AutoPilot ArtVision cross-run memory
+on:
+  push:
+    branches:
+      - feature/autopilot-free-pilot-20261128
+    paths:
+      - '.github/workflows/autopilot-artvision-memory-bridge-check.yml'
+      - 'src/autopilot_artvision_memory_bridge_v1.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: autopilot-artvision-memory-bridge
+  cancel-in-progress: false
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            src/autopilot_artvision_memory_bridge_v1.py
+            src/autopilot_artvision_diagnostics_v1.py
+            src/autopilot_artvision_observer_v1.py
+            src/autopilot_cloudflare_advisor_v1.py
+            src/autopilot_free_pilot_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Identify verified predecessor
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 src/autopilot_artvision_memory_bridge_v1.py select
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ steps.previous.outputs.name }}
+          run-id: ${{ steps.previous.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: autopilot-prior
+      - name: Compare fresh diagnostics with prior run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_KIND: ${{ steps.previous.outputs.kind }}
+          PRIOR_RUN: ${{ steps.previous.outputs.run_id }}
+        run: python3 src/autopilot_artvision_memory_bridge_v1.py run --kind "$PRIOR_KIND" --previous "$PRIOR_RUN"
+      - name: Preserve bounded state
+        uses: actions/upload-artifact@v4
+        with:
+          name: autopilot-artvision-memory-snapshot
+          path: autopilot-memory-output/state.json
+          if-no-files-found: error
+          retention-days: 7
