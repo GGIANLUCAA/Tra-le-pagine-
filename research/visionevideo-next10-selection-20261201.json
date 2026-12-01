@@ -7,7 +7,7 @@
   "criteria": "Editorial potential, variety, existing video, previous native title scan, proportionate correction; not a measured viral prediction.",
   "cordelia": {
     "work": "2013.261",
-    "status": "HOLD_VOICE_SPECIFIC_RESTRICTIONS_AI_DISCLOSURE_FINAL_SESSION_CAPTIONS_AND_AV_REVIEW",
+    "status": "VOICE_SPECIFIC_RESTRICTIONS_AND_NATIVE_AI_DISCLOSURE_THEN_FINAL_SESSION_CAPTIONS",
     "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json",
     "private_italian_default_verified": true
   },
@@ -46,7 +46,16 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Listen for intelligibility; preserve unless substantive defect; voice and caption gate."
+      "next": "Listen for intelligibility; preserve unless substantive defect; voice and caption gate.",
+      "private_stage": {
+        "status": "VERIFIED",
+        "source": "Authenticated R2 GET original and readback after content-addressed PUT; matching SHA and bytes; private bucket verified",
+        "work": "fuseli-nightmare",
+        "sha256": "191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2",
+        "bytes": 10164829,
+        "new_upload": true,
+        "release_eligible": false
+      }
     },
     {
       "priority": 4,
@@ -69,7 +78,7 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Preserve master unless material defect; rights and copyright gate.",
+      "next": "Prioritize full-speed viewing and listening on exact master; validate cover and caption, resolve territorial rights and native draft scan; no visual remake.",
       "private_stage": {
         "status": "VERIFIED",
         "source": "Authenticated R2 source GET; verified SHA256 and byte count; content-addressed private PUT and independent exact SHA256 readback. Private domains disabled; no Meta writes.",
@@ -82,7 +91,17 @@
       "rights_reconciliation": {
         "source": "docs/productions/2026-10-31-artvision-bocklin-v101-two-cinema-real-mp4-readback.md",
         "music_evidence": "Original local synthesis; actual score() uses sine waves and generated PCM, no third-party recording. Source: src/artvision_bocklin_sixth_v100.py. Final territorial rights/editorial and Meta copyright still pending.",
-        "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT"
+        "status": "HOLD_FINAL_RIGHTS_EDITORIAL_AND_NATIVE_COPYRIGHT",
+        "additional_evidence": {
+          "checked_date": "2026-12-01",
+          "museum": "https://search.smb.museum/object/obj-967648",
+          "museum_credit": "Staatliche Museen zu Berlin, Alte Nationalgalerie / Andres Kilger, Public Domain Mark 1.0",
+          "source_image": "https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_III_(Alte_Nationalgalerie,_Berlin).jpg",
+          "identity": "NG 2/80, 1883, 4933x2628 exact historic image dimensions consistent with source dossier",
+          "music": "Original score code confirmed deterministic generated PCM using sine oscillators; no sample or external recording in score() function",
+          "source_code": "src/artvision_bocklin_sixth_v100.py",
+          "limitations": "Exact historical source image hash documented, not redownloaded this cycle; no final territorial, audiovisual or native copyright clearance."
+        }
       }
     },
     {
@@ -107,7 +126,16 @@
       "reference_full_decode": true,
       "previous_native_alias_scan": "NO_ALIAS_MATCH_NATIVE_SCAN",
       "release": "HOLD",
-      "next": "Listen for intelligibility; preserve unless substantive defect; voice and caption gate."
+      "next": "Listen for intelligibility; preserve unless substantive defect; voice and caption gate.",
+      "private_stage": {
+        "status": "VERIFIED",
+        "source": "Authenticated R2 GET original and readback after content-addressed PUT; matching SHA and bytes; private bucket verified",
+        "work": "millais-ophelia",
+        "sha256": "5551de1442f22e4f8e33cfcab44563957f21d32aa7ddef5d76a2e45549786442",
+        "bytes": 43639660,
+        "new_upload": true,
+        "release_eligible": false
+      }
     },
     {
       "priority": 8,
@@ -230,5 +258,64 @@
     ],
     "policy": "Target only; maintain all release gates, recheck native calendar, no publishing merely to meet quota. Cordelia separately pending."
   },
-  "private_stage_count": 3
+  "private_stage_count": 5,
+  "reserve_candidates": [
+    {
+      "work": "couture",
+      "title": "Pierrot in Criminal Court",
+      "artist": "Thomas Couture",
+      "sha256": "16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef",
+      "bytes": 33802979,
+      "music_title": "Cylinder One",
+      "music_artist": "Chris Zabriskie",
+      "private_readback_verified": true,
+      "technical_pass": true,
+      "source": "queue/artvision-audio-prepublication-batch-20261201-receipts.json",
+      "release": "HOLD_FINAL_RIGHTS_FULL_REVIEW_NATIVE_COPYRIGHT",
+      "scheduled": false
+    },
+    {
+      "work": "daumier",
+      "title": "The Nightmare",
+      "artist": "Honoré Daumier",
+      "sha256": "35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676",
+      "bytes": 18420050,
+      "music_title": "Untold Stories",
+      "music_artist": "Alexander Nakarada",
+      "private_readback_verified": true,
+      "technical_pass": true,
+      "source": "queue/artvision-audio-prepublication-batch-20261201-receipts.json",
+      "release": "HOLD_FINAL_RIGHTS_FULL_REVIEW_NATIVE_COPYRIGHT",
+      "scheduled": false
+    },
+    {
+      "work": "eakins",
+      "title": "The Biglin Brothers Turning the Stake",
+      "artist": "Thomas Eakins",
+      "sha256": "4a4a005e24e59ba0208e95b672535ff357c81741609eddfae7323ca64577df1c",
+      "bytes": 15673880,
+      "music_title": "Explorer",
+      "music_artist": "Alexander Nakarada",
+      "private_readback_verified": true,
+      "technical_pass": true,
+      "source": "queue/artvision-audio-prepublication-batch-20261201-receipts.json",
+      "release": "HOLD_FINAL_RIGHTS_FULL_REVIEW_NATIVE_COPYRIGHT",
+      "scheduled": false
+    },
+    {
+      "work": "bresdin",
+      "title": "The Enchanted House",
+      "artist": "Rodolphe Bresdin",
+      "sha256": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142",
+      "bytes": 16223421,
+      "music_title": "The Long Dark",
+      "music_artist": "Scott Buckley",
+      "private_readback_verified": true,
+      "technical_pass": true,
+      "source": "queue/artvision-audio-prepublication-batch-20261201-receipts.json",
+      "release": "HOLD_FINAL_RIGHTS_FULL_REVIEW_NATIVE_COPYRIGHT",
+      "scheduled": false
+    }
+  ],
+  "reserve_note": "Four additional existing Cinema candidates, actual independent R2 readback SHA verified, not additional daily schedule. Ahinora excluded from this reserve count: 99.7 MB exceeds current 90 MiB staging limit. Respect any active music quarantine and separate The Nightmare by Daumier from Fuseli by artist and work ID."
 }
