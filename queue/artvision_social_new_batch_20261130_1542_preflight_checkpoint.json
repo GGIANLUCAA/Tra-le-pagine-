@@ -56,7 +56,7 @@
       "current_version": "V2A",
       "local_review_only": true,
       "site_verified": false,
-      "platform_copyright_scan": false,
+      "platform_copyright_scan": true,
       "full_listening_verified": false,
       "release_eligible": false,
       "review_note": "Audio gain +1.75 dB, video bitstream identical to V2. Full listening pending.",
@@ -74,7 +74,7 @@
         "lufs": -17.54,
         "true_peak": -3.73
       },
-      "next_gate": "META_NATIVE_PRIVATE_COPYRIGHT_SCAN_EXACT_EXPORT",
+      "next_gate": "FINAL_RELEASE_GATE_COVER_AND_SCHEDULE",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -87,6 +87,17 @@
         "bytes": 14579229,
         "full_decode": "PASS",
         "source": "Authenticated vidIQ file attachment bridge to private transient handoff; hash verified and handoff deleted"
+      },
+      "native_private_copyright": {
+        "run": 46561170028,
+        "job": 142348716433,
+        "status": "COMPLETE_NO_MATCH",
+        "matches_found": false,
+        "owner_verified": true,
+        "published": false,
+        "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881",
+        "private_receipt": true,
+        "meta_writes": 3
       }
     },
     {
@@ -286,7 +297,7 @@
       },
       "local_review_only": true,
       "site_verified": false,
-      "platform_copyright_scan": false,
+      "platform_copyright_scan": true,
       "full_listening_verified": false,
       "release_eligible": false,
       "music": {
@@ -301,7 +312,7 @@
         "original_music_sha_matches_archive": true,
         "meta_claim_status": "PENDING"
       },
-      "next_gate": "META_NATIVE_PRIVATE_COPYRIGHT_SCAN_EXACT_EXPORT",
+      "next_gate": "FINAL_RELEASE_GATE_COVER_AND_SCHEDULE",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -314,6 +325,17 @@
         "bytes": 10576480,
         "full_decode": "PASS",
         "source": "Authenticated vidIQ file attachment bridge to private transient handoff; hash verified and handoff deleted"
+      },
+      "native_private_copyright": {
+        "run": 46561170028,
+        "job": 142348715972,
+        "status": "COMPLETE_NO_MATCH",
+        "matches_found": false,
+        "owner_verified": true,
+        "published": false,
+        "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6",
+        "private_receipt": true,
+        "meta_writes": 3
       }
     }
   ],
