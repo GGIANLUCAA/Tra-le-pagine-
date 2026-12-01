@@ -1,0 +1,89 @@
+name: ArtVision | Ahinora mobile audio-only handoff
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-ahinora-mobile-audio-handoff-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-private-r2-stage
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_AHINORA_SINGLE_V1_ANDROID
+          run-id: 45428881031
+          github-token: ${{ github.token }}
+          path: original
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_AHINORA_AUDIO_QA_PRIVATE_REVIEW
+          run-id: 46706875250
+          github-token: ${{ github.token }}
+          path: repaired
+      - name: Preserve both original mobile visual stream and repaired AAC without re-encoding
+        run: |
+          set -e
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet requests
+          python -u - <<'PY'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,stage,require,Hold
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          expected_mobile="6262f0190e0903b5e73238de81d3ee1038fd20fd0545e67ff6f8da75b5cd426f"
+          expected_repair="8257b00919d22db5d78889ab21e24f9ef3c8b310246195725d44e9cbd3814a52"
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def exact(folder,expected):
+              rows=[p for p in Path(folder).rglob("*.mp4") if p.is_file() and sha(p)==expected]
+              require(len(rows)==1,"SOURCE_FILE_IDENTITY_HOLD")
+              return rows[0]
+          def stream(p,selector):
+              return subprocess.check_output(["ffmpeg","-v","error","-i",str(p),"-map",selector,"-c","copy","-f","hash","-hash","sha256","-"],timeout=120).decode().strip()
+          out=Path("mobile-review");out.mkdir()
+          rec={"work":"ahinora","state":"HOLD","original_mobile_sha256":expected_mobile,"fullhd_audio_review_sha256":expected_repair,"release_eligible":False,"public_writes":0,"native_scan":False,"full_listening":False,"territorial_artwork_review_pending":True}
+          def save():
+              (out/"receipt.json").write_text(json.dumps(rec,indent=2))
+              print("AHINORA_MOBILE",json.dumps(rec),flush=True)
+          try:
+              mobile=exact("original",expected_mobile)
+              hd=exact("repaired",expected_repair)
+              orig=analyze_media(mobile);rep=analyze_media(hd)
+              require(orig["full_decode"] and rep["full_decode"] and abs(orig["duration"]-rep["duration"])<=.1,"SOURCE_DURATION_OR_DECODE")
+              target=out/"AHINORA_V2_ANDROID_AUDIO_REVIEW.mp4"
+              subprocess.run(["ffmpeg","-v","error","-y","-i",str(mobile),"-i",str(hd),"-map","0:v:0","-map","1:a:0","-c","copy","-movflags","+faststart",str(target)],check=True,timeout=120)
+              v=stream(mobile,"0:v:0");a=stream(hd,"0:a:0")
+              require(stream(target,"0:v:0")==v and stream(target,"0:a:0")==a,"STREAM_IDENTITY_HOLD")
+              tech=analyze_media(target);gate=media_audio_gate(tech,"cinema")
+              require(tech["full_decode"] and tech["audio_present"] and abs(tech["duration"]-rep["duration"])<=.1 and gate["decision"]=="PASS","NEW_EXPORT_QA")
+              require(tech["width"]==orig["width"] and tech["height"]==orig["height"],"VISUAL_SIZE_CHANGED")
+              rec.update(state="MOBILE_EXACT_STREAMS_TECH_PASS",export_sha256=sha(target),bytes=target.stat().st_size,visual_stream_hash=v,audio_stream_hash=a,video_reencoded=False,audio_reencoded=False,measurements=tech,audio_gate=gate)
+              save()
+              api=API(os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"].strip())
+              result=stage(api,target.read_bytes(),"audio-ahinora-mobile",rec["export_sha256"],rec["bytes"],True,False)
+              rec.update(private_staging=result,state="MOBILE_PRIVATE_STAGE_VERIFIED_REVIEW_PENDING")
+              rec["fullhd_master_archived_permanently"]=False
+              save()
+          except Exception as e:
+              rec["blocker"]=str(e) if isinstance(e,Hold) else type(e).__name__
+              save();raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_AHINORA_MOBILE_AUDIO_PRIVATE_REVIEW
+          path: mobile-review/
+          retention-days: 30
+          if-no-files-found: warn
