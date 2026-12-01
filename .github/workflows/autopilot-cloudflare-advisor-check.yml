@@ -1,0 +1,29 @@
+name: AutoPilot Cloudflare adapter offline check
+on:
+  push:
+    branches:
+      - feature/autopilot-free-pilot-20261128
+    paths:
+      - '.github/workflows/autopilot-cloudflare-advisor-check.yml'
+      - 'src/autopilot_cloudflare_advisor_v1.py'
+permissions:
+  contents: read
+concurrency:
+  group: autopilot-cloudflare-advisor-check
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            src/autopilot_cloudflare_advisor_v1.py
+            src/autopilot_free_pilot_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Run existing and new offline checks
+        run: |
+          python3 src/autopilot_free_pilot_v1.py
+          python3 src/autopilot_cloudflare_advisor_v1.py --selftest
