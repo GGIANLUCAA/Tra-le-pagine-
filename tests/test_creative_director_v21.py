@@ -134,5 +134,32 @@ class MusicQuarantineRegressionTests(unittest.TestCase):
          "format_hypothesis":"critico","editorial_fit_hypothesis":"malinconia","status":"APPROVED"}]}))
       self.assertEqual(music_research_leads(brief,p),[])
 
+ def test_reconciled_archive_preferred_only_on_equal_mood_fit(self):
+    from src.creative_director_v21 import music_research_leads
+    brief={"format":"artvision_critico","music_mood":"contemplazione"}
+    base={"format_hypothesis":"critico/cinema","editorial_fit_hypothesis":"contemplazione",
+          "status":"SOURCE_METADATA_ONLY_HOLD","artist":"Artist","source_url":"https://example.org/a",
+          "license_url":"https://example.org/terms"}
+    record={"archive_track_id":7,"sha256":"a"*64,"bytes":1234,"duration_seconds":120,
+            "verification":"HISTORICAL_ACQUISITION_LOG_ONLY_RECHECK_REQUIRED","run_id":42,"artifact_id":43}
+    row={**base,"id":"z","title":"Archived","archived_recording_evidence":record}
+    a={**{k:row[k] for k in ("title","artist","source_url","license_url")},
+       **{k:record[k] for k in ("archive_track_id","sha256","bytes","duration_seconds")},
+       "status":"ARCHIVE_BYTES_RECORDED_REVALIDATION_HOLD",
+       "eligible_for_production":False,"eligible_for_publication":False}
+    data={"schema":"artvision-music-candidate-registry-v2",
+          "tracks":[{**base,"id":"a","title":"Other"},row],
+          "archive_reconciliation_20261201":{"run_id":42,"artifact_id":43,"tracks":[a]}}
+    with tempfile.TemporaryDirectory() as tmp:
+      p=Path(tmp)/"music.json"
+      p.write_text(json.dumps(data))
+      lead=music_research_leads(brief,p)[0]
+      self.assertEqual(lead["candidate_id"],"z")
+      self.assertEqual(lead["next_action"],"RECOVER_AND_REVALIDATE_EXISTING_BYTES")
+      self.assertFalse(lead["eligible_for_publication"])
+      a["source_url"]="https://example.org/different-recording"
+      p.write_text(json.dumps(data))
+      self.assertEqual(music_research_leads(brief,p)[0]["candidate_id"],"a")
+
 if __name__=="__main__":
  unittest.main()
