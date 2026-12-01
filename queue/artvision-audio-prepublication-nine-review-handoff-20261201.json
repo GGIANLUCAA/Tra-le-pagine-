@@ -5,9 +5,9 @@
     "queue/artvision-audio-prepublication-batch-20261201-receipts.json",
     "queue/artvision-audio-prepublication-batch2-20261201-receipts.json"
   ],
-  "state": "9_TECH_PASS_8_PRIVATE_STAGE_OWNER_REVIEW_HOLD",
+  "state": "9_TECH_PASS_9_PRIVATE_STAGE_OWNER_REVIEW_HOLD",
   "count": 9,
-  "private_staged_review_candidates": 8,
+  "private_staged_review_candidates": 9,
   "native_scans_completed": 0,
   "owner_full_listen_completed": 0,
   "release_ready": 0,
@@ -321,7 +321,17 @@
       "review_sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
       "bytes": 18733079,
       "storage": {
-        "private_stage": "CHAT_VERIFIED_ONLY"
+        "private_stage": "VERIFIED",
+        "work": "audio-tanner",
+        "bytes": 18733079,
+        "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+        "new_upload": true,
+        "bucket_public": false,
+        "meta_writes": 0,
+        "release_eligible": false,
+        "run_id": 46758321377,
+        "receipt_artifact_id": 15543849872,
+        "temporary_handoff_deleted": true
       },
       "technical_pass": true,
       "owner_listening": "PENDING",
@@ -341,7 +351,6 @@
     }
   ],
   "blockers": [
-    "Tanner exact MP4 verified in conversation; private transfer run 46758321377 started; await exact byte identity and R2 readback before counting as archived.",
     "Ahinora FullHD temporary artifact; separately verified Android candidate staged.",
     "Do not equate license documentation or audio measurements with listening or Meta no-match.",
     "Owner/reviewer full listening and applicable rights gate before native private scan; final approval before scheduling."
@@ -360,12 +369,25 @@
       "storage": "Conversation attachment; not durable R2 package"
     }
   ],
-  "next": "One grouped artistic review of existing exact candidates; no redundant renders or repeated technical QA unless bytes change.",
+  "next": "One grouped artistic review of existing exact candidates, complete applicable rights checks and native private copyright scans. No redundant renders.",
   "tanner_handoff": {
-    "state": "PRIVATE_TRANSFER_STARTED",
+    "state": "PRIVATE_STAGE_VERIFIED_REVIEW_PENDING",
+    "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+    "bytes": 18733079,
+    "meta_writes": 0,
+    "release_eligible": false,
+    "private_staging": {
+      "private_stage": "VERIFIED",
+      "work": "audio-tanner",
+      "bytes": 18733079,
+      "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+      "new_upload": true,
+      "bucket_public": false,
+      "meta_writes": 0,
+      "release_eligible": false
+    },
+    "temporary_handoff_deleted": true,
     "run_id": 46758321377,
-    "source": "Exact existing conversation MP4 via temporary vidIQ private signed handoff; no credits charged",
-    "expected_sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
-    "expected_bytes": 18733079
+    "receipt_artifact_id": 15543849872
   }
 }
