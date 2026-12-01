@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "scope": "ArtVision technical supervisor only; advisory observations, no release authorization",
+  "source": {
+    "run_id": 46744726077,
+    "job_id": 142991176968,
+    "observed_utc": "2026-12-01T21:04:43Z",
+    "workflow_conclusion": "success"
+  },
+  "workflows": {
+    ".github/workflows/artmotion-fidelity-comparison-20261201.yml": {
+      "run": 46735183016,
+      "result": "HOLD_EXISTING_PROVIDER_ATTEMPT_NO_REISSUE",
+      "action": "INSPECT_FAILURE",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1,
+      "prior_provider_attempt": {
+        "status": "failed",
+        "task_id": "1025444208695062528",
+        "paid_post_count": 1,
+        "provider_reported_credits": 16
+      }
+    },
+    ".github/workflows/artvision-audio-prepublication-tanner-reconcile-20261201.yml": {
+      "run": 46728173880,
+      "result": "HOLD_DIAGNOSIS_REQUIRED",
+      "action": "INSPECT_FAILURE",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1
+    },
+    ".github/workflows/artvision-audio-prepublication-tanner-recovery-20261201.yml": {
+      "run": 46713348714,
+      "result": "HOLD_DIAGNOSIS_REQUIRED",
+      "action": "INSPECT_FAILURE",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1
+    },
+    ".github/workflows/artmotion-bank-q3-pilot-20261201.yml": {
+      "run": 46712419887,
+      "result": "HOLD_STYLE_REJECTED_PRESERVE_NO_PROMOTION",
+      "action": "INSPECT_FAILURE",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1,
+      "prior_provider_attempt": {
+        "status": "accepted",
+        "task_id": "1025412410464288768",
+        "paid_post_count": 1,
+        "provider_reported_credits": 120
+      }
+    },
+    ".github/workflows/artvision-audio-prepublication-batch2-20261201.yml": {
+      "run": 46712392844,
+      "result": "HOLD_DIAGNOSIS_REQUIRED",
+      "action": "INSPECT_FAILURE",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1
+    },
+    ".github/workflows/video-library-r2-import.yml": {
+      "run": 46711838686,
+      "result": "HOLD_DIAGNOSIS_REQUIRED",
+      "action": "INSPECT_FAILURE",
+      "artifact_count": 0,
+      "unexpired_artifacts": 0
+    },
+    ".github/workflows/meta-glaucus-published-audit-20261201.yml": {
+      "run": 46741031299,
+      "result": "RECEIPTS_LISTED_NOT_MEDIA_VERIFIED",
+      "action": "INSPECT_RECEIPTS",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1
+    },
+    ".github/workflows/vidu-oval-scene-a-collect.yml": {
+      "run": 46723563096,
+      "result": "RECEIPTS_LISTED_NOT_MEDIA_VERIFIED",
+      "action": "INSPECT_RECEIPTS",
+      "artifact_count": 0,
+      "unexpired_artifacts": 0
+    },
+    ".github/workflows/artvision-audio-private-stage-batch2-20261201.yml": {
+      "run": 46713426836,
+      "result": "RECEIPTS_LISTED_NOT_MEDIA_VERIFIED",
+      "action": "INSPECT_RECEIPTS",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1
+    },
+    ".github/workflows/artmotion-bank-scout-20261201.yml": {
+      "run": 46712602666,
+      "result": "RECEIPTS_LISTED_NOT_MEDIA_VERIFIED",
+      "action": "INSPECT_RECEIPTS",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1
+    },
+    ".github/workflows/meta-boecklin-private-scan-20261201.yml": {
+      "run": 46711844610,
+      "result": "RECEIPTS_LISTED_NOT_MEDIA_VERIFIED",
+      "action": "INSPECT_RECEIPTS",
+      "artifact_count": 1,
+      "unexpired_artifacts": 1
+    }
+  },
+  "works": {
+    "Antiochus and Stratonice": {
+      "recorded_state": "PUBLISHED_API_VERIFIED_POST_REVIEW_PENDING",
+      "decision": "POST_REVIEW_ONLY_NO_REUPLOAD"
+    },
+    "Cordelia Parting from her Sisters": {
+      "recorded_state": "RENDERED_PRIVATE_REVIEW_HOLD",
+      "decision": "PRIVATE_HOLD_NO_RELEASE"
+    },
+    "Glaucus and Nydia": {
+      "recorded_state": "PUBLISHED_API_VERIFIED_POST_REVIEW_PENDING",
+      "decision": "POST_REVIEW_ONLY_NO_REUPLOAD"
+    },
+    "A Night Class": {
+      "recorded_state": "V2_AUDIO_ONLY_TECH_PASS_PRIVATE_REVIEW_HOLD",
+      "decision": "PRIVATE_HOLD_NO_RELEASE"
+    }
+  },
+  "known_blockers": {
+    "cloudflare_remaining_quota": "unverified",
+    "production_dispatch": "disabled",
+    "native_chat_control": "unsupported",
+    "memory_artifact_retention_days": 7
+  },
+  "policy": {
+    "new_paid_calls": false,
+    "production_writes": false,
+    "publication": false,
+    "blind_retry": false,
+    "raw_chat_storage": false
+  },
+  "next": "Observe current GitHub state and compare only against verified prior records; record changes without claiming missing rows are resolved. Isolate unchanged failures and do not resubmit provider jobs."
+}
