@@ -1,0 +1,44 @@
+name: ArtVision | finalize authorized three-master batch
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-finalize-batch-20261201.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-page-1510949542095441-finalize-batch
+  cancel-in-progress: false
+jobs:
+  finalize:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify prerequisites and reuse existing native gates
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests pillow
+          python3 -m py_compile tools/artvision_finalize_batch_20261201.py
+          python3 -m unittest discover -s tests -p test_meta_reels_gate_v3.py -q
+          python3 -m unittest discover -s tests -p test_meta_reels_coordinator_v3.py -q
+      - name: Recover exact assets, reconcile native history, and schedule authorized Cinema only if gates pass
+        run: python3 -m tools.artvision_finalize_batch_20261201
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_FINAL_BATCH_SANITIZED_SUMMARY
+          path: stage_final/summary.json
+          if-no-files-found: ignore
+          retention-days: 30
