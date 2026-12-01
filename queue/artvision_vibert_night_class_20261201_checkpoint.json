@@ -7,7 +7,7 @@
   "museum": "Cleveland Museum of Art",
   "object_id": "1980.292",
   "variant": "cinema_standard",
-  "status": "PLANNED_SOURCE_DUPLICATE_PREFLIGHT_PENDING",
+  "status": "PRODUCTION_WORKFLOW_COMMITTED_EXECUTION_UNVERIFIED",
   "source": "https://www.clevelandart.org/art/1980.292",
   "owner_request": "Produce one new video from zero and publish on Facebook only if all release gates pass",
   "publication_authorized_conditionally": true,
@@ -25,5 +25,20 @@
     "license": "CC BY 4.0",
     "status": "PRIVATE_REVIEW_ONLY_REVALIDATE_RIGHTS_AND_LISTENING"
   },
-  "notes": "Original museum CC0 and exact identity to verify live. No new TTS or music download. Compare other existing recordings, no claim of audio artistic clearance. Final Meta writes forbidden until required evidence exists."
+  "notes": "Original museum CC0 and exact identity to verify live. No new TTS or music download. Compare other existing recordings, no claim of audio artistic clearance. Final Meta writes forbidden until required evidence exists.",
+  "workflow": {
+    "path": ".github/workflows/artvision-vibert-night-class-private-20261201.yml",
+    "commit": "ccccb74a66e13e700d77346b4a098644692d2a2e",
+    "trigger": "push main exact workflow path, first attempt only, shared heavy-render concurrency",
+    "expected_artifact": "ARTVISION_VIBERT_1980_292_PRIVATE_CANDIDATE_V1",
+    "run_id": null,
+    "execution_verified": false
+  },
+  "next_gate": "VERIFY_EXISTING_WORKFLOW_RUN_AND_EXACT_ARTIFACT_NO_REDISPATCH",
+  "release_blockers": [
+    "live duplicate and source results pending verified workflow receipt",
+    "actual full MP4, opening/ending and full audio listening unverified",
+    "exact export music rights and Meta native copyright gate pending",
+    "cover and post readback, site playback, final release and schedule pending"
+  ]
 }
