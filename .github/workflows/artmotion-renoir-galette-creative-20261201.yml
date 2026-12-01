@@ -1,0 +1,102 @@
+name: ArtMotion - Renoir Galette social dance
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-renoir-galette-creative-20261201.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: vidu-chatgpt-gateway-single-provider-billable-post
+  cancel-in-progress: false
+jobs:
+  clip:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install pillow imageio-ffmpeg
+          python -m unittest discover -s tests -p test_vidu_project_gateway_v1.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46758245899
+          name: ARTMOTION_RENOIR_DANCE_CREATIVE
+          path: originals
+      - name: Verify source and generate exactly one prepaid creative clip
+        run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, base64, time, subprocess, urllib.request, re
+          from PIL import Image
+          import imageio_ffmpeg
+          from src import vidu_project_gateway_v1 as g
+          root=pathlib.Path('output/artmotion_renoir_galette_creative');root.mkdir(parents=True,exist_ok=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def dump(p,d):p.write_text(json.dumps(d,indent=2))
+          assert pathlib.Path('docs/ARTMOTION_VIDU_OWNER_MANDATE_20261201.md').is_file()
+          ff=imageio_ffmpeg.get_ffmpeg_exe()
+          subprocess.run([ff,'-version'],stdout=subprocess.DEVNULL,check=True)
+          src=pathlib.Path('originals/galette_original.jpg')
+          original_sha='008c3795281d8a641eb5e02996bc1c3d3498a222c0c06bbb389caa108f42a2fa'
+          manifest=json.loads(pathlib.Path('originals/FAMILY_SOURCES.json').read_text())
+          if len(manifest)!=3:raise SystemExit('HOLD_FAMILY')
+          for r in manifest:
+              p=pathlib.Path('originals')/(r['key']+'_original.jpg')
+              if sha(p.read_bytes())!=r['sha256'] or 'public domain' not in r['rights'].lower():raise SystemExit('HOLD_SOURCE')
+          if sha(src.read_bytes())!=original_sha:raise SystemExit('HOLD_SOURCE_SHA')
+          im=Image.open(src).convert('RGB')
+          box=(400,0,2005,2854)
+          im.crop(box).resize((720,1280),Image.Resampling.LANCZOS).save(root/'SOURCE.jpg',quality=97,subsampling=0)
+          b=(root/'SOURCE.jpg').read_bytes()
+          if not 10000<=len(b)<9500000:raise SystemExit('HOLD_SOURCE_SIZE')
+          prompt="Renoir's original impressionist outdoor ball awakens into a joyful afternoon. The dancing pair on the left takes graceful coordinated steps across the dappled floor; other couples sway and turn behind them. In the foreground the seated friends share a lively conversation, exchanging glances and gestures. Sunlit foliage and hanging lamps frame the living crowd. Begin exactly in the painted arrangement, then unfold one continuous graceful social moment with a gentle camera drift. Keep the lively broken brushstrokes and soft impressionist atmosphere, beautiful natural movement and harmonious colors. A poetic living oil painting."
+          plan={'series':'artmotion','title':'Dance at Le Moulin de la Galette','source_url':'https://commons.wikimedia.org/wiki/File:Auguste_Renoir_-_Dance_at_Le_Moulin_de_la_Galette_-_Google_Art_Project.jpg','family_id':'renoir-social-dance-v1','role':'lively collective dance and conversation','shot_scale':'wide','focal_point':'dancers left and seated friends foreground','palette':'blue, cream, warm rose, leafy green','primary_action':'dancing couples take coordinated steps','secondary_action':'conversation, foliage','motion':'expressive layered progression','camera':'gentle drift','predecessor_candidates':['Dance at Bougival'],'successor_candidates':['Dance in the Country'],'raccord':'shared dance, period clothes, dappled outdoor light','family_source_hashes':[r['sha256'] for r in manifest],'original_sha256':original_sha,'crop_sha256':sha(b),'crop_box':box,'model':'viduq2-pro-fast','resolution':'720p','duration':5,'route':'/ent/v2/img2video','max_credits':16,'audio':False,'off_peak':False,'prompt':prompt,'authorization':'standing_prepaid_artmotion_owner_20261201','artistic_qa':'PENDING','rights':'Wikimedia Commons public domain faithful reproduction, PDM'}
+          dump(root/'PLAN.json',plan)
+          fp=sha(json.dumps(plan,sort_keys=True).encode()); rid='artmotion-galette-creative-'+fp[:25]
+          if not any(r['type']=='metered' and r['remaining']>=16 for r in g.credit_rows()):raise SystemExit('HOLD_PREPAID_BALANCE')
+          ledger={'status':'reserved_before_paid_post','paid_post_count':0,'max_credits':16,'model':'viduq2-pro-fast','seconds':5,'source_sha256':sha(b),'plan_sha256':fp,'authorization':'standing_prepaid_artmotion_owner_20261201','created_unix':int(time.time()),'color_reveal_first_second':False}
+          g.ledger_create(rid,ledger)
+          uri='data:image/jpeg;base64,'+base64.b64encode(b).decode()
+          body={'model':'viduq2-pro-fast','images':[uri],'prompt':prompt,'duration':5,'resolution':'720p','audio':False,'off_peak':False,'payload':rid}
+          try:reply=g.provider('/ent/v2/img2video',body,'POST',75)
+          except Exception as e:
+              ledger.update(status='submission_unknown_NO_PAID_RETRY',paid_post_count=1,exception_type=type(e).__name__);g.ledger_update(rid,ledger);raise SystemExit('HOLD_UNKNOWN_SUBMIT_NO_RETRY')
+          task=str(reply.get('task_id') or '')
+          ledger.update(status='accepted' if task else 'missing_task_id_NO_RETRY',paid_post_count=1,task_id=task,provider_reported_credits=reply.get('credits'));g.ledger_update(rid,ledger)
+          print('GALETTE_SUBMITTED',task,'credits',reply.get('credits'))
+          if not re.fullmatch(r'[A-Za-z0-9_-]{8,120}',task) or type(reply.get('credits')) is not int or not 0<=reply['credits']<=16:raise SystemExit('HOLD_BILLING_OR_ID')
+          for _ in range(55):
+              time.sleep(8)
+              try:state=g.provider('/ent/v2/tasks/'+task+'/creations',timeout=30)
+              except Exception:continue
+              if state.get('state') in ('success','failed','cancelled'):break
+          else:
+              ledger['status']='pending_collect';g.ledger_update(rid,ledger);raise SystemExit('HOLD_PENDING_TASK_NO_RETRY')
+          if state.get('state')!='success':
+              ledger.update(status=state.get('state'),error_code=state.get('err_code'));g.ledger_update(rid,ledger);print('RENOIR_PROVIDER_FAILURE',state.get('err_code'));raise SystemExit('HOLD_PROVIDER_FAILURE')
+          url=state['creations'][0]['url']
+          if not url.startswith('https://'):raise SystemExit('HOLD_OUTPUT_URL')
+          p=root/'GALETTE_ORIGINAL.mp4'
+          with urllib.request.urlopen(url,timeout=90) as f,p.open('wb') as o:
+              while chunk:=f.read(1048576):
+                  o.write(chunk)
+                  if o.tell()>100_000_000:raise SystemExit('HOLD_OUTPUT_SIZE')
+          subprocess.run([ff,'-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
+          ledger.update(status='video_collected',original_sha256=sha(p.read_bytes()),technical_decode='PASS',artistic_qa='PENDING');g.ledger_update(rid,ledger)
+          dump(root/'RESULT.json',{'task_id':task,'credits':reply['credits'],'sha256':ledger['original_sha256'],'status':'DECODE_PASS_ARTISTIC_REVIEW_PENDING'})
+          print('GALETTE_COLLECTED',ledger['original_sha256'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_RENOIR_GALETTE_CREATIVE
+          path: output/artmotion_renoir_galette_creative/
+          retention-days: 90
