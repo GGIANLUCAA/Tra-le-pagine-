@@ -181,6 +181,40 @@ jobs:
           else:
               print('REPORT_ONLY_REQUEST_NO_PRODUCER; NOT_A_VIDEO_QA')
           PY
+      - name: Optional exact private archive handoff after real technical review
+        if: success() && github.event_name == 'push' && env.PRIVATE_STAGE_REQUESTED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p test_artvision_private_r2_stage_v1.py -q
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SAFE_RUN_ID" --jq '.conclusion+" "+.head_branch' | grep -Fx 'success main'
+          python3 - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          root=Path('output/ai-director-v2-input')
+          name=os.environ['PRIVATE_STAGE_FILENAME']
+          sha=os.environ['PRIVATE_STAGE_SHA']
+          size=int(os.environ['PRIVATE_STAGE_BYTES'])
+          origin=json.loads((root/'ARTIFACT_INPUT.json').read_text())
+          index=json.loads(Path('output/ai-director-v2-report/INDEX.json').read_text())
+          assert origin['status']=='extracted_for_readonly_review' and origin['artifact']==os.environ['SAFE_ARTIFACT_NAME']
+          assert origin['run_id']==int(os.environ['SAFE_RUN_ID'])
+          rows=[x for x in origin['files'] if x['name']==name and x['sha256']==sha and x['bytes']==size]
+          assert len(rows)==1,'EXACT_SOURCE_NOT_FOUND'
+          assert any(x.get('video_checked') is True and x.get('video_filename')==name for x in index['variants']),'EXACT_MASTER_QA_MISSING'
+          assert index['automatic_publication'] is False
+          p=root/name
+          assert p.is_file() and not p.is_symlink() and p.stat().st_size==size
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==sha
+          PY
+          ffmpeg -nostdin -v error -xerror -i "output/ai-director-v2-input/$PRIVATE_STAGE_FILENAME" -map 0:v:0 -map 0:a:0 -f null -
+          flags=()
+          [[ "$PRIVATE_STAGE_CREATE" != true ]] || flags+=(--allow-create)
+          [[ "$PRIVATE_STAGE_LEGACY" != true ]] || flags+=(--legacy-cordelia)
+          python3 tools/artvision_private_r2_stage_v1.py --file "output/ai-director-v2-input/$PRIVATE_STAGE_FILENAME" --work "$PRIVATE_STAGE_WORK" --sha256 "$PRIVATE_STAGE_SHA" --bytes "$PRIVATE_STAGE_BYTES" --receipt output/ai-director-v2-report/PRIVATE_STAGE_RECEIPT.json "${flags[@]}"
       - name: Upload Android-readable evidence; never approve or publish
         if: always()
         uses: actions/upload-artifact@v4
