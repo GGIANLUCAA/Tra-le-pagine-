@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""ArtVision V330: curated reusable 20-recording music palette.
+"""ArtVision V330: historical 20-recording Incompetech metadata.
 
-Selection is artwork/mood first, repeat avoidance second. Actual audio is
-fetched from the composer's catalogue ONLY when explicitly preparing a
-private review; no speculative use of a URL as evidence of a valid recording.
-Master videos are never changed in place. No billed APIs, publishing, or Gold.
+Retained for diagnosis and identification only. New selection, acquisition,
+cache reuse and remix through this legacy route are blocked by audio quarantine.
+Existing master files remain unchanged.
 """
 from __future__ import annotations
 import argparse, hashlib, json, math, os, re, subprocess, urllib.request
@@ -227,7 +226,7 @@ def select_music(*, title: str, artist: str = "", moods: list[str] | None = None
         "human_artistic_review":"PENDING",
         "rights_final_commercial":"PENDING_PER_TARGET",
         "published":False,
-        "note":"Score is an editorial suggestion, NOT auditory similarity or final clearance. Download, decode, verify real recording and make rights attribution before video work."
+        "note":"Historical ranking only; all tracks remain quarantined. No acquisition, remix or new social export."
     }
 
 def credit(t: dict) -> str:
@@ -245,11 +244,7 @@ def acquire_recording(track: dict, cache: Path = FALLBACK_CACHE) -> tuple[Path, 
 def private_remix(*, source_video: Path, out_video: Path, recording: Path,
                   track: dict, voice_wav: Path | None = None,
                   allow_replace_score: bool = True) -> dict:
-    """Create an independent review copy; NEVER change a source master in place.
-    Cinema: replace synthetic background with licensed track.
-    Critico: requires isolated approved voice WAV; never extract/damage mixed
-    voice audio. This is NOT a way to change narration timing.
-    """
+    """Retired legacy remix route. Preserve existing source and output files."""
     source_video = source_video.resolve();out_video = out_video.resolve()
     if source_video == out_video: raise ValueError("Never overwrite the original master")
     raise ValueError("V330_AUDIO_QUARANTINE_HOLD: legacy remix disabled")
@@ -260,9 +255,9 @@ def main():
     ap.add_argument("--moods",default="",help="comma separated mood tags, e.g. grief,melancholic")
     ap.add_argument("--synopsis",default="")
     ap.add_argument("--history",type=Path,help="array of real prior work/track selections")
-    ap.add_argument("--pin",default=None,help="reuse the approved track from the same work's 4x1 variants")
+    ap.add_argument("--pin",default=None,help="identify a historical track, not approval for reuse")
     ap.add_argument("--duration",type=float,default=None)
-    ap.add_argument("--prepare",action="store_true",help="download official MP3 and verify actual bytes")
+    ap.add_argument("--prepare",action="store_true",help="retired operation (always HOLD)")
     ap.add_argument("--source-video",type=Path)
     ap.add_argument("--voice-wav",type=Path)
     ap.add_argument("--review-video",type=Path)
