@@ -158,11 +158,15 @@ jobs:
       - name: Inspect actual H264/AAC, black intervals, quick cuts and optional source storyboard
         if: success()
         run: |
+          flags=()
+          if [[ "${PRIVATE_STAGE_REQUESTED:-false}" == true ]]; then
+            flags+=(--video "output/ai-director-v2-input/$PRIVATE_STAGE_FILENAME")
+          fi
           PYTHONPATH=src python src/ai_director_delivery_v2.py \
             --input-dir output/ai-director-v2-input \
             --out output/ai-director-v2-report \
             --format "$DIRECTOR_FORMAT" \
-            --subject "Revisione tecnica del lavoro GitHub $SAFE_RUN_ID"
+            --subject "Revisione tecnica del lavoro GitHub $SAFE_RUN_ID" "${flags[@]}"
       - name: Fail closed if a requested producer run delivered no inspectable MP4
         if: success()
         shell: bash
