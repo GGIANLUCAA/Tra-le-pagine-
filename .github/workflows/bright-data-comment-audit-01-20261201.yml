@@ -1,0 +1,142 @@
+name: Bright Data - public comment aggregate audit 01
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bright-data-comment-audit-01-20261201.yml'
+permissions: {}
+concurrency:
+  group: bright-data-comment-audit-01-20261201
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Collect bounded public comment aggregate audit 01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Submit once and recover existing snapshot
+        env:
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+        run: |
+          python3 -u - <<'PY'
+          import json, os, re, time, urllib.request, urllib.error, urllib.parse
+          from datetime import datetime, timezone
+          token=os.environ.get("BRIGHT_DATA_API_TOKEN")
+          if not token: raise SystemExit("HOLD_MISSING_TOKEN")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          dataset="gd_lkay758p1eanlolqw8"
+          fields=("post_id","post_url","comment_id","comment_text","date_created","num_likes")
+          def classify(raw):
+              s=raw.decode("utf-8","replace").lower()
+              labels=[]
+              for label,terms in {
+                "PERMISSION":("permission","forbidden","not authorized"),
+                "PAYMENT":("payment","balance","billing","credit","funds","prepaid"),
+                "VERIFICATION":("verify","verification","kyc","compliance"),
+                "DATASET":("dataset","scraper"),
+                "INPUT":("invalid input","validation","num_of_posts","required","invalid url"),
+                "AUTH":("invalid token","authentication","unauthorized"),
+                "ACTIVATION":("activate","subscription","not enabled","not active","not subscribed"),
+                "RATE_LIMIT":("rate limit","too many requests")}.items():
+                  if any(term in s for term in terms):labels.append(label)
+              print("ERROR_CLASSES",",".join(labels) or "UNKNOWN")
+              try:
+                  obj=json.loads(raw)
+                  if isinstance(obj,dict):
+                      print("ERROR_KEYS",sorted(str(k)[:60] for k in obj))
+                      for k in ("code","error_code","errorCode"):
+                          v=obj.get(k)
+                          if isinstance(v,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",v):
+                              print("ERROR_CODE",v.replace(token,"REDACTED"))
+              except Exception:pass
+          def call(path,params=None,body=None):
+              url="https://api.brightdata.com"+path
+              if params:url+="?"+urllib.parse.urlencode(params)
+              req=urllib.request.Request(url,method="POST" if body is not None else "GET",
+                    data=json.dumps(body).encode() if body is not None else None,
+                    headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"})
+              try:
+                  with opener.open(req,timeout=25) as r:
+                      print("REST_HTTP",path,r.status)
+                      raw=r.read(4000001)
+                      if len(raw)>4000000:raise SystemExit("HOLD_RESPONSE_TOO_LARGE")
+                      try:return json.loads(raw)
+                      except ValueError:
+                          classify(raw)
+                          raise SystemExit("HOLD_NON_JSON")
+              except urllib.error.HTTPError as e:
+                  print("REST_HTTP",path,e.code)
+                  classify(e.read(16000))
+                  raise SystemExit("STOP_HTTP_ERROR_NO_RETRY")
+              except (OSError,ValueError):
+                  raise SystemExit("HOLD_TRANSPORT_UNKNOWN_NO_RETRY")
+          # Only public comments on four known art reels, no identities requested or stored.
+          # 3 x 20 + 1 x 9 = 69 requested comments; no replies and no retry.
+          # Prior balance 4998, cohort 50 estimated debit; remaining authorized budget 450.
+          targets={"2620158768433604":20,"4530535800545205":9,"4139706886335893":20,"1850307236307639":20}
+          cap=sum(targets.values())
+          assert cap==69 and 4998-50-cap>=1000
+          inputs=[{"url":"https://www.facebook.com/reel/"+rid,"limit_records":n,"get_all_replies":False,"comments_sort":""} for rid,n in targets.items()]
+          print("REST_SUBMIT_ONCE",dataset,"requested_records=69")
+          result=call("/datasets/v3/trigger",{"dataset_id":dataset,"format":"json","include_errors":"true","custom_output_fields":"|".join(fields)},inputs)
+          sid=result.get("snapshot_id") if isinstance(result,dict) else None
+          if not isinstance(sid,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}",sid):
+              print("RESPONSE_KEYS",sorted(str(k)[:60] for k in result) if isinstance(result,dict) else type(result).__name__)
+              classify(json.dumps(result).encode())
+              raise SystemExit("HOLD_NO_SNAPSHOT_NO_RETRY")
+          print("REST_SNAPSHOT",sid)
+          for _ in range(35):
+              progress=call("/datasets/v3/progress/"+sid)
+              status=progress.get("status") if isinstance(progress,dict) else None
+              print("REST_PROGRESS",status if status in ("starting","running","ready","failed") else "unknown")
+              if status=="ready":break
+              if status=="failed":raise SystemExit("STOP_PROVIDER_FAILED")
+              time.sleep(5)
+          else:raise SystemExit("PENDING_SNAPSHOT_RESUME_ONLY")
+          rows=call("/datasets/v3/snapshot/"+sid,{"format":"json"})
+          if not isinstance(rows,list):raise SystemExit("HOLD_UNEXPECTED_RESULT")
+          print("REST_ROW_COUNT",len(rows))
+          if len(rows)>cap:raise SystemExit("HOLD_LIMIT_EXCEEDED")
+          import unicodedata
+          from collections import Counter, defaultdict
+          groups=defaultdict(list)
+          seen=set()
+          unmatched=0
+          errors=0
+          for row in rows:
+              if not isinstance(row,dict):continue
+              if row.get("error") or row.get("error_code"):
+                  errors+=1
+                  classify(json.dumps(row).encode())
+                  continue
+              # Never print comment text, commenter names, IDs, profile URLs or raw responses.
+              p=urllib.parse.urlparse(str(row.get("post_url") or ""))
+              rid=p.path.rstrip("/").split("/")[-1] if p.hostname in ("facebook.com","www.facebook.com","m.facebook.com") else ""
+              if rid not in targets:
+                  rid=str(row.get("post_id") or "")
+              if rid not in targets:
+                  unmatched+=1
+                  continue
+              cid=row.get("comment_id")
+              if cid and (rid,str(cid)) in seen:continue
+              if cid:seen.add((rid,str(cid)))
+              groups[rid].append(row)
+          print("AUDIT_COVERAGE",json.dumps({"rows":len(rows),"errors":errors,"unmatched":unmatched,"matched_unique":sum(map(len,groups.values()))}))
+          for rid in targets:
+              a=groups[rid]
+              if len(a)>targets[rid]:raise SystemExit("HOLD_PER_REEL_LIMIT_EXCEEDED")
+              texts=[r["comment_text"] for r in a if isinstance(r.get("comment_text"),str) and r["comment_text"].strip()]
+              norm=[" ".join(unicodedata.normalize("NFKC",s).casefold().split()) for s in texts]
+              freq=Counter(norm)
+              letters=lambda s:sum(ch.isalpha() for ch in s)
+              timestamps=Counter()
+              for r in a:
+                  t=r.get("date_created")
+                  if isinstance(t,str) and re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}",t):timestamps[t[:16]]+=1
+              out={"reel_id":rid,"requested":targets[rid],"returned":len(a),"text_available":len(texts),"exact_duplicate_text_excess":len(norm)-len(freq),"repeated_text_groups":sum(v>1 for v in freq.values()),"short_text_at_most_three_words":sum(len(s.split())<=3 for s in norm),"no_letters":sum(letters(s)==0 for s in norm),"link_present":sum(bool(re.search(r"https?://|www\.",s)) for s in norm),"timestamps_available":sum(timestamps.values()),"max_same_minute":max(timestamps.values(),default=0)}
+              print("COMMENT_AGGREGATE",json.dumps(out,ensure_ascii=True))
+          if not groups:raise SystemExit("NO_MATCHED_COMMENTS")
+          print("AUDIT_COMPLETE_AGGREGATES_ONLY; no attribution of fake activity")
+          PY
