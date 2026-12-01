@@ -21,6 +21,8 @@ import os
 import pathlib
 import re
 import subprocess
+import tempfile
+import shutil
 import sys
 import time
 import urllib.request
@@ -93,12 +95,21 @@ def validate_common(data):
     if data.get("format") == "personale" and isinstance(src.get("git_blob_sha"), str):
         if not re.fullmatch(r"[0-9a-f]{40}", src["git_blob_sha"]) or src.get("asset_name") != "photo.jpg":
             raise GateError("PERSONAL_SOURCE_REQUIRES_VERIFIED_GIT_BLOB_AND_PHOTO_NAME")
+    elif data.get("format") == "artmotion" and "artifact_run_id" in src:
+        if (type(src["artifact_run_id"]) is not int or src["artifact_run_id"] <= 0
+            or not re.fullmatch(r"ARTMOTION_[A-Z0-9_]{3,100}", src.get("artifact_name", ""))
+            or not ASSET_RE.fullmatch(src.get("asset_name", ""))):
+            raise GateError("ARTMOTION_SOURCE_REQUIRES_EXACT_SAME_REPO_ARTIFACT")
     elif not RELEASE_RE.fullmatch(src.get("release_tag", "")) or not ASSET_RE.fullmatch(src.get("asset_name", "")):
         raise GateError("SOURCE_MUST_BE_IMAGE_FROM_THIS_REPOSITORY_GITHUB_RELEASE")
     if not SHA_RE.fullmatch(src.get("sha256", "")):
         raise GateError("SOURCE_EXACT_SHA256_REQUIRED")
+    # For ArtMotion, only the free plan may use an agent-reviewed source.
+    # Paid generation still requires exact owner scene approval and all spend fields.
     if src.get("subject_reviewed_by_user") is not True:
-        raise GateError("IMAGE_SUBJECT_MUST_BE_VISUALLY_MATCHED_TO_PROMPT_BEFORE_SPENDING")
+        if not (data.get("format") == "artmotion" and data["mode"] == "plan"
+                and src.get("assistant_reviewed") is True):
+            raise GateError("IMAGE_SUBJECT_MUST_BE_VISUALLY_MATCHED_TO_PROMPT_BEFORE_SPENDING")
     if not isinstance(src.get("provenance_url"), str) or not src["provenance_url"].startswith("https://"):
         raise GateError("IMAGE_PROVENANCE_URL_REQUIRED")
     prompt = clip.get("prompt")
@@ -119,7 +130,9 @@ def validate_common(data):
     if clip.get("color_reveal_first_second") not in (True, False):
         raise GateError("EXPLICIT_COLOR_REVEAL_SETTING_REQUIRED")
     format_name = data.get("format")
-    if format_name not in ("storia_rivive", "artvision", "tra_le_pagine", "effetti_wow", "personale"):
+    if format_name == "artmotion" and clip.get("color_reveal_first_second") is not False:
+        raise GateError("ARTMOTION_PRESERVES_ORIGINAL_COLOR")
+    if format_name not in ("storia_rivive", "artvision", "tra_le_pagine", "effetti_wow", "personale", "artmotion"):
         raise GateError("FORMAT_MUST_BE_EXPLICIT")
 
 
@@ -187,6 +200,19 @@ def source_image(data, output):
             raise GateError("PERSONAL_SOURCE_BYTES_OUT_OF_RANGE")
         path = output / "photo.jpg"
         path.write_bytes(image_bytes)
+    elif data.get("format") == "artmotion" and "artifact_run_id" in src:
+        # Keep source staging private; do not create a public release.
+        # The exact image is checked again by the common SHA/pixel gate below.
+        with tempfile.TemporaryDirectory() as temp:
+            cmd(["gh", "run", "download", str(src["artifact_run_id"]), "--repo", REPO,
+                 "-n", src["artifact_name"], "-D", temp], 150)
+            candidate = pathlib.Path(temp) / src["asset_name"]
+            if not candidate.is_file() or candidate.is_symlink() or candidate.resolve().parent != pathlib.Path(temp).resolve():
+                raise GateError("ARTMOTION_EXACT_ARTIFACT_IMAGE_MISSING")
+            if not 10_000 <= candidate.stat().st_size < 9_500_000:
+                raise GateError("SOURCE_IMAGE_SIZE_UNEXPECTED")
+            path = output / src["asset_name"]
+            shutil.copyfile(candidate, path)
     else:
         cmd(["gh", "release", "download", src["release_tag"], "--repo", REPO,
              "-p", src["asset_name"], "-D", str(output)], 150)
