@@ -40,7 +40,7 @@ jobs:
               except Exception:
                   print("READ_INCONCLUSIVE",path)
                   return None
-          data=get("/datasets/v3/snapshots",{"dataset_id":dataset,"limit":100,"from_date":"2026-12-01"})
+          data=get("/datasets/v3/snapshots",{"dataset_id":dataset,"limit":100})
           if data is None: raise SystemExit("HOLD_SNAPSHOT_LIST_UNAVAILABLE")
           if isinstance(data,dict):
               print("LIST_KEYS",sorted(str(k)[:60] for k in data))
