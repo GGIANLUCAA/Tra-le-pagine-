@@ -629,5 +629,30 @@
     "external_writes": 0,
     "release_eligible": false,
     "limitations": "Native title screen only; private unfinished upload sessions and full ledger not verified."
+  },
+  "owner_release_authorization": {
+    "scope": "Three approved current masters, Facebook organic only, conditional on all existing release gates",
+    "received": true,
+    "date": "2026-12-01",
+    "new_paid_calls": false,
+    "auto_publish_without_gate": false
+  },
+  "private_chatgpt_bridge": {
+    "state": "DEPLOYED_PRIVATE_EXACT_HASH_ROUTE__OWNER_FILE_SELECTION_REQUIRED",
+    "worker": "video-library-chatgpt-bridge",
+    "version": "0.2.2",
+    "active_version": "fec451dd-a094-4c67-a0bf-a89f63d99b1e",
+    "rollback_version": "283e4d7f-1c09-44e0-9cf1-ea518debcd8d",
+    "bucket_private_verified": true,
+    "exact_master_allowlist": [
+      "1966.13",
+      "1977.128"
+    ],
+    "direct_file_reference_attempts": 2,
+    "attempt_outcome": "FILE_ID_REJECTED_BEFORE_TRANSFER",
+    "new_matching_private_objects": 0,
+    "meta_writes": 0,
+    "release_eligible": false,
+    "owner_action": "Select the two exact approved masters via native importer; do not confirm public import if widget does not explicitly show private staging."
   }
 }
