@@ -1847,5 +1847,129 @@
     "master_modified": false,
     "rendered": false,
     "published": false
+  },
+  "triumph_v224_android_direct_review_20261201": {
+    "status": "EXACT_EXISTING_ANDROID_DERIVATIVE_VERIFIED_PARTIAL_VISUAL_REVIEW",
+    "source": "docs/productions/2026-11-08-artvision-triumph-v224-private-review.md",
+    "source_blob": "73d5e2f12a6e35304a804acb0cecd2197d9d0337",
+    "rule_state": "RULE_SOURCE_REVIEW_REQUIRED; five canonical hashes unchanged from prior review, V2 read, exact Adaptive Director named source not located; no repin or render",
+    "archive": {
+      "name": "THE_TRIUMPH_OF_DEATH_V224_ANDROID_PACKAGE.zip",
+      "sha256": "cdd83e33aea4c32bde16406fa04d8c1f58bdd4712828a92468bff88fd320781b",
+      "bytes": 59202998,
+      "members": 8,
+      "crc": "PASS",
+      "library_path": "/ArtVision/Triumph_Death_V224/THE_TRIUMPH_OF_DEATH_V224_ANDROID_PACKAGE.zip"
+    },
+    "variant": "critico_museum",
+    "mp4": {
+      "name": "THE_TRIUMPH_OF_DEATH_V224_ANDROID_REVIEW.mp4",
+      "sha256": "18d5a87d01c8a4521037cd1a7b6d3f54e3fe3ba18df865d62fce05bbbd8b73a5",
+      "bytes": 58121329,
+      "duration_s": 129.15,
+      "fps": 20,
+      "resolution": [
+        720,
+        1280
+      ],
+      "full_decode": "PASS_LOCAL",
+      "audio_channels": 1,
+      "lufs": -23.3,
+      "dbtp": -5.4,
+      "lra": 6.7,
+      "aac_adts_sha256": "4d2cd3f278e91e461651d7b056196a52d49fc8987b20a6aa47c9b04f2e04843b",
+      "aac_matches_historical_qa": true
+    },
+    "master": {
+      "sha256": "7181523e7531f56f1c1d03cc30052f5df1870a2b82fd16a799d810b68c9a80ba",
+      "scope": "Documented original, not independently recovered this cycle; do not transfer Android observations as full-master certification."
+    },
+    "overview": {
+      "times": [
+        0,
+        1,
+        3,
+        3.5,
+        5,
+        7,
+        18.8,
+        25,
+        32.3,
+        45,
+        60,
+        75,
+        90,
+        105,
+        114.6,
+        121,
+        125,
+        128,
+        129.05
+      ],
+      "sha256": "ba0274246389d043070ab403d630559f88e6005155cef238e4e634b5ce7d8612"
+    },
+    "motion": {
+      "times": [
+        93.8,
+        94,
+        94.2,
+        94.4,
+        94.6,
+        95,
+        96,
+        97
+      ],
+      "sha256": "f9354613f02f99516a45f952b020e6d5c54e618ec75e67bca40ca714aa5550e0",
+      "historical_master_MAD": 35.57943287037037,
+      "threshold": 35,
+      "observation": "Successive Android samples show progressive rightward framing toward the table and musicians, consistent with next written sentence at 95.805–101.225. Not proof of full-speed smoothness or precise speech sync. Retain WARN, no new threshold or validator change."
+    },
+    "cover": {
+      "sha256": "5e88af5ebb4c78efd480c4f6c97cc21d469b122bbcf13e2ec294331906391d56",
+      "observation": "Two-line English title, artist and 1562 legible above framed painting; substantial neutral space below, no visible clipped text."
+    },
+    "findings": [
+      {
+        "time": "0–3s",
+        "observation": "Framed work at 0–1s; detailed artwork fills sampled 3s frame. No title visible at sampled times."
+      },
+      {
+        "time": "18.8–32.3s",
+        "observation": "Whole painting visible with blurred surrounding matte, matches identification/location sentences in written timeline."
+      },
+      {
+        "time": "93.8–97s",
+        "observation": "Progressive move toward next narrated subject; no discontinuity evident in sampled frames."
+      },
+      {
+        "time": "114.6–129.05s",
+        "observation": "Whole painting at 114.6, detail at 121, returns to photographed frame at 125–129.05; no title visible in sampled outro; do not infer missing title over every frame."
+      },
+      {
+        "time": "entire audio",
+        "observation": "Integrated combined mix below current reference; voice-only loudness and intelligibility unmeasured."
+      }
+    ],
+    "narration": {
+      "sha256": "ae8bacf945e0b08f2bd70046e9fa1b0511095201f473a9c15adf3f31a782e4cd",
+      "sentences": 23,
+      "scope": "Written time map and sampled visual alignment only; pronunciation, facts and audio synchronization not fully evaluated."
+    },
+    "social": {
+      "sha256": "4b6a2cb0590bc7187ccc7c0dd76793d3bb7b7d733afc4f08b93961f5c2434713",
+      "status": "English draft, photo credit and editorial extension disclosure present; hashtags and music/voice credits absent; not release-ready."
+    },
+    "rights": "PD scan and framed photo CC BY2 documented; exact audio provenance/territorial clearance pending; frame origin not verified, not authentic entire Prado room.",
+    "captions": "No SRT among 8 Android ZIP entries; other package not assessed",
+    "full_listening": "NON VALUTATO",
+    "full_speed_visual": "NON VALUTATO",
+    "score": null,
+    "release_eligible": false,
+    "decision": "Preserve existing V224; do not duplicate render for 94s metric alone. Recheck full-speed and titles, recover exact isolated narration and soundtrack rights; fix only confirmed defects after rule-source clearance.",
+    "new_paid_calls": 0,
+    "main_modified": false,
+    "master_modified": false,
+    "rendered": false,
+    "published": false
   }
 }
