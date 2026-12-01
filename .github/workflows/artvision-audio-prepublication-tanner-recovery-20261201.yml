@@ -1,0 +1,147 @@
+name: ArtVision | prepublication Tanner exact archive recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-audio-prepublication-tanner-recovery-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-audio-prepublication-tanner-recovery-20261201
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_TANNER_MUSEUM_V1_COMPLETE
+          run-id: 45697119772
+          github-token: ${{ github.token }}
+          path: inputs/tanner
+      - name: Existing tools
+        run: |
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet requests pillow
+      - name: Exact archived masters, no new visual render, private output only
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,subprocess,zipfile,re,sys,concurrent.futures
+          from pathlib import Path
+          import requests
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          specs=json.loads("[{\"key\":\"breton\",\"title\":\"The Tired Gleaner\",\"artist\":\"Jules Breton\",\"run\":45697415161,\"artifact\":\"ARTVISION_BRETON_TIRED_GLEANER_V1_COMPLETE\",\"sha\":\"674a41260d19a677376ecfd681a7f6251053223062cbcb39aaabacd6d72699b5\",\"track\":7,\"reason\":\"Intimita e fatica; ballata discreta, ipotesi da ascoltare.\"},{\"key\":\"monet\",\"title\":\"The Red Kerchief\",\"artist\":\"Claude Monet\",\"run\":45697168785,\"artifact\":\"ARTVISION_MONET_RED_KERCHIEF_V1_COMPLETE\",\"sha\":\"83f023c39c35d2926f3b7a089368a2b9968b8b8dab4ca5116b459ed18e146ea3\",\"track\":6,\"reason\":\"Atmosfera intima e invernale; ambiente strumentale misurato.\"},{\"key\":\"tanner\",\"title\":\"Between Light and Silence\",\"artist\":\"Henry Ossawa Tanner\",\"run\":45697119772,\"artifact\":\"ARTVISION_TANNER_MUSEUM_V1_COMPLETE\",\"sha\":\"9fa9fa81138f04b5cd3b8d685ab89ec0377732120291f538943de97d4c284dbc\",\"track\":8,\"reason\":\"Contemplazione, spiritualita e luce; musica riflessiva da confrontare con il benchmark Adagio.\"},{\"key\":\"puvis\",\"title\":\"The Poor Fisherman\",\"artist\":\"Pierre Puvis de Chavannes\",\"run\":45696976694,\"artifact\":\"ARTVISION_PUVIS_POOR_FISHERMAN_V1_COMPLETE\",\"sha\":\"4a516d76c04d4b24c7d8857b9780ff447991187551a57de2d8ac5238f08503f0\",\"track\":4,\"reason\":\"Solitudine e silenzio; ambient minimale, confronto editoriale pendente.\"}]")
+          tracks=json.loads("{\"4\":[\"Cylinder One\",\"Chris Zabriskie\",\"13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e\",\"https://chriszabriskie.com/cylinders/\"],\"6\":[\"Cylinder Six\",\"Chris Zabriskie\",\"95d4d22ad284ffd07c3df0d80a92afb699da3d98d9c1202d4006ba50cff67e35\",\"https://chriszabriskie.com/cylinders/\"],\"7\":[\"Simple Ballad\",\"Alexander Nakarada\",\"57539bd6756caf23ee6134bbcf397d9520275716d6d29c2699fb2876f50ed9bf\",\"https://creatorchords.com/music/simple-ballad/\"],\"8\":[\"Reflections\",\"Alexander Nakarada\",\"fcedbda6ce76d66da937e153c436bf7ba4610da81d03982c43333446e8732371\",\"https://creatorchords.com/music/reflections/\"]}")
+          specs=[s for s in specs if s["key"]=="tanner"]
+          root=Path("audio-review").resolve();report=json.loads((root/"report.json").read_text())
+          out=Path("prepared");out.mkdir()
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def video_hash(p):
+              return subprocess.check_output(["ffmpeg","-v","error","-i",str(p),"-map","0:v:0","-c","copy","-f","hash","-hash","sha256","-"],timeout=120).decode().strip()
+          reader=NativeRead.connect();inv=reader.inventory()
+          eligible=[]
+          summaries=[]
+          for s in specs:
+              m=reader.reconcile({"artist":s["artist"],"title_aliases":[s["title"]]+({"breton":["La spigolatrice stanca"],"monet":["Il fazzoletto rosso"],"tanner":["Tra luce e silenzio"],"puvis":["Il povero pescatore"]}.get(s["key"],[]))},inv)
+              if any(v["matching_ids"] for v in m.values()):
+                  summaries.append({"work":s["key"],"status":"HOLD_NATIVE_MATCH","matches":{k:v["matching_ids"] for k,v in m.items()}})
+              else:eligible.append(s)
+          def prepare(s):
+              dest=out/s["key"];dest.mkdir()
+              rec={"work":s["key"],"title":s["title"],"artist":s["artist"],"old_master_sha256":s["sha"],"state":"HOLD","public_write":False,"scheduled":False,"native_scan":False,"full_listening":False,"release_eligible":False,"benchmark_reference":"research/artvision-benchmark-music-priority-v1-20261201.json","music_fit_hypothesis":s["reason"]}
+              try:
+                  # COMPLETE artifact may contain the original ZIP and its loose members.
+                  # Prefer the exact delivered Android file; accept duplicate representations only if byte-identical.
+                  source=Path("inputs")/s["key"]
+                  names=("COVER_9x16.jpg","COVER_4x5.jpg","SOURCE_CREDITS.txt","SOCIAL_4.txt","QA.json","VERIFIED_MUSEUM_SOURCES.json","SOURCE_AUDIT.json")
+                  found=[];assets={}
+                  def capture(name,data):
+                      if name.lower().endswith(".mp4") and hashlib.sha256(data).hexdigest()==s["sha"]:
+                          found.append((name,data))
+                      if name in names:
+                          if name in assets:assert assets[name]==data,"CONFLICTING_KIT_MEMBER_"+name
+                          else:assets[name]=data
+                  for file in source.rglob("*"):
+                      if not file.is_file() or file.is_symlink():continue
+                      if file.suffix.lower()==".zip":
+                          with zipfile.ZipFile(file) as z:
+                              assert z.testzip() is None,"KIT_CRC"
+                              for n in z.namelist():
+                                  name=n.rsplit("/",1)[-1]
+                                  if name in names or name.lower().endswith(".mp4"):capture(name,z.read(n))
+                      elif file.name in names or file.suffix.lower()==".mp4":
+                          capture(file.name,file.read_bytes())
+                  assert found and all(x[1]==found[0][1] for x in found),"MASTER_HASH"
+                  original=dest/"original.mp4";original.write_bytes(found[0][1])
+                  for name,data in assets.items():(dest/name).write_bytes(data)
+                  rec["exact_archive_representations"]=len(found)
+                  assert len(json.loads((dest/"VERIFIED_MUSEUM_SOURCES.json").read_text()))==4,"FOUR_SOURCE_RECORDS_REQUIRED"
+                  old=(dest/"SOURCE_CREDITS.txt").read_text()
+                  assert "Kevin MacLeod" in old,"ORIGINAL_MUSIC_NOT_QUARANTINED"
+                  assert (dest/"COVER_9x16.jpg").is_file(),"COVER_MISSING"
+                  tech=analyze_media(original)
+                  assert tech["full_decode"] and tech["audio_present"],"SOURCE_DECODE"
+                  title,artist,h,url=tracks[str(s["track"])]
+                  t=[x for x in report["tracks"] if x.get("id")==s["track"] and x.get("downloaded") and not x.get("errors") and x.get("sha256")==h and x.get("title")==title and x.get("artist")==artist and x.get("license_url")=="https://creativecommons.org/licenses/by/4.0/"]
+                  assert len(t)==1,"EXACT_AUDIO_MANIFEST"
+                  audio=(root/t[0]["file"]).resolve()
+                  assert audio.is_relative_to(root) and audio.is_file() and sha(audio)==h,"EXACT_AUDIO_BYTES"
+                  # Capture the official current terms, but do not infer license scope from a generic link.
+                  official=requests.get(url,timeout=25)
+                  assert official.status_code==200 and len(official.content)<=4000000,"SOURCE_PAGE_HOLD"
+                  (dest/"MUSIC_SOURCE_PAGE.html").write_bytes(official.content)
+                  text=official.text.casefold()
+                  rec.update(music_title=title,music_artist=artist,music_sha256=h,official_source=url,license_url="https://creativecommons.org/licenses/by/4.0/",license_source_sha256=sha(dest/"MUSIC_SOURCE_PAGE.html"),license_link_found=("creativecommons.org/licenses/by/4.0" in text or "cc by 4.0" in text or "attribution 4.0" in text))
+                  duration=tech["duration"];assert 10<=duration<=90 and float(t[0]["duration_s"])>=duration,"DURATION"
+                  target=dest/"REVIEW.mp4"
+                  # Preserve exact encoded picture. No narrator on these five Cinema masters.
+                  af=f"atrim=duration={duration},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st={duration-2}:d=2,loudnorm=I=-15.5:TP=-2.2:LRA=10"
+                  subprocess.run(["ffmpeg","-v","error","-y","-threads","2","-i",str(original),"-i",str(audio),"-map","0:v:0","-map","1:a:0","-c:v","copy","-af",af,"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",str(duration),"-movflags","+faststart",str(target)],check=True,timeout=120)
+                  assert video_hash(original)==video_hash(target),"VIDEO_CHANGED"
+                  new=analyze_media(target)
+                  rec["actual_audio_measurements"]=new;rec["audio_gate"]=media_audio_gate(new,"cinema")
+                  assert new["full_decode"] and new["audio_present"] and abs(new["duration"]-duration)<.3 and rec["audio_gate"]["decision"]=="PASS","NEW_AUDIO_QA"
+                  credit=f"Musica: {title} — {artist}; fonte: {url}; CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; estratto, dissolvenze e normalizzazione."
+                  # Preserve the art attribution, discard old music attribution from the new caption.
+                  art=old.split("Music:")[0].strip();assert art and "Kevin MacLeod" not in art,"ART_CREDIT"
+                  (dest/"SOURCE_CREDITS_NEW.txt").write_text(art+"\n"+credit+"\n")
+                  # Original social text preserved as historical evidence only. New text uses verified source credits.
+                  (dest/"SOCIAL_DRAFT.txt").write_text(f"{s['title']} — {s['artist']}.\n\n{art}\n{credit}\n#VisioneVideo #Arte #StoriaDellArte")
+                  rec.update(state="AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW",export_sha256=sha(target),bytes=target.stat().st_size,video_stream_unchanged=True,video_stream_hash=video_hash(target),lufs=new["lufs"],peak=new["peak"],duration=new["duration"],full_decode=True,cover_sha256=sha(dest/"COVER_9x16.jpg"),next_gate="FULL_LISTENING_AND_EXACT_LICENSE_REVIEW_THEN_NATIVE_PRIVATE_SCAN")
+                  original.unlink()
+              except Exception as e:
+                  rec["blocker"]=str(e) if isinstance(e,AssertionError) else type(e).__name__
+              finally:
+                  (dest/"receipt.json").write_text(json.dumps(rec,indent=2,ensure_ascii=False))
+                  print("BATCH_AUDIO",json.dumps(rec,ensure_ascii=False),flush=True)
+              return rec
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              summaries.extend(pool.map(prepare,eligible))
+          (out/"batch.json").write_text(json.dumps(summaries,indent=2,ensure_ascii=False))
+          print("BATCH_TOTAL",json.dumps({"selected":len(specs),"technical_pass":sum(x.get("state")=="AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW" for x in summaries),"public_writes":0,"native_scans":0}),flush=True)
+          if sum(x.get("state")=="AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW" for x in summaries)!=len(specs):sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_AUDIO_TANNER_RECOVERY_PRIVATE_REVIEW
+          path: prepared/
+          retention-days: 30
+          if-no-files-found: warn
