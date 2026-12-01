@@ -211,41 +211,64 @@ def choose_visual(brief,archetypes,history):
         warnings.append("Manca descrizione semantica della copertina per valutazione umana")
     return arch,asset,warnings
 
-def licensed_music_suggestions(brief,history=None):
-    """V330: exact 20-track palette, emotional fit + no mechanical rotation.
+# The previous fixed V330 pool is entirely quarantined for new social exports.
+# Keep historical renderers/catalog intact; never treat candidate metadata as a license.
+MUSIC_RESEARCH_REGISTRY=ROOT/"research"/"artvision-music-candidate-registry-v2-20261130.json"
+QUARANTINED_MUSIC=re.compile(r"mac[\s\W_]*leod|incompetech|\bcalmant\b|\bUSUAN(?:1100859|1500027|1700033|1100235|1100748|1100238)\b",re.I)
 
-    Planning only: a track is not production-ready until its MP3 was actually
-    downloaded and verified by FFprobe/SHA and its CC BY attribution recorded.
-    Existing renderer and voice master remain untouched.
+def music_quarantined(m):
+    return bool(QUARANTINED_MUSIC.search(" ".join(clean(m.get(k)) for k in
+        ("title","artist","composer","source_url","download_url","isrc","credit_text"))))
+
+def licensed_music_suggestions(brief,history=None):
+    """No production recommendations from the quarantined V330 or staging registry.
+
+    The staging registry has no independent recording/territory proof contract.
+    Promotion must occur through the existing audio rights and Meta gates.
     """
-    try:
-        from src.artvision_music_selector_v330 import select_music
-    except ImportError:
-        from artvision_music_selector_v330 import select_music
-    title=clean(brief.get("title") or brief.get("artwork") or brief.get("topic") or "")
-    artist=clean(brief.get("artist") or "")
-    if not title:return []
-    mood=clean(brief.get("music_mood") or brief.get("mood") or "").casefold()
-    # Generic prose such as "mysterious dark" is not falsely validated as a tag.
-    try:
-        from src.artvision_music_selector_v330 import MOODS
-    except ImportError:
-        from artvision_music_selector_v330 import MOODS
-    explicit=[m.strip() for m in mood.split(",") if m.strip() in MOODS]
-    s=clean(brief.get("synopsis") or brief.get("description") or brief.get("story") or "")
-    try:
-        report=select_music(title=title,artist=artist,moods=explicit or None,
-                            synopsis=s,history=history or [])
-    except (ValueError,OSError):
+    return []
+
+def music_research_leads(brief,registry=MUSIC_RESEARCH_REGISTRY):
+    """Metadata-only candidates, not an audio match, download or release clearance."""
+    fmt=brief.get("format")
+    if fmt not in ("artvision_cinema","artvision_critico"):
         return []
-    songs=[report["selected"]]+report["alternates"]
-    return [{"track_id":song["track_id"],"title":song["title"],
-             "artist":song["composer"],"source_url":song["source_url"],
-             "isrc":song["isrc"],"license":song["license"],
-             "status":"candidate_verify_real_MP3_FFprobe_SHA256_and_human_listening",
-             "musical_reason":song["reasons"],
-             "note":"20 brani fissi; scelta per atmosfera/tema, poi antiripetizione. Da verificare la registrazione reale e i crediti prima di usarla."}
-            for song in songs]
+    target="critico" if fmt=="artvision_critico" else "cinema"
+    try:
+        data=json.loads(Path(registry).read_text(encoding="utf-8"))
+        if data.get("schema")!="artvision-music-candidate-registry-v2" or not isinstance(data.get("tracks"),list):
+            return []
+    except (OSError,ValueError,AttributeError):
+        return []
+    # Match only words explicitly supplied in the editorial mood or synopsis.
+    # No invented BPM, auditory analysis, or implied verified recording.
+    terms=set(re.findall(r"[^\W\d_]{4,}",clean(brief.get("music_mood") or brief.get("mood")).casefold()))
+    if not terms:
+        return []
+    ranked=[]
+    for t in data["tracks"]:
+        if not isinstance(t,dict) or t.get("status")!="SOURCE_METADATA_ONLY_HOLD" or music_quarantined(t):
+            continue
+        if target not in clean(t.get("format_hypothesis")).split("/") or not all(t.get(k) for k in ("id","title","artist","source_url")):
+            continue
+        fit=set(re.findall(r"[^\W\d_]{4,}",clean(t.get("editorial_fit_hypothesis")).casefold()))
+        matched=sorted(terms & fit)
+        if matched:
+            ranked.append((len(matched),t["id"],t,matched))
+    ranked.sort(key=lambda x:(-x[0],x[1]))
+    leads=[];artists=set()
+    for _,_,t,matched in ranked:
+        artist=clean(t["artist"]).casefold()
+        if artist in artists:
+            continue
+        artists.add(artist)
+        leads.append({"candidate_id":t["id"],"title":t["title"],"artist":t["artist"],
+            "source_url":t["source_url"],"metadata_match":matched,"status":"HOLD_RESEARCH_ONLY",
+            "eligible_for_production":False,"eligible_for_publication":False,
+            "note":"Confrontare con altre tracce, verificare registrazione, diritti, ascolto e sincronizzazione; nessun via libera."})
+        if len(leads)==3:
+            break
+    return leads
 
 def mood_music(brief,targets):
     m=brief.get("music") or {}
@@ -256,6 +279,8 @@ def mood_music(brief,targets):
     artist=clean(m.get("artist") or m.get("composer"))
     track_id=clean(m.get("track_id") or m.get("id"))
     warnings=[]
+    if music_quarantined(m):
+        warnings.append("BLOCCO AUDIO SOCIAL: traccia/autore in quarantena; conservare master storico, non usare per nuovi export.")
     if origin=="not_chosen":
         warnings.append("Musica non selezionata: ascoltare almeno tre candidate compatibili quando disponibili")
     if origin in NATIVE:
@@ -514,6 +539,9 @@ def write_package(brief,output,*,video=None,history=None,targets=None,policy_pat
         cinema_soft_range=timing_policy.get('default_soft_range_seconds') if timing_policy.get('enabled', True) else False)
     music=mood_music(brief,targets)
     music["suggested_existing_tracks"]=licensed_music_suggestions(brief,history)
+    music["research_candidates"]=music_research_leads(brief)
+    if brief.get("format") in ("artvision_cinema","artvision_critico") and not music["suggested_existing_tracks"]:
+        music["warnings"].append("Catalogo V330 in quarantena; registro V2 solo candidati da verificare. Nessun fallback automatico.")
     openings=first_seconds_plan(brief,context,arch,asset,duration.get("seconds"))
     social=caption_set(brief,context,music,targets)
     warnings=list(vis_warnings)+list(music["warnings"])
