@@ -1,0 +1,80 @@
+name: Meta | verify published Ingres and existing Cordelia
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-ingres-published-audit-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import post_audit
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_page_auth_v3 import PAGE_ID
+          reader=NativeRead.connect();ledger=D1Ledger(load_client());api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'])
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          out={'meta_writes':0,'works':{}}
+          def get(key,limit):
+              status,data=api.request('objects/'+key,limit=limit)
+              require(status==200,'PRIVATE_ASSET');return data
+          sha='d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881'
+          root='facebook-staging/kits/20261201/ingres/'+sha+'/'
+          m=json.loads(get(root+'publication-manifest.json',65536))
+          cover=get(root+'cover-dated.jpg',1000000)
+          require(hashlib.sha256(cover).hexdigest()==m['cover_sha256'],'COVER_HASH')
+          Path('cover.jpg').write_bytes(cover)
+          row=ledger.load(m['work_id'])
+          require(row is not None and row['state'] in ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED'),'LEDGER_HOLD')
+          vid,pid=str(row['video']),str(row['post'])
+          ident=reader.published_identity(vid,pid)
+          proof={k:ident[k] for k in ('native_published','copyright_no_match','processing_complete','publishing_complete','privacy','hidden','expired','duration','permalink','created_time')}
+          require(ident['owner_page']==PAGE_ID and ident['video_id']==vid and ident['post_id']==pid,'IDENTITY_HOLD')
+          proof['title_matches']=ident['title']==m['title']
+          proof['caption_matches']=ident['caption']==m['caption']
+          out['works']['ingres']=proof
+          if ident['native_published']:
+              try:proof['quality']=post_audit(reader,vid,pid,m,'cover.jpg')
+              except Exception as e:proof['quality_hold']=type(e).__name__
+          g=ledger.load('lawrence-alma-tadema-glaucus-and-nydia-1867')
+          require(g is not None,'GLAUCUS_LEDGER')
+          inv=reader.inventory()
+          out['works']['glaucus']={'ledger_state':g['state'],'in_native_calendar':any(str(x['id'])==str(g['post']) for x in inv['scheduled_posts']),'in_published_posts':any(str(x['id'])==str(g['post']) for x in inv['published_posts'])}
+          sha='4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef'
+          receipt=json.loads(get('facebook-staging/receipts/cordelia-'+sha+'/native-private-scan.json',65536))
+          cv=str(receipt['video_id'])
+          c=reader.get(cv,'id,from,published,status,description')
+          require(c['id']==cv and str(c['from']['id'])==PAGE_ID and c['published'] is False,'DRAFT_HOLD')
+          captions=list(reader._pages(reader.version,cv+'/captions',reader._token,'locale,is_default,is_auto_generated'))
+          out['works']['cordelia']={'private':True,'caption_locales':sorted(x['locale'] for x in captions),'all_manual':all(x.get('is_auto_generated') is False for x in captions),'italian_default':any(x['locale']=='it_IT' and x.get('is_default') is True for x in captions),'description_voice_disclosure':'voce sintetica' in c['description'].lower(),'copyright_no_match':c['status']['copyright_check_status'].get('status')=='complete' and c['status']['copyright_check_status'].get('matches_found') is False}
+          Path('audit.json').write_text(json.dumps(out,indent=2))
+          print('PUBLISHED_AUDIT',json.dumps(out),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_NATIVE_POST_AUDIT_20261201
+          path: audit.json
+          if-no-files-found: ignore
