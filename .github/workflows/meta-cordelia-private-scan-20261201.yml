@@ -1,0 +1,152 @@
+name: Meta | Cordelia exact approved master private copyright scan (one shot)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-cordelia-private-scan-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-page-1510949542095441-cordelia-native-scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover authorized exact existing master and verify
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          gh run download 46466064324 --repo "$GITHUB_REPOSITORY" --name ARTVISION_CORDELIA_2013_261_PRIVATE_REVIEW_V1 --dir stage
+          python3 tools/artvision_private_r2_stage_v1.py --file stage/CORDELIA_FULLHD_PRIVATE_REVIEW.mp4 --work cordelia --sha256 4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef --bytes 23791449 --receipt stage/verified.json --legacy-cordelia
+          ffmpeg -nostdin -v error -xerror -i stage/CORDELIA_FULLHD_PRIVATE_REVIEW.mp4 -map 0:v:0 -map 0:a:0 -f null -
+      - name: Native private scan only, durable checkpoint, no scheduling
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,re,time,unicodedata,requests
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID
+          from tools.artvision_private_r2_stage_v1 import API,require
+          expected='4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef'
+          p=Path('stage/CORDELIA_FULLHD_PRIVATE_REVIEW.mp4')
+          q=json.loads(Path('queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json').read_text())
+          w=next(x for x in q['works'] if x['object_id']=='2013.261')
+          assert q['owner_release_authorization']['received'] is True and w['owner_editorial_review']=='ACCEPTED_CURRENT_VERSION'
+          assert w['mp4']['sha256']==expected and w['voice_license_evidence']['identity_evidence']['successful_generation'] is True
+          assert w['voice_license_evidence']['billing_period_covered_generation'] is True and w['rights_review']['original_music_sha_matches_archive'] is True
+          assert w['source_preflight']['source_license']=='CC0' and w['rights_review']['license']=='CC BY 4.0'
+          assert p.stat().st_size==23791449 and hashlib.sha256(p.read_bytes()).hexdigest()==expected
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          key='facebook-staging/receipts/cordelia-'+expected+'/native-private-scan.json'
+          report={'work':'2013.261','sha256':expected,'bytes':23791449,'run':os.environ['GITHUB_RUN_ID'],'phase':'PRECHECK','scheduled':False,'release_eligible':False,'meta_writes':0}
+          def summary():
+              sanitized={k:v for k,v in report.items() if k!='video_id'}
+              Path('stage/scan_summary.json').write_text(json.dumps(sanitized,indent=2))
+              print(json.dumps(sanitized),flush=True)
+          def persist():
+              raw=json.dumps(report,sort_keys=True).encode()
+              status,res=api.request('objects/'+key,'PUT',raw)
+              require(status==200,'PRIVATE_RECEIPT_WRITE_UNCONFIRMED')
+              require(json.loads(res).get('success') is True,'PRIVATE_RECEIPT_WRITE_UNCONFIRMED')
+              status,back=api.request('objects/'+key,limit=65536)
+              require(status==200 and back==raw,'PRIVATE_RECEIPT_READBACK_FAILED')
+              summary()
+          def stop(reason):
+              report['blocker']=reason
+              summary()
+              raise SystemExit(1)
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          code,_=api.request('objects/'+key,limit=65536)
+          if code!=404: stop('EXISTING_OR_UNKNOWN_SCAN_LEDGER_NO_RETRY')
+          v,t,_=resolve_page_token()
+          assert PAGE_ID=='1510949542095441'
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if c.isalnum())
+          for edge,fields in {'published_posts':'id,message','scheduled_posts':'id,message','video_reels':'id,title,description','videos':'id,title,description,published'}.items():
+              rows=list(_pages(v,PAGE_ID+'/'+edge,t,fields))
+              for row in rows:
+                  label=norm(' '.join(str(row.get(k) or '') for k in ('title','description','message')))
+                  if not row.get('id') or not label:stop('UNIDENTIFIED_NATIVE_MEDIA')
+                  if any(a in label for a in ('cordelia','goneril','2013261')):stop('EXISTING_CORDELIA_RECONCILE_FIRST')
+          report['native_inventory_checked']=True
+          report['phase']='START_INTENT'
+          persist()
+          base='https://graph.facebook.com/'+v+'/'
+          def post(path,data):
+              try:
+                  r=requests.post(base+path,data=data,headers={'Authorization':'Bearer '+t},timeout=30,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code!=200 or 'error' in j:
+                      err=j.get('error') or {}
+                      report['http_status']=r.status_code
+                      report['error_code']=err.get('code')
+                      report['error_subcode']=err.get('error_subcode')
+                      return {}
+                  return j
+              except Exception:return {}
+          report['meta_writes']+=1
+          start=post(PAGE_ID+'/video_reels',{'upload_phase':'start'})
+          vid=str(start.get('video_id',''));url=start.get('upload_url','')
+          parsed=urlparse(url)
+          if not vid.isdecimal() or parsed.scheme!='https' or parsed.hostname!='rupload.facebook.com' or parsed.username or parsed.password or parsed.port not in (None,443):
+              report['phase']='START_UNCONFIRMED';persist();stop('START_UNCONFIRMED_NO_RETRY')
+          report['video_id']=vid
+          report['phase']='START_ACCEPTED';persist()
+          report['phase']='UPLOAD_INTENT';persist()
+          try:
+              with p.open('rb') as f:
+                  report['meta_writes']+=1
+                  r=requests.post(url,headers={'Authorization':'OAuth '+t,'offset':'0','file_size':str(p.stat().st_size),'Content-Type':'application/octet-stream'},data=f,timeout=120,allow_redirects=False)
+              if r.status_code!=200 or r.json().get('success') is not True:raise RuntimeError('UPLOAD_UNCONFIRMED')
+          except Exception:
+              report['phase']='UPLOAD_UNCONFIRMED';persist();stop('UPLOAD_UNCONFIRMED_NO_RETRY')
+          report['phase']='UPLOAD_ACCEPTED';persist()
+          report['phase']='DRAFT_FINISH_INTENT';persist()
+          report['meta_writes']+=1
+          fin=post(PAGE_ID+'/video_reels',{'upload_phase':'finish','video_id':vid,'video_state':'DRAFT','title':'Cordelia Parting from her Sisters — Ford Madox Brown (1854)','description':'Cordelia rifiuta di fingere, e perde il suo posto in famiglia. Nel bozzetto di Ford Madox Brown, gesti, luce e colori raccontano il prezzo della sincerità.\n\nOpera: Cleveland Museum of Art, CC0. https://www.clevelandart.org/art/2013.261\nMusica: Simple Ballad — Alexander Nakarada, CC BY 4.0, estratto e montaggio. https://creatorchords.com/music/simple-ballad/ | https://creativecommons.org/licenses/by/4.0/\nNarrazione con voce sintetica ElevenLabs.\n#FordMadoxBrown #Cordelia #Shakespeare #VisioneVideo'})
+          if fin.get('success') is not True:
+              report['phase']='DRAFT_FINISH_UNCONFIRMED';persist();stop('DRAFT_FINISH_UNCONFIRMED_NO_RETRY')
+          report['phase']='DRAFT_FINISH_ACCEPTED';persist()
+          for n in range(10):
+              try:
+                  row=_get(v,vid,t,{'fields':'id,from,published,status,copyright_check_information'})
+                  report['published_readback']=row.get('published')
+                  info=row.get('copyright_check_information') or {}
+                  native=(row.get('status') or {}).get('copyright_check_status') or {}
+                  if isinstance(info.get('status'),dict):info=info['status']
+                  if not isinstance(info,dict):info={}
+                  statuses=[x for x in (info,native) if isinstance(x,dict) and x.get('status') in ('complete','completed') and type(x.get('matches_found')) is bool]
+                  report['owner_verified']=str((row.get('from') or {}).get('id',''))==PAGE_ID and str(row.get('id',''))==vid
+                  report['matches_found']=True if any(x['matches_found'] for x in statuses) else False if statuses else None
+                  report['copyright_complete']=bool(statuses)
+                  if report['published_readback'] is True:
+                      report['phase']='UNEXPECTED_PUBLIC_FLAG_HOLD';persist();stop('UNEXPECTED_PUBLIC_FLAG')
+                  if report['owner_verified'] and report['published_readback'] is False and report['copyright_complete']:
+                      report['phase']='PRIVATE_SCAN_NO_MATCH' if report['matches_found'] is False else 'PRIVATE_SCAN_MATCH_HOLD'
+                      persist()
+                      if report['matches_found']:stop('COPYRIGHT_MATCH')
+                      break
+              except SystemExit:raise
+              except Exception:pass
+              if n<9:time.sleep(5)
+          else:
+              report['phase']='PRIVATE_SCAN_INCONCLUSIVE';persist();stop('COPYRIGHT_OR_DRAFT_READBACK_INCONCLUSIVE')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CORDELIA_NATIVE_PRIVATE_SCAN_SUMMARY
+          path: stage/scan_summary.json
+          if-no-files-found: ignore
+          retention-days: 30
