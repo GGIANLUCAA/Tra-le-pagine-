@@ -317,7 +317,7 @@
     }
   ],
   "pilot": {
-    "status": "SUBMITTED_RESPONSE_UNRECOGNIZED_NO_RETRY",
+    "status": "NO_VISIBLE_SNAPSHOT_DEBIT_UNVERIFIED",
     "operation": "run_scraper",
     "arguments": {
       "dataset_id": "gd_lyclm3ey2q6rww027t",
@@ -349,7 +349,31 @@
       "rows_received": 0,
       "actual_debit": "unknown",
       "submission_accepted": "unknown"
-    }
+    },
+    "reconciliation": {
+      "status": "NO_VISIBLE_SNAPSHOT",
+      "checked_at": "2026-12-01T00:57:24Z",
+      "endpoint": "GET /datasets/v3/snapshots",
+      "checks": [
+        {
+          "run": 46549359022,
+          "job": 142308377810,
+          "filter": "from_date=2026-12-01",
+          "http": 200,
+          "visible_snapshots": 0
+        },
+        {
+          "run": 46549415789,
+          "job": 142308566002,
+          "filter": "no date filter, limit 100",
+          "http": 200,
+          "visible_snapshots": 0
+        }
+      ],
+      "conclusion": "REST authentication works for snapshot list. No existing job visible for this dataset. Not proof of no charge or definitive rejected submission; original RPC error body was not retained.",
+      "new_collection_calls": 0
+    },
+    "next": "Verify post-attempt dashboard credit and balance, then prefer documented REST trigger with one bounded input, safely classified error response and captured snapshot ID. Never reuse original push trigger or auto retry."
   },
   "billing": {
     "last_verified": "403 PERMISSIONS for free-tier and balance endpoints",
