@@ -205,7 +205,7 @@
         "true_peak": -2.98
       },
       "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED",
-      "next_gate": "READBACK_RECONCILE_CAPTION_ERROR_100__VERIFY_SUPPORTED_REEL_CAPTION_AND_AI_DISCLOSURE__VOICE_SPECIFIC_RESTRICTIONS",
+      "next_gate": "VERIFY_CAPTION_DEFAULT_AND_CONTENT__SUPPORTED_AI_DISCLOSURE__VOICE_SPECIFIC_RESTRICTIONS",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -310,6 +310,26 @@
         ],
         "ai_disclosure_field_documented": "is_ai_generated",
         "ai_disclosure_live_path_verified": false
+      },
+      "private_native_captions_mime_recheck": {
+        "run": 46582497602,
+        "job": 142420263201,
+        "status": "ALL_SIX_LOCALES_PRESENT",
+        "mime": "application/octet-stream",
+        "newly_acknowledged": [
+          "en_US",
+          "es_ES",
+          "fr_FR",
+          "de_DE",
+          "pt_BR"
+        ],
+        "existing": [
+          "it_IT"
+        ],
+        "all_six_locales_present": true,
+        "default_italian_confirmed": false,
+        "existing_italian_exact_content_unverified": true,
+        "release_eligible": false
       }
     },
     {
