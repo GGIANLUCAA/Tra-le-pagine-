@@ -1,16 +1,16 @@
 {
   "schema": "artvision-master-registry-v1",
-  "generated_at": "2026-12-01T01:50:24+00:00",
+  "generated_at": "2026-12-01T05:18:08+00:00",
   "site_state": "live_api",
   "stats": {
-    "works": 121,
+    "works": 122,
     "render_documented_slots": 162,
-    "not_documented_slots": 222,
+    "not_documented_slots": 226,
     "site_items": 568,
     "site_cloudflare": 557,
     "site_unavailable": 11,
     "possible_site_matches": 44,
-    "queue_files": 237,
+    "queue_files": 238,
     "literary_dossiers": 19,
     "history_candidates": 12,
     "research_100": 100,
@@ -21,7 +21,7 @@
     "site_artist_only_hints": 114,
     "site_ambiguous": 0,
     "recovered_historical_review_files": 8,
-    "four_by_one_scoped": 96,
+    "four_by_one_scoped": 97,
     "complete_four_render_documented": 27,
     "categories": {
       "Artisti e pittura": 176,
@@ -4086,6 +4086,61 @@
         "cinema_museum"
       ],
       "render_documented": 1,
+      "site_playback_verified": false,
+      "published_confirmed": false
+    },
+    {
+      "id": "jehan-georges-vibert-a-night-class-1881",
+      "title": "A Night Class",
+      "artist": "Jehan-Georges Vibert",
+      "year": "c. 1881",
+      "museum": "Cleveland Museum of Art",
+      "object_id": "1980.292",
+      "lanes": [
+        "checkpoint"
+      ],
+      "sources": [
+        "queue/artvision_vibert_night_class_20261201_checkpoint.json"
+      ],
+      "variants": {
+        "critico_standard": {
+          "state": "non_documentato",
+          "evidence": [],
+          "site_candidates": []
+        },
+        "critico_museum": {
+          "state": "non_documentato",
+          "evidence": [],
+          "site_candidates": []
+        },
+        "cinema_standard": {
+          "state": "in_coda_o_preflight",
+          "evidence": [
+            {
+              "source": "queue/artvision_vibert_night_class_20261201_checkpoint.json",
+              "status_claim": "PLANNED_SOURCE_DUPLICATE_PREFLIGHT_PENDING",
+              "classification": "in_coda_o_preflight"
+            }
+          ],
+          "site_candidates": []
+        },
+        "cinema_museum": {
+          "state": "non_documentato",
+          "evidence": [],
+          "site_candidates": []
+        }
+      },
+      "legacy_video_claims": [],
+      "site_candidates": [],
+      "excluded": false,
+      "four_by_one_target": true,
+      "missing_variants": [
+        "critico_standard",
+        "critico_museum",
+        "cinema_standard",
+        "cinema_museum"
+      ],
+      "render_documented": 0,
       "site_playback_verified": false,
       "published_confirmed": false
     },
