@@ -1479,5 +1479,122 @@
     "other_sources_unchanged": 3,
     "interpretation": "Additive, no direct conflict identified. No automatic repin. Diagnostic read-only review and evidence logging only.",
     "production_authorized": false
+  },
+  "cross_cycle_reconciliation_20261201": {
+    "status": "EXISTING_RESULTS_VERIFIED_FROM_NATIVE_JOB_LOGS_NO_DUPLICATE_WORK",
+    "rules": {
+      "AGENTS": "51625a14e4c03044607ff0f6cc4691076eff778d",
+      "START_HERE": "2599bb3f31751d0cbb74ac732abbe9c8c932a359",
+      "REGOLE_ATTIVE": "abf87082c2fabcb3514d0e67de57ffafac99730b",
+      "editorial": "9714a558511151479949eb656b11136b781b5336",
+      "audio": "77e91bb55cd183611118d1065796ee92f0b01576",
+      "guard": "308089c7af308e85a86c7ff8a0f3a5a39864784d",
+      "state": "RULE_SOURCE_REVIEW_REQUIRED; no repin"
+    },
+    "source_batch_blob": "f16c04a1ab247d51637c51c14702195967979cca",
+    "stage_run": 46707461278,
+    "stage_job": 142857437864,
+    "stage_receipt_artifact": 15520250988,
+    "stage_scope": "Five exact file and cover checks confirmed in actual AUDIO_STAGE log lines; four private archives readback verified, fifth remains artifact. Prior technical results not rerendered or remeasured this cycle.",
+    "audio": [
+      {
+        "title": "Pierrot in Criminal Court",
+        "sha256": "16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef",
+        "lufs": -14.82,
+        "dbtp": -2.18,
+        "staged": true
+      },
+      {
+        "title": "The Nightmare",
+        "sha256": "35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676",
+        "lufs": -14.5,
+        "dbtp": -2.18,
+        "staged": true
+      },
+      {
+        "title": "The Biglin Brothers Turning the Stake",
+        "sha256": "4a4a005e24e59ba0208e95b672535ff357c81741609eddfae7323ca64577df1c",
+        "lufs": -13.69,
+        "dbtp": -2.08,
+        "staged": true,
+        "warning": "Slightly above Cinema loudness target; review not automatic remake."
+      },
+      {
+        "title": "The Enchanted House",
+        "sha256": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142",
+        "lufs": -14.02,
+        "dbtp": -2.2,
+        "staged": true
+      },
+      {
+        "title": "Ahinora",
+        "sha256": "8257b00919d22db5d78889ab21e24f9ef3c8b310246195725d44e9cbd3814a52",
+        "lufs": -15.7,
+        "dbtp": -2.36,
+        "staged": false,
+        "artifact": 15517867349,
+        "run": 46706875250,
+        "job": 142855310186,
+        "warning": "0–2.671s quiet interval measured in actual AHINORA_MEASURED log; not proof of artistic defect. 99,743,217-byte master over current staging limit; no new render needed."
+      }
+    ],
+    "all_audio_release_eligible": false,
+    "all_audio_full_listening": "NON VALUTATO",
+    "all_audio_artwork_rights": "PENDING",
+    "native_post_audit": {
+      "source_blob": "5ab380c18267592d251577a276c7f0f5f9900d22",
+      "run": 46707064230,
+      "job": 142855990230,
+      "artifact": 15518878047,
+      "scope": "Direct PUBLISHED_AUDIT log readback; as of 17:47 UTC 1 December, historical snapshot, not a new native request.",
+      "ingres": {
+        "published": true,
+        "url": "https://www.facebook.com/reel/1704696367943016/",
+        "audio_present": true,
+        "full_decode": true,
+        "cover_visual_match": true,
+        "caption_matches": true,
+        "copyright_no_match": true,
+        "served_lufs": -14.17,
+        "served_dbtp": -1.01,
+        "warning": "Served peak above internal threshold; no automatic deletion/repost.",
+        "human_playback": false,
+        "territory": false,
+        "monetization": false
+      },
+      "glaucus": {
+        "in_native_calendar": true,
+        "in_published_posts": false,
+        "scheduled_local": "2026-12-01T19:45:00+01:00"
+      },
+      "cordelia": {
+        "private": true,
+        "caption_locales": [
+          "de_DE",
+          "en_US",
+          "es_ES",
+          "fr_FR",
+          "it_IT",
+          "pt_BR"
+        ],
+        "all_manual": true,
+        "italian_default": true,
+        "copyright_no_match": true,
+        "description_voice_disclosure": true,
+        "voice_specific_rights": "PENDING",
+        "native_ai_label": "UNVERIFIED",
+        "release_eligible": false,
+        "caption_text_and_timing": "Not re-read or compared in this cycle; presence is not translation/sync QA."
+      }
+    },
+    "bosch": {
+      "result": "Existing headroom workflow output not located; no repeat render; latest top30 blob unchanged.",
+      "workflow_blob": "7309229c28b9632571723ce0ef492a5c0b395a31"
+    },
+    "new_paid_calls": 0,
+    "main_modified": false,
+    "master_modified": false,
+    "rendered": false,
+    "meta_writes": 0
   }
 }
