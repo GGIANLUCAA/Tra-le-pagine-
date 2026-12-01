@@ -1,0 +1,76 @@
+name: Meta | complete exact Glaucus schedule after confirmed Ingres
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-glaucus-final-schedule-20261201.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-page-1510949542095441-finalize-batch
+  cancel-in-progress: false
+jobs:
+  schedule:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests pillow
+          python3 -m py_compile tools/artvision_finalize_batch_20261201.py
+      - name: Recover already verified kit, reuse final release gate, no duplicate upload
+        run: |
+          python3 - <<'PY'
+          import json,os,sys,re
+          from tools import artvision_finalize_batch_20261201 as b
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_native_read_v3 import NativeRead
+          w="glaucus";s=b.SPECS[w];p=b.ROOT/w;p.mkdir(exist_ok=True)
+          q=json.loads(b.Q.read_text())
+          entry=next(x for x in q["works"] if x["object_id"]==s["accession"])
+          assert q["owner_release_authorization"]["received"] is True and entry["owner_editorial_review"]=="ACCEPTED_CURRENT_VERSION" and entry["mp4"]["sha256"]==s["sha"]
+          assert entry["private_final_kit"]["original_zip_verified"] is True and entry["private_final_kit"]["audio_stream_identical_to_approved_android"] is True and entry["platform_copyright_scan"] is True
+          assert entry["source_preflight"]["source_license"]=="CC0" and entry["rights_review"]["license"]=="CC BY 4.0" and entry["rights_review"]["original_music_sha_matches_archive"] is True
+          assert b.api.metadata("domains/managed").get("enabled") is False and b.api.metadata("domains/custom").get("domains")==[]
+          data=b.get_private("facebook-staging/verified/"+w+"/"+s["sha"]+".mp4",s["bytes"])
+          assert len(data)==s["bytes"] and b.sha(data)==s["sha"]
+          (p/"reel.mp4").write_bytes(data);assert b.audio_hash(p/"reel.mp4")==s["audio_sha"]
+          pre="facebook-staging/kits/20261201/"+w+"/"+s["sha"]+"/"
+          image=b.get_private(pre+"cover-dated.jpg",1000000)
+          assert b.sha(image)==entry["private_final_kit"]["cover_dated_sha256"]=="150c9bd61746801af6c8ed30dffbad6f5c42a76eda6374160b56477179ef0408"
+          (p/"cover.jpg").write_bytes(image)
+          caption=b.get_private(pre+"caption.txt",16000).decode()
+          assert s["accession"] in caption and "Scott Buckley" in caption and "A Kind Of Hope" in caption and "#VisioneVideo" in caption and "creativecommons.org/licenses/by/4.0/" in caption
+          assert b.sha(caption.replace(s["title"]+" — "+s["artist"]+" ("+s["year"]+").",s["title"]+" — "+s["artist"]+".").encode()+b"\n")==s["caption_sha"] or b.sha(caption.replace(s["title"]+" — "+s["artist"]+" ("+s["year"]+").",s["title"]+" — "+s["artist"]+".").encode())==s["caption_sha"]
+          (p/"caption.txt").write_text(caption);(p/"scan.json").write_text(json.dumps(b.receipt(w,s)))
+          b.report["kit"]="EXACT_PRIVATE_KIT_RECOVERED";b.report["works"][w]={"kit_verified":True,"cover_year":s["year"],"audio_stream_identical":True,"copyright_private_scan":"NO_MATCH","scheduled":False}
+          reader=NativeRead.connect();ledger=D1Ledger(load_client())
+          known=ledger.load(b.SPECS["ingres"]["work_id"])
+          assert known and known["state"]=="SCHEDULE_CONFIRMED" and not ledger.owns_page(b.SPECS["ingres"]["work_id"],known["fingerprint"])
+          assert ledger.load(s["work_id"]) is None
+          try:b.schedule_cinema(reader,ledger,w)
+          except Exception as e:
+              msg=str(e);b.report["works"][w]["blocker"]=msg if re.fullmatch(r"[A-Z0-9_:,]+",msg) else type(e).__name__
+              row=ledger.load(s["work_id"])
+              if row:b.report["works"][w]["ledger_state"]=row["state"]
+              b.save();sys.exit(1)
+          b.save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GLAUCUS_FINAL_SCHEDULE_RECEIPT
+          path: stage_final/summary.json
+          if-no-files-found: ignore
