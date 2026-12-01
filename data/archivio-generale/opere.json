@@ -1,11 +1,11 @@
 {
   "schema": "artvision-master-registry-v1",
-  "generated_at": "2026-11-30T17:53:40+00:00",
+  "generated_at": "2026-12-01T01:50:24+00:00",
   "site_state": "live_api",
   "stats": {
     "works": 121,
-    "render_documented_slots": 161,
-    "not_documented_slots": 223,
+    "render_documented_slots": 162,
+    "not_documented_slots": 222,
     "site_items": 568,
     "site_cloudflare": 557,
     "site_unavailable": 11,
@@ -1755,12 +1755,13 @@
       ],
       "variants": {
         "critico_standard": {
-          "state": "non_documentato",
+          "state": "render_documentato",
           "evidence": [
             {
               "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json",
-              "status_claim": "UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF",
-              "classification": "non_documentato"
+              "status_claim": "RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING",
+              "classification": "render_documentato",
+              "sha256": "4550bec70fd3581ad22db367decb42eb448b0ef0770cf08806ce39bd78d9d5ef"
             }
           ],
           "site_candidates": []
@@ -1786,12 +1787,11 @@
       "excluded": false,
       "four_by_one_target": true,
       "missing_variants": [
-        "critico_standard",
         "critico_museum",
         "cinema_standard",
         "cinema_museum"
       ],
-      "render_documented": 0,
+      "render_documented": 1,
       "site_playback_verified": false,
       "published_confirmed": false
     },
@@ -4005,7 +4005,7 @@
               "source": "queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json",
               "status_claim": "RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING",
               "classification": "render_documentato",
-              "sha256": "1d38fd7ae40bc081cb313f95ce78ec853fbd21f011f0ea38831b2cc8df630f2e"
+              "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881"
             }
           ],
           "site_candidates": []

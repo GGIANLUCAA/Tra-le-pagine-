@@ -21,7 +21,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | Eugène Delacroix | The Barque of Dante | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Evelyn De Morgan | The Dryad | critico_standard, critico_museum, cinema_museum | selezione_30, checkpoint |
 | Evelyn De Morgan | The Storm Spirits | critico_standard, critico_museum | selezione_30, checkpoint, cicli_v31 |
-| Ford Madox Brown | Cordelia Parting from her Sisters | critico_standard, critico_museum, cinema_standard, cinema_museum | checkpoint |
+| Ford Madox Brown | Cordelia Parting from her Sisters | critico_museum, cinema_standard, cinema_museum | checkpoint |
 | Francisco Goya | The Witches' Flight | critico_standard, critico_museum | selezione_30, checkpoint |
 | Franz Sedlacek | The Strange Garden | critico_standard, critico_museum, cinema_standard, cinema_museum | selezione_30, nuova_serie |
 | Franz von Stuck | The Sin (Die Sünde) | critico_standard, critico_museum | nuova_serie, checkpoint |

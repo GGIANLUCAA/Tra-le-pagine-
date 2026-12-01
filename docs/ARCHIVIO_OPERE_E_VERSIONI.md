@@ -32,7 +32,7 @@ Questi stati non implicano pubblicazione né playback.
 | Evelyn De Morgan | The Dryad | 1884–1885 | R | — | D | — | Non abbinato |
 | Evelyn De Morgan | The Storm Spirits | 1900 | — | — | D | D | Possibili 2 |
 | Evelyn De Morgan; Caspar David Friedrich; Utagawa Hiroshige; Vincent van Gogh | After the Storm | ? | — | — | — | — | Non abbinato |
-| Ford Madox Brown | Cordelia Parting from her Sisters | 1854 | — | — | — | — | Non abbinato |
+| Ford Madox Brown | Cordelia Parting from her Sisters | 1854 | D | — | — | — | Non abbinato |
 | Ford Madox Brown | L'ultimo saluto all'Inghilterra | ? | D | D | D | D | Non abbinato |
 | Francisco Goya | The Witches' Flight | 1798 | — | — | D | D | Non abbinato |
 | Franz Sedlacek | The Strange Garden | verify exact year | — | — | — | — | Non abbinato |
@@ -404,7 +404,7 @@ Questi stati non implicano pubblicazione né playback.
 - Anno: 1854; Museo: Cleveland Museum of Art
 - Code: checkpoint
 - Candidati sul sito (nome compatibile soltanto): nessuno
-- critico_standard: non_documentato; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [UNVERIFIED_CHECKPOINT_REQUIRES_MEDIA_PROOF]
+- critico_standard: render_documentato; prove: queue/artvision_social_new_batch_20261130_1542_preflight_checkpoint.json [RENDERED_TECH_QA_DOCUMENTED_ARTISTIC_REVIEW_PENDING]
 - critico_museum: non_documentato; prove: nessuna
 - cinema_standard: non_documentato; prove: nessuna
 - cinema_museum: non_documentato; prove: nessuna
