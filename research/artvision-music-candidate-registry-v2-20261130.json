@@ -1017,7 +1017,8 @@
       "Recovered evidence from original successful acquisition job log and exact historical manifest, not fresh binary readback.",
       "Exact title, artist, source and license URL required; classical works with a different recording or performer remain separate.",
       "No audio download, listening, beat estimation or license recheck in this cycle. No automatic activation or renderer fallback.",
-      "Artifact is temporary; preserve verified originals via authorized private storage before expiry; recheck byte hash, full decode, rights and actual listening before reuse."
+      "Artifact is temporary; preserve verified originals via authorized private storage before expiry; recheck byte hash, full decode, rights and actual listening before reuse.",
+      "2026-12-01: archive recovered and all 20 original binaries verified; technical metrics now recorded separately. Historical selector provenance status retained intentionally; rights and listening HOLD unchanged."
     ],
     "tracks": [
       {
@@ -1035,7 +1036,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -15,
+          "true_peak_dbtp": -1.06,
+          "loudness_range_lu": 9.9,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 351,
+              "quietest_rms_start_s": 409
+            },
+            "60": {
+              "strongest_rms_start_s": 327,
+              "quietest_rms_start_s": 0
+            },
+            "90": {
+              "strongest_rms_start_s": 317,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 3,
@@ -1052,7 +1079,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -14.51,
+          "true_peak_dbtp": -0.97,
+          "loudness_range_lu": 10.3,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 160,
+              "quietest_rms_start_s": 0
+            },
+            "60": {
+              "strongest_rms_start_s": 154,
+              "quietest_rms_start_s": 0
+            },
+            "90": {
+              "strongest_rms_start_s": 124,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 4,
@@ -1069,7 +1122,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -17.23,
+          "true_peak_dbtp": -2.31,
+          "loudness_range_lu": 18.1,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 103,
+              "quietest_rms_start_s": 146
+            },
+            "60": {
+              "strongest_rms_start_s": 83,
+              "quietest_rms_start_s": 116
+            },
+            "90": {
+              "strongest_rms_start_s": 52,
+              "quietest_rms_start_s": 86
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 5,
@@ -1086,7 +1165,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -16.27,
+          "true_peak_dbtp": -0.22,
+          "loudness_range_lu": 12.9,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 146,
+              "quietest_rms_start_s": 5
+            },
+            "60": {
+              "strongest_rms_start_s": 115,
+              "quietest_rms_start_s": 0
+            },
+            "90": {
+              "strongest_rms_start_s": 84,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 6,
@@ -1103,7 +1208,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -16.79,
+          "true_peak_dbtp": -3.17,
+          "loudness_range_lu": 8.1,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 33,
+              "quietest_rms_start_s": 75
+            },
+            "60": {
+              "strongest_rms_start_s": 3,
+              "quietest_rms_start_s": 45
+            },
+            "90": {
+              "strongest_rms_start_s": 4,
+              "quietest_rms_start_s": 15
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 7,
@@ -1120,7 +1251,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -19.7,
+          "true_peak_dbtp": -3.75,
+          "loudness_range_lu": 1.7,
+          "bpm_metadata_unverified": "156",
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 86,
+              "quietest_rms_start_s": 106
+            },
+            "60": {
+              "strongest_rms_start_s": 70,
+              "quietest_rms_start_s": 76
+            },
+            "90": {
+              "strongest_rms_start_s": 40,
+              "quietest_rms_start_s": 46
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 8,
@@ -1137,7 +1294,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -12.68,
+          "true_peak_dbtp": 0.33,
+          "loudness_range_lu": 12.3,
+          "bpm_metadata_unverified": "66",
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 192,
+              "quietest_rms_start_s": 225
+            },
+            "60": {
+              "strongest_rms_start_s": 118,
+              "quietest_rms_start_s": 0
+            },
+            "90": {
+              "strongest_rms_start_s": 132,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 9,
@@ -1154,7 +1337,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -12.7,
+          "true_peak_dbtp": 0.04,
+          "loudness_range_lu": 6.1,
+          "bpm_metadata_unverified": "160",
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 138,
+              "quietest_rms_start_s": 182
+            },
+            "60": {
+              "strongest_rms_start_s": 111,
+              "quietest_rms_start_s": 152
+            },
+            "90": {
+              "strongest_rms_start_s": 96,
+              "quietest_rms_start_s": 122
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 10,
@@ -1171,7 +1380,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -19.83,
+          "true_peak_dbtp": -3.31,
+          "loudness_range_lu": 7.2,
+          "bpm_metadata_unverified": "90",
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 58,
+              "quietest_rms_start_s": 0
+            },
+            "60": {
+              "strongest_rms_start_s": 58,
+              "quietest_rms_start_s": 0
+            },
+            "90": {
+              "strongest_rms_start_s": 28,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 11,
@@ -1188,7 +1423,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -31.27,
+          "true_peak_dbtp": -10.81,
+          "loudness_range_lu": 11,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 14,
+              "quietest_rms_start_s": 66
+            },
+            "60": {
+              "strongest_rms_start_s": 1,
+              "quietest_rms_start_s": 36
+            },
+            "90": {
+              "strongest_rms_start_s": 1,
+              "quietest_rms_start_s": 6
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 12,
@@ -1205,7 +1466,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -17.28,
+          "true_peak_dbtp": -0.82,
+          "loudness_range_lu": 7,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 159,
+              "quietest_rms_start_s": 184
+            },
+            "60": {
+              "strongest_rms_start_s": 133,
+              "quietest_rms_start_s": 95
+            },
+            "90": {
+              "strongest_rms_start_s": 24,
+              "quietest_rms_start_s": 124
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 13,
@@ -1222,7 +1509,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -18.29,
+          "true_peak_dbtp": -0.77,
+          "loudness_range_lu": 12.6,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 262,
+              "quietest_rms_start_s": 349
+            },
+            "60": {
+              "strongest_rms_start_s": 255,
+              "quietest_rms_start_s": 319
+            },
+            "90": {
+              "strongest_rms_start_s": 14,
+              "quietest_rms_start_s": 289
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 14,
@@ -1239,7 +1552,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -19.18,
+          "true_peak_dbtp": -0.48,
+          "loudness_range_lu": 14.9,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 159,
+              "quietest_rms_start_s": 96
+            },
+            "60": {
+              "strongest_rms_start_s": 136,
+              "quietest_rms_start_s": 96
+            },
+            "90": {
+              "strongest_rms_start_s": 107,
+              "quietest_rms_start_s": 73
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 15,
@@ -1256,7 +1595,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -24.04,
+          "true_peak_dbtp": -4.42,
+          "loudness_range_lu": 11.3,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 115,
+              "quietest_rms_start_s": 0
+            },
+            "60": {
+              "strongest_rms_start_s": 72,
+              "quietest_rms_start_s": 0
+            },
+            "90": {
+              "strongest_rms_start_s": 42,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 26,
@@ -1273,7 +1638,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -14.94,
+          "true_peak_dbtp": -1.04,
+          "loudness_range_lu": 15.8,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 292,
+              "quietest_rms_start_s": 0
+            },
+            "60": {
+              "strongest_rms_start_s": 262,
+              "quietest_rms_start_s": 0
+            },
+            "90": {
+              "strongest_rms_start_s": 232,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 27,
@@ -1290,7 +1681,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -14.8,
+          "true_peak_dbtp": 0.32,
+          "loudness_range_lu": 5.9,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 197,
+              "quietest_rms_start_s": 229
+            },
+            "60": {
+              "strongest_rms_start_s": 167,
+              "quietest_rms_start_s": 199
+            },
+            "90": {
+              "strongest_rms_start_s": 137,
+              "quietest_rms_start_s": 169
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 34,
@@ -1307,7 +1724,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -15.38,
+          "true_peak_dbtp": -0.47,
+          "loudness_range_lu": 3.2,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 87,
+              "quietest_rms_start_s": 0
+            },
+            "60": {
+              "strongest_rms_start_s": 59,
+              "quietest_rms_start_s": 0
+            },
+            "90": {
+              "strongest_rms_start_s": 27,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 35,
@@ -1324,7 +1767,29 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -14.12,
+          "true_peak_dbtp": -0.41,
+          "loudness_range_lu": 11,
+          "bpm_metadata_unverified": null,
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 18,
+              "quietest_rms_start_s": 32
+            },
+            "60": {
+              "strongest_rms_start_s": 1,
+              "quietest_rms_start_s": 2
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 36,
@@ -1341,7 +1806,33 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -14.04,
+          "true_peak_dbtp": -2.42,
+          "loudness_range_lu": 5.7,
+          "bpm_metadata_unverified": "1:56",
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 80,
+              "quietest_rms_start_s": 0
+            },
+            "60": {
+              "strongest_rms_start_s": 47,
+              "quietest_rms_start_s": 3
+            },
+            "90": {
+              "strongest_rms_start_s": 19,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       },
       {
         "archive_track_id": 37,
@@ -1358,8 +1849,43 @@
         "eligible_for_production": false,
         "eligible_for_publication": false,
         "full_listen": false,
-        "exact_export_meta_clearance": false
+        "exact_export_meta_clearance": false,
+        "binary_readback_20261201": {
+          "sha256_match": true,
+          "byte_count_match": true,
+          "full_decode": "PASS",
+          "integrated_lufs": -19.82,
+          "true_peak_dbtp": -2.82,
+          "loudness_range_lu": 3.8,
+          "bpm_metadata_unverified": ":57",
+          "cue_windows": {
+            "30": {
+              "strongest_rms_start_s": 27,
+              "quietest_rms_start_s": 0
+            }
+          },
+          "method": "FFmpeg loudnorm; 1-second mono RMS; strongest/quietest mean RMS intervals; not beat detection or listening",
+          "eligible_for_production": false,
+          "eligible_for_publication": false
+        }
       }
-    ]
+    ],
+    "binary_readback_20261201": {
+      "archive_sha256_match": true,
+      "zip_crc_pass": true,
+      "originals_verified": 20,
+      "full_audio_decode_pass": 20,
+      "quarantined": 2,
+      "non_quarantined": 18,
+      "eligible_for_production": 0,
+      "eligible_for_publication": 0,
+      "report_sha256": "d264645198db26114eee44e29ba8b287e83e8aaa3cda30483daf3c2b8b0ea939",
+      "private_review_copy_sha256": "bc1f66f15f360e49b386395badfe5199a28c458345d285f2a010e298fd028ea7",
+      "private_review_copy_bytes": 114733192,
+      "private_review_copy_originals": 18,
+      "private_review_copy_crc_pass": true,
+      "persistent_r2_copy_verified": false,
+      "limits": "Original bytes checked in current ChatGPT container. Private review ZIP created without re-encoding; not a new persistent server upload. No full listening, beat grid, rights clearance, or publication."
+    }
   }
 }
