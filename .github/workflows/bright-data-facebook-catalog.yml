@@ -62,7 +62,7 @@ jobs:
               except Exception:
                   print(path + ": response unavailable or invalid")
               return {}
-          # Metadata only: initialize, initialized, tools/list. Never tools/call.
+          # Metadata only: tools/list and get_scraper_details; never run_scraper.
           def mcp_catalog():
               import re
               url = "https://mcp.brightdata.com/mcp?" + urllib.parse.urlencode({"token": token, "groups":"social"})
@@ -125,32 +125,25 @@ jobs:
                           break
                   print("MCP inventory:", "PARTIAL" if cursor else "PASS")
                   print("MCP tool count:",len(names))
-                  schema=schemas.get("search_scrapers",{})
+                  for name in ("get_scraper_details","run_scraper","get_scraper_progress","get_scraper_results"):
+                      schema=schemas.get(name,{})
+                      print("TOOL_SCHEMA",name,json.dumps(schema,ensure_ascii=True).replace(token,"[REDACTED]")[:18000])
+                  schema=schemas.get("get_scraper_details",{})
                   props=schema.get("properties",{})
                   required=schema.get("required",[])
-                  print("CATALOG_SCHEMA",json.dumps({"properties":{k:v.get("type") for k,v in props.items() if isinstance(v,dict)},"required":required}))
-                  key=next((k for k in ("query","search","keyword") if props.get(k,{}).get("type")=="string"),None)
+                  key=next((k for k in ("dataset_id","scraper_id","id") if props.get(k,{}).get("type")=="string"),None)
                   if not key or any(k!=key for k in required):
-                      print("CATALOG_HOLD_UNEXPECTED_SCHEMA")
-                      return
-                  params={key:"facebook"}
-                  result=rpc({"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"search_scrapers","arguments":params}})
-                  payload=result.get("result",{})
-                  if not isinstance(payload,dict) or payload.get("isError") or "error" in result:
-                      print("CATALOG_ERROR")
-                      return
-                  # Catalog metadata only, never provider account data or arbitrary URLs.
-                  def clean(v):
-                      if isinstance(v,str):
-                          return v.replace(token,"[REDACTED]")[:18000]
-                      if isinstance(v,list):return [clean(x) for x in v[:100]]
-                      if isinstance(v,dict):return {k:clean(x) for k,x in v.items() if k not in ("token","api_key","authorization","headers")}
-                      return v
-                  print("FACEBOOK_CATALOG",json.dumps(clean(payload),ensure_ascii=True)[:24000])
+                      raise ValueError("unexpected detail schema")
+                  for i,dataset in enumerate(("gd_lyclm3ey2q6rww027t","gd_lyclm1571iy3mv57zw")):
+                      result=rpc({"jsonrpc":"2.0","id":9+i,"method":"tools/call","params":{"name":"get_scraper_details","arguments":{key:dataset}}})
+                      payload=result.get("result",{})
+                      if not isinstance(payload,dict) or payload.get("isError") or "error" in result or not payload.get("content"):
+                          raise ValueError("catalog details unavailable")
+                      print("FACEBOOK_DETAILS",dataset,json.dumps(payload,ensure_ascii=True).replace(token,"[REDACTED]")[:40000])
               except urllib.error.HTTPError as error:
                   print("MCP inventory: HTTP " + str(error.code) + " " + reason(error))
               except Exception:
-                  print("MCP inventory: INCONCLUSIVE")
+                  raise SystemExit("HOLD: catalog details not verified")
           mcp_catalog()
           print("CATALOG_ONLY: no run_scraper or web_fetch executed; billing HOLD unchanged")
           PY
