@@ -63,3 +63,5 @@ def main():
 
 if __name__=="__main__":
     sys.exit(main())
+
+# 2026-12-01 ArtMotion owner request: trigger existing read-only subscription quota probe; no generation.
