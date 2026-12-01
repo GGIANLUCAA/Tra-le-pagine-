@@ -1,0 +1,132 @@
+name: Meta | Boecklin exact private cover and caption kit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-boecklin-private-cover-20261201.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-page-1510949542095441-finalize-batch
+  cancel-in-progress: false
+jobs:
+  cover:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m pip install --quiet requests pillow
+          python3 - <<'PY'
+          import io,json,os,zipfile,requests,time
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from urllib.request import Request,build_opener
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require,sha,NoRedirect,Hold
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_page_auth_v3 import PAGE_ID
+          from tools.meta_reels_live_quality_v3 import compare_cover
+          H='b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26'
+          C='c3812d6542f2eae3ecadaae22aaf64e2f282d9e2c42e986ecab3c1d6f44f982d'
+          T='50fdff06b3a48d0559535f3b2b120040a9b19cf564bb437d19ba1cf68118b1a3'
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          root='facebook-staging/receipts/boecklin-'+H+'/'
+          handoff='facebook-staging/handoff/boecklin-cover-caption-20261201.json'
+          journal=root+'private-cover-v1.json'
+          kit='facebook-staging/kits/20261201/boecklin/'+H+'/'
+          out={'phase':'PRECHECK','meta_writes':0,'schedule_writes':0,'published':False,'release_eligible':False}
+          def summary():
+              safe={k:v for k,v in out.items() if k!='video_id'}
+              Path('summary.json').write_text(json.dumps(safe,indent=2))
+              print('BOECKLIN_COVER',json.dumps(safe),flush=True)
+          def get(key,limit):
+              status,data=api.request('objects/'+key,limit=limit)
+              require(status==200 and len(data)<=limit,'PRIVATE_READ_HOLD')
+              return data
+          def put_exact(key,data):
+              status,old=api.request('objects/'+key,limit=len(data))
+              if status==200:require(old==data,'EXISTING_ASSET_DIFFERS')
+              else:
+                  require(status==404,'OBJECT_STATE_UNKNOWN')
+                  status,ack=api.request('objects/'+key,'PUT',data)
+                  require(status==200 and json.loads(ack).get('success') is True,'PRIVATE_WRITE_HOLD')
+              require(get(key,len(data))==data,'PRIVATE_READBACK_HOLD')
+          def persist():
+              raw=json.dumps(out,sort_keys=True).encode()
+              status,b=api.request('objects/'+journal,'PUT',raw)
+              require(status==200 and json.loads(b).get('success') is True and get(journal,len(raw))==raw,'JOURNAL_HOLD')
+              summary()
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          require(api.request('objects/'+journal,limit=65536)[0]==404,'EXISTING_JOURNAL_RECONCILE_ONLY')
+          scan=json.loads(get(root+'native-private-scan.json',65536))
+          require(scan['phase']=='PRIVATE_SCAN_NO_MATCH' and scan['sha256']==H and scan['bytes']==5169480 and scan['owner_verified'] is True and scan['published_readback'] is False,'SCAN_HOLD')
+          vid=str(scan['video_id']);require(vid.isdecimal(),'VIDEO_ID')
+          out['video_id']=vid
+          data=json.loads(get(handoff,65536));require(data['cover_sha']==C and data['caption_sha']==T,'HANDOFF_HASH')
+          u=urlsplit(data['url'])
+          require(u.scheme=='https' and u.hostname=='eu-central.storage.cloudconvert.com' and u.port in (None,443) and not u.username and not u.password,'HANDOFF_HOST')
+          try:
+              with build_opener(NoRedirect()).open(Request(data['url']),timeout=45) as r:
+                  raw=r.read(3*1024*1024+1)
+              require(len(raw)<=3*1024*1024,'ARCHIVE_SIZE')
+          except Exception:raise Hold('HANDOFF_DOWNLOAD_HOLD') from None
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              members=[x for x in z.infolist() if not x.is_dir()]
+              require(len(members)==2 and sum(x.file_size for x in members)<2000000,'ARCHIVE_CONTENT')
+              require(z.testzip() is None,'ZIP_CRC')
+              files={x.filename.split('/')[-1]:z.read(x) for x in members}
+          cover=files['Isola_dei_morti_copertina.jpg'];caption=files['Isola_dei_morti_testo_Facebook.txt']
+          require(sha(cover)==C and sha(caption)==T,'ASSET_HASH_HOLD')
+          require(Image.open(io.BytesIO(cover)).size==(1080,1920),'COVER_DIMENSIONS')
+          put_exact(kit+'cover.jpg',cover);put_exact(kit+'caption.txt',caption)
+          out['private_assets_verified']=True
+          status,_=api.request('objects/'+handoff,'DELETE')
+          out['temporary_handoff_removed']=status in (200,204) and api.request('objects/'+handoff,limit=65536)[0]==404
+          require(out['temporary_handoff_removed'],'HANDOFF_CLEANUP_HOLD')
+          Path('cover.jpg').write_bytes(cover)
+          reader=NativeRead.connect()
+          def verify_draft():
+              r=reader.get(vid,'id,from,published,status,description,title')
+              require(str(r['id'])==vid and str(r['from']['id'])==PAGE_ID and r['published'] is False,'DRAFT_IDENTITY')
+              ci=r['status']['copyright_check_status'];require(ci['status']=='complete' and ci['matches_found'] is False,'COPYRIGHT_HOLD')
+              return r
+          row=verify_draft()
+          out['existing_description_matches_kit']=row.get('description','').strip()==caption.decode().strip()
+          out['cover_sha256']=C;out['caption_sha256']=T
+          if compare_cover(reader,vid,Path('cover.jpg')):
+              out['phase']='PRIVATE_COVER_ALREADY_VERIFIED';out['cover_visual_match']=True;persist()
+          else:
+              out['phase']='COVER_INTENT';persist()
+              try:
+                  out['meta_writes']+=1
+                  with open('cover.jpg','rb') as f:
+                      rr=requests.post('https://graph.facebook.com/'+reader.version+'/'+vid+'/thumbnails',headers={'Authorization':'Bearer '+reader._token},data={'is_preferred':'true'},files={'source':('cover.jpg',f,'image/jpeg')},timeout=35,allow_redirects=False)
+                  j=rr.json()
+                  out['http']=rr.status_code
+              except Exception:
+                  out['phase']='WRITE_UNCERTAIN';persist();raise Hold('NO_RETRY') from None
+              if rr.status_code!=200 or not(j.get('success') is True or str(j.get('id','')).isdecimal()):
+                  out['phase']='WRITE_REJECTED';out['error_code']=(j.get('error') or {}).get('code');persist();raise Hold('COVER_WRITE_HOLD')
+              out['phase']='COVER_ACK';persist()
+              for i in range(4):
+                  if compare_cover(reader,vid,Path('cover.jpg')):break
+                  if i<3:time.sleep(3)
+              else:
+                  out['phase']='READBACK_HOLD';persist();raise Hold('COVER_NOT_CONFIRMED')
+              verify_draft()
+              out['phase']='PRIVATE_COVER_VERIFIED';out['cover_visual_match']=True;persist()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BOECKLIN_PRIVATE_COVER_RECEIPT
+          path: summary.json
+          if-no-files-found: ignore
