@@ -1,6 +1,6 @@
 {
   "format": "artmotion_pilot_v1",
-  "status": "HOLD_sources_bytes_subscription_quote_and_exact_scene_approval",
+  "status": "HOLD_source_bytes_exact_API_quote_and_scene_plan",
   "publication_authorized": false,
   "title": "Edgar Degas — Quando la danza prende vita",
   "reference": {
@@ -12,14 +12,18 @@
     "benchmark": "true painted subject movement, no camera-only substitute; faithful brushwork and anatomy"
   },
   "provider": {
-    "priority": "vidu_consumer_official_cli",
-    "candidate_model": "3.2",
-    "resolution": "1080p",
-    "schedule_mode": "claw_pass",
-    "fallback": "nopeak only after verified quote; no new purchases",
+    "priority": "vidu_developer_api",
+    "candidate_models": [
+      "viduq2-pro-fast",
+      "Vidu Q3 (exact official API model ID and support to verify)"
+    ],
+    "resolution": "720p test, 1080p production if improvement verified",
+    "off_peak_preferred": true,
+    "api_auth_readonly_verified": true,
     "balance_run": 46701651529,
-    "subscription_run": 46701859870,
-    "paid_submissions": 0
+    "consumer": "not requested; do not require VIDU_TOKEN",
+    "paid_submissions": 0,
+    "no_topup": true
   },
   "shots": [
     {
@@ -94,5 +98,7 @@
     ],
     "scores": null
   },
-  "notes": "Editorial plan only. No final video, cover, verified audio, API quota result or paid request. No change to existing ArtVision formats."
+  "notes": "Four external vidIQ analyses complete; exact original source bytes, SHA, duplicate verification, art-compatible adapter, Vidu quote/plan, generated clip, final cover and licensed music still missing. No final video or publication. No consumer subscription needed.",
+  "benchmark": "research/artmotion_vidiq_benchmark_20261201.json",
+  "motion_policy": "Use a distinct action and camera instruction per shot. Prefer moderate movement with original anatomy and texture. Complex pirouettes only after controlled test, reject foot sliding, merged limbs, smeared faces/props. Keep unmodified source and label any synthesized extension. No copied outro or music."
 }
