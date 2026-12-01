@@ -1,0 +1,86 @@
+name: ArtVision | stage three additional exact audio reviews for future release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-audio-private-stage-batch2-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-private-r2-stage
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_AUDIO_PREPUBLICATION_BATCH2_4_PRIVATE_REVIEW
+          run-id: 46712392844
+          github-token: ${{ github.token }}
+          path: recovered/second
+      - name: Verify three exact outputs and stage within existing private storage limits
+        run: |
+          set -e
+          python3 -m unittest discover -s tests -p test_artvision_private_r2_stage_v1.py -q
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,stage,require,MAX_BYTES,Hold
+          root=Path('recovered')
+          checkpoint=json.loads(Path('queue/artvision-audio-prepublication-batch2-20261201-receipts.json').read_text())
+          sources={'breton':'second','monet':'second','puvis':'second'}
+          assert checkpoint['technical_pass']==3
+          checkpoint['items']=[x for x in checkpoint['items'] if x.get('state')=='AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW']
+          assert len(checkpoint['items'])==3
+          token=os.environ.get('ARTVISION_CLOUDFLARE_API_TOKEN','').strip()
+          require(bool(token),'CLOUDFLARE_SECRET_MISSING')
+          api=API(token)
+          results=[]
+          out=Path('stage-receipts');out.mkdir()
+          def save():
+              (out/'batch.json').write_text(json.dumps({'items':results,'meta_writes':0,'published':0,'release_eligible':0},indent=2))
+          for item in checkpoint['items']:
+              w=item['work']
+              rec={'work':w,'title':item['title'],'export_sha256':item['export_sha256'],'state':'HOLD','private_stage':False,'release_eligible':False,'meta_writes':0}
+              try:
+                  folder=root/sources[w]/w
+                  file=folder/'REVIEW.mp4'
+                  source=json.loads((folder/'receipt.json').read_text())
+                  require(source['state']=='AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW' and source['export_sha256']==item['export_sha256'],'SOURCE_RECEIPT')
+                  data=file.read_bytes()
+                  require(len(data)==item['bytes'] and hashlib.sha256(data).hexdigest()==item['export_sha256'],'EXACT_EXPORT')
+                  cover=folder/'COVER_9x16.jpg'
+                  require(hashlib.sha256(cover.read_bytes()).hexdigest()==item['cover_sha256'],'COVER_HASH')
+                  require(item.get('license_link_found') is True and item.get('license_source_sha256')==hashlib.sha256((folder/'MUSIC_SOURCE_PAGE.html').read_bytes()).hexdigest(),'LICENSE_EVIDENCE_MISSING')
+                  rec['exact_file_and_cover_verified']=True
+                  if len(data)>MAX_BYTES:
+                      rec.update(state='ARTIFACT_VERIFIED_STAGING_SIZE_LIMIT',artifact_id=item['artifact_id'],run_id=item['run_id'],bytes=len(data))
+                  else:
+                      result=stage(api,data,'audio-'+w,item['export_sha256'],len(data),True,False)
+                      rec.update(result,state='PRIVATE_MASTER_STAGED_REVIEW_PENDING')
+                  # No public media import, publication, native upload or artistic approval claims.
+                  rec['full_listening_pending']=True
+                  rec['native_scan_pending']=True
+                  rec['artwork_rights_final_review_pending']=True
+              except Exception as e:
+                  rec['blocker']=str(e) if isinstance(e,Hold) else type(e).__name__
+              results.append(rec);save()
+              print('AUDIO_STAGE',json.dumps(rec),flush=True)
+          print('STAGE_TOTAL',json.dumps({'exact_verified':sum(x.get('exact_file_and_cover_verified',False) for x in results),'staged':sum(x.get('private_stage')=='VERIFIED' for x in results),'meta_writes':0}),flush=True)
+          if sum(x.get('private_stage')=='VERIFIED' for x in results)!=3 or not all(x.get('exact_file_and_cover_verified') for x in results):raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_AUDIO_BATCH2_PRIVATE_STAGE_RECEIPTS
+          path: stage-receipts/
+          retention-days: 30
+          if-no-files-found: warn
