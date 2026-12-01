@@ -373,7 +373,7 @@
       "conclusion": "REST authentication works for snapshot list. No existing job visible for this dataset. Not proof of no charge or definitive rejected submission; original RPC error body was not retained.",
       "new_collection_calls": 0
     },
-    "next": "Verify post-attempt dashboard credit and balance, then prefer documented REST trigger with one bounded input, safely classified error response and captured snapshot ID. Never reuse original push trigger or auto retry."
+    "next": "Original MCP attempt had no visible snapshot. Successful REST pilot supersedes failed transport, no retry of old request. Future bounded batches require fresh quota accounting, explicit budget and reserve; no automatic monetary spend."
   },
   "billing": {
     "last_verified": "403 PERMISSIONS for free-tier and balance endpoints",
@@ -390,7 +390,70 @@
       "next_renewal": "2027-01-01",
       "active_products_this_month": "No active products this month",
       "note": "Before pilot. Not a post-pilot receipt. Official Facebook scraper pricing confirms free quota applies before balance."
+    },
+    "owner_post_pilot_screenshot": {
+      "date": "2026-12-01",
+      "local_time_display": "03:21",
+      "free_remaining": 4998,
+      "free_total": 5000,
+      "balance_usd": 7,
+      "consumed_usd": 0,
+      "account_status": "Active",
+      "next_renewal": "2027-01-01"
     }
   },
-  "collection_calls": 1
+  "collection_calls": 2,
+  "rest_pilot": {
+    "status": "SUCCESS_TWO_ROWS_AND_OWNER_QUOTA_CONFIRMED",
+    "run": 46549963835,
+    "job": 142310416827,
+    "snapshot_id": "sd_mx3zr84wgdv9ozj1g",
+    "method": "REST trigger then progress and snapshot GET",
+    "rows_received": 2,
+    "rows": [
+      {
+        "post_id": "122138182701363141",
+        "profile_id": "61590894236437",
+        "page_name": "ExplicandoPinturas",
+        "date_posted": "2026-11-30T16:01:01.000Z",
+        "video_view_count": 2400,
+        "likes": 15,
+        "num_comments": 0,
+        "num_shares": 1,
+        "page_followers": 394000,
+        "length": 98.98,
+        "observed_utc": "2026-12-01T01:01:53.318776+00:00",
+        "caption_length": 507,
+        "hashtag_count": 6,
+        "audio_present": true
+      },
+      {
+        "post_id": "122138012979363141",
+        "profile_id": "61590894236437",
+        "page_name": "ExplicandoPinturas",
+        "date_posted": "2026-11-29T16:00:58.000Z",
+        "video_view_count": 6200,
+        "likes": 60,
+        "num_comments": 0,
+        "num_shares": 5,
+        "page_followers": 394000,
+        "length": 74.16,
+        "observed_utc": "2026-12-01T01:01:53.318869+00:00",
+        "caption_length": 339,
+        "hashtag_count": 6,
+        "audio_present": true
+      }
+    ],
+    "credit_evidence": {
+      "before": 5000,
+      "after": 4998,
+      "delta": 2,
+      "consumed_usd": 0,
+      "balance_usd": 7,
+      "after_screenshot_local": "2026-12-01 03:21 Europe/Rome",
+      "attribution": "Two credit decrease matches two successful REST records; account-level screenshot, no per-job billing receipt."
+    },
+    "identity_note": "Bright Data post_id is not necessarily Facebook canonical reel ID. Both absent as exact keys in Apify index; do not merge without verified URL or identifier mapping. Both publication dates after historical archive cutoff.",
+    "analysis": "Early public view counts 2400 at approximately 9h and 6200 at approximately 33h. Not age matched. Audio presence only, no track verification or audiovisual analysis."
+  }
 }
