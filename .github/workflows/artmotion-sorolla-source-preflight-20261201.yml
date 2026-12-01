@@ -1,0 +1,70 @@
+name: ArtMotion - Sorolla source preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-sorolla-source-preflight-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  sources:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Fetch exact public domain candidate images
+        run: |
+          python -u - <<'PY'
+          import json,hashlib,urllib.request,urllib.parse,io,pathlib
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('output/sorolla');root.mkdir(parents=True,exist_ok=True)
+          items=[
+            ('walk','Joaquín Sorolla y Bastida - Strolling along the Seashore - Google Art Project.jpg','Strolling along the Seashore'),
+            ('clotilde','Joaquín Sorolla y Bastida - Clotilde on the Beach - Google Art Project.jpg','Clotilde on the Beach'),
+            ('sail','Cosiendo la vela.jpg','Sewing the Sail'),
+            ('fishing','Joaquín Sorolla y Bastida - La vuelta de la pesca.jpg','The Return from Fishing'),
+            ('boats','Joaquín Sorolla - Barcas en la Playa, Valencia (1894).jpg','Fishing Boats on the Beach'),
+            ('whiteboat','Joaquín Sorolla y Bastida - Rocas de Jávea y el bote blanco.jpg','Rocks at Jávea and the White Boat'),
+          ]
+          records=[]; thumbs=[]
+          def get(url,cap):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtMotionSourceResearch/1.0 (public domain artwork selection)'}),timeout=30) as f:
+                  b=f.read(cap+1)
+              if len(b)>cap:raise ValueError('size_cap')
+              return b
+          for key,name,title in items:
+              try:
+                  q=urllib.parse.urlencode({'action':'query','format':'json','titles':'File:'+name,'prop':'imageinfo','iiprop':'url|size|sha1|extmetadata'})
+                  d=json.loads(get('https://commons.wikimedia.org/w/api.php?'+q,2000000))
+                  page=next(iter(d['query']['pages'].values()));info=page['imageinfo'][0]
+                  md=info['extmetadata'];lic=md.get('LicenseShortName',{}).get('value','')
+                  if lic not in ('Public domain','PD','CC0'):raise ValueError('license_not_PD')
+                  url=info['url']
+                  if not url.startswith('https://upload.wikimedia.org/'):raise ValueError('host')
+                  b=get(url,40000000); im=Image.open(io.BytesIO(b));im.load();im=im.convert('RGB')
+                  if min(im.size)<700:raise ValueError('resolution')
+                  (root/(key+'_original.jpg')).write_bytes(b)
+                  records.append({'key':key,'title':title,'source':info['descriptionurl'],'license':lic,'image_url':url,'sha256':hashlib.sha256(b).hexdigest(),'pixels':im.size,'bytes':len(b),'status':'BYTES_VERIFIED_REVIEW_PENDING'})
+                  thumbs.append((key,title,ImageOps.contain(im,(360,440))))
+                  print('SOURCE_OK',key,im.size,lic,hashlib.sha256(b).hexdigest())
+              except Exception as e:
+                  print('SOURCE_HOLD',key,type(e).__name__,str(e)[:100])
+                  records.append({'key':key,'title':title,'status':'HOLD','error':type(e).__name__})
+          if thumbs:
+              s=Image.new('RGB',(1080,490*((len(thumbs)+2)//3)),(24,24,24));dr=ImageDraw.Draw(s)
+              for i,(key,title,im) in enumerate(thumbs):
+                  x=i%3*360;y=i//3*490;s.paste(im,(x+(360-im.width)//2,y+(440-im.height)//2));dr.text((x+8,y+450),title[:43],fill='white')
+              s.save(root/'CONTACT.jpg',quality=92)
+          (root/'sources.json').write_text(json.dumps(records,indent=2))
+          print('VERIFIED_CANDIDATES',len(thumbs),'VIDU_POSTS',0)
+          if not thumbs:raise SystemExit('HOLD_NO_SOURCE')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_SOROLLA_SOURCES
+          path: output/sorolla/
+          retention-days: 14
