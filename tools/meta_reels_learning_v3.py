@@ -12,6 +12,7 @@ WINDOWS=((24,6),(72,12),(168,24))
 MIN_PLAYS=100
 MIN_GROUP=5
 FORMATS={"cinema","critico","storico","documentario"}
+FLASH_EXPERIMENT="cinema_flash_v1"
 def finite(x):
     return type(x) in (int,float) and math.isfinite(x) and x>=0
 def value(p,k):
@@ -37,6 +38,10 @@ def observations(snapshots,labels):
             fmt=label.get("format")
             if fmt not in FORMATS or not label.get("evidence_ref") or not finite(age):continue
             band=duration_band(d)
+            # Explicit, evidence-backed opt-in only. A short duration alone is not a Flash label.
+            experiment=label.get("experiment")
+            if experiment is not None:
+                if experiment!=FLASH_EXPERIMENT or fmt!="cinema" or not finite(d) or not 10<=d<=20:continue
             plays=value(p,"fb_reels_total_plays")
             watched=value(p,"post_video_avg_time_watched")
             followers=value(p,"post_video_followers")
@@ -48,6 +53,7 @@ def observations(snapshots,labels):
                      "plays":plays,"watch_seconds":watched/1000,"watch_duration_ratio":watched/1000/d,
                      "followers_per_1000_plays":1000*followers/plays if followers is not None else None,
                      "observed_at":observed.isoformat()}
+                if experiment is not None:row["experiment"]=experiment
                 prior=found.get(key)
                 if prior is None or (abs(age-target),row["observed_at"])<(abs(prior["age_hours"]-target),prior["observed_at"]):
                     found[key]=row
@@ -56,10 +62,10 @@ def evaluate(snapshots,labels):
     rows=observations(snapshots,labels)
     groups={}
     for r in rows:
-        key=(r["format"],r["duration_band"],r["window_hours"])
+        key=(r["format"],r["duration_band"],r["window_hours"],r.get("experiment",""))
         groups.setdefault(key,[]).append(r)
     reports=[]
-    for (fmt,band,window),rs in sorted(groups.items()):
+    for (fmt,band,window,experiment),rs in sorted(groups.items()):
         span=max(r["age_hours"] for r in rs)-min(r["age_hours"] for r in rs)
         eligible=len(rs)>=MIN_GROUP and span<=6
         reports.append({"format":fmt,"duration_band":band,"window_hours":window,"n":len(rs),
@@ -68,6 +74,7 @@ def evaluate(snapshots,labels):
             "median_plays":median(r["plays"] for r in rs) if eligible else None,
             "median_followers_per_1000_plays":median(r["followers_per_1000_plays"] for r in rs)
                 if eligible and all(r["followers_per_1000_plays"] is not None for r in rs) else None})
+        if experiment:reports[-1]["experiment"]=experiment
     return {"schema":1,"decision":"HYPOTHESES_ONLY" if any(r["decision"]=="EXPLORATORY_ONLY" for r in reports) else "HOLD_INSUFFICIENT_EVIDENCE",
             "automatic_rule_changes":False,"cohorts":reports,"comparable_observations":len(rows),
             "next_action":"Review matched format/duration/age cohorts; test one editorial variable only after owner review. Keep quality, rights and anti-duplicate gates unchanged.",
