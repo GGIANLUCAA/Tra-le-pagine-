@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
   "scope": "Private future publication preparation only; no scheduling or publication",
-  "state": "5_TECH_PASS_4_PRIVATE_STAGED_1_ARTIFACT_ONLY",
+  "state": "5_TECH_PASS_5_PRIVATE_REVIEW_CANDIDATES_STAGED_FULLHD_AHINORA_ARTIFACT_ONLY",
   "ready_for_publication": 0,
   "technical_pass": 5,
   "items": [
@@ -359,16 +359,75 @@
         "native_scan_pending": true,
         "artwork_rights_final_review_pending": true,
         "receipt_artifact_id": 15520250988
+      },
+      "mobile_review": {
+        "work": "ahinora",
+        "state": "MOBILE_PRIVATE_STAGE_VERIFIED_REVIEW_PENDING",
+        "original_mobile_sha256": "6262f0190e0903b5e73238de81d3ee1038fd20fd0545e67ff6f8da75b5cd426f",
+        "fullhd_audio_review_sha256": "8257b00919d22db5d78889ab21e24f9ef3c8b310246195725d44e9cbd3814a52",
+        "release_eligible": false,
+        "public_writes": 0,
+        "native_scan": false,
+        "full_listening": false,
+        "territorial_artwork_review_pending": true,
+        "export_sha256": "739d91864ca4f070a961619e95fa8d13d32d37923b4c1f113e6886b1a654cbfd",
+        "bytes": 17713749,
+        "visual_stream_hash": "SHA256=dd2c5b38854d527a561f074f65f02701780409421ba543ac0991e4fea58793b1",
+        "audio_stream_hash": "SHA256=6a35a18f45442801aaec9cac8d2ed5754590cf0abd24393be9e66f6f93be301e",
+        "video_reencoded": false,
+        "audio_reencoded": false,
+        "measurements": {
+          "full_decode": true,
+          "audio_present": true,
+          "width": 720,
+          "height": 1280,
+          "video_codec": "h264",
+          "audio_codec": "aac",
+          "channels": 2,
+          "duration": 44,
+          "lufs": -15.7,
+          "peak": -2.36,
+          "lra": 9.9,
+          "opening_quiet_seconds": 2.671,
+          "longest_quiet_seconds": 2.671,
+          "quiet_intervals": [
+            [
+              0,
+              2.671
+            ]
+          ]
+        },
+        "audio_gate": {
+          "decision": "PASS",
+          "errors": [],
+          "warnings": [
+            "OPENING_QUIET_REVIEW"
+          ]
+        },
+        "private_staging": {
+          "private_stage": "VERIFIED",
+          "work": "audio-ahinora-mobile",
+          "bytes": 17713749,
+          "sha256": "739d91864ca4f070a961619e95fa8d13d32d37923b4c1f113e6886b1a654cbfd",
+          "new_upload": true,
+          "bucket_public": false,
+          "meta_writes": 0,
+          "release_eligible": false
+        },
+        "fullhd_master_archived_permanently": false,
+        "run_id": 46751567460,
+        "artifact_id": 15544385367
       }
     }
   ],
   "pending": [],
-  "next": "Grouped review of five exact exports, artwork rights final review and exact-file native copyright scan; no scheduling/publication.",
+  "next": "Grouped review of five exact exports, final artwork rights, exact-file native copyright scan; Ahinora mobile candidate is separately hashed, fullHD archive remains temporary. No scheduling/publication.",
   "notes": [
     "Eakins measured -13.69 LUFS, slight target review warning; not automatic release.",
     "Bresdin raw official HTML unavailable; recorded evidence not complete clearance.",
     "Do not repeat completed masters. Original social texts preserved; improve new captions before release.",
     "Ahinora: 2.671 s opening quiet, -15.7 LUFS/-2.36 dBTP; review opening rhythm before release; 99,743,217-byte fullHD master, private staging size limit requires alternate approved archival path or mobile derivative separately verified."
   ],
-  "private_stage_count": 4
+  "private_stage_count": 4,
+  "private_review_candidates_staged": 5
 }
