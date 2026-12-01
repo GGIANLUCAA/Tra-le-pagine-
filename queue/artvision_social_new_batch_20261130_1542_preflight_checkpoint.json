@@ -168,7 +168,7 @@
         "true_peak": -2.98
       },
       "voice_commercial_plan_evidence": "CURRENT_PAID_TIER_VERIFIED_GENERATION_TIME_AND_VOICE_RIGHTS_NOT_INDEPENDENTLY_VERIFIED",
-      "next_gate": "VOICE_RIGHTS_AND_META_COPYRIGHT_EXACT_EXPORT",
+      "next_gate": "META_NATIVE_PRIVATE_COPYRIGHT_SCAN_EXACT_EXPORT_THEN_RELEASE_GATE",
       "independent_release_gate": true,
       "owner_editorial_review": "ACCEPTED_CURRENT_VERSION",
       "owner_review_scope": "Combined Android preview",
@@ -195,14 +195,15 @@
         "billing_period_end": "2026-12-21",
         "plan": "Starter",
         "payment_receipt_verified_privately": true,
-        "voice_origin": "Owner conversation evidence: selected Marco Romeo from ElevenLabs Voice Library; not independently matched to API voice ID",
+        "voice_origin": "Public third-party ElevenLabs catalog identifies exact Marco Romeo Voice ID; original generation-time code required precisely that ID before single successful TTS POST.",
         "actual_generation_run": 46466064324,
         "original_audio_sha256": "c348c4312246497e5bad10b9eaf8c70be7aa6a0a688a5c2fc44fdf6abe59ed57",
         "official_sources": [
           "https://elevenlabs.io/terms-of-use-eu",
           "https://elevenlabs.io/vlaeu",
           "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-          "https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends"
+          "https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends",
+          "https://elevenlabs.io/elevenlabs-voices-a-comprehensive-guide"
         ],
         "library_identity_probe": {
           "run": 46550134681,
@@ -213,9 +214,19 @@
           "voices_list": "HTTP_401",
           "synthesis_calls": 0
         },
-        "conclusion": "PAID_PLAN_AT_GENERATION_CORROBORATED__EXACT_VOICE_LIBRARY_ID_AND_SPECIFIC_RESTRICTIONS_UNCONFIRMED",
+        "conclusion": "EXACT_PUBLIC_VOICE_ID_CORROBORATED__HISTORICAL_PAID_PLAN_CORROBORATED__PRIVATE_SCAN_ALLOWED_FOR_APPROVED_ART_NARRATION__NO_PUBLIC_RELEASE_CLEARANCE",
         "release_eligible": false,
-        "meta_writes": 0
+        "meta_writes": 0,
+        "identity_evidence": {
+          "public_catalog": "https://json2video.com/ai-voices/elevenlabs/voices/tkjyl8Joo8r3RALgNJDV/",
+          "public_voice_id": "tkjyl8Joo8r3RALgNJDV",
+          "original_source_commit": "59c30ca0907e0780e7c336713abcdffd1e7ccc89",
+          "original_source_blob": "7625eba69bbaa976b9bfdc22e097f067407c2865",
+          "generation_run": 46466064324,
+          "voice_job": 142014943391,
+          "successful_generation": true
+        },
+        "limitations": "Voice identity anchored to original source and successful execution, not a current official voice metadata read; API history and library endpoints remain 401. No independent proof of bespoke restrictions. Ordinary private copyright preflight only. No public release authorized by this evidence alone."
       }
     },
     {
