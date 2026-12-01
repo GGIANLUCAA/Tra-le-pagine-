@@ -1,0 +1,60 @@
+name: ArtMotion - direct museum ID recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-museum-id-recovery-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Fetch five identified Met originals without search endpoint
+        run: |
+          python -u - <<'PY'
+          import json,urllib.request,io,pathlib,hashlib,time
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('output/artmotion_museum_ids');root.mkdir(parents=True,exist_ok=True)
+          items=[(437430,'Renoir','By the Seashore','wind and small natural gesture'),(437133,'Monet','Garden at Sainte-Adresse','flags, sea and foliage'),(437310,'Pissarro','The Boulevard Montmartre on a Winter Morning','street movement and carriages'),(12121,'Sargent','Lady with the Rose','gesture and fabric'),(436965,'Manet','The Monet Family in Their Garden at Argenteuil','garden and quiet interaction')]
+          def get(url,cap):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtMotion open access collection research'}),timeout=30) as f:
+                  b=f.read(cap+1)
+              if len(b)>cap:raise ValueError('size_cap')
+              return b
+          records=[]; thumbs=[]
+          for i,artist,title,motion in items:
+              try:
+                  d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(i),2000000))
+                  if d.get('objectID')!=i or artist not in d.get('artistDisplayName','') or title not in d.get('title','') or d.get('isPublicDomain') is not True:raise ValueError('identity or rights')
+                  url=d.get('primaryImage','')
+                  if not url.startswith('https://images.metmuseum.org/'):raise ValueError('host')
+                  b=get(url,30000000); im=Image.open(io.BytesIO(b));im.load()
+                  if min(im.size)<750:raise ValueError('resolution')
+                  (root/f'{i}.jpg').write_bytes(b)
+                  records.append({'id':i,'title':d['title'],'artist':d['artistDisplayName'],'source':d['objectURL'],'image_url':url,'rights':'Met Open Access public domain','sha256':hashlib.sha256(b).hexdigest(),'pixels':im.size,'motion_hypothesis':motion,'status':'SOURCE_VERIFIED_VISUAL_REVIEW_PENDING'})
+                  thumbs.append((i,title,ImageOps.contain(im.convert('RGB'),(340,420))))
+                  print('SOURCE_OK',i,title,im.size)
+              except Exception as e:
+                  records.append({'id':i,'title':title,'status':'HOLD','error':type(e).__name__+': '+str(e)[:100]})
+                  print('SOURCE_HOLD',i,type(e).__name__,str(e)[:100])
+              time.sleep(1)
+          (root/'INDEX.json').write_text(json.dumps(records,indent=2))
+          if thumbs:
+              s=Image.new('RGB',(1020,470*((len(thumbs)+2)//3)),(24,24,24));dr=ImageDraw.Draw(s)
+              for n,(i,title,im) in enumerate(thumbs):
+                  x=n%3*340;y=n//3*470;s.paste(im,(x+(340-im.width)//2,y+(420-im.height)//2));dr.text((x+8,y+425),str(i)+' '+title[:37],fill='white')
+              s.save(root/'CONTACT.jpg',quality=92)
+          print('VERIFIED',len(thumbs),'PAID_POSTS',0)
+          if not thumbs:raise SystemExit('HOLD_NO_SOURCES')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_MUSEUM_DIRECT_IDS
+          path: output/artmotion_museum_ids/
+          retention-days: 90
