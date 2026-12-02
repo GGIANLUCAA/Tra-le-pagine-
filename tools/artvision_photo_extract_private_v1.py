@@ -84,7 +84,9 @@ def rank(f):
     contrast=float(np.percentile(mobile,90)-np.percentile(mobile,10))
     edge=cv2.Laplacian(mobile,cv2.CV_32F).var()
     return float(np.log1p(cv2.Laplacian(small,cv2.CV_32F).var())+.012*contrast+.18*np.log1p(edge)-12*border_fraction(f))
-def extract(video,hashes,max_stills=7):
+def extract(video,hashes,max_stills=30):
+    # Upper safety bound, never a quota: accept zero, two, twenty or more
+    # technically valid and distinct candidates as the source permits.
     cap=cv2.VideoCapture(str(video))
     if not cap.isOpened(): raise RuntimeError("video decode failed")
     fps=cap.get(cv2.CAP_PROP_FPS); n=cap.get(cv2.CAP_PROP_FRAME_COUNT)
@@ -132,6 +134,9 @@ def main():
     # Ordered, explicitly staged verified sources only; never discover unapproved media.
     base=Path("queue/artvision-photo-extraction-batch-20261202.json")
     plans=[base]+sorted(p for p in base.parent.glob("artvision-photo-extraction-batch-*.json") if p!=base)
+    # Preserve the original selection algorithm for the interrupted legacy lot.
+    # Its existing immutable JPGs must be reconciled, not silently regenerated.
+    legacy_sources={row["sha256"] for row in json.loads(base.read_text())["sources"]}
     pending=[]; seen=set()
     for plan_path in plans:
         for row in json.loads(plan_path.read_text())["sources"]:
@@ -151,7 +156,7 @@ def main():
         return
     out=Path("photo-extraction-receipts");out.mkdir(exist_ok=True)
     hashes=prior_hashes(); receipts=[]
-    print(f"QUEUE_PENDING={len(pending)}; batch limit=5 videos / up to 35 stills",flush=True)
+    print(f"QUEUE_PENDING={len(pending)}; batch limit=5 videos; adaptive still count (no minimum)",flush=True)
     with tempfile.TemporaryDirectory() as td:
         for row in pending[:5]:
             receipt={"video":row["key"],"status":"pending","frames":0}
@@ -170,7 +175,10 @@ def main():
                 if st!=404: raise RuntimeError("index HTTP "+str(st))
                 path=Path(td)/"input.mp4";path.write_bytes(raw);del raw
                 trial_hashes=list(hashes)
-                results=extract(path,trial_hashes);items=[]
+                # Variable count for new sources: keep every qualifying distinct
+                # candidate up to the safety ceiling; artistic QA remains separate.
+                limit=7 if source_sha in legacy_sources else 30
+                results=extract(path,trial_hashes,max_stills=limit);items=[]
                 # Recovery guard: an interrupted job may have written the original JPGs.
                 # Never create a second set for that source if the reproduced selection differs.
                 photo_prefix=PREFIX+"details/video/"+slug+"/"
