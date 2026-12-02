@@ -1,0 +1,37 @@
+name: Image Studio artistic details batch one
+on:
+  push:
+    branches: ['image-studio/v1-inventory']
+    paths: ['.github/workflows/image-studio-artistic-details.yml']
+permissions:
+  contents: read
+concurrency:
+  group: image-studio-artistic-details-v1
+  cancel-in-progress: false
+jobs:
+  details:
+    if: github.ref == 'refs/heads/image-studio/v1-inventory' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/image_studio
+            research/image-studio-artistic-crop-plan-20261202.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'Pillow>=11,<13' 'requests>=2.32,<3'
+      - name: Produce and verify 22 intentional CC0 details
+        env:
+          IMAGE_R2_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+        run: python tools/image_studio/artistic_details.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-studio-artistic-details-22
+          path: ${{ runner.temp }}/artistic-details/
+          if-no-files-found: error
+          retention-days: 7
