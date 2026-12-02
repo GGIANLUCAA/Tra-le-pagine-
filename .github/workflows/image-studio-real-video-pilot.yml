@@ -1,0 +1,76 @@
+name: Image Studio real video extraction pilot
+on:
+  push:
+    branches: ['image-studio/v1-inventory']
+    paths: ['.github/workflows/image-studio-real-video-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    if: github.ref == 'refs/heads/image-studio/v1-inventory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/image_studio
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'opencv-python-headless==4.13.0.90' 'numpy>=2,<3' 'Pillow>=11,<13' 'requests>=2.32,<3'
+      - run: python -m unittest discover -s tools/image_studio -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_MONET_RED_KERCHIEF_V1_COMPLETE
+          run-id: 45697168785
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/image-pilot-input/monet
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTVISION_BRETON_TIRED_GLEANER_V1_COMPLETE
+          run-id: 45697415161
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/image-pilot-input/breton
+      - name: Extract exact historical video versions locally; no private media upload
+        run: |
+          python - <<'PY'
+          import sys, os, json, zipfile, hashlib
+          from pathlib import Path
+          sys.path.insert(0,'tools/image_studio')
+          from image_studio import shortlist, digest
+          root=Path(os.environ['RUNNER_TEMP'])
+          specs=[
+            ('monet','CMA:1958.39','83f023c39c35d2926f3b7a089368a2b9968b8b8dab4ca5116b459ed18e146ea3'),
+            ('breton','CMA:1915.721','674a41260d19a677376ecfd681a7f6251053223062cbcb39aaabacd6d72699b5')]
+          total=0
+          for name, artwork, expected in specs:
+              zips=list((root/'image-pilot-input'/name).glob('*.zip'))
+              assert len(zips)==1,'KIT_IDENTITY'
+              with zipfile.ZipFile(zips[0]) as z:
+                  assert z.testzip() is None,'KIT_CRC'
+                  matches=[]
+                  for entry in z.infolist():
+                      if not entry.filename.lower().endswith('.mp4') or entry.file_size>200_000_000: continue
+                      with z.open(entry) as src:
+                          if hashlib.file_digest(src,'sha256').hexdigest()==expected: matches.append(entry)
+                  assert len(matches)==1,'EXACT_VIDEO_NOT_FOUND'
+                  srcfile=root/(name+'.mp4')
+                  with z.open(matches[0]) as src,srcfile.open('wb') as dst:
+                      import shutil
+                      shutil.copyfileobj(src,dst)
+              assert digest(srcfile)==expected
+              out=root/('image-pilot-'+name)
+              result=shortlist(srcfile,out,artwork,expected)
+              for candidate in result['candidates']:
+                  assert digest(out/candidate['file'])==candidate['sha256']
+              assert result['candidates'],'NO_FRAMES'
+              total+=len(result['candidates'])
+              print('REAL_IMAGE_PILOT',json.dumps({'work':name,'historical_version':True,'sampled':result['sampled'],'candidates':len(result['candidates']),'approved':0,'manifest':result},separators=(',',':')),flush=True)
+          print('REAL_IMAGE_PILOT_TOTAL',total,'private frames transient, no approval or upload')
+          PY
+      - name: Delete transient private media
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/image-pilot-input" "$RUNNER_TEMP/image-pilot-monet" "$RUNNER_TEMP/image-pilot-breton" "$RUNNER_TEMP/monet.mp4" "$RUNNER_TEMP/breton.mp4"
