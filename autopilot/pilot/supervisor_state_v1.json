@@ -146,7 +146,7 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Prioritize shared ledger CAS reconciliation with immutable task ID and mock concurrent writes; stop unchanged HTTP400 retries; inspect private scan receipts. Preserve earlier unresolved Meta and Galette records.",
+  "next": "Two validated fixes already prepared as draft PRs 402 and 403; do not duplicate them. Review current production compatibility and recover existing outputs only. Keep prior unresolved records. No autonomous merge or dispatch.",
   "latest_cycle": {
     "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
     "observed_through": "2026-12-02T00:15:09Z",
@@ -301,7 +301,16 @@
       "tests": 27,
       "observed_utc": "2026-12-02T07:59:00Z",
       "scope": "GitHub ledger write reconciliation only; bounded CAS; no provider call in tests",
-      "next": "Review compatibility with all current ledger producers and compare main before any separate deployment decision; never resubmit prior provider task."
+      "next": "Review compatibility with all current ledger producers and compare main before any separate deployment decision; never resubmit prior provider task.",
+      "integration": {
+        "pr": 402,
+        "status": "DRAFT_NOT_MERGED",
+        "checked_main": "a9e82497516cd22d65e14e76ead30c708e3c09fc",
+        "main_file_unchanged": true,
+        "existing_ledger_records_inspected": 19,
+        "ledger_records_scope": "Recognized status and recorded task IDs only; not a replay or proof of all producer compatibility",
+        "next": "Review active writers and trigger side effects before separate deployment."
+      }
     },
     "library_import_collision": {
       "status": "ISOLATED_OFFLINE_REGRESSION_PASS_NOT_DEPLOYED",
@@ -312,7 +321,14 @@
       "observed_utc": "2026-12-02T08:16:27Z",
       "evidence": "Run 46773965737 logged repeated REVIEW/original catalog keys in three private audio packages and HTTP400; importer extracted multiple members into basename-only temporary paths. Collision bug verified by source inspection; sole cause of HTTP400 unverified.",
       "scope": "Fail closed before video transfer for ambiguous normalized names and exact three previously failed private batches; no remote archive confirmation on hold; existing rights gates retained.",
-      "next": "Review original package membership and exact per-file identity, then design a recovery plan without promoting private content, overwriting existing files or re-rendering. Compare latest main before deployment."
+      "next": "Review original package membership and exact per-file identity, then design a recovery plan without promoting private content, overwriting existing files or re-rendering. Compare latest main before deployment.",
+      "integration": {
+        "pr": 403,
+        "status": "DRAFT_NOT_MERGED",
+        "checked_main": "a9e82497516cd22d65e14e76ead30c708e3c09fc",
+        "main_file_unchanged": true,
+        "next": "Exact archive member reconciliation; merge would trigger the existing production import workflow, so hold deployment until its safety is verified."
+      }
     }
   },
   "production_reconciliation_20261202_0932": {
@@ -369,5 +385,10 @@
     "limits": "Commit diffs and specific run metadata checked; general workflow listing unavailable. Media and private readback reported by versioned records, not independently downloaded. Prior provider attempts and technical fixes preserved.",
     "new_paid_calls": 0,
     "publication": false
+  },
+  "workflow_observation_fallback": {
+    "status": "VERIFIED_IN_INTERACTIVE_CHAT_NOT_YET_VERIFIED_IN_SCHEDULED_RUN",
+    "endpoint": "https://api.github.com/repos/GGIANLUCAA/Tra-le-pagine-/actions/runs?branch=main&per_page=12",
+    "note": "Use only if connector supports exact authorized endpoint; if deployment runs dominate, per_page=50 or one additional page. Keep diagnostics bounded to 12 priority processes. No change of permissions or inference of absence from an incomplete sample."
   }
 }
