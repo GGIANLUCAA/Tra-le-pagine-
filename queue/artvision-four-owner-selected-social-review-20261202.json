@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "scope": "Four owner screenshot-selected existing films; private prep only; preserve masters; owner accepts authentic artistic nudity for Bauer",
-  "state": "FOUR_EXACT_FILES_VERIFIED_RELEASE_HOLD_PRIORITIZE_MALCZEWSKI",
+  "state": "MALCZEWSKI_CONSOLIDATED_REVIEW_KIT_HOLD_FINAL_RELEASE",
   "items": [
     {
       "work": "Malczewski – The Vicious Circle",
@@ -14,7 +14,7 @@
       "original_lufs": -24.44,
       "review_lufs": -17,
       "review_peak_dbtp": -1.6,
-      "kit_sha256": "a7148834f949090c4bdabce1e89bd7902159ff83219a3f1e57bd9d9ce4b12687",
+      "kit_sha256": "94a83f681dab6df43ffffce7d9d995a8925966122a0a0403df3e8c4e11146447",
       "remaining": [
         "full viewing/listening and subtitle sync",
         "voice terms and territorial rights",
@@ -64,7 +64,7 @@
       "owner_release_authorized_conditionally_today": true,
       "release_eligible": false,
       "schedule_state": "HOLD",
-      "prior_kit_sha256": "27b4a45f6731bdd94a24b461d95ada5d16c870fbd9d97abe13b06675eb644e20",
+      "prior_kit_sha256": "a7148834f949090c4bdabce1e89bd7902159ff83219a3f1e57bd9d9ce4b12687",
       "cover_revision": {
         "size": [
           1080,
@@ -76,6 +76,23 @@
         "original_cover_preserved": true,
         "mp4_unchanged": true,
         "zip_crc_pass": true
+      },
+      "subtitle_alignment": {
+        "paired_IT_EN_cues": 21,
+        "source_voice_sha256": "18fe7ae45e1fcc403014dc105be1a2f2c1fc1b2a087818e24b17c262568d2f21",
+        "voice_delay_ms": 5000,
+        "method": "Historical ASR chapter anchors and actual isolated voice silence measurements; internal boundaries not lexically certified; manual sync and full listening pending.",
+        "it_sha256": "a1086be17ea129ba290a13893029c5a7d1e44a5c9c640492481fc07437943769",
+        "en_sha256": "13e00eafb0cb2d8283f25bb986c0c46d6c05cdc15236484051a8e3943fdb27cb",
+        "media_bytes_unchanged": true,
+        "zip_crc_pass": true
+      },
+      "library_kit": {
+        "path": "/ArtVision/Malczewski/Malczewski_KIT_CHIUSURA_REVISIONE_20261202.zip",
+        "library_file_id": "libfile_75d55519a524819199d0ea5e35d13dff",
+        "upload_confirmed": true,
+        "readback_sha_verified": false,
+        "bytes": 10422281
       }
     },
     {
@@ -233,7 +250,7 @@
       }
     }
   ],
-  "subtitle_note": "Hunt and Piero: original provider character timing, exact normalized script match, Italian-English paired phrase cues, 43 total, <=2 lines. Malczewski retains ASR chapter-anchor draft; no new voice generated. Human full viewing/listening remains pending.",
+  "subtitle_note": "Hunt/Piero original provider alignment; Malczewski 21 paired cues from measured pauses and historical ASR anchors, not word-certified; all human full review pending.",
   "release_ready": 0,
   "scheduled": 0,
   "published": 0,
@@ -265,6 +282,6 @@
       "Bauer credits reconciled but exact portrait and territorial evidence pending."
     ],
     "no_platform_writes": true,
-    "latest": "2026-12-02 Zernio observed 16:36:15Z: 11 published, no new posts; Zernio scheduled list empty (not native calendar). All four exact review MP4 hashes independently recomputed and match registry. No rights bypass or new renders."
+    "latest": "2026-12-02 17:54 Rome; Zernio 11 published, no matching titles; scheduled list empty within Zernio, native calendar not confirmed. Malczewski kit consolidated with existing 1080 cover and 21 paired bilingual acoustic-anchor cues. No public writes, no new TTS, no rendering. Full audiovisual listening still pending; owner 'continua' is not explicit playback attestation."
   }
 }
