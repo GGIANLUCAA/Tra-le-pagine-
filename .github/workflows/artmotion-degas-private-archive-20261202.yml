@@ -1,0 +1,81 @@
+name: ArtMotion | Degas exact private archive
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-degas-private-archive-20261202.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-private-r2-stage
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover original artifact and validate exact bytes
+        run: |
+          set -euo pipefail
+          gh api repos/GGIANLUCAA/Tra-le-pagine-/actions/artifacts/15610812866/zip > degas.zip
+          python3 -m unittest discover -s tests -p test_artvision_private_r2_stage_v1.py -q
+          python3 - <<'PY'
+          import hashlib,zipfile,json,pathlib
+          p=pathlib.Path('degas.zip')
+          assert p.stat().st_size==6421978
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='68e81c248d679dc74aa324923ebe2bb93bdb2dfe5c270d31dde2631dd4c0f6d2'
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              assert set(z.namelist())=={'AWAKENING.mp4','ORIGINAL.mp4','PLAN.json','QA_CONTACT.jpg','QUEUE_STATUS.json','RECEIPT.json','RESULT.json','SOURCE.jpg'}
+              for f,h in {'ORIGINAL.mp4':'62b51e281996b51dac3326d0ad2f9b308c3848a6f9dc62d961aaf987da54a332','AWAKENING.mp4':'114cfcc350cbafc511778442f9aa998825ea2351c9e1ee9aaaee1560c3528261','SOURCE.jpg':'0c012fd81450275b40c8218f5027ed9d3d92844147933c6792c08b2b6f5a997b'}.items():
+                  assert hashlib.sha256(z.read(f)).hexdigest()==h
+              assert json.loads(z.read('PLAN.json'))['key']=='degas-lesson-v1'
+          PY
+      - name: Private content-addressed archive and byte-for-byte readback
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib,urllib.parse
+          from tools.artvision_private_r2_stage_v1 import API,require,sha
+          data=pathlib.Path('degas.zip').read_bytes()
+          expected='68e81c248d679dc74aa324923ebe2bb93bdb2dfe5c270d31dde2631dd4c0f6d2'
+          require(len(data)==6421978 and sha(data)==expected,'SOURCE_INTEGRITY')
+          token=os.environ.get('ARTVISION_CLOUDFLARE_API_TOKEN','').strip()
+          require(bool(token) and '\n' not in token,'EXISTING_SECRET_NOT_PRESENT')
+          print('::add-mask::'+token,flush=True)
+          api=API(token)
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY_NOT_VERIFIED')
+          key='artmotion/archive/degas-lesson-v1/'+expected+'.zip'
+          status,old=api.request('objects/'+key,limit=len(data))
+          created=False
+          if status==200:
+              require(old==data,'EXISTING_OBJECT_MISMATCH')
+          elif status==404:
+              listing=api.metadata('objects?'+urllib.parse.urlencode({'prefix':key,'per_page':20}))
+              rows=listing if isinstance(listing,list) else listing.get('objects') if isinstance(listing,dict) else None
+              require(isinstance(rows,list) and not rows,'OBJECT_EXISTENCE_AMBIGUOUS')
+              status,raw=api.request('objects/'+key,'PUT',data)
+              require(status==200,'PUT_UNCONFIRMED_NO_RETRY')
+              require(json.loads(raw).get('success') is True,'PUT_UNCONFIRMED_NO_RETRY')
+              created=True
+          else:
+              require(False,'OBJECT_READ_HTTP_'+str(status))
+          status,actual=api.request('objects/'+key,limit=len(data))
+          require(status==200 and actual==data,'READBACK_MISMATCH')
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY_NOT_VERIFIED_AFTER')
+          receipt={'status':'PRIVATE_ARCHIVE_VERIFIED','source_run':46894487761,'source_artifact':15610812866,'sha256':expected,'bytes':len(data),'created':created,'bucket_public':False,'editorial_status':'CANDIDATE','new_generations':0,'meta_writes':0,'site_publication':False}
+          pathlib.Path('archive-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps(receipt))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTMOTION_DEGAS_PRIVATE_ARCHIVE_RECEIPT
+          path: archive-receipt.json
+          retention-days: 30
+          if-no-files-found: error
