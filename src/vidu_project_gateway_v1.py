@@ -263,13 +263,79 @@ def ledger_read(request_id):
     return json.loads(base64.b64decode(data["content"])), data["sha"]
 
 
+# Ledger-only reconciliation: never invoke the provider or reserve a new request here.
+_LEDGER_RANK = {
+    "reserved_before_paid_post": 0,
+    "submission_unknown_NO_PAID_RETRY": 1,
+    "provider_no_task_id_NO_PAID_RETRY": 1,
+    "missing_task_id_NO_RETRY": 1,
+    "accepted": 2,
+    "pending_collect": 3,
+    "poll_timeout_GET_COLLECT_LATER_ONLY": 3,
+    "failed": 4,
+    "cancelled": 4,
+    "video_collected": 4,
+}
+_LEDGER_TERMINAL = {"failed", "cancelled", "video_collected"}
+
+def ledger_merge(current, incoming):
+    if not isinstance(current, dict) or not isinstance(incoming, dict):
+        raise GateError("LEDGER_INVALID_DOCUMENT")
+    old, new = current.get("status"), incoming.get("status")
+    if old not in _LEDGER_RANK or new not in _LEDGER_RANK:
+        raise GateError("LEDGER_UNKNOWN_STATUS_HOLD")
+    if old in _LEDGER_TERMINAL and new in _LEDGER_TERMINAL and old != new:
+        raise GateError("LEDGER_TERMINAL_CONFLICT_HOLD")
+    result = dict(current)
+    for k, v in incoming.items():
+        if k in {"status", "paid_post_count"}:
+            continue
+        if k == "artistic_qa" and result.get(k) == "PENDING" and v == "PENDING_MANUAL_OR_VISION_REVIEW":
+            # Current ArtMotion bank adds this precise review-pending refinement
+            # after collecting the raw clip. Neither state is artistic approval.
+            result[k] = v
+            continue
+        if k == "artistic_qa" and result.get(k) == "PENDING_MANUAL_OR_VISION_REVIEW" and v == "PENDING":
+            continue  # stale collection cannot downgrade the pending review state
+        if k in result and result[k] not in (None, ""):
+            if v not in (None, "") and result[k] != v:
+                raise GateError("LEDGER_FIELD_CONFLICT_HOLD " + k)
+        else:
+            result[k] = v
+    counts = [current.get("paid_post_count"), incoming.get("paid_post_count")]
+    if any(type(n) is not int or n not in (0, 1) for n in counts):
+        raise GateError("LEDGER_PAID_COUNT_INVALID_HOLD")
+    result["paid_post_count"] = max(counts)
+    result["status"] = new if _LEDGER_RANK[new] > _LEDGER_RANK[old] else old
+    if result["status"] in {"accepted","pending_collect","poll_timeout_GET_COLLECT_LATER_ONLY", *_LEDGER_TERMINAL}:
+        if result["paid_post_count"] != 1 or not isinstance(result.get("task_id"), str) or not COLLECT_ID_RE.fullmatch(result["task_id"]):
+            raise GateError("LEDGER_TASK_ID_REQUIRED_HOLD")
+    return result
+
 def ledger_update(request_id, doc):
-    _, old_sha = ledger_read(request_id)
-    content = base64.b64encode((json.dumps(doc, sort_keys=True) + "\n").encode()).decode()
-    cmd(["gh", "api", "-X", "PUT", "repos/" + REPO + "/contents/" + ledger_path(request_id),
-         "-f", "branch=main", "-f", "sha=" + old_sha,
-         "-f", "message=Update existing ChatGPT Vidu task; never submit again",
-         "-f", "content=" + content], 65)
+    # Three bounded CAS attempts on GitHub metadata only. Every attempt re-reads
+    # the exact ledger; stale data cannot erase a task ID or downgrade status.
+    for attempt in range(3):
+        current, old_sha = ledger_read(request_id)
+        merged = ledger_merge(current, doc)
+        if merged == current:
+            return
+        content = base64.b64encode((json.dumps(merged, sort_keys=True) + "\n").encode()).decode()
+        try:
+            cmd(["gh", "api", "-X", "PUT", "repos/" + REPO + "/contents/" + ledger_path(request_id),
+                 "-f", "branch=main", "-f", "sha=" + old_sha,
+                 "-f", "message=Reconcile existing ChatGPT Vidu task; never submit again",
+                 "-f", "content=" + content], 65)
+            return
+        except (GateError, subprocess.TimeoutExpired) as exc:
+            # Unknown write outcome is resolved by a new read, not a new paid POST.
+            if isinstance(exc, GateError) and not re.search(r"HTTP\s+409\b|\b409\s+Conflict\b", str(exc), re.I):
+                raise
+            if attempt == 2:
+                latest, _ = ledger_read(request_id)
+                if ledger_merge(latest, doc) == latest:
+                    return
+                raise GateError("LEDGER_CAS_EXHAUSTED_HOLD_NO_PAID_RETRY") from exc
 
 
 def video_processing(original, output, color_reveal):
@@ -374,6 +440,16 @@ def collect_video(request_id, ledger, output):
     return True
 
 
+def preserve_submission_receipt(output, ledger):
+    # Minimal recovery evidence, without account balances, tokens, raw prompts,
+    # image bytes or provider response URLs. Keep it even if GitHub CAS fails.
+    keys = ("request_id", "status", "paid_post_count", "task_id", "source_sha256",
+            "plan_code", "prompt_digest", "max_credits", "model", "seconds")
+    receipt = {k: ledger[k] for k in keys if k in ledger}
+    receipt["no_paid_retry"] = True
+    jdump(output / "SUBMISSION_RECEIPT.json", receipt)
+
+
 def generate(data, output):
     expected = quote(data)
     spend = data.get("spend")
@@ -419,6 +495,7 @@ def generate(data, output):
         original["status"] = "submission_unknown_NO_PAID_RETRY"
         original["paid_post_count"] = 1
         original["exception_type"] = type(exc).__name__
+        preserve_submission_receipt(output, original)
         ledger_update(data["request_id"], original)
         raise GateError("PAID_SUBMISSION_AMBIGUOUS_STOP_DO_NOT_RESEND") from exc
     original["paid_post_count"] = 1
@@ -426,6 +503,7 @@ def generate(data, output):
     original["status"] = "accepted" if task_id else "provider_no_task_id_NO_PAID_RETRY"
     original["task_id"] = str(task_id or "")
     original["provider_reported_credits"] = submitted.get("credits")
+    preserve_submission_receipt(output, original)
     ledger_update(data["request_id"], original)
     if not task_id:
         raise GateError("VIDU_ACCEPTED_WITHOUT_TASK_ID_DO_NOT_RESUBMIT")
