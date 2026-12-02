@@ -440,6 +440,16 @@ def collect_video(request_id, ledger, output):
     return True
 
 
+def preserve_submission_receipt(output, ledger):
+    # Minimal recovery evidence, without account balances, tokens, raw prompts,
+    # image bytes or provider response URLs. Keep it even if GitHub CAS fails.
+    keys = ("request_id", "status", "paid_post_count", "task_id", "source_sha256",
+            "plan_code", "prompt_digest", "max_credits", "model", "seconds")
+    receipt = {k: ledger[k] for k in keys if k in ledger}
+    receipt["no_paid_retry"] = True
+    jdump(output / "SUBMISSION_RECEIPT.json", receipt)
+
+
 def generate(data, output):
     expected = quote(data)
     spend = data.get("spend")
@@ -485,6 +495,7 @@ def generate(data, output):
         original["status"] = "submission_unknown_NO_PAID_RETRY"
         original["paid_post_count"] = 1
         original["exception_type"] = type(exc).__name__
+        preserve_submission_receipt(output, original)
         ledger_update(data["request_id"], original)
         raise GateError("PAID_SUBMISSION_AMBIGUOUS_STOP_DO_NOT_RESEND") from exc
     original["paid_post_count"] = 1
@@ -492,6 +503,7 @@ def generate(data, output):
     original["status"] = "accepted" if task_id else "provider_no_task_id_NO_PAID_RETRY"
     original["task_id"] = str(task_id or "")
     original["provider_reported_credits"] = submitted.get("credits")
+    preserve_submission_receipt(output, original)
     ledger_update(data["request_id"], original)
     if not task_id:
         raise GateError("VIDU_ACCEPTED_WITHOUT_TASK_ID_DO_NOT_RESUBMIT")
