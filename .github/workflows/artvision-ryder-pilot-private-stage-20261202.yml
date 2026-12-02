@@ -1,0 +1,54 @@
+name: ArtVision | Ryder V3 private archive handoff
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-ryder-pilot-private-stage-20261202.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-private-r2-stage
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: RYDER_REGIA_PILOTA_V3_PRIVATE_REVIEW
+          run-id: 46847194881
+          github-token: ${{ github.token }}
+          path: recovered
+      - name: Verify original private pilot and archive without public exposure
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p test_artvision_private_r2_stage_v1.py -q
+          python3 - <<'PY'
+          import hashlib,zipfile,json,pathlib
+          p=pathlib.Path('recovered')
+          zips=list(p.rglob('RYDER_REGIA_PILOTA_V3.zip'))
+          assert len(zips)==1
+          with zipfile.ZipFile(zips[0]) as z:
+              assert z.testzip() is None
+              d=json.loads(z.read('RECEIPT.json'))
+              assert d['export_sha256']=='bb528a2867e682ba863becd8466ae5a3d649bd8e276118bb4705197cfd7d7605'
+              assert d['publish'] is False and d['owner_review'] is False
+              video=z.read('RYDER_REGIA_PILOTA_V3.mp4')
+              assert len(video)==61565029 and hashlib.sha256(video).hexdigest()==d['export_sha256']
+              assert hashlib.sha256(z.read('COVER.jpg')).hexdigest()==d['cover_sha256']
+              pathlib.Path('pilot.mp4').write_bytes(video)
+          PY
+          python3 -m tools.artvision_private_r2_stage_v1 --file pilot.mp4 --work ryder-director-v3 --sha256 bb528a2867e682ba863becd8466ae5a3d649bd8e276118bb4705197cfd7d7605 --bytes 61565029 --receipt receipt.json --allow-create
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RYDER_V3_PRIVATE_ARCHIVE_RECEIPT
+          path: receipt.json
+          retention-days: 30
+          if-no-files-found: error
