@@ -53,7 +53,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'push' || !contains(github.event.head_commit.message, 'deliver five verified V368 MP4 directly'))
+    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'push' || !contains(github.event.head_commit.message, 'deliver five verified V368 MP4 directly')) && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[library-guard-install-only]'))
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
