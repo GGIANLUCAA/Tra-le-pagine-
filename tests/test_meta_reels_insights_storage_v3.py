@@ -1,5 +1,6 @@
 """Offline tests of storage-first private Insights snapshots."""
 import json,unittest,io
+from pathlib import Path
 from contextlib import redirect_stdout
 from unittest.mock import Mock
 from tools.meta_reels_insights_v3 import read_snapshot,store_snapshot,run_cycle
@@ -59,6 +60,10 @@ class Tests(unittest.TestCase):
     def test_unsafe_learning_result_rejected(self):
         db=FakeDB()
         with self.assertRaisesRegex(RuntimeError,"DECISION_HOLD"):run_cycle(ENV,lambda:db,lambda:REPORT,lambda *_:{"decision":"PRIVATE_SENTINEL"})
+    def test_install_only_skip_preserves_daily_schedule(self):
+        workflow=Path(".github/workflows/meta-reels-v3-insights.yml").read_text()
+        self.assertIn("cron: '37 5 * * *'",workflow)
+        self.assertIn("github.event_name != 'push' || !contains(github.event.head_commit.message, '[insights-guard-install-only]')",workflow)
     def test_invalid_run_id(self):
         db=Mock()
         with self.assertRaisesRegex(RuntimeError,"RUN_ID_HOLD"):run_cycle(dict(ENV,GITHUB_RUN_ID=""),db,Mock(),Mock())
