@@ -86,9 +86,34 @@ jobs:
           if latest_submission>now:raise SystemExit('HOLD_CLOCK_SKEW')
           if not cadence_due(now,latest_submission):
               wait=1800-(now-latest_submission)
-              dump(root/'CADENCE_STATUS.json',{'status':'NOT_DUE','remaining_seconds':wait,'paid_posts':0})
-              print('ARTMOTION_CADENCE_NOT_DUE',wait)
-              raise SystemExit(0)
+              if wait>180:
+                  dump(root/'CADENCE_STATUS.json',{'status':'NOT_DUE','remaining_seconds':wait,'paid_posts':0})
+                  print('ARTMOTION_CADENCE_NOT_DUE',wait)
+                  raise SystemExit(0)
+              # A slightly early heartbeat may wait at most three minutes.
+              # Keep the existing global paid-producer lock; recheck all ledgers after waiting.
+              print('ARTMOTION_CADENCE_SHORT_WAIT',wait)
+              time.sleep(wait+1)
+              now=int(time.time())
+              if not cadence_due(now,latest_submission):raise SystemExit('HOLD_CADENCE_CLOCK')
+              for r in queue:
+                  try:
+                      current,_=g.ledger_read('artmotion-bank-'+r['key'])
+                  except Exception as e:
+                      if '404' not in str(e):raise
+                      continue
+                  if current.get('status') not in ('video_collected','failed','cancelled'):
+                      raise SystemExit('HOLD_UNRESOLVED_AFTER_WAIT')
+                  stamp=current.get('created_unix')
+                  if type(stamp) is not int or stamp<=0 or not cadence_due(now,stamp):
+                      raise SystemExit('HOLD_NEWER_SUBMISSION_AFTER_WAIT')
+              # The source selected earlier must still be unattempted.
+              for r in available:
+                  try:
+                      g.ledger_read('artmotion-bank-'+r['key'])
+                  except Exception as e:
+                      if '404' not in str(e):raise
+                  else:raise SystemExit('HOLD_QUEUE_CHANGED_AFTER_WAIT')
           row=available[0]
           key=row['key'];family=row['artist'];oid=row['object_id'];title=row['title'];source_sha=row['original_sha256'];box=tuple(row['crop_box']);group=row['family_id'];prompt=row['prompt'];rid='artmotion-bank-'+key
           assert re.fullmatch(r'[a-z0-9-]{1,60}',family)
