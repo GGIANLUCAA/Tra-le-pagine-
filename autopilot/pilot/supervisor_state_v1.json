@@ -555,5 +555,37 @@
     "next": "Verify bounded live import evidence before closing archive collision blocker; no blind retry",
     "new_paid_calls": 0,
     "new_meta_writes": 0
+  },
+  "calendar_reconciliation_20261202": {
+    "commit": "275a0a02d010e72a76aa4d86c6336ee7580c1ee7",
+    "run": 46982771647,
+    "state": "THREE_CONFIRMED_SLOTS_ONE_DAY_NOT_72H",
+    "entries": [
+      {
+        "work": "Couture",
+        "slot": "2026-12-03T09:00:00+01:00",
+        "run": 46981383210,
+        "artifact": 15659367282
+      },
+      {
+        "work": "Monet",
+        "slot": "2026-12-03T14:00:00+01:00",
+        "job": 143828160859,
+        "artifact": 15661077422,
+        "sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab"
+      },
+      {
+        "work": "Bresdin",
+        "slot": "2026-12-03T20:30:00+01:00",
+        "job": 143828161283,
+        "artifact": 15663725411,
+        "sha256": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142"
+      }
+    ],
+    "native_calendar_verified_by_workflow": true,
+    "published": false,
+    "next": "Do not resubmit. Verify post-audit after slots and Insights persistence; remaining calendar only with exact authorization.",
+    "new_paid_calls": 0,
+    "new_meta_writes": 0
   }
 }
