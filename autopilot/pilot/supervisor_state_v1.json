@@ -146,7 +146,7 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Both fixes 402 and 403 merged; main code and installation skip verified. Observe normal production runs without duplicating paid requests; prioritize unresolved private review receipts and exact archive member identity. No new pilot or unscheduled import.",
+  "next": "Both production protections deployed. Batch2 exact original hashes and private-stage receipts reconciled: no re-render or re-upload; editorial gates pending. Tanner no-match private scan and Renoir collected candidate recorded. Observe next ordinary runs for deployed fixes; don't repeat old diagnoses. No publication.",
   "latest_cycle": {
     "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
     "observed_through": "2026-12-02T00:15:09Z",
@@ -426,5 +426,63 @@
     "meta_writes": 0,
     "production_dispatch": false,
     "limits": "No private metric values, secret material or asset promotion recorded; no claim of successful new end-to-end operation."
+  },
+  "recovery_reconciliation": {
+    "audio_batch2": {
+      "state": "ORIGINAL_FILES_HASH_AND_FULL_DECODE_VERIFIED_PRIVATE_STAGE_RECEIPTS_MATCH",
+      "source_run": 46712392844,
+      "source_artifact": 15521357559,
+      "source_zip_sha256": "853fc488d4adfc2acd86a5e620a79b1933f8fbf6da2f072f2a1dddbe22b94033",
+      "private_stage_run": 46713426836,
+      "private_stage_artifact": 15523192843,
+      "private_stage_zip_sha256": "8db00fa0e45960583d392ab038429122e2d30efca8c2a111652233773331aaf4",
+      "verified_files": [
+        {
+          "work": "The Tired Gleaner",
+          "member": "breton/REVIEW.mp4",
+          "bytes": 3786460,
+          "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918"
+        },
+        {
+          "work": "The Red Kerchief",
+          "member": "monet/REVIEW.mp4",
+          "bytes": 9775365,
+          "sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab"
+        },
+        {
+          "work": "The Poor Fisherman",
+          "member": "puvis/REVIEW.mp4",
+          "bytes": 9495565,
+          "sha256": "6c67530ea8bcfcfe8f18d4f33f5ab0754f9c6a36ced250b5cefe5257a821bae0"
+        }
+      ],
+      "collision_confirmed": "Three distinct nested files share REVIEW.mp4 basename; private staging uses exact object hashes",
+      "verification": "Downloaded both artifact ZIPs and matched SHA256 to metadata; matched per-file hash/byte receipts; local FFmpeg full audio/video decode passed for each MP4. Private bucket current availability not independently rechecked.",
+      "release_eligible": false,
+      "action": "NO_REGENERATION_NO_PUBLIC_IMPORT; complete editorial and rights checks against exact staged hashes."
+    },
+    "tanner": {
+      "run": 46836995448,
+      "artifact": 15582052973,
+      "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+      "state": "PRIVATE_SCAN_NO_MATCH",
+      "evidence": "Workflow log reports owner verification, completed copyright scan and no match; scheduled false and release eligible false",
+      "action": "KEEP_PRIVATE; complete remaining release gates without another upload."
+    },
+    "renoir_meadow": {
+      "run": 46837123724,
+      "artifact": 15582367707,
+      "task_id": "1025619818235060224",
+      "sha256": "c922ca9ca35863c974055ac70c1d4c8147c59f1b48d007881bed1bed574cfd8c",
+      "ledger_blob": "05eb4a4a9b5f30419220649e161cffb32b3808b4",
+      "state": "CANDIDATE_POETIC_INTERLUDE_OWNER_APPROVAL_PENDING",
+      "action": "NO_REISSUE; use existing candidate for editorial review only."
+    },
+    "site": {
+      "run": 46859723291,
+      "artifact": 15591034711,
+      "state": "ANDROID_NAVIGATION_AND_LIVE_GALLERY_CHECKS_PASSED",
+      "scope": "Navigation and gallery checks, not all video objects independently played."
+    }
   }
 }
