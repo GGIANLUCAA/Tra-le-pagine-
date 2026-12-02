@@ -5,10 +5,10 @@
     "queue/artvision-audio-prepublication-batch-20261201-receipts.json",
     "queue/artvision-audio-prepublication-batch2-20261201-receipts.json"
   ],
-  "state": "7_PRIVATE_SCAN_NO_MATCH_2_RIGHTS_HOLD_NO_PUBLICATION",
+  "state": "8_PRIVATE_SCAN_NO_MATCH_1_RIGHTS_HOLD_NO_PUBLICATION",
   "count": 9,
   "private_staged_review_candidates": 9,
-  "native_scans_completed": 7,
+  "native_scans_completed": 8,
   "owner_full_listen_completed": 9,
   "release_ready": 0,
   "public_writes": 0,
@@ -312,12 +312,21 @@
         "photo_license": "CC BY 3.0",
         "source": "https://commons.wikimedia.org/wiki/File:Ahinora_1925_(Anna_Orozova_model).jpg",
         "museum": "https://www.artgallerykazanlak.com/en/exhibitions/ahinora/",
-        "territory_review": "SOURCE_TERMS_RECHECKED_RESIDUAL_RELEASE_REVIEW",
+        "territory_review": "HOLD_US_PUBLICATION_HISTORY_UNRESOLVED",
         "photo_credit": "Михал Орела / Mihal Orela",
         "photo_licence_scope": "CC BY 3.0 Unported legal code section 3 grants worldwide reuse including adaptations, with attribution and change notice; third-party rights not guaranteed",
         "legal_code": "https://creativecommons.org/licenses/by/3.0/legalcode.en",
         "underlying_work_reference": "https://commons.wikimedia.org/wiki/File:Ахинора,_1925.jpg",
-        "underlying_work_note": "Author died in 1927; Commons independently describes work as public domain in country of origin and life+95 or shorter jurisdictions. No universal legal guarantee."
+        "underlying_work_note": "Author died in 1927; Commons independently describes work as public domain in country of origin and life+95 or shorter jurisdictions. No universal legal guarantee.",
+        "residual_evidence": {
+          "checked": "2026-12-02",
+          "museum": "https://www.artgallerykazanlak.com/en/exhibitions/ahinora/",
+          "commons_other_reproduction": "https://commons.wikimedia.org/wiki/File:Ахинора,_1925.jpg",
+          "us_law": "https://copyright.gov/title17/92chap3.html",
+          "us_publication_definition": "https://copyright.gov/help/faq/definitions.html",
+          "finding": "Museum confirms painting created 1925 and donated 1926; no contemporaneous distribution of reproductions verified. Commons public-domain label for another reproduction does not establish exact publication history. US 17 USC 303 can protect certain pre-1978 unpublished works through 2047 if first published by 2002; exhibition alone is not publication. No conclusion that this work is protected or infringes; need documented publication history or sufficient worldwide permission before release.",
+          "decision": "Keep exact master private; do not modify or upload to Meta while material uncertainty remains."
+        }
       },
       "native_scan": "PENDING",
       "release_eligible": false,
@@ -330,7 +339,7 @@
         "decision": "OWNER_REVIEW_PENDING_NO_AUTOMATIC_REMAKE"
       },
       "full_listening": "OWNER_CONFIRMED_IN_CHAT",
-      "native_copyright": "HOLD_RESIDUAL_ARTWORK_RIGHTS",
+      "native_copyright": "HOLD_UNDERLYING_WORK_US_PUBLICATION_HISTORY",
       "release_authorized": false
     },
     {
@@ -562,15 +571,37 @@
       "technical_pass": true,
       "owner_listening": "PENDING",
       "artwork_rights": {
-        "status": "FOUR_MUSEUM_RECORDS_FREE_TO_USE_CONFIRMED",
-        "museum_policy": "https://www.si.edu/openaccess/faq",
+        "status": "OFFICIAL_FOUR_OBJECT_CC0_RECHECKED",
+        "checked": "2026-12-02",
         "sources": [
           "https://americanart.si.edu/artwork/angels-appearing-shepherds-23638",
           "https://americanart.si.edu/artwork/good-shepherd-atlas-mountains-morocco-23656",
           "https://americanart.si.edu/artwork/haystacks-23658",
           "https://americanart.si.edu/artwork/and-he-disappeared-out-their-sight-23637"
         ],
-        "territory_review": "PENDING_FINAL"
+        "records": [
+          {
+            "object_id": "1983.95.195",
+            "source": "https://learninglab.si.edu/resources/view/48464?form=FUNVJYGVQTB"
+          },
+          {
+            "object_id": "1983.95.198",
+            "source": "https://collections.si.edu/search/results.htm?fq=object_type%3A%22Paintings%22&fq=onphysicalexhibit%3A%22Yes%22&q=%22mountain%22"
+          },
+          {
+            "object_id": "1983.95.214",
+            "source": "https://collections.si.edu/search/results.htm?q=%22Haystacks%22"
+          },
+          {
+            "object_id": "1983.95.200",
+            "source": "https://collections.si.edu/search/results.htm?fq=name%3A%22Tanner%2C+Henry+Ossawa%22&q=set_name%3A%22Smithsonian+American+Art+Museum%2C+Luce+Foundation+Center%22"
+          }
+        ],
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "policy": "https://www.si.edu/openaccess/faq",
+        "terms": "https://www.si.edu/termsofuse",
+        "assessment": "All four exact institutional object numbers explicitly CC0; Smithsonian commercial reuse allowed, CC0 applies worldwide to rights held by affirmer. Tanner died 1937; no specific third-party claim identified. This is documented source-based clearance for private scan, not blanket legal guarantee.",
+        "release_eligible": false
       },
       "native_scan": "PENDING",
       "release_eligible": false,
@@ -583,8 +614,27 @@
         "decision": "OWNER_REVIEW_PENDING_NO_AUTOMATIC_REMAKE"
       },
       "full_listening": "OWNER_CONFIRMED_IN_CHAT",
-      "native_copyright": "HOLD_RESIDUAL_ARTWORK_RIGHTS",
-      "release_authorized": false
+      "native_copyright": "PRIVATE_SCAN_NO_MATCH",
+      "release_authorized": false,
+      "native_scan_receipt": {
+        "work": "tanner",
+        "object_id": "tanner-four-smithsonian-works",
+        "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+        "bytes": 18733079,
+        "run": "46836995448",
+        "phase": "PRIVATE_SCAN_NO_MATCH",
+        "scheduled": false,
+        "release_eligible": false,
+        "meta_writes": 3,
+        "native_inventory_checked": true,
+        "published_readback": false,
+        "owner_verified": true,
+        "matches_found": false,
+        "copyright_complete": true,
+        "job_id": 143307800287,
+        "artifact_id": 15582052973,
+        "verified_at": "2026-12-02T07:58:48.3297715Z"
+      }
     }
   ],
   "blockers": [
@@ -606,7 +656,7 @@
       "storage": "Conversation attachment; not durable R2 package"
     }
   ],
-  "next": "Close residual artwork rights on Tanner and Ahinora. Reconcile existing private scan drafts before any later expressly authorized fresh publishing sessions. No schedule/publication.",
+  "next": "Eight verified private scan candidates, conditional on fresh inventory, release authorization and native upload gates. Ahinora hold pending documented underlying work territorial status. No repeat scans or scheduling.",
   "tanner_handoff": {
     "state": "PRIVATE_STAGE_VERIFIED_REVIEW_PENDING",
     "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
