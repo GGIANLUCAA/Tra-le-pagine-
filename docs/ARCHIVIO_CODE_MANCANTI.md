@@ -90,6 +90,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision-nine-editorial-release-proposal-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-nine-editorial-release-proposal-20261202.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-03-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-03-20261202.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-04-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-04-20261202.json) | supporto | n.d. |
+| [queue/artvision-photo-extraction-batch-05-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-05-20261202.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-20261202.json) | supporto | n.d. |
 | [queue/artvision_19_delville_kikirpa_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_delville_kikirpa_launch.json) | supporto | n.d. |
 | [queue/artvision_19_rijks_v357_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_rijks_v357_launch.json) | supporto | n.d. |
