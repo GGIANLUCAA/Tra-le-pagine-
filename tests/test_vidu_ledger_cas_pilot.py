@@ -20,6 +20,20 @@ class CasChecks(unittest.TestCase):
     def test_stale_status_never_downgrades(self):
         self.assertEqual(g.ledger_merge(COLLECTED,ACCEPTED),COLLECTED)
         self.assertEqual(g.ledger_merge(ACCEPTED,BASE),ACCEPTED)
+    def test_current_artmotion_bank_two_stage_collection(self):
+        raw={**COLLECTED,"technical_decode":"PASS","artistic_qa":"PENDING"}
+        preview={**raw,"artistic_qa":"PENDING_MANUAL_OR_VISION_REVIEW",
+                 "preview_sha256":"d"*64,"first_frame_mae":4.3,"artifact_name":"ARTMOTION_BANK_123"}
+        self.assertEqual(g.ledger_merge(raw,preview),preview)
+        self.assertEqual(g.ledger_merge(preview,raw),preview)
+    def test_unapproved_qa_change_holds(self):
+        raw={**COLLECTED,"artistic_qa":"PENDING"}
+        with self.assertRaisesRegex(g.GateError,"artistic_qa"):
+            g.ledger_merge(raw,{**raw,"artistic_qa":"APPROVED"})
+    def test_owner_approval_not_overwritten(self):
+        approved={**COLLECTED,"artistic_qa":"OWNER_APPROVED"}
+        with self.assertRaisesRegex(g.GateError,"artistic_qa"):
+            g.ledger_merge(approved,{**COLLECTED,"artistic_qa":"PENDING"})
     def test_conflicting_task(self):
         with self.assertRaisesRegex(g.GateError,"task_id"):
             g.ledger_merge(ACCEPTED,{**ACCEPTED,"task_id":"1025488040677621761"})
