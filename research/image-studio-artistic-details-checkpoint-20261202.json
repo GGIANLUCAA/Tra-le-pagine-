@@ -1,0 +1,68 @@
+{
+  "schema": "image-studio-artistic-detail-checkpoint-v1",
+  "date": "2026-12-02",
+  "run_id": 46857825990,
+  "job_id": 143378874087,
+  "conclusion": "success",
+  "source_plan": "research/image-studio-artistic-crop-plan-20261202.json",
+  "source_visual_proof_run": 46857494574,
+  "works": 7,
+  "details_produced": 22,
+  "details_bytes": 20915995,
+  "details_index_sha256": "de3381c4ed3cac8a7d31a5614b58a683633453db1ee2d03fde84981b505c5139",
+  "readback": "All 22 JPEG full readback passed; independent R2 list count 22",
+  "visual_review": {
+    "method": "Assistant observed 7 source thumbnails and 4 actual generated contact sheets; editorial shortlist, not pixel-level inspection",
+    "standalone_priority": [
+      "breton-stanchezza",
+      "eakins-sincronia",
+      "daumier-paradosso",
+      "bresdin-facciata",
+      "monet-rosso",
+      "couture-pierrot",
+      "couture-difesa"
+    ],
+    "album_priority": [
+      "breton-gesto",
+      "breton-tramonto",
+      "puvis-pescatore",
+      "eakins-concentrazione",
+      "daumier-incubo",
+      "daumier-foglio",
+      "bresdin-finestra",
+      "bresdin-animali",
+      "bresdin-figure",
+      "monet-finestra",
+      "couture-giudici",
+      "couture-libro"
+    ],
+    "reserve": [
+      {
+        "id": "puvis-riva",
+        "reason": "Very faint marks and low visual impact alone; retain for scholarly album."
+      },
+      {
+        "id": "eakins-bandiera",
+        "reason": "Partly cut foreground figure distracts; recomposition desirable."
+      },
+      {
+        "id": "bresdin-torri",
+        "reason": "Very wide composition 2048x609, weak mobile legibility; use only with editorial purpose or revise."
+      }
+    ]
+  },
+  "artifact": {
+    "id": 15590674014,
+    "bytes": 21192818,
+    "expires_at": "2026-12-09T10:07:57Z",
+    "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46857825990/artifacts/15590674014"
+  },
+  "approved_for_publication": 0,
+  "published": 0,
+  "limitations": [
+    "No final full resolution inspection or publication clearance; no paid external image analysis used",
+    "No additional private video frames persisted in this batch",
+    "No new scheduled automation"
+  ],
+  "next": "Expand to existing five V361 monographs; verify source candidates against actual artifact source evidence and inspect images before selecting details; do not generate quota crops."
+}
