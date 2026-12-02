@@ -107,6 +107,37 @@ jobs:
               if 'NOT_FINAL' in base or 'NON_FINALE' in base:
                   return False
               return True
+          def archive_video_name(member):
+              return re.sub(r'[^A-Za-z0-9_(). -]','_',pathlib.PurePosixPath(member).name)[:180]
+          def archive_collision_reason(videos):
+              # Every member must map to a distinct temporary path, including case-folded
+              # names and the size-suffix namespace used by upload(). Never let later
+              # extraction replace the bytes of a different member.
+              seen={}
+              for member in videos:
+                  safe=archive_video_name(member)
+                  key=safe.casefold()
+                  if not safe or pathlib.PurePosixPath(safe).suffix.lower() not in ('.mp4','.m4v','.mov'):
+                      return 'invalid normalized video name'
+                  if key in seen:
+                      return 'ambiguous normalized video basename: '+safe
+                  seen[key]=member
+              for key in seen:
+                  stem=pathlib.PurePosixPath(key).stem
+                  suffix=pathlib.PurePosixPath(key).suffix
+                  match=re.fullmatch(r'(.+)__\d+',stem)
+                  if match and match.group(1)+suffix in seen:
+                      return 'ambiguous size-suffix video namespace: '+key
+              return None
+          def explicit_private_batch_hold(artifact_name):
+              # Exact documented problematic private review packages, not all reviews.
+              # They require per-member identity and private-stage reconciliation.
+              # Never write an archive-confirm receipt merely because of this hold.
+              return artifact_name in {
+                  'ARTVISION_AUDIO_PREPUBLICATION_BATCH2_4_PRIVATE_REVIEW',
+                  'ARTVISION_AUDIO_PREPUBLICATION_RECOVERY_2_PRIVATE_REVIEW',
+                  'ARTVISION_AUDIO_PREPUBLICATION_BATCH_5_PRIVATE_REVIEW',
+              }
           assert archive_candidate('BRUEGEL_THE_TOWER_OF_BABEL_CRITICO_STANDARD_V138_REVIEW.mp4')
           assert archive_candidate('ArtVision_Malczewski_Cinema_Museum_V112.mp4')
           assert not archive_candidate('AUDIO_POLISHED_REVIEW.mp4')
@@ -437,6 +468,10 @@ jobs:
               with tempfile.TemporaryDirectory() as tmp:
                   wd=pathlib.Path(tmp);zpath=wd/'a.zip'
                   try:
+                      if explicit_private_batch_hold(a['name']):
+                          print('HOLD PRIVATE AUDIO BATCH - exact member reconciliation required:',a['id'],a['name'],flush=True)
+                          audit['blocked_or_private']+=1
+                          continue
                       proof=cf('GET','/artifact-proof',{'artifact':a['id']})
                       made=a.get('created_at') or ''
                       recent=False
@@ -515,10 +550,15 @@ jobs:
                                       print('NESTED DELIVERY QA PENDING:',a['name'],why,flush=True)
                                       audit['recovery_deferred']+=1
                                       continue
+                          collision=archive_collision_reason(videos)
+                          if collision:
+                              print('HOLD AMBIGUOUS ARCHIVE - no upload or confirmation:',a['id'],a['name'],collision,flush=True)
+                              audit['recovery_deferred']+=1
+                              continue
                           downloaded+=1
                           for n in videos:
                               name=pathlib.PurePosixPath(n).name
-                              safe=re.sub(r'[^A-Za-z0-9_(). -]','_',name)[:180]
+                              safe=archive_video_name(n)
                               if not safe:continue
                               fp=wd/safe
                               with z.open(n) as src,fp.open('wb') as dst:
@@ -528,7 +568,7 @@ jobs:
                           # missing social copy/cover must NOT block the MP4 transfer.
                           saved_keys=[];video_proofs=[]
                           for n in videos:
-                              clean=re.sub(r'[^A-Za-z0-9_(). -]','_',pathlib.PurePosixPath(n).name)[:180]
+                              clean=archive_video_name(n)
                               src_fp=wd/clean
                               key=clean
                               current=status(key)
