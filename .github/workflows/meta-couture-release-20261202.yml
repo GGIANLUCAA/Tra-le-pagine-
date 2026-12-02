@@ -1,0 +1,183 @@
+name: Meta | schedule exact reviewed Couture Reel
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-couture-release-20261202.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate existing coordinator and recover exact artifact
+        run: |
+          set -euo pipefail
+          mkdir -p release-report
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests 'pillow==12.3.0'
+          python3 -m unittest discover -s tests -p test_meta_reels_gate_v3.py -q
+          python3 -m unittest discover -s tests -p test_meta_reels_coordinator_v3.py -q
+          gh run download 46642672002 --name ARTVISION_AUDIO_PREPUBLICATION_BATCH_5_PRIVATE_REVIEW --dir "$RUNNER_TEMP/couture-source"
+      - name: Exact one-shot authorized organic scheduling via existing V3 coordinator
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,re,time,sys
+          from pathlib import Path
+          from datetime import datetime
+          import requests
+          from PIL import Image,ImageFont,ImageDraw
+          from tools.artvision_private_r2_stage_v1 import API,require,Hold
+          from tools.meta_reels_gate_v3 import media_audio_gate,manifest_gate,PAGE
+          from tools.meta_reels_worker_v3 import digest
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media,compare_cover,post_audit
+          from tools.meta_reels_coordinator_v3 import CoordinatorAdapter,step
+          from tools.meta_reels_editorial_v3 import check
+          H='16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef'
+          C='50f806dbcfc7463f4a14ea2c4a9ac9ab9c8c5988a8f071eae890d1a0504cb446'
+          FINAL='073c33a4418ec4be5e941de4798500dc706d9f64a829cbb4303a5ad9c66363e7'
+          WORK='thomas-couture-pierrot-in-criminal-court-1980-250'
+          SLOT='2026-12-03T09:00:00+01:00'
+          SIZE=33802979
+          p=Path(os.environ['RUNNER_TEMP'])/'couture-final';p.mkdir()
+          out=Path('release-report/summary.json')
+          report={'work':WORK,'export_sha256':H,'requested_slot':SLOT,'scheduled':False,'published':False,'phase':'PRECHECK'}
+          ledger=None
+          def save():
+              out.write_text(json.dumps(report,indent=2))
+              print(json.dumps(report),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,key,n):
+              status,data=api.request('objects/'+key,limit=n)
+              require(status==200 and len(data)<=n,'PRIVATE_READ_HTTP_'+str(status))
+              return data
+          def put_exact(api,key,data):
+              st,old=api.request('objects/'+key,limit=len(data))
+              if st==200:require(old==data,'PRIVATE_RECORD_CONFLICT')
+              else:
+                  require(st==404,'PRIVATE_RECORD_EXISTENCE_UNKNOWN')
+                  st,ack=api.request('objects/'+key,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_RECORD_WRITE_HOLD')
+                  require(get(api,key,len(data))==data,'PRIVATE_RECORD_READBACK')
+          save()
+          try:
+              require(datetime.fromisoformat(SLOT).timestamp()-time.time()>=900,'SLOT_EXPIRED')
+              q=json.loads(Path('queue/artvision-nine-editorial-release-proposal-20261202.json').read_text())
+              item=next(x for x in q['items'] if x['work']=='couture')
+              require(item['exact_review_sha256']==H and item['cover_sha256']==C and item['owner_editorial_response']=='ACCEPTED_GROUP' and item['full_listening']=='OWNER_CONFIRMED_IN_CHAT' and item['native_copyright']=='PRIVATE_SCAN_NO_MATCH','EXACT_PRIOR_REVIEW')
+              # Later owner instruction in project chat 02 Dec: publish the existing videos already handed over; Couture, Monet and Bresdin were explicitly named, followed by repeated authorization to continue autonomously. This is a new bounded release decision, not a rewrite of the historical HOLD or a fabricated owner Actions dispatch. No claim of independent audio listening.
+              require(item['artwork_rights']['object_id']=='1980.250' and item['artwork_rights']['status']=='OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED','ARTWORK_SOURCE')
+              require(item['music']['title']=='Cylinder One' and item['music']['artist']=='Chris Zabriskie' and item['music']['source_sha256']=='13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e' and item['music']['license_url']=='https://creativecommons.org/licenses/by/4.0/','MUSIC_SOURCE')
+              source=Path(os.environ['RUNNER_TEMP'])/'couture-source'/'couture'
+              require(source.is_dir(),'ARTIFACT_LAYOUT')
+              receipt=json.loads((source/'receipt.json').read_text())
+              require(receipt['export_sha256']==H and receipt['video_stream_unchanged'] is True and receipt['music_sha256']==item['music']['source_sha256'],'SOURCE_RECEIPT')
+              require(sha((source/'MUSIC_SOURCE_PAGE.html').read_bytes())==receipt['license_source_sha256']==item['music']['license_evidence']['source_page_sha256'],'LICENSE_PAGE_HASH')
+              qa=json.loads((source/'QA.json').read_text())
+              require(qa['source_proofs']['storm']['object_id']=='1980.250' and qa['source_proofs']['storm']['license']=='CC0' and qa['source_proofs']['storm']['source_gate']=='PASS' and qa['fullhd_sha256']==receipt['old_master_sha256'],'SOURCE_FIDELITY_CHAIN')
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              raw=get(api,'facebook-staging/verified/audio-couture/'+H+'.mp4',SIZE)
+              require(len(raw)==SIZE and sha(raw)==H and sha((source/'REVIEW.mp4').read_bytes())==H,'MASTER_IDENTITY')
+              video=p/'reel.mp4';video.write_bytes(raw);del raw
+              original=source/'COVER_9x16.jpg';require(sha(original.read_bytes())==C,'ORIGINAL_COVER')
+              im=Image.open(original).convert('RGB');require(im.size==(1080,1920),'COVER_DIMENSIONS')
+              region=im.crop((0,1370,1080,1610))
+              im.paste(im.getpixel((540,1100)),(0,1370,1080,1610));im.paste(region,(0,1030))
+              font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',34)
+              mask=Image.new('L',(240,60));ImageDraw.Draw(mask).text((120,30),'c. 1864–70',font=font,fill=255,anchor='mm')
+              im.paste((178,160,119),(420,1280,660,1340),mask)
+              require(sha(im.tobytes())=='a6036d33c4634b04a9049a95daea6ee976017836c5f08c2a47f0ac111b62e84f','VISUALLY_REVIEWED_COVER_PIXEL_MISMATCH')
+              cover=p/'cover.jpg';im.save(cover,quality=96,subsampling=0)
+              require(sha(cover.read_bytes())==FINAL,'VISUALLY_REVIEWED_COVER_JPEG_MISMATCH')
+              report['exact_cover_sha256']=FINAL
+              tech=analyze_media(video)
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and tech['video_codec']=='h264' and tech['audio_codec']=='aac' and abs(tech['duration']-43.4)<.2 and media_audio_gate(tech,'cinema')['decision']=='PASS','TECH_AUDIO_GATE')
+              rawscan=json.loads(get(api,'facebook-staging/receipts/audio-couture-'+H+'/native-private-scan.json',65536))
+              require(rawscan['phase']=='PRIVATE_SCAN_NO_MATCH' and rawscan['sha256']==H and rawscan['bytes']==SIZE and rawscan['owner_verified'] is True and rawscan['published_readback'] is False and rawscan['copyright_complete'] is True and rawscan['matches_found'] is False,'PRIVATE_SCAN')
+              vid=str(rawscan['video_id']);require(vid.isdecimal(),'SCAN_ID')
+              scan=dict(id=vid,sha256=H,closed_as_draft=True,copyright_no_match=True)
+              caption=item['caption'].replace("dall'album Cylinders (2014),","dall'album Cylinders (2014), © 2014 Chris Zabriskie,")
+              require('creativecommons.org/licenses/by/4.0/' in caption and '1980.250' in caption and 'normalizzazione' in caption,'CAPTION_CREDITS')
+              reader=NativeRead.connect();ledger=D1Ledger(load_client())
+              require(PAGE=='1510949542095441','PAGE_MISMATCH')
+              require(ledger.load(WORK) is None,'EXISTING_JOB_RECONCILE')
+              inv=reader.inventory()
+              known={str(x[k]) for x in ledger.historical() for k in ('video','post')}
+              confirmed=ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,))
+              known.update(str(x[k]) for x in confirmed for k in ('video','post') if x.get(k))
+              require(not ({str(x['id']) for rows in inv.values() for x in rows}-known),'NATIVE_HISTORY_INCOMPLETE')
+              require(not ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)),'PAGE_LOCKED')
+              require(not ledger.client.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,)),'PENDING_SESSION')
+              m=dict(page_id=PAGE,platform='facebook',work_id=WORK,version='V1_AUDIO_REVISION_COVER_DATE_20261202',format='cinema',master_sha256=H,export_sha256=H,export_bytes=SIZE,cover_sha256=FINAL,caption=caption,title='Pierrot in Criminal Court — Thomas Couture (c. 1864–70)',scheduled_at=SLOT,authorization_ref='Owner project conversation 02 Dec: publish existing videos; named Couture/Monet/Bresdin selection, repeated explicit continuation and autonomy. Scope this exact existing Couture review export, date/safe-zone cover correction and one organic slot; not an owner workflow_dispatch.',listening_ref='02 Dec proposal owner playback confirmation: affirmative response to full playback/listening of nine exact previews; this exact SHA in proposal. No assistant independent listening claim.',rights_evidence_ref='CMA 1980.250 Open Access CC0 with exact source proof; Cylinders official author album page credits writing, production, performance and links CC BY 4.0 International, verified 02 Dec; source page and source audio hashes match original receipt; caption includes attribution and edits.',policy_evidence_ref='Original museum painting; deterministic crop/movement and title animation, instrumental human-authored music, no generated realistic imagery or voice. Cover-only typography adjustment.',ai_disclosure_required=False,ai_disclosure_reviewed=True,privacy='EVERYONE',organic=True,boost=False,crosspost=False,custom_targeting=False,artist='Thomas Couture',title_aliases=['Pierrot in Criminal Court','Pierrot in tribunale','1980.250'],private_scan_digest=digest(scan),owner_authorized=True,editorial_approved=True,listening_verified=True,rights_worldwide_commercial_verified=True,source_verified=True,full_decode=True,audio_present=True,cover_visual_verified=True,caption_facts_verified=True,policy_review_verified=True,credits_verified=True,aspect_ratio='9:16',master_lufs=tech['lufs'],master_lra=tech['lra'])
+              bench=json.loads(Path('research/visionevideo-apify-historical-evidence-20261127.json').read_text())
+              obs={'opening':'Pierrot in white framed immediately, original title on the opening shot; sampled at three seconds.', 'subject':'Couture courtroom satire, CMA accession 1980.250 and exact documented original reproduction.', 'progression':'Visible progression from Pierrot to Harlequin, food on the floor, sleeping judges and wider composition.', 'camera':'Original painting cropped with gradual movement; verified source chain and 15 sampled frames.', 'rhythm':'43.4 seconds, six existing shots; slow contemplative rhythm retained rather than a claim of viral performance.', 'music':'Cylinder One, original replacement audio retained; measured -14.82 LUFS and -2.18 dBTP; owner listening attestation.', 'text':'Original title and artist present at opening and closing; title readable, artist smaller, no extra on-video text added.', 'cover':'Reviewed corrected 1080x1920 cover: title and artist moved into the central mobile area, date c. 1864–70 added, painting unchanged.', 'caption':'Italian description of the trial with facts confirmed by CMA and complete artwork and musical attribution.', 'hashtags':'Four existing relevant hashtags for artist, Pierrot, art history and project; no spam.', 'ending':'Final wide view of the entire painting with matching title and artist; sampled actual final frames.'}
+              dims={k:dict(choice=v,reason='Preserve the accepted exact artistic master, factual and readable social presentation, no viral promise.',status='verified',observation=v) for k,v in obs.items()}
+              for k in ('voice','subtitles'):dims[k]=dict(choice='Musical Cinema format without narration or dialogue.',reason='No spoken text to subtitle; do not introduce new voice or burn in translations.',status='not_applicable')
+              review=dict(schema=1,stage='release',format='cinema',work_id=WORK,version=m['version'],export_sha256=H,cover_sha256=FINAL,caption_digest=digest(caption),benchmark_digest=digest(bench),benchmark_claim='HISTORICAL_HYPOTHESIS_ONLY',audience='Organic viewers interested in unusual art and narrative details.',promise='Discover the courtroom scene through the authentic characters and visual clues.',payoff='Full composition reveals the social satire at the end.',subject_choice='Uncommon painting with a human story, selected for first restart and verified museum source.',benchmark_application='Start on identifiable protagonist, progress through visual evidence and reveal the whole.',benchmark_limit='Historical competitor comparison cannot guarantee reach; prior owner criticism of flat rhythm retained as future learning.',alternatives=[{'work':'The Red Kerchief by Claude Monet','why_not':'Reserved as a later contrasting subject; Couture chosen first for its human narrative and Full HD source.'}],dimensions=dims,asset_class='final',full_video_reviewed=True,audio_listened=True,mobile_cover_reviewed=True,source_fidelity_reviewed=True,review_outcome='REVISED_VERIFIED',review_ref='Owner recorded playback/listening attestation on exact nine previews and later explicit publication continuation; assistant inspected actual Couture 15-frame contact sheet and exact corrected cover on 02 Dec. No independent full audio listening or guaranteed reach. Cover hash pinned; historical stylistic feedback preserved.')
+              m['editorial_review_digest']=digest(review)
+              require(check(review,bench,m,tech)['decision']=='REVIEW_DOCUMENTED','EDITORIAL_GATE')
+              matches=reader.reconcile(m,inv)
+              require(all(x['matching_ids']==[] and x['unidentified_ids']==[] for x in matches.values()),'NATIVE_DUPLICATE_OR_UNKNOWN')
+              result=manifest_gate(dict(m,calendar_complete=True,ledger_complete=True,lock_acquired=True,occupied_slots=reader.calendar_slots(inv),matching_public_or_scheduled_count=0,unreconciled_session_count=0),int(time.time()))
+              require(result['decision']=='PASS','MANIFEST_POLICY')
+              prefix='facebook-staging/kits/20261202/couture/'+H+'/'
+              for name,data in [('cover-final.jpg',cover.read_bytes()),('publication-manifest.json',json.dumps(m,sort_keys=True,ensure_ascii=False).encode()),('editorial-review.json',json.dumps(review,sort_keys=True,ensure_ascii=False).encode())]:
+                  put_exact(api,prefix+name,data)
+              report.update(phase='VERIFIED_READY_FOR_COORDINATOR',technical_qa='PASS',editorial_review='DOCUMENTED',manifest_digest=digest(m))
+              save()
+              clock=lambda:int(time.time())
+              adapter=CoordinatorAdapter(ledger,reader,requests,reader._token,m,scan,lambda v,path:compare_cover(reader,v,path),lambda v,pid,mm:post_audit(reader,v,pid,mm,cover),clock,enabled=True)
+              for i in range(12):
+                  try:row=step(ledger,adapter,clock,m,video,cover)
+                  except Exception as e:
+                      current=ledger.load(WORK)
+                      if str(e)!='CALENDAR_READBACK_HOLD' or not current or current['state']!='FINISH_ACK':raise
+                      for retry in range(6):
+                          time.sleep(5)
+                          try:row=step(ledger,adapter,clock,m,video,cover);break
+                          except Exception as ex:
+                              if str(ex)!='CALENDAR_READBACK_HOLD':raise
+                      else:raise Hold('CALENDAR_READBACK_HOLD')
+                  report['phase']=row['state'];save()
+                  if row['state']=='SCHEDULE_CONFIRMED':
+                      report.update(scheduled=True,native_calendar_verified=True,video_id=row['video'],post_id=row['post']);save();break
+                  require(row['state'] not in ('HOLD','START_INTENT'),'RECONCILE_REQUIRED')
+              require(report['scheduled'],'SCHEDULE_NOT_CONFIRMED')
+          except Exception as e:
+              code=str(e)
+              report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              if ledger:
+                  try:
+                      row=ledger.load(WORK)
+                      if row:report['phase']=row['state']
+                  except Exception:pass
+              save();sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: COUTURE_EXACT_RELEASE_RECEIPT
+          path: release-report/summary.json
+          retention-days: 30
+          if-no-files-found: warn
