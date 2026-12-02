@@ -1,7 +1,7 @@
 name: ArtMotion - half-hour clip bank
 on:
   schedule:
-    - cron: '12,42 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -51,6 +51,7 @@ jobs:
           assert pathlib.Path('docs/ARTMOTION_FIDELITY_OVERRIDE_20261201.md').is_file()
           assert pathlib.Path('docs/ARTMOTION_AUTONOMOUS_SOCIAL_PRODUCTION_V2_20261202.md').is_file()
           available=[]
+          latest_submission=0
           # Audit all known requests before choosing; never skip unresolved paid work.
           for row in queue:
               key=row['key']
@@ -65,11 +66,26 @@ jobs:
                   continue
               if current.get('status') not in ('video_collected','failed','cancelled'):
                   raise SystemExit('HOLD_UNRESOLVED_PRIOR_REQUEST_'+key)
+              stamp=current.get('created_unix')
+              if type(stamp) is not int or stamp<=0:raise SystemExit('HOLD_LEDGER_TIMESTAMP_'+key)
+              latest_submission=max(latest_submission,stamp)
               print('ALREADY_ATTEMPTED',key,current.get('status'))
           dump(root/'QUEUE_STATUS.json',{'status':'REFILL_NEEDED' if len(available)<config['refill_below'] else 'SOURCE_QUEUE_READY','ready_sources':len(available),'refill_target':config['target_ready']})
           print('SOURCE_QUEUE_READY_COUNT',len(available))
           if not available:
               print('QUEUE_EXHAUSTED_NEEDS_CURATED_REFILL')
+              raise SystemExit(0)
+          # Recovery heartbeat every 10 minutes, single producer, one paid start per 30 minutes.
+          # The global concurrency group and stable request ledger remain mandatory.
+          now=int(time.time())
+          def cadence_due(now,previous):
+              return previous==0 or now-previous>=1800
+          assert cadence_due(1800,0) and not cadence_due(1999,200) and cadence_due(2000,200)
+          if latest_submission>now:raise SystemExit('HOLD_CLOCK_SKEW')
+          if not cadence_due(now,latest_submission):
+              wait=1800-(now-latest_submission)
+              dump(root/'CADENCE_STATUS.json',{'status':'NOT_DUE','remaining_seconds':wait,'paid_posts':0})
+              print('ARTMOTION_CADENCE_NOT_DUE',wait)
               raise SystemExit(0)
           row=available[0]
           key=row['key'];family=row['artist'];oid=row['object_id'];title=row['title'];source_sha=row['original_sha256'];box=tuple(row['crop_box']);group=row['family_id'];prompt=row['prompt'];rid='artmotion-bank-'+key
@@ -138,7 +154,7 @@ jobs:
                   o.write(chunk)
                   if o.tell()>100_000_000:raise SystemExit('HOLD_OUTPUT_SIZE')
           subprocess.run([ff,'-v','error','-xerror','-i',str(raw),'-f','null','-'],check=True)
-          ledger.update(status='video_collected',original_sha256=sha(raw.read_bytes()),technical_decode='PASS',artistic_qa='PENDING');persist()
+          ledger.update(status='video_collected',collected_unix=int(time.time()),original_sha256=sha(raw.read_bytes()),technical_decode='PASS',artistic_qa='PENDING');persist()
           # Render independent preview only; never modify provider raw.
           reader=imageio_ffmpeg.read_frames(str(raw),pix_fmt='rgb24',output_params=['-vf','fps=24,scale=720:1280'])
           meta=next(reader)
