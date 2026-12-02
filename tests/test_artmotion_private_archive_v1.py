@@ -58,3 +58,7 @@ class TestArchive(unittest.TestCase):
     def test_readback(self):
         d,m=sample();f=Fake(readback=b'wrong')
         with self.assertRaisesRegex(Hold,'READBACK_MISMATCH'):archive(f,d,m,123,True)
+
+    def test_missing_queue_status_rejected_for_current_run(self):
+        d,m=sample(lambda f:f.pop('QUEUE_STATUS.json'))
+        with self.assertRaisesRegex(Hold,'INCOMPLETE'):verify(d,m,123)
