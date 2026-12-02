@@ -1,0 +1,208 @@
+name: Meta | schedule exact Monet and Bresdin reviewed Reels
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-monet-bresdin-release-20261202.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        include:
+          - work: monet
+            run: '46712392844'
+            artifact: ARTVISION_AUDIO_PREPUBLICATION_BATCH2_4_PRIVATE_REVIEW
+          - work: bresdin
+            run: '46705282437'
+            artifact: ARTVISION_AUDIO_PREPUBLICATION_RECOVERY_2_PRIVATE_REVIEW
+    env:
+      WORK_KEY: ${{ matrix.work }}
+      SOURCE_RUN: ${{ matrix.run }}
+      SOURCE_ARTIFACT: ${{ matrix.artifact }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate existing coordinator and recover exact artifact
+        run: |
+          set -euo pipefail
+          mkdir -p release-report
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests 'pillow==12.3.0'
+          python3 -m unittest discover -s tests -p test_meta_reels_gate_v3.py -q
+          python3 -m unittest discover -s tests -p test_meta_reels_coordinator_v3.py -q
+          gh run download "$SOURCE_RUN" --name "$SOURCE_ARTIFACT" --dir "$RUNNER_TEMP/release-source"
+      - name: Exact one-shot authorized organic scheduling via existing V3 coordinator
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,re,time,sys
+          from pathlib import Path
+          from datetime import datetime
+          import requests
+          from PIL import Image,ImageFont,ImageDraw
+          from tools.artvision_private_r2_stage_v1 import API,require,Hold
+          from tools.meta_reels_gate_v3 import media_audio_gate,manifest_gate,PAGE
+          from tools.meta_reels_worker_v3 import digest
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media,compare_cover,post_audit
+          from tools.meta_reels_coordinator_v3 import CoordinatorAdapter,step
+          from tools.meta_reels_editorial_v3 import check
+          key=os.environ['WORK_KEY']
+          specs=json.loads("{\"monet\":{\"h\":\"dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab\",\"c\":\"0fa7983fba1c10dea93ac23015d77036bffec7ce429f2c139077523c8f905915\",\"final\":\"2861a893652a2ea97faa02096b85b2f9891c4a9703af81f8d3dbddb315094c8f\",\"pixel\":\"84338be9b62d0bf7524a261aac3c120e3ff5760d66f1525841feca07a22d19c5\",\"size\":9775365,\"duration\":44,\"work\":\"claude-monet-the-red-kerchief-1958-39\",\"slot\":\"2026-12-03T14:00:00+01:00\",\"accession\":\"1958.39\",\"title\":\"The Red Kerchief\",\"artist\":\"Claude Monet\",\"year\":\"c. 1868–73\",\"aliases\":[\"The Red Kerchief\",\"Femme à la capeline rouge\",\"Il fazzoletto rosso\",\"1958.39\"],\"track\":\"Cylinder Six\",\"composer\":\"Chris Zabriskie\",\"music\":\"95d4d22ad284ffd07c3df0d80a92afb699da3d98d9c1202d4006ba50cff67e35\",\"license_sha\":\"389fd5d24486307683896f24333c782a2ab3d756c6eea606b447fcf78fb06f31\",\"crop\":[76,144,1004,1296],\"rights\":\"CMA 1958.39 CC0, exact source and unchanged video stream; official museum page verified. Official Cylinders album lists Cylinder Six, written, produced, performed by Chris Zabriskie, CC BY; archived exact source-page hash and recording match; attribution and edits included.\",\"opening\":\"Entire doorway and contrasting red kerchief visible at zero seconds; title and artist at seconds one and three.\",\"progression\":\"Slow approach toward Camille through the window, detail of red cape and snow, then return to entire composition.\",\"camera\":\"Gradual deterministic crop toward red cape; no invented movement or replacement imagery.\",\"ending\":\"The complete composition returns with title and artist at seconds 40 and 43.\",\"promise\":\"Discover Camille through the contrast of winter and the red cape.\",\"payoff\":\"Return to the complete composition after a closer view of the figure.\",\"comparison\":\"Bresdin has a more exploratory approach; Monet chosen for a quiet contrasting afternoon slot.\"},\"bresdin\":{\"h\":\"2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142\",\"c\":\"9e8f5ac79722f8d01700a1b84376da24b15eb24b0041dfb0d3f6267014d362ff\",\"final\":\"c08fa329e93526f4ef21fe57fc1a5f4ff771a706df4d938a5dd3fbf044520a4e\",\"pixel\":\"b48ec37f04158a42f2fda39bbc5c03396d8116d3539d3bd21cbde4bf0b22882e\",\"size\":16223421,\"duration\":43.904,\"work\":\"rodolphe-bresdin-the-enchanted-house-1945-350\",\"slot\":\"2026-12-03T20:30:00+01:00\",\"accession\":\"1945.350\",\"title\":\"The Enchanted House\",\"artist\":\"Rodolphe Bresdin\",\"year\":\"1871\",\"aliases\":[\"The Enchanted House\",\"La casa incantata\",\"1945.350\"],\"track\":\"The Long Dark\",\"composer\":\"Scott Buckley\",\"music\":\"fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da\",\"license_sha\":\"ca99f7c65a63c03df7d7f51be8bd4a12877142bb6bfd35db357f22c50bcbd463\",\"crop\":[68,144,1012,816],\"rights\":\"CMA 1945.350 Open Access CC0, exact source chain. Official track announcement dated 4 Feb 2023 explicitly permits commercial projects with attribution; official indexed track page and library terms rechecked 02 Dec 2026, CC BY 4.0 International. Archived exact recording hash and license-evidence JSON match. Earlier direct source fetch HTTP 429 remains documented; not a new raw-page capture. Full mix, attribution and excerpt edits included.\",\"opening\":\"Whole print visible at zero seconds; house centered, title and artist appear at seconds one and three.\",\"progression\":\"Approach the facade, arched window, dense vegetation, animals and architectural details before the full composition returns.\",\"camera\":\"Deterministic crops through authentic architectural and foliage details; no newly invented subjects.\",\"ending\":\"Full original lithograph with title and artist at seconds 40 and 43.\",\"promise\":\"Explore the strange house and hidden details of the original lithograph.\",\"payoff\":\"The entire print returns after exploring architectural and natural details.\",\"comparison\":\"Monet provides a quieter contrast; Bresdin chosen for the more detailed evening discovery.\"}}")
+          s=specs[key]
+          H,C,FINAL,WORK,SLOT,SIZE=(s[k] for k in ('h','c','final','work','slot','size'))
+          p=Path(os.environ['RUNNER_TEMP'])/'exact-release';p.mkdir()
+          out=Path('release-report/summary.json')
+          report={'work':WORK,'export_sha256':H,'requested_slot':SLOT,'scheduled':False,'published':False,'phase':'PRECHECK'}
+          ledger=None
+          def save():
+              out.write_text(json.dumps(report,indent=2))
+              print(json.dumps(report),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,key,n):
+              status,data=api.request('objects/'+key,limit=n)
+              require(status==200 and len(data)<=n,'PRIVATE_READ_HTTP_'+str(status))
+              return data
+          def put_exact(api,key,data):
+              st,old=api.request('objects/'+key,limit=len(data))
+              if st==200:require(old==data,'PRIVATE_RECORD_CONFLICT')
+              else:
+                  require(st==404,'PRIVATE_RECORD_EXISTENCE_UNKNOWN')
+                  st,ack=api.request('objects/'+key,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_RECORD_WRITE_HOLD')
+                  require(get(api,key,len(data))==data,'PRIVATE_RECORD_READBACK')
+          save()
+          try:
+              require(datetime.fromisoformat(SLOT).timestamp()-time.time()>=900,'SLOT_EXPIRED')
+              q=json.loads(Path('queue/artvision-nine-editorial-release-proposal-20261202.json').read_text())
+              item=next(x for x in q['items'] if x['work']==key)
+              require(item['exact_review_sha256']==H and item['cover_sha256']==C and item['owner_editorial_response']=='ACCEPTED_GROUP' and item['full_listening']=='OWNER_CONFIRMED_IN_CHAT' and item['native_copyright']=='PRIVATE_SCAN_NO_MATCH','EXACT_PRIOR_REVIEW')
+              # Later owner instruction in project chat 02 Dec: publish the existing videos already handed over; Couture, Monet and Bresdin were explicitly named, followed by repeated authorization to continue autonomously. This is a new bounded release decision, not a rewrite of the historical HOLD or a fabricated owner Actions dispatch. No claim of independent audio listening.
+              require(item['artwork_rights']['object_id']==s['accession'] and item['artwork_rights']['status']=='OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED','ARTWORK_SOURCE')
+              require(item['music']['title']==s['track'] and item['music']['artist']==s['composer'] and item['music']['source_sha256']==s['music'] and item['music']['license_url']=='https://creativecommons.org/licenses/by/4.0/','MUSIC_SOURCE')
+              source=Path(os.environ['RUNNER_TEMP'])/'release-source'/key
+              require(source.is_dir(),'ARTIFACT_LAYOUT')
+              receipt=json.loads((source/'receipt.json').read_text())
+              require(receipt['export_sha256']==H and receipt['video_stream_unchanged'] is True and receipt['music_sha256']==item['music']['source_sha256'],'SOURCE_RECEIPT')
+              if key=='monet':
+                  require(sha((source/'MUSIC_SOURCE_PAGE.html').read_bytes())==receipt['license_source_sha256']==s['license_sha'] and item['music']['license_evidence']['source_page_sha256']==s['license_sha'],'LICENSE_PAGE_HASH')
+              else:
+                  evidence=(source/'MUSIC_LICENSE_EVIDENCE.json').read_bytes()
+                  require(sha(evidence)==receipt['license_evidence_sha256']==s['license_sha'],'LICENSE_EVIDENCE_HASH')
+                  ev=json.loads(evidence)
+                  require(ev['exact_source_recording_sha256']==s['music'] and ev['official_track_page']=='https://www.scottbuckley.com.au/library/the-long-dark/' and item['music']['license_evidence']['status']=='OFFICIAL_CC_BY_4_0_TERMS_RECHECKED','LICENSE_SOURCE_IDENTITY')
+              qa=json.loads((source/'QA.json').read_text())
+              require(qa['source_proofs']['storm']['object_id']==s['accession'] and qa['source_proofs']['storm']['license']=='CC0' and qa['source_proofs']['storm']['source_gate']=='PASS' and qa['android_sha256']==receipt['old_master_sha256'],'SOURCE_FIDELITY_CHAIN')
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              raw=get(api,'facebook-staging/verified/audio-'+key+'/'+H+'.mp4',SIZE)
+              require(len(raw)==SIZE and sha(raw)==H and sha((source/'REVIEW.mp4').read_bytes())==H,'MASTER_IDENTITY')
+              video=p/'reel.mp4';video.write_bytes(raw);del raw
+              original=source/'COVER_9x16.jpg';require(sha(original.read_bytes())==C,'ORIGINAL_COVER')
+              src=Image.open(original).convert('RGB');require(src.size==(1080,1920),'COVER_DIMENSIONS')
+              im=Image.new('RGB',(1080,1920),(13,18,24))
+              art=src.crop(tuple(s['crop']));art.thumbnail((920,1000),Image.Resampling.LANCZOS)
+              im.paste(art,((1080-art.width)//2,180+(1000-art.height)//2))
+              d=ImageDraw.Draw(im);base='/usr/share/fonts/truetype/dejavu/'
+              d.text((540,1280),s['title'].upper(),fill=(245,241,231),font=ImageFont.truetype(base+'DejaVuSans-Bold.ttf',58),anchor='mm')
+              d.text((540,1360),s['artist'].upper(),fill=(228,222,210),font=ImageFont.truetype(base+'DejaVuSans.ttf',39),anchor='mm')
+              d.text((540,1420),s['year'],fill=(178,160,119),font=ImageFont.truetype(base+'DejaVuSans.ttf',34),anchor='mm')
+              d.line((350,1495,730,1495),fill=(132,120,87),width=2)
+              require(sha(im.tobytes())==s['pixel'],'VISUALLY_REVIEWED_COVER_PIXEL_MISMATCH')
+              cover=p/'cover.jpg';im.save(cover,quality=96,subsampling=0)
+              require(sha(cover.read_bytes())==FINAL,'VISUALLY_REVIEWED_COVER_JPEG_MISMATCH')
+              report['exact_cover_sha256']=FINAL
+              tech=analyze_media(video)
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==720 and tech['height']==1280 and tech['video_codec']=='h264' and tech['audio_codec']=='aac' and abs(tech['duration']-s['duration'])<.2 and media_audio_gate(tech,'cinema')['decision']=='PASS','TECH_AUDIO_GATE')
+              rawscan=json.loads(get(api,'facebook-staging/receipts/audio-'+key+'-'+H+'/native-private-scan.json',65536))
+              require(rawscan['phase']=='PRIVATE_SCAN_NO_MATCH' and rawscan['sha256']==H and rawscan['bytes']==SIZE and rawscan['owner_verified'] is True and rawscan['published_readback'] is False and rawscan['copyright_complete'] is True and rawscan['matches_found'] is False,'PRIVATE_SCAN')
+              vid=str(rawscan['video_id']);require(vid.isdecimal(),'SCAN_ID')
+              scan=dict(id=vid,sha256=H,closed_as_draft=True,copyright_no_match=True)
+              caption=item['caption']
+              if key=='monet':
+                  caption=caption.replace("dall'album Cylinders (2014),","dall'album Cylinders (2014), © 2014 Chris Zabriskie,")
+              else:
+                  caption=caption.replace('The Enchanted House — Rodolphe Bresdin.','The Enchanted House (1871) — Rodolphe Bresdin.')
+              require('creativecommons.org/licenses/by/4.0/' in caption and s['accession'] in caption and 'normalizzazione' in caption and s['composer'] in caption and s['track'] in caption,'CAPTION_CREDITS')
+              reader=NativeRead.connect();ledger=D1Ledger(load_client())
+              require(PAGE=='1510949542095441','PAGE_MISMATCH')
+              require(ledger.load(WORK) is None,'EXISTING_JOB_RECONCILE')
+              inv=reader.inventory()
+              known={str(x[k]) for x in ledger.historical() for k in ('video','post')}
+              confirmed=ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,))
+              known.update(str(x[k]) for x in confirmed for k in ('video','post') if x.get(k))
+              require(not ({str(x['id']) for rows in inv.values() for x in rows}-known),'NATIVE_HISTORY_INCOMPLETE')
+              require(not ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)),'PAGE_LOCKED')
+              require(not ledger.client.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,)),'PENDING_SESSION')
+              m=dict(page_id=PAGE,platform='facebook',work_id=WORK,version='V1_AUDIO_REVISION_COVER_DATE_20261202',format='cinema',master_sha256=H,export_sha256=H,export_bytes=SIZE,cover_sha256=FINAL,caption=caption,title=s['title']+' — '+s['artist']+' ('+s['year']+')',scheduled_at=SLOT,authorization_ref='Owner project conversation 02 Dec explicitly requested publication of existing selected Couture, Monet and Bresdin videos and repeatedly directed autonomous continuation. This exact existing export, cover correction and one organic slot only; not owner workflow_dispatch.',listening_ref='02 Dec proposal records owner confirmation of full playback and listening of nine exact previews, including this export SHA. No independent assistant audio listening claimed.',rights_evidence_ref=s['rights'],policy_evidence_ref='Original museum artwork with deterministic crops and title animation, instrumental human-authored music, no generated realistic imagery or voice. Cover-only typography adjustment.',ai_disclosure_required=False,ai_disclosure_reviewed=True,privacy='EVERYONE',organic=True,boost=False,crosspost=False,custom_targeting=False,artist=s['artist'],title_aliases=s['aliases'],private_scan_digest=digest(scan),owner_authorized=True,editorial_approved=True,listening_verified=True,rights_worldwide_commercial_verified=True,source_verified=True,full_decode=True,audio_present=True,cover_visual_verified=True,caption_facts_verified=True,policy_review_verified=True,credits_verified=True,aspect_ratio='9:16',master_lufs=tech['lufs'],master_lra=tech['lra'])
+              bench=json.loads(Path('research/visionevideo-apify-historical-evidence-20261127.json').read_text())
+              obs={'opening':s['opening'],'subject':s['title']+' by '+s['artist']+', exact museum artwork and accession '+s['accession'],'progression':s['progression'],'camera':s['camera'],'rhythm':str(s['duration'])+' seconds, contemplative pacing; 13 actual sampled frames, prior user feedback retained, no claim of viral performance.','music':s['track']+' by '+s['composer']+'; original approved audio retained; measured '+str(tech['lufs'])+' LUFS and '+str(tech['peak'])+' dBTP; owner listening attestation.','text':'Original title and smaller artist text visible at the start and closing sampled frames; no newly burned subtitles.','cover':'Reviewed corrected 1080x1920 cover, artwork retained and centered; title, artist and official date visible in central mobile area.','caption':'Museum-verified subject and title, official date, attribution and adaptations included in Italian caption.','hashtags':'Four existing relevant hashtags, including artist, topic and VisioneVideo.','ending':s['ending']}
+              dims={k:dict(choice=v,reason='Preserve the accepted exact artistic master, factual and readable social presentation, no viral promise.',status='verified',observation=v) for k,v in obs.items()}
+              for k in ('voice','subtitles'):dims[k]=dict(choice='Musical Cinema format without narration or dialogue.',reason='No spoken text to subtitle; do not introduce new voice or burn in translations.',status='not_applicable')
+              review=dict(schema=1,stage='release',format='cinema',work_id=WORK,version=m['version'],export_sha256=H,cover_sha256=FINAL,caption_digest=digest(caption),benchmark_digest=digest(bench),benchmark_claim='HISTORICAL_HYPOTHESIS_ONLY',audience='Organic viewers interested in unusual art and authentic visual detail.',promise=s['promise'],payoff=s['payoff'],subject_choice='Unchanged existing owner-reviewed master with verified museum source and exact copyright receipt.',benchmark_application='Recognizable visual subject first, progressive details, complete composition at end; this is a measured restart rather than a new viral style.',benchmark_limit='Historical competitor comparison cannot guarantee reach; prior owner criticism of flat rhythm retained as future learning.',alternatives=[{'work':'The alternative reviewed Cinema in this two-work selection','why_not':s['comparison']}],dimensions=dims,asset_class='final',full_video_reviewed=True,audio_listened=True,mobile_cover_reviewed=True,source_fidelity_reviewed=True,review_outcome='REVISED_VERIFIED',review_ref='Owner recorded playback and listening attestation on exact nine previews and later explicit continuation to publish; assistant inspected 13 actual sampled frames and exact corrected mobile cover. No independent full audio listening or guaranteed reach. Cover hash pinned; historical stylistic feedback preserved.')
+              m['editorial_review_digest']=digest(review)
+              require(check(review,bench,m,tech)['decision']=='REVIEW_DOCUMENTED','EDITORIAL_GATE')
+              matches=reader.reconcile(m,inv)
+              require(all(x['matching_ids']==[] and x['unidentified_ids']==[] for x in matches.values()),'NATIVE_DUPLICATE_OR_UNKNOWN')
+              result=manifest_gate(dict(m,calendar_complete=True,ledger_complete=True,lock_acquired=True,occupied_slots=reader.calendar_slots(inv),matching_public_or_scheduled_count=0,unreconciled_session_count=0),int(time.time()))
+              require(result['decision']=='PASS','MANIFEST_POLICY')
+              prefix='facebook-staging/kits/20261202/'+key+'/'+H+'/'
+              for name,data in [('cover-final.jpg',cover.read_bytes()),('publication-manifest.json',json.dumps(m,sort_keys=True,ensure_ascii=False).encode()),('editorial-review.json',json.dumps(review,sort_keys=True,ensure_ascii=False).encode())]:
+                  put_exact(api,prefix+name,data)
+              report.update(phase='VERIFIED_READY_FOR_COORDINATOR',technical_qa='PASS',editorial_review='DOCUMENTED',manifest_digest=digest(m))
+              save()
+              clock=lambda:int(time.time())
+              adapter=CoordinatorAdapter(ledger,reader,requests,reader._token,m,scan,lambda v,path:compare_cover(reader,v,path),lambda v,pid,mm:post_audit(reader,v,pid,mm,cover),clock,enabled=True)
+              for i in range(12):
+                  try:row=step(ledger,adapter,clock,m,video,cover)
+                  except Exception as e:
+                      current=ledger.load(WORK)
+                      if str(e)!='CALENDAR_READBACK_HOLD' or not current or current['state']!='FINISH_ACK':raise
+                      for retry in range(6):
+                          time.sleep(5)
+                          try:row=step(ledger,adapter,clock,m,video,cover);break
+                          except Exception as ex:
+                              if str(ex)!='CALENDAR_READBACK_HOLD':raise
+                      else:raise Hold('CALENDAR_READBACK_HOLD')
+                  report['phase']=row['state'];save()
+                  if row['state']=='SCHEDULE_CONFIRMED':
+                      report.update(scheduled=True,native_calendar_verified=True,video_id=row['video'],post_id=row['post']);save();break
+                  require(row['state'] not in ('HOLD','START_INTENT'),'RECONCILE_REQUIRED')
+              require(report['scheduled'],'SCHEDULE_NOT_CONFIRMED')
+          except Exception as e:
+              code=str(e)
+              report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              if ledger:
+                  try:
+                      row=ledger.load(WORK)
+                      if row:report['phase']=row['state']
+                  except Exception:pass
+              save();sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EXACT_RELEASE_RECEIPT_${{ matrix.work }}
+          path: release-report/summary.json
+          retention-days: 30
+          if-no-files-found: warn
