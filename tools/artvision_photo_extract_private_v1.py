@@ -129,11 +129,31 @@ def prior_hashes():
 def main():
     if not TOKEN: raise RuntimeError("existing secret absent")
     if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]: raise RuntimeError("privacy not confirmed")
-    plan=json.loads(Path("queue/artvision-photo-extraction-batch-20261202.json").read_text())
+    # Ordered, explicitly staged verified sources only; never discover unapproved media.
+    base=Path("queue/artvision-photo-extraction-batch-20261202.json")
+    plans=[base]+sorted(p for p in base.parent.glob("artvision-photo-extraction-batch-*.json") if p!=base)
+    pending=[]; seen=set()
+    for plan_path in plans:
+        for row in json.loads(plan_path.read_text())["sources"]:
+            sha=row.get("sha256","")
+            if not re.fullmatch(r"[0-9a-f]{64}",sha): raise RuntimeError("verified source hash required")
+            if sha in seen: continue
+            seen.add(sha)
+            index=PREFIX+"details-index/video-"+sha+".json"
+            st,old=req(PRIVATE,keypath(index),limit=4*1024*1024)
+            if st==200:
+                if json.loads(old).get("source_sha256")!=sha: raise RuntimeError("existing index conflict")
+                continue
+            if st!=404: raise RuntimeError("index HTTP "+str(st))
+            pending.append(row)
+    if not pending:
+        print("QUEUE_EMPTY: no new verified videos; no photo generation or upload",flush=True)
+        return
     out=Path("photo-extraction-receipts");out.mkdir(exist_ok=True)
     hashes=prior_hashes(); receipts=[]
+    print(f"QUEUE_PENDING={len(pending)}; batch limit=5 videos / up to 35 stills",flush=True)
     with tempfile.TemporaryDirectory() as td:
-        for row in plan["sources"]:
+        for row in pending[:5]:
             receipt={"video":row["key"],"status":"pending","frames":0}
             try:
                 raw=get(row["bucket"],row["key"])
@@ -151,6 +171,12 @@ def main():
                 path=Path(td)/"input.mp4";path.write_bytes(raw);del raw
                 trial_hashes=list(hashes)
                 results=extract(path,trial_hashes);items=[]
+                # Recovery guard: an interrupted job may have written the original JPGs.
+                # Never create a second set for that source if the reproduced selection differs.
+                photo_prefix=PREFIX+"details/video/"+slug+"/"
+                existing={o["key"] for o in list_prefix(PRIVATE,photo_prefix) if o["key"].endswith(".jpg")}
+                expected={photo_prefix+"frame-"+digest(b)+".jpg" for _,_,b,_,_ in results}
+                if not existing.issubset(expected): raise RuntimeError("existing stills differ; manual reconciliation required")
                 for t,h,b,dims,score in results:
                     sha=digest(b);k=PREFIX+"details/video/"+slug+"/frame-"+sha+".jpg"
                     write_verified(k,b)
