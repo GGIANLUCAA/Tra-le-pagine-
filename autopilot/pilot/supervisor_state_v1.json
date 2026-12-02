@@ -146,7 +146,7 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Both production protections deployed. Batch2 exact original hashes and private-stage receipts reconciled: no re-render or re-upload; editorial gates pending. Tanner no-match private scan and Renoir collected candidate recorded. Observe next ordinary runs for deployed fixes; don't repeat old diagnoses. No publication.",
+  "next": "Three technical corrections integrated (402,403,404); observe normal executions. Dedicated D1 storage remains external prerequisite, no credential fallback or permission expansion. Approved publication queue empty at last read; preserve publication and QA gates.",
   "latest_cycle": {
     "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
     "observed_through": "2026-12-02T00:15:09Z",
@@ -342,6 +342,19 @@
         "evidence": "Repository worker explicitly rejects duplicate proof keys at artifact-confirm; logs show three HTTP400 at artifact-confirm and repeated keys. Strong candidate cause; actual response body not verified.",
         "schedule": "unchanged"
       }
+    },
+    "meta_insights_storage": {
+      "status": "MERGED_MAIN_CODE_VERIFIED_LIVE_STORAGE_PENDING",
+      "tests": 22,
+      "run": 46892202059,
+      "pr": 404,
+      "merge_commit": "dff54bb66a35c48c5810bcae3c956b0e747f9296",
+      "main_blob": "6917f4885d6947dd5f71bbe58914ccb80fe9ac3a",
+      "installation_run": 46892826908,
+      "installation_status": "skipped",
+      "scope": "storage-first guard, exact payload readback, replay, sanitized logs; no new schedule or credentials",
+      "blocker": "Dedicated D1 token last reported absent by periodic run 46846627961; secret metadata endpoint unavailable via connector, current presence unverified.",
+      "next": "Verify next ordinary scheduled Insights cycle; if missing credential remains, request minimum scoped D1 credential through secure GitHub secret entry, not chat. No fallback to general token."
     }
   },
   "production_reconciliation_20261202_0932": {
