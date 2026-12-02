@@ -97,14 +97,19 @@ def extract(video,hashes,max_stills=7):
     finally: cap.release()
 def prior_hashes():
     hashes=[]
-    for p in (PREFIX+"cc0/",PREFIX+"details/"):
+    # Only indexed assets count as accepted candidates; an interrupted run may
+    # already have uploaded immutable JPGs but not committed its manifest.
+    for p in (PREFIX+"index/",PREFIX+"details-index/"):
         for o in list_prefix(PRIVATE,p):
-            k=o["key"]
-            if not k.endswith(".jpg") or "/original-" in k: continue
-            b=get(PRIVATE,k,limit=16*1024*1024)
-            f=cv2.imdecode(np.frombuffer(b,dtype=np.uint8),cv2.IMREAD_COLOR)
-            if f is None: raise RuntimeError("existing jpg unreadable")
-            hashes.append(dhash(f))
+            if not o["key"].endswith(".json"): continue
+            doc=json.loads(get(PRIVATE,o["key"],limit=8*1024*1024))
+            for x in doc.get("items",[]):
+                k=x.get("key") or x.get("objects",{}).get("photo",{}).get("key")
+                if not k or not k.startswith(PREFIX) or not k.endswith(".jpg"): continue
+                b=get(PRIVATE,k,limit=16*1024*1024)
+                f=cv2.imdecode(np.frombuffer(b,dtype=np.uint8),cv2.IMREAD_COLOR)
+                if f is None: raise RuntimeError("existing jpg unreadable")
+                hashes.append(dhash(f))
     return hashes
 def main():
     if not TOKEN: raise RuntimeError("existing secret absent")
@@ -129,13 +134,15 @@ def main():
                     receipt.update(status="already_indexed",frames=len(manifest["items"]));receipts.append(receipt);continue
                 if st!=404: raise RuntimeError("index HTTP "+str(st))
                 path=Path(td)/"input.mp4";path.write_bytes(raw);del raw
-                results=extract(path,hashes);items=[]
+                trial_hashes=list(hashes)
+                results=extract(path,trial_hashes);items=[]
                 for t,h,b,dims,score in results:
                     sha=digest(b);k=PREFIX+"details/video/"+slug+"/frame-"+sha+".jpg"
                     write_verified(k,b)
                     items.append({"id":sha,"key":k,"sha256":sha,"source_sha256":source_sha,"source_video":row["key"],"timestamp_seconds":round(t,3),"accession":"video-"+slug,"artist":row["artist"],"work":row["title"],"title":"Fotogramma "+f"{t:.1f} s","output_dimensions":dims,"role":"album","reason":"Fotogramma reale del video; selezione tecnica preliminare, controllo artistico e scritte da verificare.","license":"REVIEW_PENDING","publish_enabled":False,"state":"HOLD_VISUAL_AND_PUBLICATION_QA","dhash":f"{h:016x}","score":round(score,3)})
                 manifest={"schema":"artvision-video-stills-v1","source_sha256":source_sha,"source_video":row["key"],"items":items,"publish_enabled":False}
-                write_verified(index,json.dumps(manifest,ensure_ascii=False,sort_keys=True).encode())
+                write_verified(index,json.dumps(manifest,ensure_ascii=False,sort_keys=True).encode("utf-8"))
+                hashes=trial_hashes
                 receipt.update(status="indexed",frames=len(items),index=index,source_sha256=source_sha)
             except Exception as e:
                 receipt.update(status="blocked",error=str(e)[:180])
