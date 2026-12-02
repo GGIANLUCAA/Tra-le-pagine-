@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "scope": "Four owner screenshot-selected existing films; private prep only; preserve masters; owner accepts authentic artistic nudity for Bauer",
-  "state": "4_PRIVATE_REVIEW_CANDIDATES_RIGHTS_EVIDENCE_PROGRESS_NO_PUBLICATION",
+  "state": "OWNER_CONDITIONAL_AUTHORIZATION_RECEIVED_ALL_FOUR_RELEASE_HOLD",
   "items": [
     {
       "work": "Malczewski – The Vicious Circle",
@@ -32,8 +32,15 @@
           "museum": "National Museum in Krakow",
           "date_range": "1900–1915",
           "finding": "Historical reproduction cataloged; distribution/publication not independently proven."
+        },
+        "google_terms_recheck": {
+          "source": "https://ai.google.dev/gemini-api/terms",
+          "finding": "General generated-content ownership provision confirmed; paid-only restriction for making API clients available to EEA users must not be conflated with distributing a finished video; specific generation context remains to be reconciled."
         }
-      }
+      },
+      "owner_release_authorized_conditionally_today": true,
+      "release_eligible": false,
+      "schedule_state": "HOLD"
     },
     {
       "work": "Hunt – The Awakening Conscience",
@@ -73,7 +80,10 @@
           "model": "https://elevenlabs.io/blog/eleven-v4"
         }
       },
-      "photo_conflict": "https://commons.wikimedia.org/wiki/File:The_Awakening_Conscience_by_William_Holman_Hunt.jpg — Commons marks faithful reproduction PD but notes Tate UK copyright claim; exact Secondhang derivative chain not resolved."
+      "photo_conflict": "https://commons.wikimedia.org/wiki/File:The_Awakening_Conscience_by_William_Holman_Hunt.jpg — Commons marks faithful reproduction PD but notes Tate UK copyright claim; exact Secondhang derivative chain not resolved.",
+      "owner_release_authorized_conditionally_today": true,
+      "release_eligible": false,
+      "schedule_state": "HOLD"
     },
     {
       "work": "Piero di Cosimo – The Discovery of Honey",
@@ -113,7 +123,10 @@
           "model": "https://elevenlabs.io/blog/eleven-v4"
         }
       },
-      "photo_conflict": "https://www.worcesterart.org/about/documents-and-policies/image-licensing/ — museum licensing through Bridgeman; alternate Commons PD photo does not certify exact Secondhang derivative."
+      "photo_conflict": "https://www.worcesterart.org/about/documents-and-policies/image-licensing/ — museum licensing through Bridgeman; alternate Commons PD photo does not certify exact Secondhang derivative.",
+      "owner_release_authorized_conditionally_today": true,
+      "release_eligible": false,
+      "schedule_state": "HOLD"
     },
     {
       "work": "Bauer – Forests of Enchantment",
@@ -129,8 +142,7 @@
       "remaining": [
         "historical delivery distinction retained; use verified production artifact as candidate",
         "exact source rights including historical portrait revision",
-        "continuous owner viewing/listening and native copyright",
-        "explicit release authorization"
+        "continuous owner viewing/listening and native copyright"
       ],
       "prior_kit_sha256": "c31bfd0fd44a0e121ee2fcb89ba941a783d913c5200b2a1b8383f01bbb5e21e6",
       "version_reconciliation": {
@@ -145,7 +157,10 @@
         "rights_note": "All five source pages located; 2016 Tuvstarr reproduction additionally credited Malmö konstmuseum / Matilda Thulin, CC BY 3.0 per Commons; original provider page inaccessible. Exact historical portrait revision and remaining territorial clearance pending.",
         "source": "https://commons.wikimedia.org/wiki/File:%C3%84nnu_sitter_Tuvstarr_kvar_och_ser_ner_i_vattnet.jpg",
         "zip_crc_pass": true
-      }
+      },
+      "owner_release_authorized_conditionally_today": true,
+      "release_eligible": false,
+      "schedule_state": "HOLD"
     }
   ],
   "subtitle_note": "Hunt and Piero: original provider character timing, exact normalized script match, Italian-English paired phrase cues, 43 total, <=2 lines. Malczewski retains ASR chapter-anchor draft; no new voice generated. Human full viewing/listening remains pending.",
@@ -155,5 +170,30 @@
   "meta_writes": 0,
   "master_modified": false,
   "tts_calls": 0,
-  "paid_api_calls": 0
+  "paid_api_calls": 0,
+  "owner_publication_authorization": {
+    "date": "2026-12-02",
+    "scope": "Four selected exact social review candidates on VisioneVideo Facebook only, organic, today Europe/Rome",
+    "condition": "Owner expressly authorizes publication today of all four only if judged correct and ready; no waiver of release gates; not a full playback attestation; no automatic rollover after today.",
+    "status": "AUTHORIZED_CONDITIONAL_HOLD"
+  },
+  "final_prepublication_recheck": {
+    "date": "2026-12-02",
+    "zernio_platform_inventory_timestamp": "2026-12-02T13:19:46.676Z",
+    "published_count": 11,
+    "matching_published": 0,
+    "zernio_scheduled_count": 0,
+    "native_calendar_confirmed": false,
+    "all_four_kit_crc_pass": true,
+    "all_four_mp4_sha_match": true,
+    "all_four_kit_sha_match": true,
+    "full_playback_verified": false,
+    "native_copyright_scan_complete": false,
+    "findings": [
+      "Hunt and Piero captions contain private photographic credit placeholders; must finalize before upload.",
+      "Malczewski cover is 720x1280, not preferred native 1080x1920; preserve original and prepare compliant derivative if necessary.",
+      "Bauer credits reconciled but exact portrait and territorial evidence pending."
+    ],
+    "no_platform_writes": true
+  }
 }
