@@ -146,7 +146,7 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Vidu fix #402 merged and code readback verified. Do not duplicate. Library fix #403 remains draft: production importer triggers immediately on push, requiring controlled integration; review archive membership and exact identity without resubmitting or promoting private media. Scheduled supervisor remains read-only except its checkpoint.",
+  "next": "Both fixes 402 and 403 merged; main code and installation skip verified. Observe normal production runs without duplicating paid requests; prioritize unresolved private review receipts and exact archive member identity. No new pilot or unscheduled import.",
   "latest_cycle": {
     "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
     "observed_through": "2026-12-02T00:15:09Z",
@@ -320,21 +320,27 @@
       }
     },
     "library_import_collision": {
-      "status": "ISOLATED_OFFLINE_REGRESSION_PASS_NOT_DEPLOYED",
+      "status": "MERGED_MAIN_CODE_VERIFIED_LIVE_BEHAVIOR_PENDING",
       "branch": "fix/library-import-collision-pilot-20261202",
       "base": "5c8bab895fb347efd056d0a69d255ddbaa4eb6f8",
-      "run": 46839765609,
-      "tests": 11,
+      "run": 46888399357,
+      "tests": 12,
       "observed_utc": "2026-12-02T08:16:27Z",
       "evidence": "Run 46773965737 logged repeated REVIEW/original catalog keys in three private audio packages and HTTP400; importer extracted multiple members into basename-only temporary paths. Collision bug verified by source inspection; sole cause of HTTP400 unverified.",
       "scope": "Fail closed before video transfer for ambiguous normalized names and exact three previously failed private batches; no remote archive confirmation on hold; existing rights gates retained.",
-      "next": "Review original package membership and exact per-file identity, then design a recovery plan without promoting private content, overwriting existing files or re-rendering. Compare latest main before deployment.",
+      "next": "Observe next normally scheduled import in read-only mode; reconcile previously ambiguous object identities and private batch files, do not overwrite or promote private material. No manual dispatch solely for testing.",
       "integration": {
         "pr": 403,
-        "status": "DRAFT_NOT_MERGED",
+        "status": "MERGED_CODE_VERIFIED",
         "checked_main": "a9e82497516cd22d65e14e76ead30c708e3c09fc",
         "main_file_unchanged": true,
-        "next": "Exact archive member reconciliation; merge would trigger the existing production import workflow, so hold deployment until its safety is verified."
+        "next": "Exact archive member reconciliation; merge would trigger the existing production import workflow, so hold deployment until its safety is verified.",
+        "merge_commit": "dcb72471787277ab2e4a284077812c8e58aebaff",
+        "main_file_blob": "5b92386b81506c479e00bf50830ffc4bbd0217e3",
+        "installation_run": 46888491992,
+        "installation_jobs": "upload, targeted_owner_backfill_20261104, deliver_v368_five_android_only all skipped",
+        "evidence": "Repository worker explicitly rejects duplicate proof keys at artifact-confirm; logs show three HTTP400 at artifact-confirm and repeated keys. Strong candidate cause; actual response body not verified.",
+        "schedule": "unchanged"
       }
     }
   },
