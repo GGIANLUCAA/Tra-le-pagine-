@@ -263,13 +263,72 @@ def ledger_read(request_id):
     return json.loads(base64.b64decode(data["content"])), data["sha"]
 
 
+# Ledger-only reconciliation: never invoke the provider or reserve a new request here.
+_LEDGER_RANK = {
+    "reserved_before_paid_post": 0,
+    "submission_unknown_NO_PAID_RETRY": 1,
+    "provider_no_task_id_NO_PAID_RETRY": 1,
+    "missing_task_id_NO_RETRY": 1,
+    "accepted": 2,
+    "pending_collect": 3,
+    "poll_timeout_GET_COLLECT_LATER_ONLY": 3,
+    "failed": 4,
+    "cancelled": 4,
+    "video_collected": 4,
+}
+_LEDGER_TERMINAL = {"failed", "cancelled", "video_collected"}
+
+def ledger_merge(current, incoming):
+    if not isinstance(current, dict) or not isinstance(incoming, dict):
+        raise GateError("LEDGER_INVALID_DOCUMENT")
+    old, new = current.get("status"), incoming.get("status")
+    if old not in _LEDGER_RANK or new not in _LEDGER_RANK:
+        raise GateError("LEDGER_UNKNOWN_STATUS_HOLD")
+    if old in _LEDGER_TERMINAL and new in _LEDGER_TERMINAL and old != new:
+        raise GateError("LEDGER_TERMINAL_CONFLICT_HOLD")
+    result = dict(current)
+    for k, v in incoming.items():
+        if k in {"status", "paid_post_count"}:
+            continue
+        if k in result and result[k] not in (None, ""):
+            if v not in (None, "") and result[k] != v:
+                raise GateError("LEDGER_FIELD_CONFLICT_HOLD " + k)
+        else:
+            result[k] = v
+    counts = [current.get("paid_post_count"), incoming.get("paid_post_count")]
+    if any(type(n) is not int or n not in (0, 1) for n in counts):
+        raise GateError("LEDGER_PAID_COUNT_INVALID_HOLD")
+    result["paid_post_count"] = max(counts)
+    result["status"] = new if _LEDGER_RANK[new] > _LEDGER_RANK[old] else old
+    if result["status"] in {"accepted","pending_collect","poll_timeout_GET_COLLECT_LATER_ONLY", *_LEDGER_TERMINAL}:
+        if result["paid_post_count"] != 1 or not isinstance(result.get("task_id"), str) or not COLLECT_ID_RE.fullmatch(result["task_id"]):
+            raise GateError("LEDGER_TASK_ID_REQUIRED_HOLD")
+    return result
+
 def ledger_update(request_id, doc):
-    _, old_sha = ledger_read(request_id)
-    content = base64.b64encode((json.dumps(doc, sort_keys=True) + "\n").encode()).decode()
-    cmd(["gh", "api", "-X", "PUT", "repos/" + REPO + "/contents/" + ledger_path(request_id),
-         "-f", "branch=main", "-f", "sha=" + old_sha,
-         "-f", "message=Update existing ChatGPT Vidu task; never submit again",
-         "-f", "content=" + content], 65)
+    # Three bounded CAS attempts on GitHub metadata only. Every attempt re-reads
+    # the exact ledger; stale data cannot erase a task ID or downgrade status.
+    for attempt in range(3):
+        current, old_sha = ledger_read(request_id)
+        merged = ledger_merge(current, doc)
+        if merged == current:
+            return
+        content = base64.b64encode((json.dumps(merged, sort_keys=True) + "\n").encode()).decode()
+        try:
+            cmd(["gh", "api", "-X", "PUT", "repos/" + REPO + "/contents/" + ledger_path(request_id),
+                 "-f", "branch=main", "-f", "sha=" + old_sha,
+                 "-f", "message=Reconcile existing ChatGPT Vidu task; never submit again",
+                 "-f", "content=" + content], 65)
+            return
+        except (GateError, subprocess.TimeoutExpired) as exc:
+            # Unknown write outcome is resolved by a new read, not a new paid POST.
+            if isinstance(exc, GateError) and not re.search(r"HTTP\s+409\b|\b409\s+Conflict\b", str(exc), re.I):
+                raise
+            if attempt == 2:
+                latest, _ = ledger_read(request_id)
+                if ledger_merge(latest, doc) == latest:
+                    return
+                raise GateError("LEDGER_CAS_EXHAUSTED_HOLD_NO_PAID_RETRY") from exc
 
 
 def video_processing(original, output, color_reveal):
