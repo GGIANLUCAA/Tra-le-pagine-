@@ -1,0 +1,73 @@
+name: ArtMotion | verified private archive
+on:
+  workflow_run:
+    workflows: ['ArtMotion - half-hour clip bank']
+    branches: [main]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-private-archive-v1.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-private-r2-stage
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      SOURCE_RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Offline regression suite
+        run: |
+          python3 -m unittest discover -s tests -p 'test_artvision_private_r2_stage_v1.py' -v
+          python3 -m unittest discover -s tests -p 'test_artmotion_private_archive_v1.py' -v
+      - name: Retrieve exact artifact from trusted successful producer
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            SOURCE_RUN=46894487761
+            MODE=read-only
+          else
+            MODE=create
+          fi
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > producer.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('producer.json'))
+          assert r['name']=='ArtMotion - half-hour clip bank'
+          assert r['path']=='.github/workflows/artmotion-half-hour-bank-20261202.yml'
+          assert r['head_branch']=='main' and r['conclusion']=='success'
+          assert r['event'] in ('push','schedule','workflow_dispatch')
+          assert r['head_repository']['full_name'].lower()==os.environ['GITHUB_REPOSITORY'].lower()
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?name=ARTMOTION_BANK_$SOURCE_RUN&per_page=100" > producer-artifacts.json
+          COUNT=$(jq -er '.total_count' producer-artifacts.json)
+          if [ "$COUNT" = 0 ]; then
+            printf '{"status":"NO_ARTIFACT","new_generations":0,"meta_writes":0}\n' > archive-receipt.json
+            exit 0
+          fi
+          [ "$COUNT" = 1 ]
+          ARTIFACT=$(jq -er '.artifacts[0].id' producer-artifacts.json)
+          [[ "$ARTIFACT" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT" > archive-input-meta.json
+          jq -e '.expired == false and .size_in_bytes > 0 and .size_in_bytes <= 94371840 and (.digest | test("^sha256:[a-f0-9]{64}$"))' archive-input-meta.json >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > archive-input.zip
+          python3 -m tools.artmotion_private_archive_v1 "$SOURCE_RUN" "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ARTMOTION_PRIVATE_ARCHIVE_RECEIPT_${{ github.run_id }}
+          path: archive-receipt.json
+          retention-days: 30
+          if-no-files-found: error
