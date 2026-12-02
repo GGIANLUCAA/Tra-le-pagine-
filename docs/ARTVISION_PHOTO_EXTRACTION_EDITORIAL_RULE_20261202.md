@@ -1,0 +1,7 @@
+# ArtVision — Estrazione fotografica guidata dall'opera (02/12/2026)
+
+Direttiva owner: nessun minimo, massimo per opera o quota giornaliera di fotografie. La quantità dipende dalla ricchezza visiva, non dalla produttività nominale. Priorità qualità, continuità, autonomia.
+
+Metodo editoriale: (1) identificare l'opera e analizzare, quando disponibile, l'immagine integrale e il video: soggetto, composizione, nuclei narrativi, gesti, espressioni, luce, dettagli e inquadrature significative; (2) mappare i momenti corrispondenti nel video ed estrarre i fotogrammi originali tecnicamente validi e distinti; (3) valutare artisticamente i candidati in seguito, confrontando anche la biblioteca per ridondanza e forza visiva; (4) verificare attribuzione, fedeltà, scritte, diritti e idoneità social prima di qualsiasi approvazione. Se l'opera non è identificata o manca la valutazione semantica, conservare i candidati soltanto come materiale privato in attesa di revisione, mai come immagini approvate.
+
+L'analisi tecnica automatica dei fotogrammi non equivale alla comprensione artistica dell'opera. Non dichiarare tale funzione automatizzata finché non verificata. Le precedenti estrazioni immutabili sono preservate; il limite storico di sette può essere usato solo per recuperare il catalogo interrotto, non come quota futura. Manteniamo timeout, protezioni da duplicati, integrità e limiti di risorse tecnici, senza usarli per fissare il numero di immagini artistiche. Nessuna pubblicazione automatica o spesa aggiuntiva autorizzata da questa regola.
