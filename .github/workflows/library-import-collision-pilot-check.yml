@@ -1,0 +1,24 @@
+name: Library import collision isolated regression
+on:
+  push:
+    branches:
+      - fix/library-import-collision-pilot-20261202
+    paths:
+      - '.github/workflows/library-import-collision-pilot-check.yml'
+      - '.github/workflows/video-library-r2-import.yml'
+      - 'tests/test_library_import_collision_pilot.py'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            .github/workflows/video-library-r2-import.yml
+            tests/test_library_import_collision_pilot.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - run: python3 tests/test_library_import_collision_pilot.py -v
