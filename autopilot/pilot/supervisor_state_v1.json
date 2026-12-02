@@ -146,7 +146,7 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Three technical corrections integrated (402,403,404); observe normal executions. Dedicated D1 storage remains external prerequisite, no credential fallback or permission expansion. Approved publication queue empty at last read; preserve publication and QA gates.",
+  "next": "Three corrections merged. Cloudflare D1 database and three required tables confirmed; at least one prior private Insights snapshot exists. Dedicated GitHub workflow credential still unverified; observe ordinary run, no broad token fallback. Continue release gate reconciliation of existing media; do not invent publication approvals.",
   "latest_cycle": {
     "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
     "observed_through": "2026-12-02T00:15:09Z",
@@ -354,7 +354,19 @@
       "installation_status": "skipped",
       "scope": "storage-first guard, exact payload readback, replay, sanitized logs; no new schedule or credentials",
       "blocker": "Dedicated D1 token last reported absent by periodic run 46846627961; secret metadata endpoint unavailable via connector, current presence unverified.",
-      "next": "Verify next ordinary scheduled Insights cycle; if missing credential remains, request minimum scoped D1 credential through secure GitHub secret entry, not chat. No fallback to general token."
+      "next": "Use existing database; do not recreate or broaden permissions. Verify dedicated GitHub secret via normal scheduled workflow. Preserve private records.",
+      "storage_readback": {
+        "status": "EXISTING_PRIVATE_D1_AND_SNAPSHOT_VERIFIED",
+        "observed_date": "2026-12-02",
+        "database_metadata": "Cloudflare connector returned success",
+        "tables": [
+          "reels_insights_snapshots",
+          "reels_jobs",
+          "reels_permits"
+        ],
+        "at_least_one_existing_snapshot": true,
+        "scope": "Read-only metadata, schema names and EXISTS query only; no private metric values retrieved; no database changes; GitHub workflow credential and current scheduled write access remain unverified."
+      }
     }
   },
   "production_reconciliation_20261202_0932": {
