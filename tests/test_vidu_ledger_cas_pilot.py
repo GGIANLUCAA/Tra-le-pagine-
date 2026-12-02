@@ -5,6 +5,7 @@ import pathlib
 import sys
 import subprocess
 import unittest
+import tempfile
 from unittest import mock
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"src"))
 import vidu_project_gateway_v1 as g
@@ -34,6 +35,34 @@ class CasChecks(unittest.TestCase):
         approved={**COLLECTED,"artistic_qa":"OWNER_APPROVED"}
         with self.assertRaisesRegex(g.GateError,"artistic_qa"):
             g.ledger_merge(approved,{**COLLECTED,"artistic_qa":"PENDING"})
+    def test_submission_receipt_survives_ledger_failure(self):
+        for ambiguous in (False, True):
+            with self.subTest(ambiguous=ambiguous), tempfile.TemporaryDirectory() as temp:
+                root=pathlib.Path(temp)
+                source=root/"source.jpg"
+                source.write_bytes(b"mock source")
+                data={"request_id":RID,"clip":{"model":"viduq2-pro-fast","seconds":5,
+                       "prompt":"mock prompt must not be stored in receipt","color_reveal_first_second":False},
+                      "spend":{"approved_max_credits":16,"approved_plan_code":"MOCKCODE",
+                               "authorization_phrase":"AUTORIZZO_16_CREDITI_VIDU",
+                               "user_approved_this_exact_scene":True}}
+                response=TimeoutError("mock ambiguous provider") if ambiguous else None
+                with mock.patch.object(g,"quote",return_value=16), mock.patch.object(g,"fingerprint",return_value="MOCKCODE"), mock.patch.object(g,"source_image",return_value=source), mock.patch.object(g,"credit_rows",return_value=[{"remaining":100}]), mock.patch.object(g,"ledger_create"), mock.patch.object(g,"provider",return_value={"task_id":ACCEPTED["task_id"],"credits":16,"url":"private-provider-url"},side_effect=response) as provider, mock.patch.object(g,"ledger_update",side_effect=g.GateError("HTTP 409")) as update:
+                    with self.assertRaisesRegex(g.GateError,"409"):
+                        g.generate(data,root)
+                    provider.assert_called_once()
+                    update.assert_called_once()
+                receipt=json.loads((root/"SUBMISSION_RECEIPT.json").read_text())
+                self.assertEqual(receipt["paid_post_count"],1)
+                self.assertIs(receipt["no_paid_retry"],True)
+                if ambiguous:
+                    self.assertEqual(receipt["status"],"submission_unknown_NO_PAID_RETRY")
+                    self.assertNotIn("task_id",receipt)
+                else:
+                    self.assertEqual(receipt["task_id"],ACCEPTED["task_id"])
+                self.assertNotIn("prompt",receipt)
+                self.assertNotIn("url",receipt)
+                self.assertNotIn("balance_before",receipt)
     def test_conflicting_task(self):
         with self.assertRaisesRegex(g.GateError,"task_id"):
             g.ledger_merge(ACCEPTED,{**ACCEPTED,"task_id":"1025488040677621761"})
