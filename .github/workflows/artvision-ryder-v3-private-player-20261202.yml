@@ -1,0 +1,77 @@
+name: ArtVision | Ryder V3 private player handoff
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-ryder-v3-private-player-20261202.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-private-r2-stage
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: RYDER_REGIA_PILOTA_V3_PRIVATE_REVIEW
+          run-id: 46847194881
+          github-token: ${{ github.token }}
+          path: recovered
+      - name: Connect exact archive to existing authenticated studio media route
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,urllib.request,urllib.error,zipfile
+          from tools.artvision_private_r2_stage_v1 import API,require,sha
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'])
+          require(api.metadata('domains/managed').get('enabled') is False,'PRIVATE_BUCKET_REQUIRED')
+          require(api.metadata('domains/custom').get('domains')==[],'PRIVATE_BUCKET_REQUIRED')
+          base='https://artvision-control-preview.600led.workers.dev/api/templates/reviewrydervthree/'
+          def guest_denied(url):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,method='GET',headers={'Range':'bytes=0-31'}),timeout=30) as f:
+                      return False
+              except urllib.error.HTTPError as e:return e.code in (401,403)
+          require(guest_denied(base+'video'),'GUEST_AUTH_NOT_CONFIRMED')
+          zips=list(pathlib.Path('recovered').rglob('RYDER_REGIA_PILOTA_V3.zip'))
+          require(len(zips)==1,'ZIP_IDENTITY')
+          with zipfile.ZipFile(zips[0]) as z:
+              require(z.testzip() is None,'ZIP_CRC')
+              rec=json.loads(z.read('RECEIPT.json'))
+              data=z.read('RYDER_REGIA_PILOTA_V3.mp4')
+              cover=z.read('COVER.jpg')
+          expected='bb528a2867e682ba863becd8466ae5a3d649bd8e276118bb4705197cfd7d7605'
+          require(len(data)==61565029 and sha(data)==expected,'MP4_SHA')
+          require(sha(cover)==rec['cover_sha256']=='331a3273ac261fa98fcf52c83496d63d3f1f642a5bd5a6f60583868217696ade','COVER_SHA')
+          status,stored=api.request('objects/facebook-staging/verified/ryder-director-v3/'+expected+'.mp4',limit=len(data))
+          require(status==200 and sha(stored)==expected and len(stored)==len(data),'PRIVATE_ARCHIVE_NOT_VERIFIED')
+          results=[]
+          for kind,body in [('video',data),('cover',cover)]:
+              key='objects/private-studio/v2/templates/reviewrydervthree/'+kind+'.bin'
+              status,old=api.request(key,limit=len(body))
+              if status==404:
+                  status,raw=api.request(key,'PUT',body)
+                  require(status==200 and json.loads(raw).get('success') is True,'PREVIEW_WRITE_NOT_CONFIRMED')
+              else:require(status==200 and sha(old)==sha(body) and len(old)==len(body),'NO_OVERWRITE_DIFFERENT_PREVIEW')
+              status,actual=api.request(key,limit=len(body))
+              require(status==200 and len(actual)==len(body) and sha(actual)==sha(body),'PREVIEW_BYTE_READBACK')
+              require(guest_denied(base+kind),'GUEST_AUTH_NOT_CONFIRMED_AFTER')
+              results.append({'type':kind,'sha256':sha(body),'bytes':len(body),'route':base+kind,'guest_denied':True,'exact_private_bytes_verified':True})
+          result={'state':'PRIVATE_PLAYER_ASSETS_VERIFIED_AUTH_REQUIRED','assets':results,'authenticated_playback_tested':False,'public_catalog_modified':False,'social_writes':0,'owner_artistic_approval':False}
+          pathlib.Path('receipt.json').write_text(json.dumps(result,indent=2))
+          print('RYDER_PRIVATE_PLAYER '+json.dumps(result),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RYDER_V3_PRIVATE_PLAYER_RECEIPT
+          path: receipt.json
+          retention-days: 30
