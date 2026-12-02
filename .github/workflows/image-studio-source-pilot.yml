@@ -1,0 +1,44 @@
+name: Image Studio isolated source pilot
+on:
+  push:
+    branches: ['image-studio/v1-inventory']
+    paths: ['.github/workflows/image-studio-source-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pilot:
+    if: github.ref == 'refs/heads/image-studio/v1-inventory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/image_studio
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'opencv-python-headless==4.13.0.90' 'numpy>=2,<3' 'Pillow>=11,<13' 'requests>=2.32,<3'
+      - run: python -m unittest discover -s tools/image_studio -v
+      - name: Fetch only four public museum originals (no private assets)
+        run: python tools/image_studio/museum_sources.py "${RUNNER_TEMP}/image-studio-cc0"
+      - name: Require actual recovered files
+        run: |
+          python - <<'PY'
+          import os, pathlib, json, hashlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'image-studio-cc0'
+          manifests=list(root.glob('*/manifest.json'))
+          for p in manifests:
+              m=json.loads(p.read_text())
+              assert m['license']=='CC0' and m['publish_enabled'] is False
+              assert hashlib.sha256((p.parent/'original.jpg').read_bytes()).hexdigest()==m['sha256']
+          print('RECOVERED_CC0_ORIGINALS',len(manifests),'of 4')
+          if not manifests: raise SystemExit('No recovered originals')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-studio-public-museum-cc0-pilot
+          path: ${{ runner.temp }}/image-studio-cc0/
+          if-no-files-found: error
+          retention-days: 7
