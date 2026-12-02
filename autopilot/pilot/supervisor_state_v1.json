@@ -146,7 +146,7 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Three corrections merged. Cloudflare D1 database and three required tables confirmed; at least one prior private Insights snapshot exists. Dedicated GitHub workflow credential still unverified; observe ordinary run, no broad token fallback. Continue release gate reconciliation of existing media; do not invent publication approvals.",
+  "next": "Vidu protection verified in first observed post-merge real production; Renoir skipped and Degas collected. Library and Insights ordinary runtime still unverified. Dedicated D1 workflow credential last observed missing; connector cannot inspect or install GitHub secret. Keep no-publication gates and avoid duplicate production.",
   "latest_cycle": {
     "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
     "observed_through": "2026-12-02T00:15:09Z",
@@ -294,14 +294,14 @@
   },
   "validated_technical_fixes": {
     "vidu_ledger_cas": {
-      "status": "MERGED_MAIN_CODE_VERIFIED_LIVE_BEHAVIOR_PENDING",
+      "status": "MERGED_NORMAL_REAL_PRODUCTION_VERIFIED_CONFLICT_RECOVERY_OFFLINE_ONLY",
       "branch": "fix/vidu-ledger-cas-pilot-20261202",
       "base": "13f3b0d696a01f8be6693d56749f429b0aa73554",
       "run": 46877164354,
       "tests": 31,
       "observed_utc": "2026-12-02T12:02:48Z",
       "scope": "GitHub ledger write reconciliation only; bounded CAS; no provider call in tests",
-      "next": "Observe next normally authorized gateway run in read-only mode; do not generate or rerun solely to test deployed code.",
+      "next": "Do not rerun this candidate; preserve technical receipt, complete editorial review in appropriate task; observe conflict recovery only if naturally encountered.",
       "integration": {
         "pr": 402,
         "status": "MERGED_CODE_VERIFIED",
@@ -317,6 +317,25 @@
         "main_file_blob": "ab01f6646a4b88bc668784694f1a7f0da72ae8df",
         "verification": "PR 402 merged true; main file contains CAS and submission receipt. Only Pages deployment observed at merge SHA during readback. No provider submission initiated.",
         "checks": "31 offline tests and two ancillary workflows successful at tested head a24e74db9dcb91e8969fb0924c47f836d337aaf0"
+      },
+      "live_verification": {
+        "run": 46894487761,
+        "job": 143507081213,
+        "source_commit": "d73feea6f55cf9cfc0f49e564b7a101fbe0cf698",
+        "gateway_blob": "ab01f6646a4b88bc668784694f1a7f0da72ae8df",
+        "event": "push",
+        "result": "success",
+        "prior_work_skipped": "renoir-meadow-v1",
+        "new_work": "degas-lesson-v1",
+        "task_id": "1025706544244756480",
+        "provider_reported_credits": 16,
+        "paid_post_count": 1,
+        "ledger_blob": "dd0df6cd38627366e474d3d6f08f6d809db8b0d3",
+        "artifact": 15610812866,
+        "original_sha256": "62b51e281996b51dac3326d0ad2f9b308c3848a6f9dc62d961aaf987da54a332",
+        "technical_decode": "PASS_REPORTED_BY_PRODUCTION",
+        "artistic_qa": "PENDING_MANUAL_OR_VISION_REVIEW",
+        "scope": "Actual post-merge production completed and ledger record read back; no real CAS conflict observed. This supervisor turn did not initiate generation."
       }
     },
     "library_import_collision": {
