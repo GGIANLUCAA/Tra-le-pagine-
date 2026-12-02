@@ -1,6 +1,6 @@
 {
   "date": "2026-12-02",
-  "state": "PILOT_STARTED_BENCHMARK_AV_NOT_VERIFIED",
+  "state": "FIRST_REAL_PILOT_DELIVERED_OWNER_COMPARISON_PENDING",
   "source": {
     "path": "research/visionevideo-apify-historical-evidence-20261127.json",
     "blob_sha": "44aab7a86297565725c33766ec55a4c4f9e9febd"
@@ -292,13 +292,48 @@
     {
       "name": "Ryder",
       "mode": "discovery and dark dramatic camera",
-      "status": "RENDER_REQUEST_COMMITTED_NOT_CONFIRMED",
+      "status": "REAL_MP4_TECH_PASS_LIBRARY_VERIFIED_OWNER_REVIEW_PENDING",
       "script": "scripts/artvision_ryder_director_pilot_20261202.py",
       "workflow": ".github/workflows/artvision-ryder-director-pilot-20261202.yml",
       "commit": "2d2c601a54cfc2343aabb93f79a9e40e04333bbd",
       "baseline_sha": "293e3ed28b23a56ea898dc54c6d1229c1b4ea238ed21ec7b0c8dfd7673511283",
       "hypothesis": "Original shown briefly; meaningful reveal of rider and snake, mobile framing, fewer repetitive dissolves. Same original source and recording, shorten excerpt; not controlled causal A/B since duration and framing also change.",
-      "full_playback_verified": false
+      "full_playback_verified": false,
+      "run_id": 46847194881,
+      "job_id": 143342393118,
+      "artifact_id": 15586153698,
+      "export_sha256": "bb528a2867e682ba863becd8466ae5a3d649bd8e276118bb4705197cfd7d7605",
+      "bytes": 61565029,
+      "duration": 30,
+      "resolution": [
+        1080,
+        1920
+      ],
+      "fps": 24,
+      "lufs": -14.99,
+      "peak": -2.1,
+      "independent_decode": "PASS",
+      "library": {
+        "mp4_id": "libfile_a5936aebd7348191af495edd72254962",
+        "mp4_path": "/ArtVision/Ryder_regia_pilota_V3.mp4",
+        "mp4_readback_sha": "PASS",
+        "zip_id": "libfile_d06ccfc168c88191b76b50d21f472c14",
+        "zip_path": "/ArtVision/Ryder_regia_pilota_V3.zip",
+        "zip_sha256": "163933f624b9c540ee44f4557ae77728eae412b0703a4cee5b4e94290e94070f"
+      },
+      "sample_review": {
+        "frames": 12,
+        "observations": [
+          "Full authentic artwork with legible title at opening and closing; substantial dark matte remains because original is landscape.",
+          "Rider and snake both identifiable in sampled middle sections; different landscape focus at 19.5s.",
+          "Rider reveal is gradual and not fully framed until approximately 7s; early hook and payoff strength still need owner comparison."
+        ],
+        "continuous_motion": false,
+        "audio_listening": false
+      },
+      "native_scan": false,
+      "published": false,
+      "release_eligible": false
     },
     {
       "name": "Emotional",
