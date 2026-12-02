@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "scope": "Four owner screenshot-selected existing films; private prep only; preserve masters; owner accepts authentic artistic nudity for Bauer",
-  "state": "4_AUDIO_REVIEW_CANDIDATES_NO_PUBLICATION",
+  "state": "4_AUDIO_REVIEW_CANDIDATES_2_PROVIDER_ALIGNED_BILINGUAL_CAPTIONS_NO_PUBLICATION",
   "items": [
     {
       "work": "Malczewski – The Vicious Circle",
@@ -19,31 +19,77 @@
         "full viewing/listening and subtitle sync",
         "voice terms and territorial rights",
         "native copyright and release gate"
-      ]
+      ],
+      "review_sha256": "8317d13bd99b2f5463a0bf666db59b87733cc2941119ca27e7e3b22e263ffd51",
+      "rights_update": {
+        "museum": "https://mnp.art.pl/en/project/bledne-kolo-2",
+        "photo": "https://commons.wikimedia.org/wiki/File:Bledne_kolo.jpg",
+        "finding": "Institution and exact historic source size match; territorial publication-history and voice terms still require release reconciliation.",
+        "voice_terms": "https://ai.google.dev/gemini-api/terms",
+        "voice_note": "Google does not claim ownership of original generated content; general terms not a specific clearance."
+      }
     },
     {
       "work": "Hunt – The Awakening Conscience",
       "variant": "Critico V370 audio revision",
       "review_sha256": "1c68bca4b5cafd23fa2bdf32436c4573ade219cf5cee97146270e97d97d99793",
-      "kit_sha256": "82fb71ac253324b26939cd0cf508dcea675480d8ed1ca9be1aa22fed2c8f9d11",
+      "kit_sha256": "1dd1b47cbc9e84a11ada44f1b2175aaabf0e7b451a307ba29e1ad8bfb7e866a8",
       "music": "Cylinder Six – Chris Zabriskie CC BY 4.0",
       "remaining": [
         "exact photographic commercial rights",
         "specific ElevenLabs voice commercial eligibility",
-        "full listening, subtitle sync, native copyright"
-      ]
+        "full listening and final subtitle review",
+        "native copyright and release gate"
+      ],
+      "prior_kit_sha256": "82fb71ac253324b26939cd0cf508dcea675480d8ed1ca9be1aa22fed2c8f9d11",
+      "subtitle_alignment": {
+        "source_artifact": 14802216923,
+        "spoken_script_and_alignment_exact_normalized_text_match": true,
+        "voice_delay_ms": 300,
+        "paired_IT_EN_cues": 23,
+        "max_lines": 2,
+        "manual_listen": "PENDING",
+        "media_bytes_unchanged": true,
+        "zip_crc_pass": true
+      },
+      "voice_evidence": {
+        "quota_limit": 40000,
+        "provider": "ElevenLabs",
+        "terms": "https://elevenlabs.io/terms-of-use-eu",
+        "finding": "Original quota report and voice hash exist; paid subscription status at generation not conclusively established. Commercial rights require qualifying paid use."
+      },
+      "photo_conflict": "https://commons.wikimedia.org/wiki/File:The_Awakening_Conscience_by_William_Holman_Hunt.jpg — Commons marks faithful reproduction PD but notes Tate UK copyright claim; exact Secondhang derivative chain not resolved."
     },
     {
       "work": "Piero di Cosimo – The Discovery of Honey",
       "variant": "Critico V369 audio revision",
-      "kit_sha256": "1463edb4f07adc8223b3e22b311832542e2a8e9ac791d46c4927c7f6ea8896d1",
+      "kit_sha256": "2606818a316b40f2287931f4d89a2e820594ed91ecb47422ebc2e069dc129b01",
       "music": "Cylinder Six – Chris Zabriskie CC BY 4.0",
       "remaining": [
         "exact photographic commercial rights",
         "specific ElevenLabs voice commercial eligibility",
-        "full listening, subtitle sync, native copyright"
+        "full listening and final subtitle review",
+        "native copyright and release gate"
       ],
-      "review_sha256": "01fb6791e6d7be1f33fce8a047ff78821d7d518249fc696ae19d62e4c21d72f6"
+      "review_sha256": "01fb6791e6d7be1f33fce8a047ff78821d7d518249fc696ae19d62e4c21d72f6",
+      "prior_kit_sha256": "1463edb4f07adc8223b3e22b311832542e2a8e9ac791d46c4927c7f6ea8896d1",
+      "subtitle_alignment": {
+        "source_artifact": 14800188777,
+        "spoken_script_and_alignment_exact_normalized_text_match": true,
+        "voice_delay_ms": 300,
+        "paired_IT_EN_cues": 20,
+        "max_lines": 2,
+        "manual_listen": "PENDING",
+        "media_bytes_unchanged": true,
+        "zip_crc_pass": true
+      },
+      "voice_evidence": {
+        "quota_limit": 40000,
+        "provider": "ElevenLabs",
+        "terms": "https://elevenlabs.io/terms-of-use-eu",
+        "finding": "Original quota report and voice hash exist; paid subscription status at generation not conclusively established. Commercial rights require qualifying paid use."
+      },
+      "photo_conflict": "https://www.worcesterart.org/about/documents-and-policies/image-licensing/ — museum licensing through Bridgeman; alternate Commons PD photo does not certify exact Secondhang derivative."
     },
     {
       "work": "Bauer – Forests of Enchantment",
@@ -63,7 +109,7 @@
       ]
     }
   ],
-  "subtitle_note": "Three narrated films have IT/EN SRT review drafts. Paragraph/chapter anchors from original production; internal cue boundaries estimated, not certified sync.",
+  "subtitle_note": "Hunt and Piero: original provider character timing, exact normalized script match, Italian-English paired phrase cues, 43 total, <=2 lines. Malczewski retains ASR chapter-anchor draft; no new voice generated. Human full viewing/listening remains pending.",
   "release_ready": 0,
   "scheduled": 0,
   "published": 0,
