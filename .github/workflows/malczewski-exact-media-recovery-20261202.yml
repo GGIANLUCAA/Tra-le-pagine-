@@ -1,0 +1,35 @@
+name: ArtVision Malczewski exact media recovery
+on:
+  push:
+    branches: [feature/malczewski-exact-media-recovery-20261202]
+    paths: ['.github/workflows/malczewski-exact-media-recovery-20261202.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Recover only exact existing guest accessible export
+        run: |
+          python - <<'PY'
+          import hashlib,urllib.request,pathlib
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kw): return None
+          url='https://video-library-studio.600led.workers.dev/download/MALCZEWSKI_CRITICO_STANDARD_V111_ANDROID_REVIEW.mp4'
+          size=9292892
+          expected='be5fca2d01fdb7e8584ebf1319a16f35b04420412d0ea9de6a38114bc997412b'
+          with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers={'User-Agent':'ArtVisionAudit/1.0'}),timeout=45) as r:
+              data=r.read(size+1)
+          assert len(data)==size and hashlib.sha256(data).hexdigest()==expected,'EXACT_BYTES_REQUIRED'
+          p=pathlib.Path('review');p.mkdir()
+          (p/'MALCZEWSKI_CRITICO_STANDARD_V111_ANDROID_REVIEW.mp4').write_bytes(data)
+          print('EXACT_EXISTING_GUEST_EXPORT_RECOVERED')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MALCZEWSKI_EXISTING_V111_RECOVERY_ONLY
+          path: review/
+          retention-days: 3
+          if-no-files-found: error
