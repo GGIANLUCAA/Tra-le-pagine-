@@ -397,5 +397,28 @@
     "status": "VERIFIED_IN_INTERACTIVE_CHAT_NOT_YET_VERIFIED_IN_SCHEDULED_RUN",
     "endpoint": "https://api.github.com/repos/GGIANLUCAA/Tra-le-pagine-/actions/runs?branch=main&per_page=12",
     "note": "Use only if connector supports exact authorized endpoint; if deployment runs dominate, per_page=50 or one additional page. Keep diagnostics bounded to 12 priority processes. No change of permissions or inference of absence from an incomplete sample."
+  },
+  "interactive_completion_gate_20261202": {
+    "previous_blob_sha": "3a3892eaf634b53be2c5c4fdaede5c545d6b9e5c",
+    "source": "Direct GitHub readback and authorized read-only D1 schema/aggregate diagnostic",
+    "checks": {
+      "vidu_pr_402": "MERGED_CODE_VERIFIED_LIVE_BEHAVIOR_PENDING",
+      "library_pr_403": "DRAFT_NOT_MERGED_MERGEABILITY_FALSE; existing push trigger starts import with unlimited artifact limit and nested recheck; do not merge blindly",
+      "periodic_queue": "ENABLED_EMPTY; native owner-dispatch receipt required; no inferred approvals",
+      "d1_database": "REACHABLE_VIA_AUTHORIZED_CONNECTOR; schema present; no active page lock at observation",
+      "insights": "PERSISTENCE_STALE; dedicated GitHub Actions credential last documented missing; connector access does not prove runner access",
+      "supervisor": "UPDATED_COMPLETION_INSTRUCTIONS_ENABLED; no result from new instruction version observed"
+    },
+    "next": [
+      "Configure or securely verify dedicated REELS_D1_API_TOKEN GitHub Actions secret; existing connector cannot set Actions secrets; do not reuse broad credential in cron or expose token.",
+      "Run existing read-only credential probe and Insights readback when secret available.",
+      "Reconcile already scheduled entries through native calendar before approving further slots; do not infer publication from ledger.",
+      "Prepare exact approved bundles; retain owner-specific social gate.",
+      "Keep PR 403 isolated until main trigger impact, conflicts and archive identity reconciled; do not retry failed private batches."
+    ],
+    "new_paid_calls": 0,
+    "meta_writes": 0,
+    "production_dispatch": false,
+    "limits": "No private metric values, secret material or asset promotion recorded; no claim of successful new end-to-end operation."
   }
 }
