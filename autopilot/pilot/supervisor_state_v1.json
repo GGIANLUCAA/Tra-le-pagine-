@@ -302,6 +302,17 @@
       "observed_utc": "2026-12-02T07:59:00Z",
       "scope": "GitHub ledger write reconciliation only; bounded CAS; no provider call in tests",
       "next": "Review compatibility with all current ledger producers and compare main before any separate deployment decision; never resubmit prior provider task."
+    },
+    "library_import_collision": {
+      "status": "ISOLATED_OFFLINE_REGRESSION_PASS_NOT_DEPLOYED",
+      "branch": "fix/library-import-collision-pilot-20261202",
+      "base": "5c8bab895fb347efd056d0a69d255ddbaa4eb6f8",
+      "run": 46839765609,
+      "tests": 11,
+      "observed_utc": "2026-12-02T08:16:27Z",
+      "evidence": "Run 46773965737 logged repeated REVIEW/original catalog keys in three private audio packages and HTTP400; importer extracted multiple members into basename-only temporary paths. Collision bug verified by source inspection; sole cause of HTTP400 unverified.",
+      "scope": "Fail closed before video transfer for ambiguous normalized names and exact three previously failed private batches; no remote archive confirmation on hold; existing rights gates retained.",
+      "next": "Review original package membership and exact per-file identity, then design a recovery plan without promoting private content, overwriting existing files or re-rendering. Compare latest main before deployment."
     }
   }
 }
