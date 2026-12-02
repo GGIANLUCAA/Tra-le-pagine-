@@ -291,5 +291,17 @@
       "interpretation": "empty V16 registry does not establish absence of other active workflows"
     },
     "limits": "Inventory report only; no independent media verification; general workflow listing unavailable. Prior unresolved records preserved."
+  },
+  "validated_technical_fixes": {
+    "vidu_ledger_cas": {
+      "status": "ISOLATED_OFFLINE_REGRESSION_PASS_NOT_DEPLOYED",
+      "branch": "fix/vidu-ledger-cas-pilot-20261202",
+      "base": "13f3b0d696a01f8be6693d56749f429b0aa73554",
+      "run": 46837171905,
+      "tests": 27,
+      "observed_utc": "2026-12-02T07:59:00Z",
+      "scope": "GitHub ledger write reconciliation only; bounded CAS; no provider call in tests",
+      "next": "Review compatibility with all current ledger producers and compare main before any separate deployment decision; never resubmit prior provider task."
+    }
   }
 }
