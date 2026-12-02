@@ -146,7 +146,7 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Prioritize controlled integration of existing fixes 402 and 403; no redundant pilot. Vidu 31 offline tests; library 11. No autonomous merge or dispatch by scheduled supervisor.",
+  "next": "Vidu fix #402 merged and code readback verified. Do not duplicate. Library fix #403 remains draft: production importer triggers immediately on push, requiring controlled integration; review archive membership and exact identity without resubmitting or promoting private media. Scheduled supervisor remains read-only except its checkpoint.",
   "latest_cycle": {
     "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
     "observed_through": "2026-12-02T00:15:09Z",
@@ -294,17 +294,17 @@
   },
   "validated_technical_fixes": {
     "vidu_ledger_cas": {
-      "status": "ISOLATED_OFFLINE_REGRESSION_PASS_NOT_DEPLOYED",
+      "status": "MERGED_MAIN_CODE_VERIFIED_LIVE_BEHAVIOR_PENDING",
       "branch": "fix/vidu-ledger-cas-pilot-20261202",
       "base": "13f3b0d696a01f8be6693d56749f429b0aa73554",
       "run": 46877164354,
       "tests": 31,
       "observed_utc": "2026-12-02T12:02:48Z",
       "scope": "GitHub ledger write reconciliation only; bounded CAS; no provider call in tests",
-      "next": "Use this existing tested PR, not another pilot. Check review/mergeable status and latest main plus active jobs before any separately authorized deployment. Receipt recovery still requires matching request identity, no reissue.",
+      "next": "Observe next normally authorized gateway run in read-only mode; do not generate or rerun solely to test deployed code.",
       "integration": {
         "pr": 402,
-        "status": "DRAFT_NOT_MERGED",
+        "status": "MERGED_CODE_VERIFIED",
         "checked_main": "9e2ce60f669d3970677de371d881af1eaaca72ea",
         "main_file_unchanged": true,
         "existing_ledger_records_inspected": 19,
@@ -312,7 +312,11 @@
         "next": "Review active writers and trigger side effects before separate deployment.",
         "compatibility_review": "Found active ArtMotion bank two-stage artistic_qa PENDING -> PENDING_MANUAL_OR_VISION_REVIEW; patched only this exact non-approval transition and its stale reverse; all other conflicts remain blocked.",
         "head": "a24e74db9dcb91e8969fb0924c47f836d337aaf0",
-        "receipt_hardening": "Minimal submission receipt written before ledger update on accepted and ambiguous provider responses; offline test exercises actual generate function with mock provider and ledger failure; no paid POST."
+        "receipt_hardening": "Minimal submission receipt written before ledger update on accepted and ambiguous provider responses; offline test exercises actual generate function with mock provider and ledger failure; no paid POST.",
+        "merge_commit": "6cbb8acba04284c46fd50ac4e9f529308543d43c",
+        "main_file_blob": "ab01f6646a4b88bc668784694f1a7f0da72ae8df",
+        "verification": "PR 402 merged true; main file contains CAS and submission receipt. Only Pages deployment observed at merge SHA during readback. No provider submission initiated.",
+        "checks": "31 offline tests and two ancillary workflows successful at tested head a24e74db9dcb91e8969fb0924c47f836d337aaf0"
       }
     },
     "library_import_collision": {
