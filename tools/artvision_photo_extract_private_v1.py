@@ -116,7 +116,7 @@ def prior_hashes():
     # already have uploaded immutable JPGs but not committed its manifest.
     for p in (PREFIX+"index/",PREFIX+"details-index/"):
         for o in list_prefix(PRIVATE,p):
-            if not o["key"].endswith(".json") or "/recovery-" in o["key"]: continue
+            if not o["key"].endswith(".json"): continue
             doc=json.loads(get(PRIVATE,o["key"],limit=8*1024*1024))
             for x in doc.get("items",[]):
                 k=x.get("key") or x.get("objects",{}).get("photo",{}).get("key")
