@@ -1,0 +1,39 @@
+name: Image Studio photo package pilot
+on:
+  push:
+    branches: ['image-studio/v1-inventory']
+    paths: ['.github/workflows/image-studio-photo-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/image-studio/v1-inventory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/image_studio
+            research/image-studio-source-pilot-20261202.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'Pillow>=11,<13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-studio-public-museum-cc0-pilot
+          run-id: 46839252636
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/cc0-input
+      - run: python tools/image_studio/photo_package.py "$RUNNER_TEMP/cc0-input" research/image-studio-source-pilot-20261202.json "$RUNNER_TEMP/photo-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-studio-photo-gallery-4-cc0
+          path: ${{ runner.temp }}/photo-package/
+          if-no-files-found: error
+          retention-days: 7
