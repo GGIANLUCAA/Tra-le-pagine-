@@ -146,8 +146,65 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Observe current GitHub state and compare only against verified prior records; record changes without claiming missing rows are resolved. Isolate unchanged failures and do not resubmit provider jobs.",
+  "next": "Prioritize shared ledger CAS reconciliation with immutable task ID and mock concurrent writes; stop unchanged HTTP400 retries; inspect private scan receipts. Preserve earlier unresolved Meta and Galette records.",
   "latest_cycle": {
+    "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
+    "observed_through": "2026-12-02T00:15:09Z",
+    "processes": 6,
+    "observations": [
+      {
+        "run": 46773965737,
+        "job": 143094459431,
+        "result": "PARTIAL_R2_TRANSFER_SAME_THREE_HTTP400",
+        "new_files": 8,
+        "r2_verified": 168,
+        "errors": 3,
+        "action": "STOP_UNCHANGED_RETRY_CORREGGI_VALIDATION_PROPOSAL"
+      },
+      {
+        "run": 46767913652,
+        "job": 143073466890,
+        "result": "LEDGER_CONFLICT_409",
+        "action": "STOP_REISSUE",
+        "reconciled_by": 46769978287
+      },
+      {
+        "run": 46769978287,
+        "job": 143080633769,
+        "artifact": 15550164581,
+        "task_id": "1025488040677621760",
+        "provider_reported_credits": 16,
+        "sha256": "1709989cd3b27453498b19fe0a8364fa5a9e4284d590cf96b608ad4250373082",
+        "result": "RECOVERED_PROVIDER_SUCCESS_R2_IMPORT_REPORTED_COMPLETE",
+        "action": "STOP_REISSUE_CONTINUA_REVIEW"
+      },
+      {
+        "run": 46770886586,
+        "job": 143083767160,
+        "artifact": 15552670684,
+        "task_id": "1025492651262099456",
+        "provider_reported_credits": 16,
+        "sha256": "95349573e6245871f8d30b080bcdb2d6127f9da2f6a8cb549b237b7a1d3804bf",
+        "result": "COLLECTED_NOT_ARTISTIC_VERIFIED",
+        "action": "CONTINUA_REVIEW_NO_REISSUE"
+      },
+      {
+        "run": 46770864894,
+        "result": "SEVEN_SCAN_JOBS_SUCCESS_SUMMARIES_AVAILABLE_NOT_RIGHTS_VERIFIED",
+        "action": "CONTINUA_RECEIPTS"
+      },
+      {
+        "run": 46777118483,
+        "job": 143105411456,
+        "result": "INSIGHTS_11_POSTS_STORAGE_HOLD_DEDICATED_D1_TOKEN_MISSING",
+        "action": "CORREGGI_PROPOSAL_ONLY",
+        "note": "Six metrics observed for 11 posts; four unavailable; no persistence confirmed. Check existing authorized storage configuration without exposing credentials."
+      }
+    ],
+    "new_paid_calls": 0,
+    "publication": false
+  },
+  "previous_cycle": {
     "previous_blob_sha": "dd12bf5b1d22b7282f499705bb3fea239f1005f0",
     "observed_through": "2026-12-01T22:54:47Z",
     "processes": 8,
