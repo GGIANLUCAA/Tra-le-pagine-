@@ -1,6 +1,6 @@
 {
   "date": "2026-12-02",
-  "state": "7_PRIVATE_SCAN_NO_MATCH_2_RIGHTS_HOLD_NO_PUBLICATION",
+  "state": "8_PRIVATE_SCAN_NO_MATCH_1_RIGHTS_HOLD_NO_PUBLICATION",
   "scope": "9 existing private exact video candidates; tentative relative days, no actual dates reserved",
   "selection_method": "Editorial variation and sampled visual review; not a data-backed prediction of reach or optimal hours. All slots conditional on completed rights, listening, native checks and owner authorization.",
   "items": [
@@ -424,7 +424,7 @@
       },
       "visual_observation": "Wide landscape opening and detail of angel at 7 s; title and return closing visible. Four-work sequence cannot be judged from these samples.",
       "full_listening": "OWNER_CONFIRMED_IN_CHAT",
-      "native_copyright": "PENDING_PRIVATE_SCAN",
+      "native_copyright": "PRIVATE_SCAN_NO_MATCH",
       "release_authorized": false,
       "schedule_state": "PROPOSAL_ONLY",
       "music_credit_check": {
@@ -439,7 +439,26 @@
       },
       "owner_editorial_response": "ACCEPTED_GROUP",
       "private_scan_authorized": true,
-      "release_eligible": false
+      "release_eligible": false,
+      "native_scan_receipt": {
+        "work": "tanner",
+        "object_id": "tanner-four-smithsonian-works",
+        "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+        "bytes": 18733079,
+        "run": "46836995448",
+        "phase": "PRIVATE_SCAN_NO_MATCH",
+        "scheduled": false,
+        "release_eligible": false,
+        "meta_writes": 3,
+        "native_inventory_checked": true,
+        "published_readback": false,
+        "owner_verified": true,
+        "matches_found": false,
+        "copyright_complete": true,
+        "job_id": 143307800287,
+        "artifact_id": 15582052973,
+        "verified_at": "2026-12-02T07:58:48.3297715Z"
+      }
     },
     {
       "work": "ahinora",
@@ -474,16 +493,25 @@
         "photo_license": "CC BY 3.0",
         "source": "https://commons.wikimedia.org/wiki/File:Ahinora_1925_(Anna_Orozova_model).jpg",
         "museum": "https://www.artgallerykazanlak.com/en/exhibitions/ahinora/",
-        "territory_review": "SOURCE_TERMS_RECHECKED_RESIDUAL_RELEASE_REVIEW",
+        "territory_review": "HOLD_US_PUBLICATION_HISTORY_UNRESOLVED",
         "photo_credit": "Михал Орела / Mihal Orela",
         "photo_licence_scope": "CC BY 3.0 Unported legal code section 3 grants worldwide reuse including adaptations, with attribution and change notice; third-party rights not guaranteed",
         "legal_code": "https://creativecommons.org/licenses/by/3.0/legalcode.en",
         "underlying_work_reference": "https://commons.wikimedia.org/wiki/File:Ахинора,_1925.jpg",
-        "underlying_work_note": "Author died in 1927; Commons independently describes work as public domain in country of origin and life+95 or shorter jurisdictions. No universal legal guarantee."
+        "underlying_work_note": "Author died in 1927; Commons independently describes work as public domain in country of origin and life+95 or shorter jurisdictions. No universal legal guarantee.",
+        "residual_evidence": {
+          "checked": "2026-12-02",
+          "museum": "https://www.artgallerykazanlak.com/en/exhibitions/ahinora/",
+          "commons_other_reproduction": "https://commons.wikimedia.org/wiki/File:Ахинора,_1925.jpg",
+          "us_law": "https://copyright.gov/title17/92chap3.html",
+          "us_publication_definition": "https://copyright.gov/help/faq/definitions.html",
+          "finding": "Museum confirms painting created 1925 and donated 1926; no contemporaneous distribution of reproductions verified. Commons public-domain label for another reproduction does not establish exact publication history. US 17 USC 303 can protect certain pre-1978 unpublished works through 2047 if first published by 2002; exhibition alone is not publication. No conclusion that this work is protected or infringes; need documented publication history or sufficient worldwide permission before release.",
+          "decision": "Keep exact master private; do not modify or upload to Meta while material uncertainty remains."
+        }
       },
       "visual_observation": "Framed original is recognizable; reflections in the source photograph visible in close-up; 2.671 s quiet opening remains review note.",
       "full_listening": "OWNER_CONFIRMED_IN_CHAT",
-      "native_copyright": "HOLD_RESIDUAL_ARTWORK_RIGHTS",
+      "native_copyright": "HOLD_UNDERLYING_WORK_US_PUBLICATION_HISTORY",
       "release_authorized": false,
       "schedule_state": "PROPOSAL_ONLY",
       "music_credit_check": {
@@ -646,11 +674,11 @@
     "technical_pass": 9,
     "private_staged": 9,
     "owner_listening": 9,
-    "native_copyright": 7,
+    "native_copyright": 8,
     "scheduled": 0,
     "published": 0
   },
-  "next": "Private scan Tanner only. Ahinora territorial and source rights hold; no repeat of seven completed scans. No publication.",
+  "next": "Eight verified private scan candidates, conditional on fresh inventory, release authorization and native upload gates. Ahinora hold pending documented underlying work territorial status. No repeat scans or scheduling.",
   "credit_review": {
     "date": "2026-12-02",
     "count": 9,
@@ -673,7 +701,7 @@
     "reply": "Ok",
     "basis": "Affirmative reply to explicit question of watching and listening to all nine; owner attestation"
   },
-  "native_scans_completed": 7,
+  "native_scans_completed": 8,
   "owner_full_listen_completed": 9,
   "release_ready": 0,
   "public_writes": 0
