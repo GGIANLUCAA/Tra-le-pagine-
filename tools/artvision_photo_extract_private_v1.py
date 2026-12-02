@@ -64,11 +64,26 @@ def get_frame(cap,t):
     ok,f=cap.read()
     return f if ok else None
 def thumb(f): return cv2.resize(f,(96,96),interpolation=cv2.INTER_AREA).astype(np.float32)
+def border_fraction(f):
+    """Measure uniform near-black strips, not dark painted regions."""
+    g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY)
+    def scan(a):
+        good=(a.mean(axis=1)<32)&(a.std(axis=1)<4)
+        n=0
+        for x in good:
+            if not x: break
+            n+=1
+        return n/len(a)
+    return max(scan(g),scan(g[::-1]),scan(g.T),scan(g.T[::-1]))
 def rank(f):
     g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY)
     small=cv2.resize(g,(384,384),interpolation=cv2.INTER_AREA)
     if small.std()<8 or np.mean(small<5)>.84 or np.mean(small>250)>.84: return -1
-    return float(np.log1p(cv2.Laplacian(small,cv2.CV_32F).var())+.018*small.std())
+    # Low-resolution structural readability, not a prediction of engagement.
+    mobile=cv2.resize(g,(144,256),interpolation=cv2.INTER_AREA)
+    contrast=float(np.percentile(mobile,90)-np.percentile(mobile,10))
+    edge=cv2.Laplacian(mobile,cv2.CV_32F).var()
+    return float(np.log1p(cv2.Laplacian(small,cv2.CV_32F).var())+.012*contrast+.18*np.log1p(edge)-12*border_fraction(f))
 def extract(video,hashes,max_stills=7):
     cap=cv2.VideoCapture(str(video))
     if not cap.isOpened(): raise RuntimeError("video decode failed")
@@ -81,7 +96,7 @@ def extract(video,hashes,max_stills=7):
             if f is None or a is None or b is None or min(f.shape[:2])<540: continue
             drift=max(np.mean(abs(thumb(f)-thumb(a))),np.mean(abs(thumb(f)-thumb(b))))
             score=rank(f)
-            if score<0 or drift>16: continue
+            if score<0 or drift>16 or border_fraction(f)>.035: continue
             candidates.append((score-drift*.035,float(t),dhash(f)))
         chosen=[]
         for score,t,h in sorted(candidates,reverse=True):
@@ -101,7 +116,7 @@ def prior_hashes():
     # already have uploaded immutable JPGs but not committed its manifest.
     for p in (PREFIX+"index/",PREFIX+"details-index/"):
         for o in list_prefix(PRIVATE,p):
-            if not o["key"].endswith(".json"): continue
+            if not o["key"].endswith(".json") or "/recovery-" in o["key"]: continue
             doc=json.loads(get(PRIVATE,o["key"],limit=8*1024*1024))
             for x in doc.get("items",[]):
                 k=x.get("key") or x.get("objects",{}).get("photo",{}).get("key")
@@ -139,7 +154,7 @@ def main():
                 for t,h,b,dims,score in results:
                     sha=digest(b);k=PREFIX+"details/video/"+slug+"/frame-"+sha+".jpg"
                     write_verified(k,b)
-                    items.append({"id":sha,"key":k,"sha256":sha,"source_sha256":source_sha,"source_video":row["key"],"timestamp_seconds":round(t,3),"accession":"video-"+slug,"artist":row["artist"],"work":row["title"],"title":"Fotogramma "+f"{t:.1f} s","output_dimensions":dims,"role":"album","reason":"Fotogramma reale del video; selezione tecnica preliminare, controllo artistico e scritte da verificare.","license":"REVIEW_PENDING","publish_enabled":False,"state":"HOLD_VISUAL_AND_PUBLICATION_QA","dhash":f"{h:016x}","score":round(score,3)})
+                    items.append({"id":sha,"key":k,"sha256":sha,"source_sha256":source_sha,"source_video":row["key"],"timestamp_seconds":round(t,3),"accession":"video-"+slug,"artist":row["artist"],"work":row["title"],"title":"Fotogramma "+f"{t:.1f} s","output_dimensions":dims,"role":"pending","reason":"Fotogramma reale del video; ranking tecnico e leggibilità in miniatura, non ancora giudizio artistico. Verificare composizione, scritte e fedeltà.","license":"REVIEW_PENDING","publish_enabled":False,"state":"HOLD_VISUAL_AND_PUBLICATION_QA","dhash":f"{h:016x}","technical_rank":round(score,3),"social_impact_score":None,"editorial_review":"pending"})
                 manifest={"schema":"artvision-video-stills-v1","source_sha256":source_sha,"source_video":row["key"],"items":items,"publish_enabled":False}
                 write_verified(index,json.dumps(manifest,ensure_ascii=False,sort_keys=True).encode("utf-8"))
                 hashes=trial_hashes
