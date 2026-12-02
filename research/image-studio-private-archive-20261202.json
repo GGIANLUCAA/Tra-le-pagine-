@@ -1,0 +1,37 @@
+{
+  "schema": "image-studio-private-archive-checkpoint-v1",
+  "date": "2026-12-02",
+  "run_id": 46854202576,
+  "job_id": 143366388131,
+  "conclusion": "success",
+  "tests_passed": 6,
+  "works": 7,
+  "originals": 7,
+  "optimized_photos": 7,
+  "media_objects_verified": 14,
+  "media_bytes": 40163718,
+  "index_sha256": "8d31ff8a76543be47453bf408c7db4349bbe89ea9655cc0648d2f554adaa21a8",
+  "archive_object_count": 15,
+  "storage": "existing private R2 bucket; isolated content-addressed namespace",
+  "readback": "runner SHA256 full readback passed for every media and catalogue; separate live R2 listing confirmed 15 objects",
+  "new_package": {
+    "artifact_id": 15590367851,
+    "size": 4216323,
+    "expires_at": "2026-12-09T09:45:47Z"
+  },
+  "approved": 0,
+  "published": 0,
+  "limitations": [
+    "No final visual review of exact photos",
+    "No private video frames persisted yet",
+    "No photo competitor API sample",
+    "No online gallery deployment",
+    "No new provider collection calls; ordinary runner/R2 usage not independently billed"
+  ],
+  "next": [
+    "Review exact photos",
+    "Persist selected frame candidates only after privacy-route review",
+    "Produce editorial detail crops from originals",
+    "Photo-specific competitor research with verified budget"
+  ]
+}
