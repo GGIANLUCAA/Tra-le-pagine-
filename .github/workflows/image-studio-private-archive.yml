@@ -1,0 +1,77 @@
+name: Image Studio seven works private archive
+on:
+  push:
+    branches: ['image-studio/v1-inventory']
+    paths: ['.github/workflows/image-studio-private-archive.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: image-studio-private-archive-v1
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/image-studio/v1-inventory' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/image_studio
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'opencv-python-headless==4.13.0.90' 'numpy>=2,<3' 'Pillow>=11,<13' 'requests>=2.32,<3'
+      - run: python -m unittest discover -s tools/image_studio -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-studio-public-museum-cc0-pilot
+          run-id: 46839252636
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/old-originals
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-studio-photo-gallery-4-cc0
+          run-id: 46841564192
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/old-photos
+      - name: Recover three additional museum sources and package
+        run: |
+          python - <<'PY'
+          import sys,os,json
+          from pathlib import Path
+          sys.path.insert(0,'tools/image_studio')
+          from museum_sources import fetch
+          from photo_package import build
+          root=Path(os.environ['RUNNER_TEMP'])
+          specs=[
+            ('1927.1984','The Biglin Brothers Turning the Stake','Thomas Eakins','Una gara di canottaggio diventa il soggetto di un dipinto: osserva come Thomas Eakins racconta lo sport e il movimento.'),
+            ('1925.802','The Poor Fisherman','Pierre Puvis de Chavannes','Una scena dedicata alla vita del pescatore, in cui il soggetto quotidiano invita alla contemplazione.'),
+            ('1929.874','The Nightmare','Honoré Daumier','Il tema dell’incubo attraverso lo sguardo di Honoré Daumier. Una pagina diversa della nostra raccolta dedicata alle emozioni nell’arte.')]
+          items=[]
+          for accession,title,artist,opening in specs:
+              m=fetch(accession,root/'new-originals')
+              assert title.casefold()==m['title'].casefold(), 'TITLE_MISMATCH'
+              assert any(artist.casefold() in c.get('description','').casefold() for c in m['creators']), 'CREATOR_MISMATCH'
+              items.append(dict(accession=accession,title=m['title'],artist=artist,source='https://www.clevelandart.org/art/'+accession,license='CC0',sha256=m['sha256'],width=m['width'],height=m['height'],caption=opening+'\n\n'+m['title']+' — '+artist+', '+str(m['date'])+'. Cleveland Museum of Art, '+accession+'. Riproduzione Open Access CC0.\n\n#Arte #StoriaDellArte #VisioneVideo'))
+          path=root/'new-checkpoint.json';path.write_text(json.dumps({'items':items},ensure_ascii=False),encoding='utf-8')
+          build(root/'new-originals',path,root/'new-photos')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-studio-photo-gallery-3-cc0
+          path: ${{ runner.temp }}/new-photos/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Store and verify seven works in existing private R2 bucket
+        env:
+          IMAGE_R2_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+        run: python tools/image_studio/private_archive.py --sources "$RUNNER_TEMP/old-originals" "$RUNNER_TEMP/new-originals" --packages "$RUNNER_TEMP/old-photos" "$RUNNER_TEMP/new-photos" --receipt "$RUNNER_TEMP/archive-receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-studio-seven-archive-receipt
+          path: ${{ runner.temp }}/archive-receipt.json
+          if-no-files-found: error
+          retention-days: 7
