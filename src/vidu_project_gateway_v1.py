@@ -290,6 +290,13 @@ def ledger_merge(current, incoming):
     for k, v in incoming.items():
         if k in {"status", "paid_post_count"}:
             continue
+        if k == "artistic_qa" and result.get(k) == "PENDING" and v == "PENDING_MANUAL_OR_VISION_REVIEW":
+            # Current ArtMotion bank adds this precise review-pending refinement
+            # after collecting the raw clip. Neither state is artistic approval.
+            result[k] = v
+            continue
+        if k == "artistic_qa" and result.get(k) == "PENDING_MANUAL_OR_VISION_REVIEW" and v == "PENDING":
+            continue  # stale collection cannot downgrade the pending review state
         if k in result and result[k] not in (None, ""):
             if v not in (None, "") and result[k] != v:
                 raise GateError("LEDGER_FIELD_CONFLICT_HOLD " + k)
