@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Private still extraction: exact R2 input, no publishing, immutable results."""
+import hashlib, json, os, re, tempfile, subprocess, urllib.request, urllib.error, urllib.parse
+from pathlib import Path
+import cv2
+import numpy as np
+from PIL import Image
+
+ROOT="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/"
+PRIVATE="artvision-studio-private"
+VIDEO="video-library-studio"
+PREFIX="image-studio/v1/"
+TOKEN=os.environ.get("ARTVISION_CLOUDFLARE_API_TOKEN","").strip()
+MAX=120*1024*1024
+def digest(b): return hashlib.sha256(b).hexdigest()
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*a,**k): return None
+def req(bucket,path,method="GET",body=None,limit=MAX):
+    url=ROOT+bucket+"/"+path
+    headers={"Authorization":"Bearer "+TOKEN,"User-Agent":"ArtVision-Private-Stills/1.0"}
+    if body is not None: headers["Content-Type"]="application/octet-stream"
+    r=urllib.request.Request(url,method=method,headers=headers,data=body)
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(r,timeout=100) as f:
+            data=f.read(limit+1)
+            if len(data)>limit: raise RuntimeError("size limit")
+            return f.status,data
+    except urllib.error.HTTPError as e: return e.code,b""
+def meta(bucket,path):
+    status,b=req(bucket,path,limit=8*1024*1024)
+    if status!=200: raise RuntimeError("metadata HTTP "+str(status))
+    d=json.loads(b)
+    if not d.get("success"): raise RuntimeError("metadata failed")
+    return d["result"]
+def keypath(k): return "objects/"+urllib.parse.quote(k,safe="/")
+def get(bucket,k,limit=MAX):
+    status,b=req(bucket,keypath(k),limit=limit)
+    if status!=200: raise RuntimeError("read HTTP "+str(status))
+    return b
+def write_verified(k,b):
+    s,old=req(PRIVATE,keypath(k),limit=max(len(b),1024))
+    if s==200:
+        if old!=b: raise RuntimeError("immutable conflict")
+        return False
+    if s!=404: raise RuntimeError("existence HTTP "+str(s))
+    s,_=req(PRIVATE,keypath(k),"PUT",b,limit=1024*1024)
+    if s!=200: raise RuntimeError("upload HTTP "+str(s))
+    if get(PRIVATE,k,limit=len(b))!=b: raise RuntimeError("readback mismatch")
+    return True
+def list_prefix(bucket,p):
+    # First batch is well below REST page limit; fail rather than assume complete.
+    x=meta(bucket,"objects?"+urllib.parse.urlencode({"prefix":p,"per_page":1000}))
+    if not isinstance(x,list) or len(x)>=1000: raise RuntimeError("inventory pagination required")
+    return x
+def dhash(frame):
+    g=cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY)
+    a=cv2.resize(g,(9,8),interpolation=cv2.INTER_AREA)
+    h=0
+    for bit in (a[:,1:]>a[:,:-1]).flat: h=(h<<1)|int(bit)
+    return h
+def near(h,hashes): return any((h^x).bit_count()<=6 for x in hashes)
+def get_frame(cap,t):
+    cap.set(cv2.CAP_PROP_POS_MSEC,t*1000)
+    ok,f=cap.read()
+    return f if ok else None
+def thumb(f): return cv2.resize(f,(96,96),interpolation=cv2.INTER_AREA).astype(np.float32)
+def rank(f):
+    g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY)
+    small=cv2.resize(g,(384,384),interpolation=cv2.INTER_AREA)
+    if small.std()<8 or np.mean(small<5)>.84 or np.mean(small>250)>.84: return -1
+    return float(np.log1p(cv2.Laplacian(small,cv2.CV_32F).var())+.018*small.std())
+def extract(video,hashes,max_stills=7):
+    cap=cv2.VideoCapture(str(video))
+    if not cap.isOpened(): raise RuntimeError("video decode failed")
+    fps=cap.get(cv2.CAP_PROP_FPS); n=cap.get(cv2.CAP_PROP_FRAME_COUNT)
+    if not fps or not n: raise RuntimeError("duration unavailable")
+    dur=n/fps; margin=min(7,max(2,dur*.13)); candidates=[]
+    try:
+        for t in np.arange(margin,max(margin,dur-margin),max(1.0,dur/64)):
+            f=get_frame(cap,float(t)); a=get_frame(cap,float(t)-.25); b=get_frame(cap,float(t)+.25)
+            if f is None or a is None or b is None or min(f.shape[:2])<540: continue
+            drift=max(np.mean(abs(thumb(f)-thumb(a))),np.mean(abs(thumb(f)-thumb(b))))
+            score=rank(f)
+            if score<0 or drift>16: continue
+            candidates.append((score-drift*.035,float(t),dhash(f)))
+        chosen=[]
+        for score,t,h in sorted(candidates,reverse=True):
+            if near(h,hashes) or any(abs(t-z[0])<2 for z in chosen): continue
+            f=get_frame(cap,t)
+            if f is None: continue
+            # Encode native pixels; never add AI detail or upscale.
+            ok,j=cv2.imencode(".jpg",f,[cv2.IMWRITE_JPEG_QUALITY,94])
+            if not ok: continue
+            chosen.append((t,h,j.tobytes(),[int(f.shape[1]),int(f.shape[0])],score));hashes.append(h)
+            if len(chosen)>=max_stills: break
+        return sorted(chosen)
+    finally: cap.release()
+def prior_hashes():
+    hashes=[]
+    for p in (PREFIX+"cc0/",PREFIX+"details/"):
+        for o in list_prefix(PRIVATE,p):
+            k=o["key"]
+            if not k.endswith(".jpg") or "/original-" in k: continue
+            b=get(PRIVATE,k,limit=16*1024*1024)
+            f=cv2.imdecode(np.frombuffer(b,dtype=np.uint8),cv2.IMREAD_COLOR)
+            if f is None: raise RuntimeError("existing jpg unreadable")
+            hashes.append(dhash(f))
+    return hashes
+def main():
+    if not TOKEN: raise RuntimeError("existing secret absent")
+    if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]: raise RuntimeError("privacy not confirmed")
+    plan=json.loads(Path("queue/artvision-photo-extraction-batch-20261202.json").read_text())
+    out=Path("photo-extraction-receipts");out.mkdir(exist_ok=True)
+    hashes=prior_hashes(); receipts=[]
+    with tempfile.TemporaryDirectory() as td:
+        for row in plan["sources"]:
+            receipt={"video":row["key"],"status":"pending","frames":0}
+            try:
+                raw=get(row["bucket"],row["key"])
+                source_sha=digest(raw)
+                if len(raw)!=row["bytes"] or (row.get("sha256") and row["sha256"]!=source_sha): raise RuntimeError("source integrity")
+                slug=re.sub(r"[^a-z0-9-]+","-",row["id"].lower()).strip("-")
+                if not slug: raise RuntimeError("source ID")
+                index=PREFIX+"details-index/video-"+source_sha+".json"
+                st,old=req(PRIVATE,keypath(index),limit=4*1024*1024)
+                if st==200:
+                    manifest=json.loads(old)
+                    if manifest.get("source_sha256")!=source_sha: raise RuntimeError("existing index conflict")
+                    receipt.update(status="already_indexed",frames=len(manifest["items"]));receipts.append(receipt);continue
+                if st!=404: raise RuntimeError("index HTTP "+str(st))
+                path=Path(td)/"input.mp4";path.write_bytes(raw);del raw
+                results=extract(path,hashes);items=[]
+                for t,h,b,dims,score in results:
+                    sha=digest(b);k=PREFIX+"details/video/"+slug+"/frame-"+sha+".jpg"
+                    write_verified(k,b)
+                    items.append({"id":sha,"key":k,"sha256":sha,"source_sha256":source_sha,"source_video":row["key"],"timestamp_seconds":round(t,3),"accession":"video-"+slug,"artist":row["artist"],"work":row["title"],"title":"Fotogramma "+f"{t:.1f} s","output_dimensions":dims,"role":"album","reason":"Fotogramma reale del video; selezione tecnica preliminare, controllo artistico e scritte da verificare.","license":"REVIEW_PENDING","publish_enabled":False,"state":"HOLD_VISUAL_AND_PUBLICATION_QA","dhash":f"{h:016x}","score":round(score,3)})
+                manifest={"schema":"artvision-video-stills-v1","source_sha256":source_sha,"source_video":row["key"],"items":items,"publish_enabled":False}
+                write_verified(index,json.dumps(manifest,ensure_ascii=False,sort_keys=True).encode())
+                receipt.update(status="indexed",frames=len(items),index=index,source_sha256=source_sha)
+            except Exception as e:
+                receipt.update(status="blocked",error=str(e)[:180])
+            receipts.append(receipt)
+            print(json.dumps(receipt,ensure_ascii=False),flush=True)
+    (out/"report.json").write_text(json.dumps(receipts,indent=2,ensure_ascii=False))
+    if any(x["status"]=="blocked" for x in receipts): raise SystemExit(1)
+if __name__=="__main__": main()
