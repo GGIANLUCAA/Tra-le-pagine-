@@ -1,0 +1,43 @@
+name: Image Studio visual proof seven CC0 works
+on:
+  push:
+    branches: ['image-studio/v1-inventory']
+    paths: ['.github/workflows/image-studio-visual-proof.yml']
+permissions:
+  contents: read
+jobs:
+  visual-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'Pillow>=11,<13' 'requests>=2.32,<3'
+      - name: Read exact archived CC0 photos and print small visual evidence
+        env:
+          IMAGE_R2_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import requests,os,hashlib,io,base64
+          from PIL import Image
+          from urllib.parse import quote
+          s=requests.Session();s.headers['Authorization']='Bearer '+os.environ['IMAGE_R2_TOKEN']
+          base='https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/'
+          h='8d31ff8a76543be47453bf408c7db4349bbe89ea9655cc0648d2f554adaa21a8'
+          def get(key,expected):
+              r=s.get(base+quote(key,safe=''),timeout=60,allow_redirects=False);r.raise_for_status()
+              assert hashlib.sha256(r.content).hexdigest()==expected
+              return r.content
+          import json
+          idx=json.loads(get('image-studio/v1/index/'+h+'.json',h))
+          allowed={'1958.39','1915.721','1945.350','1980.250','1927.1984','1925.802','1929.874'}
+          assert set(m['accession'] for m in idx['items'])==allowed
+          for m in idx['items']:
+              assert m['license']=='CC0' and m['publish_enabled'] is False
+              ref=m['objects']['photo']
+              im=Image.open(io.BytesIO(get(ref['key'],ref['sha256']))).convert('RGB')
+              im.thumbnail((720,720))
+              b=io.BytesIO();im.save(b,'JPEG',quality=78)
+              print('VISUAL_PROOF '+m['accession']+' '+base64.b64encode(b.getvalue()).decode(),flush=True)
+          PY
