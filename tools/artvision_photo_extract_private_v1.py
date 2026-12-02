@@ -84,16 +84,19 @@ def rank(f):
     contrast=float(np.percentile(mobile,90)-np.percentile(mobile,10))
     edge=cv2.Laplacian(mobile,cv2.CV_32F).var()
     return float(np.log1p(cv2.Laplacian(small,cv2.CV_32F).var())+.012*contrast+.18*np.log1p(edge)-12*border_fraction(f))
-def extract(video,hashes,max_stills=30):
-    # Upper safety bound, never a quota: accept zero, two, twenty or more
-    # technically valid and distinct candidates as the source permits.
+def extract(video,hashes,max_stills=None):
+    # No numeric quota for new sources. The optional legacy limit exists only
+    # to reconstruct the exact interrupted historical selection.
     cap=cv2.VideoCapture(str(video))
     if not cap.isOpened(): raise RuntimeError("video decode failed")
     fps=cap.get(cv2.CAP_PROP_FPS); n=cap.get(cv2.CAP_PROP_FRAME_COUNT)
     if not fps or not n: raise RuntimeError("duration unavailable")
     dur=n/fps; margin=min(7,max(2,dur*.13)); candidates=[]
+    # Map visual candidates throughout the clip before exporting any JPEGs.
+    # New sources are sampled by time, not a fixed number of candidates.
+    step=max(1.0,dur/64) if max_stills is not None else 1.0
     try:
-        for t in np.arange(margin,max(margin,dur-margin),max(1.0,dur/64)):
+        for t in np.arange(margin,max(margin,dur-margin),step):
             f=get_frame(cap,float(t)); a=get_frame(cap,float(t)-.25); b=get_frame(cap,float(t)+.25)
             if f is None or a is None or b is None or min(f.shape[:2])<540: continue
             drift=max(np.mean(abs(thumb(f)-thumb(a))),np.mean(abs(thumb(f)-thumb(b))))
@@ -109,7 +112,7 @@ def extract(video,hashes,max_stills=30):
             ok,j=cv2.imencode(".jpg",f,[cv2.IMWRITE_JPEG_QUALITY,94])
             if not ok: continue
             chosen.append((t,h,j.tobytes(),[int(f.shape[1]),int(f.shape[0])],score));hashes.append(h)
-            if len(chosen)>=max_stills: break
+            if max_stills is not None and len(chosen)>=max_stills: break
         return sorted(chosen)
     finally: cap.release()
 def prior_hashes():
@@ -175,9 +178,9 @@ def main():
                 if st!=404: raise RuntimeError("index HTTP "+str(st))
                 path=Path(td)/"input.mp4";path.write_bytes(raw);del raw
                 trial_hashes=list(hashes)
-                # Variable count for new sources: keep every qualifying distinct
-                # candidate up to the safety ceiling; artistic QA remains separate.
-                limit=7 if source_sha in legacy_sources else 30
+                # All qualifying distinct candidates from new sources, no quota.
+                # The legacy selection is reproduced solely to recover its catalog.
+                limit=7 if source_sha in legacy_sources else None
                 results=extract(path,trial_hashes,max_stills=limit);items=[]
                 # Recovery guard: an interrupted job may have written the original JPGs.
                 # Never create a second set for that source if the reproduced selection differs.
