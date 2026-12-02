@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "scope": "Four owner screenshot-selected existing films; private prep only; preserve masters; owner accepts authentic artistic nudity for Bauer",
-  "state": "OWNER_CONDITIONAL_AUTHORIZATION_STILL_HOLD_FINAL_RIGHTS_AND_PLAYBACK",
+  "state": "OWNER_CONDITIONAL_AUTHORIZATION_HOLD_NEW_HISTORICAL_EVIDENCE",
   "items": [
     {
       "work": "Malczewski – The Vicious Circle",
@@ -40,6 +40,15 @@
         "catalogue_1903": {
           "source": "https://onebid.pl/pl/papers/Katalog-wystawy-stu-dziel-Jacka-Malczewskiego-Lwow-kwiecien-maj-1903/Katalog-wystawy-stu-dziel-Jacka-Malczewskiego",
           "finding": "Entry 46 describes and lists the painting; no proven printed image distribution. No new worldwide clearance."
+        },
+        "pre1931_publication_evidence": {
+          "source": "https://sbc.org.pl/Content/4558/PDF/4558.pdf#page=58",
+          "printed_page": 242,
+          "date_inferred": "1925",
+          "finding": "Contemporary Polish arts periodical reports a large reproduction of Bledne kolo in the Brussels newspaper La Nation Belge, January 13 of that year. Context dates the report to 1925. Original Belgian issue not independently viewed; scan screenshot failed. Strong corroboration of Commons explicit US PD designation for exact 5026x3557 reproduction.",
+          "commons": "https://commons.wikimedia.org/wiki/File:Bledne_kolo.jpg",
+          "us_reference": "https://guides.library.cornell.edu/copyright/publicdomain",
+          "assessment": "US underlying work publication concern substantially mitigated; do not infer worldwide certainty or clear voice/music/platform gates."
         }
       },
       "owner_release_authorized_conditionally_today": true,
@@ -111,7 +120,11 @@
       "owner_release_authorized_conditionally_today": true,
       "release_eligible": false,
       "schedule_state": "HOLD",
-      "caption_revision": "Exact Secondhang digital source credited; no false license assertion; release HOLD remains. Old placeholder removed."
+      "caption_revision": "Exact Secondhang digital source credited; no false license assertion; release HOLD remains. Old placeholder removed.",
+      "source_lineage_update": {
+        "candidate": "https://commons.wikimedia.org/wiki/File:William_Holman_Hunt_-_The_Awakening_Conscience_-_Google_Art_Project.jpg",
+        "finding": "Original Google Art Project image aspect ratio is consistent with exact Secondhang derivative; does not establish source chain or resolve museum rights."
+      }
     },
     {
       "work": "Piero di Cosimo – The Discovery of Honey",
@@ -165,7 +178,11 @@
       "owner_release_authorized_conditionally_today": true,
       "release_eligible": false,
       "schedule_state": "HOLD",
-      "caption_revision": "Exact Secondhang digital source credited; no false license assertion; release HOLD remains. Old placeholder removed."
+      "caption_revision": "Exact Secondhang digital source credited; no false license assertion; release HOLD remains. Old placeholder removed.",
+      "source_lineage_update": {
+        "candidate": "https://commons.wikimedia.org/wiki/File:Piero_di_Cosimo_-_Bacco_scoperto_miele.jpg",
+        "finding": "2000x1188 museum-linked Wikimedia image aspect ratio is consistent with exact Secondhang derivative; embedded Bridgeman non-editorial permission claim remains unresolved."
+      }
     },
     {
       "work": "Bauer – Forests of Enchantment",
@@ -199,7 +216,11 @@
       },
       "owner_release_authorized_conditionally_today": true,
       "release_eligible": false,
-      "schedule_state": "HOLD"
+      "schedule_state": "HOLD",
+      "portrait_revision_evidence": {
+        "source": "https://commons.wikimedia.org/wiki/File:John_Bauer_self-portrait_1908.jpg",
+        "finding": "Production manifest records 794106-byte 799x900 source, consistent with current 775 KiB revision dated 2014-09-06. Revision comment explicitly mentions Photoshop color adjustment using a copyrighted picture as reference; Commons US PD tag incomplete. Exact SHA not reacquired; review remains HOLD. Do not remake entire video."
+      }
     }
   ],
   "subtitle_note": "Hunt and Piero: original provider character timing, exact normalized script match, Italian-English paired phrase cues, 43 total, <=2 lines. Malczewski retains ASR chapter-anchor draft; no new voice generated. Human full viewing/listening remains pending.",
@@ -234,6 +255,6 @@
       "Bauer credits reconciled but exact portrait and territorial evidence pending."
     ],
     "no_platform_writes": true,
-    "latest": "Updated cover, exact source credits, paid plan API read. No full playback attestation, native copyright, or final rights clearance. No uploads, schedule or publication."
+    "latest": "2026-12-02 16:51 Europe/Rome: four local review MP4 SHA256 values match exact registered versions; ZIP CRC verified on available review kits; Zernio readback 11 published, no new matching titles. Additional historical evidence recorded. Full playback and final rights gates incomplete; no Meta writes."
   }
 }
