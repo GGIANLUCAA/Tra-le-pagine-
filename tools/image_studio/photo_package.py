@@ -8,13 +8,13 @@ def sha(path):
 
 def build(source, checkpoint, out):
     items=json.loads(Path(checkpoint).read_text(encoding='utf-8'))['items']
-    if len(items)!=4 or len({i['accession'] for i in items})!=4: raise ValueError('UNEXPECTED_SOURCE_SET')
+    if not 1<=len(items)<=7 or len({i['accession'] for i in items})!=len(items): raise ValueError('UNEXPECTED_SOURCE_SET')
     out=Path(out);out.mkdir(parents=True,exist_ok=False)
     cards=[]; records=[]
     profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB'))
     for i in items:
         a=i['accession']
-        if a not in {'1958.39','1915.721','1945.350','1980.250'} or i['license']!='CC0':raise ValueError('SOURCE_NOT_ALLOWLISTED')
+        if a not in {'1958.39','1915.721','1945.350','1980.250','1927.1984','1925.802','1929.874'} or i['license']!='CC0':raise ValueError('SOURCE_NOT_ALLOWLISTED')
         p=Path(source)/a/'original.jpg'
         source_manifest=json.loads((p.parent/'manifest.json').read_text(encoding='utf-8'))
         if source_manifest['accession']!=a or source_manifest['license']!='CC0' or sha(p)!=i['sha256'] or source_manifest['sha256']!=i['sha256']:raise ValueError('SOURCE_IDENTITY_OR_RIGHTS')
@@ -38,7 +38,7 @@ def build(source, checkpoint, out):
         esc=html.escape
         cards.append(f'<article><img src="{file.name}" alt="{esc(i["title"],quote=True)}" loading="lazy"><h2>{esc(i["title"])} — {esc(i["artist"])}</h2><p>{size[0]} × {size[1]} · CC0 · Da revisionare</p><p><a href="{file.name}" download>Scarica JPEG</a> · <a href="{a}.txt" download>Scarica descrizione</a> · <a href="{esc(i["source"],quote=True)}">Fonte museo</a></p><pre>{esc(cap)}</pre></article>')
     (out/'manifest.json').write_text(json.dumps({'schema':'image-studio-photo-package-v1','publish_enabled':False,'approved':0,'items':records},indent=2,ensure_ascii=False),encoding='utf-8')
-    (out/'index.html').write_text('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VisioneVideo — Image Studio</title><style>body{font:16px system-ui;background:#f6f5f2;color:#292724;margin:0;padding:16px}main{max-width:920px;margin:auto}article{background:white;border:1px solid #ddd7cc;border-radius:12px;padding:14px;margin:18px 0}img{display:block;width:100%;max-height:680px;object-fit:contain;background:#f5f3ee}h2{font-size:19px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55}a{color:#295c78}</style><main><h1>Image Studio — Prima raccolta</h1><p>Quattro riproduzioni museali CC0, senza tagli o scritte. Candidati privi di approvazione editoriale; nessuna pubblicazione Facebook.</p>'+''.join(cards)+'</main></html>',encoding='utf-8')
+    (out/'index.html').write_text('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VisioneVideo — Image Studio</title><style>body{font:16px system-ui;background:#f6f5f2;color:#292724;margin:0;padding:16px}main{max-width:920px;margin:auto}article{background:white;border:1px solid #ddd7cc;border-radius:12px;padding:14px;margin:18px 0}img{display:block;width:100%;max-height:680px;object-fit:contain;background:#f5f3ee}h2{font-size:19px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55}a{color:#295c78}</style><main><h1>Image Studio — Raccolta fotografica</h1><p>Riproduzioni museali CC0, senza tagli o scritte. Candidati privi di approvazione editoriale; nessuna pubblicazione Facebook.</p>'+''.join(cards)+'</main></html>',encoding='utf-8')
     print('PHOTO_PACKAGE',json.dumps(records,ensure_ascii=False))
 
 if __name__=='__main__':
