@@ -81,6 +81,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | File | Tipo | Numero record dichiarati |
 |---|---|---:|
 | [queue/alice_wonderland_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/alice_wonderland_20261028.json) | supporto | n.d. |
+| [queue/artmotion_curated_sources_v2.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artmotion_curated_sources_v2.json) | supporto | n.d. |
 | [queue/artvision-audio-prepublication-batch-20261201-receipts.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-batch-20261201-receipts.json) | supporto | n.d. |
 | [queue/artvision-audio-prepublication-batch2-20261201-receipts.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-batch2-20261201-receipts.json) | supporto | n.d. |
 | [queue/artvision-audio-prepublication-editorial-kit-20261201.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-editorial-kit-20261201.json) | supporto | n.d. |
