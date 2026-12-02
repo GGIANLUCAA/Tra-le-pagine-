@@ -453,7 +453,7 @@
     "source": "Direct GitHub readback and authorized read-only D1 schema/aggregate diagnostic",
     "checks": {
       "vidu_pr_402": "MERGED_CODE_VERIFIED_LIVE_BEHAVIOR_PENDING",
-      "library_pr_403": "DRAFT_NOT_MERGED_MERGEABILITY_FALSE; existing push trigger starts import with unlimited artifact limit and nested recheck; do not merge blindly",
+      "library_pr_403": "MERGED_CODE_VERIFIED; automatic import skipped on merge; live import recovery not verified",
       "periodic_queue": "ENABLED_EMPTY; native owner-dispatch receipt required; no inferred approvals",
       "d1_database": "REACHABLE_VIA_AUTHORIZED_CONNECTOR; schema present; no active page lock at observation",
       "insights": "PERSISTENCE_STALE; dedicated GitHub Actions credential last documented missing; connector access does not prove runner access",
@@ -542,6 +542,17 @@
     "export_sha256": "16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef",
     "d1": "Runner coordinator succeeded; dedicated credential provenance and Insights cron still require verification",
     "next": "Do not resubmit. Verify native publication after slot, post-audit and Insights snapshots. No independent full audio review in this cycle.",
+    "new_paid_calls": 0,
+    "new_meta_writes": 0
+  },
+  "library_merge_reconciliation_20261202": {
+    "pr": 403,
+    "merge_commit": "dcb72471787277ab2e4a284077812c8e58aebaff",
+    "import_run": 46888491992,
+    "import_conclusion": "skipped",
+    "dossier_run": 46888491897,
+    "dossier_conclusion": "success",
+    "next": "Verify bounded live import evidence before closing archive collision blocker; no blind retry",
     "new_paid_calls": 0,
     "new_meta_writes": 0
   }
