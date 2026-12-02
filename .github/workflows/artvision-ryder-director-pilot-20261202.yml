@@ -1,0 +1,62 @@
+name: ArtVision | Ryder private director A-B pilot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-ryder-director-pilot-20261202.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-owner-single-heavy-render
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover existing music and verify artistic pilot scope
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/artvision_ryder_director_pilot_20261202.py
+          gh run download 46087016150 --name visionvideo-audio-review-originals-and-report --dir original_music
+          python - <<'PY'
+          import hashlib,zipfile,json,pathlib
+          p=pathlib.Path('original_music')
+          reports=list(p.rglob('report.json'))
+          if len(reports)==1:
+              report=reports[0]
+              tracks=json.loads(report.read_text())['tracks']
+              track=next(t for t in tracks if t['id']==10)
+              audio=report.parent/track['file']
+              assert hashlib.sha256(audio.read_bytes()).hexdigest()=='803f6d75a235c527326b16e2ea2e7f961bdc144f087b4839975cca40edb46fea'
+              with zipfile.ZipFile('music-originals.zip','w') as z:
+                  z.write(report,'report.json')
+                  z.write(audio,track['file'])
+          else:
+              files=list(p.rglob('*.zip'))
+              valid=[]
+              for f in files:
+                  with zipfile.ZipFile(f) as z:
+                      if 'report.json' in z.namelist():
+                          t=next(x for x in json.loads(z.read('report.json'))['tracks'] if x['id']==10)
+                          assert hashlib.sha256(z.read(t['file'])).hexdigest()=='803f6d75a235c527326b16e2ea2e7f961bdc144f087b4839975cca40edb46fea'
+                          valid.append(f)
+              assert len(valid)==1
+              pathlib.Path('music-originals.zip').write_bytes(valid[0].read_bytes())
+          PY
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet Pillow requests
+      - name: Render exact painting director pilot, no social writes
+        run: python scripts/artvision_ryder_director_pilot_20261202.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RYDER_REGIA_PILOTA_V3_PRIVATE_REVIEW
+          path: ryder-director-pilot/RYDER_REGIA_PILOTA_V3.zip
+          retention-days: 30
+          if-no-files-found: error
