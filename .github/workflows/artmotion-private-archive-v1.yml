@@ -22,6 +22,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
+      BACKFILL_MEADOW: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-meadow-v1]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,8 +36,13 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            SOURCE_RUN=46894487761
-            MODE=read-only
+            if [ "$BACKFILL_MEADOW" = true ]; then
+              SOURCE_RUN=46837123724
+              MODE=create
+            else
+              SOURCE_RUN=46894487761
+              MODE=read-only
+            fi
           else
             MODE=create
           fi
