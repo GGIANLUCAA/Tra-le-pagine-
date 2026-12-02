@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "scope": "Four owner screenshot-selected existing films; private prep only; preserve masters; owner accepts authentic artistic nudity for Bauer",
-  "state": "OWNER_CONDITIONAL_AUTHORIZATION_RECEIVED_ALL_FOUR_RELEASE_HOLD",
+  "state": "OWNER_CONDITIONAL_AUTHORIZATION_STILL_HOLD_FINAL_RIGHTS_AND_PLAYBACK",
   "items": [
     {
       "work": "Malczewski – The Vicious Circle",
@@ -14,7 +14,7 @@
       "original_lufs": -24.44,
       "review_lufs": -17,
       "review_peak_dbtp": -1.6,
-      "kit_sha256": "27b4a45f6731bdd94a24b461d95ada5d16c870fbd9d97abe13b06675eb644e20",
+      "kit_sha256": "a7148834f949090c4bdabce1e89bd7902159ff83219a3f1e57bd9d9ce4b12687",
       "remaining": [
         "full viewing/listening and subtitle sync",
         "voice terms and territorial rights",
@@ -36,17 +36,34 @@
         "google_terms_recheck": {
           "source": "https://ai.google.dev/gemini-api/terms",
           "finding": "General generated-content ownership provision confirmed; paid-only restriction for making API clients available to EEA users must not be conflated with distributing a finished video; specific generation context remains to be reconciled."
+        },
+        "catalogue_1903": {
+          "source": "https://onebid.pl/pl/papers/Katalog-wystawy-stu-dziel-Jacka-Malczewskiego-Lwow-kwiecien-maj-1903/Katalog-wystawy-stu-dziel-Jacka-Malczewskiego",
+          "finding": "Entry 46 describes and lists the painting; no proven printed image distribution. No new worldwide clearance."
         }
       },
       "owner_release_authorized_conditionally_today": true,
       "release_eligible": false,
-      "schedule_state": "HOLD"
+      "schedule_state": "HOLD",
+      "prior_kit_sha256": "27b4a45f6731bdd94a24b461d95ada5d16c870fbd9d97abe13b06675eb644e20",
+      "cover_revision": {
+        "size": [
+          1080,
+          1920
+        ],
+        "sha256": "5bc713843766a33989b25b27e2acdcf37fbc334cb5010d2d686739183efcc9bc",
+        "source_sha256": "0ff83e09be9465a696b8956065f93ddd78f9fb3c1f1e8ebd87b98bc792cad5b9",
+        "source": "historical authentic original",
+        "original_cover_preserved": true,
+        "mp4_unchanged": true,
+        "zip_crc_pass": true
+      }
     },
     {
       "work": "Hunt – The Awakening Conscience",
       "variant": "Critico V370 audio revision",
       "review_sha256": "1c68bca4b5cafd23fa2bdf32436c4573ade219cf5cee97146270e97d97d99793",
-      "kit_sha256": "1dd1b47cbc9e84a11ada44f1b2175aaabf0e7b451a307ba29e1ad8bfb7e866a8",
+      "kit_sha256": "85bc3ea55106d5b9b079badcac5e07ec60c6fcb4c969509287bd730120876c7d",
       "music": "Cylinder Six – Chris Zabriskie CC BY 4.0",
       "remaining": [
         "exact photographic commercial rights",
@@ -54,7 +71,7 @@
         "full listening and final subtitle review",
         "native copyright and release gate"
       ],
-      "prior_kit_sha256": "82fb71ac253324b26939cd0cf508dcea675480d8ed1ca9be1aa22fed2c8f9d11",
+      "prior_kit_sha256": "1dd1b47cbc9e84a11ada44f1b2175aaabf0e7b451a307ba29e1ad8bfb7e866a8",
       "subtitle_alignment": {
         "source_artifact": 14802216923,
         "spoken_script_and_alignment_exact_normalized_text_match": true,
@@ -78,17 +95,28 @@
           "provider_model_publicly_launched_before_generation": true,
           "terms": "https://elevenlabs.io/docs/overview/administration/billing",
           "model": "https://elevenlabs.io/blog/eleven-v4"
+        },
+        "live_readonly_check": {
+          "run": 46891495868,
+          "job": 143496509483,
+          "current_tier": "starter",
+          "current_status": "active",
+          "http_error": 401,
+          "exact_history_hash_match": false,
+          "tts_calls": 0,
+          "interpretation": "Current paid tier corroborated. Voice/history permission unavailable; no retry or clearance asserted."
         }
       },
       "photo_conflict": "https://commons.wikimedia.org/wiki/File:The_Awakening_Conscience_by_William_Holman_Hunt.jpg — Commons marks faithful reproduction PD but notes Tate UK copyright claim; exact Secondhang derivative chain not resolved.",
       "owner_release_authorized_conditionally_today": true,
       "release_eligible": false,
-      "schedule_state": "HOLD"
+      "schedule_state": "HOLD",
+      "caption_revision": "Exact Secondhang digital source credited; no false license assertion; release HOLD remains. Old placeholder removed."
     },
     {
       "work": "Piero di Cosimo – The Discovery of Honey",
       "variant": "Critico V369 audio revision",
-      "kit_sha256": "2606818a316b40f2287931f4d89a2e820594ed91ecb47422ebc2e069dc129b01",
+      "kit_sha256": "71507845387dbbbd8c710cd62e39c1ad4f13b7ce7055299b709a4ad6867c3c13",
       "music": "Cylinder Six – Chris Zabriskie CC BY 4.0",
       "remaining": [
         "exact photographic commercial rights",
@@ -97,7 +125,7 @@
         "native copyright and release gate"
       ],
       "review_sha256": "01fb6791e6d7be1f33fce8a047ff78821d7d518249fc696ae19d62e4c21d72f6",
-      "prior_kit_sha256": "1463edb4f07adc8223b3e22b311832542e2a8e9ac791d46c4927c7f6ea8896d1",
+      "prior_kit_sha256": "2606818a316b40f2287931f4d89a2e820594ed91ecb47422ebc2e069dc129b01",
       "subtitle_alignment": {
         "source_artifact": 14800188777,
         "spoken_script_and_alignment_exact_normalized_text_match": true,
@@ -121,12 +149,23 @@
           "provider_model_publicly_launched_before_generation": true,
           "terms": "https://elevenlabs.io/docs/overview/administration/billing",
           "model": "https://elevenlabs.io/blog/eleven-v4"
+        },
+        "live_readonly_check": {
+          "run": 46891495868,
+          "job": 143496509483,
+          "current_tier": "starter",
+          "current_status": "active",
+          "http_error": 401,
+          "exact_history_hash_match": false,
+          "tts_calls": 0,
+          "interpretation": "Current paid tier corroborated. Voice/history permission unavailable; no retry or clearance asserted."
         }
       },
       "photo_conflict": "https://www.worcesterart.org/about/documents-and-policies/image-licensing/ — museum licensing through Bridgeman; alternate Commons PD photo does not certify exact Secondhang derivative.",
       "owner_release_authorized_conditionally_today": true,
       "release_eligible": false,
-      "schedule_state": "HOLD"
+      "schedule_state": "HOLD",
+      "caption_revision": "Exact Secondhang digital source credited; no false license assertion; release HOLD remains. Old placeholder removed."
     },
     {
       "work": "Bauer – Forests of Enchantment",
@@ -194,6 +233,7 @@
       "Malczewski cover is 720x1280, not preferred native 1080x1920; preserve original and prepare compliant derivative if necessary.",
       "Bauer credits reconciled but exact portrait and territorial evidence pending."
     ],
-    "no_platform_writes": true
+    "no_platform_writes": true,
+    "latest": "Updated cover, exact source credits, paid plan API read. No full playback attestation, native copyright, or final rights clearance. No uploads, schedule or publication."
   }
 }
