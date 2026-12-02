@@ -12,7 +12,7 @@ MAX_BYTES = 25 * 1024 * 1024
 
 
 def fetch(accession, out, session=requests):
-    if accession not in PILOT: raise ValueError('ACCESSION_NOT_ALLOWLISTED')
+    if accession not in PILOT + ('1927.1984','1925.802','1929.874'): raise ValueError('ACCESSION_NOT_ALLOWLISTED')
     r=session.get(API+accession,timeout=30,allow_redirects=False)
     if r.status_code != 200: raise ValueError('METADATA_UNAVAILABLE')
     record=r.json()['data']
