@@ -146,7 +146,7 @@
     "blind_retry": false,
     "raw_chat_storage": false
   },
-  "next": "Two validated fixes already prepared as draft PRs 402 and 403; do not duplicate them. Review current production compatibility and recover existing outputs only. Keep prior unresolved records. No autonomous merge or dispatch.",
+  "next": "Prioritize controlled integration of existing fixes 402 and 403; no redundant pilot. Vidu 31 offline tests; library 11. No autonomous merge or dispatch by scheduled supervisor.",
   "latest_cycle": {
     "previous_blob_sha": "09d49b73adbdade4c2e573eb338ecc93630e068e",
     "observed_through": "2026-12-02T00:15:09Z",
@@ -297,21 +297,22 @@
       "status": "ISOLATED_OFFLINE_REGRESSION_PASS_NOT_DEPLOYED",
       "branch": "fix/vidu-ledger-cas-pilot-20261202",
       "base": "13f3b0d696a01f8be6693d56749f429b0aa73554",
-      "run": 46860543896,
-      "tests": 30,
-      "observed_utc": "2026-12-02T10:22:50Z",
+      "run": 46877164354,
+      "tests": 31,
+      "observed_utc": "2026-12-02T12:02:48Z",
       "scope": "GitHub ledger write reconciliation only; bounded CAS; no provider call in tests",
-      "next": "Review remaining producers, check active workflows and all PR checks before separate production deployment; never reissue generation.",
+      "next": "Use this existing tested PR, not another pilot. Check review/mergeable status and latest main plus active jobs before any separately authorized deployment. Receipt recovery still requires matching request identity, no reissue.",
       "integration": {
         "pr": 402,
         "status": "DRAFT_NOT_MERGED",
-        "checked_main": "2ba3738bdf226f5d0f8d5cd6a8d2348d4f56c667",
+        "checked_main": "9e2ce60f669d3970677de371d881af1eaaca72ea",
         "main_file_unchanged": true,
         "existing_ledger_records_inspected": 19,
         "ledger_records_scope": "Recognized status and recorded task IDs only; not a replay or proof of all producer compatibility",
         "next": "Review active writers and trigger side effects before separate deployment.",
         "compatibility_review": "Found active ArtMotion bank two-stage artistic_qa PENDING -> PENDING_MANUAL_OR_VISION_REVIEW; patched only this exact non-approval transition and its stale reverse; all other conflicts remain blocked.",
-        "head": "ccf0f3753531a1c787b3811a9bf813f6ff036f71"
+        "head": "a24e74db9dcb91e8969fb0924c47f836d337aaf0",
+        "receipt_hardening": "Minimal submission receipt written before ledger update on accepted and ambiguous provider responses; offline test exercises actual generate function with mock provider and ledger failure; no paid POST."
       }
     },
     "library_import_collision": {
