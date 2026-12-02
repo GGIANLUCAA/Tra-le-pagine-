@@ -6,7 +6,7 @@
     "ahinora_hold": 1
   },
   "selected_count": 13,
-  "technical_revisions_this_cycle": 3,
+  "technical_revisions_this_cycle": 4,
   "native_scans_this_cycle": 0,
   "private_r2_staged_this_cycle": 0,
   "published": 0,
@@ -56,7 +56,12 @@
       "native_scan": false,
       "private_r2_stage": false,
       "release_eligible": false,
-      "published": false
+      "published": false,
+      "library": {
+        "library_file_id": "libfile_77831f33f2288191b625a0abfa6bb3ba",
+        "path": "/ArtVision/Turner_Parliament_Fire_audio_V2.mp4",
+        "sha_readback": "PASS"
+      }
     },
     {
       "work": "cole",
@@ -85,7 +90,12 @@
       "native_scan": false,
       "private_r2_stage": false,
       "release_eligible": false,
-      "published": false
+      "published": false,
+      "library": {
+        "library_file_id": "libfile_1f1092aed624819185454db5481a6286",
+        "path": "/ArtVision/Thomas_Cole_Manhood_audio_V2.mp4",
+        "sha_readback": "PASS"
+      }
     },
     {
       "work": "bierstadt",
@@ -114,15 +124,57 @@
       "native_scan": false,
       "private_r2_stage": false,
       "release_eligible": false,
-      "published": false
+      "published": false,
+      "library": {
+        "library_file_id": "libfile_c31ed21d2e388191896d150d6d581795",
+        "path": "/ArtVision/Bierstadt_Last_of_the_Buffalo_audio_V3.mp4",
+        "sha_readback": "PASS"
+      }
     },
     {
       "work": "ryder",
       "title": "The Race Track (Death on a Pale Horse)",
       "source": "queue/artvision_new_series_checkpoint_20261114_ryder_race_track.json",
-      "state": "CANDIDATE_ONLY",
-      "next": "CC0 source documented; live artifact 14104937142 unexpired; inspect exact music before rework",
-      "release_eligible": false
+      "state": "TECH_PASS_PRIVATE_LIBRARY_MP4_AND_ZIP_VERIFIED",
+      "next": "Owner playback, rights and R2 stage before native private scan",
+      "release_eligible": false,
+      "library": {
+        "library_file_id": "libfile_3785b32bbf1081918e0d6a0eb647710d",
+        "path": "/ArtVision/Ryder_The_Race_Track_audio_V2.mp4",
+        "sha_readback": "PASS"
+      },
+      "old_master_sha256": "4745c5f093b35bfef418da78f95424d295783c493f2d0d54784bdb4e92eb8a87",
+      "export_sha256": "293e3ed28b23a56ea898dc54c6d1229c1b4ea238ed21ec7b0c8dfd7673511283",
+      "bytes": 4313929,
+      "seconds": 35.375,
+      "lufs": -15.16,
+      "peak": -2.06,
+      "video_stream_hash": "SHA256=c7ebf35467858b5891c7b96ed0e5f001ec96f1624dc5c1ec566e4ffa9ac74c80",
+      "video_stream_unchanged": true,
+      "full_decode": true,
+      "silence_warnings": [],
+      "music_title": "Untold Stories",
+      "music_artist": "Alexander Nakarada",
+      "music_sha256": "803f6d75a235c527326b16e2ea2e7f961bdc144f087b4839975cca40edb46fea",
+      "music_source": "https://creatorchords.com/music/untold-stories/",
+      "music_archive_track": 10,
+      "music_source_page_sha256": "f6cb464a2def21fdf0a528b2eff14f54edb3cf718428093b49ceb6bc1b26ac8c",
+      "excerpt_start": 15,
+      "license": "CC BY 4.0",
+      "source_artwork": "https://www.clevelandart.org/art/1928.8",
+      "original_artifact_id": 14104937142,
+      "package": {
+        "library_file_id": "libfile_cdc2f26dde688191ac8af4aa0ea4bf0c",
+        "path": "/ArtVision/ArtVision_Ryder_audio_revisione_20261202.zip",
+        "bytes": 4482507,
+        "sha256": "56dd2867845091426dd6bcd986d53edc500edce3a8325089e2da869210b30286",
+        "readback": "PASS",
+        "crc": "PASS"
+      },
+      "full_listening": false,
+      "native_scan": false,
+      "private_r2_stage": false,
+      "published": false
     },
     {
       "work": "vibert",
@@ -211,5 +263,5 @@
     "artifact_id": 15239118495,
     "source_recordings_sha_verified": true
   },
-  "next": "Recover Ryder exact artifact, inspect music; reuse Vibert V2 without rendering. Stage three verified exports in existing private R2, add exact cover and captions, perform owner full playback and rights checks, then private native scans only if approved. Substitute candidates with unresolved rights instead of forcing release."
+  "next": "Four exact revised MP4 available individually in ArtVision Library. Recover existing Vibert V2 without rendering. R2 stage, caption/cover checks, owner playback and rights gates before native scans; no publication."
 }
