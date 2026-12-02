@@ -22,6 +22,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
+      BACKFILL_DANCING_CLASS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-dancing-class-v1]') }}
+      BACKFILL_PREPARING_CLASS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-preparing-class-v1]') }}
       BACKFILL_MEADOW: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-meadow-v1]') }}
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +40,12 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             if [ "$BACKFILL_MEADOW" = true ]; then
               SOURCE_RUN=46837123724
+              MODE=create
+            elif [ "$BACKFILL_PREPARING_CLASS" = true ]; then
+              SOURCE_RUN=46931426098
+              MODE=create
+            elif [ "$BACKFILL_DANCING_CLASS" = true ]; then
+              SOURCE_RUN=46980038435
               MODE=create
             else
               SOURCE_RUN=46894487761
