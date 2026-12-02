@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "scope": "Four owner screenshot-selected existing films; private prep only; preserve masters; owner accepts authentic artistic nudity for Bauer",
-  "state": "4_AUDIO_REVIEW_CANDIDATES_2_PROVIDER_ALIGNED_BILINGUAL_CAPTIONS_NO_PUBLICATION",
+  "state": "4_PRIVATE_REVIEW_CANDIDATES_RIGHTS_EVIDENCE_PROGRESS_NO_PUBLICATION",
   "items": [
     {
       "work": "Malczewski – The Vicious Circle",
@@ -26,7 +26,13 @@
         "photo": "https://commons.wikimedia.org/wiki/File:Bledne_kolo.jpg",
         "finding": "Institution and exact historic source size match; territorial publication-history and voice terms still require release reconciliation.",
         "voice_terms": "https://ai.google.dev/gemini-api/terms",
-        "voice_note": "Google does not claim ownership of original generated content; general terms not a specific clearance."
+        "voice_note": "Google does not claim ownership of original generated content; general terms not a specific clearance.",
+        "historical_reproduction": {
+          "source": "https://zbiory.mnk.pl/pl/wyniki-wyszukiwania/katalog/371769",
+          "museum": "National Museum in Krakow",
+          "date_range": "1900–1915",
+          "finding": "Historical reproduction cataloged; distribution/publication not independently proven."
+        }
       }
     },
     {
@@ -56,7 +62,16 @@
         "quota_limit": 40000,
         "provider": "ElevenLabs",
         "terms": "https://elevenlabs.io/terms-of-use-eu",
-        "finding": "Original quota report and voice hash exist; paid subscription status at generation not conclusively established. Commercial rights require qualifying paid use."
+        "finding": "Paid subscription period corroborated by private receipt. Exact generation-account identity and voice-specific terms remain pending. No private billing details stored.",
+        "paid_period_evidence": {
+          "status": "OWNER_RECEIPT_PRIVATELY_VERIFIED",
+          "plan": "Starter",
+          "covers_generation_date": true,
+          "api_key_account_link_pending": true,
+          "provider_model_publicly_launched_before_generation": true,
+          "terms": "https://elevenlabs.io/docs/overview/administration/billing",
+          "model": "https://elevenlabs.io/blog/eleven-v4"
+        }
       },
       "photo_conflict": "https://commons.wikimedia.org/wiki/File:The_Awakening_Conscience_by_William_Holman_Hunt.jpg — Commons marks faithful reproduction PD but notes Tate UK copyright claim; exact Secondhang derivative chain not resolved."
     },
@@ -87,7 +102,16 @@
         "quota_limit": 40000,
         "provider": "ElevenLabs",
         "terms": "https://elevenlabs.io/terms-of-use-eu",
-        "finding": "Original quota report and voice hash exist; paid subscription status at generation not conclusively established. Commercial rights require qualifying paid use."
+        "finding": "Paid subscription period corroborated by private receipt. Exact generation-account identity and voice-specific terms remain pending. No private billing details stored.",
+        "paid_period_evidence": {
+          "status": "OWNER_RECEIPT_PRIVATELY_VERIFIED",
+          "plan": "Starter",
+          "covers_generation_date": true,
+          "api_key_account_link_pending": true,
+          "provider_model_publicly_launched_before_generation": true,
+          "terms": "https://elevenlabs.io/docs/overview/administration/billing",
+          "model": "https://elevenlabs.io/blog/eleven-v4"
+        }
       },
       "photo_conflict": "https://www.worcesterart.org/about/documents-and-policies/image-licensing/ — museum licensing through Bridgeman; alternate Commons PD photo does not certify exact Secondhang derivative."
     },
@@ -95,7 +119,7 @@
       "work": "Bauer – Forests of Enchantment",
       "variant": "V368 production artifact audio revision",
       "review_sha256": "a2b33815b2e78a9a92114702bfed8952f067a8ad7e4459e1c49ec478ec90ca9f",
-      "kit_sha256": "c31bfd0fd44a0e121ee2fcb89ba941a783d913c5200b2a1b8383f01bbb5e21e6",
+      "kit_sha256": "41a4237681c5801b36f9302434132fb170237e580b9f7cdc6c5ed81af5c3e977",
       "owner_artistic_nudity_accepted": true,
       "android_artifacts_agree": [
         14783776708,
@@ -103,10 +127,25 @@
       ],
       "delivery_registry_discrepancy": true,
       "remaining": [
-        "exact version identity reconciliation",
-        "all source rights and recommendation policy",
-        "full viewing/listening, native copyright"
-      ]
+        "historical delivery distinction retained; use verified production artifact as candidate",
+        "exact source rights including historical portrait revision",
+        "continuous owner viewing/listening and native copyright",
+        "explicit release authorization"
+      ],
+      "prior_kit_sha256": "c31bfd0fd44a0e121ee2fcb89ba941a783d913c5200b2a1b8383f01bbb5e21e6",
+      "version_reconciliation": {
+        "source_artifact": 14783776708,
+        "independent_android_artifact": 14783841540,
+        "fullhd_sha256": "222f6f5a48127238df9bd3a1a4d5d5b7a509980f08865025b1d91bec19581fce",
+        "android_sha256": "cf2a5c05cea4ce6101e8acf6fdb19e8be41ffd8cef8af2a68aa2ad9636fe82f6",
+        "production_manifest_exact_match": true,
+        "encoded_video_unchanged": true,
+        "actual_unique_source_count": 5,
+        "historical_delivery_registry_mismatch_retained": true,
+        "rights_note": "All five source pages located; 2016 Tuvstarr reproduction additionally credited Malmö konstmuseum / Matilda Thulin, CC BY 3.0 per Commons; original provider page inaccessible. Exact historical portrait revision and remaining territorial clearance pending.",
+        "source": "https://commons.wikimedia.org/wiki/File:%C3%84nnu_sitter_Tuvstarr_kvar_och_ser_ner_i_vattnet.jpg",
+        "zip_crc_pass": true
+      }
     }
   ],
   "subtitle_note": "Hunt and Piero: original provider character timing, exact normalized script match, Italian-English paired phrase cues, 43 total, <=2 lines. Malczewski retains ASR chapter-anchor draft; no new voice generated. Human full viewing/listening remains pending.",
