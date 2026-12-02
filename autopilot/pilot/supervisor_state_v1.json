@@ -314,5 +314,60 @@
       "scope": "Fail closed before video transfer for ambiguous normalized names and exact three previously failed private batches; no remote archive confirmation on hold; existing rights gates retained.",
       "next": "Review original package membership and exact per-file identity, then design a recovery plan without promoting private content, overwriting existing files or re-rendering. Compare latest main before deployment."
     }
+  },
+  "production_reconciliation_20261202_0932": {
+    "observed_utc": "2026-12-02T09:32:00Z",
+    "previous_blob_sha": "81137df35eb5bc860c3ea2b965487d4cf8a8f570",
+    "processes": 4,
+    "observations": [
+      {
+        "work": "Ryder V3",
+        "commit": "a9e82497516cd22d65e14e76ead30c708e3c09fc",
+        "run": 46847194881,
+        "job": 143342393118,
+        "artifact": 15586153698,
+        "artifact_unexpired": true,
+        "job_conclusion": "success",
+        "reported_export_sha256": "bb528a2867e682ba863becd8466ae5a3d649bd8e276118bb4705197cfd7d7605",
+        "reported_library_readback": "PASS",
+        "action": "STOP_RENDER_CONTINUA_PRIVATE_REVIEW",
+        "limits": "No independent playback, listening, rights or publication verification"
+      },
+      {
+        "work": "Turner audio repair",
+        "commit": "9267d0025f7a4fcc0152d9dcbe209be6240a24b3",
+        "run": 46751082886,
+        "job": 143014068436,
+        "artifact": 15542816344,
+        "artifact_unexpired": true,
+        "job_conclusion": "success",
+        "reported_audio_gate": "PASS",
+        "reported_private_readback": true,
+        "action": "STOP_AUDIO_RETRY_CONTINUA_REVIEW"
+      },
+      {
+        "work": "private preview and scans",
+        "commit": "00f008664e16879b8cb96618824b907545294e74",
+        "scan_commit": "9267d0025f7a4fcc0152d9dcbe209be6240a24b3",
+        "run": 46770864894,
+        "confirmed_jobs": 7,
+        "unexpired_artifacts": 7,
+        "reported_private_objects": 8,
+        "reported_covers_verified": 4,
+        "reported_anonymous_status": 401,
+        "action": "CONTINUA_COVER_IDENTITY_READONLY_HOLD_RELEASE",
+        "limits": "Owner playback not verified; private scan not license or publication proof"
+      },
+      {
+        "work": "inventory",
+        "commit": "23009dc0f043f003ba5aa891b676f7f0d091de89",
+        "reported_unavailable": 11,
+        "reported_site_entries": 568,
+        "action": "CONTINUA_IDENTIFY_UNAVAILABLE_NO_RENDER"
+      }
+    ],
+    "limits": "Commit diffs and specific run metadata checked; general workflow listing unavailable. Media and private readback reported by versioned records, not independently downloaded. Prior provider attempts and technical fixes preserved.",
+    "new_paid_calls": 0,
+    "publication": false
   }
 }
