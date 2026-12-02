@@ -5,7 +5,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/artmotion-half-hour-bank-20261202.yml']
+    paths:
+      - '.github/workflows/artmotion-half-hour-bank-20261202.yml'
+      - 'queue/artmotion_curated_sources_v2.json'
 permissions:
   contents: write
   actions: read
