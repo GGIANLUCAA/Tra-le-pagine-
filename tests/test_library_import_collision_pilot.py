@@ -47,6 +47,12 @@ class ArchiveGuard(unittest.TestCase):
         segment=loop[loop.index("if collision:"):loop.index("downloaded+=1")]
         self.assertIn("continue",segment)
         self.assertNotIn("cf(",segment)
+    def test_install_only_gate_keeps_ordinary_schedule(self):
+        gates=[line.strip() for line in yaml.splitlines() if line.startswith("    if:")]
+        self.assertIn("github.event_name != 'push' || !contains(github.event.head_commit.message, '[library-guard-install-only]')",gates[0])
+        self.assertIn("cron: '17 * * * *'",yaml)
+        self.assertIn("github.event_name == 'push' && contains(github.event.head_commit.message, '[targeted-backfill-20261104]')",gates[1])
+        self.assertIn("github.event_name == 'push' && contains(github.event.head_commit.message, 'deliver five verified V368 MP4 directly')",gates[2])
     def test_existing_rights_gate_remains(self):
         self.assertIn("blocked=explicit_archive_block_reason(outer,a['name'])",script)
         self.assertIn("approved,why=publication_gate(z,videos)",script)
