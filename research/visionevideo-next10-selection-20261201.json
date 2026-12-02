@@ -941,5 +941,105 @@
       }
     ],
     "next": "Explicit authorization for exact works and still-future slots; fresh native duplicate/calendar reconciliation, exact release bundle and final upload gates. Earlier 09:00 slot on Dec 2 elapsed; propose 12:00 if still within scheduling horizon, never silently reschedule missed slots."
+  },
+  "owner_preview_delivery": {
+    "date": "2026-12-02",
+    "state": "EIGHT_EXACT_PRIVATE_VIDEO_OBJECTS_VERIFIED_AUTHENTICATED_PLAYBACK_OWNER_PENDING",
+    "site": "https://artvision-control-preview.600led.workers.dev/studio",
+    "scope": "Owner-only preview. Existing authenticated studio template media routes used as isolated review aliases; no changes to public site, public catalog, studio template catalog, worker code, permissions or publication state. Public /watch/ remains fail closed.",
+    "anonymous_readback": "HTTP 401 for all eight exact routes",
+    "owner_playback_verified": false,
+    "meta_writes": 0,
+    "public_writes": 0,
+    "items": [
+      {
+        "work": "monet",
+        "title": "The Red Kerchief",
+        "sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab",
+        "private_bytes_verified": true,
+        "route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewmonet/video",
+        "cover_sha256": "0fa7983fba1c10dea93ac23015d77036bffec7ce429f2c139077523c8f905915",
+        "cover_verified": true,
+        "cover_route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewmonet/cover",
+        "publication_authorized": false
+      },
+      {
+        "work": "breton",
+        "title": "The Tired Gleaner",
+        "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
+        "private_bytes_verified": true,
+        "route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewbreton/video",
+        "cover_sha256": "9bad3f8c675a9b4f13c36946f0c08823449f3f35886329a10ae15fdf9f515a6a",
+        "cover_verified": true,
+        "cover_route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewbreton/cover",
+        "publication_authorized": false
+      },
+      {
+        "work": "bresdin",
+        "title": "The Enchanted House",
+        "sha256": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142",
+        "private_bytes_verified": true,
+        "route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewbresdin/video",
+        "cover_sha256": "9e8f5ac79722f8d01700a1b84376da24b15eb24b0041dfb0d3f6267014d362ff",
+        "cover_verified": false,
+        "cover_route": null,
+        "publication_authorized": false
+      },
+      {
+        "work": "couture",
+        "title": "Pierrot in Criminal Court",
+        "sha256": "16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef",
+        "private_bytes_verified": true,
+        "route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewcouture/video",
+        "cover_sha256": "50f806dbcfc7463f4a14ea2c4a9ac9ab9c8c5988a8f071eae890d1a0504cb446",
+        "cover_verified": false,
+        "cover_route": null,
+        "publication_authorized": false
+      },
+      {
+        "work": "eakins",
+        "title": "The Biglin Brothers Turning the Stake",
+        "sha256": "4a4a005e24e59ba0208e95b672535ff357c81741609eddfae7323ca64577df1c",
+        "private_bytes_verified": true,
+        "route": "https://artvision-control-preview.600led.workers.dev/api/templates/revieweakins/video",
+        "cover_sha256": "eb84fadb9c87591a101261d2e8c8b6f65c08e34971d0d8e228e9065bba43e1ea",
+        "cover_verified": true,
+        "cover_route": "https://artvision-control-preview.600led.workers.dev/api/templates/revieweakins/cover",
+        "publication_authorized": false
+      },
+      {
+        "work": "tanner",
+        "title": "Between Light and Silence",
+        "sha256": "bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2",
+        "private_bytes_verified": true,
+        "route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewtanner/video",
+        "cover_sha256": "ebfdfe5d664f5219e44540ccede7d6867e2f41f59137488d1eb8c3bd311395e4",
+        "cover_verified": false,
+        "cover_route": null,
+        "publication_authorized": false
+      },
+      {
+        "work": "puvis",
+        "title": "The Poor Fisherman",
+        "sha256": "6c67530ea8bcfcfe8f18d4f33f5ab0754f9c6a36ced250b5cefe5257a821bae0",
+        "private_bytes_verified": true,
+        "route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewpuvis/video",
+        "cover_sha256": "bc4d64bceed9662567c9b7fc71375c2aab32980ce90a9b9da4f521f746e444d7",
+        "cover_verified": false,
+        "cover_route": null,
+        "publication_authorized": false
+      },
+      {
+        "work": "daumier",
+        "title": "The Nightmare",
+        "sha256": "35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676",
+        "private_bytes_verified": true,
+        "route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewdaumier/video",
+        "cover_sha256": "4370da4acdb89e9e92b75fd062a47445410455eb16e8a84e1dab57072fb6102f",
+        "cover_verified": true,
+        "cover_route": "https://artvision-control-preview.600led.workers.dev/api/templates/reviewdaumier/cover",
+        "publication_authorized": false
+      }
+    ]
   }
 }
