@@ -1,0 +1,49 @@
+{
+  "schema": "photo-editorial-calibration-v1",
+  "review_method": "Direct visual inspection of five actual stored JPEGs by assistant, no performance data, provisional classifications",
+  "reviewed": 5,
+  "hero_candidates": 2,
+  "remaining_unreviewed": 30,
+  "items": [
+    {
+      "film": "bocklin",
+      "sha256": "0cb28ec9e47028a522f3e59f508c5fc290f95bac7d19c5dbcfc5fbf828dd244c",
+      "role": "reserve",
+      "reason": "Paesaggio con cielo predominante, soggetti piccoli, banda nera in alto e linea verticale della riproduzione. Non candidato Hero.",
+      "publication_approved": false
+    },
+    {
+      "film": "burnejones",
+      "sha256": "1d7ddb6a000991d6114773e77f80346b6fb8a8f693d0d32956ae05dfa70f2999",
+      "role": "hero",
+      "reason": "Tre volti, sguardo frontale e decorazione finissima; composizione autonoma forte. Verificare ritaglio 4:5 e titolo dell'opera.",
+      "publication_approved": false
+    },
+    {
+      "film": "khnopff",
+      "sha256": "1adbe69f901a73dc026633eb3f4a2ab6c84b216fbbfd359f5494018d5400b264",
+      "role": "reserve",
+      "reason": "Profilo delicato ma ampio margine di carta e segni deboli a dimensione mobile; cercare un taglio più significativo.",
+      "publication_approved": false
+    },
+    {
+      "film": "lafarge",
+      "sha256": "425884ac8a469ab6feb57964b2fe6cd0cbb67a5a78dc21c18fa2b35f21387ca3",
+      "role": "hero",
+      "reason": "Figura intera incorniciata dalla vetrata, gesto leggibile e contrasti cromatici ricchi; mantenere struttura originale.",
+      "publication_approved": false
+    },
+    {
+      "film": "vedder",
+      "sha256": "1459e544677dd8b8628b57d1e9ccedd83e5c5388f7846c36a97b97657484448d",
+      "role": "reserve",
+      "reason": "Gesto interessante ma bande nere sopra e sotto e margine di supporto; ritaglio da rivedere, non eliminare annotazione originale senza motivazione.",
+      "publication_approved": false
+    }
+  ],
+  "rules": {
+    "social_impact": "No inferred engagement probability; judge visual impact, narrative, mobile readability, composition and originality separately",
+    "technical": "Reject artificial bars and overlay; preserve intrinsic artwork frames and handwriting; distinguish dark style from clipping",
+    "api": "Reuse src/ai_director_external_apis_v1.py only under its existing cost/legal gate; no unverified fallback; use direct visual inspection if blocked"
+  }
+}
