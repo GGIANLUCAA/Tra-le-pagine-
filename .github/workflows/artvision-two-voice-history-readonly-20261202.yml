@@ -1,0 +1,66 @@
+name: ArtVision two existing voices rights evidence
+on:
+  push:
+    branches: ['feature/malczewski-exact-media-recovery-20261202']
+    paths: ['.github/workflows/artvision-two-voice-history-readonly-20261202.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - name: Read existing voice history and compare two recorded hashes only
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.parse,urllib.error,os,json,datetime,hashlib
+          key=os.environ.get('ELEVENLABS_API_KEY')
+          if not key: raise SystemExit('MISSING_KEY')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          base='https://api.elevenlabs.io'
+          vid='tkjyl8Joo8r3RALgNJDV'
+          def get(path,limit=12000000,raw=False):
+              with opener.open(urllib.request.Request(base+path,headers={'xi-api-key':key}),timeout=20) as r:
+                  b=r.read(limit+1)
+              if len(b)>limit: raise ValueError('LIMIT')
+              return b if raw else json.loads(b)
+          expected={'piero':'f5e68835232a5182ec6996528d5e511d94e9ae2fb96db00ae71e3af4414e7209','hunt':'bdd24a465ad6447531448b5627351319250ca227163cf88f97570a12a58d5659'}
+          out={'matched':{},'reads_only':True,'tts_calls':0}
+          try:
+              sub=get('/v1/user/subscription')
+              out['current_tier']=sub.get('tier')
+              out['current_status']=sub.get('status')
+              voice=get('/v1/voices/'+vid)
+              out['voice_category']=voice.get('category')
+              out['voice_disabled']=bool(voice.get('disable_at_unix'))
+              sharing=voice.get('sharing') or {}
+              out['voice_sharing_status']=sharing.get('status')
+              cursor=None
+              checked=0
+              for _ in range(5):
+                  args={'page_size':100,'voice_id':vid}
+                  if cursor: args['start_after_history_item_id']=cursor
+                  page=get('/v1/history?'+urllib.parse.urlencode(args))
+                  rows=page.get('history',[])
+                  for h in rows:
+                      d=datetime.datetime.fromtimestamp(h.get('date_unix',0),datetime.timezone.utc).date().isoformat()
+                      if d not in ('2026-11-22','2026-11-23','2026-11-24'): continue
+                      if h.get('voice_id')!=vid or checked>=25:continue
+                      checked+=1
+                      audio=get('/v1/history/'+urllib.parse.quote(h['history_item_id'],safe='')+'/audio',raw=True)
+                      sha=hashlib.sha256(audio).hexdigest()
+                      for name,want in expected.items():
+                          if sha==want:out['matched'][name]={'sha256':sha,'utc_date':d,'voice_id_matches':True,'model':h.get('model_id')}
+                  if len(out['matched'])==2 or checked>=25 or not page.get('has_more'):break
+                  cursor=page.get('last_history_item_id')
+                  if not cursor:break
+              out['target_date_audio_checked']=checked
+          except urllib.error.HTTPError as e: out['error_http']=e.code
+          except Exception as e: out['error_type']=type(e).__name__
+          print('VOICE_RIGHTS_EVIDENCE',json.dumps(out))
+          PY
