@@ -28,18 +28,6 @@ jobs:
       - run: |
           python -m pip install pillow numpy imageio-ffmpeg
           python -m unittest discover -s tests -p test_vidu_project_gateway_v1.py
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 46770454800
-          name: ARTMOTION_RENOIR_MUSIC_SOURCE_PREFLIGHT
-          path: originals/renoir
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 46703866227
-          name: ARTMOTION_DEGAS_SOURCE_PREFLIGHT
-          path: originals/degas
       - name: Produce at most one reviewed-source candidate per cycle
         run: |
           python -u - <<'PY'
@@ -51,44 +39,61 @@ jobs:
           root=pathlib.Path('output/artmotion_bank');root.mkdir(parents=True,exist_ok=True)
           def sha(b):return hashlib.sha256(b).hexdigest()
           def dump(p,d):p.write_text(json.dumps(d,indent=2,sort_keys=True))
-          # Curated source queue, finite; do not generate blindly from unreviewed sources.
-          # Separate families, no automatic final artistic approval.
-          queue=[
-            ('renoir-meadow-v1','renoir',437434,'In the Meadow','ee9941d7b9af2147441eb457a70b7e6248582cfc41c6dff866f545e20f02491c',(420,18,2490,3698),'renoir-outdoor-life-v1','Two seated companions share a quiet but visibly living afternoon. One turns her upper body toward the other and leans closer to the flowers; the other responds with a warm glance and shifts her posture. Their hair and dresses sway in a light breeze, foliage ripples in depth. Soft luminous Renoir oil strokes remain visible throughout a continuous gentle movement. A beautiful living impressionist painting.'),
-            ('degas-lesson-v1','degas',436132,'The Dance Lesson','dd3af064d9c406efa2c5c57454e7dbff4d8ca7a12a1a2e674dc34dce2f6a6acc',(580,0,2658,3695),'degas-rehearsal-v1','Degas original painting awakens into a graceful ballet lesson. The dancer shifts her weight and performs a controlled practice step at the barre, her skirt following naturally. The violinist plays a flowing bow stroke in response. Their actions share a rhythm. Preserve the expressive oil pigment, warm interior colors and soft painted outlines. One continuous graceful rehearsal moment.'),
-            ('degas-barre-v1','degas',436139,'Dancers Practicing at the Barre','92001b07459a858e237864413104a8ad1661dd1266c2fa77a24130195ba1b30f',(1460,0,3426,3496),'degas-rehearsal-v1','Degas original ballet rehearsal painting awakens. The visible dancers practice a graceful coordinated exercise at the barre, naturally shifting their weight, bending and extending in rhythm as their skirts respond to the motion. Maintain the warm studio atmosphere and the original painterly surface. A continuous expressive living painting, with restrained camera movement.'),
-            ('degas-onstage-v1','degas',436134,'Dancer Onstage','9cc4df39ace0ecb09374078893bf949597d1e6ed2539959526181dab15573f38',(800,25,2465,2985),'degas-rehearsal-v1','Degas original stage painting comes alive in a graceful ballet phrase. The central dancer transfers her weight and flows through a poised dance step, arms and skirt naturally following the movement. Painted stage scenery stays coherent and the scene retains the vivid pastel and pigment marks. Fluid elegant movement, one continuous painterly scene.')
-          ]
+          # Independent queue, checked at each run; preserve stable ledger IDs.
+          config=json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())
+          assert config['schema_version']==2
+          queue=config['entries']
+          assert len({r['key'] for r in queue})==len(queue)
+          assert len({r['object_id'] for r in queue})==len(queue)
+          assert len({r['original_sha256'] for r in queue})==len(queue)
           ff=imageio_ffmpeg.get_ffmpeg_exe()
           assert pathlib.Path('docs/ARTMOTION_VIDU_OWNER_MANDATE_20261201.md').is_file()
           assert pathlib.Path('docs/ARTMOTION_FIDELITY_OVERRIDE_20261201.md').is_file()
-          selected=None
-          for key,family,oid,title,source_sha,box,group,prompt in queue:
+          assert pathlib.Path('docs/ARTMOTION_AUTONOMOUS_SOCIAL_PRODUCTION_V2_20261202.md').is_file()
+          available=[]
+          # Audit all known requests before choosing; never skip unresolved paid work.
+          for row in queue:
+              key=row['key']
+              assert re.fullmatch(r'[a-z0-9-]{1,60}',key)
               rid='artmotion-bank-'+key
               try:
                   current,_=g.ledger_read(rid)
               except Exception as e:
                   if '404' not in str(e):raise
-                  selected=(key,family,oid,title,source_sha,box,group,prompt,rid)
-                  break
+                  if row.get('status')=='SOURCE_READY' and row.get('source_review')=='VISUAL_REVIEWED':
+                      available.append(row)
+                  continue
               if current.get('status') not in ('video_collected','failed','cancelled'):
                   raise SystemExit('HOLD_UNRESOLVED_PRIOR_REQUEST_'+key)
               print('ALREADY_ATTEMPTED',key,current.get('status'))
-          if selected is None:
-              dump(root/'QUEUE_STATUS.json',{'status':'QUEUE_EXHAUSTED_NEEDS_CURATED_REFILL','paid_posts':0})
+          dump(root/'QUEUE_STATUS.json',{'status':'REFILL_NEEDED' if len(available)<config['refill_below'] else 'SOURCE_QUEUE_READY','ready_sources':len(available),'refill_target':config['target_ready']})
+          print('SOURCE_QUEUE_READY_COUNT',len(available))
+          if not available:
               print('QUEUE_EXHAUSTED_NEEDS_CURATED_REFILL')
               raise SystemExit(0)
-          key,family,oid,title,source_sha,box,group,prompt,rid=selected
-          folder=pathlib.Path('originals')/family
-          manifest=json.loads((folder/('INDEX.json' if family=='renoir' else 'sources.json')).read_text())
+          row=available[0]
+          key=row['key'];family=row['artist'];oid=row['object_id'];title=row['title'];source_sha=row['original_sha256'];box=tuple(row['crop_box']);group=row['family_id'];prompt=row['prompt'];rid='artmotion-bank-'+key
+          assert re.fullmatch(r'[a-z0-9-]{1,60}',family)
+          assert re.fullmatch(r'[a-f0-9]{64}',source_sha)
+          assert type(oid) is int and len(box)==4 and all(type(x) is int for x in box)
+          assert len(row['neighbor_candidates'])>=2 and row['role'] and prompt
+          pack=row['source_pack']
+          assert type(pack['run_id']) is int and pack['run_id']>0
+          assert re.fullmatch(r'[A-Z0-9_]{1,100}',pack['artifact_name'])
+          assert re.fullmatch(r'[A-Za-z0-9_-]+\.json',pack['manifest'])
+          assert re.fullmatch(r'[A-Za-z0-9_-]+\.jpg',pack['filename'])
+          folder=pathlib.Path('originals')/family;folder.mkdir(parents=True,exist_ok=True)
+          subprocess.run(['gh','run','download',str(pack['run_id']),'--repo','GGIANLUCAA/Tra-le-pagine-','--name',pack['artifact_name'],'--dir',str(folder)],check=True,timeout=180)
+          manifest=json.loads((folder/pack['manifest']).read_text())
           entry=next(r for r in manifest if r['id']==oid)
-          assert entry['sha256']==source_sha and 'public domain' in entry['rights'].lower()
-          p=folder/(str(oid)+('.jpg' if family=='renoir' else '_original.jpg'))
+          assert entry['title']==title and entry['sha256']==source_sha and 'public domain' in entry['rights'].lower()
+          p=folder/pack['filename']
           assert sha(p.read_bytes())==source_sha
           im=Image.open(p).convert('RGB');assert 0<=box[0]<box[2]<=im.width and 0<=box[1]<box[3]<=im.height
+          assert abs((box[2]-box[0])/(box[3]-box[1])-720/1280)<0.002
           im.crop(box).resize((720,1280),Image.Resampling.LANCZOS).save(root/'SOURCE.jpg',quality=97,subsampling=0)
           b=(root/'SOURCE.jpg').read_bytes();assert 10000<=len(b)<9500000
-          plan={'key':key,'title':title,'family_id':group,'source_url':entry.get('source_url') or entry.get('source'),'rights':entry['rights'],'original_sha256':source_sha,'crop_sha256':sha(b),'crop_box':box,'model':'viduq2-pro-fast','duration':5,'resolution':'720p','max_credits':16,'prompt':prompt,'audio':False,'benchmark':'OWNER_APPROVED_Bougival_V2','authentic_still_seconds':1.5,'status':'ARTISTIC_REVIEW_PENDING','authorization':'standing_prepaid_artmotion_owner_20261201'}
+          plan={'key':key,'title':title,'family_id':group,'role':row['role'],'neighbor_candidates':row['neighbor_candidates'],'source_pack':pack,'source_url':entry.get('source_url') or entry.get('source'),'rights':entry['rights'],'original_sha256':source_sha,'crop_sha256':sha(b),'crop_box':box,'model':'viduq2-pro-fast','duration':5,'resolution':'720p','max_credits':16,'prompt':prompt,'audio':False,'benchmark':'OWNER_APPROVED_Bougival_V2','authentic_still_seconds':1.5,'status':'ARTISTIC_REVIEW_PENDING','authorization':'standing_prepaid_artmotion_owner_20261201'}
           dump(root/'PLAN.json',plan)
           fp=sha(json.dumps(plan,sort_keys=True).encode())
           if not any(r['type']=='metered' and r['remaining']>=16 for r in g.credit_rows()):raise SystemExit('HOLD_PREPAID_BALANCE')
@@ -169,6 +174,8 @@ jobs:
           persist()
           dump(root/'RESULT.json',ledger)
           print('BANK_COLLECTED',key,ledger['original_sha256'],ledger.get('preview_status'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:
+              summary.write('## ArtMotion candidate collected\\n\\n'+title+' — artistic review pending. Raw, source, receipt, contact sheet and preview (if alignment passes) are in the run artifact. No publication.\\n')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
