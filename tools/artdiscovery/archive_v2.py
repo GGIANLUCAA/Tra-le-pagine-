@@ -1,0 +1,196 @@
+"""ArtDiscovery V2: bounded discovery, persistent catalog, optional private previews."""
+import argparse
+import hashlib
+import io
+import json
+import math
+import sqlite3
+import time
+from pathlib import Path
+from collections import defaultdict, deque
+
+import pilot
+
+def met(term, page, limit):
+    root="https://collectionapi.metmuseum.org/public/collection"
+    data=pilot.api(root+"/v1.1/search", {"q":term,"hasImages":"true",
+                   "medium":"Paintings","offset":(page-1)*limit,"limit":limit})
+    for key in data.get("objectIDs") or []:
+        time.sleep(0.2)
+        try:
+            x=json.loads(pilot.fetch(root+"/v1/objects/"+str(int(key)), 5_000_000))
+        except Exception as e:
+            # Individual object errors are not a reason to drop the remaining page.
+            print("MET_OBJECT_ERROR",key,type(e).__name__)
+            continue
+        url=x.get("primaryImageSmall") or x.get("primaryImage")
+        allowed=x.get("isPublicDomain") is True
+        yield {"id":"met:"+str(key),"title":x.get("title"),"artist":x.get("artistDisplayName"),
+               "date":x.get("objectDate"),"source":"MET","source_url":x.get("objectURL"),
+               "image_url":url,"download_allowed":allowed and bool(url),
+               "rights_evidence":"MET Open Access isPublicDomain=true" if allowed else None,
+               "original_url":x.get("primaryImage")}
+
+SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met}
+WEIGHTS="https://raw.githubusercontent.com/LAION-AI/aesthetic-predictor/main/sa_0_4_vit_b_32_linear.pth"
+
+class AestheticVision(pilot.Vision):
+    def __init__(self):
+        super().__init__()
+        torch=self.torch
+        self.head=torch.nn.Linear(512,1)
+        raw=pilot.fetch(WEIGHTS,1_000_000)
+        self.weights_sha256=hashlib.sha256(raw).hexdigest()
+        self.head.load_state_dict(torch.load(io.BytesIO(raw),map_location="cpu",weights_only=True))
+        self.head.eval()
+    def analyze(self,img):
+        result=super().analyze(img)
+        t=self.torch
+        pixels=self.processor(images=img,return_tensors="pt")["pixel_values"]
+        with t.no_grad():
+            embedding=self.model.visual_projection(self.model.vision_model(pixel_values=pixels).pooler_output)
+            embedding=t.nn.functional.normalize(embedding,dim=-1)
+            score=float(self.head(embedding).item())
+        if not math.isfinite(score):
+            raise ValueError("nonfinite aesthetic score")
+        result.update(aesthetic_raw=round(score,4),aesthetic_model="LAION linear V1 / CLIP B32",
+                      aesthetic_weights_sha256=self.weights_sha256,
+                      aesthetic_status="UNCALIBRATED_ART_DOMAIN",
+                      analysis_status="VISUAL_V2_UNCALIBRATED")
+        return result
+
+class Catalog:
+    def __init__(self, path):
+        path.parent.mkdir(parents=True,exist_ok=True)
+        self.db=sqlite3.connect(path)
+        self.db.execute("CREATE TABLE IF NOT EXISTS works(id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+        self.db.commit()
+    def get(self,key):
+        row=self.db.execute("SELECT payload FROM works WHERE id=?",(key,)).fetchone()
+        return json.loads(row[0]) if row else None
+    def put(self,row):
+        self.db.execute("INSERT INTO works VALUES(?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",
+                        (row["id"],json.dumps(row,ensure_ascii=False,allow_nan=False)))
+        self.db.commit()
+    def all(self):
+        return [json.loads(r[0]) for r in self.db.execute("SELECT payload FROM works ORDER BY id")]
+    def ingest(self,rows):
+        for row in rows:
+            old=self.get(row["id"])
+            if old:
+                queries={json.dumps(q,sort_keys=True):q for q in old.get("discovery_queries",[])+row["discovery_queries"]}
+                # Preserve analysis only while the same source image and permission remain.
+                if (old.get("image_url"),old.get("download_allowed"))==(row.get("image_url"),row.get("download_allowed")):
+                    row={**row,**old}
+                row["discovery_queries"]=list(queries.values())
+            self.put(row)
+    def close(self):
+        self.db.close()
+
+def balanced(rows):
+    groups=defaultdict(deque)
+    for row in rows:
+        queries=row.get("discovery_queries") or [{"genre":"unknown"}]
+        key=(queries[0]["genre"],row.get("source","unknown"))
+        groups[key].append(row)
+    while groups:
+        for key in list(groups):
+            yield groups[key].popleft()
+            if not groups[key]: del groups[key]
+
+def run_analysis(catalog,vision,budget,preview_dir=None):
+    from PIL import Image,ImageOps
+    Image.MAX_IMAGE_PIXELS=25_000_000
+    rows=catalog.all()
+    seen=[(r["id"],int(r["ahash"],16),r["ratio"]) for r in rows
+          if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED" and "ahash" in r]
+    attempts=0
+    for row in balanced(rows):
+        if not row.get("download_allowed"):
+            if row.get("analysis_status")!="REFERENCE_ONLY":
+                row["analysis_status"]="REFERENCE_ONLY"; catalog.put(row)
+            continue
+        if row.get("analysis_status") in ("VISUAL_V2_UNCALIBRATED","POSSIBLE_DUPLICATE"):
+            continue
+        if attempts>=budget: continue
+        attempts+=1
+        try:
+            raw=pilot.fetch(row["image_url"])
+            digest=hashlib.sha256(raw).hexdigest()
+            with Image.open(io.BytesIO(raw)) as im:
+                im=ImageOps.exif_transpose(im).convert("RGB")
+                h=pilot.ahash(im); ratio=im.width/im.height
+                match=pilot.duplicate(h,ratio,seen)
+                row.update(sha256=digest,pixels=list(im.size),ahash=format(h,"064x"),ratio=ratio)
+                if match:
+                    row.update(analysis_status="POSSIBLE_DUPLICATE",duplicate_of=match)
+                else:
+                    row.update(vision.analyze(im))
+                    if preview_dir is not None:
+                        preview_dir.mkdir(parents=True,exist_ok=True)
+                        # Normalized preview, no original/master claim.
+                        out=preview_dir/(digest+".jpg")
+                        im.thumbnail((1200,1200))
+                        tmp=out.with_suffix(".tmp")
+                        im.save(tmp,"JPEG",quality=92); tmp.replace(out)
+                        row["preview_file"]=out.name
+                    seen.append((row["id"],h,ratio))
+                row.pop("analysis_error",None)
+        except Exception as e:
+            row.update(analysis_status="ERROR",analysis_error=str(e))
+        finally:
+            catalog.put(row)
+            time.sleep(0.5)
+    return attempts
+
+def report(catalog,errors):
+    rows=catalog.all()
+    ranked=[r for r in rows if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED"]
+    ranked.sort(key=lambda r:r["aesthetic_raw"],reverse=True)
+    by_genre={}
+    for genre in pilot.GENRES:
+        by_genre[genre]=[r["id"] for r in ranked if genre in r.get("subject_tags",[])+r.get("mood_tags",[]) or
+                         any(q["genre"]==genre for q in r.get("discovery_queries",[]))][:25]
+    return {"schema":2,"counts":{"catalog":len(rows),"visual":len(ranked),
+             "reference_only":sum(not r.get("download_allowed") for r in rows),
+             "possible_duplicates":sum(r.get("analysis_status")=="POSSIBLE_DUPLICATE" for r in rows),
+             "errors":sum(r.get("analysis_status")=="ERROR" for r in rows),
+             "previews":sum(bool(r.get("preview_file")) for r in ranked)},
+             "top_aesthetic":[r["id"] for r in ranked[:50]],"by_discovery_or_visual_genre":by_genre,
+             "source_errors":errors,"records":rows,"social_model":"UNVALIDATED","publishing":"DISABLED"}
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--genres",nargs="+",choices=list(pilot.GENRES),default=list(pilot.GENRES))
+    p.add_argument("--sources",nargs="+",choices=list(SOURCES),default=list(SOURCES))
+    p.add_argument("--limit",type=int,default=3,choices=range(1,21),metavar="1..20")
+    p.add_argument("--page",type=int,default=1,choices=range(1,101),metavar="1..100")
+    p.add_argument("--max-images",type=int,default=20,choices=range(1,201),metavar="1..200")
+    p.add_argument("--db",type=Path,required=True)
+    p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--preview-dir",type=Path)
+    p.add_argument("--vision",action="store_true")
+    a=p.parse_args()
+    # Do not place image bytes or catalog in a tracked project folder.
+    if a.preview_dir and a.preview_dir.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
+        p.error("preview-dir must be outside repository")
+    cat=Catalog(a.db)
+    funcs=[(lambda term,page,limit,fn=SOURCES[name]:fn(term,a.page,limit)) for name in a.sources]
+    for name,fn in zip(a.sources,funcs): fn.__name__=name
+    rows,errors=pilot.collect(a.genres,a.limit,1,funcs)
+    cat.ingest(rows)
+    if a.vision:
+        try: run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir)
+        except Exception as e: errors.append({"stage":"vision","error":str(e)})
+    data=report(cat,errors)
+    cat.close()
+    a.out.parent.mkdir(parents=True,exist_ok=True)
+    tmp=a.out.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
+    tmp.replace(a.out)
+    print(json.dumps(data["counts"]))
+    if not data["counts"]["catalog"] or (a.vision and not data["counts"]["visual"]):
+        raise SystemExit(2)
+
+if __name__=="__main__":
+    main()
