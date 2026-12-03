@@ -150,6 +150,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Bounded live Rijksmuseum reference probe
+        if: ${{ !contains(github.event.head_commit.message, '[finna]') }}
         run: |
           PYTHONPATH=tools/artdiscovery python - <<'PY'
           import json
@@ -163,6 +164,21 @@ jobs:
           resolved=sum(not r["title"].startswith("Rijksmuseum object ") for r in rows)
           print("RIJKS_LIVE",json.dumps({"references":len(rows),"unique":len({r["id"] for r in rows}),"resolved_titles":resolved,"downloads":0}))
           assert resolved>0, "No live metadata resolution"
+          PY
+
+      - name: Bounded live Finna reference probe
+        if: contains(github.event.head_commit.message, '[finna]')
+        run: |
+          PYTHONPATH=tools/artdiscovery python - <<'PY'
+          import json
+          from finna_candidate import finna
+          first=list(finna("painting",1,3))
+          second=list(finna("painting",2,3))
+          rows=first+second
+          assert len(first)==3 and len(second)==3, "Incomplete live response"
+          assert len({r["id"] for r in rows})==6, "Pagination overlap"
+          assert all(r["download_allowed"] is False and r["rights_evidence"] is None for r in rows)
+          print("FINNA_LIVE",json.dumps({"references":len(rows),"unique":len({r["id"] for r in rows}),"downloads":0}))
           PY
 
   scale:
