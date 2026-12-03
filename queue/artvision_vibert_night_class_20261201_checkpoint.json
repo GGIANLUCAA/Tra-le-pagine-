@@ -49,7 +49,7 @@
     "artifact_expires_at": "2026-12-08T05:20:19Z",
     "artifact_crc_pass": true
   },
-  "next_gate": "NATIVE_PRIVATE_SCAN_EXACT_V2_AND_RECOVER_COVER_THEN_FINAL_RELEASE_REVIEW",
+  "next_gate": "RECOVER_EXACT_COVER_AND_FINAL_EDITORIAL_MANIFEST_THEN_SCHEDULE",
   "release_blockers": [
     "V2 actual full listening and continuous visual review",
     "private persistent archive and exact export Meta native copyright scan",
@@ -146,7 +146,7 @@
     "delivery": "Actual file generated and available in current ChatGPT delivery; permanent R2 and site not verified.",
     "full_listening_verified": false,
     "continuous_playback_visual_review_verified": false,
-    "native_copyright_scan": false,
+    "native_copyright_scan": true,
     "release_eligible": false,
     "published": false,
     "recovery_20261203": {
@@ -164,7 +164,7 @@
       },
       "owner_listening_reference": "Issue #401 records owner approval of V2; independent listening not claimed.",
       "r2_staged": true,
-      "native_scan_v2": false,
+      "native_scan_v2": true,
       "release_eligible": false
     },
     "private_staging": {
@@ -193,6 +193,18 @@
         "https://creativecommons.org/licenses/by/4.0/"
       ],
       "note": "Album confirms author wrote, produced and performed music; links CC BY 4.0. Separate use page was unavailable on current web retrieval. Cover transfer and full final editorial review still pending."
+    },
+    "native_scan_receipt": {
+      "phase": "PRIVATE_SCAN_NO_MATCH",
+      "run_id": 47046537791,
+      "job_id": 144047597704,
+      "sha256": "dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62",
+      "bytes": 13511784,
+      "owner_verified": true,
+      "published_readback": false,
+      "copyright_complete": true,
+      "matches_found": false,
+      "scheduled": false
     }
   }
 }
