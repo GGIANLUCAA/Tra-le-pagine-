@@ -1,6 +1,7 @@
 import unittest
 
 import editorial
+import pilot
 import social
 
 
@@ -65,3 +66,13 @@ class EditorialSocialTests(unittest.TestCase):
         result = editorial.review_agreement([row, dict(row,id="2")], {"1":review,"2":review})
         self.assertEqual(result["reviewed"],1)
         self.assertIsNone(result["pair_agreement"])
+
+    def test_surreal_retrieval_uses_specific_terms_and_contrasts(self):
+        self.assertNotIn("vision", pilot.GENRES["surreale"])
+        self.assertNotIn("strange", pilot.GENRES["assurdo"])
+        for genre in ("surreale", "assurdo"):
+            self.assertIn(genre, pilot.MOOD_CONTRASTS)
+            pos, neg = pilot.MOOD_CONTRASTS[genre]
+            self.assertIn("portrait", neg)
+            self.assertNotEqual(pos, neg)
+        self.assertEqual(editorial.corroborated_genres(dict(discovery_queries=[{"genre":"surreale"}], subject_tags=["ritratto"], mood_tags=["poetico"])), [])
