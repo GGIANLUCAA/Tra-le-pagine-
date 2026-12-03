@@ -217,6 +217,19 @@ jobs:
           python -m unittest discover -s tools/artdiscovery -p 'test_smk_asset_probe.py' -v
           python tools/artdiscovery/smk_asset_probe.py
 
+      - name: Bounded international candidate batch
+        if: contains(github.event.head_commit.message, '[international]')
+        run: |
+          PYTHONPATH=tools/artdiscovery python - <<'PY'
+          import json
+          from international_candidates import japan_search, gallica
+          from expansion_probe import probe
+          results=probe({"japan_search":japan_search},"浮世絵")
+          results.update(probe({"gallica":gallica},"estampe"))
+          print("INTERNATIONAL_PROBE",json.dumps(results,sort_keys=True))
+          assert any(x["status"]=="METADATA_VALIDATED" for x in results.values())
+          PY
+
   scale:
     if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && contains(github.event.head_commit.message, '[artdiscovery-scale]')
     runs-on: ubuntu-latest
