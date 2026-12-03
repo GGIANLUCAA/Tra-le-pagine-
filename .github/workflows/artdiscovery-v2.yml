@@ -73,6 +73,18 @@ jobs:
           assert all(x['status']=='DRY_RUN' for x in plan['receipts'])
           print('R2_DRY_RUN_VALIDATED',len(plan['receipts']),plan['bytes'])
           PY
+      - name: Render private gallery (not deployed)
+        run: |
+          python tools/artdiscovery/private_gallery.py --report /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --out /tmp/artdiscovery/gallery.html
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path('/tmp/artdiscovery')
+          page=(root/'gallery.html').read_text()
+          report=json.loads((root/'report.json').read_text())
+          assert page.count('<article data-tags=')==report['counts']['previews']
+          assert 'Galleria privata' in page
+          PY
       - name: Save metadata report only
         if: always()
         uses: actions/upload-artifact@v4
