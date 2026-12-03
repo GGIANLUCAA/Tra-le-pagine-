@@ -8,6 +8,7 @@ from pathlib import Path
 
 import private_gallery
 import review_queue
+import review_form
 
 
 HERE = Path(__file__).resolve().parent
@@ -55,6 +56,8 @@ def main():
         tmp.write_text(json.dumps(queue, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(queue_path)
         print("PRIVATE_BLIND_REVIEW_QUEUE", queue["count"], flush=True)
+        review_form.render(queue, previews, state / "review.html")
+        print("PRIVATE_REVIEW_FORM", queue["count"], flush=True)
         if args.site_build:
             count = private_gallery.build_site(report_data, previews, args.site_build, reviews)
             print("APPROVED_SITE_IMAGES", count, flush=True)
