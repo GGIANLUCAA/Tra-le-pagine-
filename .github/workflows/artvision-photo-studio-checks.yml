@@ -19,3 +19,29 @@ jobs:
       - run: node --check integrations/video_library_laboratorio/photo-gallery-v1.mjs
       - run: node --check integrations/video_library_laboratorio/photo-editorial-v1.mjs
       - run: node --test integrations/video_library_laboratorio/photo-studio-v1.test.mjs
+      - name: V48 preview HTTP and anonymous privacy smoke (one release candidate)
+        if: github.event_name == 'pull_request' && github.head_ref == 'artvision/photo-studio-editorial-v1'
+        env:
+          PHOTO_PREVIEW: https://photo-studio-editorial-preview-video-library-studio.600led.workers.dev
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.error
+          root=os.environ['PHOTO_PREVIEW']
+          def get(path):
+              req=urllib.request.Request(root+path, headers={'User-Agent':'ArtVision-QA/1.0'})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      return r.status,r.read(100000),dict(r.headers)
+              except urllib.error.HTTPError as e:
+                  return e.code,e.read(10000),dict(e.headers)
+          status,body,headers=get('/foto')
+          assert status==200, f'gallery HTTP {status}'
+          assert b'ArtVision Photo Studio' in body, 'new gallery marker missing'
+          status,body,headers=get('/assets/photo-gallery-v1.js')
+          assert status==200 and b'attribution_pending' in body, 'new client marker missing'
+          for path in ['/api/photos','/api/photos/image?id='+'0'*64]:
+              status,body,headers=get(path)
+              assert status==401, f'anonymous endpoint HTTP {status}'
+              assert b'Accesso riservato' in body, 'expected access denial'
+          print('V48 HTTPS gallery, client and anonymous privacy: PASS')
+          PY
