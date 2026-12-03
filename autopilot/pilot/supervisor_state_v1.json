@@ -171,8 +171,8 @@
       "dependency": "V53 preview HTTP smoke and comparable extraction throughput; production remains protected",
       "state": "KEYLESS_PREVIEW_HTTPS_VERIFIED_V53",
       "attempts": "47045957946; 47088049306",
-      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress. Owner-requested automatic scrolling CI 11/11 PASS; V52 preview uploaded; 5/5 module hash readback and 3 bindings preserved; public V47 remains 100%.; V52 latest version and V47 100% production confirmed by Cloudflare read-only. PR 407 smoke test now explicitly checks deployed automatic-scroll markers and absence of old button; commit b967bd5e2df4ec85ef7437fe79c5de2f11f46721, code readback PASS, new CI not yet observed.; exact-head CI 47221269722 job 144663839038 SUCCESS including strengthened preview HTTPS/automatic-scroll/anonymous privacy step. Owner request remembered access implemented on draft PR; existing same-origin token persisted only after server success and cleared on logout/401; isolated 6/6 PASS; global editorial schema guard also added; CI 47222652889 running. Owner explicitly authorized link-based gallery access only. V53 preview uploaded, 14/14 CI, 5/5 module readback, production V47 unchanged; separate exact post-upload smoke commit 77da3f15ea65e49b313a19ba532b08072372586e. V53 post-upload HTTPS run 47224186602/job 144673996930 SUCCESS; 14/14, production remains 401. Existing smoke extended for one bounded real JPEG (commit 2e903d6472cd97ed206d4d890e732fca11ef1a3a).",
-      "next": "Read one real JPG smoke result; matched extraction throughput and mobile UX before production promotion."
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress. Owner-requested automatic scrolling CI 11/11 PASS; V52 preview uploaded; 5/5 module hash readback and 3 bindings preserved; public V47 remains 100%.; V52 latest version and V47 100% production confirmed by Cloudflare read-only. PR 407 smoke test now explicitly checks deployed automatic-scroll markers and absence of old button; commit b967bd5e2df4ec85ef7437fe79c5de2f11f46721, code readback PASS, new CI not yet observed.; exact-head CI 47221269722 job 144663839038 SUCCESS including strengthened preview HTTPS/automatic-scroll/anonymous privacy step. Owner request remembered access implemented on draft PR; existing same-origin token persisted only after server success and cleared on logout/401; isolated 6/6 PASS; global editorial schema guard also added; CI 47222652889 running. Owner explicitly authorized link-based gallery access only. V53 preview uploaded, 14/14 CI, 5/5 module readback, production V47 unchanged; separate exact post-upload smoke commit 77da3f15ea65e49b313a19ba532b08072372586e. V53 post-upload HTTPS run 47224186602/job 144673996930 SUCCESS; 14/14, production remains 401. Existing smoke extended for one bounded real JPEG (commit 2e903d6472cd97ed206d4d890e732fca11ef1a3a).; V53 real JPEG smoke run 47224393235 job 144674739957 SUCCESS, 14/14 tests, one catalog page 1.548s, real JPEG 0.714s, production anonymous access denied.",
+      "next": "Measure comparable extraction throughput using existing evidence; validate mobile UX before promotion."
     },
     "post_slot_monet": {
       "priority": 1,
@@ -189,8 +189,8 @@
       "dependency": "No repeated technical audit; ledger reconciliation through existing authorized coordinator",
       "state": "RESOLVED_NATIVE_TECHNICAL_AUDIT_LEDGER_RECONCILIATION_PENDING",
       "attempts": "Run 47192741788 completed; exact kit, native identity and served media verified",
-      "evidence": "commit 2de2ad1eb6d59d830ed367bad69736deb3d967ea; job 144562404204; artifact 15767967222; 1 matching public post; served -14.18 LUFS/-2.30 dBTP; ledger observed SCHEDULE_CONFIRMED",
-      "next": "Reconcile stale ledger using existing authorized path without social writes; capture due Insights only with authorized storage. No reupload or repeat audit."
+      "evidence": "commit 2de2ad1eb6d59d830ed367bad69736deb3d967ea; job 144562404204; artifact 15767967222; 1 matching public post; served -14.18 LUFS/-2.30 dBTP; ledger observed SCHEDULE_CONFIRMED; current authorized D1 SELECT confirms exact matching native IDs, SCHEDULE_CONFIRMED revision 11, no QA receipt at revision >=11 and no page lock.",
+      "next": "Use existing coordinator's post-only reconciliation with exact manifest fingerprint and sanitized QA gate; no direct unverified transition, no rerender or social writes."
     }
   },
   "policy": {
@@ -1538,7 +1538,26 @@
     ],
     "new_meta_writes": 0,
     "paid_provider_calls": 0,
-    "limitations": "Real sample check not yet observed; timings are not matched extractor throughput.",
-    "next": "Read exact CI run, no repeat render or extraction."
+    "limitations": "Single real JPEG sample and one catalog page; not visual QA, actual owner mobile scrolling, or matched extractor throughput.",
+    "next": "Measure comparable extraction throughput using existing evidence; validate mobile UX before promotion.",
+    "ci_run": 47224393235,
+    "ci_job": 144674739957,
+    "ci_state": "SUCCESS",
+    "tests": "14/14 PASS",
+    "real_jpeg": "PASS",
+    "catalog_seconds": 1.548,
+    "image_seconds": 0.714,
+    "production_auth": "401 PASS"
+  },
+  "supervisor_bresdin_d1_readback_20261204": {
+    "state": "SCHEDULE_CONFIRMED",
+    "revision": 11,
+    "exact_ids_match": true,
+    "page_lock_count": 0,
+    "qa_receipts_at_or_after_revision_11": 0,
+    "scope": "Authorized Cloudflare D1 read-only SELECT; no new Meta audit.",
+    "new_meta_writes": 0,
+    "d1_writes": 0,
+    "limitations": "Exact manifest fingerprint comparison and existing coordinator post-only transition not executed. Dedicated Actions credential unchanged."
   }
 }
