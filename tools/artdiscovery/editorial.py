@@ -2,6 +2,7 @@
 import math
 import re
 from statistics import median
+from collections import Counter
 
 VISUAL = {
     "originality": ("an unusual, visually inventive artwork with a distinctive motif",
@@ -22,7 +23,7 @@ def corroborated_genres(row):
 
 
 def artwork_score(rows):
-    """Blend robust, per-genre ranks. A rank is meaningful only within its cohort."""
+    """Blend robust per-genre ranks using tie-aware O(n log n) sorting."""
     dimensions = {"aesthetic_raw": .45, "composition": .20,
                   "originality": .20, "emotion_proxy": .15}
     signals = {
@@ -31,18 +32,22 @@ def artwork_score(rows):
         for row in rows
     }
     complete = {key: values for key, values in signals.items()
-                if all(value is not None and math.isfinite(value) for value in values.values())}
-    if len(complete) < 5:
+                if all(type(value) in (int, float) and math.isfinite(value)
+                       for value in values.values())}
+    n = len(complete)
+    if n < 5:
         return {}
-    scores = {}
+    scores = dict.fromkeys(complete, 0.0)
     for axis, weight in dimensions.items():
-        values = {key: signals[axis] for key, signals in complete.items()}
-        for key, value in values.items():
-            lower = sum(other < value for other in values.values())
-            equal = sum(other == value for other in values.values()) - 1
-            scores[key] = scores.get(key, 0) + weight * (lower + equal / 2) / (len(complete) - 1)
+        counts = Counter(values[axis] for values in complete.values())
+        below = 0
+        ranks = {}
+        for value, count in sorted(counts.items()):
+            ranks[value] = below + (count - 1) / 2
+            below += count
+        for key, values in complete.items():
+            scores[key] += weight * ranks[values[axis]] / (n - 1)
     return {key: round(value, 4) for key, value in scores.items()}
-
 
 def approved(row, reviews):
     decision = reviews.get(row["id"], {})
