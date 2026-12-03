@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Private still extraction: exact R2 input, no publishing, immutable results."""
-import hashlib, json, os, re, tempfile, subprocess, urllib.request, urllib.error, urllib.parse
+import hashlib, json, os, re, tempfile, subprocess, urllib.request, urllib.error, urllib.parse, time, http.client
 from pathlib import Path
 import cv2
 import numpy as np
@@ -15,17 +15,28 @@ MAX=120*1024*1024
 def digest(b): return hashlib.sha256(b).hexdigest()
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**k): return None
+TRANSIENT_HTTP={408,429,500,502,503,504}
 def req(bucket,path,method="GET",body=None,limit=MAX):
     url=ROOT+bucket+"/"+path
     headers={"Authorization":"Bearer "+TOKEN,"User-Agent":"ArtVision-Private-Stills/1.0"}
     if body is not None: headers["Content-Type"]="application/octet-stream"
-    r=urllib.request.Request(url,method=method,headers=headers,data=body)
-    try:
-        with urllib.request.build_opener(NoRedirect()).open(r,timeout=100) as f:
-            data=f.read(limit+1)
-            if len(data)>limit: raise RuntimeError("size limit")
-            return f.status,data
-    except urllib.error.HTTPError as e: return e.code,b""
+    # Retry only safe reads. Never replay a possibly committed immutable PUT.
+    attempts=4 if method=="GET" else 1
+    for attempt in range(attempts):
+        r=urllib.request.Request(url,method=method,headers=headers,data=body)
+        try:
+            with urllib.request.build_opener(NoRedirect()).open(r,timeout=100) as f:
+                data=f.read(limit+1)
+                if len(data)>limit: raise RuntimeError("size limit")
+                return f.status,data
+        except urllib.error.HTTPError as e:
+            if e.code not in TRANSIENT_HTTP or attempt+1==attempts: return e.code,b""
+            reason="HTTP "+str(e.code)
+        except (urllib.error.URLError,TimeoutError,ConnectionError,http.client.IncompleteRead,http.client.RemoteDisconnected) as e:
+            if attempt+1==attempts: raise
+            reason=type(e).__name__
+        print(f"READ_RETRY {attempt+1}/{attempts-1}: {reason}",flush=True)
+        time.sleep(2**(attempt+1))
 def meta(bucket,path):
     status,b=req(bucket,path,limit=8*1024*1024)
     if status!=200: raise RuntimeError("metadata HTTP "+str(status))
@@ -152,7 +163,7 @@ def reconcile_existing(video, photo_prefix, existing):
     finally: cap.release()
 
 def prior_hashes():
-    hashes=[]
+    hashes=[]; seen_keys=set()
     # Only indexed assets count as accepted candidates; an interrupted run may
     # already have uploaded immutable JPGs but not committed its manifest.
     for p in (PREFIX+"index/",PREFIX+"details-index/"):
@@ -161,8 +172,9 @@ def prior_hashes():
             doc=json.loads(get(PRIVATE,o["key"],limit=8*1024*1024))
             for x in doc.get("items",[]):
                 k=x.get("key") or x.get("objects",{}).get("photo",{}).get("key")
-                if not k or not k.startswith(PREFIX) or not k.endswith(".jpg"): continue
+                if not k or not k.startswith(PREFIX) or not k.endswith(".jpg") or k in seen_keys: continue
                 b=get(PRIVATE,k,limit=16*1024*1024)
+                seen_keys.add(k)
                 f=cv2.imdecode(np.frombuffer(b,dtype=np.uint8),cv2.IMREAD_COLOR)
                 if f is None: raise RuntimeError("existing jpg unreadable")
                 hashes.append(dhash(f))
