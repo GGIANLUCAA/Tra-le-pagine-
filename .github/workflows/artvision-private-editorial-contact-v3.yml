@@ -1,4 +1,4 @@
-name: ArtVision | Private editorial contact sheet pilot
+name: ArtVision | Private editorial contact sheet pilot V3
 on:
   workflow_dispatch:
   push:
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   contact:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
     steps:
