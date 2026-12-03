@@ -31,6 +31,7 @@ jobs:
       NEXT: tissot-tea-v1
       PRODUCER: artmotion-half-hour-bank-20261202.yml
     steps:
+      # Explicitly re-arm after the verified Leisure collection; paid checks remain in the producer.
       - name: Wake existing producer once, only when due
         run: |
           set -euo pipefail
