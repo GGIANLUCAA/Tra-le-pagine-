@@ -42,10 +42,14 @@ jobs:
           assert status==200 and b'attribution_pending' in body and b'draftPanel' in body and b'page=1' in body and b'buildReviewQueue' in body, 'new client marker missing'
           assert b'moreObserver' in body and b'visible+=48' in body and b'scrollSentinel' in body, 'automatic-scroll client not deployed'
           link_access=b'const linkAccess=location.hostname' in body
+          assert link_access, 'V53 keyless preview client not served'
           for path in ['/api/photos?page=1&kind=details','/api/photos/image?id='+'0'*64+'&manifest=image-studio/v1/details-index/video-fixture.json']:
               status,body,headers=get(path)
               expected=(404 if '/image?' in path else 200) if link_access else 401
               assert status==expected, f'gallery endpoint HTTP {status}, expected {expected}'
               if not link_access: assert b'Accesso riservato' in body, 'expected access denial'
-          print('Preview HTTPS gallery, automatic-scroll markers and current access mode: PASS (not authenticated mobile playback)')
+          root='https://video-library-studio.600led.workers.dev'
+          status,body,headers=get('/api/photos?page=1&kind=details')
+          assert status==401, 'production gallery privacy changed unexpectedly'
+          print('V53 HTTPS keyless preview and unchanged production gallery protection: PASS')
           PY
