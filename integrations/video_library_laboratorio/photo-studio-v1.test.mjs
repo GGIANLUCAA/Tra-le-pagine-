@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {enrichPhoto,rankPhotos,dimensions} from './photo-editorial-v1.mjs';
+import {handlePhotos} from './photo-gallery-v1.mjs';
+const sha='5969b3789b83725bbab52340371e5d5d0440d9e287496f722db1287e470b96f1';
+const key='image-studio/v1/details/video/heade/frame-'+sha+'.jpg';
+const idx='image-studio/v1/details-index/video-fixture.json';
+const photo={id:sha,sha256:sha,technical_rank:99};
+test('pilot evidence is qualitative; technical scores never become artistic rank',()=>{
+ const x=enrichPhoto(photo,null);assert.equal(x.editorial.state,'candidate');assert.equal(x.editorial_rank,null);assert.ok(x.social_ideas.length);assert.equal(x.publish_enabled,false);
+ assert.equal(enrichPhoto({id:'missing',sha256:'missing',technical_rank:100},null).editorial,null);
+});
+test('validated review sidecar can rank but never authorize publication',()=>{
+ const review={state:'approved',method:'visual-model',description:'fixture',evidence:'fixture',categories:['volti','invalid','volti'],scores:Object.fromEntries(dimensions.map(k=>[k,90])),rightsVerified:true};
+ const x=enrichPhoto(photo,{schema:'artvision-photo-editorial-v1',reviews:{[sha]:review}});
+ assert.equal(x.editorial_rank,90);assert.deepEqual(x.editorial.categories,['volti']);assert.equal(x.publish_enabled,false);
+ assert.deepEqual(rankPhotos([x,enrichPhoto(photo,null)],'volti'),[x]);
+ assert.deepEqual(rankPhotos([x],'wow'),[]);
+});
+test('private catalog and image endpoint; pagination cache and explicit refresh',async()=>{
+ let lists=0,gets=0;
+ const bucket={async list({prefix}){lists++;return {objects:[idx,key].filter(k=>k.startsWith(prefix)).map(key=>({key,uploaded:0})),truncated:false}},async get(k){gets++;if(k===idx)return {json:async()=>({items:[{key,sha256:sha,artist:'Heade',work:'Fixture work',title:'Fotogramma 1.0 s',accession:'video-fixture',output_dimensions:[720,1280],technical_rank:80}]})};if(k===key)return {body:'fixture jpg',size:11};return null}};
+ const env={PHOTOS:bucket},req=(path,method='GET')=>new Request('https://example.test'+path,{method});
+ assert.equal((await handlePhotos(req('/api/photos'),env,false)).status,401);assert.equal(lists+gets,0);
+ assert.equal((await handlePhotos(req('/api/photos/image?id='+sha),env,false)).status,401);
+ assert.equal((await handlePhotos(req('/api/photos','POST'),env,true)).status,405);
+ const res=await handlePhotos(req('/api/photos'),env,true),data=await res.json();
+ assert.equal(res.status,200);assert.equal(data.items.length,1);assert.equal(data.items[0].work,'Fixture work');assert.equal(data.items[0].editorial.state,'candidate');assert.equal(data.items[0].editorial_rank,null);assert.ok(!('key' in data.items[0]));assert.equal(data.items[0].publish_enabled,false);assert.equal(res.headers.get('cache-control'),'private, no-store');
+ const before=lists;assert.equal((await handlePhotos(req('/api/photos/image?id='+sha),env,true)).status,200);assert.equal(lists,before);
+ assert.equal((await handlePhotos(req('/api/photos/image?id=unknown'),env,true)).status,404);
+ await handlePhotos(req('/api/photos?refresh=1'),env,true);assert.ok(lists>before);
+ assert.match(await (await handlePhotos(req('/foto'),env,false)).text(),/ArtVision Photo Studio/);
+});
