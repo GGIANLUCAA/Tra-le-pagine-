@@ -43,6 +43,19 @@ class HFPreflightTests(unittest.TestCase):
         self.assertFalse(r["upload_authorized"])
         self.assertEqual(r["cloud_written"],0)
 
+    def test_manifest_is_deterministic_and_preserves_original_evidence(self):
+        r=self.check()
+        manifest=r["manifest"]
+        self.assertEqual(len(manifest),100)
+        self.assertEqual(sum(row["bytes"] for row in manifest),r["pending_bytes_conservative"])
+        self.assertEqual(manifest,self.check(rows=list(reversed(self.receipts)))["manifest"])
+        for row in manifest:
+            self.assertEqual(row["object_key"],"artdiscovery/originals/sha256/"+row["sha256"]+".jpg")
+            self.assertEqual(row["asset_kind"],"original")
+            self.assertEqual(row["rights_evidence"],"MET Open Access isPublicDomain=true")
+            self.assertTrue(row["source_url"].startswith("https://www.metmuseum.org/"))
+            self.assertTrue(row["original_url"].startswith("https://images.metmuseum.org/"))
+
     def test_unknown_permissions_and_quota_hold(self):
         r=self.check(dict(self.snapshot,scoped_bucket_write_verified=False,account_bytes=None))
         self.assertEqual(r["status"],"HOLD")
