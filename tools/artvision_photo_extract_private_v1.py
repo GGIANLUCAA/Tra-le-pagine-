@@ -2,6 +2,7 @@
 """Private still extraction: exact R2 input, no publishing, immutable results."""
 import hashlib, json, os, re, tempfile, subprocess, urllib.request, urllib.error, urllib.parse, time, http.client, io
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 import cv2
 import numpy as np
 from PIL import Image
@@ -191,8 +192,9 @@ def verified_photo_hash(k, expected):
     raise RuntimeError(f"existing jpg failed verification: {k} ({last_error})")
 
 def prior_hashes():
-    hashes=[]; seen_keys=set()
-    # Read each indexed asset once, verifying its immutable digest before decoding.
+    tasks={}; hashes=[]
+    # Validate each referenced immutable photo once; use bounded concurrent
+    # reads to reduce wall time without trusting cached hashes or skipping SHA.
     for p in (PREFIX+"index/",PREFIX+"details-index/"):
         for o in list_prefix(PRIVATE,p):
             if not o["key"].endswith(".json"): continue
@@ -200,11 +202,17 @@ def prior_hashes():
             for x in doc.get("items",[]):
                 photo=x.get("objects",{}).get("photo",{})
                 k=x.get("key") or photo.get("key")
-                if not k or not k.startswith(PREFIX) or not k.endswith(".jpg") or k in seen_keys: continue
+                if not k or not k.startswith(PREFIX) or not k.endswith(".jpg"): continue
                 expected=x.get("sha256") if x.get("key") else photo.get("sha256")
-                hashes.append(verified_photo_hash(k,expected))
-                seen_keys.add(k)
-    print(f"PREFLIGHT_VERIFIED={len(seen_keys)}",flush=True)
+                if k in tasks and tasks[k]!=expected:
+                    raise RuntimeError("conflicting archived photo checksum: "+k)
+                tasks[k]=expected
+    print(f"PREFLIGHT_START={len(tasks)} workers=4",flush=True)
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        for i,h in enumerate(executor.map(lambda pair: verified_photo_hash(*pair),tasks.items()),1):
+            hashes.append(h)
+            if i%100==0: print(f"PREFLIGHT_PROGRESS={i}/{len(tasks)}",flush=True)
+    print(f"PREFLIGHT_VERIFIED={len(tasks)}",flush=True)
     return hashes
 
 def main():
@@ -250,7 +258,7 @@ def main():
                 if st==200:
                     manifest=json.loads(old)
                     if manifest.get("source_sha256")!=source_sha: raise RuntimeError("existing index conflict")
-                    receipt.update(status="already_indexed",frames=len(manifest["items"]));receipts.append(receipt);continue
+                    receipt.update(status="already_indexed" if manifest["items"] else "no_candidate_review_required",frames=len(manifest["items"]));receipts.append(receipt);continue
                 if st!=404: raise RuntimeError("index HTTP "+str(st))
                 path=Path(td)/"input.mp4";path.write_bytes(raw);del raw
                 trial_hashes=list(hashes)
@@ -273,7 +281,7 @@ def main():
                 manifest={"schema":"artvision-video-stills-v1","source_sha256":source_sha,"source_video":row["key"],"items":items,"publish_enabled":False}
                 write_verified(index,json.dumps(manifest,ensure_ascii=False,sort_keys=True).encode("utf-8"))
                 hashes=trial_hashes
-                receipt.update(status="indexed",frames=len(items),recovered_frames=len(recovered),new_frames=len(items)-len(recovered),index=index,source_sha256=source_sha)
+                receipt.update(status="indexed" if items else "no_candidate_review_required",frames=len(items),recovered_frames=len(recovered),new_frames=len(items)-len(recovered),index=index,source_sha256=source_sha)
             except Exception as e:
                 receipt.update(status="blocked",error=str(e)[:180])
             receipts.append(receipt)
