@@ -71,6 +71,11 @@ class HFPreflightTests(unittest.TestCase):
         self.assertIn("DUPLICATE_WORK_ID",self.check(rows=self.receipts+[self.receipts[0]])["reasons"])
         self.assertIn("PILOT_REQUIRES_100_DISTINCT_ORIGINALS",self.check(rows=self.receipts[:5])["reasons"])
 
+    def test_owner_created_bucket_exact_case(self):
+        self.assertEqual(BUCKET, "gian00/Gianluca")
+        for old in ("gian00/artdiscovery-photos", "gian00/gianluca"):
+            self.assertIn("ACCOUNT_OR_BUCKET_UNVERIFIED", self.check(dict(self.snapshot,bucket=old))["reasons"])
+
     def test_wrong_bucket_and_public_flag(self):
         r=self.check(dict(self.snapshot,bucket="someone/other",private_bucket_verified=False))
         self.assertIn("ACCOUNT_OR_BUCKET_UNVERIFIED",r["reasons"])
