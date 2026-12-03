@@ -165,3 +165,16 @@ test('gallery scrolls automatically in bounded batches without replacing existin
  assert.equal(grid.childElementCount,110);assert.equal(grid.children[0],first);assert.equal(sentinel.hidden,true);assert.equal(scroll.targets.size,0);
  document.getElementById('q').value='Photo 1';document.getElementById('q').oninput();assert.equal(grid.childElementCount,21);assert.equal(sentinel.hidden,true);
 });
+
+
+test('invalid global editorial schema cannot be promoted by valid local sidecar',async()=>{
+ const manifest='image-studio/v1/details-index/video-schema-guard.json',local='image-studio/v1/editorial/by-manifest/video-schema-guard.json',global='image-studio/v1/editorial/photo-studio-v1.json';
+ const ids=['a','b','c'].map(x=>x.repeat(64)),members=ids.map(sha256=>({sha256,key:'image-studio/v1/details/video/test/frame-'+sha256+'.jpg',artist:'Fixture',work:'Fixture'}));
+ const review={state:'candidate',method:'visual-model',description:'Fixture only',evidence:'Fixture only',categories:['dettagli'],scores:Object.fromEntries(dimensions.map(k=>[k,81]))};
+ let globalSchema='invalid-schema';
+ const bucket={async list(){return {objects:[{key:manifest}],truncated:false}},async get(k){if(k===manifest)return {size:500,json:async()=>({items:members})};if(k===global)return {size:500,json:async()=>({schema:globalSchema,reviews:{[ids[0]]:review,[ids[2]]:review}})};if(k===local)return {size:500,json:async()=>({schema:'artvision-photo-editorial-v1',manifest_ref:manifest,reviews:{[ids[1]]:review}})};return null}};
+ const req=new Request('https://example.test/api/photos?page=1&kind=details');
+ let d=await (await handlePhotos(req,{PHOTOS:bucket},true)).json();
+ assert.equal(d.items.length,3);assert.equal(d.items.find(x=>x.id===ids[0]).editorial,null);assert.equal(d.items.find(x=>x.id===ids[2]).editorial,null);assert.equal(d.items.find(x=>x.id===ids[1]).editorial_rank,81);assert.ok(d.warnings.length);assert.ok(d.items.every(x=>x.publish_enabled===false));
+ globalSchema='artvision-photo-editorial-v1';d=await (await handlePhotos(req,{PHOTOS:bucket},true)).json();assert.ok(d.items.every(x=>x.editorial_rank===81));assert.deepEqual(d.warnings,[]);
+});
