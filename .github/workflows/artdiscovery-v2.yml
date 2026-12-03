@@ -59,6 +59,20 @@ jobs:
               assert db.execute('select count(*) from cursors where page>1').fetchone()[0]>0
           print('VERIFIED_PREVIEWS',len(files))
           PY
+      - name: Private archive dry run (no network writes)
+        run: |
+          python tools/artdiscovery/r2_archive.py --report /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --out /tmp/artdiscovery/r2-plan.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('/tmp/artdiscovery')
+          plan=json.loads((p/'r2-plan.json').read_text())
+          report=json.loads((p/'report.json').read_text())
+          assert plan['verified']==0
+          assert len(plan['receipts'])==report['counts']['previews']
+          assert all(x['status']=='DRY_RUN' for x in plan['receipts'])
+          print('R2_DRY_RUN_VALIDATED',len(plan['receipts']),plan['bytes'])
+          PY
       - name: Save metadata report only
         if: always()
         uses: actions/upload-artifact@v4
