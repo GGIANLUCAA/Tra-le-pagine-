@@ -1,4 +1,4 @@
-name: Meta | exact three December 3 post audit
+name: Meta | exact December 3 remaining Bresdin post audit
 on:
   push:
     branches: ['feature/malczewski-exact-media-recovery-20261202']
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: meta-three-post-audit-20261203
+  group: meta-reels-v3-owner-page
   cancel-in-progress: false
 jobs:
   audit:
@@ -26,7 +26,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - name: Read exact release kits and native status; audit only due published media
+      - name: Read only the remaining Bresdin release kit and due published media
         run: |
           set -euo pipefail
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
@@ -43,10 +43,9 @@ jobs:
           from tools.artvision_private_r2_stage_v1 import API,require
           import os
           specs=[
-            ('couture','thomas-couture-pierrot-in-criminal-court-1980-250','16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef','073c33a4418ec4be5e941de4798500dc706d9f64a829cbb4303a5ad9c66363e7','42647376b8bb3884eed5c674df9b23f91b77eb335ede12536a55b6cfe1f784b9','1147694450975765','1510949542095441_122108799579557976','2026-12-03T09:00:00+01:00'),
-            ('monet','claude-monet-the-red-kerchief-1958-39','dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab','2861a893652a2ea97faa02096b85b2f9891c4a9703af81f8d3dbddb315094c8f','1a9417d609326f9e220e17690c6b42ed9ec054c1df1fe44f3b392755f9ea8f02','1764132698010453','1510949542095441_122108801619557976','2026-12-03T14:00:00+01:00'),
             ('bresdin','rodolphe-bresdin-the-enchanted-house-1945-350','2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142','c08fa329e93526f4ef21fe57fc1a5f4ff771a706df4d938a5dd3fbf044520a4e','1e95e2aaddf44b58678ffc98a207b2a089a548a8f25065ebe8d02b69c9b52a91','1157348376848204','1510949542095441_122108806383557976','2026-12-03T20:30:00+01:00')]
           now=datetime.datetime.now(datetime.timezone.utc)
+          require(len(specs)==1 and specs[0][0]=='bresdin' and now>=datetime.datetime.fromisoformat(specs[0][-1]),'DUE_BRESDIN_ONLY')
           out={'checked_at':now.isoformat(),'meta_writes':0,'r2_writes':0,'ledger_writes':0,'items':[]}
           require(PAGE_ID=='1510949542095441','PAGE_MISMATCH')
           reader=NativeRead.connect();inv=reader.inventory()
