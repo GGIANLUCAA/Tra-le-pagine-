@@ -71,7 +71,7 @@ class V2Tests(unittest.TestCase):
                     import PIL
                 except ImportError:
                     self.skipTest("Pillow not installed")
-                self.assertEqual(v.run_analysis(c,None,1),1)
+                self.assertEqual(v.run_analysis(c,None,1)["image_attempts"],1)
                 self.assertEqual(fetch.call_count,1)
                 self.assertEqual(c.get("a")["analysis_attempts"],3)
                 self.assertEqual(c.get("b")["analysis_attempts"],1)

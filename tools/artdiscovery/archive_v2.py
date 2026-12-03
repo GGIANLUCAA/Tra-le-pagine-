@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from collections import defaultdict, deque
 
+import editorial
 import pilot
 
 def met(term, page, limit):
@@ -81,12 +82,28 @@ def openverse(term,page,limit):
                "reported_license":x.get("license"),"reported_license_url":x.get("license_url"),
                "upstream_provider":x.get("provider"),"upstream_source":x.get("source")}
 
-SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse}
+def library_of_congress(term, page, limit):
+    doc = pilot.api("https://www.loc.gov/photos/", {
+        "q": term, "fo": "json", "sp": page, "c": limit,
+    })
+    for item in doc.get("results", []):
+        url = item.get("id")
+        if not url or not item.get("title"):
+            continue
+        yield {
+            "id": f"loc:{url}", "source": "Library of Congress", "source_url": url,
+            "title": item["title"], "date": item.get("date"),
+            "download_allowed": False, "rights_evidence": None,
+        }
+
+SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse,"loc":library_of_congress}
 WEIGHTS="https://raw.githubusercontent.com/LAION-AI/aesthetic-predictor/main/sa_0_4_vit_b_32_linear.pth"
 
 class AestheticVision(pilot.Vision):
     def __init__(self):
         super().__init__()
+        self.groups["proxies"] = {**self.groups["proxies"], **editorial.VISUAL}
+        self.pairs = [pair for group in self.groups.values() for pair in group.values()]
         torch=self.torch
         self.head=torch.nn.Linear(512,1)
         raw=pilot.fetch(WEIGHTS,1_000_000)
@@ -137,8 +154,10 @@ class Catalog:
             if old:
                 queries={json.dumps(q,sort_keys=True):q for q in old.get("discovery_queries",[])+row["discovery_queries"]}
                 # Preserve analysis only while the same source image and permission remain.
-                if (old.get("image_url"),old.get("download_allowed"))==(row.get("image_url"),row.get("download_allowed")):
-                    row={**row,**old}
+                if all(old.get(key) == row.get(key) for key in
+                       ("image_url", "download_allowed", "rights_evidence")):
+                    row = {**old, **{k: v for k, v in row.items()
+                                    if k not in {"analysis_status", "publication_status"}}}
                 row["discovery_queries"]=list(queries.values())
             self.put(row)
     def close(self):
@@ -183,7 +202,9 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
     rows=catalog.all()
     seen=[(r["id"],int(r["ahash"],16),r["ratio"]) for r in rows
           if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED" and "ahash" in r]
-    attempts=0
+    stats = {"image_attempts": 0, "bytes_downloaded": 0, "new_visual": 0}
+    exact = {r["sha256"]: r["id"] for r in rows
+             if r.get("analysis_status") == "VISUAL_V2_UNCALIBRATED" and "sha256" in r}
     for row in balanced(sorted(rows,key=lambda r:(r.get("analysis_attempts",0),r["id"]))):
         if not row.get("download_allowed"):
             if row.get("analysis_status")!="REFERENCE_ONLY":
@@ -191,16 +212,17 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
             continue
         if row.get("analysis_status") in ("VISUAL_V2_UNCALIBRATED","POSSIBLE_DUPLICATE"):
             continue
-        if row.get("analysis_attempts",0)>=3 or attempts>=budget: continue
-        attempts+=1
+        if row.get("analysis_attempts",0)>=3 or row.get("retry_at", 0) > time.time() or stats["image_attempts"]>=budget: continue
+        stats["image_attempts"] += 1
         row["analysis_attempts"]=row.get("analysis_attempts",0)+1
         try:
             raw=pilot.fetch(row["image_url"])
+            stats["bytes_downloaded"] += len(raw)
             digest=hashlib.sha256(raw).hexdigest()
             with Image.open(io.BytesIO(raw)) as im:
                 im=ImageOps.exif_transpose(im).convert("RGB")
                 h=pilot.ahash(im); ratio=im.width/im.height
-                match=pilot.duplicate(h,ratio,seen)
+                match=exact.get(digest) or pilot.duplicate(h,ratio,seen)
                 row.update(sha256=digest,pixels=list(im.size),ahash=format(h,"064x"),ratio=ratio)
                 if match:
                     row.update(analysis_status="POSSIBLE_DUPLICATE",duplicate_of=match)
@@ -217,23 +239,31 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
                         row["preview_sha256"]=hashlib.sha256(out.read_bytes()).hexdigest()
                         row["preview_bytes"]=out.stat().st_size
                     seen.append((row["id"],h,ratio))
+                    exact[digest] = row["id"]
+                    stats["new_visual"] += 1
                 row.pop("analysis_error",None)
             row.pop("analysis_attempts",None)
+            row.pop("retry_at", None)
         except Exception as e:
-            row.update(analysis_status="ERROR",analysis_error=str(e))
+            row.update(analysis_status="ERROR",analysis_error=str(e),
+                       retry_at=time.time() + 300 * 2 ** (row["analysis_attempts"] - 1))
         finally:
             catalog.put(row)
             time.sleep(0.5)
-    return attempts
+    return stats
 
 def report(catalog,errors):
     rows=catalog.all()
     ranked=[r for r in rows if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED"]
     ranked.sort(key=lambda r:r["aesthetic_raw"],reverse=True)
-    by_genre={}
+    by_genre = {}
+    editorial_by_genre = {}
     for genre in pilot.GENRES:
-        by_genre[genre]=[r["id"] for r in ranked if genre in r.get("subject_tags",[])+r.get("mood_tags",[]) or
-                         any(q["genre"]==genre for q in r.get("discovery_queries",[]))][:25]
+        cohort = [r for r in ranked if genre in r.get("subject_tags", []) + r.get("mood_tags", []) or
+                  any(q["genre"] == genre for q in r.get("discovery_queries", []))]
+        by_genre[genre] = [r["id"] for r in cohort[:25]]
+        scores = editorial.artwork_score(cohort)
+        editorial_by_genre[genre] = dict(sorted(scores.items(), key=lambda item: -item[1])[:50])
     source_counts={}
     for row in rows:
         counts=source_counts.setdefault(row.get("source","unknown"),{"catalog":0,"visual":0,"reference_only":0,"errors":0})
@@ -248,7 +278,7 @@ def report(catalog,errors):
              "retry_exhausted":sum(r.get("analysis_status")=="ERROR" and r.get("analysis_attempts",0)>=3 for r in rows),
              "previews":sum(bool(r.get("preview_file")) for r in ranked)},
              "top_aesthetic":[r["id"] for r in ranked[:50]],"by_discovery_or_visual_genre":by_genre,
-             "source_errors":errors,"records":rows,"social_model":"UNVALIDATED","publishing":"DISABLED"}
+             "editorial_rank_within_genre":editorial_by_genre,"source_errors":errors,"records":rows,"social_model":"UNVALIDATED","publishing":"DISABLED"}
 
 def main():
     p=argparse.ArgumentParser()
@@ -261,24 +291,32 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--preview-dir",type=Path)
     p.add_argument("--vision",action="store_true")
+    p.add_argument("--rounds",type=int,default=1,choices=range(1,9))
     p.add_argument("--resume",action="store_true",help="Resume each source/genre/query from a persistent page cursor")
     a=p.parse_args()
     # Do not place image bytes or catalog in a tracked project folder.
     for name,path in (("preview-dir",a.preview_dir),("db",a.db),("out",a.out)):
         if path and path.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
             p.error(name+" must be outside repository")
+    started = time.monotonic()
+    stats = {}
+    if a.rounds > 1 and not a.resume:
+        p.error("--rounds requires --resume")
     cat=Catalog(a.db)
     funcs=[(lambda term,page,limit,fn=SOURCES[name]:fn(term,a.page,limit)) for name in a.sources]
     for name,fn in zip(a.sources,funcs): fn.__name__=name
     if a.resume:
-        errors=collect_resume(cat,a.genres,a.sources,a.limit)
+        errors = []
+        for _ in range(a.rounds):
+            errors.extend(collect_resume(cat,a.genres,a.sources,a.limit))
     else:
         rows,errors=pilot.collect(a.genres,a.limit,1,funcs)
         cat.ingest(rows)
     if a.vision:
-        try: run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir)
+        try: stats = run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir)
         except Exception as e: errors.append({"stage":"vision","error":str(e)})
     data=report(cat,errors)
+    data["cycle"] = {**stats, "elapsed_seconds": round(time.monotonic() - started, 2)}
     cat.close()
     a.out.parent.mkdir(parents=True,exist_ok=True)
     tmp=a.out.with_suffix(".tmp")

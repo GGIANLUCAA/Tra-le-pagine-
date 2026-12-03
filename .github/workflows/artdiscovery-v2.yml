@@ -16,11 +16,15 @@ jobs:
   archive:
     if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: tools/artdiscovery
+          sparse-checkout: |
+            tools/artdiscovery
+            research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json
+            integrations/meta-reels-v3/learning-labels.json
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -34,7 +38,7 @@ jobs:
       - name: Collect and analyze
         env:
           OMP_NUM_THREADS: '2'
-        run: python tools/artdiscovery/archive_v2.py --db /tmp/artdiscovery/catalog.db --out /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --genres surreale assurdo bambini donne anziani --limit 2 --max-images 12 --vision --resume
+        run: python tools/artdiscovery/archive_v2.py --db /tmp/artdiscovery/catalog.db --out /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --genres surreale assurdo bambini donne anziani --limit 8 --rounds 2 --max-images 150 --vision --resume
       - name: Verify actual previews and restart catalog
         run: |
           python - <<'PY'
@@ -58,10 +62,13 @@ jobs:
               assert db.execute('select count(*) from works').fetchone()[0]==data['counts']['catalog']
               assert db.execute('select count(*) from cursors where page>1').fetchone()[0]>0
           print('VERIFIED_PREVIEWS',len(files))
+          print('BENCHMARK_100', 'PASS' if len(files)>=100 else 'INCOMPLETE')
+          print('ARTDISCOVERY_CYCLE',json.dumps(data['cycle']))
+          print('EDITORIAL_COHORTS', {genre: len(items) for genre,items in data['editorial_rank_within_genre'].items()})
           PY
       - name: Private archive dry run (no network writes)
         run: |
-          python tools/artdiscovery/r2_archive.py --report /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --out /tmp/artdiscovery/r2-plan.json
+          python tools/artdiscovery/r2_archive.py --report /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --out /tmp/artdiscovery/r2-plan.json --max-items 100 --max-bytes 100000000
           python - <<'PY'
           import json
           from pathlib import Path
@@ -69,7 +76,7 @@ jobs:
           plan=json.loads((p/'r2-plan.json').read_text())
           report=json.loads((p/'report.json').read_text())
           assert plan['verified']==0
-          assert len(plan['receipts'])==report['counts']['previews']
+          assert len(plan['receipts'])==min(100, report['counts']['previews'])
           assert all(x['status']=='DRY_RUN' for x in plan['receipts'])
           print('R2_DRY_RUN_VALIDATED',len(plan['receipts']),plan['bytes'])
           PY
@@ -85,11 +92,25 @@ jobs:
           assert page.count('<article data-tags=')==report['counts']['previews']
           assert 'Galleria privata' in page
           PY
+      - name: Validate read-only social evidence
+        run: |
+          python tools/artdiscovery/social.py --benchmark research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json --allowlist integrations/meta-reels-v3/learning-labels.json --out /tmp/artdiscovery/social.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result=json.loads(Path('/tmp/artdiscovery/social.json').read_text())
+          assert result['historical_competitors']
+          assert result['automatic_rule_changes'] is False
+          print('SOCIAL_EVIDENCE', json.dumps(result))
+          PY
       - name: Save metadata report only
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: artdiscovery-v2-report
-          path: /tmp/artdiscovery/report.json
+          path: |
+            /tmp/artdiscovery/report.json
+            /tmp/artdiscovery/social.json
+            /tmp/artdiscovery/r2-plan.json
           if-no-files-found: warn
           retention-days: 7

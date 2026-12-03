@@ -1,0 +1,51 @@
+"""Uncalibrated visual signals and verified editorial approvals."""
+import math
+import re
+from statistics import median
+
+VISUAL = {
+    "originality": ("an unusual, visually inventive artwork with a distinctive motif",
+                    "a conventional artwork with a familiar motif"),
+    "composition": ("an artwork with an intentional composition and balanced visual rhythm",
+                    "an artwork with weak composition and distracting visual elements"),
+}
+
+
+def artwork_score(rows):
+    """Blend robust, per-genre ranks. A rank is meaningful only within its cohort."""
+    if len(rows) < 5:
+        return {}
+    dimensions = {"aesthetic_raw": .45, "composition": .20,
+                  "originality": .20, "emotion_proxy": .15}
+    scores = {}
+    for axis, weight in dimensions.items():
+        values = {row["id"]: row.get(axis, row.get("visual_proxy_margins", {}).get(axis))
+                  for row in rows}
+        if any(value is None or not math.isfinite(value) for value in values.values()):
+            return {}
+        for key, value in values.items():
+            lower = sum(other < value for other in values.values())
+            equal = sum(other == value for other in values.values()) - 1
+            scores[key] = scores.get(key, 0) + weight * (lower + equal / 2) / (len(rows) - 1)
+    return {key: round(value, 4) for key, value in scores.items()}
+
+
+def approved(row, reviews):
+    decision = reviews.get(row["id"], {})
+    digest = row.get("preview_sha256", "")
+    return bool(row.get("download_allowed") and row.get("rights_evidence")
+                and row.get("analysis_status") == "VISUAL_V2_UNCALIBRATED"
+                and decision.get("decision") == "approved"
+                and re.fullmatch(r"[a-f0-9]{64}", digest)
+                and digest == decision.get("preview_sha256")
+                and decision.get("reviewer") and decision.get("rights_ref"))
+
+
+def review_agreement(rows, reviews):
+    pairs = [(r["aesthetic_raw"], review["artistic_rating"]) for r in rows
+             if approved(r, reviews) and (review := reviews[r["id"]]).get("artistic_rating") in range(1, 6)]
+    comparisons = [(a - b) * (x - y) for i, (a, x) in enumerate(pairs)
+                   for b, y in pairs[i + 1:] if a != b and x != y]
+    return {"reviewed": len(pairs), "comparable_pairs": len(comparisons),
+            "pair_agreement": round(sum(x > 0 for x in comparisons) / len(comparisons), 4)
+            if comparisons else None, "median_rating": median(x for _, x in pairs) if pairs else None}

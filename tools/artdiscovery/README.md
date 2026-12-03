@@ -13,3 +13,41 @@ python tools/artdiscovery/pilot.py --genres surreale assurdo bambini donne anzia
 ```
 
 Stadi successivi: valutazione estetica dedicata + confronto umano, ricerca semantica per categoria, quote equilibrate, checkpoint/dedup persistente, benchmark CPU e banda, storage privato, schede sito, analisi social read-only. Prima di attivare servizi o cron verificare risorse indipendenti. Apprendimento social: rispettare allowlist e esclusione LEGACY del 30/11, niente deduzioni strategiche prima del campione minimo; distinguere statici e reel, piattaforma, età del post, reach, promozione, salvataggi e condivisioni; mantenere esplorazione. Gate diritti/pubblicazione separato e invariato.
+## ArtDiscovery V2
+
+Il catalogo usa Chicago, Cleveland, Met, Wikimedia Commons, Openverse e Library of Congress.
+Openverse e Library of Congress alimentano i riferimenti; servono prove sull'asset
+originale prima di acquisirne l'immagine. Un ciclo riprendibile può essere lanciato
+con database e anteprime in una directory privata e persistente.
+
+```sh
+python tools/artdiscovery/archive_v2.py --resume --rounds 2 --limit 8 --max-images 150 --vision \
+  --db /srv/artdiscovery/catalog.db --out /srv/artdiscovery/report.json \
+  --preview-dir /srv/artdiscovery/previews
+python tools/artdiscovery/private_gallery.py --report /srv/artdiscovery/report.json \
+  --preview-dir /srv/artdiscovery/previews --out /srv/artdiscovery/gallery.html
+```
+
+Per una vista delle sole immagini approvate, passare `--approved-only --reviews /percorso/privato/reviews.json`.
+Il JSON indicizza per ID opera le chiavi `decision` (valore `approved`), `preview_sha256`,
+`reviewer`, `rights_ref` e, facoltativamente, `artistic_rating` (intero 1–5).
+Le anteprime devono restare su un'origine riservata. La galleria verifica dimensione
+e SHA delle anteprime e permette filtri per fonte, tag visivo, punteggio e revisione.
+
+La classifica artistica confronta almeno cinque opere per genere e combina estetica
+LAION (45%), composizione (20%), originalità visiva (20%) ed emozione (15%).
+Le quote sono un'ipotesi editoriale. Il report della galleria misura l'accordo
+sulle coppie quando esistono recensioni umane, senza attribuire voti in automatico.
+
+`social.py` elabora il benchmark storico dal repository e, facoltativamente, un
+export privato dei propri contenuti. Quest'ultimo contiene ID nativo, piattaforma,
+formato, data pubblicazione e osservazione con fuso orario, stato legacy e promozione,
+reach, condivisioni e salvataggi disponibili. Sono ammessi solo ID con evidenza
+nell'allowlist del progetto. Ne risultano confronti descrittivi a pari età e formato,
+con condivisioni e salvataggi per 1.000 account raggiunti.
+
+`r2_archive.py` produce per impostazione predefinita un piano con checksum dei file.
+L'applicazione usa la destinazione autorizzata del progetto con prefisso ArtDiscovery,
+budget per ciclo e lettura di ritorno. Il collaudo GitHub esegue il piano a secco e
+carica report di sola evidenza, senza JPEG. Il conteggio delle immagini verificate
+distingue il benchmark da 100 dalla semplice esecuzione del job.
