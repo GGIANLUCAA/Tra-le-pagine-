@@ -171,8 +171,8 @@
       "dependency": "owner authentication and comparable throughput test",
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
-      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false.",
-      "next": "Resolve integration on existing PR; authenticated owner and comparable throughput tests before live promotion."
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed.",
+      "next": "Verify exact new-head CI and PR mergeability; owner authentication and throughput comparison before live promotion."
     },
     "post_slot_monet": {
       "priority": 1,
@@ -1242,5 +1242,25 @@
     "paid_provider_calls": 0,
     "limitations": "No new served media audit, actual listening, visual review, owner authenticated gallery test or live deployment. PR mergeable false at observation; no merge attempted.",
     "next": "Reuse existing post-audit coordinator; independently resolve Photo Studio integration without live promotion."
+  },
+  "supervisor_photo_branch_sync_20261203": {
+    "previous_blob_sha": "00774cde0fb54798fef36417123b038176f65353",
+    "pr": 407,
+    "previous_head": "c174a5ed8305c326ffc404e1dac66102e36b8a93",
+    "main_snapshot": "bf5e6689de629a2bd2851bb6927a64543e010865",
+    "new_head": "e689948a6c87c9132e3366b8152658f281299261",
+    "branch_update": "CAS non-forced fast-forward to merge commit on draft branch only",
+    "behind_before": 159,
+    "behind_after": 0,
+    "changed_files_vs_main": 4,
+    "previous_ci_run": 47175273763,
+    "previous_ci_tests": "9/9 PASS",
+    "new_head_ci": "NOT_OBSERVED",
+    "pr_mergeable_observed": false,
+    "pr_draft": true,
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new Bresdin served-media evidence, no authenticated gallery test or throughput comparison, no live deployment; mergeability remains false despite synchronization.",
+    "next": "Verify CI and current PR status on new exact head; no main merge or deployment; reuse existing Bresdin post-audit coordinator."
   }
 }
