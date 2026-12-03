@@ -59,18 +59,70 @@ const pilot={
     "description": "Ampia zona vuota e soggetti tagliati in basso; cercare variante migliore."
   }
 };
+const reviewedFrames={
+  "cac1429311af73d88daa8f36da7e164b2c74255366b9f8ad0e4e3e8aed58315b": {
+    "state": "candidate",
+    "method": "visual-model",
+    "evidence": "Direct visual inspection of exact private R2 JPEG, 2026-12-03; attribution hypothesis: https://mnp.art.pl/rogalin-archiwum/wirtualne-muzeum/malarstwo/melancholia.html",
+    "description": "Una folla di figure e gesti attraversa la scena; le diagonali e il contrasto tra rossi e blu creano tensione. Inquadratura ricca, ma affollata: confrontare anche un dettaglio più leggibile.",
+    "categories": [
+      "narrazione",
+      "emozioni",
+      "composizione"
+    ],
+    "scores": {
+      "beauty": 86,
+      "emotion": 90,
+      "social": 77,
+      "quality": 84,
+      "originality": 78,
+      "fidelity": null
+    },
+    "confidence": 0.75,
+    "attributionCandidate": {
+      "work": "Melancholia",
+      "artist": "Jacek Malczewski",
+      "year": "1890–1894",
+      "source": "https://mnp.art.pl/rogalin-archiwum/wirtualne-muzeum/malarstwo/melancholia.html",
+      "status": "candidate"
+    },
+    "rightsVerified": false
+  },
+  "141ac481132146ebf5f4563f09ff7adb32b24f15e7d6eae64a8f0a7ea6b7176e": {
+    "state": "review",
+    "method": "visual-model",
+    "evidence": "Direct visual inspection of exact private R2 JPEG, 2026-12-03; title not established",
+    "description": "Profilo femminile al margine sinistro, veste giallo-verde e sfondo quieto. Colore e intimità interessanti, ma il taglio molto stretto lascia incompleto il gesto; verificare una versione più ampia.",
+    "categories": [
+      "volti",
+      "emozioni",
+      "dettagli"
+    ],
+    "scores": {
+      "beauty": 76,
+      "emotion": 80,
+      "social": 68,
+      "quality": 77,
+      "originality": 70,
+      "fidelity": null
+    },
+    "confidence": 0.72,
+    "rightsVerified": false
+  }
+};
 function normalizeReview(raw){
  if(!raw||typeof raw!=="object"||!["candidate","review","exclude","approved"].includes(raw.state)||!["visual-human","visual-model"].includes(raw.method)||typeof raw.evidence!=="string"||!raw.evidence.trim()||typeof raw.description!=="string"||!raw.description.trim())return null;
  const scores=Object.fromEntries(dimensions.map(k=>[k,typeof raw.scores?.[k]==="number"&&Number.isFinite(raw.scores[k])&&raw.scores[k]>=0&&raw.scores[k]<=100?raw.scores[k]:null]));
- return {state:raw.state,method:raw.method,evidence:raw.evidence.slice(0,500),description:raw.description.slice(0,1000),categories:[...new Set((Array.isArray(raw.categories)?raw.categories:[]).filter(x=>categories.includes(x)))],scores,rightsVerified:raw.rightsVerified===true,confidence:typeof raw.confidence==="number"&&Number.isFinite(raw.confidence)&&raw.confidence>=0&&raw.confidence<=1?raw.confidence:null};
+ return {state:raw.state,method:raw.method,evidence:raw.evidence.slice(0,500),description:raw.description.slice(0,1000),categories:[...new Set((Array.isArray(raw.categories)?raw.categories:[]).filter(x=>categories.includes(x)))],scores,attributionCandidate:raw.attributionCandidate?.status==='candidate'&&typeof raw.attributionCandidate.work==='string'&&typeof raw.attributionCandidate.source==='string'?{work:raw.attributionCandidate.work.slice(0,200),artist:String(raw.attributionCandidate.artist||'').slice(0,200),year:String(raw.attributionCandidate.year||'').slice(0,30),source:raw.attributionCandidate.source.slice(0,500),status:'candidate'}:null,rightsVerified:raw.rightsVerified===true,confidence:typeof raw.confidence==="number"&&Number.isFinite(raw.confidence)&&raw.confidence>=0&&raw.confidence<=1?raw.confidence:null};
 }
 function enrichPhoto(item,sidecar){
  const id=item.sha256;const p=Object.hasOwn(pilot,id)?pilot[id]:null;
  const source=sidecar?.schema==="artvision-photo-editorial-v1"&&sidecar.reviews&&Object.hasOwn(sidecar.reviews,id)?sidecar.reviews[id]:null;
- const review=normalizeReview(source)||normalizeReview(p?{...p,method:"visual-human",evidence:"docs/ARTVISION_PHOTO_EDITORIAL_PILOT_20261202.md"}:null);
+ const review=normalizeReview(source)||normalizeReview(Object.hasOwn(reviewedFrames,id)?reviewedFrames[id]:null)||normalizeReview(p?{...p,method:"visual-human",evidence:"docs/ARTVISION_PHOTO_EDITORIAL_PILOT_20261202.md"}:null);
  const socialIdeas=review&&["candidate","approved"].includes(review.state)?[...new Set(review.categories.map(c=>({volti:"L'emozione di un dipinto",paesaggi:"Arte da contemplare",emozioni:"Che cosa ti trasmette?",dettagli:"Il dettaglio che nessuno nota",wow:"Arte da contemplare",composizione:"Arte da contemplare",narrazione:"Dentro il dipinto"})[c]))]:[];
  const rank=review&&["candidate","approved"].includes(review.state)&&dimensions.every(k=>review.scores[k]!==null)?Math.round(dimensions.reduce((a,k)=>a+review.scores[k],0)/dimensions.length):null;
- return {...item,editorial:review,editorial_rank:rank,social_ideas:socialIdeas,publish_enabled:false,publication_status:"HOLD"};
+ const attribution_pending=!item.artist||!item.work||/da verificare|da identificare|sconosciut|unknown/i.test(item.work+' '+item.artist);
+ return {...item,attribution_pending,editorial:review,editorial_rank:rank,social_ideas:socialIdeas,publish_enabled:false,publication_status:"HOLD"};
 }
 function rankPhotos(items,category){
  return items.filter(x=>x.editorial_rank!==null&&Number.isFinite(x.editorial_rank)&&(!category||x.editorial?.categories.includes(category))).sort((a,b)=>b.editorial_rank-a.editorial_rank||a.id.localeCompare(b.id));
