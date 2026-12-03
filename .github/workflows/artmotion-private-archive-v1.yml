@@ -23,6 +23,7 @@ jobs:
       ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
       BACKFILL_YOUNG_COUPLE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-young-couple-v1]') }}
+      # Reconcile the exact Visit package with private storage.
       BACKFILL_VISIT: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-visit-v1]') }}
       BACKFILL_DANCING_CLASS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-dancing-class-v1]') }}
       # Explicit recovery for an already collected package; never invokes Vidu.
