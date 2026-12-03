@@ -318,5 +318,38 @@
     "no_platform_writes": true,
     "latest": "2026-12-03 05:12 Europe/Rome: Zernio returns 11 published, no new publications since Dec 1; four exact review exports preserved. No new explicit same-day authorization or exact full playback attestation found. December 2 conditional permission expired; no automatic rollover or Meta writes. Stop recurring technical checks without new evidence.",
     "next_action": "Keep rights and full listening blockers separate per export; no rendering, repeat audits or public uploads. Obtain exact full playback evidence, outstanding rights and official native scan, then new release authorization covering the actual day. Eight separate private NO_MATCH candidates are not substitutes without editorial approval and authorization."
+  },
+  "independent_persistent_copy_verification_20261203": {
+    "status": "ACTUAL_LOCAL_SHA256_AND_ZIP_CRC_VERIFIED",
+    "method": "Read actual mounted persistent-copy bytes with Python hashlib.file_digest and ZIP testzip; independently hash MP4 members. Prior December 2 readback claim was premature; this run provides actual byte-level verification. No change to release authorization or rights.",
+    "files": [
+      {
+        "work": "Malczewski",
+        "bytes": 9994675,
+        "sha256": "8317d13bd99b2f5463a0bf666db59b87733cc2941119ca27e7e3b22e263ffd51",
+        "zip_sha256": "94a83f681dab6df43ffffce7d9d995a8925966122a0a0403df3e8c4e11146447",
+        "zip_crc": "PASS"
+      },
+      {
+        "work": "Hunt",
+        "bytes": 45690656,
+        "sha256": "1c68bca4b5cafd23fa2bdf32436c4573ade219cf5cee97146270e97d97d99793"
+      },
+      {
+        "work": "Piero",
+        "bytes": 22173687,
+        "sha256": "01fb6791e6d7be1f33fce8a047ff78821d7d518249fc696ae19d62e4c21d72f6"
+      },
+      {
+        "work": "Bauer",
+        "bytes": 55923604,
+        "sha256": "a2b33815b2e78a9a92114702bfed8952f067a8ad7e4459e1c49ec478ec90ca9f",
+        "zip_sha256": "41a4237681c5801b36f9302434132fb170237e580b9f7cdc6c5ed81af5c3e977",
+        "zip_crc": "PASS"
+      }
+    ],
+    "full_playback_verified": false,
+    "release_eligible": false,
+    "meta_writes": 0
   }
 }
