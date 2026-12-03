@@ -1,6 +1,6 @@
 {
   "date": "2026-12-03",
-  "status": "THREE_NATIVE_SCHEDULES_REVERIFIED_20261203",
+  "status": "THREE_NATIVE_PUBLICATIONS_TECHNICAL_POST_AUDITS_COMPLETE",
   "scope": "Three separate existing owner-reviewed Cinema releases. Do not duplicate or count four held screenshot selections as published.",
   "items": [
     {
@@ -14,7 +14,23 @@
       "sha256": "16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef",
       "native_scheduled_exact": true,
       "native_published_list_match": false,
-      "next": "After scheduled time, GET official native identity, copyright, caption, cover and served media QA; no reupload on failure."
+      "next": "No repeat audit; collect due Insights only with authorized storage.",
+      "post_slot": {
+        "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED",
+        "native_published": true,
+        "published_at": "2026-12-03T08:00:01Z",
+        "permalink": "https://www.facebook.com/reel/1147694450975765/",
+        "audit_run": 47102755553,
+        "audit_job": 144240481427,
+        "audit_artifact": 15716936528,
+        "copyright_no_match": true,
+        "title_matches": true,
+        "caption_matches": true,
+        "cover_visual_match": true,
+        "full_decode": true,
+        "audio_review_needed": false,
+        "human_playback_verified": false
+      }
     },
     {
       "work": "The Red Kerchief",
@@ -27,7 +43,23 @@
       "sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab",
       "native_scheduled_exact": true,
       "native_published_list_match": false,
-      "next": "After scheduled time, GET official native identity, copyright, caption, cover and served media QA; no reupload on failure."
+      "next": "Review served audio via authorized access; no reupload; collect due Insights only with authorized storage.",
+      "post_slot": {
+        "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED_AUDIO_PEAK_REVIEW",
+        "native_published": true,
+        "published_at": "2026-12-03T13:00:00Z",
+        "permalink": "https://www.facebook.com/reel/1764132698010453/",
+        "audit_run": 47129524782,
+        "audit_job": 144335080368,
+        "audit_artifact": 15735201451,
+        "copyright_no_match": true,
+        "title_matches": true,
+        "caption_matches": true,
+        "cover_visual_match": true,
+        "full_decode": true,
+        "audio_review_needed": true,
+        "human_playback_verified": false
+      }
     },
     {
       "work": "The Enchanted House",
@@ -40,7 +72,23 @@
       "sha256": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142",
       "native_scheduled_exact": true,
       "native_published_list_match": false,
-      "next": "After scheduled time, GET official native identity, copyright, caption, cover and served media QA; no reupload on failure."
+      "next": "No repeat audit; collect due Insights only with authorized storage.",
+      "post_slot": {
+        "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED",
+        "native_published": true,
+        "published_at": "2026-12-03T19:30:01Z",
+        "permalink": "https://www.facebook.com/reel/1157348376848204/",
+        "audit_run": 47192741788,
+        "audit_job": 144562404204,
+        "audit_artifact": 15767967222,
+        "copyright_no_match": true,
+        "title_matches": true,
+        "caption_matches": true,
+        "cover_visual_match": true,
+        "full_decode": true,
+        "audio_review_needed": null,
+        "human_playback_verified": false
+      }
     }
   ],
   "evidence": "Each original release job final JSON has scheduled=true, published=false, phase=SCHEDULE_CONFIRMED, native_calendar_verified=true, technical_qa=PASS, editorial_review=DOCUMENTED. Zernio scheduled list is not native inventory.",
@@ -58,7 +106,7 @@
   },
   "new_meta_writes": 0,
   "planned_slots": 3,
-  "publication_confirmed": 0,
+  "publication_confirmed": 3,
   "four_recovered_films": "HOLD; unrelated to these three",
   "post_audit_workflow": {
     "path": ".github/workflows/meta-three-post-audit-20261203.yml",
@@ -80,5 +128,17 @@
       "ledger_writes": 0
     },
     "next": "After each actual slot, existing supervisor invokes bounded read-only audit for due works; record actual native published identity and served-media measurements. No pre-due recheck. Do not equate this successful prepublication run with completed post-publication QA."
+  },
+  "post_slot_reconciliation": {
+    "previous_blob_sha": "3098c9e997367aa3e52790dfe06f89b1b2bb3619",
+    "scope": "Reconciliation of existing native post-audit receipts only, not a new Meta read or D1 write. Original fresh_readback and native_scheduled_exact/native_published_list_match fields are historical pre-slot observations.",
+    "technical_audits_complete": 3,
+    "monet_audio_review": "HOLD actual listening, not clipping evidence",
+    "bresdin_d1_ledger": "SCHEDULE_CONFIRMED at audit; reconciliation still pending",
+    "human_playback_verified": false,
+    "recommendation_eligibility_verified": false,
+    "meta_writes": 0,
+    "ledger_writes": 0,
+    "next": "Close technical audit priority for these three; Breton tracked separately after due slot. No reupload."
   }
 }
