@@ -19,7 +19,7 @@ jobs:
       - run: node --check integrations/video_library_laboratorio/photo-gallery-v1.mjs
       - run: node --check integrations/video_library_laboratorio/photo-editorial-v1.mjs
       - run: node --test integrations/video_library_laboratorio/photo-studio-v1.test.mjs
-      - name: V50 preview HTTP and anonymous privacy smoke (one release candidate)
+      - name: Photo Studio preview HTTPS, automatic scroll and anonymous privacy
         if: github.event_name == 'pull_request' && github.head_ref == 'artvision/photo-studio-editorial-v1'
         env:
           PHOTO_PREVIEW: https://photo-studio-review-preview-video-library-studio.600led.workers.dev
@@ -37,11 +37,13 @@ jobs:
           status,body,headers=get('/foto')
           assert status==200, f'gallery HTTP {status}'
           assert b'ArtVision Photo Studio' in body, 'new gallery marker missing'
+          assert b'id="scrollSentinel"' in body and b'Mostra altre fotografie' not in body, 'automatic-scroll gallery not deployed'
           status,body,headers=get('/assets/photo-gallery-v1.js')
           assert status==200 and b'attribution_pending' in body and b'draftPanel' in body and b'page=1' in body and b'buildReviewQueue' in body, 'new client marker missing'
+          assert b'moreObserver' in body and b'visible+=48' in body and b'scrollSentinel' in body, 'automatic-scroll client not deployed'
           for path in ['/api/photos','/api/photos?page=1&kind=details','/api/photos/image?id='+'0'*64,'/api/photos/image?id='+'0'*64+'&manifest=image-studio/v1/details-index/video-fixture.json']:
               status,body,headers=get(path)
               assert status==401, f'anonymous endpoint HTTP {status}'
               assert b'Accesso riservato' in body, 'expected access denial'
-          print('V50 HTTPS gallery, client and anonymous privacy: PASS')
+          print('Preview HTTPS gallery, automatic-scroll markers and anonymous privacy: PASS (not authenticated mobile playback)')
           PY
