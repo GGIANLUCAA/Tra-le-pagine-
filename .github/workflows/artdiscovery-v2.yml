@@ -38,7 +38,7 @@ jobs:
       - name: Verify actual previews and restart catalog
         run: |
           python - <<'PY'
-          import json, sqlite3
+          import json, sqlite3, hashlib
           from pathlib import Path
           from PIL import Image
           root=Path('/tmp/artdiscovery')
@@ -47,8 +47,13 @@ jobs:
           assert n>0
           files=list((root/'previews').glob('*.jpg'))
           assert len(files)==n
+          previews={r['preview_file']:r for r in data['records'] if r.get('preview_file') and r.get('analysis_status')=='VISUAL_V2_UNCALIBRATED'}
           for p in files:
               with Image.open(p) as im: im.verify()
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==previews[p.name]['preview_sha256']
+              assert p.stat().st_size==previews[p.name]['preview_bytes']
+          print('SOURCE_COUNTS',json.dumps(data['source_counts'],sort_keys=True))
+          print('SOURCE_ERRORS',json.dumps(data['source_errors'],ensure_ascii=False))
           with sqlite3.connect(root/'catalog.db') as db:
               assert db.execute('select count(*) from works').fetchone()[0]==data['counts']['catalog']
               assert db.execute('select count(*) from cursors where page>1').fetchone()[0]>0
