@@ -187,10 +187,10 @@
       "priority": 1,
       "owner": "native coordinator",
       "dependency": "No repeated technical audit; ledger reconciliation through existing authorized coordinator",
-      "state": "RESOLVED_NATIVE_TECHNICAL_AUDIT_LEDGER_RECONCILIATION_PENDING",
-      "attempts": "Run 47192741788 completed; exact kit, native identity and served media verified",
-      "evidence": "commit 2de2ad1eb6d59d830ed367bad69736deb3d967ea; job 144562404204; artifact 15767967222; 1 matching public post; served -14.18 LUFS/-2.30 dBTP; ledger observed SCHEDULE_CONFIRMED; current authorized D1 SELECT confirms exact matching native IDs, SCHEDULE_CONFIRMED revision 11, no QA receipt at revision >=11 and no page lock.",
-      "next": "Use existing coordinator's post-only reconciliation with exact manifest fingerprint and sanitized QA gate; no direct unverified transition, no rerender or social writes."
+      "state": "NATIVE_TECHNICAL_AUDIT_COMPLETE_D1_POST_REVIEW_PENDING",
+      "attempts": "Run 47192741788 completed; exact kit, native identity and served media verified; existing ledger SQL write-ahead receipt + CAS via authorized Cloudflare connector, readback PASS",
+      "evidence": "commit 2de2ad1eb6d59d830ed367bad69736deb3d967ea; job 144562404204; artifact 15767967222; 1 matching public post; served -14.18 LUFS/-2.30 dBTP; ledger observed SCHEDULE_CONFIRMED; current authorized D1 SELECT confirms exact matching native IDs, SCHEDULE_CONFIRMED revision 11, no QA receipt at revision >=11 and no page lock.; D1 revision 11→12, exact private manifest digest/fingerprint/slot/IDs verified, original job 144562404204 audit proof reused, sanitized gate PASS with four pending warnings, QA receipt and transition event readback PASS.",
+      "next": "No repeat transition or audit; human playback, territory, monetization and recommendation eligibility remain unverified. Collect due Insights only with authorized storage."
     }
   },
   "policy": {
@@ -1585,5 +1585,36 @@
     "paid_provider_calls": 0,
     "limitations": "No new scan, rights verification, native release or staging; no compatible private transfer bridge verified. No matched photo throughput evidence found by repository search; no extraction job launched.",
     "next": "Review exact V2 transitions at normal speed and complete listening via authorized access; keep private stage HOLD until authorized transfer bridge is available."
+  },
+  "supervisor_bresdin_d1_reconciled_20261204": {
+    "previous_blob_sha": "c53492cf5a9df3bc3bea56d60502b877b4ad5916",
+    "source_audit_run": 47192741788,
+    "source_audit_job": 144562404204,
+    "source_artifact": 15767967222,
+    "old_state": "SCHEDULE_CONFIRMED",
+    "new_state": "POST_REVIEW_PENDING",
+    "previous_revision": 11,
+    "revision": 12,
+    "manifest_digest_match": true,
+    "fingerprint_match": true,
+    "ids_unchanged": true,
+    "receipt_readback": true,
+    "transition_event_readback": true,
+    "gate": {
+      "decision": "PASS",
+      "errors": [],
+      "warnings": [
+        "HUMAN_PLAYBACK_VERIFIED_PENDING",
+        "TERRITORY_VERIFIED_PENDING",
+        "MONETIZATION_VERIFIED_PENDING",
+        "RECOMMENDATION_ELIGIBILITY_VERIFIED_PENDING"
+      ]
+    },
+    "scope": "Existing D1 ledger write-ahead QA receipt and guarded CAS transition through authorized Cloudflare connector using already archived native audit; no new native calls. Gate logic evaluated against exact manifest and archived identity/quality receipt, not a new invocation of Python coordinator.",
+    "d1_writes": 2,
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new Meta observation, no fully verified publication gate, dedicated Actions credential unchanged; usage cost not independently metered.",
+    "next": "No repeat transition or audit; human playback, territory, monetization and recommendation eligibility remain unverified. Collect due Insights only with authorized storage."
   }
 }
