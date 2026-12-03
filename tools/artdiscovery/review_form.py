@@ -14,13 +14,14 @@ def render(queue, preview_dir, out):
     out = Path(out)
     cards = []
     seen = set()
+    seen_digests = set()
     for item in queue["items"]:
         digest = item.get("preview_sha256", "")
         name = item.get("preview_file", "")
         ident = item.get("id")
         if (not isinstance(ident,str) or not ident or not HEX.fullmatch(digest)
                 or not re.fullmatch(r"[a-f0-9]{64}\.jpg",name)
-                or item.get("decision") != "pending" or ident in seen):
+                or item.get("decision") != "pending" or ident in seen or digest in seen_digests):
             raise ValueError("invalid review queue item")
         path = root / name
         if path.is_symlink() or path.resolve().parent != root or not path.is_file():
@@ -28,6 +29,7 @@ def render(queue, preview_dir, out):
         if not 0 < path.stat().st_size <= 8_000_000 or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError("preview integrity mismatch")
         seen.add(ident)
+        seen_digests.add(digest)
         src = html.escape(os.path.relpath(path,out.parent.resolve()),quote=True)
         cards.append(f'<article data-id="{html.escape(ident,quote=True)}" data-sha="{digest}">'
                      f'<img src="{src}" alt="Opera {len(cards)+1}" loading="lazy">'
