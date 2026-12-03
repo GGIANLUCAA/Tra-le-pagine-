@@ -7,14 +7,14 @@ const key='image-studio/v1/details/video/heade/frame-'+sha+'.jpg';
 const idx='image-studio/v1/details-index/video-fixture.json';
 const photo={id:sha,sha256:sha,technical_rank:99};
 test('pilot evidence is qualitative; technical scores never become artistic rank',()=>{
- const x=enrichPhoto(photo,null);assert.equal(x.editorial.state,'candidate');assert.equal(x.editorial_rank,null);assert.ok(x.social_ideas.length);assert.equal(x.publish_enabled,false);
+ const historical='95c7f54364adafa4b07dfd4352a1c49799cb8e41621b40cdd48d05302502e47b';const x=enrichPhoto({id:historical,sha256:historical,technical_rank:99},null);assert.equal(x.editorial.state,'review');assert.equal(x.editorial_rank,null);assert.equal(x.publish_enabled,false);
  assert.equal(enrichPhoto({id:'missing',sha256:'missing',technical_rank:100},null).editorial,null);
 });
 test('validated review sidecar can rank but never authorize publication',()=>{
  const review={state:'approved',method:'visual-model',description:'fixture',evidence:'fixture',categories:['volti','invalid','volti'],scores:Object.fromEntries(dimensions.map(k=>[k,90])),rightsVerified:true};
  const x=enrichPhoto(photo,{schema:'artvision-photo-editorial-v1',reviews:{[sha]:review}});
  assert.equal(x.editorial_rank,90);assert.deepEqual(x.editorial.categories,['volti']);assert.equal(x.publish_enabled,false);
- assert.deepEqual(rankPhotos([x,enrichPhoto(photo,null)],'volti'),[x]);
+ assert.deepEqual(rankPhotos([x,enrichPhoto({id:'missing',sha256:'missing'},null)],'volti'),[x]);
  assert.deepEqual(rankPhotos([x],'wow'),[]);
 });
 test('private catalog and image endpoint; pagination cache and explicit refresh',async()=>{
@@ -25,7 +25,7 @@ test('private catalog and image endpoint; pagination cache and explicit refresh'
  assert.equal((await handlePhotos(req('/api/photos/image?id='+sha),env,false)).status,401);
  assert.equal((await handlePhotos(req('/api/photos','POST'),env,true)).status,405);
  const res=await handlePhotos(req('/api/photos'),env,true),data=await res.json();
- assert.equal(res.status,200);assert.equal(data.items.length,1);assert.equal(data.items[0].work,'Fixture work');assert.equal(data.items[0].editorial.state,'candidate');assert.equal(data.items[0].editorial_rank,null);assert.ok(!('key' in data.items[0]));assert.equal(data.items[0].publish_enabled,false);assert.equal(res.headers.get('cache-control'),'private, no-store');
+ assert.equal(res.status,200);assert.equal(data.items.length,1);assert.equal(data.items[0].manifest_work,'Fixture work');assert.equal(data.items[0].work,'Hummingbird and Passionflowers');assert.equal(data.items[0].editorial.state,'candidate');assert.equal(data.items[0].editorial_rank,88);assert.ok(!('key' in data.items[0]));assert.equal(data.items[0].publish_enabled,false);assert.equal(res.headers.get('cache-control'),'private, no-store');
  const before=lists;assert.equal((await handlePhotos(req('/api/photos/image?id='+sha),env,true)).status,200);assert.equal(lists,before);
  assert.equal((await handlePhotos(req('/api/photos/image?id=unknown'),env,true)).status,404);
  await handlePhotos(req('/api/photos?refresh=1'),env,true);assert.ok(lists>before);
@@ -65,4 +65,12 @@ test('paged catalog uses bounded manifest reads and exact image lookup without g
  calls=[];assert.equal((await handlePhotos(req('/api/photos/image?id='+sha+'&manifest=unrelated.json'),env,true)).status,404);assert.equal(calls.length,0);
  const next=await (await handlePhotos(req('/api/photos?page=1&kind=details&cursor=next'),env,true)).json();assert.equal(next.next_cursor,null);assert.equal(next.items.length,0);
  assert.equal((await handlePhotos(req('/api/photos?page=1&kind=wrong'),env,true)).status,400);
+});
+
+test('verified visual match creates bilingual private draft but never allows publication',()=>{
+ const x=enrichPhoto({id:sha,sha256:sha,work:'Opera specifica da identificare',artist:'Martin Johnson Heade'},null);
+ assert.equal(x.work,'Hummingbird and Passionflowers');assert.equal(x.attribution_status,'visual_match');assert.equal(x.attribution_pending,false);assert.equal(x.editorial_rank,88);assert.equal(x.editorial.rightsVerified,false);
+ assert.equal(x.social_draft.photo_sha256,sha);assert.equal(x.social_draft.publish_enabled,false);assert.equal(x.social_draft.publication_status,'HOLD');assert.ok(x.social_draft.it&&x.social_draft.en&&x.social_draft.alt_it&&x.social_draft.alt_en);
+ assert.equal(x.publish_enabled,false);
+ const y=enrichPhoto({id:'unmatched',sha256:'unmatched',work:'Unknown'},null);assert.equal(y.social_draft,null);
 });
