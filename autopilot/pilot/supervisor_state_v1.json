@@ -137,7 +137,43 @@
     "cloudflare_remaining_quota": "unverified",
     "production_dispatch": "disabled",
     "native_chat_control": "unsupported",
-    "memory_artifact_retention_days": 7
+    "memory_artifact_retention_days": 7,
+    "post_slot_couture": {
+      "priority": 1,
+      "owner": "supervisor/native coordinator",
+      "dependency": "official read-only post-slot receipt, safe dedicated credential",
+      "state": "UNOBSERVED_AFTER_SLOT",
+      "attempts": "Issue 405 and checkpoint inspected; Zernio list nonauthoritative; no audit dispatch in this cycle",
+      "evidence": "47035793053 pre-due only; existing audit workflow aliases general credential",
+      "next": "Obtain one bounded native post-slot audit without reupload or broad credential substitution."
+    },
+    "insights_dedicated_token": {
+      "priority": 2,
+      "owner": "owner/authorized GitHub settings",
+      "dependency": "dedicated minimal D1 Actions credential",
+      "state": "HOLD",
+      "attempts": "47043204961",
+      "evidence": "PRIVATE_INSIGHTS_STORAGE_HOLD_DEDICATED_D1_TOKEN_MISSING",
+      "next": "Configure dedicated credential via authorized settings; no retry before change."
+    },
+    "daumier_v2_stage": {
+      "priority": 3,
+      "owner": "release coordinator",
+      "dependency": "authorized private library-to-R2 bridge",
+      "state": "HOLD",
+      "attempts": "Exact local recovery recorded by publishing flow",
+      "evidence": "issue 405 comment 7368951083",
+      "next": "Stage existing exact V2 using approved private channel; no regeneration or scan before gate."
+    },
+    "photo_studio_live": {
+      "priority": 4,
+      "owner": "Photo Studio",
+      "dependency": "owner authentication and comparable throughput test",
+      "state": "PARTIAL",
+      "attempts": "47045957946; 47088049306",
+      "evidence": "7 tests PASS, anonymous privacy PASS, 32 candidates and 6 sheets",
+      "next": "Reuse private sheets for visual review and verify authenticated access and throughput before promotion."
+    }
   },
   "policy": {
     "new_paid_calls": false,
@@ -621,10 +657,22 @@
         "video_id": "1157348376848204",
         "post_id": "1510949542095441_122108806383557976",
         "release_run": 46982771647
+      },
+      {
+        "work": "The Tired Gleaner",
+        "slot": "2026-12-04T09:00:00+01:00",
+        "video_id": "1370651658392983",
+        "post_id": "1510949542095441_122108964369557976",
+        "release_run": 47038322655,
+        "release_job": 144020040050,
+        "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
+        "state": "SCHEDULE_CONFIRMED_FROM_ISSUE_RECEIPT",
+        "evidence_comment": 7368217781
       }
     ],
-    "action": "WAIT_UNTIL_DUE_THEN_POST_AUDIT_ONLY",
-    "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified."
+    "action": "FOUR_EXACT_SLOTS_NO_RESUBMIT; verify only due posts not yet audited, preserve pre-due receipts",
+    "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified.",
+    "last_cycle_note": "Couture due; no current native post-slot receipt located in inspected issue and checkpoint. Zernio published list not authoritative. Existing branch audit uses broader token alias and push-only trigger; do not activate without dedicated token and safe scope. Other slots not yet due at 12:33 CET."
   },
   "insights_followup_20261203": {
     "scope": "Technical checkpoint, no private metric values committed",
@@ -663,8 +711,8 @@
         "exact_cover_verified": true,
         "native_private_no_match": true,
         "owner_listening_record": "CONFIRMED_IN_CHAT",
-        "remaining": "Social editorial acceptance and final manifest, current release authorization",
-        "suggested_slot": "2026-12-04 morning, proposal only"
+        "remaining": "SCHEDULE_CONFIRMED from issue 405 receipt; post-audit after slot only",
+        "suggested_slot": "2026-12-04T09:00:00+01:00"
       },
       {
         "work": "The Nightmare — Honoré Daumier",
@@ -675,7 +723,7 @@
         "exact_cover_verified": true,
         "native_private_no_match": true,
         "owner_listening_record": "CONFIRMED_IN_CHAT",
-        "remaining": "Social editorial acceptance including title readability, final manifest and current release authorization",
+        "remaining": "V1 superseded for proposed release by exact recovered V2; private staging, full playback/listening, fresh exact-SHA scan and owner release required",
         "suggested_slot": "2026-12-04 evening, proposal only"
       }
     ],
@@ -714,5 +762,39 @@
       "release_eligible": false,
       "meta_writes": 0
     }
+  },
+  "photo_studio_reconciliation_20261203": {
+    "pr": 407,
+    "head": "0d83c604071e7b53e0d0241470722433074bacb6",
+    "ci_run": 47045957946,
+    "ci_job": 144045660641,
+    "node_tests": {
+      "pass": 7,
+      "fail": 0
+    },
+    "preview_anonymous_privacy": "PASS",
+    "contact_run": 47088049306,
+    "contact_job": 144189300170,
+    "contact_commit": "24d2fa070cbba297dacac0ae7d75e157df716cc7",
+    "private_contact_sheets": 6,
+    "checksum_verified_candidates": 32,
+    "visual_approval": false,
+    "live_promotion": false,
+    "action": "Reuse private contact sheets, do not rerun extraction. Owner-authenticated access and equivalent-load benchmark pending; visual review through approved private channel."
+  },
+  "supervisor_reconciliation_20261203_1233": {
+    "previous_blob_sha": "973e04f51c3e230b5558e227b8d412508f157504",
+    "local_cycle": "2026-12-03T12:33:00+01:00",
+    "scope": "Evidence reconciliation; no new publication authority",
+    "processes": 6,
+    "issue_405_evidence": [
+      7368217781,
+      7368951083
+    ],
+    "new_meta_writes": 0,
+    "new_paid_calls": 0,
+    "new_automation": false,
+    "limitations": "No new native post-slot QA, no private media transfer, no new visual review, no end-to-end certification.",
+    "next": "Couture bounded native audit; retain four scheduled identities; photo review through private channel."
   }
 }
