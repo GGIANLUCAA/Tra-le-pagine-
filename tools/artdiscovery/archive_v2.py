@@ -214,6 +214,8 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
                         tmp=out.with_suffix(".tmp")
                         im.save(tmp,"JPEG",quality=92); tmp.replace(out)
                         row["preview_file"]=out.name
+                        row["preview_sha256"]=hashlib.sha256(out.read_bytes()).hexdigest()
+                        row["preview_bytes"]=out.stat().st_size
                     seen.append((row["id"],h,ratio))
                 row.pop("analysis_error",None)
             row.pop("analysis_attempts",None)
@@ -232,7 +234,14 @@ def report(catalog,errors):
     for genre in pilot.GENRES:
         by_genre[genre]=[r["id"] for r in ranked if genre in r.get("subject_tags",[])+r.get("mood_tags",[]) or
                          any(q["genre"]==genre for q in r.get("discovery_queries",[]))][:25]
-    return {"schema":2,"counts":{"catalog":len(rows),"visual":len(ranked),
+    source_counts={}
+    for row in rows:
+        counts=source_counts.setdefault(row.get("source","unknown"),{"catalog":0,"visual":0,"reference_only":0,"errors":0})
+        counts["catalog"]+=1
+        counts["visual"]+=row.get("analysis_status")=="VISUAL_V2_UNCALIBRATED"
+        counts["reference_only"]+=not row.get("download_allowed")
+        counts["errors"]+=row.get("analysis_status")=="ERROR"
+    return {"schema":2,"source_counts":source_counts,"counts":{"catalog":len(rows),"visual":len(ranked),
              "reference_only":sum(not r.get("download_allowed") for r in rows),
              "possible_duplicates":sum(r.get("analysis_status")=="POSSIBLE_DUPLICATE" for r in rows),
              "errors":sum(r.get("analysis_status")=="ERROR" for r in rows),
