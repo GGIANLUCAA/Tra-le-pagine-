@@ -27,11 +27,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
-      PREVIOUS: hooch-leisure-v1
-      NEXT: tissot-tea-v1
+      PREVIOUS: tissot-tea-v1
+      NEXT: tissot-spring-morning-v1
       PRODUCER: artmotion-half-hour-bank-20261202.yml
     steps:
-      # Explicitly re-arm after the verified Leisure collection; paid checks remain in the producer.
+      # Recover after the collected but owner-rejected Tea; never reuse that source.
       - name: Wake existing producer once, only when due
         run: |
           set -euo pipefail
