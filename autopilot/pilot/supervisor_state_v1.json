@@ -641,6 +641,45 @@
     "native_schedule": "Existing Dec 3 three-slot calendar verified; do not recheck before due or infer absence from Zernio",
     "next": "Inspect the next normal Insights run for sanitized storage verification; if dedicated token missing, request installation by owner via authorized configuration rather than substituting broader token. Confirm quota before increasing collection cadence. Retain draft PR and continue post-publication QA after actual slots.",
     "new_meta_writes": 0,
-    "additional_paid_calls": 0
+    "additional_paid_calls": 0,
+    "runtime_confirmed_failure": {
+      "run": 47043204961,
+      "job": 144036452478,
+      "code": "PRIVATE_INSIGHTS_STORAGE_HOLD_DEDICATED_D1_TOKEN_MISSING",
+      "action": "NO_RETRY_UNTIL_AUTHORIZED_CREDENTIAL_CHANGE"
+    }
+  },
+  "next_editorial_candidates_20261203": {
+    "scope": "Preparation only, no calendar reservation or release approval",
+    "run": 47035921118,
+    "source": "queue/artvision-nine-editorial-release-proposal-20261202.json on main",
+    "items": [
+      {
+        "work": "The Tired Gleaner — Jules Breton",
+        "job": 144011957063,
+        "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
+        "duration": 43.008,
+        "technical": "PASS",
+        "exact_cover_verified": true,
+        "native_private_no_match": true,
+        "owner_listening_record": "CONFIRMED_IN_CHAT",
+        "remaining": "Social editorial acceptance and final manifest, current release authorization",
+        "suggested_slot": "2026-12-04 morning, proposal only"
+      },
+      {
+        "work": "The Nightmare — Honoré Daumier",
+        "job": 144011957426,
+        "sha256": "35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676",
+        "duration": 46,
+        "technical": "PASS",
+        "exact_cover_verified": true,
+        "native_private_no_match": true,
+        "owner_listening_record": "CONFIRMED_IN_CHAT",
+        "remaining": "Social editorial acceptance including title readability, final manifest and current release authorization",
+        "suggested_slot": "2026-12-04 evening, proposal only"
+      }
+    ],
+    "decision": "REUSE_EXISTING_PREFLIGHT_NO_REPEAT_RENDER_OR_SCAN; neither is release ready",
+    "new_meta_writes": 0
   }
 }
