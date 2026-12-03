@@ -62,7 +62,8 @@ jobs:
           assert r['name']=='ArtMotion - half-hour clip bank'
           assert r['path']=='.github/workflows/artmotion-half-hour-bank-20261202.yml'
           assert r['head_branch']=='main' and r['conclusion']=='success'
-          assert r['event'] in ('push','schedule','workflow_dispatch')
+          # The same trusted main-branch producer now supports a guarded recovery event.
+          assert r['event'] in ('push','schedule','workflow_dispatch','workflow_run')
           assert r['head_repository']['full_name'].lower()==os.environ['GITHUB_REPOSITORY'].lower()
           PY
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?name=ARTMOTION_BANK_$SOURCE_RUN&per_page=100" > producer-artifacts.json
