@@ -1,0 +1,24 @@
+# START HERE — ArtDiscovery V2 (03/12/2026)
+
+Owner goal: independent high-quality artistic image discovery, multi-tag genres (surreal, absurd, children, women, older people, etc.), beauty first; independently predict social appeal and learn only from verified data. Do not disturb current video and frame-extraction engines.
+
+V1 verified: [run 47079410273](https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/47079410273), 34 unique records, 7 actual visual analyses, 9 reference-only, 5 offline tests passed. No persistent photos in V1.
+
+V2 branch: artdiscovery/v2-archive-20261203. New archive_v2.py: three museum adapters, persistent SQLite records, balanced categories/sources, LAION linear B32 aesthetic score and CLIP, optional private JPEG previews, per-category rankings, hash/near-duplicate detection. Uncalibrated scores are not empirical predictions. V2 validation is separate: inspect Actions and logs before claiming success.
+
+## Resume in Work
+Read AGENTS.md, START_HERE_GPT.md and docs/REGOLE_ATTIVE.md from current main, then this branch's tools/artdiscovery/README.md and HANDOFF.md. Check latest V2 run; fix failing stages and verify actual outputs before extending. Preserve branch isolation and all existing production. No new spend, paid services, publication, or recurring runner without verification of authorization/resources. Public repository must not contain private media or credentials.
+
+Next milestones, in order:
+1. Validate V2 model score and source errors; benchmark on a small stratified set with visual QA, compare expert/human judgment, rank within genres rather than globally only.
+2. Expand adapters incrementally from three to 20 where official access permits; keep discovery metadata separate from acquisition permissions. Add persistent query cursor, bounded retries/backoff and fair budgets. Test 100 then 1000 actual images, record throughput/bytes, no claim of completion from record count.
+3. Choose private durable storage (existing authorized Cloudflare R2 only after checking namespace, quotas and credentials), import previews with readback SHA, dedup across cycles and rights/retention handling. Generate read-only gallery of permitted images, filter by tag, aesthetic score, source and approval, mobile QA; don't expose private media.
+4. Social read-only: analyze permitted competitor data and own Meta metrics; comply with legacy-exclusion allowlist of 30/11, distinguish hypothesis from evidence; no invented metrics or claims. Add static/reel/platform split, reach-normalized engagement, exploration, validation.
+5. Set isolated recurrent execution only after resource/permissions checks; no duplicate automations; report discovered, visually analyzed, actually stored/readable, errors and costs separately. Do not publish without explicit authorization and gates.
+
+Run locally in private directory with Python 3.11 and torch, pillow, transformers 4.x:
+```sh
+python -m unittest discover -s tools/artdiscovery -p 'test_*.py'
+python tools/artdiscovery/archive_v2.py --db /tmp/artdiscovery/catalog.db --out /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --genres surreale assurdo bambini donne anziani --vision --max-images 12
+```
+Never interpret LAION/CLIP scores as proof of viral success. Explicitly document limitations. Continue from verified checkpoints, not from scratch.
