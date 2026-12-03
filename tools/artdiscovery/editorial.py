@@ -56,8 +56,26 @@ def approved(row, reviews):
 
 
 def review_agreement(rows, reviews):
-    pairs = [(r["aesthetic_raw"], review["artistic_rating"]) for r in rows
-             if approved(r, reviews) and (review := reviews[r["id"]]).get("artistic_rating") in range(1, 6)]
+    # Artistic ratings are diagnostic, not permission to publish. Excluding
+    # rejected artworks biases the sample toward positive human judgments.
+    pairs = []
+    seen = set()
+    for r in rows:
+        review = reviews.get(r["id"], {})
+        digest = r.get("preview_sha256", "")
+        rating = review.get("artistic_rating")
+        score = r.get("aesthetic_raw")
+        if (r.get("analysis_status") != "VISUAL_V2_UNCALIBRATED"
+                or not r.get("download_allowed") or not r.get("rights_evidence")
+                or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                or digest != review.get("preview_sha256") or digest in seen
+                or not review.get("reviewer")
+                or review.get("decision") not in ("approved", "rejected")
+                or type(rating) is not int or not 1 <= rating <= 5
+                or type(score) not in (int, float) or not math.isfinite(score)):
+            continue
+        seen.add(digest)
+        pairs.append((score, rating))
     comparisons = [(a - b) * (x - y) for i, (a, x) in enumerate(pairs)
                    for b, y in pairs[i + 1:] if a != b and x != y]
     return {"reviewed": len(pairs), "comparable_pairs": len(comparisons),
