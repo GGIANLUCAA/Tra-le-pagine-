@@ -96,6 +96,8 @@ jobs:
           active=api('actions/workflows/'+producer+'/runs?per_page=30')['workflow_runs']
           if any(x['status'] not in ('completed',) for x in active):
               print('RECOVERY_EXISTING_PRODUCER_ACTIVE');raise SystemExit(0)
+          # Collection is a technical fact, not artistic approval. A rejected predecessor
+          # remains excluded by its queue status and stable paid ledger; advance to a new source.
           # Only a successful real collection can trigger its successor; status-only,
           # failed, ambiguous or exhausted cycles stop. The producer owns all paid gates.
           subprocess.run(['gh','workflow','run',producer,'--repo',repo,'--ref','main'],check=True,timeout=60)
