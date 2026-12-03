@@ -38,3 +38,9 @@ class CandidateTests(unittest.TestCase):
         }):
             with self.assertRaises(ValueError):
                 list(candidates.princeton("painting", 1, 10))
+
+    def test_validated_connectors_are_registered(self):
+        import archive_v2
+        self.assertIs(archive_v2.SOURCES["wellcome"], candidates.wellcome)
+        self.assertIs(archive_v2.SOURCES["princeton"], candidates.princeton)
+        self.assertNotIn("finna", archive_v2.SOURCES)
