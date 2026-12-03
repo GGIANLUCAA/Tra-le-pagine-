@@ -169,10 +169,10 @@
       "priority": 4,
       "owner": "Photo Studio",
       "dependency": "V53 preview HTTP smoke and comparable extraction throughput; production remains protected",
-      "state": "PARTIAL_OWNER_APPROVED_KEYLESS_PREVIEW_V53",
+      "state": "KEYLESS_PREVIEW_HTTPS_VERIFIED_V53",
       "attempts": "47045957946; 47088049306",
-      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress. Owner-requested automatic scrolling CI 11/11 PASS; V52 preview uploaded; 5/5 module hash readback and 3 bindings preserved; public V47 remains 100%.; V52 latest version and V47 100% production confirmed by Cloudflare read-only. PR 407 smoke test now explicitly checks deployed automatic-scroll markers and absence of old button; commit b967bd5e2df4ec85ef7437fe79c5de2f11f46721, code readback PASS, new CI not yet observed.; exact-head CI 47221269722 job 144663839038 SUCCESS including strengthened preview HTTPS/automatic-scroll/anonymous privacy step. Owner request remembered access implemented on draft PR; existing same-origin token persisted only after server success and cleared on logout/401; isolated 6/6 PASS; global editorial schema guard also added; CI 47222652889 running. Owner explicitly authorized link-based gallery access only. V53 preview uploaded, 14/14 CI, 5/5 module readback, production V47 unchanged; separate exact post-upload smoke commit 77da3f15ea65e49b313a19ba532b08072372586e.",
-      "next": "Verify post-upload V53 smoke, mobile scroll and comparable throughput; no global admin change or production promotion."
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress. Owner-requested automatic scrolling CI 11/11 PASS; V52 preview uploaded; 5/5 module hash readback and 3 bindings preserved; public V47 remains 100%.; V52 latest version and V47 100% production confirmed by Cloudflare read-only. PR 407 smoke test now explicitly checks deployed automatic-scroll markers and absence of old button; commit b967bd5e2df4ec85ef7437fe79c5de2f11f46721, code readback PASS, new CI not yet observed.; exact-head CI 47221269722 job 144663839038 SUCCESS including strengthened preview HTTPS/automatic-scroll/anonymous privacy step. Owner request remembered access implemented on draft PR; existing same-origin token persisted only after server success and cleared on logout/401; isolated 6/6 PASS; global editorial schema guard also added; CI 47222652889 running. Owner explicitly authorized link-based gallery access only. V53 preview uploaded, 14/14 CI, 5/5 module readback, production V47 unchanged; separate exact post-upload smoke commit 77da3f15ea65e49b313a19ba532b08072372586e. V53 post-upload HTTPS run 47224186602/job 144673996930 SUCCESS; 14/14, production remains 401. Existing smoke extended for one bounded real JPEG (commit 2e903d6472cd97ed206d4d890e732fca11ef1a3a).",
+      "next": "Read one real JPG smoke result; matched extraction throughput and mobile UX before production promotion."
     },
     "post_slot_monet": {
       "priority": 1,
@@ -1500,26 +1500,45 @@
     "bindings": "3/3 expected bindings preserved",
     "https_smoke_commit": "77da3f15ea65e49b313a19ba532b08072372586e",
     "https_smoke_runs": [
+      47224186602,
+      47224186497,
+      47224186820
+    ],
+    "limitations": "Actual owner mobile scrolling and matched extractor throughput remain unverified. Preview accessible to anyone with link, including unreviewed content; production remains protected.",
+    "next": "Verify bounded real-JPEG smoke; retain separate throughput gate.",
+    "https_verified": true,
+    "https_smoke_run": 47224186602,
+    "https_smoke_job": 144673996930,
+    "https_smoke_result": "PASS: keyless preview, automatic scroll markers and production gallery 401; 14/14 tests"
+  },
+  "supervisor_photo_real_jpeg_smoke_20261204": {
+    "previous_blob_sha": "dc29faef5ae0ef85e2221eb5feb46ca3c06b1887",
+    "commit": "2e903d6472cd97ed206d4d890e732fca11ef1a3a",
+    "workflow_blob": "12246826a3d17cdfeb23ff38624d94f084aa21ae",
+    "scope": "Existing CI, one real JPG sample with JPEG signature, no-store, exact manifest and no publication authorization; bounded catalog and image reads; no asset identifiers logged; timings only.",
+    "runs": [
       {
-        "id": 47224186820,
-        "name": "Direzione GPT V13 - ricette e riuso voce senza API",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "id": 47224186497,
+        "id": 47224393193,
         "name": "Video Library Studio — Editorial Dossier and ZIP",
         "status": "in_progress",
         "conclusion": null
       },
       {
-        "id": 47224186602,
+        "id": 47224393312,
+        "name": "Direzione GPT V13 - ricette e riuso voce senza API",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 47224393235,
         "name": "ArtVision Photo Studio checks",
         "status": "in_progress",
         "conclusion": null
       }
     ],
-    "limitations": "Publicly reachable preview link permits viewing and downloading photos, including unreviewed; noindex is not a security guarantee. Production still requires existing auth. Post-upload HTTP and actual mobile usage not yet independently verified; matched extraction throughput unverified. No new subscription; platform usage not independently metered.",
-    "next": "Verify exact V53 HTTPS smoke run; retain production protection and throughput gate."
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "Real sample check not yet observed; timings are not matched extractor throughput.",
+    "next": "Read exact CI run, no repeat render or extraction."
   }
 }
