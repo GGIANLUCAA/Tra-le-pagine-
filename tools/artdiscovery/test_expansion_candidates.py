@@ -43,6 +43,7 @@ class CandidateTests(unittest.TestCase):
         import archive_v2
         self.assertIs(archive_v2.SOURCES["wellcome"], candidates.wellcome)
         self.assertIs(archive_v2.SOURCES["princeton"], candidates.princeton)
+        self.assertIs(archive_v2.SOURCES["internet_archive"], candidates.internet_archive)
         self.assertNotIn("finna", archive_v2.SOURCES)
 
     def test_internet_archive_metadata_only(self):
