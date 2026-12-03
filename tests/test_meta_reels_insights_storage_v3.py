@@ -60,10 +60,16 @@ class Tests(unittest.TestCase):
     def test_unsafe_learning_result_rejected(self):
         db=FakeDB()
         with self.assertRaisesRegex(RuntimeError,"DECISION_HOLD"):run_cycle(ENV,lambda:db,lambda:REPORT,lambda *_:{"decision":"PRIVATE_SENTINEL"})
-    def test_install_only_skip_preserves_daily_schedule(self):
+    def test_install_only_skip_preserves_schedule(self):
         workflow=Path(".github/workflows/meta-reels-v3-insights.yml").read_text()
-        self.assertIn("cron: '37 5 * * *'",workflow)
+        self.assertIn("cron: '37 5,13,21 * * *'",workflow)
         self.assertIn("github.event_name != 'push' || !contains(github.event.head_commit.message, '[insights-guard-install-only]')",workflow)
+    def test_schedule_covers_24h_window(self):
+        # Every possible publication minute is within four hours of a tick;
+        # the remaining two hours are slack, not a scheduler guarantee.
+        ticks=[h*60+37 for h in (5,13,21)]
+        for minute in range(1440):
+            self.assertLessEqual(min(min(abs(minute-t),1440-abs(minute-t)) for t in ticks),240)
     def test_invalid_run_id(self):
         db=Mock()
         with self.assertRaisesRegex(RuntimeError,"RUN_ID_HOLD"):run_cycle(dict(ENV,GITHUB_RUN_ID=""),db,Mock(),Mock())
