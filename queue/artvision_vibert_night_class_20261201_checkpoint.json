@@ -49,7 +49,7 @@
     "artifact_expires_at": "2026-12-08T05:20:19Z",
     "artifact_crc_pass": true
   },
-  "next_gate": "PRIVATE_R2_STAGE_EXACT_RECOVERED_V2_THEN_NATIVE_SCAN_AND_FINAL_RELEASE_REVIEW",
+  "next_gate": "NATIVE_PRIVATE_SCAN_EXACT_V2_AND_RECOVER_COVER_THEN_FINAL_RELEASE_REVIEW",
   "release_blockers": [
     "V2 actual full listening and continuous visual review",
     "private persistent archive and exact export Meta native copyright scan",
@@ -163,9 +163,36 @@
         "continuous_playback_verified": false
       },
       "owner_listening_reference": "Issue #401 records owner approval of V2; independent listening not claimed.",
-      "r2_staged": false,
+      "r2_staged": true,
       "native_scan_v2": false,
       "release_eligible": false
+    },
+    "private_staging": {
+      "private_stage": "VERIFIED",
+      "work": "vibert-v2",
+      "sha256": "dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62",
+      "bytes": 13511784,
+      "run_id": 47044687166,
+      "job_id": 144041423425,
+      "bucket_public": false,
+      "meta_writes": 0,
+      "cover": {
+        "state": "HOLD",
+        "blocker": "HANDOFF_DOWNLOAD_UNAVAILABLE"
+      }
+    },
+    "private_scan_authorization": {
+      "status": "AUTHORIZED_BY_OWNER_PUBLICATION_REQUEST_AND_CONTINUATION",
+      "reference": "https://github.com/GGIANLUCAA/Tra-le-pagine-/issues/401",
+      "scope": "Private native DRAFT copyright scan of exact V2 only; no scheduling or publication",
+      "owner_listening_record": "OWNER_APPROVAL_RECORDED_IN_ISSUE_401",
+      "rights_rechecked": "2026-12-03",
+      "sources": [
+        "https://www.clevelandart.org/art/1980.292",
+        "https://chriszabriskie.com/cylinders/",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "note": "Album confirms author wrote, produced and performed music; links CC BY 4.0. Separate use page was unavailable on current web retrieval. Cover transfer and full final editorial review still pending."
     }
   }
 }
