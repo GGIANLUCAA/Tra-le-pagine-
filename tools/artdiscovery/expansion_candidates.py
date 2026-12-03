@@ -53,4 +53,31 @@ def internet_archive(term,page,limit):
                "source_url":"https://archive.org/details/"+ident,
                "download_allowed":False,"rights_evidence":None}
 
-CANDIDATES={"wellcome":wellcome,"princeton":princeton,"internet_archive":internet_archive}
+def smk(term,page,limit):
+    from urllib.parse import urlencode
+    size=min(limit,20)
+    doc=pilot.api("https://api.smk.dk/api/v1/art/search/",{
+        "keys":term,"rows":size,"offset":(page-1)*size,
+        "filters":"[has_image:true]"})
+    if not isinstance(doc.get("items"),list):
+        raise ValueError("SMK invalid response")
+    for row in doc["items"]:
+        ident=row.get("id","")
+        number=row.get("object_number")
+        if not isinstance(ident,str) or not re.fullmatch(r"[0-9]+_object",ident):
+            continue
+        if not isinstance(number,str) or not number.strip():
+            continue
+        titles=[t for t in (row.get("titles") or []) if isinstance(t,dict)]
+        ordered=sorted(titles,key=lambda t:not str(t.get("language","")).lower().startswith("en"))
+        title=next((v for t in ordered for v in (t.get("translation"),t.get("title"))
+                    if isinstance(v,str) and v.strip()),None)
+        if not title: continue
+        artist="; ".join(p["creator"] for p in (row.get("production") or [])
+                        if isinstance(p,dict) and isinstance(p.get("creator"),str))
+        yield {"id":"smk:"+ident,"source":"SMK National Gallery of Denmark",
+               "title":title,"artist":artist,"source_url":"https://api.smk.dk/api/v1/art/?"+urlencode({"object_number":number}),
+               "reported_public_domain":row.get("public_domain"),
+               "reported_license":row.get("rights"),"download_allowed":False,"rights_evidence":None}
+
+CANDIDATES={"wellcome":wellcome,"princeton":princeton,"internet_archive":internet_archive,"smk":smk}
