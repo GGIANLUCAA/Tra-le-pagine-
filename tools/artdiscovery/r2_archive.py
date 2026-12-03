@@ -19,6 +19,8 @@ def candidates(report, directory):
     for row in report.get("records",[]):
         if row.get("analysis_status")!="VISUAL_V2_UNCALIBRATED" or not row.get("download_allowed") or not row.get("rights_evidence"):
             continue
+        if row.get("preview_available") is False:
+            continue
         sha=row.get("preview_sha256","")
         filename=row.get("preview_file","")
         if not HEX.fullmatch(sha) or not re.fullmatch(r"[0-9a-f]{64}\.jpg",filename):

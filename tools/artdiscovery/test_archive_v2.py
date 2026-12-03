@@ -78,6 +78,64 @@ class V2Tests(unittest.TestCase):
             c.close()
 
 
+    def test_recovers_missing_or_corrupt_preview_without_reanalysis(self):
+        import hashlib
+        import io
+        from unittest.mock import Mock
+        from PIL import Image
+        import r2_archive
+
+        source = io.BytesIO()
+        Image.new("RGB", (20, 10), "teal").save(source, "PNG")
+        raw = source.getvalue()
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            catalog = v.Catalog(root / "catalog.db")
+            self.addCleanup(catalog.close)
+            previews = root / "previews"
+            item = row()
+            item.update(analysis_status="VISUAL_V2_UNCALIBRATED", aesthetic_raw=6.2,
+                        sha256=hashlib.sha256(raw).hexdigest(), rights_evidence="fixture")
+            catalog.put(item)
+            vision = Mock()
+            with patch.object(v.pilot, "fetch", return_value=raw) as fetch, patch.object(v.time, "sleep"):
+                self.assertEqual(v.report(catalog, [], previews)["counts"]["previews_unavailable"], 1)
+                self.assertEqual(v.run_analysis(catalog, vision, 1, previews)["previews_recovered"], 1)
+                recovered = catalog.get("a")
+                self.assertEqual(recovered["aesthetic_raw"], 6.2)
+                self.assertEqual(v.report(catalog, [], previews)["counts"]["previews"], 1)
+                path = previews / recovered["preview_file"]
+                path.write_bytes(b"x" * recovered["preview_bytes"])
+                report = v.report(catalog, [], previews)
+                self.assertEqual(report["counts"]["previews"], 0)
+                self.assertEqual(list(r2_archive.candidates(report, previews)), [])
+                self.assertEqual(v.run_analysis(catalog, vision, 1, previews)["previews_recovered"], 1)
+                self.assertEqual(catalog.get("a")["preview_sha256"], recovered["preview_sha256"])
+                self.assertEqual(v.run_analysis(catalog, vision, 1, previews)["image_attempts"], 0)
+                self.assertEqual(fetch.call_count, 2)
+                vision.analyze.assert_not_called()
+
+    def test_changed_source_does_not_replace_scored_preview(self):
+        import io
+        from PIL import Image
+
+        changed = io.BytesIO()
+        Image.new("RGB", (20, 10), "red").save(changed, "PNG")
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            catalog = v.Catalog(root / "catalog.db")
+            self.addCleanup(catalog.close)
+            item = row()
+            item.update(analysis_status="VISUAL_V2_UNCALIBRATED", aesthetic_raw=6.2, sha256="a" * 64)
+            catalog.put(item)
+            with patch.object(v.pilot, "fetch", return_value=changed.getvalue()), patch.object(v.time, "sleep"):
+                result = v.run_analysis(catalog, None, 1, root / "previews")
+                self.assertEqual(result["previews_recovered"], 0)
+                saved = catalog.get("a")
+                self.assertEqual(saved["sha256"], item["sha256"])
+                self.assertEqual(saved["aesthetic_raw"], 6.2)
+                self.assertIn("Source image changed", saved["analysis_error"])
+
     def test_image_host_cooldown_preserves_other_sources(self):
         from urllib.error import HTTPError
 

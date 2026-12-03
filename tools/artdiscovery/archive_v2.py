@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import sqlite3
 import time
 from pathlib import Path
@@ -236,13 +237,40 @@ def balanced(rows):
             yield groups[key].popleft()
             if not groups[key]: del groups[key]
 
+def valid_preview(row, directory):
+    name = row.get("preview_file") or ""
+    if not re.fullmatch(r"[a-f0-9]{64}\.jpg", name):
+        return False
+    root = directory.resolve()
+    path = (root / name).resolve()
+    if path.parent != root:
+        return False
+    try:
+        size = path.stat().st_size
+        return (path.is_file() and 0 < size <= 8_000_000 and size == row.get("preview_bytes")
+                and hashlib.sha256(path.read_bytes()).hexdigest() == row.get("preview_sha256"))
+    except OSError:
+        return False
+
+
+def write_preview(row, image, directory, source_digest):
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / (source_digest + ".jpg")
+    image.thumbnail((1200, 1200))
+    tmp = path.with_suffix(".tmp")
+    image.save(tmp, "JPEG", quality=92)
+    tmp.replace(path)
+    row.update(preview_file=path.name, preview_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+               preview_bytes=path.stat().st_size)
+
+
 def run_analysis(catalog,vision,budget,preview_dir=None):
     from PIL import Image,ImageOps
     Image.MAX_IMAGE_PIXELS=25_000_000
     rows=catalog.all()
     seen=[(r["id"],int(r["ahash"],16),r["ratio"]) for r in rows
           if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED" and "ahash" in r]
-    stats = {"image_attempts": 0, "bytes_downloaded": 0, "new_visual": 0}
+    stats = {"image_attempts": 0, "bytes_downloaded": 0, "new_visual": 0, "previews_recovered": 0}
     exact = {r["sha256"]: r["id"] for r in rows
              if r.get("analysis_status") == "VISUAL_V2_UNCALIBRATED" and "sha256" in r}
     blocked_hosts = set()
@@ -252,7 +280,10 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
             if row.get("analysis_status")!="REFERENCE_ONLY":
                 row["analysis_status"]="REFERENCE_ONLY"; catalog.put(row)
             continue
-        if row.get("analysis_status") in ("VISUAL_V2_UNCALIBRATED","POSSIBLE_DUPLICATE"):
+        repair = row.get("analysis_status") == "VISUAL_V2_UNCALIBRATED"
+        if row.get("analysis_status") == "POSSIBLE_DUPLICATE":
+            continue
+        if repair and (preview_dir is None or valid_preview(row, preview_dir)):
             continue
         if row.get("analysis_attempts",0)>=3 or row.get("retry_at", 0) > time.time() or stats["image_attempts"]>=budget: continue
         host = urlsplit(row["image_url"]).hostname
@@ -267,6 +298,14 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
             digest=hashlib.sha256(raw).hexdigest()
             with Image.open(io.BytesIO(raw)) as im:
                 im=ImageOps.exif_transpose(im).convert("RGB")
+                if repair:
+                    if digest != row.get("sha256"):
+                        raise ValueError("Source image changed since visual analysis")
+                    write_preview(row, im, preview_dir, digest)
+                    stats["previews_recovered"] += 1
+                    for key in ("analysis_error", "analysis_attempts", "retry_at"):
+                        row.pop(key, None)
+                    continue
                 h=pilot.ahash(im); ratio=im.width/im.height
                 match=exact.get(digest) or pilot.duplicate(h,ratio,seen)
                 row.update(sha256=digest,pixels=list(im.size),ahash=format(h,"064x"),ratio=ratio)
@@ -275,15 +314,7 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
                 else:
                     row.update(vision.analyze(im))
                     if preview_dir is not None:
-                        preview_dir.mkdir(parents=True,exist_ok=True)
-                        # Normalized preview, no original/master claim.
-                        out=preview_dir/(digest+".jpg")
-                        im.thumbnail((1200,1200))
-                        tmp=out.with_suffix(".tmp")
-                        im.save(tmp,"JPEG",quality=92); tmp.replace(out)
-                        row["preview_file"]=out.name
-                        row["preview_sha256"]=hashlib.sha256(out.read_bytes()).hexdigest()
-                        row["preview_bytes"]=out.stat().st_size
+                        write_preview(row, im, preview_dir, digest)
                     seen.append((row["id"],h,ratio))
                     exact[digest] = row["id"]
                     stats["new_visual"] += 1
@@ -295,7 +326,9 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
                 host_failures[host] += 1
                 if getattr(e, "code", None) == 429 or host_failures[host] >= 2:
                     blocked_hosts.add(host)
-            row.update(analysis_status="ERROR",analysis_error=str(e),
+            if not repair:
+                row["analysis_status"] = "ERROR"
+            row.update(analysis_error=str(e),
                        retry_at=time.time() + 300 * 2 ** (row["analysis_attempts"] - 1))
         finally:
             catalog.put(row)
@@ -303,7 +336,7 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
     stats["image_hosts_on_cooldown"] = sorted(host for host in blocked_hosts if host)
     return stats
 
-def report(catalog,errors):
+def report(catalog,errors,preview_dir=None):
     rows=catalog.all()
     ranked=[r for r in rows if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED"]
     ranked.sort(key=lambda r:r["aesthetic_raw"],reverse=True)
@@ -327,12 +360,17 @@ def report(catalog,errors):
         counts["visual"]+=row.get("analysis_status")=="VISUAL_V2_UNCALIBRATED"
         counts["reference_only"]+=not row.get("download_allowed")
         counts["errors"]+=row.get("analysis_status")=="ERROR"
+    if preview_dir is not None:
+        for row in ranked:
+            row["preview_available"] = valid_preview(row, preview_dir)
+    previews = sum(row.get("preview_available", bool(row.get("preview_file"))) for row in ranked)
     return {"schema":2,"source_counts":source_counts,"counts":{"catalog":len(rows),"visual":len(ranked),
              "reference_only":sum(not r.get("download_allowed") for r in rows),
              "possible_duplicates":sum(r.get("analysis_status")=="POSSIBLE_DUPLICATE" for r in rows),
              "errors":sum(r.get("analysis_status")=="ERROR" for r in rows),
              "retry_exhausted":sum(r.get("analysis_status")=="ERROR" and r.get("analysis_attempts",0)>=3 for r in rows),
-             "previews":sum(bool(r.get("preview_file")) for r in ranked)},
+             "previews":previews,
+             "previews_unavailable":len(ranked) - previews if preview_dir is not None else None},
              "top_aesthetic":[r["id"] for r in ranked[:50]],"by_discovery_or_visual_genre":by_genre,
              "editorial_rank_within_genre":editorial_by_genre,"corroborated_by_genre":corroborated_by_genre,
              "source_errors":errors,"records":rows,"social_model":"UNVALIDATED","publishing":"DISABLED"}
@@ -372,7 +410,7 @@ def main():
     if a.vision:
         try: stats = run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir)
         except Exception as e: errors.append({"stage":"vision","error":str(e)})
-    data=report(cat,errors)
+    data=report(cat,errors,a.preview_dir)
     data["cycle"] = {**stats, "elapsed_seconds": round(time.monotonic() - started, 2)}
     cat.close()
     a.out.parent.mkdir(parents=True,exist_ok=True)

@@ -61,3 +61,9 @@ trasferimento R2. `--site-build /percorso/nuova-galleria` prepara una directory
 statica autonoma con le sole immagini approvate e i rispettivi byte verificati.
 Il runner può usare `owner-metrics.json` e `reviews.json` nella directory di stato.
 Il comando non effettua il deploy e in assenza di `--apply-r2` produce un piano a secco.
+
+
+Durante la ripresa, le anteprime mancanti o con checksum errato vengono ricostruite
+entro il budget del ciclo solo quando i byte della fonte corrispondono all'analisi
+salvata. Il report conta i JPEG verificati e quelli indisponibili. Il piano R2
+prosegue con i JPEG disponibili e ricontrolla i checksum prima del trasferimento.
