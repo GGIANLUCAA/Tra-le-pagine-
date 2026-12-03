@@ -1,6 +1,6 @@
-// Historical direct visual observations; categories inferred only from documented observations.
+// Documented direct visual observations; categories inferred only from documented observations.
 // No synthetic scores, title guesses, rights approval, or publication authorization.
-export const EDITORIAL_VERSION='photo-editorial-pilot-20261202-v1';
+export const EDITORIAL_VERSION='photo-editorial-pilot-20261203-v2';
 export const CATEGORY_LABELS=Object.freeze({
   "volti_espressioni": "Volti ed espressioni",
   "paesaggi_natura": "Paesaggi e natura",
@@ -133,10 +133,44 @@ const pilot=[
     ],
     "reason": "Gesto interessante ma bande nere sopra e sotto e margine di supporto; ritaglio da rivedere, non eliminare annotazione originale senza motivazione.",
     "evidence": "research/artvision-photo-social-calibration-20261202.json"
+  },
+  {
+    "sha256": "3c61c22897802fe2767194c1e4c6d867da6df95faa01eb06f28524ea3f36568e",
+    "group": "Hiroshige",
+    "status": "candidate",
+    "categories": [
+      "scene_narrative",
+      "composizione_artistica"
+    ],
+    "reason": "Acqua blu ritmata, figure in attraversamento e cielo arancione. Composizione vivace e leggibile; bordo chiaro superiore e piega verticale da confrontare con l'originale. Titolo specifico e diritti da verificare.",
+    "evidence": "research/artvision-photo-visual-audit-20261203.json"
+  },
+  {
+    "sha256": "78b619999f8522c74dd47f0f403f25e526fc131ce867e2286a06f1e583bcda33",
+    "group": "Cole",
+    "status": "candidate",
+    "categories": [
+      "composizione_artistica",
+      "scene_narrative",
+      "wow"
+    ],
+    "reason": "Architettura monumentale, corteo, riflessi sull'acqua e drappi dorati creano profondità e ricchezza narrativa. Confrontare un campo più largo per il tempio tagliato in alto; titolo e diritti da verificare.",
+    "evidence": "research/artvision-photo-visual-audit-20261203.json"
+  },
+  {
+    "sha256": "e92848cf2c4eb2679bb224afcc5a8a639fa6fcdff6aa44774b9be9650a06dbe5",
+    "group": "Friedrich",
+    "status": "candidate",
+    "categories": [
+      "paesaggi_natura",
+      "composizione_artistica"
+    ],
+    "reason": "Albero spoglio, pietre innevate e cielo verde-azzurro; atmosfera invernale raccolta e tessitura fine. Adatto alla contemplazione più che a una proposta narrativa. Titolo e diritti da verificare.",
+    "evidence": "research/artvision-photo-visual-audit-20261203.json"
   }
 ];
 const bySha=new Map(pilot.map(x=>[x.sha256,x]));
 export function editorialFor(sha){
   const x=bySha.get(sha);
-  return {version:EDITORIAL_VERSION,status:x?.status||'unreviewed',categories:[...(x?.categories||[])],reason:x?.reason||'',evidence:x?.evidence||null,reviewMethod:x?'historical_direct_visual_observation':null,categoryMethod:x?'documented_observation_tags':null,scores:{beauty:null,emotion:null,socialPotential:null,photographicQuality:null,originality:null,fidelity:null},confidence:null,rightsStatus:'unverified',publicationApproved:false};
+  return {version:EDITORIAL_VERSION,status:x?.status||'unreviewed',categories:[...(x?.categories||[])],reason:x?.reason||'',evidence:x?.evidence||null,reviewMethod:x?'documented_direct_visual_observation':null,categoryMethod:x?'documented_observation_tags':null,scores:{beauty:null,emotion:null,socialPotential:null,photographicQuality:null,originality:null,fidelity:null},confidence:null,rightsStatus:'unverified',publicationApproved:false};
 }
