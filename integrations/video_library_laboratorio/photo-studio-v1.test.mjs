@@ -116,3 +116,17 @@ test('catalog rejects truncated, mismatched and non-string SHA identities in bot
  assert.equal((await handlePhotos(req('/api/photos/image?id=b'),env,true)).status,404);
  assert.equal((await handlePhotos(req('/api/photos/image?id='+digest+'&manifest='+encodeURIComponent(manifest)),env,true)).status,200);
 });
+
+
+test('damaged manifest rows do not hide healthy siblings or break sorting',async()=>{
+ const manifest='image-studio/v1/details-index/video-malformed.json';
+ const make=(sha256,metadata={})=>({key:'image-studio/v1/details/video/test/frame-'+sha256+'.jpg',sha256,artist:'Test',work:'Fixture',...metadata});
+ const a=make('a'.repeat(64),{artist:{bad:true},work:42,title:[],output_dimensions:'invalid',technical_rank:'99'}),b=make('b'.repeat(64));
+ const members=[null,a,[],42,b],keys=[manifest,a.key,b.key];
+ const bucket={async list({prefix}){return {objects:keys.filter(key=>key.startsWith(prefix)).map(key=>({key,uploaded:0})),truncated:false}},async get(k){if(k===manifest)return {size:500,json:async()=>({items:members})};if(keys.includes(k))return {body:'fixture jpg',size:11};return null}};
+ const env={PHOTOS:bucket},req=p=>new Request('https://example.test'+p);
+ for(const path of ['/api/photos?page=1&kind=details','/api/photos?refresh=1']){
+  const res=await handlePhotos(req(path),env,true);assert.equal(res.status,200);const data=await res.json();assert.deepEqual(data.items.map(x=>x.id).sort(),[a.sha256,b.sha256]);const row=data.items.find(x=>x.id===a.sha256);assert.equal(row.artist,'');assert.equal(row.work,'');assert.deepEqual(row.dimensions,[]);assert.equal(row.technical_rank,null);assert.equal(row.publish_enabled,false);
+ }
+ assert.equal((await handlePhotos(req('/api/photos/image?id='+b.sha256+'&manifest='+encodeURIComponent(manifest)),env,true)).status,200);
+});
