@@ -44,3 +44,20 @@ class CandidateTests(unittest.TestCase):
         self.assertIs(archive_v2.SOURCES["wellcome"], candidates.wellcome)
         self.assertIs(archive_v2.SOURCES["princeton"], candidates.princeton)
         self.assertNotIn("finna", archive_v2.SOURCES)
+
+    def test_internet_archive_metadata_only(self):
+        fixture={"response":{"docs":[{"identifier":"historic-art.1","title":"Print"},
+                                      {"identifier":"../bad","title":"Bad"},
+                                      {"identifier":"valid","title":""}]}}
+        with patch.object(candidates.pilot,"api",return_value=fixture) as api:
+            rows=list(candidates.internet_archive("painting",2,3))
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["id"],"ia:historic-art.1")
+        self.assertFalse(rows[0]["download_allowed"])
+        self.assertIsNone(rows[0]["rights_evidence"])
+        self.assertEqual(api.call_args.args[1]["page"],2)
+
+    def test_internet_archive_invalid_response(self):
+        with patch.object(candidates.pilot,"api",return_value={}):
+            with self.assertRaises(ValueError):
+                list(candidates.internet_archive("painting",1,3))
