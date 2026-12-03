@@ -9,8 +9,7 @@ import hashlib
 import re
 from urllib.parse import urlsplit
 
-GB = 1_000_000_000
-BUCKET = "gian00/artdiscovery-photos"
+from hf_storage_budget import GB, BUCKET
 
 
 def preflight(snapshot, receipts, directory, now=None):
@@ -74,7 +73,7 @@ def preflight(snapshot, receipts, directory, now=None):
         if ident in seen_ids:
             hold("DUPLICATE_WORK_ID")
         seen_ids.add(ident)
-        items.setdefault(sha, {"object_key":key,"sha256":sha,"bytes":size})
+        items.setdefault(sha, {"object_key":"artdiscovery/"+key,"sha256":sha,"bytes":size})
     pending = sum(item["bytes"] for item in items.values())
     if len(items) != 100:
         hold("PILOT_REQUIRES_100_DISTINCT_ORIGINALS")
