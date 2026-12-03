@@ -172,7 +172,7 @@
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
       "evidence": "7 CI tests PASS; 32 contact-sheet frames reviewed, all 8 stricter shortlist original JPEGs now inspected; private readback PASS",
-      "next": "Verify individual museum attribution/source lineage and crop for three autonomous candidates; detail-only images must accompany wider composition. Diversify subsequent group after checking existing Bruegel/Bosch review. Owner auth and throughput test still pending."
+      "next": "Exact source lineage and reference image confirmation for three finalists, then authenticated access and comparable-load benchmark."
     }
   },
   "policy": {
@@ -874,6 +874,28 @@
       "reported_shortlist": 14,
       "reported_reserve": 2,
       "scope": "Commit message observation only; do not duplicate."
+    },
+    "attribution_review": {
+      "count": 3,
+      "scope": "Catalogue textual matching against earlier original JPEG review; no exact reproduction lineage or final attribution",
+      "numbers": [
+        12,
+        23,
+        27
+      ],
+      "bilingual_drafts": 3,
+      "private_versioned_readback": "PASS",
+      "rights_verified": false,
+      "publish_enabled": false,
+      "date_conflict": "White shirt portrait dated 1916–1918 by different catalogues",
+      "next": "Compare exact public reference reproductions and prove original video source lineage; keep release HOLD."
+    },
+    "other_flow_observation_bosch": {
+      "commit": "7afe72ef151e62cf6aae824c78df164e8393803a",
+      "reported_reviewed": 40,
+      "reported_shortlist": 11,
+      "reported_reserve": 3,
+      "scope": "Commit message observation only; do not duplicate."
     }
   },
   "supervisor_reconciliation_20261203_1233": {
@@ -923,5 +945,15 @@
     "meta_writes": 0,
     "paid_provider_calls": 0,
     "limitations": "Monet slot not yet due; no repeat Couture; R2 request costs not independently metered; no live promotion or new attribution assertions."
+  },
+  "supervisor_photo_attribution_cycle_20261203": {
+    "previous_blob_sha": "1c67797357ef268b2c328f38cc7026aa4818d428",
+    "private_review_objects_written": 1,
+    "private_readback": "PASS",
+    "new_catalogue_matches": 3,
+    "new_bilingual_drafts": 3,
+    "meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new publication evidence; no exact photo rights or definitive attribution; R2 operation charges not independently metered."
   }
 }
