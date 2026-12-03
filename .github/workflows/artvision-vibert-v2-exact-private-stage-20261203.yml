@@ -1,0 +1,84 @@
+name: ArtVision | Vibert V2 exact private stage
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-vibert-v2-exact-private-stage-20261203.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-private-r2-stage
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover immutable V2 from existing authorized private handoff
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,urllib.parse,urllib.request
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,stage,require,NoRedirect,Hold
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          expected='dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62'
+          size=13511784
+          rec={'state':'HOLD','sha256':expected,'bytes':size,'meta_writes':0,'release_eligible':False}
+          def save():
+              Path('vibert-stage-receipt.json').write_text(json.dumps(rec,indent=2))
+              print('VIBERT_STAGE',json.dumps(rec),flush=True)
+          def fetch_exact(key,schema,field,host,sha,n):
+              status,raw=api.request('objects/'+key,limit=65536)
+              require(status==200 and len(raw)<=65536,'HANDOFF_UNAVAILABLE')
+              d=json.loads(raw)
+              require(d.get('schema')==schema and d.get('work')=='vibert' and d.get('sha256')==sha and d.get('bytes')==n,'HANDOFF_IDENTITY')
+              url=d.get(field,'');u=urllib.parse.urlsplit(url)
+              require(u.scheme=='https' and u.hostname==host and u.port in (None,443) and not u.username and not u.password and not u.fragment,'HOST_HOLD')
+              if host=='storage.googleapis.com':
+                  qs=urllib.parse.parse_qs(u.query)
+                  require('Signature' in qs or 'X-Goog-Signature' in qs,'UNSIGNED_URL_HOLD')
+              try:
+                  request=urllib.request.Request(url,headers={'Accept':'*/*','User-Agent':'ArtVision-ExactHandoff/1.0'})
+                  with urllib.request.build_opener(NoRedirect()).open(request,timeout=90) as res:
+                      require(res.status==200,'DOWNLOAD_HTTP_HOLD')
+                      data=res.read(n+1)
+              except Exception:raise Hold('HANDOFF_DOWNLOAD_UNAVAILABLE') from None
+              require(len(data)==n and hashlib.sha256(data).hexdigest()==sha,'EXACT_BYTES_MISMATCH')
+              return data
+          try:
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              data=fetch_exact('facebook-staging/handoff/20261201-vibert-v2.json','private_exact_vibert_handoff_v1','download_url','storage.googleapis.com',expected,size)
+              rec.update(state='PRIVATE_MASTER_STAGE_VERIFIED_REVIEW_PENDING',private_staging=stage(api,data,'vibert-v2',expected,size,True,False))
+              try:
+                  cs='3ee96ab1824629ce824687a35e3023191960cc714514b26c2b8611bd50ea2a7e';cn=322981
+                  cover=fetch_exact('facebook-staging/handoff/20261201-vibert-v2-cover.json','private_exact_vibert_cover_handoff_v1','url','eu-central.storage.cloudconvert.com',cs,cn)
+                  k='facebook-staging/kits/20261203/vibert/'+expected+'/cover.jpg'
+                  status,old=api.request('objects/'+k,limit=cn)
+                  if status==404:
+                      listing=api.metadata('objects?'+urllib.parse.urlencode({'prefix':k,'per_page':20}))
+                      rows=listing if isinstance(listing,list) else listing.get('objects') if isinstance(listing,dict) else None
+                      require(isinstance(rows,list) and not rows,'COVER_EXISTENCE_AMBIGUOUS')
+                      status,result=api.request('objects/'+k,'PUT',cover)
+                      require(status==200 and json.loads(result).get('success') is True,'COVER_PUT_UNCONFIRMED')
+                  else:require(status==200 and old==cover,'COVER_EXISTING_MISMATCH')
+                  status,actual=api.request('objects/'+k,limit=cn)
+                  require(status==200 and actual==cover,'COVER_READBACK_MISMATCH')
+                  rec['cover']={'private_stage':'VERIFIED','sha256':cs,'bytes':cn}
+              except Exception as e:
+                  rec['cover']={'state':'HOLD','blocker':str(e) if isinstance(e,Hold) else type(e).__name__}
+              save()
+          except Exception as e:
+              rec['blocker']=str(e) if isinstance(e,Hold) else type(e).__name__
+              save();raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_VIBERT_V2_EXACT_PRIVATE_STAGE_RECEIPT
+          path: vibert-stage-receipt.json
+          retention-days: 30

@@ -1,0 +1,87 @@
+name: Meta | Couture published Reel exact read-only audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-couture-post-publication-audit-20261203.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit public playback bytes and exact manifest without social writes
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests 'pillow==12.3.0'
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media,compare_cover,fetch_cdn
+          from tools.meta_reels_worker_v3 import digest
+          h='16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef'
+          prefix='facebook-staging/kits/20261202/couture/'+h+'/'
+          vid='1147694450975765';pid='1510949542095441_122108799579557976'
+          report={'video_id':vid,'post_id':pid,'meta_writes':0,'r2_writes':0,'phase':'PRECHECK','human_playback_verified':False,'territory_verified':False,'monetization_verified':False}
+          def save():
+              Path('audit/report.json').write_text(json.dumps(report,indent=2))
+              print('COUTURE_AUDIT',json.dumps(report),flush=True)
+          def get(key,n):
+              status,data=api.request('objects/'+key,limit=n)
+              require(status==200 and len(data)<=n,'PRIVATE_READ_HOLD')
+              return data
+          try:
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              m=json.loads(get(prefix+'publication-manifest.json',65536))
+              require(m['export_sha256']==h and digest(m)=='42647376b8bb3884eed5c674df9b23f91b77eb335ede12536a55b6cfe1f784b9','MANIFEST_IDENTITY')
+              cover=get(prefix+'cover-final.jpg',5000000)
+              require(hashlib.sha256(cover).hexdigest()==m['cover_sha256']=='073c33a4418ec4be5e941de4798500dc706d9f64a829cbb4303a5ad9c66363e7','COVER_IDENTITY')
+              Path('audit/cover.jpg').write_bytes(cover)
+              master=get('facebook-staging/verified/audio-couture/'+h+'.mp4',33802979)
+              require(len(master)==33802979 and hashlib.sha256(master).hexdigest()==h,'MASTER_IDENTITY')
+              Path('audit/master.mp4').write_bytes(master)
+              reader=NativeRead.connect()
+              ident=reader.published_identity(vid,pid)
+              matches=reader.reconcile(dict(m,known_ids=[vid,pid]))
+              report['identity']={k:v for k,v in ident.items() if k not in ('caption','title')}
+              report['title_matches']=ident['title']==m['title']
+              report['caption_matches']=ident['caption']==m['caption']
+              report['inventory_matches']={k:v['matching_ids'] for k,v in matches.items()}
+              report['cover_visual_match']=compare_cover(reader,vid,Path('audit/cover.jpg'))
+              report['master']=analyze_media(Path('audit/master.mp4'))
+              source=reader.get(vid,'source').get('source')
+              require(bool(source),'SERVED_SOURCE_UNAVAILABLE')
+              Path('audit/served.mp4').write_bytes(fetch_cdn(source,100000000))
+              report['served']=analyze_media(Path('audit/served.mp4'))
+              report['delta_lufs']=round(report['served']['lufs']-report['master']['lufs'],2)
+              report['audio_review_needed']=abs(report['delta_lufs'])>2 or report['served']['peak']>-1.5
+              report['phase']='READ_ONLY_AUDIT_COMPLETE'
+              save()
+          except Exception as e:
+              code=str(e)
+              report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              save();raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: COUTURE_PUBLISHED_READ_ONLY_AUDIT
+          path: audit/report.json
+          retention-days: 30

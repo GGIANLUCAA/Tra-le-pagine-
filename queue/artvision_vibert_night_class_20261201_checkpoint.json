@@ -49,7 +49,7 @@
     "artifact_expires_at": "2026-12-08T05:20:19Z",
     "artifact_crc_pass": true
   },
-  "next_gate": "VERIFY_V2_FULL_LISTENING_AND_VISUAL_REVIEW_THEN_EXACT_EXPORT_PRIVATE_META_SCAN",
+  "next_gate": "FINAL_EDITORIAL_MANIFEST_AND_NATIVE_CALENDAR_BEFORE_SCHEDULE",
   "release_blockers": [
     "V2 actual full listening and continuous visual review",
     "private persistent archive and exact export Meta native copyright scan",
@@ -146,8 +146,69 @@
     "delivery": "Actual file generated and available in current ChatGPT delivery; permanent R2 and site not verified.",
     "full_listening_verified": false,
     "continuous_playback_visual_review_verified": false,
-    "native_copyright_scan": false,
+    "native_copyright_scan": true,
     "release_eligible": false,
-    "published": false
+    "published": false,
+    "recovery_20261203": {
+      "status": "EXACT_MASTER_AND_KIT_RECOVERED_LIBRARY",
+      "method": "Chronological private Library browse then authorized raw-byte materialization; name search did not surface MP4/ZIP.",
+      "video_sha256_verified": true,
+      "zip_sha256_verified": true,
+      "zip_crc_pass": true,
+      "cover_sha256_verified": true,
+      "full_decode_pass": true,
+      "sampled_visual_review": {
+        "frames": 14,
+        "observations": "Dark authentic scene; title at 3s; group and lamp detail revealed; full painting and final title. Static opening and margins remain quality notes.",
+        "continuous_playback_verified": false
+      },
+      "owner_listening_reference": "Issue #401 records owner approval of V2; independent listening not claimed.",
+      "r2_staged": true,
+      "native_scan_v2": true,
+      "release_eligible": false
+    },
+    "private_staging": {
+      "private_stage": "VERIFIED",
+      "work": "vibert-v2",
+      "sha256": "dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62",
+      "bytes": 13511784,
+      "run_id": 47044687166,
+      "job_id": 144041423425,
+      "bucket_public": false,
+      "meta_writes": 0,
+      "cover": {
+        "state": "EXACT_APPROVED_COVER_PRIVATE_VERIFIED",
+        "sha256": "3ee96ab1824629ce824687a35e3023191960cc714514b26c2b8611bd50ea2a7e",
+        "bytes": 322981,
+        "run_id": 47133586157,
+        "job_id": 144349552304,
+        "bucket_public": false
+      }
+    },
+    "private_scan_authorization": {
+      "status": "AUTHORIZED_BY_OWNER_PUBLICATION_REQUEST_AND_CONTINUATION",
+      "reference": "https://github.com/GGIANLUCAA/Tra-le-pagine-/issues/401",
+      "scope": "Private native DRAFT copyright scan of exact V2 only; no scheduling or publication",
+      "owner_listening_record": "OWNER_APPROVAL_RECORDED_IN_ISSUE_401",
+      "rights_rechecked": "2026-12-03",
+      "sources": [
+        "https://www.clevelandart.org/art/1980.292",
+        "https://chriszabriskie.com/cylinders/",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "note": "Album confirms author wrote, produced and performed music; links CC BY 4.0. Separate use page was unavailable on current web retrieval. Cover transfer and full final editorial review still pending."
+    },
+    "native_scan_receipt": {
+      "phase": "PRIVATE_SCAN_NO_MATCH",
+      "run_id": 47046537791,
+      "job_id": 144047597704,
+      "sha256": "dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62",
+      "bytes": 13511784,
+      "owner_verified": true,
+      "published_readback": false,
+      "copyright_complete": true,
+      "matches_found": false,
+      "scheduled": false
+    }
   }
 }
