@@ -4,7 +4,7 @@ import io, json
 from PIL import Image, ImageOps, ImageDraw
 from artvision_photo_extract_private_v1 import PRIVATE, PREFIX, meta, list_prefix, get, digest, write_verified
 
-TARGET="e4b3b2b36b69483c9ca3cd1adc11402349caa7f0cfb55c65cd7df6155fdd38c9"
+TARGETS=("1b34f74bb9903a24b19b7c72be1416a74ae0836ab9987a8e0448a2e5237b4936","b61c277b90e275c7b09ef3fea9b56dbd334983be0842f435a2593ebf610ea3d9")
 def sheet(rows):
     canvas=Image.new("RGB",(480, 176*((len(rows)+2)//3)),(24,24,24))
     draw=ImageDraw.Draw(canvas)
@@ -19,7 +19,7 @@ def sheet(rows):
     canvas.save(buf,"JPEG",quality=75,optimize=True)
     return buf.getvalue()
 
-def main():
+def review_source(TARGET):
     if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]:
         raise RuntimeError("privacy not confirmed")
     key=PREFIX+"details-index/video-"+TARGET+".json"
@@ -46,4 +46,5 @@ def main():
     write_verified(base+"contact-index-"+digest(b)+".json",b)
     print(f"CONTACT_SHEETS={len(pages)} CANDIDATES={len(rows)}",flush=True)
 if __name__=="__main__":
-    main()
+    for target in TARGETS:
+        review_source(target)
