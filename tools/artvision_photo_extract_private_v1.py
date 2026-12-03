@@ -115,6 +115,42 @@ def extract(video,hashes,max_stills=None):
             if max_stills is not None and len(chosen)>=max_stills: break
         return sorted(chosen)
     finally: cap.release()
+def reconcile_existing(video, photo_prefix, existing):
+    """Recover exact source timestamps independently of global deduplication.
+    Never overwrite a historical JPEG or claim a perceptual match is exact.
+    """
+    wanted={}
+    for k in sorted(existing):
+        b=get(PRIVATE,k,limit=16*1024*1024)
+        sha=digest(b)
+        if k!=photo_prefix+"frame-"+sha+".jpg":
+            raise RuntimeError("existing jpg checksum mismatch")
+        wanted[sha]=b
+    cap=cv2.VideoCapture(str(video))
+    if not cap.isOpened(): raise RuntimeError("recovery decode failed")
+    found=[]
+    try:
+        fps=cap.get(cv2.CAP_PROP_FPS); n=cap.get(cv2.CAP_PROP_FRAME_COUNT)
+        if not fps or not n: raise RuntimeError("recovery duration unavailable")
+        dur=n/fps; margin=min(7,max(2,dur*.13))
+        # Historical and current time grids; exact bytes, not a visual guess.
+        times=sorted(set(float(t) for step in (1.0,max(1.0,dur/64))
+                         for t in np.arange(margin,max(margin,dur-margin),step)))
+        for t in times:
+            f=get_frame(cap,t)
+            if f is None: continue
+            ok,j=cv2.imencode(".jpg",f,[cv2.IMWRITE_JPEG_QUALITY,94])
+            if not ok: continue
+            b=j.tobytes(); sha=digest(b)
+            if sha not in wanted: continue
+            if b!=wanted[sha]: raise RuntimeError("existing jpg byte mismatch")
+            found.append((t,dhash(f),b,[int(f.shape[1]),int(f.shape[0])],rank(f)))
+            del wanted[sha]
+            if not wanted: break
+        if wanted: raise RuntimeError(f"source reconciliation: {len(found)}/{len(existing)} exact JPEG matches; originals retained")
+        return sorted(found)
+    finally: cap.release()
+
 def prior_hashes():
     hashes=[]
     # Only indexed assets count as accepted candidates; an interrupted run may
@@ -181,13 +217,15 @@ def main():
                 # All qualifying distinct candidates from new sources, no quota.
                 # The legacy selection is reproduced solely to recover its catalog.
                 limit=7 if source_sha in legacy_sources else None
-                results=extract(path,trial_hashes,max_stills=limit);items=[]
-                # Recovery guard: an interrupted job may have written the original JPGs.
-                # Never create a second set for that source if the reproduced selection differs.
+                items=[]
                 photo_prefix=PREFIX+"details/video/"+slug+"/"
                 existing={o["key"] for o in list_prefix(PRIVATE,photo_prefix) if o["key"].endswith(".jpg")}
+                recovered=reconcile_existing(path,photo_prefix,existing) if existing else []
+                # Recovery is independent of deduplication; retain existing bytes.
+                trial_hashes.extend(h for _,h,_,_,_ in recovered)
+                results=recovered+extract(path,trial_hashes,max_stills=limit)
                 expected={photo_prefix+"frame-"+digest(b)+".jpg" for _,_,b,_,_ in results}
-                if not existing.issubset(expected): raise RuntimeError("existing stills differ; manual reconciliation required")
+                if not existing.issubset(expected): raise RuntimeError("existing stills differ; reconciliation incomplete")
                 for t,h,b,dims,score in results:
                     sha=digest(b);k=PREFIX+"details/video/"+slug+"/frame-"+sha+".jpg"
                     write_verified(k,b)
@@ -195,7 +233,7 @@ def main():
                 manifest={"schema":"artvision-video-stills-v1","source_sha256":source_sha,"source_video":row["key"],"items":items,"publish_enabled":False}
                 write_verified(index,json.dumps(manifest,ensure_ascii=False,sort_keys=True).encode("utf-8"))
                 hashes=trial_hashes
-                receipt.update(status="indexed",frames=len(items),index=index,source_sha256=source_sha)
+                receipt.update(status="indexed",frames=len(items),recovered_frames=len(recovered),new_frames=len(items)-len(recovered),index=index,source_sha256=source_sha)
             except Exception as e:
                 receipt.update(status="blocked",error=str(e)[:180])
             receipts.append(receipt)
