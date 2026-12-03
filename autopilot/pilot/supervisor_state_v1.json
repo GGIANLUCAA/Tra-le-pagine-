@@ -959,22 +959,27 @@
       "numbers": [
         3,
         4,
+        7,
+        8,
         16,
+        34,
+        35,
         38
       ],
-      "count": 4,
+      "count": 8,
       "private_readback": "PASS",
-      "work": "The Garden of Earthly Delights – right panel and possible left panel",
+      "work": "The Garden of Earthly Delights – right, central and possible left panels",
       "catalogue": "Prado P002823",
-      "drafts_it_en": 4,
+      "drafts_it_en": 8,
       "states": {
         "candidate_hold": 2,
-        "detail_platform_hold": 1,
-        "atmospheric_detail_hold": 1
+        "detail_platform_hold": 3,
+        "atmospheric_detail_hold": 1,
+        "detail_hold": 2
       },
       "rights_verified": false,
       "publish_enabled": false,
-      "next": "Review remaining seven shortlisted original JPEGs if unclaimed; prioritize independent compositions, exact provenance and platform suitability."
+      "next": "Review remaining shortlist numbers 12,22,28 if unclaimed; compare exact reproduction provenance before release."
     }
   },
   "supervisor_reconciliation_20261203_1233": {
@@ -1066,5 +1071,16 @@
     "new_meta_writes": 0,
     "paid_provider_calls": 0,
     "limitations": "No new dispatch or new release; rights remain HOLD. Normal storage request billing not independently metered. No new extraction."
+  },
+  "supervisor_bosch_followup_20261203": {
+    "previous_blob_sha": "578630f1e9450210fbcefc0902e9de56b300d6c1",
+    "observed_local": "2026-12-03T14:40:00+01:00",
+    "new_bosch_original_reviews": 4,
+    "private_review_objects_written": 1,
+    "private_readback": "PASS",
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "Monet exact served-media audit not found in inspected commits/issues; no dispatch capability or duplicate readback. Rights and platform suitability not certified. No new extraction. Normal storage request billing not independently metered.",
+    "next": "Reuse existing native coordinator for Monet post-audit; review remaining three Bosch originals."
   }
 }
