@@ -59,5 +59,13 @@
   "new_meta_writes": 0,
   "planned_slots": 3,
   "publication_confirmed": 0,
-  "four_recovered_films": "HOLD; unrelated to these three"
+  "four_recovered_films": "HOLD; unrelated to these three",
+  "post_audit_workflow": {
+    "path": ".github/workflows/meta-three-post-audit-20261203.yml",
+    "branch": "feature/malczewski-exact-media-recovery-20261202",
+    "commit": "2bd96306464f1f9393bd34df2dffd8ac944a9dd5",
+    "status": "PREPARED_READ_ONLY_RUN_NOT_YET_OBSERVED",
+    "trigger": "branch push on exact workflow path; no cron, no Meta/R2/ledger writes; reuse only for due new audits, verify previous runs and avoid repeating audited items",
+    "scope": "Pin exact manifest digest, export/cover hashes, ledger video/post IDs, and slot; before due only verify kit and calendar; after due check native identity and served-media quality. Human listening, territories, monetization and recommendation eligibility not inferred."
+  }
 }
