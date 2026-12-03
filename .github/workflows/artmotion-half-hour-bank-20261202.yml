@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+  # Recovery signal from an existing scheduled workflow; same producer and ledger.
+  workflow_run:
+    workflows: ['Video Library Studio - Covers and Metadata']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -16,7 +21,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   clip:
-    if: github.run_attempt == 1
+    if: >-
+      github.run_attempt == 1 &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'schedule' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 18
     env:
