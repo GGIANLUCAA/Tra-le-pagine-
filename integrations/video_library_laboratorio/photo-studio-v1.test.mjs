@@ -101,3 +101,18 @@ test('private per-manifest reviews override only matching photo rows without cha
  wrong=true;const b=await (await handlePhotos(req,{PHOTOS:bucket},true)).json();
  assert.equal(b.items.length,1);assert.equal(b.items[0].editorial,null);assert.ok(b.warnings.length);
 });
+
+
+test('catalog rejects truncated, mismatched and non-string SHA identities in both paths',async()=>{
+ const manifest='image-studio/v1/details-index/video-sha-test.json';
+ const digest='a'.repeat(63)+'b',good='image-studio/v1/details/video/test/frame-'+digest+'.jpg';
+ const make=(key,sha256)=>({key,sha256,artist:'Test',work:'Fixture'});
+ const members=[make(good,digest),make(good,digest.slice(-8)),make(good,'b'),make(good,123),make(good,'0'.repeat(64)),make(good,digest.toUpperCase())];
+ const bucket={async list({prefix}){return {objects:[manifest,good].filter(key=>key.startsWith(prefix)).map(key=>({key,uploaded:0})),truncated:false}},async get(k){if(k===manifest)return {size:500,json:async()=>({items:members})};if(k===good)return {body:'fixture jpg',size:11};return null}};
+ const env={PHOTOS:bucket},req=p=>new Request('https://example.test'+p);
+ for(const path of ['/api/photos?page=1&kind=details','/api/photos?refresh=1']){
+  const res=await handlePhotos(req(path),env,true);assert.equal(res.status,200);const data=await res.json();assert.deepEqual(data.items.map(x=>x.id),[digest]);
+ }
+ assert.equal((await handlePhotos(req('/api/photos/image?id=b'),env,true)).status,404);
+ assert.equal((await handlePhotos(req('/api/photos/image?id='+digest+'&manifest='+encodeURIComponent(manifest)),env,true)).status,200);
+});
