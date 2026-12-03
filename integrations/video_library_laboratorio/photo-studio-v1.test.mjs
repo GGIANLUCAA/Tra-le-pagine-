@@ -178,3 +178,21 @@ test('invalid global editorial schema cannot be promoted by valid local sidecar'
  assert.equal(d.items.length,3);assert.equal(d.items.find(x=>x.id===ids[0]).editorial,null);assert.equal(d.items.find(x=>x.id===ids[2]).editorial,null);assert.equal(d.items.find(x=>x.id===ids[1]).editorial_rank,81);assert.ok(d.warnings.length);assert.ok(d.items.every(x=>x.publish_enabled===false));
  globalSchema='artvision-photo-editorial-v1';d=await (await handlePhotos(req,{PHOTOS:bucket},true)).json();assert.ok(d.items.every(x=>x.editorial_rank===81));assert.deepEqual(d.warnings,[]);
 });
+
+
+test('gallery remembers only accepted access and forgets it on denial or logout',async()=>{
+ const req=p=>new Request('https://example.test'+p),env={};
+ const client=await (await handlePhotos(req('/assets/photo-gallery-v1.js'),env,false)).text();
+ class Element{
+  constructor(){this.children=[];this.dataset={};this.hidden=false;this.value='';this.open=false;this.textContent='';this.isConnected=true;}
+  get childElementCount(){return this.children.length} append(...a){this.children.push(...a)} replaceChildren(...a){this.children=a} setAttribute(){} removeAttribute(){}
+ }
+ const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ class IO{observe(){}unobserve(){}disconnect(){}}
+ const boot=()=>{const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement(){return new Element()}};const $=id=>document.getElementById(id);$('gallery').hidden=true;const fetch=async(p,o)=>{const ok=o.headers.Authorization==='Bearer accepted-fixture';return {ok,status:ok?200:401,json:async()=>({items:[],warnings:[],next_cursor:null})}};new Function('document','IntersectionObserver','localStorage','fetch','Option',client)(document,IO,storage,fetch,Element);return $};
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));let $=boot();await settle();assert.equal(store.has('vlsAdmin'),false);assert.equal($('gallery').hidden,true);
+ $('key').value='wrong-fixture';$('login').onsubmit({preventDefault(){}});await settle();assert.equal(store.has('vlsAdmin'),false);
+ $('key').value='accepted-fixture';$('login').onsubmit({preventDefault(){}});await settle();assert.equal(store.get('vlsAdmin'),'accepted-fixture');assert.equal($('gallery').hidden,false);
+ $=boot();await settle();assert.equal($('gallery').hidden,false);$('logout').onclick();assert.equal(store.has('vlsAdmin'),false);assert.equal($('gallery').hidden,true);
+ store.set('vlsAdmin','revoked-fixture');$=boot();await settle();assert.equal(store.has('vlsAdmin'),false);assert.equal($('gate').hidden,false);
+});
