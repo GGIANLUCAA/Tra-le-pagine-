@@ -173,6 +173,15 @@
       "attempts": "47045957946; 47088049306",
       "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending.",
       "next": "Resolve draft PR integration via existing owner flow; continue independent per-SHA Bosch review; no live promotion."
+    },
+    "post_slot_monet": {
+      "priority": 1,
+      "owner": "native coordinator",
+      "dependency": "existing authorized exact post-audit workflow execution",
+      "state": "PUBLISHED_MEDIA_AUDIT_PENDING",
+      "attempts": "One live account readback matched exact post; no matching audit commit located; no connector dispatch capability",
+      "evidence": "issue 405 comment 7379314191 and live account post readback",
+      "next": "Reuse native coordinator exact post-audit; do not resubmit or duplicate work."
     }
   },
   "policy": {
@@ -686,7 +695,20 @@
         "slot": "2026-12-03T14:00:00+01:00",
         "video_id": "1764132698010453",
         "post_id": "1510949542095441_122108801619557976",
-        "release_run": 46982771647
+        "release_run": 46982771647,
+        "state": "PUBLISHED_LIVE_ACCOUNT_READBACK_MEDIA_AUDIT_PENDING",
+        "published_at": "2026-12-03T13:00:00Z",
+        "permalink": "https://www.facebook.com/reel/1764132698010453/",
+        "live_account_readback": {
+          "provider": "Zernio platform live account posts",
+          "id_match": true,
+          "isOwner": true,
+          "caption_credits_present": true,
+          "source_issue_comment": 7379314191,
+          "served_media_audit": false,
+          "native_copyright_check": false,
+          "cover_exact_match": false
+        }
       },
       {
         "work": "The Enchanted House",
@@ -707,9 +729,9 @@
         "evidence_comment": 7368217781
       }
     ],
-    "action": "Couture native technical post-audit done; no duplicate audit. Audit Monet/Bresdin/Breton after slots, collect due Insights only.",
+    "action": "Monet published per live account readback; do not resubmit. Existing coordinator must perform one exact media post-audit when available. Bresdin and Breton after slots.",
     "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified.",
-    "last_cycle_note": "Couture published and technical media audit completed; do not rerun. Human listening and reach limitations remain."
+    "last_cycle_note": "Couture technical QA complete; Monet actual live account post confirmed, full audit pending."
   },
   "insights_followup_20261203": {
     "scope": "Technical checkpoint, no private metric values committed",
@@ -936,20 +958,23 @@
       "source_sha256": "b61c277b90e275c7b09ef3fea9b56dbd334983be0842f435a2593ebf610ea3d9",
       "numbers": [
         3,
-        4
+        4,
+        16,
+        38
       ],
-      "count": 2,
+      "count": 4,
       "private_readback": "PASS",
-      "work": "The Garden of Earthly Delights – right panel",
+      "work": "The Garden of Earthly Delights – right panel and possible left panel",
       "catalogue": "Prado P002823",
-      "drafts_it_en": 2,
+      "drafts_it_en": 4,
       "states": {
-        "candidate_hold": 1,
-        "detail_platform_hold": 1
+        "candidate_hold": 2,
+        "detail_platform_hold": 1,
+        "atmospheric_detail_hold": 1
       },
       "rights_verified": false,
       "publish_enabled": false,
-      "next": "Review remaining nine shortlisted original JPEGs only if other task is not already processing them; verify provenance and platform suitability."
+      "next": "Review remaining seven shortlisted original JPEGs if unclaimed; prioritize independent compositions, exact provenance and platform suitability."
     }
   },
   "supervisor_reconciliation_20261203_1233": {
@@ -1030,5 +1055,16 @@
     "paid_provider_calls": 0,
     "limitations": "Monet slot reached, no new native receipt located; no duplicate or blind retry. Extraction diagnostic run 47107523980 cancelled; leave resolution to existing extraction task. No rights approval; normal R2 cost not independently metered.",
     "next": "Obtain one bounded native post-slot Monet audit through existing coordinator; continue Bosch review independently."
+  },
+  "supervisor_monet_bosch_cycle_20261203": {
+    "previous_blob_sha": "7e760f8d40377bb4002d0e383ff4f33f73c4976b",
+    "monet_live_readback": "PASS",
+    "monet_served_media_audit": "PENDING",
+    "private_review_objects_written": 1,
+    "private_readback": "PASS",
+    "new_bosch_original_reviews": 2,
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new dispatch or new release; rights remain HOLD. Normal storage request billing not independently metered. No new extraction."
   }
 }
