@@ -45,6 +45,18 @@ class OriginalVerificationTests(unittest.TestCase):
         with self.assertRaises(Exception):
             verify(b"not an image")
 
+    def test_receipt_keeps_rights_and_distinguishes_original(self):
+        data=jpg()
+        record=row(source_url="https://www.metmuseum.org/art/collection/search/1",title="Test",artist="Fixture")
+        with tempfile.TemporaryDirectory() as d:
+            result=run({"items":[record]},Path(d),fetch=lambda url,cap:data)
+            receipt=result["receipts"][0]
+            self.assertEqual(receipt["rights_evidence"],record["rights_evidence"])
+            self.assertEqual(receipt["source_url"],record["source_url"])
+            self.assertEqual(receipt["asset_kind"],"original")
+            self.assertEqual(receipt["object_key"],"originals/sha256/"+verify(data)["sha256"]+".jpg")
+            self.assertEqual(result["cloud_written"],0)
+
     def test_existing_corrupt_file(self):
         data=jpg()
         with tempfile.TemporaryDirectory() as d:
