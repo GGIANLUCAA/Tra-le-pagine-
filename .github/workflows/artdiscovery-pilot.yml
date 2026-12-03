@@ -1,0 +1,47 @@
+name: ArtDiscovery isolated pilot
+on:
+  push:
+    branches:
+      - artdiscovery/v1-pilot-20261203
+    paths:
+      - 'tools/artdiscovery/**'
+      - '.github/workflows/artdiscovery-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artdiscovery-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/artdiscovery/v1-pilot-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artdiscovery
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Offline unit tests
+        run: python -m unittest discover -s tools/artdiscovery -p 'test_*.py' -v
+      - name: Museum metadata smoke test
+        run: python tools/artdiscovery/pilot.py --genres surreale bambini donne anziani --limit 2 --out /tmp/artdiscovery-metadata.json
+      - name: Install local vision dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pillow 'transformers>=4.48,<5'
+      - name: Bounded visual smoke test
+        env:
+          OMP_NUM_THREADS: '2'
+        run: python tools/artdiscovery/pilot.py --genres surreale bambini donne anziani --limit 2 --vision --max-images 8 --out /tmp/artdiscovery-vision.json
+      - name: Save report, not images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artdiscovery-pilot-report
+          path: /tmp/artdiscovery-*.json
+          if-no-files-found: warn
+          retention-days: 7
