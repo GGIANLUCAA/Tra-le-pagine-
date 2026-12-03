@@ -150,7 +150,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Bounded live Rijksmuseum reference probe
-        if: ${{ !contains(github.event.head_commit.message, '[finna]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') }}
         run: |
           PYTHONPATH=tools/artdiscovery python - <<'PY'
           import json
@@ -180,6 +180,10 @@ jobs:
           assert all(r["download_allowed"] is False and r["rights_evidence"] is None for r in rows)
           print("FINNA_LIVE",json.dumps({"references":len(rows),"unique":len({r["id"] for r in rows}),"downloads":0}))
           PY
+
+      - name: Bounded candidate-source metadata probes
+        if: contains(github.event.head_commit.message, '[expansion]')
+        run: python tools/artdiscovery/expansion_probe.py
 
   scale:
     if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && contains(github.event.head_commit.message, '[artdiscovery-scale]')
