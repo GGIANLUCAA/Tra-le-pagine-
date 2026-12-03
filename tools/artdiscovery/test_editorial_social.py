@@ -12,6 +12,11 @@ class EditorialSocialTests(unittest.TestCase):
         self.assertEqual((scores["0"], scores["4"]), (0, 1))
         self.assertEqual(editorial.artwork_score(rows[:4]), {})
 
+    def test_corroboration_requires_both_evidence_types(self):
+        row = dict(discovery_queries=[{"genre": "surreale"}, {"genre": "paesaggi"}],
+                   subject_tags=["donne", "paesaggio"], mood_tags=["poetico"])
+        self.assertEqual(editorial.corroborated_genres(row), ["paesaggi"])
+
     def test_approval_is_bound_to_exact_preview(self):
         digest = "f" * 64
         row = dict(id="1", preview_sha256=digest, download_allowed=True,

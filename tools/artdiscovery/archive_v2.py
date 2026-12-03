@@ -43,7 +43,7 @@ def commons(term,page,limit):
         "action":"query","format":"json","formatversion":2,
         "generator":"search","gsrsearch":term+" painting filetype:bitmap",
         "gsrnamespace":6,"gsrlimit":min(limit,10),"gsroffset":(page-1)*min(limit,10),
-        "prop":"imageinfo","iiprop":"url|mime|extmetadata","iiurlwidth":1000,
+        "prop":"imageinfo","iiprop":"url|mime|extmetadata","iiurlwidth":960,
         "iiextmetadatafilter":"Artist|DateTimeOriginal|LicenseShortName|LicenseUrl|Copyrighted|Restrictions",
         "maxlag":5})
     if doc.get("error"):
@@ -307,13 +307,18 @@ def report(catalog,errors):
     rows=catalog.all()
     ranked=[r for r in rows if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED"]
     ranked.sort(key=lambda r:r["aesthetic_raw"],reverse=True)
+    for row in ranked:
+        row["corroborated_genres"] = editorial.corroborated_genres(row)
     by_genre = {}
     editorial_by_genre = {}
+    corroborated_by_genre = {}
     for genre in pilot.GENRES:
         cohort = [r for r in ranked if genre in r.get("subject_tags", []) + r.get("mood_tags", []) or
                   any(q["genre"] == genre for q in r.get("discovery_queries", []))]
         by_genre[genre] = [r["id"] for r in cohort[:25]]
-        scores = editorial.artwork_score(cohort)
+        corroborated = [r for r in cohort if genre in r["corroborated_genres"]]
+        corroborated_by_genre[genre] = [r["id"] for r in corroborated[:50]]
+        scores = editorial.artwork_score(corroborated)
         editorial_by_genre[genre] = dict(sorted(scores.items(), key=lambda item: -item[1])[:50])
     source_counts={}
     for row in rows:
@@ -329,7 +334,8 @@ def report(catalog,errors):
              "retry_exhausted":sum(r.get("analysis_status")=="ERROR" and r.get("analysis_attempts",0)>=3 for r in rows),
              "previews":sum(bool(r.get("preview_file")) for r in ranked)},
              "top_aesthetic":[r["id"] for r in ranked[:50]],"by_discovery_or_visual_genre":by_genre,
-             "editorial_rank_within_genre":editorial_by_genre,"source_errors":errors,"records":rows,"social_model":"UNVALIDATED","publishing":"DISABLED"}
+             "editorial_rank_within_genre":editorial_by_genre,"corroborated_by_genre":corroborated_by_genre,
+             "source_errors":errors,"records":rows,"social_model":"UNVALIDATED","publishing":"DISABLED"}
 
 def main():
     p=argparse.ArgumentParser()

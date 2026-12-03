@@ -11,6 +11,16 @@ VISUAL = {
 }
 
 
+GENRE_TAG = {"paesaggi": "paesaggio", "mistero": "misterioso"}
+
+
+def corroborated_genres(row):
+    """A search match alone or a visual-only tag stays an exploratory lead."""
+    discovered = {q["genre"] for q in row.get("discovery_queries", []) if "genre" in q}
+    visual = set(row.get("subject_tags", [])) | set(row.get("mood_tags", []))
+    return sorted(genre for genre in discovered if GENRE_TAG.get(genre, genre) in visual)
+
+
 def artwork_score(rows):
     """Blend robust, per-genre ranks. A rank is meaningful only within its cohort."""
     dimensions = {"aesthetic_raw": .45, "composition": .20,

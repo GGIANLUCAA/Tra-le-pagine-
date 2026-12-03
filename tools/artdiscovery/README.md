@@ -34,7 +34,9 @@ Il JSON indicizza per ID opera le chiavi `decision` (valore `approved`), `previe
 Le anteprime devono restare su un'origine riservata. La galleria verifica dimensione
 e SHA delle anteprime e permette filtri per fonte, tag visivo, punteggio e revisione.
 
-La classifica artistica confronta almeno cinque opere per genere e combina estetica
+La classifica artistica confronta almeno cinque opere per genere. Per entrare nella
+classifica servono sia una ricerca pertinente sia un tag visivo concordante. Le
+corrispondenze con un solo segnale alimentano l’esplorazione. La classifica combina estetica
 LAION (45%), composizione (20%), originalità visiva (20%) ed emozione (15%).
 Le quote sono un'ipotesi editoriale. Il report della galleria misura l'accordo
 sulle coppie quando esistono recensioni umane, senza attribuire voti in automatico.
