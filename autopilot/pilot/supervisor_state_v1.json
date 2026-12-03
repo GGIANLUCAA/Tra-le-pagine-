@@ -172,7 +172,7 @@
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
       "evidence": "7 CI tests PASS; 32 contact-sheet frames reviewed, all 8 stricter shortlist original JPEGs now inspected; private readback PASS",
-      "next": "Exact source lineage and reference image confirmation for three finalists, then authenticated access and comparable-load benchmark."
+      "next": "Locate exact original reproduction provenance for three visually matched portraits; otherwise hold. Owner authentication and comparable-load benchmark pending."
     }
   },
   "policy": {
@@ -896,6 +896,25 @@
       "reported_shortlist": 11,
       "reported_reserve": 3,
       "scope": "Commit message observation only; do not duplicate."
+    },
+    "reference_image_comparison": {
+      "count": 3,
+      "numbers": [
+        12,
+        23,
+        27
+      ],
+      "state": "VISUAL_MATCH_ALL_THREE",
+      "private_versioned_readback": "PASS",
+      "exact_source_lineage": "HOLD",
+      "date_conflicts": [
+        "Cendrars 1917 Zeri / 1918 Initiative",
+        "Zborowski white shirt 1916–1918 uncertain, historical catalogue 1919"
+      ],
+      "source_lineage_evidence": "Immutable extraction manifest uses generic work/title and REVIEW_PENDING license; production config commit b7948d690032178ac5d40189f6fdafe47528c89e generic search terms, no push runs returned. No source-specific reproduction proof located.",
+      "rights_verified": false,
+      "publish_enabled": false,
+      "next": "Find original per-image provenance in production dossier/archive if available; otherwise keep three on HOLD and proceed on independent candidate group. Do not equate public reference with source license."
     }
   },
   "supervisor_reconciliation_20261203_1233": {
@@ -955,5 +974,15 @@
     "meta_writes": 0,
     "paid_provider_calls": 0,
     "limitations": "No new publication evidence; no exact photo rights or definitive attribution; R2 operation charges not independently metered."
+  },
+  "supervisor_photo_reference_cycle_20261203": {
+    "previous_blob_sha": "73e382189e1195efad7aa4829dde30669db71822",
+    "local_observed_time": "2026-12-03T13:35:00+01:00",
+    "private_review_objects_written": 1,
+    "private_readback": "PASS",
+    "visual_matches": 3,
+    "meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "Monet not due yet. No source rights or public promotion. R2 billing not independently metered. No new extraction."
   }
 }
