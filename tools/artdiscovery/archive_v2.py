@@ -31,7 +31,57 @@ def met(term, page, limit):
                "rights_evidence":"MET Open Access isPublicDomain=true" if allowed else None,
                "original_url":x.get("primaryImage")}
 
-SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met}
+def commons(term,page,limit):
+    """Public Commons file search. Keep non-PD/CC0 results as references."""
+    from urllib.parse import urlsplit
+    from html import unescape
+    import re
+    doc=pilot.api("https://commons.wikimedia.org/w/api.php",{
+        "action":"query","format":"json","formatversion":2,
+        "generator":"search","gsrsearch":term+" painting filetype:bitmap",
+        "gsrnamespace":6,"gsrlimit":min(limit,10),"gsroffset":(page-1)*min(limit,10),
+        "prop":"imageinfo","iiprop":"url|mime|extmetadata","iiurlwidth":1000,
+        "iiextmetadatafilter":"Artist|DateTimeOriginal|LicenseShortName|LicenseUrl|Copyrighted|Restrictions",
+        "maxlag":5})
+    if doc.get("error"):
+        raise ValueError("Commons API: "+str(doc["error"].get("code","unknown")))
+    for x in sorted(doc.get("query",{}).get("pages",[]),key=lambda p:p.get("index",0)):
+        ii=(x.get("imageinfo") or [{}])[0]
+        if ii.get("mime") not in ("image/jpeg","image/png","image/webp"): continue
+        def value(k):
+            return str((ii.get("extmetadata",{}).get(k) or {}).get("value",""))
+        url=ii.get("thumburl") or ii.get("url")
+        if not url: continue
+        parsed=urlsplit(url)
+        license_name=value("LicenseShortName").strip()
+        license_url=value("LicenseUrl").strip()
+        # Only known Wikimedia image hosts and conservative reuse evidence.
+        allowed=(parsed.scheme=="https" and parsed.hostname=="upload.wikimedia.org"
+            and not parsed.username and not parsed.password
+            and not value("Restrictions").strip()
+            and ((license_name in ("Public domain","PD","PDM") and value("Copyrighted").lower()=="false")
+            or (license_name=="CC0" and license_url.startswith("https://creativecommons.org/publicdomain/zero/1.0/"))))
+        yield {"id":"commons:"+str(x["pageid"]),"title":x.get("title","").removeprefix("File:"),
+               "artist":unescape(re.sub("<[^>]+>"," ",value("Artist"))).strip(),
+               "date":value("DateTimeOriginal"),"source":"COMMONS",
+               "source_url":ii.get("descriptionurl"),"image_url":url,
+               "download_allowed":allowed,"rights_evidence":("Commons "+license_name) if allowed else None,
+               "reported_license":license_name,"reported_license_url":license_url}
+
+def openverse(term,page,limit):
+    """Broad cross-institution discovery, reference-only until source validation."""
+    doc=pilot.api("https://api.openverse.org/v1/images/",{
+        "q":term+" painting","page":page,"page_size":min(limit,20),"mature":"false"})
+    if "results" not in doc: raise ValueError("Openverse search response missing results")
+    for x in doc["results"]:
+        if not x.get("id") or not x.get("foreign_landing_url"): continue
+        yield {"id":"openverse:"+str(x["id"]),"title":x.get("title"),"artist":x.get("creator"),
+               "date":None,"source":"OPENVERSE","source_url":x["foreign_landing_url"],
+               "image_url":x.get("url"),"download_allowed":False,"rights_evidence":None,
+               "reported_license":x.get("license"),"reported_license_url":x.get("license_url"),
+               "upstream_provider":x.get("provider"),"upstream_source":x.get("source")}
+
+SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse}
 WEIGHTS="https://raw.githubusercontent.com/LAION-AI/aesthetic-predictor/main/sa_0_4_vit_b_32_linear.pth"
 
 class AestheticVision(pilot.Vision):
