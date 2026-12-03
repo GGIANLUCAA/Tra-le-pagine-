@@ -1,0 +1,21 @@
+name: ArtVision Photo Studio checks
+on:
+  pull_request:
+    paths:
+      - 'integrations/video_library_laboratorio/photo-*.mjs'
+      - '.github/workflows/artvision-photo-studio-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check integrations/video_library_laboratorio/photo-gallery-v1.mjs
+      - run: node --check integrations/video_library_laboratorio/photo-editorial-v1.mjs
+      - run: node --test integrations/video_library_laboratorio/photo-studio-v1.test.mjs
