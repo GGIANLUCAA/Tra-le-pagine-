@@ -15,8 +15,8 @@ python tools/artdiscovery/pilot.py --genres surreale assurdo bambini donne anzia
 Stadi successivi: valutazione estetica dedicata + confronto umano, ricerca semantica per categoria, quote equilibrate, checkpoint/dedup persistente, benchmark CPU e banda, storage privato, schede sito, analisi social read-only. Prima di attivare servizi o cron verificare risorse indipendenti. Apprendimento social: rispettare allowlist e esclusione LEGACY del 30/11, niente deduzioni strategiche prima del campione minimo; distinguere statici e reel, piattaforma, età del post, reach, promozione, salvataggi e condivisioni; mantenere esplorazione. Gate diritti/pubblicazione separato e invariato.
 ## ArtDiscovery V2
 
-Il catalogo usa Chicago, Cleveland, Met, Wikimedia Commons, Openverse e Library of Congress.
-Openverse e Library of Congress alimentano i riferimenti; servono prove sull'asset
+Il catalogo usa Chicago, Cleveland, Met, Wikimedia Commons, Openverse, Library of Congress e Victoria and Albert Museum.
+Openverse, Library of Congress e Victoria and Albert Museum alimentano i riferimenti; servono prove sull'asset
 originale prima di acquisirne l'immagine. Un ciclo riprendibile può essere lanciato
 con database e anteprime in una directory privata e persistente.
 

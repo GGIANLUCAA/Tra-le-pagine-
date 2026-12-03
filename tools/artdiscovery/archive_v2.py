@@ -98,7 +98,26 @@ def library_of_congress(term, page, limit):
             "download_allowed": False, "rights_evidence": None,
         }
 
-SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse,"loc":library_of_congress}
+def victoria_and_albert(term, page, limit):
+    doc = pilot.api("https://api.vam.ac.uk/v2/objects/search", {
+        "q": term, "page": page, "page_size": limit,
+    })
+    for item in doc["records"]:
+        key = item.get("systemNumber")
+        title = item.get("_primaryTitle") or item.get("objectType")
+        if not key or not title:
+            continue
+        yield {
+            "id": f"vam:{key}", "source": "V&A", "title": title,
+            "source_url": f"https://collections.vam.ac.uk/item/{key}/",
+            "artist": (item.get("_primaryMaker") or {}).get("name"),
+            "date": item.get("_primaryDate"),
+            "object_type": item.get("objectType"),
+            "download_allowed": False, "rights_evidence": None,
+        }
+
+
+SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse,"loc":library_of_congress,"vam":victoria_and_albert}
 WEIGHTS="https://raw.githubusercontent.com/LAION-AI/aesthetic-predictor/main/sa_0_4_vit_b_32_linear.pth"
 
 class AestheticVision(pilot.Vision):

@@ -98,6 +98,17 @@ class V2Tests(unittest.TestCase):
             finally:
                 catalog.close()
 
+    def test_vam_search_records_reference_only(self):
+        record = {"systemNumber": "O1277128", "_primaryTitle": "Surreal portrait",
+                  "_primaryMaker": {"name": "Angus McBean"}, "_primaryDate": "1940",
+                  "_primaryImageId": "test-existing-image"}
+        with patch.object(v.pilot, "api", return_value={"records": [record]}) as api:
+            result = list(v.victoria_and_albert("surreal", 2, 4))
+        self.assertEqual(api.call_args.args[1], {"q": "surreal", "page": 2, "page_size": 4})
+        self.assertEqual(result[0]["artist"], "Angus McBean")
+        self.assertFalse(result[0]["download_allowed"])
+        self.assertNotIn("image_url", result[0])
+
     def test_commons_admits_only_safe_public_domain(self):
         def item(key,host="upload.wikimedia.org",copyrighted="False",restriction=""):
             return {"pageid":key,"title":"File:Example.jpg","imageinfo":[{
