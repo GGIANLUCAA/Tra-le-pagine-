@@ -73,7 +73,10 @@ def preflight(snapshot, receipts, directory, now=None):
         if ident in seen_ids:
             hold("DUPLICATE_WORK_ID")
         seen_ids.add(ident)
-        items.setdefault(sha, {"object_key":"artdiscovery/"+key,"sha256":sha,"bytes":size})
+        items.setdefault(sha, {"object_key":"artdiscovery/"+key,"sha256":sha,"bytes":size,
+                               "id":ident,"asset_kind":"original",
+                               "source_url":row["source_url"],"original_url":row["original_url"],
+                               "rights_evidence":row["rights_evidence"]})
     pending = sum(item["bytes"] for item in items.values())
     if len(items) != 100:
         hold("PILOT_REQUIRES_100_DISTINCT_ORIGINALS")
@@ -84,4 +87,5 @@ def preflight(snapshot, receipts, directory, now=None):
             "reasons":reasons,"bucket":BUCKET,"distinct_local_originals":len(items),
             "pending_bytes_conservative":pending,"projected_account_bytes":projected,
             "warning_80gb":projected is not None and projected >= 80 * GB,
+            "manifest":sorted(items.values(),key=lambda item:item["object_key"]),
             "cloud_written":0,"upload_authorized":False}
