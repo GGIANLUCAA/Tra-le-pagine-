@@ -19,6 +19,25 @@ class GalleryTests(unittest.TestCase):
             self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;",html)
             self.assertNotIn('href="javascript:',html)
             self.assertIn('data-tags="donne"',html)
+    def test_site_contains_only_approved_preview_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            rows = []
+            for number in range(2):
+                body = f"preview {number}".encode()
+                digest = hashlib.sha256(body).hexdigest()
+                path = root / (digest + ".jpg")
+                path.write_bytes(body)
+                rows.append(dict(id=str(number), preview_file=path.name, preview_sha256=digest,
+                                 preview_bytes=len(body), rights_evidence="fixture", download_allowed=True,
+                                 analysis_status="VISUAL_V2_UNCALIBRATED", aesthetic_raw=4, title=str(number)))
+            reviews = {"0": dict(decision="approved", preview_sha256=rows[0]["preview_sha256"],
+                                 reviewer="reviewer", rights_ref="fixture")}
+            site = root / "site"
+            self.assertEqual(g.build_site({"records": rows}, root, site, reviews), 1)
+            self.assertTrue((site / "index.html").is_file())
+            self.assertEqual([path.name for path in (site / "images").iterdir()], [rows[0]["preview_file"]])
+
     def test_nonfinite_score_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); data=b"preview"; sha=hashlib.sha256(data).hexdigest()

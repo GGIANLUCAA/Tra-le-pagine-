@@ -13,20 +13,24 @@ VISUAL = {
 
 def artwork_score(rows):
     """Blend robust, per-genre ranks. A rank is meaningful only within its cohort."""
-    if len(rows) < 5:
-        return {}
     dimensions = {"aesthetic_raw": .45, "composition": .20,
                   "originality": .20, "emotion_proxy": .15}
+    signals = {
+        row["id"]: {axis: row.get(axis, row.get("visual_proxy_margins", {}).get(axis))
+                    for axis in dimensions}
+        for row in rows
+    }
+    complete = {key: values for key, values in signals.items()
+                if all(value is not None and math.isfinite(value) for value in values.values())}
+    if len(complete) < 5:
+        return {}
     scores = {}
     for axis, weight in dimensions.items():
-        values = {row["id"]: row.get(axis, row.get("visual_proxy_margins", {}).get(axis))
-                  for row in rows}
-        if any(value is None or not math.isfinite(value) for value in values.values()):
-            return {}
+        values = {key: signals[axis] for key, signals in complete.items()}
         for key, value in values.items():
             lower = sum(other < value for other in values.values())
             equal = sum(other == value for other in values.values()) - 1
-            scores[key] = scores.get(key, 0) + weight * (lower + equal / 2) / (len(rows) - 1)
+            scores[key] = scores.get(key, 0) + weight * (lower + equal / 2) / (len(complete) - 1)
     return {key: round(value, 4) for key, value in scores.items()}
 
 

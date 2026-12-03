@@ -1,0 +1,60 @@
+"""One isolated ArtDiscovery cycle with persistent state and a private report."""
+import argparse
+import fcntl
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import private_gallery
+
+
+HERE = Path(__file__).resolve().parent
+
+
+def run(script, *args):
+    subprocess.run([sys.executable, str(HERE / script), *map(str, args)], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state-dir", type=Path, required=True)
+    parser.add_argument("--max-images", type=int, default=24, choices=range(1, 201), metavar="1..200")
+    parser.add_argument("--apply-r2", action="store_true")
+    parser.add_argument("--site-build", type=Path,
+                        help="New static directory to build using independently approved previews")
+    args = parser.parse_args()
+    state = args.state_dir.resolve()
+    repo = HERE.parents[1]
+    if state.is_relative_to(repo) or (args.site_build and args.site_build.resolve().is_relative_to(repo)):
+        parser.error("state and site build must be outside the repository")
+    if args.site_build and args.site_build.exists():
+        parser.error("--site-build must be a new directory")
+    state.mkdir(mode=0o700, parents=True, exist_ok=True)
+    db, report, previews = (state / name for name in ("catalog.db", "report.json", "previews"))
+    with (state / "cycle.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            parser.exit(75, "An ArtDiscovery cycle is already running for this state directory.\n")
+        run("archive_v2.py", "--db", db, "--out", report, "--preview-dir", previews,
+            "--max-images", args.max_images, "--vision", "--resume")
+        report_data = json.loads(report.read_text(encoding="utf-8"))
+        reviews_path = state / "reviews.json"
+        reviews = json.loads(reviews_path.read_text(encoding="utf-8")) if reviews_path.exists() else {}
+        count = private_gallery.render(report_data, previews, state / "gallery.html", reviews)
+        print("PRIVATE_GALLERY_IMAGES", count, flush=True)
+        if args.site_build:
+            count = private_gallery.build_site(report_data, previews, args.site_build, reviews)
+            print("APPROVED_SITE_IMAGES", count, flush=True)
+        benchmark = repo / "research/visionevideo-apify-crossplatform-engagement-recovery-20261130.json"
+        allowlist = repo / "integrations/meta-reels-v3/learning-labels.json"
+        owner = state / "owner-metrics.json"
+        run("social.py", "--benchmark", benchmark, "--allowlist", allowlist, "--out", state / "social.json",
+            *(("--owner-metrics", owner) if owner.exists() else ()))
+        run("r2_archive.py", "--report", report, "--preview-dir", previews, "--out", state / "r2-plan.json",
+            *(("--apply", "--ledger", state / "r2-verified.json") if args.apply_r2 else ()))
+
+
+if __name__ == "__main__":
+    main()

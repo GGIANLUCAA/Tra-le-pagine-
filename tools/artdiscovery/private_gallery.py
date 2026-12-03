@@ -52,12 +52,34 @@ def render(report,preview_dir,out, reviews=None, *, approved_only=False):
     page='''<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ArtDiscovery – revisione privata</title><style>
     *{box-sizing:border-box}body{font:16px system-ui;background:#171717;color:#eee;margin:0;padding:16px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}article{background:#242424;border:1px solid #444;border-radius:12px;padding:12px}article[hidden]{display:none}img{width:100%;height:280px;object-fit:contain;background:#111}h2{font-size:18px}a{color:#e9cf95}label{display:inline-block;margin:8px}select{font:inherit;max-width:90vw;padding:8px}</style>
     <h1>ArtDiscovery · Galleria privata</h1><p>Solo anteprime verificate. Gli indici AI non sono giudizi umani né previsioni social.</p>'''
-    page+=f'<p id="count">{len(rows)} immagini</p><label>Tag visivo <select id="tag"><option value="">Tutti</option>{options}</select></label><label>Fonte <select id="source"><option value="">Tutte</option>{sources}</select></label><label>Revisione <select id="review"><option value="">Tutte</option><option value="approved">Approvate</option><option value="pending">Da rivedere</option></select></label><label>Indice estetico minimo <input type="number" step="0.1" id="score"></label><main>{"".join(cards)}</main>'
-    page+='''<script>const tag=document.getElementById("tag"),source=document.getElementById("source"),review=document.getElementById("review"),score=document.getElementById("score");function filter(){let n=0;for(const card of document.querySelectorAll("article")){card.hidden=!!((tag.value&&!card.dataset.tags.split("|").includes(tag.value))||(source.value&&source.value!==card.dataset.source)||(review.value&&review.value!==card.dataset.review)||(score.value&&Number(card.dataset.score)<Number(score.value)));if(!card.hidden)n++}document.getElementById("count").textContent=n+" immagini"}tag.addEventListener("change",filter);[source,review,score].forEach(input=>input.addEventListener("input",filter));</script></html>'''
+    page+=f'<p id="count">{len(rows)} {"immagine" if len(rows)==1 else "immagini"}</p><label>Tag visivo <select id="tag"><option value="">Tutti</option>{options}</select></label><label>Fonte <select id="source"><option value="">Tutte</option>{sources}</select></label><label>Revisione <select id="review"><option value="">Tutte</option><option value="approved">Approvate</option><option value="pending">Da rivedere</option></select></label><label>Indice estetico minimo <input type="number" step="0.1" id="score"></label><main>{"".join(cards)}</main>'
+    page+='''<script>const tag=document.getElementById("tag"),source=document.getElementById("source"),review=document.getElementById("review"),score=document.getElementById("score");function filter(){let n=0;for(const card of document.querySelectorAll("article")){card.hidden=!!((tag.value&&!card.dataset.tags.split("|").includes(tag.value))||(source.value&&source.value!==card.dataset.source)||(review.value&&review.value!==card.dataset.review)||(score.value&&Number(card.dataset.score)<Number(score.value)));if(!card.hidden)n++}document.getElementById("count").textContent=n+(n===1?" immagine":" immagini")}tag.addEventListener("change",filter);[source,review,score].forEach(input=>input.addEventListener("input",filter));</script></html>'''
     tmp = out.with_suffix(".tmp")
     tmp.write_text(page,encoding="utf-8")
     tmp.replace(out)
     return len(rows)
+def build_site(report, preview_dir, destination, reviews):
+    """Package approved images only into a new, self-contained gallery directory."""
+    import shutil
+    import tempfile
+
+    if destination.exists():
+        raise FileExistsError("site build must be a new directory")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    selected = [r for r in entries(report, preview_dir) if editorial.approved(r, reviews)]
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+        site = Path(temp) / "site"
+        images = site / "images"
+        images.mkdir(parents=True)
+        for row in selected:
+            shutil.copyfile(preview_dir / row["preview_file"], images / row["preview_file"])
+        count = render({"records": selected}, images, site / "index.html", reviews, approved_only=True)
+        if count != len(selected):
+            raise ValueError("site preview changed during packaging")
+        site.rename(destination)
+    return count
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--report",type=Path,required=True)

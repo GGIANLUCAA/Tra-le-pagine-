@@ -7,6 +7,7 @@ import math
 import sqlite3
 import time
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from collections import defaultdict, deque
 
 import editorial
@@ -166,9 +167,13 @@ class Catalog:
 def collect_resume(catalog, genres, sources, limit):
     """Checkpoint only after records are committed. A failed query never blocks other queries."""
     errors=[]
+    consecutive_failures = defaultdict(int)
+    blocked = set()
     for genre in genres:
         for term in pilot.GENRES[genre]:
             for name in sources:
+                if name in blocked:
+                    continue
                 page=catalog.next_page(name,genre,term)
                 if page>100:
                     continue
@@ -179,8 +184,15 @@ def collect_resume(catalog, genres, sources, limit):
                     catalog.ingest(rows)
                     # Even an empty response advances the bounded scan; adapters may filter a full page.
                     catalog.advance(name,genre,term,page+1)
-                except Exception as e:
-                    errors.append({"source":name,"genre":genre,"term":term,"page":page,"error":str(e)})
+                    consecutive_failures[name] = 0
+                except (ValueError, KeyError, OSError) as exc:
+                    errors.append({"source":name,"genre":genre,"term":term,"page":page,"error":str(exc)})
+                    consecutive_failures[name] += 1
+                    limited = isinstance(exc, HTTPError) and exc.code in {403, 429}
+                    unavailable = isinstance(exc, (TimeoutError, URLError)) and consecutive_failures[name] >= 2
+                    if limited or unavailable or consecutive_failures[name] >= 3:
+                        blocked.add(name)
+                        errors.append({"source": name, "stage": "cooldown", "page": page})
                 finally:
                     time.sleep(1)
     return errors

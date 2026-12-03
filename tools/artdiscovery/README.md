@@ -51,3 +51,11 @@ L'applicazione usa la destinazione autorizzata del progetto con prefisso ArtDisc
 budget per ciclo e lettura di ritorno. Il collaudo GitHub esegue il piano a secco e
 carica report di sola evidenza, senza JPEG. Il conteggio delle immagini verificate
 distingue il benchmark da 100 dalla semplice esecuzione del job.
+
+`run_cycle.py --state-dir /srv/artdiscovery` riunisce i passaggi in un ciclo con
+lock per directory. I cicli successivi riutilizzano catalogo e anteprime. La
+galleria privata e il report social vengono rigenerati prima dell'eventuale
+trasferimento R2. `--site-build /percorso/nuova-galleria` prepara una directory
+statica autonoma con le sole immagini approvate e i rispettivi byte verificati.
+Il runner può usare `owner-metrics.json` e `reviews.json` nella directory di stato.
+Il comando non effettua il deploy e in assenza di `--apply-r2` produce un piano a secco.

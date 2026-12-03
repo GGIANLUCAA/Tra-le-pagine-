@@ -11,7 +11,7 @@ permissions:
   contents: read
 concurrency:
   group: artdiscovery-v2-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   archive:
     if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203'

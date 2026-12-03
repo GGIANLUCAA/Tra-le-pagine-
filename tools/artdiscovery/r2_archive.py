@@ -77,9 +77,16 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--max-items",type=int,default=20)
     p.add_argument("--max-bytes",type=int,default=20_000_000)
+    p.add_argument("--ledger",type=Path,help="Private file of prior SHA-verified objects")
     p.add_argument("--apply",action="store_true")
     a=p.parse_args()
+    if any(path and path.resolve().is_relative_to(Path(__file__).resolve().parents[2])
+           for path in (a.out, a.ledger)):
+        p.error("R2 receipts must be outside the repository")
     client=None
+    ledger = {}
+    if a.apply and a.ledger and a.ledger.exists():
+        ledger = json.loads(a.ledger.read_text(encoding="utf-8"))
     if a.apply:
         # Approval covers private storage, credentials and verified quota only.
         if os.environ.get("ARTDISCOVERY_R2_APPROVED")!="yes":
@@ -94,7 +101,16 @@ def main():
             aws_secret_access_key=os.environ["ARTDISCOVERY_R2_SECRET_KEY"],region_name="auto",
             config=Config(retries={"total_max_attempts":2},connect_timeout=10,read_timeout=30))
     report=json.loads(a.report.read_text(encoding="utf-8"))
-    data=transfer(client,candidates(report,a.preview_dir),apply=a.apply,max_items=a.max_items,max_bytes=a.max_bytes)
+    pending = ((key, data) for key, data in candidates(report, a.preview_dir)
+               if ledger.get(key) != digest(data))
+    data=transfer(client,pending,apply=a.apply,max_items=a.max_items,max_bytes=a.max_bytes)
+    data["previously_verified"] = len(ledger)
+    if a.apply and a.ledger:
+        ledger.update({item["key"]: item["sha256"] for item in data["receipts"]})
+        a.ledger.parent.mkdir(parents=True, exist_ok=True)
+        checkpoint = a.ledger.with_suffix(".tmp")
+        checkpoint.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
+        checkpoint.replace(a.ledger)
     a.out.parent.mkdir(parents=True,exist_ok=True)
     tmp=a.out.with_suffix(".tmp")
     tmp.write_text(json.dumps(data,indent=2),encoding="utf-8")
