@@ -171,8 +171,8 @@
       "dependency": "owner authentication and comparable throughput test",
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
-      "evidence": "7 CI tests PASS; anonymous privacy PASS; 32 contact-sheet frames triaged, private per-SHA versioned review readback PASS",
-      "next": "Review remaining six of stricter shortlist; authenticated access and comparable-load benchmark pending."
+      "evidence": "7 CI tests PASS; 32 contact-sheet frames reviewed, all 8 stricter shortlist original JPEGs now inspected; private readback PASS",
+      "next": "Verify individual museum attribution/source lineage and crop for three autonomous candidates; detail-only images must accompany wider composition. Diversify subsequent group after checking existing Bruegel/Bosch review. Owner auth and throughput test still pending."
     }
   },
   "policy": {
@@ -841,10 +841,16 @@
       "scope": "Other flow thumbnail review; not a new count or duplicate batch. Reconciled for next full-JPEG review."
     },
     "full_jpeg_review": {
-      "count": 2,
+      "count": 8,
       "numbers": [
+        4,
         12,
-        23
+        18,
+        20,
+        23,
+        26,
+        27,
+        30
       ],
       "private_versioned_readback": "PASS",
       "attribution_candidate_catalogue": 1,
@@ -852,7 +858,22 @@
       "rights_verified": false,
       "publish_enabled": false,
       "limitation": "Original JPEG visual inspection; identifiers from immutable index, no independent rehash. No claims of final rights or release.",
-      "next": "Review remaining six of stricter shortlist; resolve source lineage and crop."
+      "next": "Verify individual museum attribution/source lineage and crop for three autonomous candidates; detail-only images must accompany wider composition. Diversify subsequent group after checking existing Bruegel/Bosch review.",
+      "states": {
+        "candidate_hold": 3,
+        "detail_only_hold": 3,
+        "reserve_hold": 1,
+        "platform_hold": 1
+      },
+      "scope": "All eight of independent shortlist retrieved from private R2 and inspected at original JPEG resolution; no independent rehash or rights approval."
+    },
+    "other_flow_observation": {
+      "commit": "676a42c74c990cb3dacf4e515e217815b48d18dd",
+      "group": "Bruegel",
+      "reported_reviewed": 35,
+      "reported_shortlist": 14,
+      "reported_reserve": 2,
+      "scope": "Commit message observation only; do not duplicate."
     }
   },
   "supervisor_reconciliation_20261203_1233": {
@@ -892,5 +913,15 @@
     "new_automation": false,
     "private_review_objects_written": 1,
     "limitations": "No new dispatch, no independent served audio listening, no storage activation, no new social publication, normal R2 request costs not independently metered."
+  },
+  "supervisor_photo_full_review_20261203": {
+    "previous_blob_sha": "674d82f91cc54d6d8ac7debb920bda615c242560",
+    "local_observed_time": "2026-12-03T13:13:53+01:00",
+    "new_original_jpeg_reviews": 6,
+    "private_review_objects_written": 1,
+    "private_readback": "PASS",
+    "meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "Monet slot not yet due; no repeat Couture; R2 request costs not independently metered; no live promotion or new attribution assertions."
   }
 }
