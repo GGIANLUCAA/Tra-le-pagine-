@@ -49,7 +49,7 @@
     "artifact_expires_at": "2026-12-08T05:20:19Z",
     "artifact_crc_pass": true
   },
-  "next_gate": "RECOVER_EXACT_COVER_AND_FINAL_EDITORIAL_MANIFEST_THEN_SCHEDULE",
+  "next_gate": "FINAL_EDITORIAL_MANIFEST_AND_NATIVE_CALENDAR_BEFORE_SCHEDULE",
   "release_blockers": [
     "V2 actual full listening and continuous visual review",
     "private persistent archive and exact export Meta native copyright scan",
@@ -177,8 +177,12 @@
       "bucket_public": false,
       "meta_writes": 0,
       "cover": {
-        "state": "HOLD",
-        "blocker": "HANDOFF_DOWNLOAD_UNAVAILABLE"
+        "state": "EXACT_APPROVED_COVER_PRIVATE_VERIFIED",
+        "sha256": "3ee96ab1824629ce824687a35e3023191960cc714514b26c2b8611bd50ea2a7e",
+        "bytes": 322981,
+        "run_id": 47133586157,
+        "job_id": 144349552304,
+        "bucket_public": false
       }
     },
     "private_scan_authorization": {
