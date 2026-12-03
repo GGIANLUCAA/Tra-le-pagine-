@@ -46,3 +46,23 @@ test('unverified individual artwork attribution and incomplete fidelity never yi
  assert.equal(y.editorial.attributionCandidate,null);
  assert.equal(y.editorial.state,'review');
 });
+
+test('paged catalog uses bounded manifest reads and exact image lookup without global scan',async()=>{
+ const objects=Array.from({length:10},(_,i)=>'image-studio/v1/details-index/video-'+i+'.json');
+ const manifest=objects[0],member={key,sha256:sha,artist:'Heade',work:'Fixture work',title:'Frame',accession:'video-fixture'};
+ let calls=[];
+ const bucket={
+  async list(p){calls.push(['list',p]);assert.equal(p.limit,8);return {objects:(p.cursor?objects.slice(8):objects.slice(0,8)).map(key=>({key})),truncated:!p.cursor,cursor:!p.cursor?'next':undefined}},
+  async get(k){calls.push(['get',k]);if(k===manifest)return {size:300,json:async()=>({items:[member]})};if(objects.includes(k))return {size:30,json:async()=>({items:[]})};if(k===key)return {body:'fixture jpg',size:11};return null}
+ };
+ const env={PHOTOS:bucket},req=p=>new Request('https://example.test'+p);
+ const res=await handlePhotos(req('/api/photos?page=1&kind=details'),env,true),data=await res.json();
+ assert.equal(res.status,200);assert.equal(data.next_cursor,'next');assert.equal(data.indexed_only,true);assert.equal(data.items.length,1);assert.equal(data.items[0].manifest_ref,manifest);assert.ok(!('key' in data.items[0]));assert.ok(calls.length<=10);
+ calls=[];const imagePath='/api/photos/image?id='+sha+'&manifest='+encodeURIComponent(manifest);
+ assert.equal((await handlePhotos(req(imagePath),env,false)).status,401);assert.equal(calls.length,0);
+ assert.equal((await handlePhotos(req(imagePath),env,true)).status,200);assert.deepEqual(calls,[['get',manifest],['get',key]]);
+ calls=[];assert.equal((await handlePhotos(req('/api/photos/image?id='+'0'.repeat(64)+'&manifest='+encodeURIComponent(manifest)),env,true)).status,404);assert.deepEqual(calls,[['get',manifest]]);
+ calls=[];assert.equal((await handlePhotos(req('/api/photos/image?id='+sha+'&manifest=unrelated.json'),env,true)).status,404);assert.equal(calls.length,0);
+ const next=await (await handlePhotos(req('/api/photos?page=1&kind=details&cursor=next'),env,true)).json();assert.equal(next.next_cursor,null);assert.equal(next.items.length,0);
+ assert.equal((await handlePhotos(req('/api/photos?page=1&kind=wrong'),env,true)).status,400);
+});
