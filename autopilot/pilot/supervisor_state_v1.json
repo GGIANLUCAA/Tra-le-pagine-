@@ -1146,5 +1146,45 @@
     "new_meta_writes": 0,
     "paid_provider_calls": 0,
     "limitations": "No new photo review or deployment; no authenticated playback or recommendation status verified; no new run triggered."
+  },
+  "vibert_final_preflight_20261203": {
+    "state": "PREFLIGHT_COMPLETE_EDITORIAL_HOLD",
+    "observed_utc": "2026-12-03T16:38:53.1454932Z",
+    "run": 47152919298,
+    "job": 144418994246,
+    "artifact": 15749581669,
+    "export_sha256": "dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62",
+    "cover_sha256": "3ee96ab1824629ce824687a35e3023191960cc714514b26c2b8611bd50ea2a7e",
+    "cover_stage_run": 47133586157,
+    "cover_stage_job": 144349552304,
+    "master_verified": true,
+    "cover_verified": true,
+    "caption_verified": true,
+    "private_scan_verified": true,
+    "technical": {
+      "duration": 42,
+      "width": 1080,
+      "height": 1920,
+      "full_decode": true,
+      "audio_present": true,
+      "lufs": -15.98,
+      "peak": -2.53,
+      "lra": 4.1
+    },
+    "native_inventory": {
+      "published_posts": 13,
+      "scheduled_posts": 2,
+      "video_reels": 13,
+      "duplicates": 0,
+      "unidentified": 0,
+      "page_locks": 0,
+      "pending_jobs": 0
+    },
+    "owner_listening_record": "APPROVAL_RECORDED_ISSUE_401",
+    "continuous_visual_review_verified": false,
+    "release_eligible": false,
+    "remaining": "Actual continuous visual review and final manifest; do not infer from prior sampled frames, do not repeat staging or private scan, no new social write without applicable authorization",
+    "meta_writes": 0,
+    "r2_writes": 0
   }
 }
