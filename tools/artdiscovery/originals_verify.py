@@ -76,7 +76,11 @@ def run(plan, directory, *, limit=5, budget=50_000_000, fetch=download):
                 with out.open("xb") as f: f.write(data)
             if verify(out.read_bytes())!=meta: raise ValueError("local readback mismatch")
             receipts.append({"id":row["id"],"original_url":url,**meta,
-                             "status":"ORIGINAL_LOCAL_VERIFIED"})
+                             "source_url":row.get("source_url"),
+                             "rights_evidence":row["rights_evidence"],
+                             "title":row.get("title"),"artist":row.get("artist"),
+                             "object_key":"originals/sha256/"+meta["sha256"]+".jpg",
+                             "asset_kind":"original","status":"ORIGINAL_LOCAL_VERIFIED"})
         except Exception as e:
             receipts.append({"id":row["id"],"status":"ERROR","error":str(e)})
     good=[r for r in receipts if r["status"]=="ORIGINAL_LOCAL_VERIFIED"]
