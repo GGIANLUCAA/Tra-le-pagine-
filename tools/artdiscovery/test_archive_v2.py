@@ -77,5 +77,29 @@ class V2Tests(unittest.TestCase):
                 self.assertEqual(c.get("b")["analysis_attempts"],1)
             c.close()
 
+
+    def test_commons_admits_only_safe_public_domain(self):
+        def item(key,host="upload.wikimedia.org",copyrighted="False",restriction=""):
+            return {"pageid":key,"title":"File:Example.jpg","imageinfo":[{
+                "mime":"image/jpeg","thumburl":"https://"+host+"/example.jpg",
+                "descriptionurl":"https://commons.wikimedia.org/wiki/File:Example.jpg",
+                "extmetadata":{"LicenseShortName":{"value":"Public domain"},
+                "Copyrighted":{"value":copyrighted},"Restrictions":{"value":restriction}}}]}
+        with patch.object(v.pilot,"api",return_value={"query":{"pages":[item(1),item(2,"example.org"),item(3,copyrighted="True"),item(4,restriction="warning")]}}) as api:
+            rows=list(v.commons("dream",2,3))
+            self.assertEqual([x["download_allowed"] for x in rows],[True,False,False,False])
+            self.assertEqual(api.call_args.args[1]["gsroffset"],3)
+
+    def test_commons_api_error_is_not_empty_success(self):
+        with patch.object(v.pilot,"api",return_value={"error":{"code":"maxlag"}}):
+            with self.assertRaises(ValueError):
+                list(v.commons("dream",1,2))
+
+    def test_openverse_is_reference_only(self):
+        with patch.object(v.pilot,"api",return_value={"results":[{"id":"abc","foreign_landing_url":"https://example.org/work","url":"https://example.org/art.jpg","license":"cc0","provider":"museum"}]}):
+            result=list(v.openverse("dream",1,2))[0]
+            self.assertFalse(result["download_allowed"])
+            self.assertEqual(result["upstream_provider"],"museum")
+
 if __name__=="__main__":
     unittest.main()
