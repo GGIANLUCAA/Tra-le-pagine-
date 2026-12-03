@@ -148,4 +148,28 @@ function enrichPhoto(item,sidecar){
 function rankPhotos(items,category){
  return items.filter(x=>x.editorial_rank!==null&&Number.isFinite(x.editorial_rank)&&(!category||x.editorial?.categories.includes(category))).sort((a,b)=>b.editorial_rank-a.editorial_rank||a.id.localeCompare(b.id));
 }
-export { categories, dimensions, normalizeReview, enrichPhoto, rankPhotos };
+// Review queue is triage, never an aesthetic assessment. Round-robin across videos
+// avoids spending the entire budget on similar frames from one source.
+function buildReviewQueue(items,limit=24){
+ const safeLimit=Math.max(0,Math.min(200,Number.isFinite(limit)?Math.floor(limit):24));
+ const groups=new Map(),seen=new Set();
+ const unique=[...items].filter(x=>x&&typeof x.id==='string'&&/^[a-f0-9]{64}$/.test(x.id)).sort((a,b)=>a.id.localeCompare(b.id));
+ for(const x of unique){
+  if(seen.has(x.id))continue;seen.add(x.id);
+  if(x.editorial?.state==='exclude'||(x.attribution_status==='visual_match'&&x.editorial_rank!==null&&x.social_draft))continue;
+  const group=x.source_video||x.accession||x.id;
+  const stage=x.editorial?.state==='candidate'?'candidate_followup':x.editorial?'review_followup':'unreviewed';
+  const rank=stage==='candidate_followup'?0:stage==='unreviewed'?1:2;
+  const row={id:x.id,sha256:x.sha256||x.id,manifest_ref:x.manifest_ref||null,source_video:x.source_video||null,artist_hint:x.artist||null,work_hint:x.work||null,stage,attribution_status:x.attribution_status||'pending',technical_rank:Number.isFinite(x.technical_rank)?x.technical_rank:null,timestamp_seconds:Number.isFinite(x.timestamp_seconds)?x.timestamp_seconds:null,group,priority:rank,publication_status:'HOLD'};
+  if(!groups.has(group))groups.set(group,[]);groups.get(group).push(row);
+ }
+ const cmp=(a,b)=>a.priority-b.priority||(b.technical_rank??-Infinity)-(a.technical_rank??-Infinity)||a.id.localeCompare(b.id);
+ for(const rows of groups.values())rows.sort(cmp);
+ const output=[];
+ while(groups.size&&output.length<safeLimit){
+  const round=[...groups.entries()].sort((a,b)=>cmp(a[1][0],b[1][0])||a[0].localeCompare(b[0]));
+  for(const [group,rows] of round){if(output.length>=safeLimit)break;const {priority,...row}=rows.shift();output.push(row);if(!rows.length)groups.delete(group);}
+ }
+ return output;
+}
+export { categories, dimensions, normalizeReview, enrichPhoto, rankPhotos, buildReviewQueue };
