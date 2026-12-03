@@ -42,7 +42,7 @@ jobs:
           from tools.meta_reels_run_v3 import load_client
           from tools.meta_reels_d1_ledger_v3 import D1Ledger
           h='dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62'
-          c='3ee96ab1824629ce824687a35e3023191960cc714b26c2b8611bd50ea2a7e'
+          c='3ee96ab1824629ce824687a35e3023191960cc714514b26c2b8611bd50ea2a7e'
           work='jehan-georges-vibert-a-night-class-1980-292'
           caption="Un uomo in costume d’epoca posa sotto le luci elettriche. Intorno a lui, gli allievi disegnano con ambizione: Vibert osserva con ironia la formazione accademica del suo tempo.\n\nA Night Class (c. 1881) — Jehan-Georges Vibert. Cleveland Museum of Art, 1980.292, CC0: https://www.clevelandart.org/art/1980.292.\nMusica: Cylinder Six — Chris Zabriskie, dall’album Cylinders (2014), CC BY 4.0: https://chriszabriskie.com/cylinders/ ; https://chriszabriskie.com/use/ ; https://creativecommons.org/licenses/by/4.0/ . Estratto, dissolvenze e normalizzazione.\n\n#Vibert #ANightClass #StoriaDellArte #VisioneVideo\n"
           report={'work':work,'sha256':h,'meta_writes':0,'r2_writes':0,'scheduled':False,'release_eligible':False,'phase':'PRECHECK'}
@@ -57,7 +57,9 @@ jobs:
           try:
               q=json.loads(Path('queue/artvision_vibert_night_class_20261201_checkpoint.json').read_text())
               w=q['v2']
-              require(q['publication_authorized_conditionally'] is True and w['export_sha256']==h and w['cover_sha256']==c,'CHECKPOINT')
+              require(q['publication_authorized_conditionally'] is True,'CHECKPOINT_AUTHORIZATION')
+              require(w['export_sha256']==h and len(h)==64,'CHECKPOINT_MASTER_SHA')
+              require(w['cover_sha256']==c and len(c)==64,'CHECKPOINT_COVER_SHA')
               require(sha(caption.encode())==w['caption_sha256'],'CAPTION_IDENTITY')
               api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
               require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
