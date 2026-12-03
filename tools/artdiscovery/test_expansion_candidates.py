@@ -62,3 +62,23 @@ class CandidateTests(unittest.TestCase):
         with patch.object(candidates.pilot,"api",return_value={}):
             with self.assertRaises(ValueError):
                 list(candidates.internet_archive("painting",1,3))
+
+    def test_smk_english_translation_and_reference_only(self):
+        fixture={"items":[{"id":"123_object","object_number":"KMS 1","titles":[
+            {"title":"Landskab","language":"da-DK"},
+            {"translation":"Landscape","language":"en-US"}],
+            "public_domain":True,"production":[{"creator":"Artist"}]},
+            {"id":"../bad","object_number":"bad","titles":[]}]}
+        with patch.object(candidates.pilot,"api",return_value=fixture) as api:
+            rows=list(candidates.smk("landscape",2,3))
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["title"],"Landscape")
+        self.assertEqual(rows[0]["artist"],"Artist")
+        self.assertFalse(rows[0]["download_allowed"])
+        self.assertIsNone(rows[0]["rights_evidence"])
+        self.assertEqual(api.call_args.args[1]["offset"],3)
+
+    def test_smk_invalid_response(self):
+        with patch.object(candidates.pilot,"api",return_value={}):
+            with self.assertRaises(ValueError):
+                list(candidates.smk("painting",1,3))
