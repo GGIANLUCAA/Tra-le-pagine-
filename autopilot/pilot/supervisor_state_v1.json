@@ -169,10 +169,10 @@
       "priority": 4,
       "owner": "Photo Studio",
       "dependency": "owner authentication and comparable throughput test",
-      "state": "PARTIAL_PREVIEW_V51_UPLOADED",
+      "state": "PARTIAL_PREVIEW_V52_UPLOADED",
       "attempts": "47045957946; 47088049306",
-      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress.",
-      "next": "Read exact CI then upload updated preview only; validate actual scroll/auth/throughput before production."
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress. Owner-requested automatic scrolling CI 11/11 PASS; V52 preview uploaded; 5/5 module hash readback and 3 bindings preserved; public V47 remains 100%.",
+      "next": "Verify V52 HTTPS privacy and actual owner scrolling; matched extraction throughput before any production promotion."
     },
     "post_slot_monet": {
       "priority": 1,
@@ -1416,12 +1416,20 @@
     "gallery_blob": "b6899afd9e62a4e570ff2e900dc8a9e8c571a040",
     "isolated_client_simulation": "6/6 PASS; 110 fixtures 48→96→110, preserve cards, pause viewer, filter reset",
     "ci_run": 47203052088,
-    "ci_state": "IN_PROGRESS_OBSERVED",
+    "ci_state": "SUCCESS",
     "preview_current": 51,
     "production": 47,
     "new_meta_writes": 0,
     "paid_provider_calls": 0,
-    "limitations": "No new preview upload or production deployment yet; actual mobile scrolling and owner authenticated tests unverified.",
-    "next": "Verify exact head CI; stage updated preview with five modules and strict binding preservation, no production promotion."
+    "limitations": "V52 HTTP and actual owner mobile scrolling not independently verified; owner authentication and comparable throughput still pending. No new social or R2 writes, no new subscriptions; platform usage not independently metered.",
+    "next": "Verify V52 HTTPS privacy and actual owner scrolling; matched extraction throughput before any production promotion.",
+    "ci_job": 144599646529,
+    "ci_tests": "11/11 PASS",
+    "preview_updated": true,
+    "preview_version": 52,
+    "preview_id": "ecd8b499-7362-4e24-9ea2-52a25cd55551",
+    "module_readback": "5/5 PASS",
+    "bindings_readback": "3/3 expected bindings",
+    "production_version": 47
   }
 }
