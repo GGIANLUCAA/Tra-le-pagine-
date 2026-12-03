@@ -64,8 +64,21 @@
     "path": ".github/workflows/meta-three-post-audit-20261203.yml",
     "branch": "feature/malczewski-exact-media-recovery-20261202",
     "commit": "2bd96306464f1f9393bd34df2dffd8ac944a9dd5",
-    "status": "PREPARED_READ_ONLY_RUN_NOT_YET_OBSERVED",
+    "status": "PREPUBLICATION_KIT_AND_NATIVE_CALENDAR_TEST_PASS",
     "trigger": "branch push on exact workflow path; no cron, no Meta/R2/ledger writes; reuse only for due new audits, verify previous runs and avoid repeating audited items",
-    "scope": "Pin exact manifest digest, export/cover hashes, ledger video/post IDs, and slot; before due only verify kit and calendar; after due check native identity and served-media quality. Human listening, territories, monetization and recommendation eligibility not inferred."
+    "scope": "Pin exact manifest digest, export/cover hashes, ledger video/post IDs, and slot; before due only verify kit and calendar; after due check native identity and served-media quality. Human listening, territories, monetization and recommendation eligibility not inferred.",
+    "test_run": {
+      "run": 47035793053,
+      "job": 144011517431,
+      "checked_at": "2026-12-03T04:31:06.524767+00:00",
+      "conclusion": "success",
+      "exact_kits_verified": 3,
+      "native_schedules_verified": 3,
+      "post_publication_media_audited": 0,
+      "meta_writes": 0,
+      "r2_writes": 0,
+      "ledger_writes": 0
+    },
+    "next": "After each actual slot, existing supervisor invokes bounded read-only audit for due works; record actual native published identity and served-media measurements. No pre-due recheck. Do not equate this successful prepublication run with completed post-publication QA."
   }
 }
