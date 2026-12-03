@@ -81,6 +81,12 @@ def evaluate(snapshots,labels):
             "limitations":["No causal effect inferred","No completion or reach inferred from plays","No automatic publishing approval","No unverified format labels"]}
 
 def evaluate_private(db,page,labels):
-    rows=db.query("SELECT report_json FROM reels_insights_snapshots WHERE page=? ORDER BY observed_at DESC LIMIT 20",(page,))
+    # Preserve the former ~20-day history at three snapshots/day. Bound
+    # each D1 response to 20 rows; stable tie-breaker, no writes.
+    rows=[]
+    for offset in (0,20,40):
+        batch=db.query("SELECT report_json FROM reels_insights_snapshots WHERE page=? ORDER BY observed_at DESC,run_id DESC LIMIT 20 OFFSET ?",(page,offset))
+        rows.extend(batch)
+        if len(batch)<20:break
     report=evaluate([json.loads(r["report_json"]) for r in rows],labels)
     return report
