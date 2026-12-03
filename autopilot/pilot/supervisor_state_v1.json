@@ -680,6 +680,39 @@
       }
     ],
     "decision": "REUSE_EXISTING_PREFLIGHT_NO_REPEAT_RENDER_OR_SCAN; neither is release ready",
-    "new_meta_writes": 0
+    "new_meta_writes": 0,
+    "review_kits": {
+      "status": "PRIVATE_REVIEW_KITS_CREATED_AND_LIBRARY_UPLOADED",
+      "visual_sample_seconds": [
+        0,
+        1,
+        3,
+        7,
+        20
+      ],
+      "actual_video_sha256_verified": true,
+      "zip_crc_pass": true,
+      "video_changed": false,
+      "items": [
+        {
+          "work": "breton",
+          "library_file_id": "libfile_46b4ffa3ffa4819184f8bcef419b7f9f",
+          "kit_sha256": "4a66d895413abc4c21c299da0fe2f71e2c673fad7ad3d2b877f3e9c4d5326ae5",
+          "cover_sha256": "2b3f48981e20967e094f54a8d8d1680305246f5a600c71cd2a0b98b029f0b940",
+          "caption_sha256": "7d62c35323fe74eea0f689dee6182818154e4e4a05abdfefdb0bd4e6b6d92d6a"
+        },
+        {
+          "work": "daumier",
+          "library_file_id": "libfile_0ea49e2b2db4819186ffbc2119ad9968",
+          "kit_sha256": "d2a33e729c795ccfe5f14a82e6f0c96fc89a698f69c3d578aca77a6f8123965c",
+          "cover_sha256": "e8263d790f8daf59335380908c4e86672a836adec2628f383b1b75891e55586d",
+          "caption_sha256": "7349171341fd6793878a9bf6713d6e19b296d904fbf1ef416571133fbd0b281f"
+        }
+      ],
+      "old_social_text": "Excluded because obsolete track credits included in legacy text. Revised cover adds museum date, more centered design and short Italian hook; actual video unchanged.",
+      "remaining": "Owner editorial acceptance, explicit release authorization and native cover readback/final release gates. Daumier opening title contrast remains weak. No new continuous playback or independent listening attestation.",
+      "release_eligible": false,
+      "meta_writes": 0
+    }
   }
 }
