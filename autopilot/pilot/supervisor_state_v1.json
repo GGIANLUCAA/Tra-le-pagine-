@@ -171,8 +171,8 @@
       "dependency": "owner authentication and comparable throughput test",
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
-      "evidence": "7 CI tests PASS; 32 contact-sheet frames reviewed, all 8 stricter shortlist original JPEGs now inspected; private readback PASS",
-      "next": "Locate exact original reproduction provenance for three visually matched portraits; otherwise hold. Owner authentication and comparable-load benchmark pending."
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending.",
+      "next": "Resolve draft PR integration via existing owner flow; continue independent per-SHA Bosch review; no live promotion."
     }
   },
   "policy": {
@@ -915,6 +915,41 @@
       "rights_verified": false,
       "publish_enabled": false,
       "next": "Find original per-image provenance in production dossier/archive if available; otherwise keep three on HOLD and proceed on independent candidate group. Do not equate public reference with source license."
+    },
+    "v50_ci": {
+      "head": "30e54fd1f94add42dfe767adbce0e3a8e3766b99",
+      "run": 47107356903,
+      "job": 144256587533,
+      "tests": {
+        "pass": 8,
+        "fail": 0
+      },
+      "preview_https": "PASS",
+      "anonymous_privacy": "PASS",
+      "pr_draft": true,
+      "mergeable_observed": false,
+      "owner_authenticated_access": "PENDING",
+      "equal_load_benchmark": "PENDING",
+      "live_promotion": false
+    },
+    "bosch_original_review": {
+      "source_sha256": "b61c277b90e275c7b09ef3fea9b56dbd334983be0842f435a2593ebf610ea3d9",
+      "numbers": [
+        3,
+        4
+      ],
+      "count": 2,
+      "private_readback": "PASS",
+      "work": "The Garden of Earthly Delights – right panel",
+      "catalogue": "Prado P002823",
+      "drafts_it_en": 2,
+      "states": {
+        "candidate_hold": 1,
+        "detail_platform_hold": 1
+      },
+      "rights_verified": false,
+      "publish_enabled": false,
+      "next": "Review remaining nine shortlisted original JPEGs only if other task is not already processing them; verify provenance and platform suitability."
     }
   },
   "supervisor_reconciliation_20261203_1233": {
@@ -984,5 +1019,16 @@
     "meta_writes": 0,
     "paid_provider_calls": 0,
     "limitations": "Monet not due yet. No source rights or public promotion. R2 billing not independently metered. No new extraction."
+  },
+  "supervisor_v50_bosch_cycle_20261203": {
+    "previous_blob_sha": "094cb947dfdcbfea0ce7fc9b17208db3821b4cdf",
+    "observed_local": "2026-12-03T14:00:12+01:00",
+    "new_private_review_objects": 1,
+    "private_readback": "PASS",
+    "new_bosch_original_reviews": 2,
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "Monet slot reached, no new native receipt located; no duplicate or blind retry. Extraction diagnostic run 47107523980 cancelled; leave resolution to existing extraction task. No rights approval; normal R2 cost not independently metered.",
+    "next": "Obtain one bounded native post-slot Monet audit through existing coordinator; continue Bosch review independently."
   }
 }
