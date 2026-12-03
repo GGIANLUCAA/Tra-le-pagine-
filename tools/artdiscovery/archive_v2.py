@@ -64,6 +64,13 @@ class Catalog:
         path.parent.mkdir(parents=True,exist_ok=True)
         self.db=sqlite3.connect(path)
         self.db.execute("CREATE TABLE IF NOT EXISTS works(id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS cursors(source TEXT, genre TEXT, term TEXT, page INTEGER NOT NULL, PRIMARY KEY(source,genre,term))")
+        self.db.commit()
+    def next_page(self, source, genre, term):
+        row=self.db.execute("SELECT page FROM cursors WHERE source=? AND genre=? AND term=?", (source,genre,term)).fetchone()
+        return row[0] if row else 1
+    def advance(self,source,genre,term,page):
+        self.db.execute("INSERT INTO cursors VALUES(?,?,?,?) ON CONFLICT(source,genre,term) DO UPDATE SET page=excluded.page", (source,genre,term,page))
         self.db.commit()
     def get(self,key):
         row=self.db.execute("SELECT payload FROM works WHERE id=?",(key,)).fetchone()
@@ -87,6 +94,28 @@ class Catalog:
     def close(self):
         self.db.close()
 
+def collect_resume(catalog, genres, sources, limit):
+    """Checkpoint only after records are committed. A failed query never blocks other queries."""
+    errors=[]
+    for genre in genres:
+        for term in pilot.GENRES[genre]:
+            for name in sources:
+                page=catalog.next_page(name,genre,term)
+                if page>100:
+                    continue
+                try:
+                    rows=list(SOURCES[name](term,page,limit))
+                    for row in rows:
+                        row.update(discovery_queries=[{"genre":genre,"term":term}],analysis_status="NOT_RUN",publication_status="HOLD")
+                    catalog.ingest(rows)
+                    # Even an empty response advances the bounded scan; adapters may filter a full page.
+                    catalog.advance(name,genre,term,page+1)
+                except Exception as e:
+                    errors.append({"source":name,"genre":genre,"term":term,"page":page,"error":str(e)})
+                finally:
+                    time.sleep(1)
+    return errors
+
 def balanced(rows):
     groups=defaultdict(deque)
     for row in rows:
@@ -105,15 +134,16 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
     seen=[(r["id"],int(r["ahash"],16),r["ratio"]) for r in rows
           if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED" and "ahash" in r]
     attempts=0
-    for row in balanced(rows):
+    for row in balanced(sorted(rows,key=lambda r:(r.get("analysis_attempts",0),r["id"]))):
         if not row.get("download_allowed"):
             if row.get("analysis_status")!="REFERENCE_ONLY":
                 row["analysis_status"]="REFERENCE_ONLY"; catalog.put(row)
             continue
         if row.get("analysis_status") in ("VISUAL_V2_UNCALIBRATED","POSSIBLE_DUPLICATE"):
             continue
-        if attempts>=budget: continue
+        if row.get("analysis_attempts",0)>=3 or attempts>=budget: continue
         attempts+=1
+        row["analysis_attempts"]=row.get("analysis_attempts",0)+1
         try:
             raw=pilot.fetch(row["image_url"])
             digest=hashlib.sha256(raw).hexdigest()
@@ -136,6 +166,7 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
                         row["preview_file"]=out.name
                     seen.append((row["id"],h,ratio))
                 row.pop("analysis_error",None)
+            row.pop("analysis_attempts",None)
         except Exception as e:
             row.update(analysis_status="ERROR",analysis_error=str(e))
         finally:
@@ -155,6 +186,7 @@ def report(catalog,errors):
              "reference_only":sum(not r.get("download_allowed") for r in rows),
              "possible_duplicates":sum(r.get("analysis_status")=="POSSIBLE_DUPLICATE" for r in rows),
              "errors":sum(r.get("analysis_status")=="ERROR" for r in rows),
+             "retry_exhausted":sum(r.get("analysis_status")=="ERROR" and r.get("analysis_attempts",0)>=3 for r in rows),
              "previews":sum(bool(r.get("preview_file")) for r in ranked)},
              "top_aesthetic":[r["id"] for r in ranked[:50]],"by_discovery_or_visual_genre":by_genre,
              "source_errors":errors,"records":rows,"social_model":"UNVALIDATED","publishing":"DISABLED"}
@@ -170,15 +202,20 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--preview-dir",type=Path)
     p.add_argument("--vision",action="store_true")
+    p.add_argument("--resume",action="store_true",help="Resume each source/genre/query from a persistent page cursor")
     a=p.parse_args()
     # Do not place image bytes or catalog in a tracked project folder.
-    if a.preview_dir and a.preview_dir.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
-        p.error("preview-dir must be outside repository")
+    for name,path in (("preview-dir",a.preview_dir),("db",a.db),("out",a.out)):
+        if path and path.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
+            p.error(name+" must be outside repository")
     cat=Catalog(a.db)
     funcs=[(lambda term,page,limit,fn=SOURCES[name]:fn(term,a.page,limit)) for name in a.sources]
     for name,fn in zip(a.sources,funcs): fn.__name__=name
-    rows,errors=pilot.collect(a.genres,a.limit,1,funcs)
-    cat.ingest(rows)
+    if a.resume:
+        errors=collect_resume(cat,a.genres,a.sources,a.limit)
+    else:
+        rows,errors=pilot.collect(a.genres,a.limit,1,funcs)
+        cat.ingest(rows)
     if a.vision:
         try: run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir)
         except Exception as e: errors.append({"stage":"vision","error":str(e)})
