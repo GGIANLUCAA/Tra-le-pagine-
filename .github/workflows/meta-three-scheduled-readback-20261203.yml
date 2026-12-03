@@ -1,0 +1,40 @@
+name: Meta | December 3 exact scheduled readback
+on:
+  push:
+    branches: ['feature/malczewski-exact-media-recovery-20261202']
+    paths: ['.github/workflows/meta-three-scheduled-readback-20261203.yml']
+permissions:
+  contents: read
+jobs:
+  readback:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - name: Official API GET only, exact IDs and scheduled times
+        run: |
+          python - <<'PY'
+          import json, datetime
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_gate_v3 import timestamp
+          from tools.meta_page_auth_v3 import PAGE_ID
+          assert PAGE_ID=='1510949542095441'
+          specs=[('couture','1147694450975765','1510949542095441_122108799579557976','2026-12-03T09:00:00+01:00'),('monet','1764132698010453','1510949542095441_122108801619557976','2026-12-03T14:00:00+01:00'),('bresdin','1157348376848204','1510949542095441_122108806383557976','2026-12-03T20:30:00+01:00')]
+          reader=NativeRead.connect()
+          inv=reader.inventory()
+          result={'checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'counts':{k:len(v) for k,v in inv.items()},'items':[],'meta_writes':0}
+          for work,vid,pid,slot in specs:
+              rows=[r for r in inv['scheduled_posts'] if str(r['id'])==pid]
+              pubs=[r for r in inv['published_posts'] if str(r['id'])==pid]
+              matched=len(rows)==1 and timestamp(rows[0]['scheduled_publish_time'])==timestamp(slot)
+              result['items'].append({'work':work,'video_id':vid,'post_id':pid,'requested_slot':slot,'native_scheduled_exact':matched,'native_published_list_match':len(pubs)==1})
+          print('NATIVE_THREE_READBACK',json.dumps(result))
+          PY
