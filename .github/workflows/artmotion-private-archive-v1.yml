@@ -22,6 +22,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
+      BACKFILL_BOUDIN_FOUR: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-boudin-four]') }}
       BACKFILL_RECENT_FOUR: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-four-20261203]') }}
       BACKFILL_TEA: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-tea-v1]') }}
       BACKFILL_YOUNG_COUPLE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-young-couple-v1]') }}
@@ -45,7 +46,10 @@ jobs:
           set -euo pipefail
           SOURCE_RUNS=""
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            if [ "$BACKFILL_RECENT_FOUR" = true ]; then
+            if [ "$BACKFILL_BOUDIN_FOUR" = true ]; then
+              SOURCE_RUNS="47107468170 47116367879 47121876702 47129037651"
+              MODE=create
+            elif [ "$BACKFILL_RECENT_FOUR" = true ]; then
               SOURCE_RUNS="47075837881 47080926941 47086042668 47102451802"
               MODE=create
             elif [ "$BACKFILL_MEADOW" = true ]; then
@@ -91,7 +95,7 @@ jobs:
           COUNT=$(jq -er '.total_count' producer-artifacts.json)
           if [ "$COUNT" = 0 ]; then
             printf '{"status":"NO_ARTIFACT","new_generations":0,"meta_writes":0}\n' > archive-receipt.json
-            if [ "$BACKFILL_RECENT_FOUR" = true ]; then exit 1; fi
+            if [ "$BACKFILL_RECENT_FOUR" = true ] || [ "$BACKFILL_BOUDIN_FOUR" = true ]; then exit 1; fi
             exit 0
           fi
           [ "$COUNT" = 1 ]
@@ -101,7 +105,7 @@ jobs:
           jq -e '.expired == false and .size_in_bytes > 0 and .size_in_bytes <= 94371840 and (.digest | test("^sha256:[a-f0-9]{64}$"))' archive-input-meta.json >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > archive-input.zip
           python3 -m tools.artmotion_private_archive_v1 "$SOURCE_RUN" "$MODE"
-          if [ "$BACKFILL_RECENT_FOUR" = true ]; then
+          if [ "$BACKFILL_RECENT_FOUR" = true ] || [ "$BACKFILL_BOUDIN_FOUR" = true ]; then
             mv archive-receipt.json "archive-receipt-$SOURCE_RUN.json"
           fi
           done
