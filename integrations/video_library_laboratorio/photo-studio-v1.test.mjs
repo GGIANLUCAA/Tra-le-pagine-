@@ -130,3 +130,38 @@ test('damaged manifest rows do not hide healthy siblings or break sorting',async
  }
  assert.equal((await handlePhotos(req('/api/photos/image?id='+b.sha256+'&manifest='+encodeURIComponent(manifest)),env,true)).status,200);
 });
+
+
+test('gallery scrolls automatically in bounded batches without replacing existing cards',async()=>{
+ const req=p=>new Request('https://example.test'+p),env={};
+ const html=await (await handlePhotos(req('/foto'),env,false)).text();
+ assert.doesNotMatch(html,/Mostra altre fotografie/);assert.match(html,/id="scrollSentinel"/);
+ const client=await (await handlePhotos(req('/assets/photo-gallery-v1.js'),env,false)).text();
+ class Element{
+  constructor(){this.children=[];this.dataset={};this.hidden=false;this.value='';this.open=false;this.textContent='';this.isConnected=true;}
+  get childElementCount(){return this.children.length}
+  append(...a){this.children.push(...a)}
+  replaceChildren(...a){this.children=a}
+  setAttribute(){}
+  removeAttribute(){}
+ }
+ const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement(){return new Element()}};
+ document.getElementById('gallery').hidden=true;
+ const observers=[];class IntersectionObserver{
+  constructor(fn,options){this.fn=fn;this.options=options;this.targets=new Set();observers.push(this)}
+  observe(target){this.targets.add(target)}unobserve(target){this.targets.delete(target)}disconnect(){this.targets.clear()}
+  hit(target){if(this.targets.has(target))this.fn([{target,isIntersecting:true}])}
+ }
+ const rows=Array.from({length:110},(_,i)=>({id:i.toString(16).padStart(64,'0'),artist:'Fixture',work:'Work',title:'Photo '+i,type:'photo'}));
+ const localStorage={getItem(){return null},setItem(){}};
+ const fetch=async path=>({ok:true,status:200,json:async()=>({items:path.includes('kind=works')?rows:[],warnings:[],next_cursor:null})});
+ new Function('document','IntersectionObserver','localStorage','fetch','Option',client)(document,IntersectionObserver,localStorage,fetch,Element);
+ await new Promise(resolve=>setImmediate(resolve));
+ const grid=document.getElementById('grid'),sentinel=document.getElementById('scrollSentinel'),scroll=observers.find(o=>o.options.rootMargin==='360px');
+ assert.equal(grid.childElementCount,48);assert.equal(sentinel.hidden,false);const first=grid.children[0];
+ document.getElementById('viewer').open=true;scroll.hit(sentinel);assert.equal(grid.childElementCount,48);
+ document.getElementById('viewer').open=false;document.getElementById('viewer').onclose();scroll.hit(sentinel);
+ assert.equal(grid.childElementCount,96);assert.equal(grid.children[0],first);scroll.hit(sentinel);
+ assert.equal(grid.childElementCount,110);assert.equal(grid.children[0],first);assert.equal(sentinel.hidden,true);assert.equal(scroll.targets.size,0);
+ document.getElementById('q').value='Photo 1';document.getElementById('q').oninput();assert.equal(grid.childElementCount,21);assert.equal(sentinel.hidden,true);
+});
