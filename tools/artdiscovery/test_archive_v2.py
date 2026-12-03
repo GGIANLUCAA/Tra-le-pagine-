@@ -38,5 +38,44 @@ class V2Tests(unittest.TestCase):
             self.assertTrue(list(v.met("woman",2,3))[0]["download_allowed"])
             self.assertTrue(api.call_args.args[0].endswith("/v1.1/search"))
             self.assertEqual(api.call_args.args[1]["offset"],3)
+
+    def test_resume_cursor_survives_restart_and_failed_source(self):
+        calls=[]
+        def good(term,page,limit):
+            calls.append((term,page))
+            yield row(key=term+str(page))
+        def bad(term,page,limit):
+            raise OSError("temporary source failure")
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"c.db"
+            with patch.dict(v.SOURCES,{"good":good,"bad":bad}), patch.dict(v.pilot.GENRES,{"test":["q"]}), patch.object(v.time,"sleep"):
+                c=v.Catalog(path)
+                errors=v.collect_resume(c,["test"],["good","bad"],2)
+                self.assertEqual(len(errors),1)
+                self.assertEqual(c.next_page("good","test","q"),2)
+                self.assertEqual(c.next_page("bad","test","q"),1)
+                c.close()
+                c=v.Catalog(path)
+                v.collect_resume(c,["test"],["good","bad"],2)
+                self.assertEqual(calls,[("q",1),("q",2)])
+                self.assertEqual(len(c.all()),2)
+                c.close()
+
+    def test_retry_exhausted_does_not_consume_new_image_budget(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=v.Catalog(Path(d)/"c.db")
+            first=row("a"); first.update(analysis_status="ERROR",analysis_attempts=3)
+            c.put(first); c.put(row("b"))
+            with patch.object(v.pilot,"fetch",side_effect=OSError("bad image")) as fetch, patch.object(v.time,"sleep"):
+                try:
+                    import PIL
+                except ImportError:
+                    self.skipTest("Pillow not installed")
+                self.assertEqual(v.run_analysis(c,None,1),1)
+                self.assertEqual(fetch.call_count,1)
+                self.assertEqual(c.get("a")["analysis_attempts"],3)
+                self.assertEqual(c.get("b")["analysis_attempts"],1)
+            c.close()
+
 if __name__=="__main__":
     unittest.main()
