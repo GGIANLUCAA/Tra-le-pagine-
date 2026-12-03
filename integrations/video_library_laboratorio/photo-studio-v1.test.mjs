@@ -31,3 +31,18 @@ test('private catalog and image endpoint; pagination cache and explicit refresh'
  await handlePhotos(req('/api/photos?refresh=1'),env,true);assert.ok(lists>before);
  assert.match(await (await handlePhotos(req('/foto'),env,false)).text(),/ArtVision Photo Studio/);
 });
+
+test('unverified individual artwork attribution and incomplete fidelity never yield full ranking',()=>{
+ const id='cac1429311af73d88daa8f36da7e164b2c74255366b9f8ad0e4e3e8aed58315b';
+ const x=enrichPhoto({id,sha256:id,artist:'Jacek Malczewski',work:'Opera specifica da verificare'},null);
+ assert.equal(x.attribution_pending,true);
+ assert.equal(x.editorial.attributionCandidate.work,'Melancholia');
+ assert.equal(x.editorial.attributionCandidate.status,'candidate');
+ assert.equal(x.editorial.scores.fidelity,null);
+ assert.equal(x.editorial_rank,null);
+ assert.equal(x.publish_enabled,false);
+ const other='141ac481132146ebf5f4563f09ff7adb32b24f15e7d6eae64a8f0a7ea6b7176e';
+ const y=enrichPhoto({id:other,sha256:other,artist:'Jacek Malczewski',work:'Opera specifica da verificare'},null);
+ assert.equal(y.editorial.attributionCandidate,null);
+ assert.equal(y.editorial.state,'review');
+});
