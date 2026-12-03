@@ -171,8 +171,8 @@
       "dependency": "owner authentication and comparable throughput test",
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
-      "evidence": "7 tests PASS, anonymous privacy PASS, 32 candidates and 6 sheets",
-      "next": "Reuse private sheets for visual review and verify authenticated access and throughput before promotion."
+      "evidence": "7 CI tests PASS; anonymous privacy PASS; 32 contact-sheet frames triaged, private per-SHA versioned review readback PASS",
+      "next": "Full-resolution review of shortlisted original images, then owner-authenticated access and comparable-load benchmark."
     }
   },
   "policy": {
@@ -780,7 +780,22 @@
     "checksum_verified_candidates": 32,
     "visual_approval": false,
     "live_promotion": false,
-    "action": "Reuse private contact sheets, do not rerun extraction. Owner-authenticated access and equivalent-load benchmark pending; visual review through approved private channel."
+    "action": "Reuse saved contact review; no repeated extraction or review of same sheet. Owner-authenticated access and equivalent-load benchmark pending.",
+    "contact_visual_review": {
+      "scope": "All six private contact sheets inspected; preliminary composition triage, not original JPEG resolution review",
+      "source_group": "Modigliani Cinema V6",
+      "total": 32,
+      "candidate": 12,
+      "review": 5,
+      "exclude": 15,
+      "distinct_museum_artwork_visual_matches": 2,
+      "bilingual_drafts": 2,
+      "private_versioned_record_readback": "PASS",
+      "source_manifest_unchanged": true,
+      "publication_enabled": false,
+      "rights_verified": false,
+      "next": "Inspect shortlisted original JPEGs at full resolution and continue individual museum/source lineage attribution; then diversify source group."
+    }
   },
   "supervisor_reconciliation_20261203_1233": {
     "previous_blob_sha": "973e04f51c3e230b5558e227b8d412508f157504",
@@ -796,5 +811,19 @@
     "new_automation": false,
     "limitations": "No new native post-slot QA, no private media transfer, no new visual review, no end-to-end certification.",
     "next": "Couture bounded native audit; retain four scheduled identities; photo review through private channel."
+  },
+  "supervisor_photo_visual_cycle_20261203": {
+    "previous_blob_sha": "de2ac84034a2ac7b9fa35969a420dc23fc467cc7",
+    "scope": "Independent photo editorial task; no extraction change",
+    "new_paid_provider_calls": 0,
+    "meta_writes": 0,
+    "private_review_objects_written": 1,
+    "private_review_readback": "PASS",
+    "counts": {
+      "candidate": 12,
+      "review": 5,
+      "exclude": 15
+    },
+    "limitations": "Normal R2 requests used; billing not independently metered. No final rights/release approvals or new native Couture evidence."
   }
 }
