@@ -977,6 +977,32 @@
         "artistic_approval": false,
         "publication_authorized": false,
         "paid_api_calls": 0
+      },
+      "archive_preservation_20261203": {
+        "status": "EXACT_ZIP_RECOVERED_TEMPORARY_COPY_LIBRARY_QUOTA_BLOCKED",
+        "artifact_id": 13370986264,
+        "artifact_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/41929333331/artifacts/13370986264",
+        "expires_at": "2026-12-04T22:56:02Z",
+        "zip_bytes": 26739024,
+        "verified_zip_sha256": "85abf38fdba6afde5ccb74b6a261ccdf11219ae8a026c669f53355d80cc37a54",
+        "zip_crc": "PASS",
+        "method": "Retrieved artifact through authorized GitHub connector, verified local sha256sum and unzip -t. Preservation attempt only, not repeated artistic assessment.",
+        "private_library_upload": {
+          "destination": "/ArtVision/WATERHOUSE_V164_ARTIFACT_13370986264.zip",
+          "status": "FAILED",
+          "error_code": "library_storage_limit_exceeded",
+          "bytes_over_limit": 26496167
+        },
+        "revision_V164R1": {
+          "historical_verified_archive_commit": "559241737f2155eaccb26e0dc50d4f3662f02abd",
+          "historical_library_id": "libfile_00322a1ca49c8191937db673155099f6",
+          "current_access": "Historical backing file lookup not visible; full two-page /ArtVision listing showed no matching file. Does not establish deletion."
+        },
+        "decision": "Preserve original; no duplicate render, no deletion to free quota. Permanent backup not confirmed. Seek an already-authorized private storage path with verified quota and no new cost; territorial rights and artistic gates remain pending.",
+        "new_render": false,
+        "paid_calls": 0,
+        "main_modified": false,
+        "published": false
       }
     }
   ],
