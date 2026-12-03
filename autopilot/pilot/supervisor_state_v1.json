@@ -171,17 +171,17 @@
       "dependency": "owner authentication and comparable throughput test",
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
-      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending.",
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted.",
       "next": "Resolve draft PR integration via existing owner flow; continue independent per-SHA Bosch review; no live promotion."
     },
     "post_slot_monet": {
       "priority": 1,
-      "owner": "native coordinator",
-      "dependency": "existing authorized exact post-audit workflow execution",
-      "state": "PUBLISHED_MEDIA_AUDIT_PENDING",
-      "attempts": "One live account readback matched exact post; no matching audit commit located; no connector dispatch capability",
-      "evidence": "issue 405 comment 7379314191 and live account post readback",
-      "next": "Reuse native coordinator exact post-audit; do not resubmit or duplicate work."
+      "owner": "native coordinator / editorial audio review",
+      "dependency": "actual listening of served media through authorized access",
+      "state": "NATIVE_TECHNICAL_AUDIT_COMPLETE_AUDIO_PEAK_REVIEW",
+      "attempts": "Existing read-only audit verified; no rerun",
+      "evidence": "commit 0811d5ae25cf6455528b2a95a8e16daa652a76e6; run 47129524782; job 144335080368; artifact 15735201451; served peak -1.26 dB, delta LUFS +0.94; audio_review_needed=true",
+      "next": "Listen to served audio; no reupload, no repeat technical audit. Collect due 24h snapshot only with authorized storage."
     }
   },
   "policy": {
@@ -1133,5 +1133,18 @@
     "paid_provider_calls": 0,
     "limitations": "Monet exact served-media audit not found in inspected commits/issues; no dispatch capability or duplicate readback. Rights and platform suitability not certified. No new extraction. Normal storage request billing not independently metered.",
     "next": "Reuse existing native coordinator for Monet post-audit; review remaining three Bosch originals."
+  },
+  "supervisor_monet_blocker_reconciliation_20261203": {
+    "previous_blob_sha": "e447a1b7bc78afd3abc7caeb94eff8cb4ec83a1c",
+    "run": 47129524782,
+    "job": 144335080368,
+    "artifact": 15735201451,
+    "technical_audit": "verified existing successful run and report; stale blocker corrected",
+    "audio_review": "HOLD actual listening; no automatic replacement",
+    "photo_pr": 407,
+    "photo_pr_head": "30e54fd1f94add42dfe767adbce0e3a8e3766b99",
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new photo review or deployment; no authenticated playback or recommendation status verified; no new run triggered."
   }
 }
