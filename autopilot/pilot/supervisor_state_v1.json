@@ -186,11 +186,11 @@
     "post_slot_bresdin": {
       "priority": 1,
       "owner": "native coordinator",
-      "dependency": "exact native read-only post-audit with served media",
-      "state": "PUBLISHED_MEDIA_AUDIT_IN_PROGRESS",
-      "attempts": "Live platform account readback exact ID; no matching dedicated audit commit found in bounded search; existing workflow scoped to Bresdin only, run 47192741788 observed in progress",
-      "evidence": "post 1510949542095441_122108806383557976; publication 2026-12-03T19:30:01Z; live account permalink verified; commit 2de2ad1eb6d59d830ed367bad69736deb3d967ea",
-      "next": "Read exact run 47192741788 output; no rerun or resubmission."
+      "dependency": "No repeated technical audit; ledger reconciliation through existing authorized coordinator",
+      "state": "RESOLVED_NATIVE_TECHNICAL_AUDIT_LEDGER_RECONCILIATION_PENDING",
+      "attempts": "Run 47192741788 completed; exact kit, native identity and served media verified",
+      "evidence": "commit 2de2ad1eb6d59d830ed367bad69736deb3d967ea; job 144562404204; artifact 15767967222; 1 matching public post; served -14.18 LUFS/-2.30 dBTP; ledger observed SCHEDULE_CONFIRMED",
+      "next": "Reconcile stale ledger using existing authorized path without social writes; capture due Insights only with authorized storage. No reupload or repeat audit."
     }
   },
   "policy": {
@@ -757,7 +757,7 @@
         "video_id": "1157348376848204",
         "post_id": "1510949542095441_122108806383557976",
         "release_run": 46982771647,
-        "state": "PUBLISHED_LIVE_ACCOUNT_READBACK_MEDIA_AUDIT_PENDING",
+        "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED",
         "published_at": "2026-12-03T19:30:01Z",
         "permalink": "https://www.facebook.com/reel/1157348376848204/",
         "live_account_readback": {
@@ -766,6 +766,37 @@
           "isOwner": true,
           "caption_credits_present": true,
           "native_media_audit": false
+        },
+        "native_published": true,
+        "post_audit": {
+          "run": 47192741788,
+          "job": 144562404204,
+          "artifact": 15767967222,
+          "commit": "2de2ad1eb6d59d830ed367bad69736deb3d967ea",
+          "kit_verified": true,
+          "ledger_state_observed": "SCHEDULE_CONFIRMED",
+          "native_published": true,
+          "copyright_no_match": true,
+          "title_matches": true,
+          "caption_matches": true,
+          "cover_visual_match": true,
+          "privacy": "EVERYONE",
+          "native_duration": 43.904,
+          "served": {
+            "full_decode": true,
+            "audio_present": true,
+            "lufs": -14.18,
+            "peak": -2.3,
+            "lra": 2.6,
+            "opening_quiet_seconds": 0,
+            "longest_quiet_seconds": 0
+          },
+          "matching_public_posts": 1,
+          "human_playback_verified": false,
+          "territory_verified": false,
+          "monetization_verified": false,
+          "recommendation_eligibility_verified": false,
+          "new_meta_writes": 0
         }
       },
       {
@@ -1295,5 +1326,20 @@
     "paid_provider_calls": 0,
     "limitations": "Actual audit result not yet observed; GitHub runner usage not independently metered. No new Photo Studio visual review or authenticated performance test.",
     "next": "Read run 47192741788 result once complete, do not relaunch; then update exact Bresdin record."
+  },
+  "supervisor_bresdin_exact_audit_complete_20261203": {
+    "previous_blob_sha": "caa3f58a6fd26b901125071725bb77bf19a96e8d",
+    "run": 47192741788,
+    "job": 144562404204,
+    "artifact": 15767967222,
+    "checked_at": "2026-12-03T20:09:11.752334+00:00",
+    "technical_audit": "COMPLETE",
+    "three_dec3_slots_technical_audits": "COMPLETE; Monet listening warning remains",
+    "new_meta_writes": 0,
+    "r2_writes": 0,
+    "ledger_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No actual human playback, territory, monetization, recommendation eligibility, master comparison or measured runner cost; ledger still SCHEDULE_CONFIRMED; no new Photo Studio authenticated or throughput test.",
+    "next": "Close three-slot technical audit priority; retain Breton after its due slot and Monet listening; reconcile ledger and continue independent Photo Studio."
   }
 }
