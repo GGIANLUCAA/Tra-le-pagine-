@@ -171,8 +171,8 @@
       "dependency": "owner authentication and comparable throughput test",
       "state": "PARTIAL_PREVIEW_V51_UPLOADED",
       "attempts": "47045957946; 47088049306",
-      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending.",
-      "next": "Verify V51 HTTP and privacy, owner authentication and matched extraction throughput; no live promotion yet."
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress.",
+      "next": "Read exact CI then upload updated preview only; validate actual scroll/auth/throughput before production."
     },
     "post_slot_monet": {
       "priority": 1,
@@ -1406,5 +1406,22 @@
     "paid_provider_calls": 0,
     "limitations": "Version upload only, no production deployment; V51 HTTP smoke, actual owner authentication and matched extraction throughput remain unverified. No incremental billing or quota measurement. No new visual reviews.",
     "next": "Run bounded V51 HTTPS/anonymous privacy check via existing smoke route; verify owner access using authorized mechanism and matched extraction throughput before any promotion."
+  },
+  "supervisor_photo_auto_scroll_20261203": {
+    "previous_blob_sha": "a64415036060b8d3586b120d66c6a443ed7874c2",
+    "owner_request": "Remove manual Mostra altre fotografie button; automatic scroll instead.",
+    "pr": 407,
+    "fix_commit": "42665285833b75945ba9ff0ca238d37c7baad37a",
+    "test_commit": "63d7e33e3f1129c9447994d05a26d93b736a7b60",
+    "gallery_blob": "b6899afd9e62a4e570ff2e900dc8a9e8c571a040",
+    "isolated_client_simulation": "6/6 PASS; 110 fixtures 48→96→110, preserve cards, pause viewer, filter reset",
+    "ci_run": 47203052088,
+    "ci_state": "IN_PROGRESS_OBSERVED",
+    "preview_current": 51,
+    "production": 47,
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new preview upload or production deployment yet; actual mobile scrolling and owner authenticated tests unverified.",
+    "next": "Verify exact head CI; stage updated preview with five modules and strict binding preservation, no production promotion."
   }
 }
