@@ -150,7 +150,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Bounded live Rijksmuseum reference probe
-        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') && !contains(github.event.head_commit.message, '[smk-rights]') }}
         run: |
           PYTHONPATH=tools/artdiscovery python - <<'PY'
           import json
@@ -184,6 +184,31 @@ jobs:
       - name: Bounded candidate-source metadata probes
         if: contains(github.event.head_commit.message, '[expansion]')
         run: python tools/artdiscovery/expansion_probe.py
+
+      - name: Bounded SMK rights metadata probe (no asset downloads)
+        if: contains(github.event.head_commit.message, '[smk-rights]')
+        run: |
+          PYTHONPATH=tools/artdiscovery python - <<'PY'
+          import json
+          from urllib.parse import urlsplit
+          import pilot
+          doc=pilot.api("https://api.smk.dk/api/v1/art/search/", {
+              "keys":"landscape","rows":6,"offset":0,"filters":"[has_image:true]"})
+          rows=doc["items"]
+          assert isinstance(rows,list) and rows, "No live metadata"
+          evidence=[]
+          for row in rows:
+              fields={}
+              for key in ("image_native","image_thumbnail","image_download","image_iiif","iiif_manifest"):
+                  url=row.get(key)
+                  if isinstance(url,str) and url.startswith("https://"):
+                      u=urlsplit(url)
+                      fields[key]={"host":u.hostname,"path":u.path[:180]}
+              evidence.append({"id":row.get("id"),"public_domain":row.get("public_domain"),
+                               "rights":row.get("rights"),"asset_fields":fields})
+          print("SMK_RIGHTS_PROBE",json.dumps({"records":len(rows),"evidence":evidence,"asset_downloads":0},ensure_ascii=False))
+          assert any(x["public_domain"] is True and x["asset_fields"] for x in evidence), "No public-domain image candidate"
+          PY
 
   scale:
     if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && contains(github.event.head_commit.message, '[artdiscovery-scale]')
