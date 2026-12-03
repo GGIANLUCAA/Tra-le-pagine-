@@ -26,6 +26,7 @@ jobs:
               gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$id/runs?event=$event&per_page=30" --jq '{total_count,runs:[.workflow_runs[] | {id,event,status,conclusion,created_at,updated_at,head_branch,run_attempt}]}' > "evidence/$id-$event.json"
             done
           done
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?event=schedule&per_page=100&created=>=2026-12-01" --jq '.workflow_runs[] | {id,name,workflow_id,status,conclusion,created_at,updated_at,head_branch}' | jq -s 'group_by(.workflow_id) | map({name:.[0].name,workflow_id:.[0].workflow_id,count:length,recent:(sort_by(.created_at)|reverse|.[0:5])})' > evidence/repo-scheduled-summary.json
           for f in evidence/*.json; do echo "$f"; cat "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
