@@ -49,7 +49,7 @@
     "artifact_expires_at": "2026-12-08T05:20:19Z",
     "artifact_crc_pass": true
   },
-  "next_gate": "VERIFY_V2_FULL_LISTENING_AND_VISUAL_REVIEW_THEN_EXACT_EXPORT_PRIVATE_META_SCAN",
+  "next_gate": "PRIVATE_R2_STAGE_EXACT_RECOVERED_V2_THEN_NATIVE_SCAN_AND_FINAL_RELEASE_REVIEW",
   "release_blockers": [
     "V2 actual full listening and continuous visual review",
     "private persistent archive and exact export Meta native copyright scan",
@@ -148,6 +148,24 @@
     "continuous_playback_visual_review_verified": false,
     "native_copyright_scan": false,
     "release_eligible": false,
-    "published": false
+    "published": false,
+    "recovery_20261203": {
+      "status": "EXACT_MASTER_AND_KIT_RECOVERED_LIBRARY",
+      "method": "Chronological private Library browse then authorized raw-byte materialization; name search did not surface MP4/ZIP.",
+      "video_sha256_verified": true,
+      "zip_sha256_verified": true,
+      "zip_crc_pass": true,
+      "cover_sha256_verified": true,
+      "full_decode_pass": true,
+      "sampled_visual_review": {
+        "frames": 14,
+        "observations": "Dark authentic scene; title at 3s; group and lamp detail revealed; full painting and final title. Static opening and margins remain quality notes.",
+        "continuous_playback_verified": false
+      },
+      "owner_listening_reference": "Issue #401 records owner approval of V2; independent listening not claimed.",
+      "r2_staged": false,
+      "native_scan_v2": false,
+      "release_eligible": false
+    }
   }
 }
