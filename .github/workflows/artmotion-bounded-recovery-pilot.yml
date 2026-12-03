@@ -34,16 +34,16 @@ jobs:
         github.event.workflow_run.head_branch == 'main' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
-    timeout-minutes: 76
+    timeout-minutes: 160
     env:
       GH_TOKEN: ${{ github.token }}
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
-      PREVIOUS: ${{ inputs.previous || 'homer-basket-clams-v1' }}
-      NEXT: ${{ inputs.next || 'homer-key-west-v1' }}
+      PREVIOUS: ${{ inputs.previous || 'pissarro-tuileries-v1' }}
+      NEXT: ${{ inputs.next || 'pissarro-harvest-v1' }}
       PRODUCER: artmotion-half-hour-bank-20261202.yml
     steps:
-      # Bounded recovery of two consecutive clips; the existing producer owns all paid gates.
-      - name: Wake existing producer at most twice, with verified collection between dispatches
+      # Bounded recovery of four consecutive clips; the existing producer owns all paid gates.
+      - name: Wake existing producer at most four times, with verified collection between dispatches
         run: |
           set -euo pipefail
           python3 -u - <<'PY'
@@ -90,7 +90,7 @@ jobs:
               if start[0][1]!=previous or start[1][0]!=expected:
                   print('RECOVERY_NOT_NEEDED_OR_QUEUE_CHANGED');raise SystemExit(0)
               source=start[0][2]
-          for cycle in range(2):
+          for cycle in range(4):
               assert re.fullmatch(r'[0-9]+',source)
               run=api('actions/runs/'+source)
               assert run['name']=='ArtMotion - half-hour clip bank' and run['path']=='.github/workflows/'+producer and run['head_branch']=='main' and run['head_repository']['full_name'].lower()==repo.lower(),'HOLD_SOURCE_IDENTITY'
@@ -115,9 +115,7 @@ jobs:
               # failed, ambiguous or exhausted cycles stop. The producer owns all paid gates.
               subprocess.run(['gh','workflow','run',producer,'--repo',repo,'--ref','main'],check=True,timeout=60)
               print('RECOVERY_DISPATCH_ACCEPTED',now[1][0])
-              if cycle==1:
-                  break
-              # No second dispatch unless the exact new ledger and its successful producer
+              # No subsequent dispatch unless the exact new ledger and its successful producer
               # run appear. Never retry an ambiguous dispatch; bounded observation only.
               target=now[1][0]
               deadline=time.monotonic()+480
@@ -146,9 +144,12 @@ jobs:
                       continue
                   observed=candidate
                   break
-              if not observed or not observed[1]:
-                  print('RECOVERY_STOP_NO_VERIFIED_SUCCESSOR_OR_QUEUE_EMPTY');raise SystemExit(0)
+              if not observed:
+                  print('RECOVERY_STOP_NO_VERIFIED_SUCCESSOR');raise SystemExit(0)
               start=observed
               source=start[0][2]
               print('RECOVERY_VERIFIED_SUCCESSOR',start[0][1],source)
+              if not start[1]:
+                  print('RECOVERY_STOP_QUEUE_EMPTY');raise SystemExit(0)
+          print('RECOVERY_BOUNDED_FOUR_COMPLETE')
           PY
