@@ -171,8 +171,8 @@
       "dependency": "owner authentication and comparable throughput test",
       "state": "PARTIAL_PREVIEW_V52_UPLOADED",
       "attempts": "47045957946; 47088049306",
-      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress. Owner-requested automatic scrolling CI 11/11 PASS; V52 preview uploaded; 5/5 module hash readback and 3 bindings preserved; public V47 remains 100%.",
-      "next": "Verify V52 HTTPS privacy and actual owner scrolling; matched extraction throughput before any production promotion."
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false. Branch synchronized without force to e689948a6c87c9132e3366b8152658f281299261; main comparison 0 behind, four intended files only; PR still draft and mergeable false, new CI not observed. New synchronized head e689948a6c87c9132e3366b8152658f281299261 now reported mergeable, draft; CI 47190987479 / 144556132633 9/9 PASS, V50 preview HTTPS and anonymous privacy PASS. Shared manifest parser and malformed row regression added on draft PR head 015a70f3add361861c302f93ce3bd423ac933488; code readback PASS; new CI not observed. PR head 015a70f3add361861c302f93ce3bd423ac933488 mergeable draft; CI 47193487202 job 144565075469 10/10 PASS; live Cloudflare V47 100%, latest upload V50; new fixes not deployed. Cloudflare V51 exact source upload and 5/5 module hash readback PASS; all three bindings preserved through strict inheritance, production V47 at 100%; V51 HTTP/auth and comparable throughput pending. Owner requested remove manual more button; automatic scroll in batches implemented, 6/6 isolated client simulation PASS, exact CI run 47203052088 in progress. Owner-requested automatic scrolling CI 11/11 PASS; V52 preview uploaded; 5/5 module hash readback and 3 bindings preserved; public V47 remains 100%.; V52 latest version and V47 100% production confirmed by Cloudflare read-only. PR 407 smoke test now explicitly checks deployed automatic-scroll markers and absence of old button; commit b967bd5e2df4ec85ef7437fe79c5de2f11f46721, code readback PASS, new CI not yet observed.",
+      "next": "Read exact-head CI for preview automatic-scroll marker and anonymous privacy smoke; owner-authenticated mobile behavior and matched throughput remain required before production promotion."
     },
     "post_slot_monet": {
       "priority": 1,
@@ -1431,5 +1431,22 @@
     "module_readback": "5/5 PASS",
     "bindings_readback": "3/3 expected bindings",
     "production_version": 47
+  },
+  "supervisor_photo_preview_smoke_20261203": {
+    "previous_blob_sha": "80fc49608c1e5b12ad414cc767f19d23390e8249",
+    "pr": 407,
+    "commit": "b967bd5e2df4ec85ef7437fe79c5de2f11f46721",
+    "workflow_blob": "694e03b1b8418ab40e14164b13b0398ce94999a4",
+    "preview_version": 52,
+    "production_version": 47,
+    "production_percentage": 100,
+    "code_readback": "PASS",
+    "ci": "NOT_OBSERVED",
+    "direct_http": "UNAVAILABLE_RUNTIME_DNS",
+    "scope": "Existing PR-only smoke now checks deployed automatic-scroll markers, old button absence and anonymous endpoint denial; no new cron.",
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new deployment, no actual owner authentication or matched throughput, no CI result yet; runner cost not independently metered.",
+    "next": "Read exact-head CI for preview automatic-scroll marker and anonymous privacy smoke; owner-authenticated mobile behavior and matched throughput remain required before production promotion."
   }
 }
