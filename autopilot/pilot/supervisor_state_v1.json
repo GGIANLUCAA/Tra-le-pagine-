@@ -625,5 +625,22 @@
     ],
     "action": "WAIT_UNTIL_DUE_THEN_POST_AUDIT_ONLY",
     "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified."
+  },
+  "insights_followup_20261203": {
+    "scope": "Technical checkpoint, no private metric values committed",
+    "observed_utc": "2026-12-03T05:34:05.956Z",
+    "storage_guard_pr": 404,
+    "storage_guard_merged": true,
+    "age_window_pr": 408,
+    "age_window_head": "5b561ec064a2701e0e7b122b445ace2c309ef8eb",
+    "offline_run": 47043284900,
+    "offline_tests_passed": 137,
+    "activation": "HOLD_PENDING_DEDICATED_D1_CREDENTIAL_AND_QUOTA_REVIEW",
+    "credential_metadata": "GitHub connector does not permit Actions secret metadata endpoint; no credential retrieved, created or changed",
+    "independent_page_insights": "Zernio Meta page Insights aggregate query succeeded for Nov 20–Dec 2; not a per-video age-normalized sample or D1 write proof; private values excluded from public repo",
+    "native_schedule": "Existing Dec 3 three-slot calendar verified; do not recheck before due or infer absence from Zernio",
+    "next": "Inspect the next normal Insights run for sanitized storage verification; if dedicated token missing, request installation by owner via authorized configuration rather than substituting broader token. Confirm quota before increasing collection cadence. Retain draft PR and continue post-publication QA after actual slots.",
+    "new_meta_writes": 0,
+    "additional_paid_calls": 0
   }
 }
