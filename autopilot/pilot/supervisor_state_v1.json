@@ -142,10 +142,10 @@
       "priority": 1,
       "owner": "supervisor/native coordinator",
       "dependency": "official read-only post-slot receipt, safe dedicated credential",
-      "state": "UNOBSERVED_AFTER_SLOT",
+      "state": "RESOLVED_NATIVE_TECHNICAL_AUDIT",
       "attempts": "Issue 405 and checkpoint inspected; Zernio list nonauthoritative; no audit dispatch in this cycle",
-      "evidence": "47035793053 pre-due only; existing audit workflow aliases general credential",
-      "next": "Obtain one bounded native post-slot audit without reupload or broad credential substitution."
+      "evidence": "47102755553 / 144240481427 / 15716936528",
+      "next": "No repeat; 24h snapshot after due if storage available; human served playback separately not verified."
     },
     "insights_dedicated_token": {
       "priority": 2,
@@ -172,7 +172,7 @@
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
       "evidence": "7 CI tests PASS; anonymous privacy PASS; 32 contact-sheet frames triaged, private per-SHA versioned review readback PASS",
-      "next": "Full-resolution review of shortlisted original images, then owner-authenticated access and comparable-load benchmark."
+      "next": "Review remaining six of stricter shortlist; authenticated access and comparable-load benchmark pending."
     }
   },
   "policy": {
@@ -632,7 +632,7 @@
     "native_calendar_run": 47034558847,
     "post_audit_predue_run": 47035793053,
     "exact_kits_verified": 3,
-    "post_publication_qa_complete": 0,
+    "post_publication_qa_complete": 1,
     "source_branch": "feature/malczewski-exact-media-recovery-20261202",
     "source_path": "queue/visionevideo-native-scheduled-three-reconciliation-20261203.json",
     "source_blob": "3098c9e997367aa3e52790dfe06f89b1b2bb3619",
@@ -642,7 +642,44 @@
         "slot": "2026-12-03T09:00:00+01:00",
         "video_id": "1147694450975765",
         "post_id": "1510949542095441_122108799579557976",
-        "release_run": 46981383210
+        "release_run": 46981383210,
+        "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED",
+        "native_published": true,
+        "published_at": "2026-12-03T08:00:01Z",
+        "permalink": "https://www.facebook.com/reel/1147694450975765/",
+        "post_audit": {
+          "run": 47102755553,
+          "job": 144240481427,
+          "artifact": 15716936528,
+          "artifact_sha256": "dea7f64aa70dc3a076dc248e696e2f23bcf52936f8f638c3a05c5d8467dc81a9",
+          "commit": "abef27f9dccc36136488985a2ab1c0cf8baa1e27",
+          "copyright_no_match": true,
+          "title_matches": true,
+          "caption_matches": true,
+          "cover_visual_match": true,
+          "privacy": "EVERYONE",
+          "master": {
+            "width": 1080,
+            "height": 1920,
+            "duration": 43.4,
+            "lufs": -14.82,
+            "peak": -2.18
+          },
+          "served": {
+            "width": 720,
+            "height": 1280,
+            "duration": 43.518708,
+            "lufs": -14.17,
+            "peak": -1.53,
+            "full_decode": true,
+            "audio_present": true
+          },
+          "audio_review_needed": false,
+          "human_playback_verified": false,
+          "territory_verified": false,
+          "monetization_verified": false,
+          "new_meta_writes": 0
+        }
       },
       {
         "work": "The Red Kerchief",
@@ -670,9 +707,9 @@
         "evidence_comment": 7368217781
       }
     ],
-    "action": "FOUR_EXACT_SLOTS_NO_RESUBMIT; verify only due posts not yet audited, preserve pre-due receipts",
+    "action": "Couture native technical post-audit done; no duplicate audit. Audit Monet/Bresdin/Breton after slots, collect due Insights only.",
     "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified.",
-    "last_cycle_note": "Couture due; no current native post-slot receipt located in inspected issue and checkpoint. Zernio published list not authoritative. Existing branch audit uses broader token alias and push-only trigger; do not activate without dedicated token and safe scope. Other slots not yet due at 12:33 CET."
+    "last_cycle_note": "Couture published and technical media audit completed; do not rerun. Human listening and reach limitations remain."
   },
   "insights_followup_20261203": {
     "scope": "Technical checkpoint, no private metric values committed",
@@ -795,6 +832,27 @@
       "publication_enabled": false,
       "rights_verified": false,
       "next": "Inspect shortlisted original JPEGs at full resolution and continue individual museum/source lineage attribution; then diversify source group."
+    },
+    "independent_shortlist": {
+      "commit": "1740b9ea17612742fe0004e4793d93a152607787",
+      "shortlist": 8,
+      "reserve": 4,
+      "not_selected": 20,
+      "scope": "Other flow thumbnail review; not a new count or duplicate batch. Reconciled for next full-JPEG review."
+    },
+    "full_jpeg_review": {
+      "count": 2,
+      "numbers": [
+        12,
+        23
+      ],
+      "private_versioned_readback": "PASS",
+      "attribution_candidate_catalogue": 1,
+      "museum_confirmed": 0,
+      "rights_verified": false,
+      "publish_enabled": false,
+      "limitation": "Original JPEG visual inspection; identifiers from immutable index, no independent rehash. No claims of final rights or release.",
+      "next": "Review remaining six of stricter shortlist; resolve source lineage and crop."
     }
   },
   "supervisor_reconciliation_20261203_1233": {
@@ -825,5 +883,14 @@
       "exclude": 15
     },
     "limitations": "Normal R2 requests used; billing not independently metered. No final rights/release approvals or new native Couture evidence."
+  },
+  "supervisor_followup_20261203_couture": {
+    "previous_blob_sha": "b2f4f9e237c01ae4135cc0d6c7a3f426b72b09d6",
+    "scope": "Reconcile existing native read-only post-audit and private original JPEG review",
+    "new_paid_provider_calls": 0,
+    "meta_writes": 0,
+    "new_automation": false,
+    "private_review_objects_written": 1,
+    "limitations": "No new dispatch, no independent served audio listening, no storage activation, no new social publication, normal R2 request costs not independently metered."
   }
 }
