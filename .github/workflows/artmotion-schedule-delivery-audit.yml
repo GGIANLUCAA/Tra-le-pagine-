@@ -1,0 +1,35 @@
+name: ArtMotion - schedule delivery audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-schedule-delivery-audit.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Read-only schedule and recovery evidence
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          gh api "repos/$GITHUB_REPOSITORY" --jq '{default_branch,private,archived,disabled}' > evidence/repository.json
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows?per_page=100" --jq '.workflows[] | select(.name=="ArtMotion - half-hour clip bank" or .name=="Video Library Studio - Covers and Metadata") | {id,name,path,state}' | jq -s '.' > evidence/workflows.json
+          jq -e 'length==2' evidence/workflows.json >/dev/null
+          for id in $(jq -r '.[].id' evidence/workflows.json); do
+            for event in schedule workflow_run push; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$id/runs?event=$event&per_page=30" --jq '{total_count,runs:[.workflow_runs[] | {id,event,status,conclusion,created_at,updated_at,head_branch,run_attempt}]}' > "evidence/$id-$event.json"
+            done
+          done
+          for f in evidence/*.json; do echo "$f"; cat "$f"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_SCHEDULE_DELIVERY_AUDIT
+          path: evidence/
+          retention-days: 30
