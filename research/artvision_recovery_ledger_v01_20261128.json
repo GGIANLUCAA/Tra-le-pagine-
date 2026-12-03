@@ -314,7 +314,7 @@
         "scope": "Documented recent measurement from other work; not repeated here.",
         "existing_headroom_test_workflow": ".github/workflows/artvision-bosch-audio-headroom-test-20261201.yml",
         "workflow_blob": "7309229c28b9632571723ce0ef492a5c0b395a31",
-        "test_result": "NOT_VERIFIED",
+        "test_result": "EXISTING_RUN_LOG_VERIFIED_SEE_headroom_verified_20261203",
         "decision": "Do not duplicate test; recover existing result and compare loudness/intelligibility, not peak alone. No main modifications."
       },
       "headroom_retrieval_20261201": {
@@ -371,6 +371,249 @@
         "rights": "PENDING",
         "full_listening": "NON VALUTATO",
         "new_render": false,
+        "paid_calls": 0
+      },
+      "headroom_verified_20261203": {
+        "status": "EXISTING_RUN_LOG_AND_ARTIFACT_METADATA_VERIFIED_NOT_ARTISTICALLY_APPROVED",
+        "commit": "ac09043ee2063e21cee6866560abeed37dc7071c",
+        "run": 46582437454,
+        "job": 142420057599,
+        "run_url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46582437454",
+        "artifact": {
+          "id": 15455582952,
+          "name": "BOSCH_AUDIO_HEADROOM_TEST_NOT_APPROVED",
+          "digest": "sha256:b4123a9bc2296b604eb4cf8ea31939af0429435599541a7116fee99c1707d794",
+          "size_in_bytes": 77915586,
+          "expires_at": "2026-12-08T05:22:49Z",
+          "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46582437454/artifacts/15455582952"
+        },
+        "comparison": {
+          "rank": 16,
+          "master_sha256": "2c59c58185ed3d7c51d280bf9c8442414cddf163a231fef08fd7a37d657b0ded",
+          "derivative_sha256": "aa99c3a173c6d2ebcdf87e6f840418d322b1c5b33a5ec13e90c2c72e56ed22b4",
+          "gain_db": -3.46,
+          "original_encoded_video_identical": true,
+          "before": {
+            "full_decode": true,
+            "audio_present": true,
+            "width": 1080,
+            "height": 1920,
+            "video_codec": "h264",
+            "audio_codec": "aac",
+            "channels": 1,
+            "duration": 124.192667,
+            "lufs": -17.13,
+            "peak": 1.36,
+            "lra": 5.1,
+            "opening_quiet_seconds": 0,
+            "longest_quiet_seconds": 2.393,
+            "quiet_intervals": [
+              [
+                1.658,
+                2.412
+              ],
+              [
+                3.551,
+                4.062
+              ],
+              [
+                5.915,
+                6.504
+              ],
+              [
+                8.596,
+                9.19
+              ],
+              [
+                10.317,
+                10.936
+              ],
+              [
+                25.537,
+                26.218
+              ],
+              [
+                36.288,
+                36.917
+              ],
+              [
+                47.002,
+                47.582
+              ],
+              [
+                56.999,
+                57.575
+              ],
+              [
+                60.51,
+                61.274
+              ],
+              [
+                69.394,
+                69.94
+              ],
+              [
+                76.458,
+                76.99
+              ],
+              [
+                106.051,
+                106.568
+              ],
+              [
+                107.541,
+                108.266
+              ],
+              [
+                110.434,
+                111.099
+              ],
+              [
+                113.113,
+                113.823
+              ],
+              [
+                121.8,
+                124.193
+              ]
+            ]
+          },
+          "after": {
+            "full_decode": true,
+            "audio_present": true,
+            "width": 1080,
+            "height": 1920,
+            "video_codec": "h264",
+            "audio_codec": "aac",
+            "channels": 1,
+            "duration": 124.221,
+            "lufs": -20.62,
+            "peak": -2.04,
+            "lra": 5.1,
+            "opening_quiet_seconds": 0,
+            "longest_quiet_seconds": 2.422,
+            "quiet_intervals": [
+              [
+                1.65,
+                2.415
+              ],
+              [
+                3.541,
+                4.063
+              ],
+              [
+                5.914,
+                6.505
+              ],
+              [
+                8.585,
+                9.299
+              ],
+              [
+                10.317,
+                10.937
+              ],
+              [
+                13.81,
+                14.428
+              ],
+              [
+                25.382,
+                26.219
+              ],
+              [
+                28.469,
+                28.993
+              ],
+              [
+                36.286,
+                36.917
+              ],
+              [
+                40.717,
+                41.336
+              ],
+              [
+                46.976,
+                47.583
+              ],
+              [
+                53.239,
+                53.827
+              ],
+              [
+                56.995,
+                57.601
+              ],
+              [
+                60.508,
+                61.275
+              ],
+              [
+                64.045,
+                64.68
+              ],
+              [
+                69.391,
+                69.952
+              ],
+              [
+                71.432,
+                72.205
+              ],
+              [
+                73.194,
+                73.854
+              ],
+              [
+                76.458,
+                76.99
+              ],
+              [
+                89.311,
+                89.925
+              ],
+              [
+                92.922,
+                93.481
+              ],
+              [
+                101.586,
+                102.21
+              ],
+              [
+                103.548,
+                104.209
+              ],
+              [
+                106.051,
+                106.568
+              ],
+              [
+                107.534,
+                108.267
+              ],
+              [
+                110.432,
+                111.099
+              ],
+              [
+                113.101,
+                113.824
+              ],
+              [
+                121.799,
+                124.221
+              ]
+            ]
+          },
+          "technical_pass": true,
+          "artistic_listening": "PENDING",
+          "rights": "UNCHANGED_PENDING_VERIFICATION",
+          "publish_authorized": false,
+          "original_modified": false
+        },
+        "scope": "Existing historical run log and artifact metadata directly retrieved; artifact bytes not independently downloaded or listened to in this cycle. Supersedes earlier NOT_VERIFIED retrieval status only. No rights or artistic clearance. No new render; preserve original and avoid duplicate test. Baseline review still required, evidence logging only.",
         "paid_calls": 0
       }
     },
@@ -1543,7 +1786,23 @@
     ],
     "other_sources_unchanged": 3,
     "interpretation": "Additive, no direct conflict identified. No automatic repin. Diagnostic read-only review and evidence logging only.",
-    "production_authorized": false
+    "production_authorized": false,
+    "exact_ordered_line_comparison_20261203": {
+      "agents": {
+        "old_lines": 556,
+        "retained_in_order": 556,
+        "added_lines": 3,
+        "location": "append"
+      },
+      "regole": {
+        "old_lines": 812,
+        "retained_in_order": 812,
+        "added_lines": 8,
+        "location": "prepend"
+      },
+      "guard_changed": false,
+      "decision": "Evidence only. No automatic baseline repin or production/render authorization; Adaptive Director and complete semantic review outstanding."
+    }
   },
   "cross_cycle_reconciliation_20261201": {
     "status": "EXISTING_RESULTS_VERIFIED_FROM_NATIVE_JOB_LOGS_NO_DUPLICATE_WORK",
