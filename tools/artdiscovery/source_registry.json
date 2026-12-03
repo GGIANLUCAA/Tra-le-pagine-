@@ -1,0 +1,1135 @@
+{
+  "schema": 1,
+  "goal": "100+ independently validated direct source connections; aggregators counted separately; continuous discovery of new sources",
+  "rules": [
+    "Candidate names are research leads, not working integrations or license claims.",
+    "Do not count collections exposed by multiple aggregators as additional independent connectors.",
+    "Discovery metadata is separate from permission to download, retain or publish.",
+    "Use official APIs, permitted feeds, snapshots or manual/reference search where automation is not allowed. Never bypass blocks.",
+    "No paid services without authorization; cap requests, rotate sources, respect retry and quotas.",
+    "Beauty and originality first; no fixed preference for famous art or museum-only sources.",
+    "Validate unique live records across pages, rights evidence, image integrity, relevance and actual yield before activation."
+  ],
+  "validated": [
+    {
+      "name": "Art Institute of Chicago",
+      "status": "METADATA_VALIDATED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+    },
+    {
+      "name": "Cleveland Museum of Art",
+      "status": "METADATA_VALIDATED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+    },
+    {
+      "name": "Metropolitan Museum of Art",
+      "status": "METADATA_VALIDATED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+    },
+    {
+      "name": "Wikimedia Commons",
+      "status": "METADATA_VALIDATED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+    },
+    {
+      "name": "Openverse",
+      "status": "METADATA_VALIDATED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+    },
+    {
+      "name": "Library of Congress",
+      "status": "METADATA_VALIDATED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+    },
+    {
+      "name": "Victoria and Albert Museum",
+      "status": "METADATA_VALIDATED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+    },
+    {
+      "name": "Rijksmuseum",
+      "status": "METADATA_VALIDATED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+    }
+  ],
+  "blocked": [
+    {
+      "name": "Finna",
+      "status": "HTTP_403_HOLD",
+      "run": 47198563816
+    }
+  ],
+  "candidates": [
+    {
+      "name": "Europeana",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://www.europeana.eu/en/apis"
+    },
+    {
+      "name": "Digital Public Library of America",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://pro.dp.la/developers"
+    },
+    {
+      "name": "Japan Search",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "K-samsök (Sweden)",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "DigitaltMuseum",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Internet Archive",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Wikidata",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Google Arts & Culture",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "WikiArt",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Artvee",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Art UK",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Artnap",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://artnap.com/"
+    },
+    {
+      "name": "Pinax",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://pinax.art/"
+    },
+    {
+      "name": "MIRL Glean",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://github.com/mirl-ucsb/mirl-glean"
+    },
+    {
+      "name": "Museo",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://museo.app/"
+    },
+    {
+      "name": "EveryArtifact",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Australian Trove",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Deutsche Digitale Bibliothek",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Gallica (BnF)",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Biodiversity Heritage Library",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Bavarikon",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Swiss collections (swisscovery)",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "HathiTrust Digital Library",
+      "group": "aggregators_and_open_web",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Smithsonian Institution",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://www.si.edu/openaccess/faq"
+    },
+    {
+      "name": "National Gallery of Art Washington",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://www.nga.gov/artworks/free-images-and-open-access"
+    },
+    {
+      "name": "Getty Museum",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://data.getty.edu/museum/collection/docs/"
+    },
+    {
+      "name": "Harvard Art Museums",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://github.com/harvardartmuseums/api-docs"
+    },
+    {
+      "name": "Princeton University Art Museum",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://github.com/Princeton-University-Art-Museum/puam-api-docs/blob/main/search.md"
+    },
+    {
+      "name": "Yale University Art Gallery (LUX)",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Yale Center for British Art (LUX)",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "SMK National Gallery of Denmark",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Minneapolis Institute of Art",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Paris Musées",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "MoMA",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://api.moma.org/"
+    },
+    {
+      "name": "Cooper Hewitt",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://apidocs.cooperhewitt.org/the-api/"
+    },
+    {
+      "name": "Walters Art Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Brooklyn Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Museum of Fine Arts Boston",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Philadelphia Museum of Art",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Detroit Institute of Arts",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Indianapolis Museum of Art at Newfields",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Los Angeles County Museum of Art",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Museum of Fine Arts Houston",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Dallas Museum of Art",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Nelson-Atkins Museum of Art",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Saint Louis Art Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Seattle Art Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "San Francisco Fine Arts Museums",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "The Morgan Library & Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Gallery London",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Tate",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "British Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Portrait Gallery London",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Royal Academy of Arts",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Scottish National Galleries",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Museum Cardiff",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Gallery of Ireland",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Ashmolean Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Fitzwilliam Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Louvre",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Musée d’Orsay",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Centre Pompidou",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Palais des Beaux-Arts de Lille",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Musée de Grenoble",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Prado",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Museo Reina Sofía",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Museo Thyssen-Bornemisza",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Museu Nacional d’Art de Catalunya",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Uffizi",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Pinacoteca di Brera",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Gallerie dell’Accademia Venezia",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Musei Vaticani",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Galleria Borghese",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Museo di Capodimonte",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Belvedere Vienna",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Kunsthistorisches Museum Vienna",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Albertina",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Städel Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Hamburger Kunsthalle",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Staatliche Museen zu Berlin",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Bayerische Staatsgemäldesammlungen",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Kunstmuseum Basel",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Kunsthaus Zürich",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Kunstmuseum Bern",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Mauritshuis",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Van Gogh Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Kröller-Müller Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Royal Museums of Fine Arts of Belgium",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Museum Stockholm",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Museum Oslo",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Finnish National Gallery",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Gallery of Iceland",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Gallery Prague",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Museum Warsaw",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Gallery Budapest",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Museum of Western Art Tokyo",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Tokyo National Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Kyoto National Museum",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Palace Museum Taipei",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Museum of Korea",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Gallery Singapore",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Gallery of Australia",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Gallery of Victoria",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Art Gallery of New South Wales",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Auckland Art Gallery",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Museu de Arte de São Paulo",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Museo Nacional de Bellas Artes Argentina",
+      "group": "museums_and_art_collections",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Wellcome Collection",
+      "group": "photography_illustration_archives",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://developers.wellcomecollection.org/api/catalogue"
+    },
+    {
+      "name": "New York Public Library Digital Collections",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "British Library",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Bodleian Libraries Digital Collections",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Harvard Library HOLLIS Images",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "David Rumsey Map Collection",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Science Museum Group",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "George Eastman Museum",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "International Center of Photography",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Maison Européenne de la Photographie",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Swiss National Library",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Library and Archives Canada",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Library of Australia",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Library of New Zealand",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "National Diet Library Japan",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "The Public Domain Review",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Rawpixel Public Domain",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Flickr Commons",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Unsplash",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Pexels",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Pixabay",
+      "group": "photography_illustration_archives",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false
+    },
+    {
+      "name": "Behance",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "ArtStation",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "DeviantArt",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Instagram",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Pinterest",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Tumblr",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Booooooom",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Colossal",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Juxtapoz",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "It's Nice That",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Designboom",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Creative Boom",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "My Modern Met",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "LensCulture",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Magnum Photos",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "World Press Photo",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "500px",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Flickr",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Saatchi Art",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Artsy",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Artfinder",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "IllustrationX",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    },
+    {
+      "name": "Society of Illustrators",
+      "group": "independent_contemporary_and_editorial",
+      "status": "CANDIDATE_UNVALIDATED",
+      "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
+      "download_allowed": false
+    }
+  ]
+}
