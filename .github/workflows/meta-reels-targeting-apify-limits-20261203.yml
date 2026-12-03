@@ -1,0 +1,58 @@
+name: Meta | audience restrictions and Apify access diagnosis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-reels-targeting-apify-limits-20261203.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          import json,os
+          from collections import Counter
+          from urllib.request import Request,build_opener
+          from urllib.error import HTTPError
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,NoRedirect,MetaAuthError,_pages,PAGE_ID
+          v,t,_=resolve_page_token()
+          ids=[str(p['id']) for p in _pages(v,PAGE_ID+'/published_posts',t,'id')][:30]
+          print('PUBLISHED_SAMPLE_COUNT',len(ids),flush=True)
+          def probe(pid,field):
+              try:d=_get(v,pid,t,{'fields':field})
+              except MetaAuthError:return 'unavailable'
+              if field not in d:return 'not_returned'
+              x=d[field]
+              if type(x) is bool:return 'true' if x else 'false'
+              if isinstance(x,dict):return 'configured' if x else 'empty'
+              if x is None:return 'null'
+              return 'other'
+          for f in ('is_hidden','is_published','targeting','feed_targeting'):
+              print('AUDIENCE_FIELD',f,json.dumps(dict(Counter(probe(p,f) for p in ids))),flush=True)
+          a=os.environ.get('APIFY_API_TOKEN')
+          if a:
+              try:
+                  req=Request('https://api.apify.com/v2/users/me/limits',headers={'Authorization':'Bearer '+a})
+                  with build_opener(NoRedirect()).open(req,timeout=20) as res:
+                      d=json.loads(res.read(100000)).get('data',{})
+                  maximum=d.get('limits',{}).get('maxMonthlyUsageUsd')
+                  used=d.get('current',{}).get('monthlyUsageUsd')
+                  print('APIFY_LIMITS_ACCESS OK',flush=True)
+                  print('APIFY_MONTHLY_LIMIT_REACHED',used>=maximum if type(used) in (int,float) and type(maximum) in (int,float) else 'UNKNOWN',flush=True)
+                  print('APIFY_FREE_CREDIT_BALANCE NOT_ESTABLISHED_BY_LIMITS',flush=True)
+              except HTTPError as e:print('APIFY_LIMITS_HTTP',e.code,flush=True)
+              except Exception:print('APIFY_LIMITS_UNAVAILABLE',flush=True)
+          else:print('APIFY_TOKEN_MISSING',flush=True)
+          print('META_WRITES=0 ACTOR_RUNS=0 PRIVATE_METRIC_VALUES_LOGGED=0',flush=True)
+          PY
