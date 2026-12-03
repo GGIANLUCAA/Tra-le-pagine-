@@ -1,5 +1,5 @@
-import unittest
-from tools.meta_reels_learning_v3 import evaluate,observations
+import unittest,json
+from tools.meta_reels_learning_v3 import evaluate,observations,evaluate_private
 
 def obs(vid,age=24,plays=200,watched=14000,followers=2,d=25,period="lifetime"):
     return {"video_id":vid,"age_hours":age,"duration_seconds":d,"metrics":{
@@ -10,6 +10,25 @@ def snap(posts):
 def labels(posts):
     return {p["video_id"]:{"format":"cinema","evidence_ref":"verified-production-receipt"} for p in posts}
 class LearningTests(unittest.TestCase):
+    def test_private_history_bounded_pages_preserve_earlier_observations(self):
+        p=[obs(str(i)) for i in range(5)]
+        payload={"report_json":json.dumps(snap(p))}
+        empty={"report_json":json.dumps(snap([]))}
+        class DB:
+            def __init__(self):self.offsets=[]
+            def query(self,sql,params):
+                assert "LIMIT 20 OFFSET ?" in sql and params[0]=="page"
+                self.offsets.append(params[1])
+                return [empty]*20 if params[1]<40 else [payload]
+        db=DB()
+        self.assertEqual(evaluate_private(db,"page",labels(p))["comparable_observations"],5)
+        self.assertEqual(db.offsets,[0,20,40])
+    def test_private_history_stops_on_short_page(self):
+        class DB:
+            def __init__(self):self.calls=0
+            def query(self,sql,params):self.calls+=1;return []
+        db=DB();self.assertEqual(evaluate_private(db,"page",{})["decision"],"HOLD_INSUFFICIENT_EVIDENCE")
+        self.assertEqual(db.calls,1)
     def test_matched_cohort(self):
         p=[obs(str(i)) for i in range(5)]
         r=evaluate([snap(p)],labels(p))
