@@ -635,13 +635,12 @@
   },
   "publication_reconciliation_20261203": {
     "scope": "Technical checkpoint, no new release permission",
-    "observed_utc": "2026-12-03T04:31:06.524767Z",
-    "published_count_native": 11,
-    "scheduled_count_native": 3,
+    "observed_utc": "2026-12-03T15:00:30.977Z",
+    "published_count_native": 13,
     "native_calendar_run": 47034558847,
     "post_audit_predue_run": 47035793053,
     "exact_kits_verified": 3,
-    "post_publication_qa_complete": 1,
+    "post_publication_qa_complete": 2,
     "source_branch": "feature/malczewski-exact-media-recovery-20261202",
     "source_path": "queue/visionevideo-native-scheduled-three-reconciliation-20261203.json",
     "source_blob": "3098c9e997367aa3e52790dfe06f89b1b2bb3619",
@@ -696,7 +695,7 @@
         "video_id": "1764132698010453",
         "post_id": "1510949542095441_122108801619557976",
         "release_run": 46982771647,
-        "state": "PUBLISHED_LIVE_ACCOUNT_READBACK_MEDIA_AUDIT_PENDING",
+        "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED_AUDIO_PEAK_REVIEW",
         "published_at": "2026-12-03T13:00:00Z",
         "permalink": "https://www.facebook.com/reel/1764132698010453/",
         "live_account_readback": {
@@ -708,6 +707,39 @@
           "served_media_audit": false,
           "native_copyright_check": false,
           "cover_exact_match": false
+        },
+        "native_published": true,
+        "post_audit": {
+          "run": 47129524782,
+          "job": 144335080368,
+          "artifact": 15735201451,
+          "copyright_no_match": true,
+          "title_matches": true,
+          "caption_matches": true,
+          "cover_visual_match": true,
+          "privacy": "EVERYONE",
+          "master": {
+            "width": 720,
+            "height": 1280,
+            "duration": 44,
+            "lufs": -14.96,
+            "peak": -2.21
+          },
+          "served": {
+            "width": 720,
+            "height": 1280,
+            "duration": 44.116042,
+            "lufs": -14.02,
+            "peak": -1.26,
+            "full_decode": true,
+            "audio_present": true
+          },
+          "delta_lufs": 0.94,
+          "audio_review_needed": true,
+          "human_playback_verified": false,
+          "territory_verified": false,
+          "monetization_verified": false,
+          "new_meta_writes": 0
         }
       },
       {
@@ -725,13 +757,19 @@
         "release_run": 47038322655,
         "release_job": 144020040050,
         "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
-        "state": "SCHEDULE_CONFIRMED_FROM_ISSUE_RECEIPT",
-        "evidence_comment": 7368217781
+        "state": "SCHEDULE_CONFIRMED_NATIVE_RECEIPT_VERIFIED",
+        "evidence_comment": 7368217781,
+        "native_calendar_verified": true,
+        "cover_sha256": "3aa51d23c06f5835ba5a294a350ecfc5afa8ce32f9e023b589e11c32e6e6c979",
+        "manifest_digest": "6823d8f97b38c50a26347dfcc22f14d09707b39987311fa2585d013dd735f6b2"
       }
     ],
-    "action": "Monet published per live account readback; do not resubmit. Existing coordinator must perform one exact media post-audit when available. Bresdin and Breton after slots.",
+    "action": "No reupload. Monet served true peak -1.26 dBTP flagged for audio review, not confirmed clipping. Bresdin and Breton audit only after due slots; preserve masters.",
     "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified.",
-    "last_cycle_note": "Couture technical QA complete; Monet actual live account post confirmed, full audit pending."
+    "last_cycle_note": "Both Couture and Monet native publication and measured media QA receipts inspected; Monet audio peak requires review; Breton scheduled receipt verified. No new Meta writes.",
+    "published_count_source": "Zernio live account posts, Couture and Monet additionally official native audit receipts",
+    "scheduled_count_native_as_of_last_full_inventory": 3,
+    "future_schedule_receipts": 2
   },
   "insights_followup_20261203": {
     "scope": "Technical checkpoint, no private metric values committed",
@@ -754,6 +792,19 @@
       "job": 144036452478,
       "code": "PRIVATE_INSIGHTS_STORAGE_HOLD_DEDICATED_D1_TOKEN_MISSING",
       "action": "NO_RETRY_UNTIL_AUTHORIZED_CREDENTIAL_CHANGE"
+    },
+    "distribution_probe": {
+      "run": 47133173168,
+      "job": 144348123849,
+      "sample": 3,
+      "plays_scalar": 3,
+      "avg_watch_scalar": 3,
+      "followers_scalar": 3,
+      "retention_graph_structured": 2,
+      "retention_graph_missing": 1,
+      "unique_impressions_unavailable": 3,
+      "storage": "Dedicated token still unverified; no private metric values committed",
+      "next": "Do not infer completion or reach from plays; validate structured retention schema privately before using it."
     }
   },
   "next_editorial_candidates_20261203": {
