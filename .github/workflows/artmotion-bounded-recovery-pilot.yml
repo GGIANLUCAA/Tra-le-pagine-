@@ -13,8 +13,8 @@ jobs:
     timeout-minutes: 36
     env:
       GH_TOKEN: ${{ github.token }}
-      PREVIOUS: hooch-young-couple-v1
-      NEXT: hooch-hostess-v1
+      PREVIOUS: hooch-hostess-v1
+      NEXT: hooch-leisure-v1
       PRODUCER: artmotion-half-hour-bank-20261202.yml
     steps:
       - name: Wake existing producer once, only when due
@@ -26,7 +26,7 @@ jobs:
           previous=os.environ['PREVIOUS']; expected=os.environ['NEXT']
           producer=os.environ['PRODUCER']
           def api(path):
-              return json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/'+path],text=True,timeout=30))
+              return json.loads(subprocess.check_output(['gh','api','repos/'+repo+('/'+path if path else '')],text=True,timeout=30))
           def read(path):
               j=api('contents/'+path+'?ref=main')
               return json.loads(base64.b64decode(j['content']))
