@@ -118,7 +118,64 @@ def victoria_and_albert(term, page, limit):
         }
 
 
-SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse,"loc":library_of_congress,"vam":victoria_and_albert}
+def rijksmuseum(term, page, limit):
+    """Official Linked Art search; reference-only until asset rights verified.
+    The API uses 100-item token pages, not numeric offsets. Bound the walk
+    and slice virtual pages without trusting arbitrary next URLs.
+    """
+    from urllib.parse import parse_qs
+    root = "https://data.rijksmuseum.nl/search/collection"
+    params = {"title": term, "type": "painting", "imageAvailable": "true"}
+    offset = (page - 1) * limit
+    remaining = limit
+    for _ in range(21):
+        doc = pilot.api(root, params)
+        items = doc["orderedItems"]
+        if not isinstance(items, list):
+            raise ValueError("Rijksmuseum invalid search response")
+        if offset < len(items):
+            selected = items[offset:offset + remaining]
+            for item in selected:
+                uri = item.get("id", "")
+                if not re.fullmatch(r"https://id\.rijksmuseum\.nl/[0-9]+", uri):
+                    continue
+                key = uri.rsplit("/", 1)[-1]
+                # Resolve descriptive metadata using the official resolver.
+                try:
+                    detail = json.loads(pilot.fetch("https://data.rijksmuseum.nl/" + key + "?_profile=la-framed", 2_000_000))
+                    title = detail.get("_label")
+                    if not title:
+                        title = next((n.get("content") for n in detail.get("identified_by", [])
+                                      if n.get("type") == "Name" and n.get("content")), None)
+                except (ValueError, KeyError, OSError):
+                    title = None
+                yield {"id": "rijks:" + key, "source": "Rijksmuseum",
+                       "title": title or "Rijksmuseum object " + key,
+                       "source_url": uri, "download_allowed": False,
+                       "rights_evidence": None}
+                time.sleep(0.2)
+            remaining -= len(selected)
+            if remaining <= 0:
+                return
+            offset = 0
+        else:
+            offset -= len(items)
+        next_url = doc.get("next", {}).get("id")
+        if not next_url:
+            return
+        u = urlsplit(next_url)
+        query = parse_qs(u.query)
+        token = query.get("pageToken", [])
+        if (u.scheme != "https" or u.netloc != "data.rijksmuseum.nl"
+                or u.path != "/search/collection" or len(token) != 1
+                or not token[0] or token[0] == params.get("pageToken")):
+            raise ValueError("Rijksmuseum unsafe or repeated page token")
+        params = {**params, "pageToken": token[0]}
+        time.sleep(1)
+    raise ValueError("Rijksmuseum page walk exceeds bounded budget")
+
+
+SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse,"loc":library_of_congress,"vam":victoria_and_albert,"rijks":rijksmuseum}
 WEIGHTS="https://raw.githubusercontent.com/LAION-AI/aesthetic-predictor/main/sa_0_4_vit_b_32_linear.pth"
 
 class AestheticVision(pilot.Vision):
