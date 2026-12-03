@@ -80,6 +80,7 @@ def main():
     p.add_argument("--max-items",type=int,default=20)
     p.add_argument("--max-bytes",type=int,default=20_000_000)
     p.add_argument("--ledger",type=Path,help="Private file of prior SHA-verified objects")
+    p.add_argument("--budget-snapshot",type=Path,help="Fresh complete account inventory; mandatory for live transfer")
     p.add_argument("--apply",action="store_true")
     a=p.parse_args()
     if any(path and path.resolve().is_relative_to(Path(__file__).resolve().parents[2])
@@ -90,6 +91,13 @@ def main():
     if a.apply and a.ledger and a.ledger.exists():
         ledger = json.loads(a.ledger.read_text(encoding="utf-8"))
     if a.apply:
+        from storage_budget import plan
+        if not a.budget_snapshot:
+            p.error("fresh account inventory required for live transfer")
+        budget = plan(json.loads(a.budget_snapshot.read_text(encoding="utf-8")), a.max_bytes)
+        if budget["status"] in ("HOLD", "REVIEW"):
+            p.error("storage budget gate: " + budget["status"])
+        print(json.dumps({"storage_budget": budget}))
         # Approval covers private storage, credentials and verified quota only.
         if os.environ.get("ARTDISCOVERY_R2_APPROVED")!="yes":
             p.error("private storage and quota preflight not approved")
