@@ -43,6 +43,12 @@ class ReviewFormTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 render(queue,self.previews,self.out)
 
+    def test_same_preview_under_distinct_ids_rejected(self):
+        duplicate = dict(self.item, id="different-work")
+        with self.assertRaises(ValueError):
+            render({"count":2,"items":[self.item,duplicate]}, self.previews, self.out)
+        self.assertFalse(self.out.exists())
+
     def test_path_escape(self):
         with self.assertRaises(ValueError):
             render({"count":1,"items":[dict(self.item,preview_file="../x.jpg")]},
