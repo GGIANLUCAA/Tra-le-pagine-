@@ -162,8 +162,8 @@
       "dependency": "authorized private library-to-R2 bridge",
       "state": "HOLD",
       "attempts": "Exact local recovery recorded by publishing flow",
-      "evidence": "issue 405 comment 7368951083",
-      "next": "Stage existing exact V2 using approved private channel; no regeneration or scan before gate."
+      "evidence": "issue 405 comment 7368951083; exact private V2 recovered locally, SHA/bytes match, 46s 1080x1920 H264/AAC 30fps, full decode PASS, -14.4 LUFS, -2.2 dBTP, LRA 2.8; 23 sampled frames inspected, transitional overlapping imagery and black margins observed; no continuous playback/listening attestation.",
+      "next": "Review exact V2 transitions at normal speed and complete listening via authorized access; keep private stage HOLD until authorized transfer bridge is available."
     },
     "photo_studio_live": {
       "priority": 4,
@@ -1559,5 +1559,31 @@
     "new_meta_writes": 0,
     "d1_writes": 0,
     "limitations": "Exact manifest fingerprint comparison and existing coordinator post-only transition not executed. Dedicated Actions credential unchanged."
+  },
+  "supervisor_daumier_v2_local_review_20261204": {
+    "previous_blob_sha": "1247ef1c7213ba52b2f4c836833a44ad206d83c6",
+    "scope": "Exact private V2 readback and local technical/sampled visual review; no render, no external transfer, no new scan",
+    "sha256": "d012f7251d4a0fde94e7fdab08fb73a0b385bfd995059d894d13ffbd044bd001",
+    "bytes": 20050697,
+    "duration": 46,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "full_decode": true,
+    "integrated_lufs": -14.4,
+    "true_peak": -2.2,
+    "lra": 2.8,
+    "visual_samples": 23,
+    "visual_observation": "Opening title readable on sampled frames; transitional overlap and variable black margins warrant continuous playback review; no artistic approval.",
+    "continuous_playback_verified": false,
+    "listening_verified": false,
+    "private_stage_verified": false,
+    "release_eligible": false,
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new scan, rights verification, native release or staging; no compatible private transfer bridge verified. No matched photo throughput evidence found by repository search; no extraction job launched.",
+    "next": "Review exact V2 transitions at normal speed and complete listening via authorized access; keep private stage HOLD until authorized transfer bridge is available."
   }
 }
