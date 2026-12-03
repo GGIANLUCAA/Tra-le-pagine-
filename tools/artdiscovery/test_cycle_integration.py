@@ -1,5 +1,6 @@
 """Offline integration of the private cycle, with no network or cloud writes."""
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,3 +27,35 @@ class CycleIntegrationTests(unittest.TestCase):
             self.assertEqual([x[0] for x in calls],["archive_v2.py","social.py","r2_archive.py"])
             self.assertNotIn("--apply",calls[-1][1])
             self.assertFalse((root/"review-queue.json.tmp").exists())
+
+    def test_nonempty_private_queue(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            calls=[]
+            rows=[]
+            def fake_run(script,*args):
+                calls.append((script,args))
+                if script=="archive_v2.py":
+                    previews=root/"previews"
+                    previews.mkdir()
+                    for n in range(35):
+                        image=Image.new("RGB",(32,32),(n*7,20,40))
+                        path=previews/("0"*64+".jpg")
+                        image.save(path,"JPEG")
+                        data=path.read_bytes()
+                        sha=hashlib.sha256(data).hexdigest()
+                        path.rename(previews/(sha+".jpg"))
+                        rows.append(dict(id=str(n),preview_file=sha+".jpg",preview_sha256=sha,
+                            preview_bytes=len(data),aesthetic_raw=n,download_allowed=True,
+                            rights_evidence="synthetic test",analysis_status="VISUAL_V2_UNCALIBRATED",
+                            discovery_queries=[{"genre":"surreale"}],mood_tags=["surreale"]))
+                    (root/"report.json").write_text(json.dumps({"records":rows}))
+            with patch.object(run_cycle,"run",side_effect=fake_run), patch("sys.argv",["run_cycle","--state-dir",tmp]):
+                run_cycle.main()
+            queue=json.loads((root/"review-queue.json").read_text())
+            self.assertEqual(queue["count"],30)
+            self.assertEqual(len({r["preview_sha256"] for r in queue["items"]}),30)
+            self.assertTrue(all(set(r)=={"id","preview_sha256","preview_file","decision"} for r in queue["items"]))
+            self.assertFalse(queue["upload_authorized"])
+            self.assertNotIn("--apply",calls[-1][1])
