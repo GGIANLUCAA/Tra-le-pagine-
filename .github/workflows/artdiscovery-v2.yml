@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   archive:
-    if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && !contains(github.event.head_commit.message, '[artdiscovery-scale]') && !contains(github.event.head_commit.message, '[artdiscovery-offline]')
+    if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && !contains(github.event.head_commit.message, '[artdiscovery-scale]') && !contains(github.event.head_commit.message, '[artdiscovery-offline]') && !contains(github.event.head_commit.message, '[artdiscovery-source-probe]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -136,6 +136,34 @@ jobs:
       - run: python -m pip install pillow
       - name: Offline regression suite (no image acquisition or cloud writes)
         run: python -m unittest discover -s tools/artdiscovery -p 'test_*.py' -v
+
+  source_probe:
+    if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && contains(github.event.head_commit.message, '[artdiscovery-source-probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artdiscovery
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Bounded live Rijksmuseum reference probe
+        run: |
+          PYTHONPATH=tools/artdiscovery python - <<'PY'
+          import json
+          from archive_v2 import rijksmuseum
+          first=list(rijksmuseum("landscape",1,3))
+          second=list(rijksmuseum("landscape",2,3))
+          assert len(first)==3 and len(second)==3, "Incomplete live response"
+          rows=first+second
+          assert len({r["id"] for r in rows})==6, "Pagination overlap"
+          assert all(r["download_allowed"] is False and r["rights_evidence"] is None for r in rows)
+          resolved=sum(not r["title"].startswith("Rijksmuseum object ") for r in rows)
+          print("RIJKS_LIVE",json.dumps({"references":len(rows),"unique":len({r["id"] for r in rows}),"resolved_titles":resolved,"downloads":0}))
+          assert resolved>0, "No live metadata resolution"
+          PY
 
   scale:
     if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && contains(github.event.head_commit.message, '[artdiscovery-scale]')
