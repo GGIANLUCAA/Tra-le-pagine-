@@ -37,3 +37,31 @@ class EditorialSocialTests(unittest.TestCase):
         self.assertEqual(summary["eligible_posts"], 1)
         self.assertEqual(summary["metrics"], {"shares": {"sample": 1, "median_per_1000_reach": 5}})
         self.assertEqual(social.owner_summary(posts, {}), {})
+
+    def test_review_agreement_includes_rejected_without_approval(self):
+        rows = [dict(id=str(n), preview_sha256=str(n)*64, download_allowed=True,
+                     rights_evidence="verified PD", analysis_status="VISUAL_V2_UNCALIBRATED",
+                     aesthetic_raw=float(n)) for n in range(1, 4)]
+        reviews = {str(n): dict(decision="rejected" if n==1 else "approved",
+                               reviewer="fixture", rights_ref="fixture",
+                               preview_sha256=str(n)*64, artistic_rating=n) for n in range(1,4)}
+        result = editorial.review_agreement(rows, reviews)
+        self.assertEqual(result["reviewed"], 3)
+        self.assertEqual(result["comparable_pairs"], 3)
+        self.assertEqual(result["pair_agreement"], 1.0)
+        self.assertFalse(editorial.approved(rows[0], reviews))
+        reviews["2"]["artistic_rating"] = True
+        reviews["3"]["preview_sha256"] = "0"*64
+        result = editorial.review_agreement(rows, reviews)
+        self.assertEqual(result["reviewed"], 1)
+        self.assertIsNone(result["pair_agreement"])
+
+    def test_review_agreement_counts_distinct_preview_bytes(self):
+        row = dict(id="1", preview_sha256="a"*64, download_allowed=True,
+                   rights_evidence="verified PD", analysis_status="VISUAL_V2_UNCALIBRATED",
+                   aesthetic_raw=4.0)
+        review = dict(decision="rejected", reviewer="fixture",
+                      preview_sha256="a"*64, artistic_rating=1)
+        result = editorial.review_agreement([row, dict(row,id="2")], {"1":review,"2":review})
+        self.assertEqual(result["reviewed"],1)
+        self.assertIsNone(result["pair_agreement"])
