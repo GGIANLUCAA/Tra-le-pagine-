@@ -38,8 +38,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
-      PREVIOUS: ${{ inputs.previous || 'degas-dance-class-v1' }}
-      NEXT: ${{ inputs.next || 'degas-ballet-onstage-rehearsal-v1' }}
+      PREVIOUS: ${{ inputs.previous || 'boudin-pauline-v1' }}
+      NEXT: ${{ inputs.next || 'boudin-dieppe-v1' }}
       PRODUCER: artmotion-half-hour-bank-20261202.yml
     steps:
       # Bounded recovery of two consecutive clips; the existing producer owns all paid gates.
