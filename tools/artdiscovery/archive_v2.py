@@ -8,6 +8,7 @@ import sqlite3
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from collections import defaultdict, deque
 
 import editorial
@@ -111,14 +112,22 @@ class AestheticVision(pilot.Vision):
         self.weights_sha256=hashlib.sha256(raw).hexdigest()
         self.head.load_state_dict(torch.load(io.BytesIO(raw),map_location="cpu",weights_only=True))
         self.head.eval()
+        prompts = [prompt for pair in self.pairs for prompt in pair]
+        inputs = self.processor(text=prompts, return_tensors="pt", padding=True)
+        with torch.no_grad():
+            encoded = self.model.text_projection(self.model.text_model(**inputs).pooler_output)
+            self.text_vectors = torch.nn.functional.normalize(encoded, dim=-1)
+
     def analyze(self,img):
-        result=super().analyze(img)
         t=self.torch
         pixels=self.processor(images=img,return_tensors="pt")["pixel_values"]
         with t.no_grad():
             embedding=self.model.visual_projection(self.model.vision_model(pixel_values=pixels).pooler_output)
             embedding=t.nn.functional.normalize(embedding,dim=-1)
             score=float(self.head(embedding).item())
+            logits = (embedding @ self.text_vectors.T * self.model.logit_scale.exp()).reshape(-1, 2)
+            margins = (logits[:, 0] - logits[:, 1]).tolist()
+        result = self.interpret_margins(margins)
         if not math.isfinite(score):
             raise ValueError("nonfinite aesthetic score")
         result.update(aesthetic_raw=round(score,4),aesthetic_model="LAION linear V1 / CLIP B32",
@@ -217,6 +226,8 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
     stats = {"image_attempts": 0, "bytes_downloaded": 0, "new_visual": 0}
     exact = {r["sha256"]: r["id"] for r in rows
              if r.get("analysis_status") == "VISUAL_V2_UNCALIBRATED" and "sha256" in r}
+    blocked_hosts = set()
+    host_failures = defaultdict(int)
     for row in balanced(sorted(rows,key=lambda r:(r.get("analysis_attempts",0),r["id"]))):
         if not row.get("download_allowed"):
             if row.get("analysis_status")!="REFERENCE_ONLY":
@@ -225,10 +236,14 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
         if row.get("analysis_status") in ("VISUAL_V2_UNCALIBRATED","POSSIBLE_DUPLICATE"):
             continue
         if row.get("analysis_attempts",0)>=3 or row.get("retry_at", 0) > time.time() or stats["image_attempts"]>=budget: continue
+        host = urlsplit(row["image_url"]).hostname
+        if host in blocked_hosts:
+            continue
         stats["image_attempts"] += 1
         row["analysis_attempts"]=row.get("analysis_attempts",0)+1
         try:
-            raw=pilot.fetch(row["image_url"])
+            raw=pilot.fetch(row["image_url"], timeout=10)
+            host_failures[host] = 0
             stats["bytes_downloaded"] += len(raw)
             digest=hashlib.sha256(raw).hexdigest()
             with Image.open(io.BytesIO(raw)) as im:
@@ -257,11 +272,16 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
             row.pop("analysis_attempts",None)
             row.pop("retry_at", None)
         except Exception as e:
+            if isinstance(e, (URLError, TimeoutError)):
+                host_failures[host] += 1
+                if getattr(e, "code", None) == 429 or host_failures[host] >= 2:
+                    blocked_hosts.add(host)
             row.update(analysis_status="ERROR",analysis_error=str(e),
                        retry_at=time.time() + 300 * 2 ** (row["analysis_attempts"] - 1))
         finally:
             catalog.put(row)
             time.sleep(0.5)
+    stats["image_hosts_on_cooldown"] = sorted(host for host in blocked_hosts if host)
     return stats
 
 def report(catalog,errors):

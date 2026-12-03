@@ -78,6 +78,26 @@ class V2Tests(unittest.TestCase):
             c.close()
 
 
+    def test_image_host_cooldown_preserves_other_sources(self):
+        from urllib.error import HTTPError
+
+        with tempfile.TemporaryDirectory() as d:
+            catalog = v.Catalog(Path(d) / "c.db")
+            try:
+                for key in ("a", "b", "c"):
+                    catalog.put(row(key))
+                alternate = dict(row("d"), image_url="https://elsewhere.example/d.jpg")
+                catalog.put(alternate)
+                limited = HTTPError("https://example.org/a.jpg", 429, "limited", {}, None)
+                with patch.object(v.pilot, "fetch", side_effect=[limited, OSError("fixture")]) as fetch, patch.object(v.time, "sleep"):
+                    result = v.run_analysis(catalog, None, 4)
+                self.assertEqual(result["image_attempts"], 2)
+                self.assertEqual(fetch.call_args_list[-1].args[0], alternate["image_url"])
+                self.assertEqual(result["image_hosts_on_cooldown"], ["example.org"])
+                self.assertEqual(catalog.get("b")["analysis_status"], "NOT_RUN")
+            finally:
+                catalog.close()
+
     def test_commons_admits_only_safe_public_domain(self):
         def item(key,host="upload.wikimedia.org",copyrighted="False",restriction=""):
             return {"pageid":key,"title":"File:Example.jpg","imageinfo":[{

@@ -36,8 +36,8 @@ AESTHETIC = {
 }
 FIELDS = "id,title,artist_display,date_display,image_id,is_public_domain,artwork_type_title"
 UA = "ArtDiscoveryPilot/1.0 (bounded museum API research)"
-def fetch(url, cap=20_000_000):
-    with urlopen(Request(url, headers={"User-Agent":UA}), timeout=20) as res:
+def fetch(url, cap=20_000_000, *, timeout=20):
+    with urlopen(Request(url, headers={"User-Agent":UA}), timeout=timeout) as res:
         data = res.read(cap+1)
         if len(data)>cap:
             raise ValueError("response exceeds cap")
@@ -124,6 +124,9 @@ class Vision:
         with self.torch.no_grad():
             logits=self.model(**inputs).logits_per_image.reshape(-1,2)
             margins=(logits[:,0]-logits[:,1]).tolist()
+        return self.interpret_margins(margins)
+
+    def interpret_margins(self, margins):
         i=0
         result={}
         for group,values in self.groups.items():
