@@ -27,8 +27,8 @@ async function pageCatalog(bucket,kind,cursor){
  const page=await bucket.list({prefix:indexPrefixes[kind],limit:8,...(cursor?{cursor}:{})});
  const all=new Map(),warnings=[];let sidecar=null;
  try{const o=await bucket.get('image-studio/v1/editorial/photo-studio-v1.json');if(o&&o.size<=2*1024*1024)sidecar=await o.json();}catch{warnings.push('Valutazioni non disponibili')}
- for(let i=0;i<page.objects.length;i+=4){await Promise.all(page.objects.slice(i,i+4).filter(x=>isIndex(x.key)).map(async x=>{try{for(const y of await readManifest(bucket,x.key))all.set(y.id,y)}catch{warnings.push('Un indice non è stato letto')}}))}
- return reply({items:[...all.values()].map(x=>{const {key,...y}=enrichPhoto(x,sidecar);return y}),warnings,next_cursor:page.truncated?page.cursor:null,indexed_only:true});
+ for(let i=0;i<page.objects.length;i+=4){await Promise.all(page.objects.slice(i,i+4).filter(x=>isIndex(x.key)).map(async x=>{try{const rows=await readManifest(bucket,x.key);let scoped=sidecar;if(rows.length&&x.key.startsWith(indexPrefixes.details)){try{const local=await bucket.get('image-studio/v1/editorial/by-manifest/'+x.key.split('/').pop());if(local){if(local.size>2*1024*1024)throw Error('Editorial index too large');const doc=await local.json();if(doc.schema!=='artvision-photo-editorial-v1'||doc.manifest_ref!==x.key||!doc.reviews||typeof doc.reviews!=='object'||Array.isArray(doc.reviews))throw Error('Invalid editorial index');const reviews={...sidecar?.reviews};for(const row of rows)if(Object.hasOwn(doc.reviews,row.id))reviews[row.id]=doc.reviews[row.id];scoped={schema:'artvision-photo-editorial-v1',reviews};}}catch{warnings.push('Valutazioni del gruppo non disponibili')}}for(const y of rows)all.set(y.id,enrichPhoto(y,scoped))}catch{warnings.push('Un indice non è stato letto')}}))}
+ return reply({items:[...all.values()].map(({key,...y})=>y),warnings,next_cursor:page.truncated?page.cursor:null,indexed_only:true});
 }
 async function imageFromManifest(bucket,manifest,id){
  if(!isIndex(manifest)||!/^[a-f0-9]{64}$/.test(id||''))return reply({error:'Not found'},404);
