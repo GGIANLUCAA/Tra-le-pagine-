@@ -17,16 +17,16 @@ def digest(b): return hashlib.sha256(b).hexdigest()
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**k): return None
 TRANSIENT_HTTP={408,429,500,502,503,504}
-def req(bucket,path,method="GET",body=None,limit=MAX):
+def req(bucket,path,method="GET",body=None,limit=MAX,read_attempts=4,timeout=100):
     url=ROOT+bucket+"/"+path
     headers={"Authorization":"Bearer "+TOKEN,"User-Agent":"ArtVision-Private-Stills/1.0"}
     if body is not None: headers["Content-Type"]="application/octet-stream"
     # Retry only safe reads. Never replay a possibly committed immutable PUT.
-    attempts=4 if method=="GET" else 1
+    attempts=read_attempts if method=="GET" else 1
     for attempt in range(attempts):
         r=urllib.request.Request(url,method=method,headers=headers,data=body)
         try:
-            with urllib.request.build_opener(NoRedirect()).open(r,timeout=100) as f:
+            with urllib.request.build_opener(NoRedirect()).open(r,timeout=timeout) as f:
                 data=f.read(limit+1)
                 if len(data)>limit: raise RuntimeError("size limit")
                 return f.status,data
@@ -163,36 +163,62 @@ def reconcile_existing(video, photo_prefix, existing):
         return sorted(found)
     finally: cap.release()
 
+class IsolatedPhotoError(RuntimeError):
+    def __init__(self, key, expected, reason, attempts):
+        super().__init__(reason)
+        self.record={"key":key,"expected_sha256":expected,"reason":reason,
+                     "attempts":attempts,"state":"HOLD_UNVERIFIED_PHOTO"}
+
 def verified_photo_hash(k, expected):
-    """Retry invalid downloads; never accept an unverified or undecodable JPG."""
+    """At most three bounded reads for one archived JPEG; no unverified hash."""
     if not re.fullmatch(r"[0-9a-f]{64}",expected or ""):
-        raise RuntimeError("existing jpg has no trusted checksum: "+k)
+        raise IsolatedPhotoError(k,expected,"no trusted checksum",0)
     last_error="unknown"
     for attempt in range(3):
-        b=get(PRIVATE,k,limit=16*1024*1024)
-        if digest(b)!=expected:
+        try:
+            status,b=req(PRIVATE,keypath(k),limit=16*1024*1024,read_attempts=1,timeout=15)
+        except (urllib.error.URLError,TimeoutError,ConnectionError,http.client.IncompleteRead,http.client.RemoteDisconnected):
+            # Network failures may affect the entire archive, not one object.
+            if attempt==2: raise
+            time.sleep(attempt+1)
+            continue
+        if status==404:
+            last_error="object not found"
+        elif status in TRANSIENT_HTTP:
+            if attempt==2: raise RuntimeError("archive read HTTP "+str(status))
+            time.sleep(attempt+1)
+            continue
+        elif status!=200:
+            raise RuntimeError("archive read HTTP "+str(status))
+        elif digest(b)!=expected:
             last_error="checksum mismatch"
         elif not b.startswith(b"\xff\xd8") or not b.endswith(b"\xff\xd9"):
             last_error="invalid JPEG markers"
         else:
-            f=cv2.imdecode(np.frombuffer(b,dtype=np.uint8),cv2.IMREAD_COLOR)
-            if f is not None:
-                return dhash(f)
             try:
-                # A second independent decoder is permitted only after SHA check.
+                f=cv2.imdecode(np.frombuffer(b,dtype=np.uint8),cv2.IMREAD_COLOR)
+                if f is not None: return dhash(f)
+            except cv2.error:
+                pass
+            try:
                 with Image.open(io.BytesIO(b)) as im:
                     if im.format!="JPEG": raise ValueError("not JPEG")
                     im.load()
-                    f=cv2.cvtColor(np.array(im.convert("RGB")),cv2.COLOR_RGB2BGR)
-                return dhash(f)
+                    return dhash(cv2.cvtColor(np.array(im.convert("RGB")),cv2.COLOR_RGB2BGR))
             except (OSError,ValueError,cv2.error) as e:
                 last_error="both decoders failed: "+type(e).__name__
         print(f"PHOTO_READ_RETRY {attempt+1}/3 {k} {last_error}",flush=True)
-        if attempt<2: time.sleep(2**(attempt+1))
-    raise RuntimeError(f"existing jpg failed verification: {k} ({last_error})")
+        if attempt<2: time.sleep(attempt+1)
+    raise IsolatedPhotoError(k,expected,last_error,3)
+
+def check_archived_photo(pair):
+    try:
+        return verified_photo_hash(*pair),None
+    except IsolatedPhotoError as e:
+        return None,e.record
 
 def prior_hashes():
-    tasks={}; hashes=[]
+    tasks={}; hashes=[]; isolated=[]
     # Validate each referenced immutable photo once; use bounded concurrent
     # reads to reduce wall time without trusting cached hashes or skipping SHA.
     for p in (PREFIX+"index/",PREFIX+"details-index/"):
@@ -209,11 +235,14 @@ def prior_hashes():
                 tasks[k]=expected
     print(f"PREFLIGHT_START={len(tasks)} workers=4",flush=True)
     with ThreadPoolExecutor(max_workers=4) as executor:
-        for i,h in enumerate(executor.map(lambda pair: verified_photo_hash(*pair),tasks.items()),1):
-            hashes.append(h)
+        for i,(h,problem) in enumerate(executor.map(check_archived_photo,tasks.items()),1):
+            if problem is None: hashes.append(h)
+            else:
+                isolated.append(problem)
+                print("PHOTO_ISOLATED "+json.dumps(problem),flush=True)
             if i%100==0: print(f"PREFLIGHT_PROGRESS={i}/{len(tasks)}",flush=True)
-    print(f"PREFLIGHT_VERIFIED={len(tasks)}",flush=True)
-    return hashes
+    print(f"PREFLIGHT_VERIFIED={len(hashes)} ISOLATED={len(isolated)}",flush=True)
+    return hashes,isolated,len(tasks)
 
 def main():
     if not TOKEN: raise RuntimeError("existing secret absent")
@@ -242,7 +271,12 @@ def main():
         print("QUEUE_EMPTY: no new verified videos; no photo generation or upload",flush=True)
         return
     out=Path("photo-extraction-receipts");out.mkdir(exist_ok=True)
-    hashes=prior_hashes(); receipts=[]
+    hashes,isolated,total=prior_hashes(); receipts=[]
+    (out/"isolated-photos.json").write_text(json.dumps(isolated,indent=2,ensure_ascii=False))
+    # Local exceptions only: stop for a widespread integrity incident, not one JPG.
+    if len(isolated)>max(1,min(5,total//100)):
+        raise RuntimeError("widespread archived photo integrity failure; see private receipts")
+    isolated_sha={x["expected_sha256"] for x in isolated if re.fullmatch(r"[0-9a-f]{64}",x["expected_sha256"] or "")}
     print(f"QUEUE_PENDING={len(pending)}; batch limit=5 videos; adaptive still count (no minimum)",flush=True)
     with tempfile.TemporaryDirectory() as td:
         for row in pending[:5]:
@@ -276,12 +310,18 @@ def main():
                 if not existing.issubset(expected): raise RuntimeError("existing stills differ; reconciliation incomplete")
                 for t,h,b,dims,score in results:
                     sha=digest(b);k=PREFIX+"details/video/"+slug+"/frame-"+sha+".jpg"
+                    if sha in isolated_sha and k not in existing:
+                        receipt.setdefault("skipped_unverified_exact_matches",[]).append(sha)
+                        continue
                     write_verified(k,b)
                     items.append({"id":sha,"key":k,"sha256":sha,"source_sha256":source_sha,"source_video":row["key"],"timestamp_seconds":round(t,3),"accession":"video-"+slug,"artist":row["artist"],"work":row["title"],"title":"Fotogramma "+f"{t:.1f} s","output_dimensions":dims,"role":"pending","reason":"Fotogramma reale del video; ranking tecnico e leggibilità in miniatura, non ancora giudizio artistico. Verificare composizione, scritte e fedeltà.","license":"REVIEW_PENDING","publish_enabled":False,"state":"HOLD_VISUAL_AND_PUBLICATION_QA","dhash":f"{h:016x}","technical_rank":round(float(score),3),"social_impact_score":None,"editorial_review":"pending"})
                 manifest={"schema":"artvision-video-stills-v1","source_sha256":source_sha,"source_video":row["key"],"items":items,"publish_enabled":False}
+                if isolated:
+                    manifest["deduplication_status"]="PARTIAL_ARCHIVE_HOLD"
+                    manifest["isolated_archive_photo_count"]=len(isolated)
                 write_verified(index,json.dumps(manifest,ensure_ascii=False,sort_keys=True).encode("utf-8"))
                 hashes=trial_hashes
-                receipt.update(status="indexed" if items else "no_candidate_review_required",frames=len(items),recovered_frames=len(recovered),new_frames=len(items)-len(recovered),index=index,source_sha256=source_sha)
+                receipt.update(status="indexed" if items else "no_candidate_review_required",frames=len(items),recovered_frames=len(recovered),new_frames=sum(x["key"] not in existing for x in items),index=index,source_sha256=source_sha)
             except Exception as e:
                 receipt.update(status="blocked",error=str(e)[:180])
             receipts.append(receipt)
