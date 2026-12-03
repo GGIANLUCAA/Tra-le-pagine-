@@ -1,6 +1,6 @@
 {
   "date": "2026-12-03",
-  "status": "THREE_NATIVE_SCHEDULE_RECEIPTS_CONFIRMED_FROM_20261202",
+  "status": "THREE_NATIVE_SCHEDULES_REVERIFIED_20261203",
   "scope": "Three separate existing owner-reviewed Cinema releases. Do not duplicate or count four held screenshot selections as published.",
   "items": [
     {
@@ -11,7 +11,10 @@
       "post_id": "1510949542095441_122108799579557976",
       "run": 46981383210,
       "job": 143823091299,
-      "sha256": "16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef"
+      "sha256": "16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef",
+      "native_scheduled_exact": true,
+      "native_published_list_match": false,
+      "next": "After scheduled time, GET official native identity, copyright, caption, cover and served media QA; no reupload on failure."
     },
     {
       "work": "The Red Kerchief",
@@ -21,7 +24,10 @@
       "post_id": "1510949542095441_122108801619557976",
       "run": 46982771647,
       "job": 143828160859,
-      "sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab"
+      "sha256": "dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab",
+      "native_scheduled_exact": true,
+      "native_published_list_match": false,
+      "next": "After scheduled time, GET official native identity, copyright, caption, cover and served media QA; no reupload on failure."
     },
     {
       "work": "The Enchanted House",
@@ -31,11 +37,25 @@
       "post_id": "1510949542095441_122108806383557976",
       "run": 46982771647,
       "job": 143828161283,
-      "sha256": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142"
+      "sha256": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142",
+      "native_scheduled_exact": true,
+      "native_published_list_match": false,
+      "next": "After scheduled time, GET official native identity, copyright, caption, cover and served media QA; no reupload on failure."
     }
   ],
   "evidence": "Each original release job final JSON has scheduled=true, published=false, phase=SCHEDULE_CONFIRMED, native_calendar_verified=true, technical_qa=PASS, editorial_review=DOCUMENTED. Zernio scheduled list is not native inventory.",
-  "fresh_readback": "Separate GET-only workflow commit 4b1b65cfcfebc6ce2cd489dd94bad484a0fe29b6; result not yet observed.",
+  "fresh_readback": {
+    "run": 47034558847,
+    "job": 144007384885,
+    "checked_at": "2026-12-03T04:20:55.891802+00:00",
+    "counts": {
+      "published_posts": 11,
+      "scheduled_posts": 3,
+      "video_reels": 11
+    },
+    "all_exact_native_slots": true,
+    "meta_writes": 0
+  },
   "new_meta_writes": 0,
   "planned_slots": 3,
   "publication_confirmed": 0,
