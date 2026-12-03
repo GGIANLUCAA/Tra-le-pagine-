@@ -1,0 +1,7 @@
+# Ranking scale checkpoint — 03/12/2026
+
+- Editorial scoring optimized from quadratic comparisons to tie-aware O(n log n) sorting; original weights, normalization, and rounding order retained. Reject malformed, boolean and nonfinite scores. Code commit ac23c5cd610b3166b9e3313b2ed2e522ab7e287f; regression commit 6aac31457e277bf2ccdcad0a5cfe02c6b90cbe63. Both read back on the branch.
+- Local isolated function benchmark (synthetic records, not downloaded images): exact agreement with historical ranking for 5, 10, 31, 100, 501 and 1,000 records, including ties. On this environment 1,000 records took 0.1896 seconds old vs 0.0025 seconds new; 100,000 records took 0.233 seconds with the new implementation. These are scoring-only timings, not extraction/inference throughput or evidence of artistic accuracy.
+- Full branch CI for these changes remains unverified. Skip CI used to avoid interrupting existing source probe; include test_ranking_scale.py in next planned offline run.
+- Finna live probe 47198563816 failed with HTTP 403 (job 144583450727); keep candidate isolated, do not bypass or repeatedly retry. Eight previously validated metadata sources remain the baseline.
+- HF OAuth identity restored but scope remains read-repos, not verified bucket write. Keep migration HOLD. Earlier surreal regression 47193308458 cancelled, not passed. No uploads, new paid services, changes to main, or other pipelines.
