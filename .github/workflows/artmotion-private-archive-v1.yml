@@ -25,6 +25,7 @@ jobs:
       BACKFILL_YOUNG_COUPLE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-young-couple-v1]') }}
       BACKFILL_VISIT: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-visit-v1]') }}
       BACKFILL_DANCING_CLASS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-dancing-class-v1]') }}
+      # Explicit recovery for an already collected package; never invokes Vidu.
       BACKFILL_PREPARING_CLASS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-preparing-class-v1]') }}
       BACKFILL_MEADOW: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[artmotion-backfill-meadow-v1]') }}
     steps:
