@@ -67,3 +67,15 @@ Durante la ripresa, le anteprime mancanti o con checksum errato vengono ricostru
 entro il budget del ciclo solo quando i byte della fonte corrispondono all'analisi
 salvata. Il report conta i JPEG verificati e quelli indisponibili. Il piano R2
 prosegue con i JPEG disponibili e ricontrolla i checksum prima del trasferimento.
+
+Per preparare il lotto privato di prova da un report V2 già disponibile:
+
+```sh
+python tools/artdiscovery/originals_plan.py --report /srv/artdiscovery/report.json \
+  --out /srv/artdiscovery/originals-plan.json
+```
+
+Il piano seleziona fino a 100 URL ad alta risoluzione indicati dal Met, con
+evidenza Open Access per ogni record. Le opere già analizzate hanno precedenza.
+Lo SHA-256 del report è incluso per la tracciabilità. I campi SHA-256 delle
+immagini restano vuoti fino alla verifica dei file effettivi. Il comando è offline.
