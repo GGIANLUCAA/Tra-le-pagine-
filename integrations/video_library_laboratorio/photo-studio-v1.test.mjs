@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {enrichPhoto,rankPhotos,dimensions} from './photo-editorial-v1.mjs';
+import {enrichPhoto,rankPhotos,dimensions,buildReviewQueue} from './photo-editorial-v1.mjs';
 import {handlePhotos} from './photo-gallery-v1.mjs';
 const sha='5969b3789b83725bbab52340371e5d5d0440d9e287496f722db1287e470b96f1';
 const key='image-studio/v1/details/video/heade/frame-'+sha+'.jpg';
@@ -73,4 +73,16 @@ test('verified visual match creates bilingual private draft but never allows pub
  assert.equal(x.social_draft.photo_sha256,sha);assert.equal(x.social_draft.publish_enabled,false);assert.equal(x.social_draft.publication_status,'HOLD');assert.ok(x.social_draft.it&&x.social_draft.en&&x.social_draft.alt_it&&x.social_draft.alt_en);
  assert.equal(x.publish_enabled,false);
  const y=enrichPhoto({id:'unmatched',sha256:'unmatched',work:'Unknown'},null);assert.equal(y.social_draft,null);
+});
+
+test('review queue prioritizes candidates and distributes work among source videos',()=>{
+ const make=(n,group,extra={})=>({id:String(n).padStart(64,'0'),source_video:group,technical_rank:10,...extra});
+ const a=make(1,'A',{editorial:{state:'candidate'}}),b=make(2,'A',{technical_rank:99}),d=make(3,'B'),e=make(4,'C',{editorial:{state:'exclude'}}),f=make(5,'D',{attribution_status:'visual_match',editorial_rank:88,social_draft:{it:'ready'}}),g=make(6,'B',{technical_rank:1});
+ const rows=[a,b,d,e,f,g,a];
+ const queue=buildReviewQueue(rows,24);
+ assert.deepEqual(queue.map(x=>x.id),[a.id,d.id,b.id,g.id]);
+ assert.ok(queue.every(x=>x.publication_status==='HOLD'));
+ assert.deepEqual(buildReviewQueue(rows,2).map(x=>x.id),[a.id,d.id]);
+ assert.deepEqual(buildReviewQueue(rows,0),[]);
+ assert.deepEqual(buildReviewQueue(rows.reverse(),24),queue);
 });
