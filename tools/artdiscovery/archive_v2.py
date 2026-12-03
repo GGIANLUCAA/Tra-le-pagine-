@@ -14,7 +14,7 @@ from collections import defaultdict, deque
 
 import editorial
 import pilot
-from expansion_candidates import wellcome, princeton, internet_archive
+from expansion_candidates import wellcome, princeton, internet_archive, smk
 
 def met(term, page, limit):
     root="https://collectionapi.metmuseum.org/public/collection"
@@ -176,7 +176,7 @@ def rijksmuseum(term, page, limit):
     raise ValueError("Rijksmuseum page walk exceeds bounded budget")
 
 
-SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse,"loc":library_of_congress,"vam":victoria_and_albert,"rijks":rijksmuseum,"wellcome":wellcome,"princeton":princeton,"internet_archive":internet_archive}
+SOURCES={"aic":pilot.chicago,"cma":pilot.cleveland,"met":met,"commons":commons,"openverse":openverse,"loc":library_of_congress,"vam":victoria_and_albert,"rijks":rijksmuseum,"wellcome":wellcome,"princeton":princeton,"internet_archive":internet_archive,"smk":smk}
 WEIGHTS="https://raw.githubusercontent.com/LAION-AI/aesthetic-predictor/main/sa_0_4_vit_b_32_linear.pth"
 
 class AestheticVision(pilot.Vision):
