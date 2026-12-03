@@ -4,7 +4,7 @@ import io, json
 from PIL import Image, ImageOps, ImageDraw
 from artvision_photo_extract_private_v1 import PRIVATE, PREFIX, meta, list_prefix, get, digest, write_verified
 
-TARGETS=("154d3b60e199b7ede71044a754b4ad55ff3c9bfc65e72debebd78dd7419eaa97","1d33ffbc12ac5aeeb45bb260aebe4bcc61f4a8fc835d4aef330c5abd345431af")
+TARGETS=("46a03f7179e3b2709e0ae0246df536a5484d4281844031e9e09d3865d120f61d","25e979519e54445a285aea9a19d27215ea0fe4f295067b77ea0f01543b99219a")
 def sheet(rows):
     canvas=Image.new("RGB",(480, 176*((len(rows)+2)//3)),(24,24,24))
     draw=ImageDraw.Draw(canvas)
