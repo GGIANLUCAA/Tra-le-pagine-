@@ -25,16 +25,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Unit tests
-        run: python -m unittest discover -s tools/artdiscovery -p 'test_*.py' -v
       - name: Install local vision
         run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install pillow 'transformers>=4.48,<5'
+      - name: Unit tests
+        run: python -m unittest discover -s tools/artdiscovery -p 'test_*.py' -v
       - name: Collect and analyze
         env:
           OMP_NUM_THREADS: '2'
-        run: python tools/artdiscovery/archive_v2.py --db /tmp/artdiscovery/catalog.db --out /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --genres surreale assurdo bambini donne anziani --limit 2 --max-images 12 --vision
+        run: python tools/artdiscovery/archive_v2.py --db /tmp/artdiscovery/catalog.db --out /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --genres surreale assurdo bambini donne anziani --limit 2 --max-images 12 --vision --resume
       - name: Verify actual previews and restart catalog
         run: |
           python - <<'PY'
@@ -51,6 +51,7 @@ jobs:
               with Image.open(p) as im: im.verify()
           with sqlite3.connect(root/'catalog.db') as db:
               assert db.execute('select count(*) from works').fetchone()[0]==data['counts']['catalog']
+              assert db.execute('select count(*) from cursors where page>1').fetchone()[0]>0
           print('VERIFIED_PREVIEWS',len(files))
           PY
       - name: Save metadata report only
