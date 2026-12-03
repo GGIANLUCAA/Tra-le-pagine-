@@ -1,0 +1,101 @@
+name: Meta | exact three December 3 post audit
+on:
+  push:
+    branches: ['feature/malczewski-exact-media-recovery-20261202']
+    paths: ['.github/workflows/meta-three-post-audit-20261203.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-three-post-audit-20261203
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Read exact release kits and native status; audit only due published media
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          import json,hashlib,datetime,re,tempfile
+          from pathlib import Path
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import post_audit
+          from tools.meta_page_auth_v3 import PAGE_ID
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_worker_v3 import digest
+          from tools.artvision_private_r2_stage_v1 import API,require
+          import os
+          specs=[
+            ('couture','thomas-couture-pierrot-in-criminal-court-1980-250','16841853c8743d7640edb03248aaa1027df25c1707cff819d2b2b72061f773ef','073c33a4418ec4be5e941de4798500dc706d9f64a829cbb4303a5ad9c66363e7','42647376b8bb3884eed5c674df9b23f91b77eb335ede12536a55b6cfe1f784b9','1147694450975765','1510949542095441_122108799579557976','2026-12-03T09:00:00+01:00'),
+            ('monet','claude-monet-the-red-kerchief-1958-39','dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab','2861a893652a2ea97faa02096b85b2f9891c4a9703af81f8d3dbddb315094c8f','1a9417d609326f9e220e17690c6b42ed9ec054c1df1fe44f3b392755f9ea8f02','1764132698010453','1510949542095441_122108801619557976','2026-12-03T14:00:00+01:00'),
+            ('bresdin','rodolphe-bresdin-the-enchanted-house-1945-350','2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142','c08fa329e93526f4ef21fe57fc1a5f4ff771a706df4d938a5dd3fbf044520a4e','1e95e2aaddf44b58678ffc98a207b2a089a548a8f25065ebe8d02b69c9b52a91','1157348376848204','1510949542095441_122108806383557976','2026-12-03T20:30:00+01:00')]
+          now=datetime.datetime.now(datetime.timezone.utc)
+          out={'checked_at':now.isoformat(),'meta_writes':0,'r2_writes':0,'ledger_writes':0,'items':[]}
+          require(PAGE_ID=='1510949542095441','PAGE_MISMATCH')
+          reader=NativeRead.connect();inv=reader.inventory()
+          ledger=D1Ledger(load_client());api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'])
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          def get(key,limit):
+              st,b=api.request('objects/'+key,limit=limit)
+              require(st==200 and len(b)<=limit,'PRIVATE_READ_HOLD')
+              return b
+          for key,work,h,c,d,vid,pid,slot in specs:
+              item={'work':key,'video_id':vid,'post_id':pid,'slot':slot,'state':'HOLD'}
+              out['items'].append(item)
+              try:
+                  root='facebook-staging/kits/20261202/'+key+'/'+h+'/'
+                  m=json.loads(get(root+'publication-manifest.json',65536))
+                  cover=get(root+'cover-final.jpg',1000000)
+                  require(digest(m)==d and m['work_id']==work and m['export_sha256']==h and m['cover_sha256']==c and m['scheduled_at']==slot,'MANIFEST_PIN')
+                  require(hashlib.sha256(cover).hexdigest()==c,'COVER_PIN')
+                  row=ledger.load(work)
+                  require(row is not None and str(row['video'])==vid and str(row['post'])==pid and row['state'] in ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED'),'LEDGER_IDENTITY')
+                  item.update(kit_verified=True,ledger_state=row['state'])
+                  if now<datetime.datetime.fromisoformat(slot):
+                      from tools.meta_reels_gate_v3 import timestamp
+                      scheduled=[r for r in inv['scheduled_posts'] if str(r['id'])==pid]
+                      item['state']='SCHEDULED_VERIFIED' if len(scheduled)==1 and timestamp(scheduled[0]['scheduled_publish_time'])==timestamp(slot) else 'CALENDAR_HOLD'
+                      continue
+                  ident=reader.published_identity(vid,pid)
+                  require(ident['owner_page']==PAGE_ID and ident['video_id']==vid and ident['post_id']==pid,'PUBLISHED_IDENTITY')
+                  item['identity']={k:ident[k] for k in ('native_published','copyright_no_match','processing_complete','publishing_complete','privacy','hidden','expired','duration','permalink','created_time')}
+                  item['title_matches']=ident['title']==m['title']
+                  item['caption_matches']=ident['caption']==m['caption'] and ident['caption_video_agrees']
+                  if not ident['native_published']:
+                      item['state']='NOT_YET_PUBLISHED_HOLD'
+                      continue
+                  item['state']='PUBLISHED_NATIVE_QA_PENDING'
+                  with tempfile.TemporaryDirectory() as tmp:
+                      p=Path(tmp)/'cover.jpg';p.write_bytes(cover)
+                      item['quality']=post_audit(reader,vid,pid,m,p)
+                  item['state']='PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED'
+              except Exception as e:
+                  code=str(e)
+                  item['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+          Path('audit.json').write_text(json.dumps(out,indent=2))
+          print('EXACT_THREE_AUDIT',json.dumps(out),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EXACT_THREE_POST_AUDIT_20261203
+          path: audit.json
+          retention-days: 14
+          if-no-files-found: warn
