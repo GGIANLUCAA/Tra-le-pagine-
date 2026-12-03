@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Private still extraction: exact R2 input, no publishing, immutable results."""
-import hashlib, json, os, re, tempfile, subprocess, urllib.request, urllib.error, urllib.parse, time, http.client
+import hashlib, json, os, re, tempfile, subprocess, urllib.request, urllib.error, urllib.parse, time, http.client, io
 from pathlib import Path
 import cv2
 import numpy as np
@@ -162,23 +162,51 @@ def reconcile_existing(video, photo_prefix, existing):
         return sorted(found)
     finally: cap.release()
 
+def verified_photo_hash(k, expected):
+    """Retry invalid downloads; never accept an unverified or undecodable JPG."""
+    if not re.fullmatch(r"[0-9a-f]{64}",expected or ""):
+        raise RuntimeError("existing jpg has no trusted checksum: "+k)
+    last_error="unknown"
+    for attempt in range(3):
+        b=get(PRIVATE,k,limit=16*1024*1024)
+        if digest(b)!=expected:
+            last_error="checksum mismatch"
+        elif not b.startswith(b"\xff\xd8") or not b.endswith(b"\xff\xd9"):
+            last_error="invalid JPEG markers"
+        else:
+            f=cv2.imdecode(np.frombuffer(b,dtype=np.uint8),cv2.IMREAD_COLOR)
+            if f is not None:
+                return dhash(f)
+            try:
+                # A second independent decoder is permitted only after SHA check.
+                with Image.open(io.BytesIO(b)) as im:
+                    if im.format!="JPEG": raise ValueError("not JPEG")
+                    im.load()
+                    f=cv2.cvtColor(np.array(im.convert("RGB")),cv2.COLOR_RGB2BGR)
+                return dhash(f)
+            except (OSError,ValueError,cv2.error) as e:
+                last_error="both decoders failed: "+type(e).__name__
+        print(f"PHOTO_READ_RETRY {attempt+1}/3 {k} {last_error}",flush=True)
+        if attempt<2: time.sleep(2**(attempt+1))
+    raise RuntimeError(f"existing jpg failed verification: {k} ({last_error})")
+
 def prior_hashes():
     hashes=[]; seen_keys=set()
-    # Only indexed assets count as accepted candidates; an interrupted run may
-    # already have uploaded immutable JPGs but not committed its manifest.
+    # Read each indexed asset once, verifying its immutable digest before decoding.
     for p in (PREFIX+"index/",PREFIX+"details-index/"):
         for o in list_prefix(PRIVATE,p):
             if not o["key"].endswith(".json"): continue
             doc=json.loads(get(PRIVATE,o["key"],limit=8*1024*1024))
             for x in doc.get("items",[]):
-                k=x.get("key") or x.get("objects",{}).get("photo",{}).get("key")
+                photo=x.get("objects",{}).get("photo",{})
+                k=x.get("key") or photo.get("key")
                 if not k or not k.startswith(PREFIX) or not k.endswith(".jpg") or k in seen_keys: continue
-                b=get(PRIVATE,k,limit=16*1024*1024)
+                expected=x.get("sha256") if x.get("key") else photo.get("sha256")
+                hashes.append(verified_photo_hash(k,expected))
                 seen_keys.add(k)
-                f=cv2.imdecode(np.frombuffer(b,dtype=np.uint8),cv2.IMREAD_COLOR)
-                if f is None: raise RuntimeError("existing jpg unreadable")
-                hashes.append(dhash(f))
+    print(f"PREFLIGHT_VERIFIED={len(seen_keys)}",flush=True)
     return hashes
+
 def main():
     if not TOKEN: raise RuntimeError("existing secret absent")
     if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]: raise RuntimeError("privacy not confirmed")
