@@ -171,8 +171,8 @@
       "dependency": "owner authentication and comparable throughput test",
       "state": "PARTIAL",
       "attempts": "47045957946; 47088049306",
-      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft.",
-      "next": "Verify exact-head CI; keep draft until authorized integration, owner authentication and throughput comparison; continue independent per-SHA review."
+      "evidence": "V50: 8/8 CI, HTTPS and anonymous privacy PASS; draft PR not mergeable on observed head; authenticated test and load comparison pending. PR 407 observed head 30e54fd1f94add42dfe767adbce0e3a8e3766b99; compare main: diverged 20 ahead / 137 behind; no merge attempted. SHA256 validation fix and regression on PR 407 head c174a5ed8305c326ffc404e1dac66102e36b8a93; isolated 7/7; full CI not observed; PR now reported mergeable, remains draft. Exact PR head c174a5ed8305c326ffc404e1dac66102e36b8a93 CI run 47175273763 job 144499291288: 9/9 PASS including malformed SHA regression; PR observed draft, mergeable false.",
+      "next": "Resolve integration on existing PR; authenticated owner and comparable throughput tests before live promotion."
     },
     "post_slot_monet": {
       "priority": 1,
@@ -182,6 +182,15 @@
       "attempts": "Existing read-only audit verified; no rerun",
       "evidence": "commit 0811d5ae25cf6455528b2a95a8e16daa652a76e6; run 47129524782; job 144335080368; artifact 15735201451; served peak -1.26 dB, delta LUFS +0.94; audio_review_needed=true",
       "next": "Listen to served audio; no reupload, no repeat technical audit. Collect due 24h snapshot only with authorized storage."
+    },
+    "post_slot_bresdin": {
+      "priority": 1,
+      "owner": "native coordinator",
+      "dependency": "exact native read-only post-audit with served media",
+      "state": "PUBLISHED_MEDIA_AUDIT_PENDING",
+      "attempts": "Live platform account readback exact ID; no matching dedicated audit commit found in bounded search",
+      "evidence": "post 1510949542095441_122108806383557976; publication 2026-12-03T19:30:01Z; live account permalink verified",
+      "next": "Reuse authorized native coordinator exact post-audit; do not reupload, reschedule or retry blind."
     }
   },
   "policy": {
@@ -747,7 +756,17 @@
         "slot": "2026-12-03T20:30:00+01:00",
         "video_id": "1157348376848204",
         "post_id": "1510949542095441_122108806383557976",
-        "release_run": 46982771647
+        "release_run": 46982771647,
+        "state": "PUBLISHED_LIVE_ACCOUNT_READBACK_MEDIA_AUDIT_PENDING",
+        "published_at": "2026-12-03T19:30:01Z",
+        "permalink": "https://www.facebook.com/reel/1157348376848204/",
+        "live_account_readback": {
+          "provider": "Zernio platform live account posts",
+          "id_match": true,
+          "isOwner": true,
+          "caption_credits_present": true,
+          "native_media_audit": false
+        }
       },
       {
         "work": "The Tired Gleaner",
@@ -1203,5 +1222,25 @@
     "paid_provider_calls": 0,
     "limitations": "No new visual reviews, live deployment, owner authentication or throughput test; CI not yet observed.",
     "next": "Verify regression CI on exact PR head; retain draft and no live promotion pending authenticated tests and throughput."
+  },
+  "supervisor_bresdin_photo_ci_20261203": {
+    "previous_blob_sha": "5f506ff5ecb770abf91a8f3fa650ba37d784c639",
+    "photo_pr": 407,
+    "photo_head": "c174a5ed8305c326ffc404e1dac66102e36b8a93",
+    "photo_ci_run": 47175273763,
+    "photo_ci_job": 144499291288,
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "other_ci_runs": [
+      47175273721,
+      47175273736
+    ],
+    "bresdin_live_readback": "MATCH",
+    "bresdin_post_audit": "PENDING",
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "No new served media audit, actual listening, visual review, owner authenticated gallery test or live deployment. PR mergeable false at observation; no merge attempted.",
+    "next": "Reuse existing post-audit coordinator; independently resolve Photo Studio integration without live promotion."
   }
 }
