@@ -155,7 +155,7 @@ test('gallery scrolls automatically in bounded batches without replacing existin
  const rows=Array.from({length:110},(_,i)=>({id:i.toString(16).padStart(64,'0'),artist:'Fixture',work:'Work',title:'Photo '+i,type:'photo'}));
  const localStorage={getItem(){return null},setItem(){}};
  const fetch=async path=>({ok:true,status:200,json:async()=>({items:path.includes('kind=works')?rows:[],warnings:[],next_cursor:null})});
- new Function('document','IntersectionObserver','localStorage','fetch','Option',client)(document,IntersectionObserver,localStorage,fetch,Element);
+ new Function('document','IntersectionObserver','localStorage','fetch','Option','location',client)(document,IntersectionObserver,localStorage,fetch,Element,{hostname:'example.test'});
  await new Promise(resolve=>setImmediate(resolve));
  const grid=document.getElementById('grid'),sentinel=document.getElementById('scrollSentinel'),scroll=observers.find(o=>o.options.rootMargin==='360px');
  assert.equal(grid.childElementCount,48);assert.equal(sentinel.hidden,false);const first=grid.children[0];
@@ -189,10 +189,22 @@ test('gallery remembers only accepted access and forgets it on denial or logout'
  }
  const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  class IO{observe(){}unobserve(){}disconnect(){}}
- const boot=()=>{const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement(){return new Element()}};const $=id=>document.getElementById(id);$('gallery').hidden=true;const fetch=async(p,o)=>{const ok=o.headers.Authorization==='Bearer accepted-fixture';return {ok,status:ok?200:401,json:async()=>({items:[],warnings:[],next_cursor:null})}};new Function('document','IntersectionObserver','localStorage','fetch','Option',client)(document,IO,storage,fetch,Element);return $};
+ const boot=()=>{const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement(){return new Element()}};const $=id=>document.getElementById(id);$('gallery').hidden=true;const fetch=async(p,o)=>{const ok=o.headers.Authorization==='Bearer accepted-fixture';return {ok,status:ok?200:401,json:async()=>({items:[],warnings:[],next_cursor:null})}};new Function('document','IntersectionObserver','localStorage','fetch','Option','location',client)(document,IO,storage,fetch,Element,{hostname:'example.test'});return $};
  const settle=()=>new Promise(resolve=>setImmediate(resolve));let $=boot();await settle();assert.equal(store.has('vlsAdmin'),false);assert.equal($('gallery').hidden,true);
  $('key').value='wrong-fixture';$('login').onsubmit({preventDefault(){}});await settle();assert.equal(store.has('vlsAdmin'),false);
  $('key').value='accepted-fixture';$('login').onsubmit({preventDefault(){}});await settle();assert.equal(store.get('vlsAdmin'),'accepted-fixture');assert.equal($('gallery').hidden,false);
  $=boot();await settle();assert.equal($('gallery').hidden,false);$('logout').onclick();assert.equal(store.has('vlsAdmin'),false);assert.equal($('gallery').hidden,true);
  store.set('vlsAdmin','revoked-fixture');$=boot();await settle();assert.equal(store.has('vlsAdmin'),false);assert.equal($('gate').hidden,false);
+});
+
+test('link access is confined to the exact gallery preview host and read-only routes',async()=>{
+ const preview='https://photo-studio-review-preview-video-library-studio.600led.workers.dev',other='https://video-library-studio.600led.workers.dev';
+ const manifest='image-studio/v1/details-index/video-link-access.json',id='e'.repeat(64),key='image-studio/v1/details/video/test/frame-'+id+'.jpg';
+ const bucket={async list({prefix}){return {objects:[manifest,key].filter(k=>k.startsWith(prefix)).map(key=>({key,uploaded:0})),truncated:false}},async get(k){if(k===manifest)return {size:300,json:async()=>({items:[{key,sha256:id,artist:'Fixture',work:'Fixture'}]})};if(k===key)return {body:'fixture jpg',size:11};return null}};
+ const env={PHOTOS:bucket},get=(host,path,method='GET')=>handlePhotos(new Request(host+path,{method}),env,false);
+ const r=await get(preview,'/api/photos?page=1&kind=details');assert.equal(r.status,200);const d=await r.json();assert.equal(d.items[0].id,id);assert.equal(d.items[0].publish_enabled,false);assert.ok(!('key' in d.items[0]));
+ const img='/api/photos/image?id='+id+'&manifest='+encodeURIComponent(manifest);assert.equal((await get(preview,img)).status,200);assert.equal((await get(other,img)).status,401);
+ assert.equal((await get(preview,'/api/photos','POST')).status,405);assert.equal((await get(preview,'/api/admin')).status,404);
+ assert.equal((await get(other,'/api/photos')).status,401);assert.equal((await get(preview+'.example.org','/api/photos')).status,401);
+ assert.match(await (await get(preview,'/foto')).text(),/noindex,nofollow,noarchive/);
 });
