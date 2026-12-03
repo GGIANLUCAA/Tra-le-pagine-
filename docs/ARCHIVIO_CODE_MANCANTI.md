@@ -102,6 +102,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision-photo-extraction-batch-14-20261203.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-14-20261203.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-15-20261203.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-15-20261203.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-16-20261203.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-16-20261203.json) | supporto | n.d. |
+| [queue/artvision-photo-extraction-batch-17-20261203.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-17-20261203.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-20261202.json) | supporto | n.d. |
 | [queue/artvision_19_delville_kikirpa_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_delville_kikirpa_launch.json) | supporto | n.d. |
 | [queue/artvision_19_rijks_v357_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_rijks_v357_launch.json) | supporto | n.d. |
@@ -339,6 +340,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-degas-preparing-class-v1.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-degas-preparing-class-v1.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-homer-basket-clams-v1.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-homer-basket-clams-v1.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-homer-eagle-head-v1.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-homer-eagle-head-v1.json) | supporto | n.d. |
+| [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-homer-gulf-stream-v1.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-homer-gulf-stream-v1.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-homer-key-west-v1.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-homer-key-west-v1.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-hooch-hostess-v1.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-hooch-hostess-v1.json) | supporto | n.d. |
 | [queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-hooch-leisure-v1.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/CHAT_GATEWAY_V1_artmotion-bank-hooch-leisure-v1.json) | supporto | n.d. |
