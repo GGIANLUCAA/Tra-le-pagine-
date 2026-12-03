@@ -587,5 +587,43 @@
     "next": "Do not resubmit. Verify post-audit after slots and Insights persistence; remaining calendar only with exact authorization.",
     "new_paid_calls": 0,
     "new_meta_writes": 0
+  },
+  "publication_reconciliation_20261203": {
+    "scope": "Technical checkpoint, no new release permission",
+    "observed_utc": "2026-12-03T04:31:06.524767Z",
+    "published_count_native": 11,
+    "scheduled_count_native": 3,
+    "native_calendar_run": 47034558847,
+    "post_audit_predue_run": 47035793053,
+    "exact_kits_verified": 3,
+    "post_publication_qa_complete": 0,
+    "source_branch": "feature/malczewski-exact-media-recovery-20261202",
+    "source_path": "queue/visionevideo-native-scheduled-three-reconciliation-20261203.json",
+    "source_blob": "3098c9e997367aa3e52790dfe06f89b1b2bb3619",
+    "works": [
+      {
+        "work": "Pierrot in Criminal Court",
+        "slot": "2026-12-03T09:00:00+01:00",
+        "video_id": "1147694450975765",
+        "post_id": "1510949542095441_122108799579557976",
+        "release_run": 46981383210
+      },
+      {
+        "work": "The Red Kerchief",
+        "slot": "2026-12-03T14:00:00+01:00",
+        "video_id": "1764132698010453",
+        "post_id": "1510949542095441_122108801619557976",
+        "release_run": 46982771647
+      },
+      {
+        "work": "The Enchanted House",
+        "slot": "2026-12-03T20:30:00+01:00",
+        "video_id": "1157348376848204",
+        "post_id": "1510949542095441_122108806383557976",
+        "release_run": 46982771647
+      }
+    ],
+    "action": "WAIT_UNTIL_DUE_THEN_POST_AUDIT_ONLY",
+    "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified."
   }
 }
