@@ -10,8 +10,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 GENRES = {
-    "surreale": ["surreal", "dream", "vision"],
-    "assurdo": ["grotesque", "fantasy", "strange"],
+    "surreale": ["surrealism", "dream allegory", "fantastic vision"],
+    "assurdo": ["grotesque", "fantastic creatures", "bizarre allegory"],
     "bambini": ["children", "child playing"],
     "donne": ["woman", "women"],
     "anziani": ["old man", "old woman"],
@@ -28,6 +28,15 @@ MOODS = {"surreale":"surreal dreamlike atmosphere", "assurdo":"absurd bizarre im
          "malinconico":"melancholy", "poetico":"poetic atmosphere", "misterioso":"mystery",
          "luminoso":"luminous atmosphere", "fiabesco":"fairytale atmosphere",
          "drammatico":"dramatic atmosphere", "tenero":"tenderness"}
+# Contrasts against plausible lookalikes, not generic negation. These
+# are provisional visual prompts, not evidence of art-historical movements.
+MOOD_CONTRASTS = {
+    "surreale": ("an artwork with dreamlike impossible juxtapositions, uncanny space or transformed reality",
+                 "an ordinary realistic portrait, landscape or everyday scene in a plausible world"),
+    "assurdo": ("an artwork featuring bizarre incongruous objects or impossible creatures, absurd visual humor",
+                "a conventional coherent scene, ordinary portrait or realistic landscape"),
+}
+
 AESTHETIC = {
     "beauty_proxy": ("an aesthetically striking, beautifully composed artwork", "an unremarkable poorly composed artwork"),
     "emotion_proxy": ("an emotionally evocative expressive artwork", "an emotionally neutral artwork"),
@@ -116,6 +125,7 @@ class Vision:
         self.groups={}
         for group, vocab in [("subject_tags",SUBJECTS),("mood_tags",MOODS)]:
             self.groups[group]={key:(f"an artwork depicting {value}",f"an artwork without {value}") for key,value in vocab.items()}
+        self.groups["mood_tags"].update(MOOD_CONTRASTS)
         self.groups["proxies"]=AESTHETIC
         self.pairs=[pair for group in self.groups.values() for pair in group.values()]
     def analyze(self,img):
