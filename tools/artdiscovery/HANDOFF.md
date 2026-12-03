@@ -32,3 +32,7 @@ python -m unittest discover -s tools/artdiscovery -p 'test_*.py'
 python tools/artdiscovery/archive_v2.py --db /tmp/artdiscovery/catalog.db --out /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --genres surreale assurdo bambini donne anziani --vision --max-images 12
 ```
 Never interpret LAION/CLIP scores as proof of viral success. Explicitly document limitations. Continue from verified checkpoints, not from scratch.
+
+## Storage safeguard — 03/12/2026
+
+Account inventory observed in read-only Cloudflare listing: 4 buckets, 9,445 objects, 20,877,497,843 bytes; dashboard owner screenshots show R2 Paid, Workers Free, 6.57 GB-months accrued and $0.00 usage at observation. The invoice endpoint remains unavailable. Do not equate occupied bytes with GB-months. Added storage_budget.py; live transfer and run_cycle require a complete account inventory snapshot observed within one hour (observed_at ISO timezone, inventory_complete=true, account_bytes integer, artdiscovery_bytes integer). Pilot planning cap 1 GB ArtDiscovery, warn at 50 GB account, review at 80 GB, hold at 100 GB; review/hold block ArtDiscovery uploads only. These are conservative proposed pilot guardrails, not a Cloudflare spending limit or authorization to incur new costs. Continue discovery/dry-run and do not delete files. Obtain fresh verified inventory, scoped credentials, explicit storage/cost approval before apply. Tests added in test_storage_budget.py; verify latest CI before claiming passed. No live transfer or cloud settings changed.
