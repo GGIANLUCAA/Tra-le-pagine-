@@ -57,7 +57,7 @@ test('paged catalog uses bounded manifest reads and exact image lookup without g
  };
  const env={PHOTOS:bucket},req=p=>new Request('https://example.test'+p);
  const res=await handlePhotos(req('/api/photos?page=1&kind=details'),env,true),data=await res.json();
- assert.equal(res.status,200);assert.equal(data.next_cursor,'next');assert.equal(data.indexed_only,true);assert.equal(data.items.length,1);assert.equal(data.items[0].manifest_ref,manifest);assert.ok(!('key' in data.items[0]));assert.ok(calls.length<=10);
+ assert.equal(res.status,200);assert.equal(data.next_cursor,'next');assert.equal(data.indexed_only,true);assert.equal(data.items.length,1);assert.equal(data.items[0].manifest_ref,manifest);assert.ok(!('key' in data.items[0]));assert.ok(calls.length<=11);
  calls=[];const imagePath='/api/photos/image?id='+sha+'&manifest='+encodeURIComponent(manifest);
  assert.equal((await handlePhotos(req(imagePath),env,false)).status,401);assert.equal(calls.length,0);
  assert.equal((await handlePhotos(req(imagePath),env,true)).status,200);assert.deepEqual(calls,[['get',manifest],['get',key]]);
@@ -85,4 +85,19 @@ test('review queue prioritizes candidates and distributes work among source vide
  assert.deepEqual(buildReviewQueue(rows,2).map(x=>x.id),[a.id,d.id]);
  assert.deepEqual(buildReviewQueue(rows,0),[]);
  assert.deepEqual(buildReviewQueue(rows.reverse(),24),queue);
+});
+
+test('private per-manifest reviews override only matching photo rows without changing original manifests',async()=>{
+ const id='1'.repeat(64),other='2'.repeat(64),manifest='image-studio/v1/details-index/video-test.json';
+ const makeRow=sha256=>({sha256,key:'image-studio/v1/details/video/test/frame-'+sha256+'.jpg',artist:'Test',work:'Opera specifica da verificare'});
+ const localKey='image-studio/v1/editorial/by-manifest/video-test.json';
+ const review={state:'candidate',method:'visual-model',description:'Verified detail fixture',evidence:'Fixture visual review',categories:['dettagli'],scores:Object.fromEntries(dimensions.map(k=>[k,81]))};
+ const doc={schema:'artvision-photo-editorial-v1',manifest_ref:manifest,reviews:{[id]:review,[other]:review}};
+ let wrong=false;
+ const bucket={async list(){return {objects:[{key:manifest}],truncated:false}},async get(k){if(k===manifest)return {size:500,json:async()=>({items:[makeRow(id)]})};if(k===localKey)return {size:500,json:async()=>({...doc,manifest_ref:wrong?'invalid':manifest})};return null}};
+ const req=new Request('https://example.test/api/photos?page=1&kind=details');
+ const a=await (await handlePhotos(req,{PHOTOS:bucket},true)).json();
+ assert.equal(a.items.length,1);assert.equal(a.items[0].editorial_rank,81);assert.equal(a.items[0].publish_enabled,false);
+ wrong=true;const b=await (await handlePhotos(req,{PHOTOS:bucket},true)).json();
+ assert.equal(b.items.length,1);assert.equal(b.items[0].editorial,null);assert.ok(b.warnings.length);
 });
