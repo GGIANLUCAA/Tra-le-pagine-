@@ -1,0 +1,68 @@
+name: ArtMotion - bounded recovery pilot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-bounded-recovery-pilot.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  wake:
+    if: github.run_attempt == 1 && contains(github.event.head_commit.message, '[artmotion-recovery-pilot-v1]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PREVIOUS: hooch-young-couple-v1
+      NEXT: hooch-hostess-v1
+      PRODUCER: artmotion-half-hour-bank-20261202.yml
+    steps:
+      - name: Wake existing producer once, only when due
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json,os,subprocess,time,base64
+          repo=os.environ['GITHUB_REPOSITORY']
+          previous=os.environ['PREVIOUS']; expected=os.environ['NEXT']
+          producer=os.environ['PRODUCER']
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/'+path],text=True,timeout=30))
+          def read(path):
+              j=api('contents/'+path+'?ref=main')
+              return json.loads(base64.b64decode(j['content']))
+          def snapshot():
+              q=read('queue/artmotion_curated_sources_v2.json')
+              assert q['schema_version']==2
+              files={e['name'] for e in api('contents/queue/vidu_api_attempts?ref=main') if e['type']=='file'}
+              latest=(0,None)
+              ready=[]
+              for row in q['entries']:
+                  key=row['key']; fn='CHAT_GATEWAY_V1_artmotion-bank-'+key+'.json'
+                  if fn not in files:
+                      if row.get('status')=='SOURCE_READY' and row.get('source_review')=='VISUAL_REVIEWED':ready.append(key)
+                      continue
+                  l=read('queue/vidu_api_attempts/'+fn)
+                  assert l['status'] in ('video_collected','failed','cancelled'), 'HOLD_UNRESOLVED_LEDGER'
+                  stamp=l['created_unix']
+                  assert type(stamp) is int and 0<stamp<=int(time.time()), 'HOLD_LEDGER_CLOCK'
+                  latest=max(latest,(stamp,key))
+              return latest,ready
+          assert api('')['private'] is False, 'HOLD_NOT_PUBLIC_STANDARD_RUNNER'
+          # Refuse to spend or wake on a changed queue; producer itself retains all guards.
+          start=snapshot()
+          if start[0][1]!=previous or not start[1] or start[1][0]!=expected:
+              print('RECOVERY_NOT_NEEDED_OR_QUEUE_CHANGED');raise SystemExit(0)
+          wait=max(0,start[0][0]+1800-int(time.time())+5)
+          assert wait<=1805,'HOLD_WAIT_RANGE'
+          print('RECOVERY_WAIT_SECONDS',wait,flush=True)
+          time.sleep(wait)
+          now=snapshot()
+          if now!=start:print('RECOVERY_ALREADY_HANDLED_OR_QUEUE_CHANGED');raise SystemExit(0)
+          assert int(time.time())-now[0][0]>=1800,'HOLD_CADENCE'
+          active=api('actions/workflows/'+producer+'/runs?per_page=30')['workflow_runs']
+          if any(x['status'] not in ('completed',) for x in active):
+              print('RECOVERY_EXISTING_PRODUCER_ACTIVE');raise SystemExit(0)
+          # Single explicit workflow dispatch. Never retry an ambiguous response.
+          subprocess.run(['gh','workflow','run',producer,'--repo',repo,'--ref','main'],check=True,timeout=60)
+          print('RECOVERY_DISPATCH_ACCEPTED',expected)
+          PY
