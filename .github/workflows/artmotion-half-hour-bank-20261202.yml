@@ -219,11 +219,18 @@ jobs:
               subprocess.run([ff,'-v','error','-xerror','-i',str(preview),'-f','null','-'],check=True)
               ledger.update(preview_sha256=sha(preview.read_bytes()),preview_status='DECODE_PASS_VISUAL_REVIEW_PENDING')
           else:ledger.update(preview_status='HOLD_SOURCE_ALIGNMENT')
-          sheet=Image.new('RGB',(1080,350),'white');draw=ImageDraw.Draw(sheet)
-          sheet.paste(Image.fromarray(source).resize((180,320)),(0,0));draw.text((0,324),'Original',fill='black')
-          for i,n in enumerate([0,24,60,96,len(frames)-1]):
-              sheet.paste(Image.frombytes('RGB',(720,1280),frames[n]).resize((180,320)),((i+1)*180,0));draw.text(((i+1)*180,324),str(round(n/24,2))+' s',fill='black')
+          # Dense 0.25-second temporal contact sheet; diagnostic aid, not artistic approval.
+          samples=sorted(set(range(0,len(frames),6))|{len(frames)-1})
+          tiles=[('Original',Image.fromarray(source))]+[(f'{n/24:.2f} s',Image.frombytes('RGB',(720,1280),frames[n])) for n in samples]
+          tw,th,label,cols=240,426,24,5
+          rows=(len(tiles)+cols-1)//cols
+          sheet=Image.new('RGB',(cols*tw,rows*(th+label)),'white');draw=ImageDraw.Draw(sheet)
+          for i,(caption,img) in enumerate(tiles):
+              x=(i%cols)*tw;y=(i//cols)*(th+label)
+              sheet.paste(img.resize((tw,th),Image.Resampling.LANCZOS),(x,y))
+              draw.text((x+4,y+th+4),caption,fill='black')
           sheet.save(root/'QA_CONTACT.jpg',quality=92)
+          print('TEMPORAL_QA_SAMPLES',len(samples),'FULL_PLAYBACK_REVIEW_REQUIRED')
           ledger.update(first_frame_mae=round(mae,3),artistic_qa='PENDING_MANUAL_OR_VISION_REVIEW',artifact_name='ARTMOTION_BANK_'+os.environ.get('GITHUB_RUN_ID','local'))
           persist()
           dump(root/'RESULT.json',ledger)
