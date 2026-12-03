@@ -33,4 +33,24 @@ def princeton(term,page,limit):
                "source_url":"https://artmuseum.princeton.edu/collections/objects/"+ident,
                "download_allowed":False,"rights_evidence":None}
 
-CANDIDATES={"wellcome":wellcome,"princeton":princeton}
+def internet_archive(term,page,limit):
+    # Quote literal search text; do not allow user terms to inject query clauses.
+    query='"'+str(term).replace('\\',' ').replace('"',' ').strip()+'" AND mediatype:image'
+    doc=pilot.api("https://archive.org/advancedsearch.php",{
+        "q":query,"fl[]":"identifier,title","rows":min(limit,20),"page":page,
+        "sort[]":"identifier asc","output":"json"})
+    rows=doc.get("response",{}).get("docs")
+    if not isinstance(rows,list):
+        raise ValueError("Internet Archive invalid response")
+    for row in rows:
+        ident=row.get("identifier")
+        title=row.get("title")
+        if not isinstance(ident,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}",ident):
+            continue
+        if not isinstance(title,str) or not title.strip():
+            continue
+        yield {"id":"ia:"+ident,"source":"Internet Archive","title":title,
+               "source_url":"https://archive.org/details/"+ident,
+               "download_allowed":False,"rights_evidence":None}
+
+CANDIDATES={"wellcome":wellcome,"princeton":princeton,"internet_archive":internet_archive}
