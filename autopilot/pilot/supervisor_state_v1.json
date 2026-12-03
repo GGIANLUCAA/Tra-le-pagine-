@@ -187,10 +187,10 @@
       "priority": 1,
       "owner": "native coordinator",
       "dependency": "exact native read-only post-audit with served media",
-      "state": "PUBLISHED_MEDIA_AUDIT_PENDING",
-      "attempts": "Live platform account readback exact ID; no matching dedicated audit commit found in bounded search",
-      "evidence": "post 1510949542095441_122108806383557976; publication 2026-12-03T19:30:01Z; live account permalink verified",
-      "next": "Reuse authorized native coordinator exact post-audit; do not reupload, reschedule or retry blind."
+      "state": "PUBLISHED_MEDIA_AUDIT_IN_PROGRESS",
+      "attempts": "Live platform account readback exact ID; no matching dedicated audit commit found in bounded search; existing workflow scoped to Bresdin only, run 47192741788 observed in progress",
+      "evidence": "post 1510949542095441_122108806383557976; publication 2026-12-03T19:30:01Z; live account permalink verified; commit 2de2ad1eb6d59d830ed367bad69736deb3d967ea",
+      "next": "Read exact run 47192741788 output; no rerun or resubmission."
     }
   },
   "policy": {
@@ -1284,5 +1284,16 @@
     "paid_provider_calls": 0,
     "limitations": "Preview smoke is not evidence that exact new code is deployed; owner authentication and matched extraction throughput remain unverified. No new Bresdin served-media evidence, no deployment, no visual reviews.",
     "next": "Verify authenticated owner access and comparable extraction throughput through existing authorized preview and extraction evidence before promotion; keep PR draft."
+  },
+  "supervisor_bresdin_exact_audit_start_20261203": {
+    "previous_blob_sha": "eaf640ff898edf9327b4facb238a9a8e1d735b92",
+    "commit": "2de2ad1eb6d59d830ed367bad69736deb3d967ea",
+    "workflow_run": 47192741788,
+    "workflow_state": "IN_PROGRESS_OBSERVED",
+    "scope": "Existing read-only audit narrowed to due Bresdin; shared native coordinator concurrency; no repeat of Couture or Monet.",
+    "new_meta_writes": 0,
+    "paid_provider_calls": 0,
+    "limitations": "Actual audit result not yet observed; GitHub runner usage not independently metered. No new Photo Studio visual review or authenticated performance test.",
+    "next": "Read run 47192741788 result once complete, do not relaunch; then update exact Bresdin record."
   }
 }
