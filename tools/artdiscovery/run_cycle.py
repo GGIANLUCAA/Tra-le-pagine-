@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import private_gallery
+import review_queue
 
 
 HERE = Path(__file__).resolve().parent
@@ -47,6 +48,13 @@ def main():
         reviews = json.loads(reviews_path.read_text(encoding="utf-8")) if reviews_path.exists() else {}
         count = private_gallery.render(report_data, previews, state / "gallery.html", reviews)
         print("PRIVATE_GALLERY_IMAGES", count, flush=True)
+        queue = review_queue.sample(report_data, previews, reviews)
+        # Keep the blinded queue private; never include it in public site builds.
+        queue_path = state / "review-queue.json"
+        tmp = state / "review-queue.json.tmp"
+        tmp.write_text(json.dumps(queue, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(queue_path)
+        print("PRIVATE_BLIND_REVIEW_QUEUE", queue["count"], flush=True)
         if args.site_build:
             count = private_gallery.build_site(report_data, previews, args.site_build, reviews)
             print("APPROVED_SITE_IMAGES", count, flush=True)
