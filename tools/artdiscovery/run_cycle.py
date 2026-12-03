@@ -21,9 +21,12 @@ def main():
     parser.add_argument("--state-dir", type=Path, required=True)
     parser.add_argument("--max-images", type=int, default=24, choices=range(1, 201), metavar="1..200")
     parser.add_argument("--apply-r2", action="store_true")
+    parser.add_argument("--budget-snapshot", type=Path, help="Fresh account inventory required for live R2")
     parser.add_argument("--site-build", type=Path,
                         help="New static directory to build using independently approved previews")
     args = parser.parse_args()
+    if args.apply_r2 and not args.budget_snapshot:
+        parser.error("--apply-r2 requires --budget-snapshot")
     state = args.state_dir.resolve()
     repo = HERE.parents[1]
     if state.is_relative_to(repo) or (args.site_build and args.site_build.resolve().is_relative_to(repo)):
@@ -53,7 +56,7 @@ def main():
         run("social.py", "--benchmark", benchmark, "--allowlist", allowlist, "--out", state / "social.json",
             *(("--owner-metrics", owner) if owner.exists() else ()))
         run("r2_archive.py", "--report", report, "--preview-dir", previews, "--out", state / "r2-plan.json",
-            *(("--apply", "--ledger", state / "r2-verified.json") if args.apply_r2 else ()))
+            *(("--apply", "--ledger", state / "r2-verified.json", "--budget-snapshot", args.budget_snapshot) if args.apply_r2 else ()))
 
 
 if __name__ == "__main__":
