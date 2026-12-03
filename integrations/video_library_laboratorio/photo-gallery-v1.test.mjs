@@ -43,3 +43,23 @@ test('browser code parses',async()=>{
   const js=await (await get('/assets/photo-gallery-v1.js',false)).text();
   assert.doesNotThrow(()=>new Function(js));
 });
+
+test('historical observations and unreviewed photos never acquire invented scores or publication approval',async()=>{
+  const {editorialFor,CATEGORY_LABELS}=await import('./photo-editorial-pilot-v1.mjs');
+  const reviewed=editorialFor('5969b3789b83725bbab52340371e5d5d0440d9e287496f722db1287e470b96f1');
+  assert.equal(reviewed.status,'candidate');
+  assert.ok(reviewed.categories.includes('paesaggi_natura'));
+  assert.ok(reviewed.categories.every(x=>x in CATEGORY_LABELS));
+  assert.equal(reviewed.publicationApproved,false);
+  assert.ok(Object.values(reviewed.scores).every(x=>x===null));
+  const unknown=editorialFor('f'.repeat(64));
+  assert.equal(unknown.status,'unreviewed');
+  assert.deepEqual(unknown.categories,[]);
+  assert.equal(unknown.confidence,null);
+  assert.equal(unknown.rightsStatus,'unverified');
+  assert.equal(unknown.publicationApproved,false);
+  const {get}=fixture();
+  const data=await (await get('/api/photos')).json();
+  assert.equal(data.items[0].editorial.status,'unreviewed');
+  assert.equal(data.items[0].editorial.publicationApproved,false);
+});
