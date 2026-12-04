@@ -1,0 +1,161 @@
+name: Meta | schedule two exact approved Cinema reels
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-priority-two-cinema-release-20261204.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        work: [gijsbrechts-cinema, vonmax-cinema]
+    env:
+      WORK_KEY: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p release-report
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests 'pillow==12.3.0'
+          python3 -m unittest discover -s tests -p test_meta_reels_gate_v3.py -q
+          python3 -m unittest discover -s tests -p test_meta_reels_coordinator_v3.py -q
+          gh run download 47318674380 --name "PRIORITY_AUDIO_REPAIR_$WORK_KEY" --dir source
+          gh run download 47329036821 --name "PRIORITY_MOBILE_COVER_$WORK_KEY" --dir covers
+      - name: Existing V3 guarded coordinator; owner approved exact previews
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,os,re,time,sys
+          from pathlib import Path
+          from datetime import datetime
+          import requests
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require,Hold
+          from tools.meta_reels_gate_v3 import media_audio_gate,manifest_gate,PAGE
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          from tools.meta_reels_worker_v3 import digest
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media,compare_cover,post_audit
+          from tools.meta_reels_coordinator_v3 import CoordinatorAdapter,step
+          from tools.meta_reels_editorial_v3 import check
+          specs=json.loads("[{\"key\":\"gijsbrechts-cinema\",\"work\":\"gijsbrechts-cinema\",\"format\":\"cinema\",\"title\":\"The Reverse of a Framed Painting — Cornelius Norbertus Gijsbrechts (1668–1672)\",\"sha\":\"c0aea53adc1af0ae6d9075756d9cef7ca32915ba4e38c7b16fe2ae48d3444e69\",\"bytes\":49330747,\"cover\":\"8ebab1424ef2b7e4955d5641f5ad47d81f4ff5d19d8a90cff85ef952e35c9dac\",\"caption\":\"Lo gireresti per vedere il dipinto? Il vero inganno è che lo stai già guardando. Nel Seicento, Cornelius Norbertus Gijsbrechts trasformò il retro di una tela in un'opera d'arte.\\n\\nThe Reverse of a Framed Painting (1668–1672), Statens Museum for Kunst, Copenaghen, KMS1989. Riproduzione fedele in pubblico dominio; ritagli e movimenti di camera. https://open.smk.dk/en/artwork/image/KMS1989\\nMusica: Cylinder Two — Chris Zabriskie, https://chriszabriskie.com/cylinders/ — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; estratto, dissolvenze e normalizzazione.\\n\\n#Gijsbrechts #TrompeLOeil #ArtHistory #Painting #VisioneVideo\",\"artist\":\"Cornelius Norbertus Gijsbrechts\",\"accession\":\"KMS1989\",\"finalCover\":\"b975150072a584093a4db393e4722b6ba5b20eb73fe2f788af7b572f27fcee43\",\"workId\":\"gijsbrechts-kms1989-cinema\",\"slot\":\"2026-12-04T17:30:00+01:00\",\"duration\":29,\"track\":\"Cylinder Two\",\"composer\":\"Chris Zabriskie\",\"music\":\"fc6a97f8a1e47d22793819b73a0c4e2fb0969ffe6e064eaea2b3e6c0ce3f30ad\",\"license\":\"389fd5d24486307683896f24333c782a2ab3d756c6eea606b447fcf78fb06f31\",\"aliases\":[\"The Reverse of a Framed Painting\",\"KMS1989\",\"quadro al contrario\"],\"opening\":\"Original painted wooden frame and small white label fill the portrait crop from 0.1s, with title and artist at the top. Static initial pose, quiet visual mystery rather than fast action.\",\"progression\":\"Gradual pan across the frame and painted canvas, exposing the label and rectangular structure; full painting returns by 28.5s.\",\"ending\":\"At 28.5s full painting centered on dark background; title and artist reappear, smaller than the cover.\",\"promise\":\"Discover why the apparent back of a painting is actually its painted front.\",\"payoff\":\"Details and final whole view reveal the trompe-l'oeil rather than a real frame.\",\"rights\":\"SMK KMS1989 public domain faithful reproduction, exact source SHA verified in V353 and retained video stream. Cylinder Two by Chris Zabriskie, official album and use page CC BY4.0, commercial reuse and synchronization; exact source recording archive 15239118495 and repair receipt. New exact native private scan run 47351064898 NO_MATCH. No guarantee against future claims.\"},{\"key\":\"vonmax-cinema\",\"work\":\"vonmax-cinema\",\"format\":\"cinema\",\"title\":\"Monkeys as Judges of Art — Gabriel von Max (1889)\",\"sha\":\"bc46932fcfd8f739ca1cb0c4c37e945ce4b07a4450e35cf90083b11f7f7c7196\",\"bytes\":150545424,\"cover\":\"c0f6862c1bb9d19dbc9afedb8cf4eb33fd017db921d8a5e5834e6d906dcdca35\",\"caption\":\"Una giuria insolita si riunisce davanti a un dipinto che noi non possiamo vedere. La serietà delle scimmie rende questa scena del 1889 irresistibilmente umana.\\n\\nMonkeys as Judges of Art — Gabriel von Max, Neue Pinakothek, inv. 7781. Riproduzione fedele in pubblico dominio, ritagli e movimenti di camera: https://commons.wikimedia.org/wiki/File:Gabriel_von_Max_-_Affen_als_Kunstrichter_(1889).jpg\\nMusic: Reflections by Alexander Nakarada\\nhttps://creatorchords.com\\nLicensed under Creative Commons Attribution 4.0 International (CC BY 4.0)\\nhttps://creativecommons.org/licenses/by/4.0\\nFonte della registrazione: https://creatorchords.com/music/reflections/; estratto, dissolvenze e normalizzazione.\\n\\n#GabrielVonMax #ArtHistory #AnimalArt #Painting #VisioneVideo\",\"artist\":\"Gabriel von Max\",\"accession\":\"7781\",\"music_attribution_verified\":true,\"music_attribution_source\":\"https://creatorchords.com/licensing-info/\",\"music_fingerprint_risk\":\"Smart Content ID on Facebook; free license conditional on required description credit, no guaranteed absence of claims.\",\"finalCover\":\"9ceb2541b8c45b785bdf89f2861b080615f0d971c58f1a0fd144ad9db24208a3\",\"workId\":\"gabriel-von-max-7781-cinema\",\"slot\":\"2026-12-04T20:30:00+01:00\",\"duration\":47,\"track\":\"Reflections\",\"composer\":\"Alexander Nakarada\",\"music\":\"fcedbda6ce76d66da937e153c436bf7ba4610da81d03982c43333446e8732371\",\"license\":\"4f1f4964aea5def75612234eea85432a5390faa77d0ece3536eaa3d06a007c2d\",\"aliases\":[\"Monkeys as Judges of Art\",\"Affen als Kunstrichter\",\"scimmie giudici d arte\"],\"opening\":\"Portrait crop shows a gilded frame edge and attentive group of monkeys at 0.1s; title and artist visible at top through 3s. Curious animal expressions create the visual hook.\",\"progression\":\"Camera moves from left-hand group toward central and right-hand faces and gestures at 18 and 30s; complete painting at 46.5s.\",\"ending\":\"Whole painting and title return at 46.5s with broad dark margins. Retained approved version.\",\"promise\":\"Observe an unusual jury of monkeys studying a hidden painting.\",\"payoff\":\"The camera reveals individual expressions and their human-like solemnity, then the whole composition.\",\"rights\":\"Exact V354 Commons PD-Art/PDM reproduction of museum accession 7781; source identity and picture stream unchanged. Reflections by Alexander Nakarada, CreatorChords official CC BY4.0 license, exact source archive 15239118495 and repair receipt, required English attribution. Native scan run 47351550661 NO_MATCH; no future guarantee.\"}]")
+          s=next(x for x in specs if x['key']==os.environ['WORK_KEY'])
+          H,C,WORK,SLOT,SIZE=(s[k] for k in ('sha','finalCover','workId','slot','bytes'))
+          out=Path('release-report/summary.json')
+          report=dict(work=WORK,export_sha256=H,requested_slot=SLOT,scheduled=False,published=False,phase='PRECHECK')
+          ledger=None
+          def save():
+              out.write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,key,n):
+              status,data=api.request('objects/'+key,limit=n)
+              require(status==200 and len(data)<=n,'PRIVATE_READ_HTTP_'+str(status));return data
+          def put_exact(api,key,data):
+              st,old=api.request('objects/'+key,limit=len(data))
+              if st==200:require(old==data,'PRIVATE_RECORD_CONFLICT')
+              else:
+                  require(st==404,'PRIVATE_RECORD_EXISTENCE_UNKNOWN')
+                  st,ack=api.request('objects/'+key,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_RECORD_WRITE_HOLD')
+                  require(get(api,key,len(data))==data,'PRIVATE_RECORD_READBACK')
+          save()
+          try:
+              require(datetime.fromisoformat(SLOT).timestamp()-time.time()>=900,'SLOT_EXPIRED')
+              rec=json.loads(Path('source/receipt.json').read_text())
+              video=Path('source/REVIEW.mp4');cover=Path('covers/cover-mobile-review.jpg')
+              require(video.stat().st_size==SIZE and sha(video.read_bytes())==H==rec['export_sha256'] and rec['video_stream_unchanged'] is True,'EXACT_EXPORT')
+              require(rec['music_title']==s['track'] and rec['music_artist']==s['composer'] and rec['music_sha256']==s['music'] and sha(Path('source/MUSIC_SOURCE_PAGE.html').read_bytes())==rec['license_source_sha256']==s['license'],'EXACT_MUSIC')
+              cr=json.loads(Path('covers/receipt.json').read_text())
+              require(sha(cover.read_bytes())==C==cr['new_cover_sha256'] and cr['export_sha256']==H and cr['old_cover_sha256']==s['cover'],'EXACT_COVER')
+              require(Image.open(cover).size==(1080,1920),'COVER_DIMENSIONS')
+              tech=analyze_media(video)
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and abs(tech['duration']-s['duration'])<.2 and media_audio_gate(tech,'cinema')['decision']=='PASS','TECH_AUDIO_GATE')
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              rawscan=json.loads(get(api,'facebook-staging/receipts/'+s['key']+'-repaired-'+H+'/native-private-scan.json',65536))
+              require(rawscan['phase']=='PRIVATE_SCAN_NO_MATCH' and rawscan['sha256']==H and rawscan['bytes']==SIZE and rawscan['owner_verified'] is True and rawscan['published_readback'] is False and rawscan['copyright_complete'] is True and rawscan['matches_found'] is False,'PRIVATE_SCAN')
+              vid=str(rawscan['video_id']);require(vid.isdecimal(),'SCAN_ID')
+              scan=dict(id=vid,sha256=H,closed_as_draft=True,copyright_no_match=True)
+              caption=s['caption']
+              require_before_private_scan(dict(work_id=WORK,format='cinema',track=s['track'],composer=s['composer'],music_source=rec['official_source'],license_ref=rec['license_url'],recording_rights_ref=s['rights'],artwork_rights_ref=s['rights'],authorization_ref='issue 405 comment 7415428621',caption=caption,export_sha256=H,recording_sha256=s['music'],worldwide_commercial_rights_verified=True))
+              reader=NativeRead.connect();ledger=D1Ledger(load_client())
+              require(PAGE=='1510949542095441','PAGE_MISMATCH')
+              require(ledger.load(WORK) is None,'EXISTING_JOB_RECONCILE')
+              inv=reader.inventory()
+              known={str(x[k]) for x in ledger.historical() for k in ('video','post')}
+              confirmed=ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,))
+              known.update(str(x[k]) for x in confirmed for k in ('video','post') if x.get(k))
+              require(not ({str(x['id']) for rows in inv.values() for x in rows}-known),'NATIVE_HISTORY_INCOMPLETE')
+              require(not ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)),'PAGE_LOCKED')
+              require(not ledger.client.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,)),'PENDING_SESSION')
+              m=dict(page_id=PAGE,platform='facebook',work_id=WORK,version='AUDIO_REPAIR_MOBILE_COVER_20261204',format='cinema',master_sha256=rec['source_sha256'],export_sha256=H,export_bytes=SIZE,cover_sha256=C,caption=caption,title=s['title'],scheduled_at=SLOT,authorization_ref='Explicit owner authorization 04 Dec issue 405 comments 7406497758 and 7415428621; two exact reviewed Cinema variants only.',listening_ref='Owner replied Ok due cinime aprovati directly to request to watch/listen both exact linked new exports 04 Dec 16:09 CET; group acceptance recorded in issue 405 comment 7415428621. No assistant independent listening claim.',rights_evidence_ref=s['rights'],policy_evidence_ref='Original historic paintings, deterministic crops and title animation, instrumental human-authored music, no generated realistic imagery or voice. No deceptive alterations; recommendation eligibility not guaranteed.',ai_disclosure_required=False,ai_disclosure_reviewed=True,privacy='EVERYONE',organic=True,boost=False,crosspost=False,custom_targeting=False,artist=s['artist'],title_aliases=s['aliases'],private_scan_digest=digest(scan),owner_authorized=True,editorial_approved=True,listening_verified=True,rights_worldwide_commercial_verified=True,source_verified=True,full_decode=True,audio_present=True,cover_visual_verified=True,caption_facts_verified=True,policy_review_verified=True,credits_verified=True,aspect_ratio='9:16',master_lufs=tech['lufs'],master_lra=tech['lra'],music_title=s['track'],music_composer=s['composer'],music_source=rec['official_source'])
+              bench=json.loads(Path('research/visionevideo-apify-historical-evidence-20261127.json').read_text())
+              obs={'opening':s['opening'],'subject':s['title']+' exact source accession '+s['accession'],'progression':s['progression'],'camera':'Gradual deterministic crop across authentic painting; same encoded picture stream, sampled at seven positions.','rhythm':str(s['duration'])+' seconds, restrained pacing, user acceptance of exact preview; no viral guarantee.','music':s['track']+' by '+s['composer']+'; replaced quarantined track. Actual '+str(tech['lufs'])+' LUFS and '+str(tech['peak'])+' dBTP; owner group approval.','text':'Original title and artist visible at sampled beginning and ending. Smaller type on video than cover retained per owner approval.','cover':'Exact revised mobile cover visually inspected at 180 and 235 pixels wide: authentic artwork, title, artist and year, dark margins accepted as informational improvement.','caption':'Specific curiosity hook and exact work credit with updated music attribution.','hashtags':'Five distinct relevant hashtags, including artist, artwork topic and VisioneVideo.','ending':s['ending']}
+              dims={k:dict(choice=v,reason='Preserve approved work, factual social presentation; no promise of reach.',status='verified',observation=v) for k,v in obs.items()}
+              for k in ('voice','subtitles'):dims[k]=dict(choice='Music-only Cinema without dialogue or narration.',reason='No speech to subtitle; do not introduce new voice or burn in translations.',status='not_applicable')
+              review=dict(schema=1,stage='release',format='cinema',work_id=WORK,version=m['version'],export_sha256=H,cover_sha256=C,caption_digest=digest(caption),benchmark_digest=digest(bench),benchmark_claim='HISTORICAL_HYPOTHESIS_ONLY',audience='Organic viewers interested in unusual authentic art and visual curiosity.',promise=s['promise'],payoff=s['payoff'],subject_choice='Exact existing owner-approved artistic master, audio replaced without changing video stream.',benchmark_application='The unusual subject and curiosity caption follow historical social hook hypotheses; contemplative pacing retained at owner request.',benchmark_limit='Historical competitor comparison does not guarantee reach or recommendation eligibility.',alternatives=[{'work':'The same painting in Critico d Arte version','why_not':'Narrated version still requires separate voice, rights and native subtitle gates; no duplicate public release now.'}],dimensions=dims,asset_class='final',full_video_reviewed=True,audio_listened=True,mobile_cover_reviewed=True,source_fidelity_reviewed=True,review_outcome='REVISED_VERIFIED',review_ref=m['listening_ref']+' Assistant checked seven actual sampled frames from exact local exports, new covers and original picture stream; not continuous assistant playback.')
+              m['editorial_review_digest']=digest(review)
+              require(check(review,bench,m,tech)['decision']=='REVIEW_DOCUMENTED','EDITORIAL_GATE')
+              matches=reader.reconcile(m,inv)
+              require(all(x['matching_ids']==[] and x['unidentified_ids']==[] for x in matches.values()),'NATIVE_DUPLICATE_OR_UNKNOWN')
+              result=manifest_gate(dict(m,calendar_complete=True,ledger_complete=True,lock_acquired=True,occupied_slots=reader.calendar_slots(inv),matching_public_or_scheduled_count=0,unreconciled_session_count=0),int(time.time()))
+              require(result['decision']=='PASS','MANIFEST_POLICY')
+              prefix='facebook-staging/kits/20261204/'+s['key']+'-repaired/'+H+'/'
+              for name,data in [('cover-final.jpg',cover.read_bytes()),('publication-manifest.json',json.dumps(m,sort_keys=True,ensure_ascii=False).encode()),('editorial-review.json',json.dumps(review,sort_keys=True,ensure_ascii=False).encode())]:
+                  put_exact(api,prefix+name,data)
+              report.update(phase='VERIFIED_READY_FOR_COORDINATOR',technical_qa='PASS',editorial_review='DOCUMENTED',manifest_digest=digest(m));save()
+              clock=lambda:int(time.time())
+              adapter=CoordinatorAdapter(ledger,reader,requests,reader._token,m,scan,lambda v,path:compare_cover(reader,v,path),lambda v,pid,mm:post_audit(reader,v,pid,mm,cover),clock,enabled=True)
+              for i in range(12):
+                  try:row=step(ledger,adapter,clock,m,video,cover)
+                  except Exception as e:
+                      current=ledger.load(WORK)
+                      if str(e)!='CALENDAR_READBACK_HOLD' or not current or current['state']!='FINISH_ACK':raise
+                      for retry in range(6):
+                          time.sleep(5)
+                          try:row=step(ledger,adapter,clock,m,video,cover);break
+                          except Exception as ex:
+                              if str(ex)!='CALENDAR_READBACK_HOLD':raise
+                      else:raise Hold('CALENDAR_READBACK_HOLD')
+                  report['phase']=row['state'];save()
+                  if row['state']=='SCHEDULE_CONFIRMED':
+                      report.update(scheduled=True,native_calendar_verified=True,video_id=row['video'],post_id=row['post']);save();break
+                  require(row['state'] not in ('HOLD','START_INTENT'),'RECONCILE_REQUIRED')
+              require(report['scheduled'],'SCHEDULE_NOT_CONFIRMED')
+          except Exception as e:
+              code=str(e);report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              if ledger:
+                  try:
+                      row=ledger.load(WORK)
+                      if row:report['phase']=row['state']
+                  except Exception:pass
+              save();sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EXACT_RELEASE_RECEIPT_${{ matrix.work }}
+          path: release-report/summary.json
+          retention-days: 30
