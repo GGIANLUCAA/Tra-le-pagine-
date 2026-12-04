@@ -1,0 +1,58 @@
+name: WebAction - Request gateway
+on:
+  push:
+    branches: [main]
+    paths: ['requests/webaction/*.json']
+  pull_request:
+    paths:
+      - '.github/workflows/webaction-request-gateway.yml'
+      - 'tools/webaction/gateway.py'
+permissions:
+  contents: read
+concurrency:
+  group: webaction-request-gateway
+  cancel-in-progress: false
+jobs:
+  gateway:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            tools/webaction
+            requests/webaction
+          persist-credentials: false
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Verify validation policy
+        run: |
+          PYTHONPATH=tools/webaction python - <<'PY'
+          from gateway import validate
+          good = dict(version=1,request_id="test",action="public_probe",target="met")
+          assert validate(good) == good
+          for patch in ({"target":"chatgpt"}, {"action":"execute"}, {"request_id":"../x"}, {"url":"https://example.com"}, {"version":True}):
+              try:
+                  validate(good | patch)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("invalid input accepted")
+          PY
+      - name: Execute reviewed request
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            python tools/webaction/gateway.py --self-test
+          else
+            python tools/webaction/gateway.py --event "$GITHUB_EVENT_PATH"
+          fi
+      - name: Save public evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: webaction-request-receipt
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
