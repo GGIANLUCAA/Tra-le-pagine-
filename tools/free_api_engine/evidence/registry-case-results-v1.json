@@ -1688,5 +1688,255 @@
     "validation": "EXPECTED_VALUE_OK",
     "bytes": 94,
     "elapsed_ms": 452
+  },
+  {
+    "case_id": "microlink_metadata_batch6",
+    "request_url": "https://api.microlink.io/?url=https%3A%2F%2Fwww.iana.org%2Fhelp%2Fexample-domains",
+    "checked_at": "2026-12-04T15:25:02.959423+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 2049,
+    "elapsed_ms": 2349
+  },
+  {
+    "case_id": "mathjs_expression_batch6",
+    "request_url": "https://api.mathjs.org/v4/?expr=2%2B3*4",
+    "checked_at": "2026-12-04T15:25:02.960461+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 2,
+    "elapsed_ms": 324
+  },
+  {
+    "case_id": "nobel_physics_batch6",
+    "request_url": "https://api.nobelprize.org/2.1/nobelPrizes?nobelPrizeYear=1921&nobelPrizeCategory=phy&limit=1",
+    "checked_at": "2026-12-04T15:25:02.960935+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1349,
+    "elapsed_ms": 453
+  },
+  {
+    "case_id": "rcsb_hemoglobin_batch6",
+    "request_url": "https://data.rcsb.org/rest/v1/core/entry/4HHB",
+    "checked_at": "2026-12-04T15:25:02.961441+00:00",
+    "status": "SEMANTIC_MISMATCH",
+    "http_status": 200,
+    "validation": "SEMANTIC_MISMATCH",
+    "bytes": 26055,
+    "elapsed_ms": 225
+  },
+  {
+    "case_id": "irail_stations_batch6",
+    "request_url": "https://api.irail.be/stations/?format=json&lang=en",
+    "checked_at": "2026-12-04T15:25:03.186587+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 303,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_303",
+    "elapsed_ms": 235
+  },
+  {
+    "case_id": "transport_rest_stations_batch6",
+    "request_url": "https://v6.db.transport.rest/locations?query=Berlin%20Hbf&results=1",
+    "checked_at": "2026-12-04T15:25:03.284028+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "DNS_ERROR",
+    "elapsed_ms": 261
+  },
+  {
+    "case_id": "mygene_query_batch6",
+    "request_url": "https://mygene.info/v3/gene/1017?fields=symbol,name,taxid",
+    "checked_at": "2026-12-04T15:25:03.414413+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 91,
+    "elapsed_ms": 451
+  },
+  {
+    "case_id": "osf_nodes_batch6",
+    "request_url": "https://api.osf.io/v2/nodes/?page%5Bsize%5D=1",
+    "checked_at": "2026-12-04T15:25:03.422048+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 4672,
+    "elapsed_ms": 794
+  },
+  {
+    "case_id": "satnogs_satellites_batch6",
+    "request_url": "https://db.satnogs.org/api/satellites/?norad_cat_id=25544",
+    "checked_at": "2026-12-04T15:25:03.545153+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 563,
+    "elapsed_ms": 856
+  },
+  {
+    "case_id": "tle_iss_batch6",
+    "request_url": "https://tle.ivanstanojevic.me/api/tle/25544",
+    "checked_at": "2026-12-04T15:25:03.865138+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 369,
+    "elapsed_ms": 549
+  },
+  {
+    "case_id": "spacex_company_batch6",
+    "request_url": "https://api.spacexdata.com/v4/company",
+    "checked_at": "2026-12-04T15:25:04.216308+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 12078
+  },
+  {
+    "case_id": "rxnorm_drug_batch6",
+    "request_url": "https://rxnav.nlm.nih.gov/REST/rxcui.json?name=aspirin",
+    "checked_at": "2026-12-04T15:25:04.400685+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 33,
+    "elapsed_ms": 75
+  },
+  {
+    "case_id": "nlm_icd10_batch6",
+    "request_url": "https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&terms=J45&maxList=1",
+    "checked_at": "2026-12-04T15:25:04.414357+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 75,
+    "elapsed_ms": 98
+  },
+  {
+    "case_id": "fed_register_batch6",
+    "request_url": "https://www.federalregister.gov/api/v1/documents.json?per_page=1&conditions%5Bterm%5D=energy",
+    "checked_at": "2026-12-04T15:25:04.476168+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1949,
+    "elapsed_ms": 105
+  },
+  {
+    "case_id": "boe_legal_batch6",
+    "request_url": "https://www.boe.es/datosabiertos/api/boe/sumario/20250102",
+    "checked_at": "2026-12-04T15:25:04.512685+00:00",
+    "status": "SEMANTIC_MISMATCH",
+    "http_status": 200,
+    "validation": "SEMANTIC_MISMATCH",
+    "bytes": 165429,
+    "elapsed_ms": 639
+  },
+  {
+    "case_id": "indian_postal_batch6",
+    "request_url": "https://api.postalpincode.in/pincode/110001",
+    "checked_at": "2026-12-04T15:25:04.580843+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 5818,
+    "elapsed_ms": 380
+  },
+  {
+    "case_id": "restcountries_retry_batch6",
+    "request_url": "https://restcountries.com/v3.1/alpha/IT",
+    "checked_at": "2026-12-04T15:25:04.960562+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 301,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_301",
+    "elapsed_ms": 171
+  },
+  {
+    "case_id": "github_tags_recovery_batch6",
+    "request_url": "https://api.github.com/repos/python/cpython/tags?per_page=1",
+    "checked_at": "2026-12-04T15:25:05.131991+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 420,
+    "elapsed_ms": 213
+  },
+  {
+    "case_id": "openlibrary_search_isbn_batch6",
+    "request_url": "https://openlibrary.org/search.json?isbn=9780140328721&fields=key,title,author_name&limit=1",
+    "checked_at": "2026-12-04T15:25:05.151343+00:00",
+    "status": "SEMANTIC_MISMATCH",
+    "http_status": 200,
+    "validation": "SEMANTIC_MISMATCH",
+    "bytes": 237,
+    "elapsed_ms": 367
+  },
+  {
+    "case_id": "zippopotam_fr_batch6",
+    "request_url": "https://api.zippopotam.us/fr/75001",
+    "checked_at": "2026-12-04T15:25:05.308633+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 225,
+    "elapsed_ms": 120
+  },
+  {
+    "case_id": "fda_device_classification_batch6",
+    "request_url": "https://api.fda.gov/device/classification.json?search=product_code:FOZ&limit=1",
+    "checked_at": "2026-12-04T15:25:05.345156+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 21345,
+    "elapsed_ms": 659
+  },
+  {
+    "case_id": "viaf_search_batch6",
+    "request_url": "https://viaf.org/viaf/AutoSuggest?query=Dante%20Alighieri",
+    "checked_at": "2026-12-04T15:25:05.428583+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 3170,
+    "elapsed_ms": 429
+  },
+  {
+    "case_id": "openstreetmap_element_batch6",
+    "request_url": "https://api.openstreetmap.org/api/0.6/node/26804935.json",
+    "checked_at": "2026-12-04T15:25:05.518006+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 431,
+    "elapsed_ms": 300
+  },
+  {
+    "case_id": "openbrewery_by_type_batch6",
+    "request_url": "https://api.openbrewerydb.org/v1/breweries?by_type=micro&per_page=1",
+    "checked_at": "2026-12-04T15:25:05.817718+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 405,
+    "elapsed_ms": 266
+  },
+  {
+    "case_id": "deezer_search_batch6",
+    "request_url": "https://api.deezer.com/search?q=beethoven&limit=1",
+    "checked_at": "2026-12-04T15:25:05.857454+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 2381,
+    "elapsed_ms": 338
   }
 ]
