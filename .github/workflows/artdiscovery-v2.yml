@@ -285,8 +285,10 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install Hub client
-        run: python -m pip install 'huggingface_hub>=1.19.0,<2'
-      - name: Verify scoped identity and private bucket (no writes)
+        run: python -m pip install 'huggingface_hub==1.33.0'
+      - name: Verify scoped identity and optional bounded write canary
+        env:
+          HF_WRITE_CANARY: "${{ contains(github.event.head_commit.message, '[hf-write-canary]') }}"
         run: |
           python - <<'PY'
           import json, os
@@ -329,6 +331,57 @@ jobs:
               print("HF_IDENTITY_PROBE",json.dumps({"bucket":bucket,"oidc_exchange":True,"private":True,
                   "anonymous_denied":True,"bucket_bytes":info.size,"files":info.total_files,
                   "account_quota_verified":False,"write_tested":False,"cloud_written":0}))
+              if os.environ.get("HF_WRITE_CANARY") == "true":
+                  # Owner screenshots 06:25/06:31 CET show free 0/100 GB,
+                  # zero billed use and all pre-warming toggles off. One
+                  # tiny canary only, not a standing storage authorization.
+                  from datetime import datetime, timezone
+                  import hashlib, tempfile
+                  from pathlib import Path
+                  stage = "canary_budget"
+                  observed = datetime(2026,12,4,5,25,tzinfo=timezone.utc)
+                  age = (datetime.now(timezone.utc)-observed).total_seconds()
+                  if not 0 <= age <= 3600:
+                      raise ValueError("owner quota evidence expired")
+                  if type(info.size) is not int or not 0 <= info.size <= 1_000_000:
+                      raise ValueError("unexpected bucket capacity")
+                  for field in ("cdn_regions","prewarmed_regions","pre_warming_regions"):
+                      if getattr(info,field,None):
+                          raise ValueError("prewarming enabled")
+                  api = HfApi(endpoint="https://huggingface.co",token=token)
+                  body = b"ArtDiscovery OIDC write/read integrity canary v1\n"
+                  sha = hashlib.sha256(body).hexdigest()
+                  key = "artdiscovery/probes/"+sha+".txt"
+                  stage = "canary_inventory"
+                  files = list(api.list_bucket_tree(bucket,recursive=True,token=token))
+                  existing = [x for x in files if x.type=="file"]
+                  if any(x.path!=key for x in existing):
+                      raise ValueError("unexpected files in initial pilot")
+                  stage = "canary_write"
+                  if not existing:
+                      api.batch_bucket_files(bucket,add=[(body,key)],token=token)
+                  stage = "canary_readback"
+                  with tempfile.TemporaryDirectory() as tmp:
+                      dest = Path(tmp)/"readback.txt"
+                      api.download_bucket_files(bucket,files=[(key,str(dest))],token=token)
+                      readback=dest.read_bytes()
+                      if readback!=body or hashlib.sha256(readback).hexdigest()!=sha:
+                          raise ValueError("canary readback mismatch")
+                  stage = "canary_private_readback"
+                  with tempfile.TemporaryDirectory() as tmp:
+                      try:
+                          HfApi(endpoint="https://huggingface.co",token=False).download_bucket_files(
+                              bucket,files=[(key,str(Path(tmp)/"anonymous.txt"))],token=False)
+                      except Exception as exc:
+                          code=getattr(getattr(exc,"response",None),"status_code",None)
+                          if code not in (401,403,404):
+                              raise
+                      else:
+                          raise ValueError("anonymous file read unexpectedly permitted")
+                  print("HF_WRITE_CANARY_VERIFIED",json.dumps({"key":key,"sha256":sha,
+                      "bytes":len(body),"written":not existing,"readback_verified":True,
+                      "anonymous_denied":True,"asset_kind":"technical_test","photos_uploaded":0,
+                      "bulk_upload_authorized":False}))
           except Exception as exc:
               code = exc.code if isinstance(exc,HTTPError) else getattr(getattr(exc,"response",None),"status_code",None)
               print("HF_IDENTITY_HOLD",json.dumps({"stage":stage,"error":type(exc).__name__,"http":code,"cloud_written":0}))
