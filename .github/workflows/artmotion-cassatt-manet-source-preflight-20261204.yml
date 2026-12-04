@@ -17,55 +17,55 @@ jobs:
       - run: pip install pillow
       - run: |
           python -u - <<'PY'
-          import json, pathlib, hashlib, urllib.request, io
+          import json,pathlib,hashlib,urllib.request,urllib.parse,io,re,time
           from PIL import Image,ImageOps,ImageDraw
           root=pathlib.Path('sources');root.mkdir()
-          targets=[]
           records=[]
+          seen=set()
           def get(url,limit):
               req=urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum source verification'})
-              with urllib.request.urlopen(req,timeout=45) as f:b=f.read(limit+1)
+              with urllib.request.urlopen(req,timeout=40) as f:b=f.read(limit+1)
               if len(b)>limit:raise ValueError('SIZE_LIMIT')
               return b
-          import urllib.parse, time
-          # Museum search is authoritative for IDs; object-level gates remain unchanged.
-          for artist in ['Mary Cassatt']:
-              query=urllib.parse.urlencode({'q':artist,'artistOrCulture':'true','hasImages':'true','isPublicDomain':'true','departmentId':11})
-              result=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/search?'+query,2000000))
-              ids=result.get('objectIDs') or []
-              assert isinstance(ids,list) and len(ids)<5000
-              print('MUSEUM_SEARCH_MATCHES',len(ids))
-              for oid in ids[:35]:
-                  targets.append((int(oid),artist))
-          for oid,artist in targets:
-              if len([r for r in records if r['status'].startswith('SOURCE_BYTES_VERIFIED')])>=12:break
-              time.sleep(0.25)
-              title='Unverified'
+          # Museum's CC0 search and IIIF API; no generation or credential.
+          for artist in ['Mary Cassatt','Edouard Manet','Berthe Morisot','Gustave Caillebotte']:
               try:
-                  d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),2000000))
-                  assert d['objectID']==oid and artist in d['artistDisplayName'].replace('É','E') and d['isPublicDomain'] is True
-                  title=d['title']; assert title and ('oil' in d['medium'].lower() or 'pastel' in d['medium'].lower())
-                  url=d['primaryImage'];assert url.startswith('https://images.metmuseum.org/')
-                  b=get(url,60000000); im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
-                  (root/(str(oid)+'.jpg')).write_bytes(b)
-                  records.append({'id':oid,'title':title,'artist':artist,'source_url':d['objectURL'],'image_url':url,'medium':d['medium'],'rights':'Met Open Access public domain','sha256':hashlib.sha256(b).hexdigest(),'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING'})
-                  print('SOURCE_BYTES_VERIFIED',oid)
+                  params={'q':artist,'query[term][is_public_domain]':'true','limit':40,'fields':'id,title,artist_title,image_id,is_public_domain,artwork_type_title,medium_display'}
+                  response=json.loads(get('https://api.artic.edu/api/v1/artworks/search?'+urllib.parse.urlencode(params),3000000))
+                  rows=response['data']
               except Exception as e:
-                  records.append({'id':oid,'title':title,'status':'HOLD','error_type':type(e).__name__})
-                  print('SOURCE_HOLD',oid,type(e).__name__)
+                  print('SEARCH_HOLD',artist,type(e).__name__);continue
+              count=0
+              for d in rows:
+                  if count>=6:break
+                  oid=d.get('id');title=d.get('title','')
+                  if not isinstance(oid,int) or oid in seen:continue
+                  try:
+                      assert d.get('artist_title','').replace('É','E')==artist
+                      assert d.get('is_public_domain') is True
+                      assert d.get('artwork_type_title') in ('Painting','Pastel') or 'pastel' in d.get('medium_display','').lower()
+                      iid=d['image_id'];assert re.fullmatch(r'[a-zA-Z0-9-]+',iid)
+                      url='https://www.artic.edu/iiif/2/'+iid+'/full/3000,/0/default.jpg'
+                      b=get(url,40000000);im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
+                      (root/(str(oid)+'.jpg')).write_bytes(b)
+                      records.append({'id':oid,'title':title,'artist':artist,'source_url':'https://www.artic.edu/artworks/'+str(oid),'image_url':url,'medium':d.get('medium_display'),'rights':'Art Institute of Chicago CC0 public domain','sha256':hashlib.sha256(b).hexdigest(),'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING','museum':'AIC'})
+                      seen.add(oid);count+=1
+                      print('SOURCE_BYTES_VERIFIED',oid,artist,title)
+                  except Exception as e:
+                      print('SOURCE_HOLD',oid,type(e).__name__)
+                  time.sleep(0.3)
           (root/'INDEX.json').write_text(json.dumps(records,indent=2))
-          good=[r for r in records if r['status'].startswith('SOURCE_BYTES_VERIFIED')]
-          if good:
-              sheet=Image.new('RGB',(480*3,470*((len(good)+2)//3)),(26,26,26)); draw=ImageDraw.Draw(sheet)
-              for i,r in enumerate(good):
-                  x=(i%3)*480;y=(i//3)*470;im=ImageOps.contain(Image.open(root/(str(r['id'])+'.jpg')).convert('RGB'),(460,415));sheet.paste(im,(x+(480-im.width)//2,y+(420-im.height)//2));draw.text((x+8,y+430),r['title'][:65],fill='white')
+          if records:
+              sheet=Image.new('RGB',(480*3,470*((len(records)+2)//3)),(26,26,26));draw=ImageDraw.Draw(sheet)
+              for i,r in enumerate(records):
+                  x=(i%3)*480;y=(i//3)*470;im=ImageOps.contain(Image.open(root/(str(r['id'])+'.jpg')).convert('RGB'),(460,415));sheet.paste(im,(x+(480-im.width)//2,y+(420-im.height)//2));draw.text((x+8,y+430),str(r['id'])+' '+r['title'][:45],fill='white')
               sheet.save(root/'CONTACT.jpg',quality=92)
-          print('SOURCE_ONLY_TOTAL',len(good),'PAID_POSTS',0)
-          if not good:raise SystemExit('HOLD_NO_SOURCES')
+          print('SOURCE_ONLY_TOTAL',len(records),'PAID_POSTS',0)
+          if not records:raise SystemExit('HOLD_NO_SOURCES')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ARTMOTION_CASSATT_SEARCH_PREFLIGHT
+          name: ARTMOTION_AIC_SOURCE_PREFLIGHT
           path: sources/
           retention-days: 90
