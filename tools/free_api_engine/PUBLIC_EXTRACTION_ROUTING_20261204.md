@@ -1,0 +1,30 @@
+# Public extraction routing — verified 2026-12-04
+
+Status is based on actual GitHub runs, not on the mere existence of a provider API.
+
+| Route | Current gate | Evidence |
+|---|---|---|
+| Octocrawl local | PILOT_PASS | 47344330818, 47344598158 |
+| YouTube public feed | DATA_OK, 45 entries across 3 channels | 47352031816 |
+| Mastodon account lookup/statuses | DATA_OK, 20 public posts across 2 instances | 47352609473 |
+| Bluesky public author feed | DATA_OK; search 403 | 47351807721, 47352031816 |
+| X oEmbed | Single post text, not timeline | 47351807721 |
+| Facebook own page | Zernio read verified, 5 posts | prior connector read |
+| Facebook third-party posts | HOLD, Graph HTTP 400 code 10 | 47434395687 |
+| Instagram Business Discovery | HOLD, no linked professional account observed, relevant scope absent from granted list | 47434395687 |
+| TikTok Display | HOLD authorization; oEmbed markup only | 47351807721 |
+| eBay Browse | HOLD keyset aliases not configured | 47434395687 |
+| Made-in-China, Subito, Gumtree, TrovoCamper | individual page Product/Offer schema candidates verified | 47434395687 |
+| Amazon | detail content present; structured price association not yet verified | 47434395687 |
+| AliExpress, Vinted | list extraction succeeded earlier, individual detail not verified | 47434395687 |
+
+## Routing rules
+Prefer an approved platform API or a documented public feed, then reviewed public URLs with Octocrawl HTTP. Use browser rendering only for genuinely dynamic public pages, not for explicit access denials. Stop on 403/429 or authentication requirement. Keep candidate list URLs, individual product schema, and verified sale conditions as distinct states. Require same product identity, valid currency and numeric price, and evidence source. A product image URL is not a downloaded image; availability and price are provider statements and may be stale or conditional. Never infer a listed price from unrelated recommended items or footer text.
+
+## Owner steps needed
+- Meta: review the existing app's Page Public Content Access feature; approval is not guaranteed. Connect an Instagram professional account to the Facebook page and obtain the appropriate read permissions before Business Discovery. Do not request unnecessary write scopes. Official docs: https://developers.facebook.com/docs/graph-api/reference/page/ and https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api
+- eBay: obtain production app credentials through https://developer.ebay.com/ (application access token, Browse API production access subject to eBay requirements). Use existing secret aliases EBAY_CLIENT_ID / EBAY_CLIENT_SECRET if authorized; never paste secret values into chat.
+- TikTok: https://developers.tiktok.com/; approved Login Kit/Display API and user consent; not general competitor access.
+- Do not retry explicit blocks or add paid services, recurring schedules or production integrations without separate authorization.
+
+Evidence: evidence/official-item-pilot-20261204.json and previous dated social/market evidence files. One-shot workflow: .github/workflows/free-api-official-item-pilot.yml.
