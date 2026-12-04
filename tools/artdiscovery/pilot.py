@@ -20,32 +20,22 @@ GENRES = {
     "paesaggi": ["landscape", "seascape"],
     "mistero": ["night", "symbolism"],
     "vita_quotidiana": ["domestic life", "market"],
-    "bambini_infanzia": ["children in painting","enfants peinture"],
-    "fanciulli_ragazzi": ["young boys in painting","garçons peinture"],
-    "donne_anziane": ["elderly women portrait painting","vieille femme portrait peint"],
-    "uomini_anziani": ["elderly men portrait painting","vieil homme portrait peint"],
-    "giovani_donne_fanciulle": ["young women portrait painting","jeune fille peinture"],
-    "donne_piedi_scalzi": ["barefoot women in painting","femmes pieds nus peinture"],
-    "baci_amori_abbracci": ["kiss lovers embrace painting","baiser amoureux peinture"],
-    "madri_figli": ["mother and child painting","madre e hijo pintura"],
-    "animali": ["animal painting","peinture animaux"],
-    "gatti_animali_misteriosi": ["cats in painting mysterious animals","chats peinture animaux mystérieux"],
-    "figure_mitologiche": ["mythological figure painting","figura mitológica pintura"],
-    "demoni_inferi": ["demons infernal painting","démons peinture infernale"],
-    "angeli_celesti": ["angels celestial painting","ángeles pintura"],
-    "morte_aldila_trapasso": ["death afterlife painting","muerte más allá pintura"],
-    "paura_terrore_inquietudine": ["fear terror unsettling painting","peinture peur terreur inquiétante"],
-    "inquietanti_enigmatici": ["enigmatic unsettling painting","tableau énigmatique inquiétant"],
-    "assurdi_strani_bizzarri": ["absurd bizarre painting","peinture absurde bizarre"],
-    "mostri_creature_fantastiche": ["monsters fantastic creatures painting","monstres créatures fantastiques peinture"],
-    "alchimia_magia_esoterismo": ["alchemy magic esoteric painting","alchimie magie peinture ésotérique"],
-    "streghe_donne_misteriose": ["witch sorceress painting","sorcière peinture"],
-    "pachamama_madre_terra": ["Pachamama Mother Earth painting","Madre Tierra pintura"],
-    "terra_natura_aldila": ["nature earth afterlife painting","naturaleza tierra más allá pintura"],
-    "foreste_incantate_natura_spirituale": ["enchanted forest spiritual nature painting","forêt enchantée peinture spirituelle"],
-    "solitudine_malinconia_visioni": ["solitude melancholy inner vision painting","solitude mélancolie peinture"],
-    "surrealismo_sogni_incubi": ["surrealist dream nightmare painting","surrealismo sueños pesadillas pintura"],
 }
+_TAXONOMY_FILE = Path(__file__).resolve().parent / "collections" / "thematic-categories.json"
+_TAXONOMY = json.loads(_TAXONOMY_FILE.read_text(encoding="utf-8"))
+_categories = _TAXONOMY.get("categories")
+if _TAXONOMY.get("schema_version") != 1 or not isinstance(_categories, list) or len(_categories) != 25:
+    raise RuntimeError("ArtDiscovery thematic taxonomy must contain exactly 25 categories (schema v1)")
+_seen_category_ids = set()
+for _category in _categories:
+    _category_id, _keywords = _category.get("id"), _category.get("keywords")
+    if (not isinstance(_category_id, str) or not _category_id.strip() or _category_id in _seen_category_ids
+            or not isinstance(_keywords, list) or not _keywords
+            or any(not isinstance(term, str) or not term.strip() for term in _keywords)):
+        raise RuntimeError("invalid or duplicate ArtDiscovery category/query entry")
+    _seen_category_ids.add(_category_id)
+    GENRES[_category_id] = _keywords
+
 SUBJECTS = {"bambini":"children", "donne":"adult women", "uomini":"adult men",
             "anziani":"elderly people", "famiglia":"a family", "animali":"animals",
             "paesaggio":"a landscape", "interno":"an indoor scene", "ritratto":"a portrait"}
