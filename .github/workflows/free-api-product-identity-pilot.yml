@@ -1,0 +1,97 @@
+name: Product identity and metadata diagnostic
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-product-identity-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare product schema with page identity and public price metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/identity"
+          cd "$RUNNER_TEMP/identity"
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          node_modules/.bin/octocrawl serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          PYTHONPATH="$GITHUB_WORKSPACE/tools/free_api_engine" python -u - <<'PY'
+          import json,re,time,urllib.request as u,concurrent.futures,unicodedata
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin,urlsplit
+          from product_schema import extract,identity
+          class Meta(HTMLParser):
+              def __init__(self):super().__init__();self.meta={};self.canonical=[];self.h1=[];self.in_h1=False
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=="link" and "canonical" in a.get("rel","").lower().split():self.canonical.append(a.get("href",""))
+                  if tag=="meta":
+                      for k in ("property","name","itemprop"):
+                          key=a.get(k,"").lower()
+                          if key and a.get("content"):self.meta.setdefault(key,[]).append(a["content"])
+                  if tag=="h1":self.in_h1=True;self.h1.append("")
+              def handle_endtag(self,tag):
+                  if tag=="h1":self.in_h1=False
+              def handle_data(self,data):
+                  if self.in_h1:self.h1[-1]+=data
+          def words(s):
+              s=unicodedata.normalize("NFKC",s or "").casefold()
+              return set(re.findall(r"[^\W_]+",s))
+          cases=[
+            ("Subito","https://www.subito.it/caravan-e-camper/hobby-caravan-bologna-653695052.htm"),
+            ("TrovoCamper","https://www.trovocamper.it/caravan-sterckeman-starlett-330-3-posti-2019-mover-letti-gemelli-solo-750-kg-annuncio-276387"),
+            ("CamperOnLine","https://www.camperonline.it/camper-usati/caravan-knaus-sport-400-lk-3-4-posti_202487"),
+            ("Marktplaats","https://www.marktplaats.nl/v/caravans-en-kamperen/caravans/m2472735430-adria-adora-482-ps-met-mover-bj-2006"),
+            ("Made-in-China","https://chinamaygood.en.made-in-china.com/product/NOjGHBcLQvVW/China-RV-Accessories-Sidewall-Exterior-Air-Vent-Fan-Caravan-Exhaust-Fan.html"),
+            ("Kleinanzeigen","https://www.kleinanzeigen.de/s-anzeige/hobby-prestige-620-cl-auflastung/3590141803-220-20538"),
+            ("Camperusati.eu","https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php")
+          ]
+          def check(item):
+              site,url=item;t=time.monotonic();row={"site":site,"url":url}
+              try:
+                  body={"url":url,"formats":["rawHtml"],"fastMode":True,"timeout":12000}
+                  req=u.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+                  with u.urlopen(req,timeout=18) as res:raw=res.read(8000001)
+                  if len(raw)>8000000:raise ValueError("cap")
+                  d=json.loads(raw);ev=d.get("evidence") or {};final=ev.get("finalUrl") or url
+                  row.update(engine=d.get("status"),http=ev.get("httpStatus"),reason=d.get("failureReason") or d.get("blockReason"))
+                  if d.get("status")=="success" and identity(final)==identity(url) and not d.get("truncated"):
+                      html=d.get("rawHtml") or "";m=Meta();m.feed(html)
+                      r=extract(html,final);meta=m.meta
+                      canon={identity(urljoin(final,x)) for x in m.canonical if x}
+                      og={identity(urljoin(final,x)) for x in meta.get("og:url",[]) if x}
+                      row.update(canonical_match=canon=={identity(final)},og_url_match=og=={identity(final)},h1=[" ".join(x.split())[:180] for x in m.h1[:2]],schema_state=r["state"])
+                      row["offers"]=[]
+                      for offer in r["offers"]:
+                          title=offer["title"];a=words(title)
+                          h1=words(m.h1[0]) if len(m.h1)==1 else set()
+                          score=len(a&h1)/max(1,len(a))
+                          row["offers"].append({"title":title,"price":offer["price"],"currency":offer["currency"],"h1_title_overlap":round(score,3),"corroborated_candidate":bool((row["canonical_match"] or row["og_url_match"]) and len(a)>=2 and score>=0.8 and not (float(offer["price"])<=1))})
+                      row["price_metadata"]={k:list(dict.fromkeys(meta[k]))[:3] for k in ("product:price:amount","product:price:currency","og:price:amount","og:price:currency","price","pricecurrency") if k in meta}
+                      row["og_title"]=meta.get("og:title",[""])[0][:180]
+                  else:row["state"]="UNVERIFIED_RESPONSE"
+              except Exception as ex:row.update(state="ERROR",reason=type(ex).__name__)
+              row["ms"]=round((time.monotonic()-t)*1000)
+              print("IDENTITY "+json.dumps(row,ensure_ascii=True),flush=True)
+          start=time.monotonic()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(check,cases))
+          print("IDENTITY_TOTAL",round(time.monotonic()-start,2))
+          PY
