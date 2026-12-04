@@ -111,6 +111,80 @@ def probe(search=pilot.api,fetch=download,delay=time.sleep, *, directory=None):
     good=[r for r in receipts if r["status"]=="PRINT_JPEG_VERIFIED"]
     return {"eligible":len(rows),"verified":len(good),"distinct":len({r["sha256"] for r in good}),"source_bytes":total,"cloud_written":0,"original_tiff_verified":0,"receipts":receipts,"errors":errors}
 
+def acquire_catalog_prints(report, directory, ledger_path, *, fetch=download,
+                           delay=time.sleep, max_items=6, max_bytes=50_000_000):
+    """Reuse cataloged, visually analyzed painting candidates and retain private JPEGs.
+    A verified prior receipt suppresses network retrieval of the same source asset.
+    """
+    if not 1 <= max_items <= 6 or not 1 <= max_bytes <= 50_000_000:
+        raise ValueError("invalid print acquisition budget")
+    directory, ledger_path = Path(directory).resolve(), Path(ledger_path).resolve()
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    ledger_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else {}
+    if not isinstance(ledger, dict):
+        raise ValueError("invalid print ledger")
+    used = sum(p.stat().st_size for p in directory.glob("*.jpg") if p.is_file())
+    receipts, seen, attempted = [], set(), 0
+    received = 0
+    retained = 0
+    reused = 0
+
+    def checkpoint():
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=ledger_path.parent, delete=False) as handle:
+            tmp = Path(handle.name)
+            json.dump(ledger, handle, ensure_ascii=False, indent=2)
+        tmp.replace(ledger_path)
+
+    for row in report.get("records", []):
+        if (row.get("source") != "CMA" or row.get("analysis_status") != "VISUAL_V2_UNCALIBRATED"
+                or not row.get("download_allowed") or row.get("rights_evidence") != "CMA CC0"):
+            continue
+        r = candidate(row.get("museum_print_candidate") or {})
+        if not r or r["id"] != row.get("id") or r["source_url"] != row.get("source_url") or r["id"] in seen:
+            continue
+        seen.add(r["id"])
+        prior = ledger.get(r["id"], {})
+        if prior.get("image_url") == r["image_url"] and prior.get("source_url") == r["source_url"]:
+            sha = prior.get("sha256", "")
+            if isinstance(sha, str) and re.fullmatch(r"[a-f0-9]{64}", sha):
+                path = directory / (sha + ".jpg")
+                if (not path.is_symlink() and path.is_file() and path.stat().st_size == prior.get("bytes")
+                        and path.stat().st_size <= CAP and hashlib.sha256(path.read_bytes()).hexdigest() == sha):
+                    reused += 1
+                    continue
+                if path.exists() or path.is_symlink():
+                    receipts.append({"id": r["id"], "status": "LOCAL_INTEGRITY_HOLD"})
+                    continue
+        cap = min(CAP, max_bytes-received, 500_000_000-used)
+        if attempted >= max_items or cap <= 0:
+            break
+        attempted += 1
+        try:
+            data = fetch(r["image_url"], cap)
+            if len(data) > cap:
+                raise ValueError("byte cap")
+            received += len(data)
+            meta = verify(data)
+            saved = retain_print(directory, r, data, meta)
+            receipt = {**r, **meta, **saved, "status": "PRINT_JPEG_VERIFIED"}
+            ledger[r["id"]] = receipt
+            checkpoint()
+            receipts.append(receipt)
+            retained += 1
+            used = sum(p.stat().st_size for p in directory.glob("*.jpg") if p.is_file())
+        except (HTTPError, URLError, ValueError, OSError) as exc:
+            receipts.append({"id": r["id"], "status": "HOLD", "http": getattr(exc, "code", None),
+                             "error": type(exc).__name__})
+            if getattr(exc, "code", None) in (403, 429):
+                break
+        finally:
+            delay(1)
+    return {"attempted": attempted, "new_local_receipts": retained, "reused": reused,
+            "source_bytes": received, "local_storage_bytes": used,
+            "remote_writes": 0, "receipts": receipts}
+
+
 if __name__=="__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
