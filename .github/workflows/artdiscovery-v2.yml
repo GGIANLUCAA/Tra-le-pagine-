@@ -172,7 +172,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Bounded live Rijksmuseum reference probe
-        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') && !contains(github.event.head_commit.message, '[smk-rights]') && !contains(github.event.head_commit.message, '[smk-preview]') && !contains(github.event.head_commit.message, '[wikidata]') && !contains(github.event.head_commit.message, '[wikidata-assets]') && !contains(github.event.head_commit.message, '[cma-print]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') && !contains(github.event.head_commit.message, '[smk-rights]') && !contains(github.event.head_commit.message, '[smk-preview]') && !contains(github.event.head_commit.message, '[wikidata]') && !contains(github.event.head_commit.message, '[wikidata-assets]') && !contains(github.event.head_commit.message, '[cma-print]') && !contains(github.event.head_commit.message, '[nga-catalog]') }}
         run: |
           PYTHONPATH=tools/artdiscovery python - <<'PY'
           import json
@@ -260,6 +260,36 @@ jobs:
              'visual_previews':stats['new_visual'],'verified_prints':len(files),
              'local_bytes':sum(p.stat().st_size for p in files),'second_cycle_reused':second['reused'],
              'second_cycle_network_downloads':second['attempted'],'cloud_photo_writes':0}))
+          PY
+
+      - name: NGA official dataset validation
+        if: contains(github.event.head_commit.message, '[nga-catalog]')
+        run: |
+          set -eu
+          root="$(mktemp -d)"
+          trap 'rm -rf "$root"' EXIT
+          base="https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/7d9e089e23856a7dbf187174b4a37e043ef0eade/data"
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 100 --max-filesize 100000000 "$base/objects.csv" -o "$root/objects.csv"
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 100 --max-filesize 100000000 "$base/published_images.csv" -o "$root/images.csv"
+          PYTHONPATH=tools/artdiscovery python - <<'PY' "$root"
+          import csv, json, sys
+          from pathlib import Path
+          from collections import Counter
+          from urllib.parse import urlsplit
+          from nga_catalog import discover
+          root=Path(sys.argv[1])
+          with (root/'images.csv').open(encoding='utf-8-sig',newline='') as f:
+              rows=csv.DictReader(f)
+              stats=Counter()
+              for row in rows:
+                  r={k.lower():v or '' for k,v in row.items() if isinstance(k,str)}
+                  if r.get('openaccess')=='1' and r.get('viewtype','').lower()=='primary':
+                      stats[(urlsplit(r.get('iiifurl','')).netloc,r.get('maxpixels',''))]+=1
+              print("NGA_OPEN_PRIMARY_SCHEMA",json.dumps([{'host':h,'maxpixels':m,'count':n} for (h,m),n in stats.most_common(10)]))
+          result=discover(root/'objects.csv',root/'images.csv')
+          print('NGA_REAL_CATALOG',json.dumps(result,ensure_ascii=False))
+          assert result['selected']>=10, 'Not enough verified metadata matches'
+          assert all(not x['download_allowed'] and x['rights_evidence'] is None for x in result['records'])
           PY
 
       - name: Bounded live Finna reference probe
