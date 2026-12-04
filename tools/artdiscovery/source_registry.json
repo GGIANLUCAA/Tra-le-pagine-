@@ -93,19 +93,20 @@
       "group": "museums_and_art_collections",
       "status": "METADATA_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
-      "asset_acquisition": "PER_ITEM_THUMBNAIL_ACQUISITION_OFFLINE_CI_PASSED",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED",
       "validation_run": 47221220000,
       "distinct_records": 6,
       "validated_pages": 2,
       "asset_probe": {
-        "status": "BOUNDED_PREVIEWS_VERIFIED_OFFLINE_INTEGRATION_PASSED",
+        "status": "BOUNDED_PREVIEWS_VERIFIED_PIPELINE_TESTED",
         "validation_run": 47228517373,
         "verified_previews": 2,
         "verified_originals": 0,
         "cloud_written": 0,
         "integration_commit": "f9ece5c4ec34895a4ae36c06739feb2205ce84c0",
         "integration_run": 47272745567,
-        "integration_tests": 126
+        "integration_tests": 126,
+        "integration_test_run": 47272745567
       }
     },
     {
@@ -134,7 +135,14 @@
       "distinct_records": 18,
       "validated_pages": 2,
       "archive_registered": false,
-      "asset_probe": "PENDING",
+      "asset_probe": {
+        "status": "RIGHTS_OR_URL_GATE_HOLD",
+        "validation_run": 47272805376,
+        "resolved": 5,
+        "eligible": 0,
+        "verified_previews": 0,
+        "diagnostic": "Four records report Public domain, Copyrighted=False, no restrictions; one reports CC0 with legacy HTTP license URI. Current gate rejected all; investigate exact image scheme/host and license normalization before any permission change."
+      },
       "count_as_independent_image_source": false
     }
   ],
