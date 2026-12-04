@@ -16,6 +16,19 @@ FIXTURE = """<label for="name">Name</label><input id="name">
 <p id="result"></p><input type="file" id="upload">
 <a download="sample.txt" href="data:text/plain,webaction-pilot">Download</a>"""
 
+def met_record(payload):
+    if not isinstance(payload, dict) or type(payload.get("objectID")) is not int or payload["objectID"] != 436535:
+        raise ValueError("unexpected MET object identity")
+    fields = ("title", "artistDisplayName", "objectDate", "objectURL", "primaryImage", "primaryImageSmall")
+    record = {key: payload.get(key, "") for key in fields}
+    if not all(isinstance(v, str) and len(v) <= 4096 for v in record.values()) or not record["title"].strip():
+        raise ValueError("invalid catalog metadata")
+    if type(payload.get("isPublicDomain")) is not bool:
+        raise ValueError("missing public-domain metadata")
+    return {"source": "Metropolitan Museum of Art", "objectID": payload["objectID"],
+            **record, "isPublicDomain": payload["isPublicDomain"],
+            "rights_review": "pending", "artistic_review": "pending"}
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", choices=["all", *TARGETS], default="all")
@@ -75,8 +88,12 @@ def main():
                         result["final_host"] = urlsplit(page.url).hostname
                         result["marker_present"] = marker.lower() in page.locator("body").inner_text(timeout=8000).lower()
                         if response and response.ok and result["final_host"] == host and result["marker_present"]:
-                            result["status"] = "PASSED"
+                            if name == "met":
+                                record = met_record(response.json())
+                                (out / "met-record.json").write_text(json.dumps(record, ensure_ascii=False, indent=2))
+                                result["catalog_record"] = record
                             page.screenshot(path=str(out / (name + ".png")))
+                            result["status"] = "PASSED"
                     except Exception as exc:
                         result["error_type"] = type(exc).__name__
                         result["error"] = str(exc)[:500]
