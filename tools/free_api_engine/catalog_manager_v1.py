@@ -5,7 +5,7 @@ Discovery URLs are documentation pointers, NEVER executable input.
 Evidence is append-only by case revision. A positive sample is not uptime,
 unlimited access, accuracy for all inputs, or production/rights approval.
 """
-import argparse, csv, json, time, unittest, urllib.request, urllib.error
+import argparse, csv, json, time, unittest, urllib.request, urllib.error, statistics, socket, ssl
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -74,7 +74,7 @@ def candidate_catalog():
     return entries
 
 def observation(row,source):
-    return {k:row[k] for k in ("status","http_status","elapsed_ms","checked_at","bytes","ms","case_id","validation") if k in row}|{"evidence":source}
+    return {k:row[k] for k in ("status","http_status","elapsed_ms","checked_at","bytes","ms","case_id","validation","failure_class","retry_after","retry_reason") if k in row}|{"evidence":source}
 
 def inventory(new_rows=()):
     catalog=candidate_catalog()
@@ -199,6 +199,7 @@ def run_get(case_id):
     url=c["url"]
     start=time.monotonic()
     out={"case_id":case_id,"request_url":url,"checked_at":datetime.now(timezone.utc).isoformat(),"status":"NETWORK_ERROR","http_status":None,"validation":"NOT_VALIDATED"}
+    if c.get("reason"): out["retry_reason"]=c["reason"]
     try:
         p=urlsplit(url)
         if p.scheme!="https" or not normalize(url) or p.port is not None: raise ValueError("Invalid reviewed HTTPS URL")
@@ -212,10 +213,13 @@ def run_get(case_id):
             out.update(status="DATA_OK" if passed else "SEMANTIC_MISMATCH",validation="EXPECTED_VALUE_OK" if passed else "SEMANTIC_MISMATCH")
         out["bytes"]=len(raw)
     except urllib.error.HTTPError as e:
-        out.update(http_status=e.code,status={401:"AUTH_REQUIRED",403:"FORBIDDEN",429:"RATE_LIMITED"}.get(e.code,"HTTP_ERROR"))
+        out.update(http_status=e.code,status={401:"AUTH_REQUIRED",403:"FORBIDDEN",429:"RATE_LIMITED"}.get(e.code,"HTTP_ERROR"),failure_class="HTTP_"+str(e.code))
+        if e.headers and e.headers.get("Retry-After"): out["retry_after"]=e.headers["Retry-After"][:120]
     except (ValueError,TypeError,UnicodeDecodeError):
-        out["status"]="INVALID_RESPONSE"
-    except (OSError,TimeoutError): pass
+        out.update(status="INVALID_RESPONSE",failure_class="INVALID_JSON_OR_REQUEST")
+    except (OSError,TimeoutError) as e:
+        reason=getattr(e,"reason",e)
+        out["failure_class"]=("DNS_ERROR" if isinstance(reason,socket.gaierror) else "TLS_ERROR" if isinstance(reason,ssl.SSLError) else "TIMEOUT" if isinstance(reason,TimeoutError) else "CONNECTION_REFUSED" if isinstance(reason,ConnectionRefusedError) else "NETWORK_ERROR")
     out["elapsed_ms"]=round((time.monotonic()-start)*1000)
     return out
 
@@ -252,6 +256,33 @@ def batch(previous,limit,workers):
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return [r for g in pool.map(group,groups.values()) for r in g]
 
+def comparisons(rows):
+    # Compare only the explicitly matched fixtures, never unrelated calls.
+    by_case={r["case_id"]:r for r in rows}
+    groups=defaultdict(lambda:defaultdict(dict))
+    for c in GET_CASES.values():
+        group,fixture=c.get("comparison_group"),c.get("fixture")
+        if not group or not fixture: continue
+        row=by_case.get(c["case_id"])
+        groups[group][c["record_id"]][fixture]={
+            "case_id":c["case_id"],"status":row["status"] if row else "PENDING",
+            "elapsed_ms":row.get("elapsed_ms") if row else None}
+    reports={}
+    for group,providers in groups.items():
+        common=set.intersection(*(set(fixtures) for fixtures in providers.values()))
+        entries=[]
+        for provider,fixtures in providers.items():
+            shared=[fixtures[k] for k in sorted(common)]
+            passed=[r for r in shared if r["status"]=="DATA_OK"]
+            ms=[r["elapsed_ms"] for r in passed if r["elapsed_ms"] is not None]
+            entries.append({"record_id":provider,"common_fixtures":len(common),
+                "passed":len(passed),"completed":sum(r["status"]!="PENDING" for r in shared),
+                "median_positive_ms":statistics.median(ms) if ms else None,
+                "fixtures":fixtures})
+        reports[group]={"shared_inputs":sorted(common),"providers":entries,
+           "decision":"REVIEW_REQUIRED", "note":"Sample checks, not a coverage or uptime ranking. Compare quotas, independent upstream sources, extra features and terms before selecting a primary. Never discard automatically."}
+    return reports
+
 def report(rows,out):
     items,catalog=inventory(rows)
     out.mkdir(parents=True,exist_ok=True)
@@ -264,6 +295,9 @@ def report(rows,out):
       "summary":stats,"records":records,"discovery_candidates":list(catalog.values()),
       "limits":"Not a count of unique providers. Discovery catalogues and documented endpoints are not live tested. All publication and rights gates unchanged."},ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"case-results.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+    compared=comparisons(rows)
+    (out/"comparisons.json").write_text(json.dumps(compared,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("COMPARISON_SUMMARY "+json.dumps(compared,ensure_ascii=True),flush=True)
     for filename,selected in (("ready.csv",[r for r in records if r["state"]=="PARAMETERIZED_OK"]),
                               ("samples.csv",[r for r in records if r["state"]=="SAMPLE_OK"]),
                               ("diagnostics.csv",[r for r in records if r["state"] not in ("PARAMETERIZED_OK","SAMPLE_OK")])):
@@ -296,6 +330,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(set(ALL_CASES)),len(ALL_CASES))
         for c in GET_CASES.values():
             self.assertTrue(c["url"].startswith("https://") and normalize(c["url"]) and c["checks"])
+    def test_comparison(self):
+        results=comparisons([{"case_id":"color_api_red_v2","status":"DATA_OK","elapsed_ms":50}])
+        self.assertIn("ff0000",results["color_name_lookup"]["shared_inputs"])
+        self.assertEqual(results["color_name_lookup"]["decision"],"REVIEW_REQUIRED")
     def test_inventory(self):
         items,catalog=inventory()
         self.assertGreater(len(catalog),1500)
