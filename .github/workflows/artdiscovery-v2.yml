@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - artdiscovery/v2-archive-20261203
+      - artdiscovery/serpapi-reference-pilot-20261204
     paths:
       - 'tools/artdiscovery/**'
       - '.github/workflows/artdiscovery-v2.yml'
@@ -413,3 +414,38 @@ jobs:
           path: /tmp/artdiscovery/hf-local-pilot.json
           if-no-files-found: warn
           retention-days: 7
+
+  serpapi_reference_probe:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/artdiscovery/serpapi-reference-pilot-20261204' && github.run_attempt == 1 && contains(github.event.head_commit.message, '[serpapi-one-shot-20261204]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Offline SerpApi regression
+        run: python -m unittest discover -s tools/artdiscovery -p 'test_serpapi_reference.py' -v
+      - name: Free account preflight and one authorized search
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+        run: |
+          set -eu
+          if [ -z "$SERPAPI_API_KEY" ]; then
+            echo SERPAPI_HOLD_SECRET_NOT_AVAILABLE
+            exit 2
+          fi
+          python tools/artdiscovery/serpapi_reference.py --query 'portraits of elderly women old master paintings' --allow-search --out "$RUNNER_TEMP/serpapi-reference-once.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data=json.loads((Path(os.environ['RUNNER_TEMP'])/'serpapi-reference-once.json').read_text())
+          assert data['search_requests']==1
+          assert 0 < len(data['items']) <= 20
+          assert all(x['download_allowed'] is False and x['publication_status']=='HOLD' and x['rights_evidence'] is None for x in data['items'])
+          assert len({x['id'] for x in data['items']})==len(data['items'])
+          print('SERPAPI_LIVE_REFERENCE_PASS',len(data['items']))
+          print('FREE_PLAN_QUOTA_BEFORE', data['quota_before']['searches_per_month'], data['quota_before']['plan_searches_left'])
+          PY
