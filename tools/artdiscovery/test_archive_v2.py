@@ -39,6 +39,23 @@ class V2Tests(unittest.TestCase):
             self.assertTrue(api.call_args.args[0].endswith("/v1.1/search"))
             self.assertEqual(api.call_args.args[1]["offset"],3)
 
+    def test_met_object_access_denial_stops_page(self):
+        from urllib.error import HTTPError
+        for code in (403,429):
+            with self.subTest(code=code):
+                denied=HTTPError("https://collectionapi.metmuseum.org/",code,"",{},None)
+                with patch.object(v.pilot,"api",return_value={"objectIDs":[9,10]}), patch.object(v.pilot,"fetch",side_effect=denied) as fetch, patch.object(v.time,"sleep"):
+                    with self.assertRaises(HTTPError):
+                        list(v.met("woman",1,2))
+                    self.assertEqual(fetch.call_count,1)
+
+    def test_met_object_requests_respect_page_limit(self):
+        import json
+        record={"isPublicDomain":True,"primaryImageSmall":"https://example.org/a.jpg"}
+        with patch.object(v.pilot,"api",return_value={"objectIDs":[9,10,11]}), patch.object(v.pilot,"fetch",return_value=json.dumps(record).encode()) as fetch, patch.object(v.time,"sleep"):
+            self.assertEqual(len(list(v.met("woman",1,2))),2)
+            self.assertEqual(fetch.call_count,2)
+
     def test_resume_cursor_survives_restart_and_failed_source(self):
         calls=[]
         def good(term,page,limit):

@@ -21,12 +21,18 @@ def met(term, page, limit):
     root="https://collectionapi.metmuseum.org/public/collection"
     data=pilot.api(root+"/v1.1/search", {"q":term,"hasImages":"true",
                    "medium":"Paintings","offset":(page-1)*limit,"limit":limit})
-    for key in data.get("objectIDs") or []:
+    for key in (data.get("objectIDs") or [])[:limit]:
         time.sleep(0.2)
         try:
             x=json.loads(pilot.fetch(root+"/v1/objects/"+str(int(key)), 5_000_000))
-        except Exception as e:
-            # Individual object errors are not a reason to drop the remaining page.
+        except HTTPError as e:
+            # Let the caller isolate the entire source on access denial/throttling.
+            if e.code in (403,429):
+                raise
+            print("MET_OBJECT_ERROR",key,type(e).__name__,e.code)
+            continue
+        except (OSError,ValueError,TypeError) as e:
+            # Individual malformed or unavailable objects do not drop the page.
             print("MET_OBJECT_ERROR",key,type(e).__name__)
             continue
         url=x.get("primaryImageSmall") or x.get("primaryImage")
