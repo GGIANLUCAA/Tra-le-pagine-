@@ -2900,5 +2900,117 @@
     "main_modified": false,
     "published": false,
     "new_render": false
+  },
+  "redon_identity_and_khnopff_reference_20261204": {
+    "status": "DIAGNOSTIC_VERSION_RECONCILIATION_AND_EXACT_APPROVED_REFERENCE",
+    "source_queue_sha": "d9eb8fe3bf26ed9344f2bcd7b42f2ce08e4649f7",
+    "source_batch_manifest_sha": "72bc145e2665a14b3218b2c9b865d1a99cc17c70",
+    "redon": {
+      "diagnostic_tests": [
+        {
+          "sha": "e4fe317dfdb27832fe94d1fd51e0ffe7bad5f9bc93800c59bb80ab80433dcf11",
+          "expected": "REJECTED_OWNER",
+          "actual": "REJECTED_OWNER",
+          "pass": true
+        },
+        {
+          "sha": "0d2051170c35632a44e2303ee1053cbf10301b7d8be87faaf4c3d0cf831449e9",
+          "expected": "OWNER_APPROVED_EXACT_HASH",
+          "actual": "OWNER_APPROVED_EXACT_HASH",
+          "pass": true
+        },
+        {
+          "sha": "71ce28f460f9ad20885a74ebd5d206634f51acbddbe22b8ffb905cf9a1fdc83a",
+          "expected": "OWNER_APPROVED_EXACT_HASH",
+          "actual": "OWNER_APPROVED_EXACT_HASH",
+          "pass": true
+        },
+        {
+          "sha": "0000000000000000000000000000000000000000000000000000000000000000",
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "pass": true
+        },
+        {
+          "sha": null,
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "pass": true
+        }
+      ],
+      "tests_passed": 5,
+      "scope": "In-memory read-only classification test using current queue exact SHA values; not deployed validator or site test. Generic approved field cannot override explicit rejected SHA. Search found rejected SHA in queue, launch and postmortem, not evidence of live site misclassification.",
+      "site_consumer": "NOT VERIFIED",
+      "v2_1_media": "NOT RECOVERED"
+    },
+    "approved_batch": {
+      "exact_hash_pairs": [
+        {
+          "artist": "Arnold Böcklin",
+          "fullhd_sha256": "9ae2062b81ad51580938ee77e122403778fcccac8713c9f317ac3471addbcfe9",
+          "android_sha256": "5c495e73f5000d30a33da699e2ac67baa2695454047bc776a435cacc6e2e4ee4"
+        },
+        {
+          "artist": "Fernand Khnopff",
+          "fullhd_sha256": "1b7601f507a62e8a9d9ceecede40040cebf59005825ea87d947bde1bf3adf6f4",
+          "android_sha256": "00ca4d772fa181e32bb7a5fcca69d4d387c056f364ceecb40b55a4f0617c123f"
+        },
+        {
+          "artist": "Elihu Vedder",
+          "fullhd_sha256": "dddb6ac825591e351bb87d9e4be40acb1f9d8a54dc3e227b1107a3fa53a888cb",
+          "android_sha256": "636ddc3f599cd2f95d9f1d0740d5560b5a772d5a53b62f61cb259ddbfd14acf8"
+        },
+        {
+          "artist": "John La Farge",
+          "fullhd_sha256": "d0faeb343bb6aafcd6a82566dabb3480fb76a96937178c66f38eb63332cfa80f",
+          "android_sha256": "503ac0befa9bd83fb93798639bc9916b226ac3333728125b791592b963bed855"
+        },
+        {
+          "artist": "Sir Edward Burne-Jones",
+          "fullhd_sha256": "698d90b902f0cc92845b82598cfef188f60eb9f19a891b583e6d861026f8f801",
+          "android_sha256": "b46c5537250b6881818afda4fffe8f721f99f9d6c9463ba80246c8e618dd7858"
+        }
+      ],
+      "owner_artistic_approval_documented": 5,
+      "publication_authorized": false
+    },
+    "khnopff": {
+      "artifact_id": 14767993980,
+      "run_id": 45058353495,
+      "artifact_crc": "PASS",
+      "fullhd_sha256": "1b7601f507a62e8a9d9ceecede40040cebf59005825ea87d947bde1bf3adf6f4",
+      "android_sha256": "00ca4d772fa181e32bb7a5fcca69d4d387c056f364ceecb40b55a4f0617c123f",
+      "both_hashes_match_manifest": true,
+      "fullhd_decode": "PASS",
+      "duration_s": 48.7,
+      "resolution": [
+        1080,
+        1920
+      ],
+      "fps": 30,
+      "owner_approved_version": "V361",
+      "sampled_scenes": 9,
+      "visual_review": "Sampled stills directly viewed: opening full Hortensia centered with dark margins and title at 1–3s; crop reveals flowerpot and hidden reader at 5–12s; pale offering composition at 16–24s; distinct monochrome figures at 28–40s; return to opening composition with matching title at 45–48.5s. Calm coherent visual theme; no full-motion or listening claim. Future opening may emphasize visually meaningful detail; approved master preserved.",
+      "selected_frames_s": [
+        5,
+        12,
+        24,
+        28,
+        32,
+        38.3
+      ],
+      "photo_zip_sha256": "d9f1ddab39f5dff19861e5f91c62e8fd4d894bd99a06fd737f9422cb6cec9ef5",
+      "contact_sha256": "93f8d415520b9fd5f879f5886c22b187c41ba94c44ea40117b15d5947af89ae5",
+      "rights": "Source dossier identifies 5 Met public-domain originals; soundtrack Immersed — Kevin MacLeod CC BY 4.0 listed, subject to current quarantine for new social exports. No new release. Dossier not current independent license verification.",
+      "full_motion": "NON VALUTATO",
+      "full_listening": "NON VALUTATO",
+      "publication": "NOT AUTHORIZED",
+      "permanent_photo_storage": "NOT CONFIRMED"
+    },
+    "rule_baseline": "REVIEW_REQUIRED",
+    "new_render": false,
+    "paid_calls": 0,
+    "main_modified": false,
+    "published": false
   }
 }
