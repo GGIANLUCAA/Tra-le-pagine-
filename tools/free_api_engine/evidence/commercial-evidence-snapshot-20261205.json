@@ -1,0 +1,514 @@
+{
+  "schema": "commercial-evidence-snapshot-v1",
+  "date": "2026-12-05",
+  "summary": {
+    "observations": 26,
+    "unique_listing_urls": 17,
+    "sites": [
+      "CamperOnLine",
+      "Camperusati.eu",
+      "Gumtree",
+      "Kleinanzeigen",
+      "Made-in-China",
+      "Marktplaats",
+      "Subito",
+      "TrovoCamper"
+    ],
+    "page_corroborated": 11,
+    "template_or_url_match": 2,
+    "schema_only": 4,
+    "price_conflicts": 0,
+    "under_5000_eur": 3
+  },
+  "source_files": [
+    "official-item-pilot-20261204.json",
+    "product-schema-batch-20261204.json",
+    "product-identity-20261205.json",
+    "product-page-acceptance-20261205.json",
+    "product-page-negotiable-20261205.json",
+    "product-page-legacy-20261205.json"
+  ],
+  "limits": "Historical bounded tests only. Not a current inventory, not price monitoring or independent sale verification. Same-page corroboration is not an entitlement to automated use. All records require review before decisions. No images downloaded.",
+  "records": [
+    {
+      "site": "Subito",
+      "url": "https://www.subito.it/caravan-e-camper/hobby-caravan-bologna-653695052.htm",
+      "title": "Hobby Caravan",
+      "price": "2000",
+      "currency": "EUR",
+      "price_type": "unspecified",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 6,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "2000",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446443854,
+          "source": "product-identity-20261205.json",
+          "price": "2000",
+          "currency": "EUR",
+          "price_type": "unspecified",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "TrovoCamper",
+      "url": "https://www.trovocamper.it/roulotte-tabbert-caravan-usate-fustinoni-berga-annuncio-277464",
+      "title": "Roulotte TABBERT CARAVAN USATE FUSTINONI BERGA",
+      "price": "3800.00",
+      "currency": "EUR",
+      "price_type": "unspecified",
+      "level": 1,
+      "identity_state": "SCHEMA_CANDIDATE",
+      "image_count": null,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47434395687,
+          "source": "official-item-pilot-20261204.json",
+          "price": "3800.00",
+          "currency": "EUR",
+          "price_type": "unspecified",
+          "level": 1
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Subito",
+      "url": "https://www.subito.it/caravan-e-camper/roulotte-viterbo-670754862.htm",
+      "title": "roulotte",
+      "price": "5000",
+      "currency": "EUR",
+      "price_type": "unspecified",
+      "level": 1,
+      "identity_state": "SCHEMA_CANDIDATE",
+      "image_count": null,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47434395687,
+          "source": "official-item-pilot-20261204.json",
+          "price": "5000",
+          "currency": "EUR",
+          "price_type": "unspecified",
+          "level": 1
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Marktplaats",
+      "url": "https://www.marktplaats.nl/v/caravans-en-kamperen/caravans/m2472735430-adria-adora-482-ps-met-mover-bj-2006",
+      "title": "Adria Adora 482 PS met Mover BJ 2006",
+      "price": "7250",
+      "currency": "EUR",
+      "price_type": "unspecified",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 13,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "7250",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446443854,
+          "source": "product-identity-20261205.json",
+          "price": "7250",
+          "currency": "EUR",
+          "price_type": "unspecified",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "TrovoCamper",
+      "url": "https://www.trovocamper.it/caravan-sterckeman-starlett-330-3-posti-2019-mover-letti-gemelli-solo-750-kg-annuncio-276387",
+      "title": "CARAVAN STERCKEMAN STARLETT 330 3 POSTI 2019 MOVER LETTI GEMELLI SOLO 750 KG 2019 a Brescia Pronta Consegna",
+      "price": "13900.00",
+      "currency": "EUR",
+      "price_type": "unspecified",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 1,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "13900.00",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446443854,
+          "source": "product-identity-20261205.json",
+          "price": "13900.00",
+          "currency": "EUR",
+          "price_type": "unspecified",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Subito",
+      "url": "https://www.subito.it/caravan-e-camper/adria-650-sp-2-8-jtd-torino-663001491.htm",
+      "title": "Adria 650 SP 2.8 JTD",
+      "price": "20900",
+      "currency": "EUR",
+      "price_type": "offer",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 18,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "20900",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446699269,
+          "source": "product-page-acceptance-20261205.json",
+          "price": "20900",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "CamperOnLine",
+      "url": "https://www.camperonline.it/camper-usati/caravan-knaus-sport-400-lk-3-4-posti_202487",
+      "title": "Caravan Knaus SPORT 400 LK 3/4 POSTI usata",
+      "price": "22900.00",
+      "currency": "EUR",
+      "price_type": "unspecified",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 1,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "22900.00",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446443854,
+          "source": "product-identity-20261205.json",
+          "price": "22900.00",
+          "currency": "EUR",
+          "price_type": "unspecified",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Kleinanzeigen",
+      "url": "https://www.kleinanzeigen.de/s-anzeige/wohnwagen-adria-adora-542-ul-mover-vorzelt-und-thule-biketraeger/3568927378-220-24048",
+      "title": "Wohnwagen Adria Adora 542 UL Mover, Vorzelt und Thule Biketräger",
+      "price": "23000.00",
+      "currency": "EUR",
+      "price_type": "negotiable",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 20,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47448773260,
+          "source": "product-page-negotiable-20261205.json",
+          "price": "23000.00",
+          "currency": "EUR",
+          "price_type": "negotiable",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "CamperOnLine",
+      "url": "https://www.camperonline.it/camper-usati/caravan-tabbert-rossini-450-fu-finest-edition-letti-gemelli-2023_202477",
+      "title": "Caravan Tabbert ROSSINI 450 FU FINEST EDITION LETTI GEMELLI 2023 usata",
+      "price": "25500.00",
+      "currency": "EUR",
+      "price_type": "offer",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 1,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "25500.00",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446699269,
+          "source": "product-page-acceptance-20261205.json",
+          "price": "25500.00",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "TrovoCamper",
+      "url": "https://www.trovocamper.it/caravan-roulotte-top-adria-new-action-sports-072026-letti-gemelli-mover-1300-kg-annuncio-276393",
+      "title": "CARAVAN ROULOTTE TOP ADRIA NEW ACTION SPORTS 07/2026 LETTI GEMELLI MOVER 1300 KG 2026 a Brescia Pronta Consegna",
+      "price": "31900.00",
+      "currency": "EUR",
+      "price_type": "offer",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 1,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "31900.00",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446699269,
+          "source": "product-page-acceptance-20261205.json",
+          "price": "31900.00",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Marktplaats",
+      "url": "https://www.marktplaats.nl/v/caravans-en-kamperen/caravans/m2473362096-fendt-tendenza-515-sg-mover-luifel-2024-2000kg",
+      "title": "Fendt Tendenza 515 SG Mover Luifel 2024 2000KG",
+      "price": "34995",
+      "currency": "EUR",
+      "price_type": "offer",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 15,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "34995",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446699269,
+          "source": "product-page-acceptance-20261205.json",
+          "price": "34995",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Kleinanzeigen",
+      "url": "https://www.kleinanzeigen.de/s-anzeige/hobby-prestige-620-cl-auflastung/3590141803-220-20538",
+      "title": "Hobby Prestige 620 CL Auflastung",
+      "price": "40100.00",
+      "currency": "EUR",
+      "price_type": "offer",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 0,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47446699269,
+          "source": "product-page-acceptance-20261205.json",
+          "price": "40100.00",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Camperusati.eu",
+      "url": "https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php",
+      "title": "Camper Usato Wingamm OASI 690 Semintegrale in Veneto - Padova",
+      "price": "59000.00",
+      "currency": "EUR",
+      "price_type": "offer",
+      "level": 2,
+      "identity_state": "TEMPLATE_OR_URL_MATCH_CANDIDATE",
+      "image_count": 1,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47450498860,
+          "source": "product-page-legacy-20261205.json",
+          "price": "59000.00",
+          "currency": "EUR",
+          "price_type": "offer",
+          "level": 2
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Gumtree",
+      "url": "https://www.gumtree.com/p/caravans/2007-bk-seville-35x12-2-bed-static-caravan-full-winterpack-off-site-mobile/1515607664",
+      "title": "2007 BK Seville 35x12 | 2 bed Static Caravan | Full Winterpack | OFF SITE Mobile",
+      "price": "10995",
+      "currency": "GBP",
+      "price_type": "offer",
+      "level": 2,
+      "identity_state": "TEMPLATE_OR_URL_MATCH_CANDIDATE",
+      "image_count": 17,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "10995",
+          "currency": "GBP",
+          "price_type": "offer",
+          "level": 2
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Gumtree",
+      "url": "https://www.gumtree.com/p/caravans/sprite-major-4-yr2017-fixed-transverse-island-bed-mover/1805232531",
+      "title": "Sprite Major 4, Yr2017, Fixed Transverse Island Bed, mover",
+      "price": "11450",
+      "currency": "GBP",
+      "price_type": "unspecified",
+      "level": 1,
+      "identity_state": "SCHEMA_CANDIDATE",
+      "image_count": null,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47434395687,
+          "source": "official-item-pilot-20261204.json",
+          "price": "11450",
+          "currency": "GBP",
+          "price_type": "unspecified",
+          "level": 1
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Made-in-China",
+      "url": "https://chinamaygood.en.made-in-china.com/product/kJFUvKcynTVG/China-Window-Parts-and-Accessories-Brackets-Hinges-Springs-for-Motorhome-Caravan-Windows.html",
+      "title": "Window Parts and Accessories Brackets Hinges Springs for Motorhome Caravan Windows",
+      "price": "20.00",
+      "currency": "USD",
+      "price_type": "unspecified",
+      "level": 1,
+      "identity_state": "SCHEMA_CANDIDATE",
+      "image_count": null,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47434395687,
+          "source": "official-item-pilot-20261204.json",
+          "price": "20.00",
+          "currency": "USD",
+          "price_type": "unspecified",
+          "level": 1
+        }
+      ],
+      "price_conflict": false
+    },
+    {
+      "site": "Made-in-China",
+      "url": "https://chinamaygood.en.made-in-china.com/product/NOjGHBcLQvVW/China-RV-Accessories-Sidewall-Exterior-Air-Vent-Fan-Caravan-Exhaust-Fan.html",
+      "title": "RV Accessories Sidewall Exterior Air Vent Fan Caravan Exhaust Fan",
+      "price": "25.71",
+      "currency": "USD",
+      "price_type": "unspecified",
+      "level": 3,
+      "identity_state": "PAGE_CORROBORATED_CANDIDATE",
+      "image_count": 6,
+      "review_required": true,
+      "sale_conditions_verified": false,
+      "observations": [
+        {
+          "run_id": 47437604218,
+          "source": "product-schema-batch-20261204.json",
+          "price": "25.71",
+          "currency": "USD",
+          "price_type": "offer",
+          "level": 1
+        },
+        {
+          "run_id": 47446443854,
+          "source": "product-identity-20261205.json",
+          "price": "25.71",
+          "currency": "USD",
+          "price_type": "unspecified",
+          "level": 3
+        }
+      ],
+      "price_conflict": false
+    }
+  ]
+}
