@@ -2858,6 +2858,491 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "microlink_metadata_batch6",
+      "record_id": "sample:microlink_metadata",
+      "category": "web",
+      "url": "https://api.microlink.io/?url=https%3A%2F%2Fwww.iana.org%2Fhelp%2Fexample-domains",
+      "docs": "https://microlink.io/docs/api/getting-started/overview",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "success"
+        ],
+        [
+          "data.title",
+          "contains",
+          "Example Domains"
+        ],
+        [
+          "data.url",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "mathjs_expression_batch6",
+      "record_id": "sample:mathjs_expression",
+      "category": "utility",
+      "url": "https://api.mathjs.org/v4/?expr=2%2B3*4",
+      "docs": "https://api.mathjs.org/",
+      "checks": [
+        [
+          "",
+          "eq",
+          14
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nobel_physics_batch6",
+      "record_id": "sample:nobel_physics",
+      "category": "knowledge",
+      "url": "https://api.nobelprize.org/2.1/nobelPrizes?nobelPrizeYear=1921&nobelPrizeCategory=phy&limit=1",
+      "docs": "https://www.nobelprize.org/about/developer-zone-2/",
+      "checks": [
+        [
+          "nobelPrizes.0.awardYear",
+          "eq",
+          "1921"
+        ],
+        [
+          "nobelPrizes.0.laureates.0.knownName.en",
+          "contains",
+          "Einstein"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rcsb_hemoglobin_batch6",
+      "record_id": "sample:rcsb_hemoglobin",
+      "category": "science",
+      "url": "https://data.rcsb.org/rest/v1/core/entry/4HHB",
+      "docs": "https://data.rcsb.org/",
+      "checks": [
+        [
+          "rcsb_id",
+          "eq",
+          "4HHB"
+        ],
+        [
+          "struct.title",
+          "contains",
+          "hemoglobin"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "irail_stations_batch6",
+      "record_id": "sample:irail_stations",
+      "category": "transport",
+      "url": "https://api.irail.be/stations/?format=json&lang=en",
+      "docs": "https://docs.irail.be/",
+      "checks": [
+        [
+          "station.0.id",
+          "present",
+          null
+        ],
+        [
+          "station.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "transport_rest_stations_batch6",
+      "record_id": "sample:transport_rest_stations",
+      "category": "transport",
+      "url": "https://v6.db.transport.rest/locations?query=Berlin%20Hbf&results=1",
+      "docs": "https://v6.db.transport.rest/",
+      "checks": [
+        [
+          "0.name",
+          "contains",
+          "Berlin"
+        ],
+        [
+          "0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "mygene_query_batch6",
+      "record_id": "sample:mygene_query",
+      "category": "science",
+      "url": "https://mygene.info/v3/gene/1017?fields=symbol,name,taxid",
+      "docs": "https://docs.mygene.info/",
+      "checks": [
+        [
+          "symbol",
+          "eq",
+          "CDK2"
+        ],
+        [
+          "taxid",
+          "eq",
+          9606
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "osf_nodes_batch6",
+      "record_id": "sample:osf_nodes",
+      "category": "research",
+      "url": "https://api.osf.io/v2/nodes/?page%5Bsize%5D=1",
+      "docs": "https://developer.osf.io/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ],
+        [
+          "data.0.attributes.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "satnogs_satellites_batch6",
+      "record_id": "sample:satnogs_satellites",
+      "category": "space",
+      "url": "https://db.satnogs.org/api/satellites/?norad_cat_id=25544",
+      "docs": "https://docs.satnogs.org/projects/satnogs-db/en/latest/api.html",
+      "checks": [
+        [
+          "0.norad_cat_id",
+          "eq",
+          25544
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "tle_iss_batch6",
+      "record_id": "sample:tle_iss",
+      "category": "space",
+      "url": "https://tle.ivanstanojevic.me/api/tle/25544",
+      "docs": "https://tle.ivanstanojevic.me/#/docs",
+      "checks": [
+        [
+          "satelliteId",
+          "eq",
+          25544
+        ],
+        [
+          "line1",
+          "contains",
+          "25544"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "spacex_company_batch6",
+      "record_id": "sample:spacex_company",
+      "category": "space",
+      "url": "https://api.spacexdata.com/v4/company",
+      "docs": "https://github.com/r-spacex/SpaceX-API",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "SpaceX"
+        ],
+        [
+          "founded",
+          "eq",
+          2002
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rxnorm_drug_batch6",
+      "record_id": "sample:rxnorm_drug",
+      "category": "health_data",
+      "url": "https://rxnav.nlm.nih.gov/REST/rxcui.json?name=aspirin",
+      "docs": "https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html",
+      "checks": [
+        [
+          "idGroup.rxnormId.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nlm_icd10_batch6",
+      "record_id": "sample:nlm_icd10",
+      "category": "health_data",
+      "url": "https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&terms=J45&maxList=1",
+      "docs": "https://clinicaltables.nlm.nih.gov/apidoc/icd10cm/v3/doc.html",
+      "checks": [
+        [
+          "1.0",
+          "contains",
+          "J45"
+        ],
+        [
+          "3.0.1",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fed_register_batch6",
+      "record_id": "sample:fed_register",
+      "category": "legal_data",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=1&conditions%5Bterm%5D=energy",
+      "docs": "https://www.federalregister.gov/reader-aids/developer-resources/rest-api",
+      "checks": [
+        [
+          "results.0.document_number",
+          "present",
+          null
+        ],
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "boe_legal_batch6",
+      "record_id": "sample:boe_legal",
+      "category": "legal_data",
+      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20250102",
+      "docs": "https://www.boe.es/datosabiertos/",
+      "checks": [
+        [
+          "status.code",
+          "eq",
+          200
+        ],
+        [
+          "data.sumario.metadatos.fecha_publicacion",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "indian_postal_batch6",
+      "record_id": "sample:indian_postal",
+      "category": "geo",
+      "url": "https://api.postalpincode.in/pincode/110001",
+      "docs": "https://www.postalpincode.in/Api-Details",
+      "checks": [
+        [
+          "0.Status",
+          "eq",
+          "Success"
+        ],
+        [
+          "0.PostOffice.0.Pincode",
+          "eq",
+          "110001"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "restcountries_retry_batch6",
+      "record_id": "sample:restcountries_it",
+      "category": "geo",
+      "url": "https://restcountries.com/v3.1/alpha/IT",
+      "docs": "https://restcountries.com/",
+      "checks": [
+        [
+          "0.cca2",
+          "eq",
+          "IT"
+        ],
+        [
+          "0.capital.0",
+          "eq",
+          "Rome"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "github_tags_recovery_batch6",
+      "record_id": "sample:github_tags_recovery",
+      "category": "software",
+      "url": "https://api.github.com/repos/python/cpython/tags?per_page=1",
+      "docs": "https://docs.github.com/en/rest/repos/repos#list-repository-tags",
+      "checks": [
+        [
+          "0.name",
+          "present",
+          null
+        ],
+        [
+          "0.commit.sha",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openlibrary_search_isbn_batch6",
+      "record_id": "sample:openlibrary_isbn",
+      "category": "books",
+      "url": "https://openlibrary.org/search.json?isbn=9780140328721&fields=key,title,author_name&limit=1",
+      "docs": "https://openlibrary.org/dev/docs/api/search",
+      "checks": [
+        [
+          "docs.0.title",
+          "contains",
+          "Matilda"
+        ],
+        [
+          "docs.0.author_name.0",
+          "contains",
+          "Dahl"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "zippopotam_fr_batch6",
+      "record_id": "sample:zippopotam_fr",
+      "category": "geo",
+      "url": "https://api.zippopotam.us/fr/75001",
+      "docs": "https://www.zippopotam.us/",
+      "checks": [
+        [
+          "post code",
+          "eq",
+          "75001"
+        ],
+        [
+          "country abbreviation",
+          "eq",
+          "FR"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fda_device_classification_batch6",
+      "record_id": "sample:fda_device_classification",
+      "category": "health_data",
+      "url": "https://api.fda.gov/device/classification.json?search=product_code:FOZ&limit=1",
+      "docs": "https://open.fda.gov/apis/device/classification/",
+      "checks": [
+        [
+          "results.0.product_code",
+          "eq",
+          "FOZ"
+        ],
+        [
+          "results.0.device_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "viaf_search_batch6",
+      "record_id": "sample:viaf_search",
+      "category": "knowledge",
+      "url": "https://viaf.org/viaf/AutoSuggest?query=Dante%20Alighieri",
+      "docs": "https://www.oclc.org/developer/api/oclc-apis/viaf.en.html",
+      "checks": [
+        [
+          "result.0.term",
+          "contains",
+          "Dante"
+        ],
+        [
+          "result.0.viafid",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openstreetmap_element_batch6",
+      "record_id": "sample:openstreetmap_element",
+      "category": "geo",
+      "url": "https://api.openstreetmap.org/api/0.6/node/26804935.json",
+      "docs": "https://wiki.openstreetmap.org/wiki/API_v0.6",
+      "checks": [
+        [
+          "elements.0.id",
+          "eq",
+          26804935
+        ],
+        [
+          "elements.0.type",
+          "eq",
+          "node"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openbrewery_by_type_batch6",
+      "record_id": "sample:openbrewery_by_type",
+      "category": "food",
+      "url": "https://api.openbrewerydb.org/v1/breweries?by_type=micro&per_page=1",
+      "docs": "https://www.openbrewerydb.org/documentation",
+      "checks": [
+        [
+          "0.brewery_type",
+          "eq",
+          "micro"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "deezer_search_batch6",
+      "record_id": "sample:deezer_search",
+      "category": "music",
+      "url": "https://api.deezer.com/search?q=beethoven&limit=1",
+      "docs": "https://developers.deezer.com/api",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ],
+        [
+          "data.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
