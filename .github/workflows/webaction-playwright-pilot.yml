@@ -1,0 +1,67 @@
+name: WebAction - Playwright pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/webaction-playwright-pilot.yml'
+permissions:
+  contents: read
+concurrency:
+  group: webaction-playwright-pilot
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Test browser interactions
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import json, pathlib, hashlib
+          from playwright.sync_api import sync_playwright
+          out = pathlib.Path("evidence")
+          report = {}
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              context = browser.new_context(accept_downloads=True)
+              page = context.new_page()
+              page.set_default_timeout(10000)
+              page.set_content("""<label for="name">Name</label><input id="name">
+              <button onclick="document.querySelector('#result').textContent=document.querySelector('#name').value">Confirm</button>
+              <p id="result"></p><input type="file" id="upload">
+              <a download="sample.txt" href="data:text/plain,webaction-pilot">Download</a>""")
+              page.get_by_label("Name").fill("WebAction")
+              page.get_by_role("button", name="Confirm").click()
+              assert page.locator("#result").inner_text() == "WebAction"
+              report["fill_and_click"] = True
+              with page.expect_download() as event:
+                  page.get_by_role("link", name="Download").click()
+              path = out / "sample.txt"
+              event.value.save_as(path)
+              assert path.read_bytes() == b"webaction-pilot"
+              report["download_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+              page.locator("#upload").set_input_files(path)
+              assert page.locator("#upload").evaluate("(el) => el.files[0].name") == "sample.txt"
+              report["local_file_selection"] = True
+              page.screenshot(path=str(out / "local.png"))
+              response = page.goto("https://example.com/", wait_until="domcontentloaded", timeout=20000)
+              assert response and response.ok and page.get_by_role("heading", name="Example Domain").is_visible()
+              report["public_readonly"] = {"status": response.status, "url": page.url, "title": page.title()}
+              page.screenshot(path=str(out / "public.png"))
+              browser.close()
+          (out / "report.json").write_text(json.dumps(report, indent=2))
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Save evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webaction-pilot-evidence
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
