@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'tools/webaction/groq_real_cycle.py'
+      - 'tools/webaction/groq_artdiscovery_review.py'
       - '.github/workflows/webaction-groq-real-cycle.yml'
   push:
     branches: [main]
     paths:
       - 'requests/webaction-groq/real-cycle-20261204-001.json'
+      - 'requests/webaction-groq/artdiscovery-review-20261204-001.json'
 permissions:
   contents: read
 concurrency:
@@ -24,9 +26,13 @@ jobs:
           persist-credentials: false
       - run: python tools/webaction/groq_supervisor.py
       - run: python tools/webaction/groq_real_cycle.py --self-test
+      - run: python tools/webaction/groq_artdiscovery_review.py --self-test
   live:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository == 'GGIANLUCAA/Tra-le-pagine-'
     needs: policy
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -38,33 +44,53 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - name: Validate explicit single-cycle request
+        id: request
         run: |
           python - <<'PY'
           import json, os, subprocess
           from pathlib import Path
           event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
-          p="requests/webaction-groq/real-cycle-20261204-001.json"
+          prefix="requests/webaction-groq/"
           before,after=event["before"],event["after"]
           assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()==after
           assert subprocess.check_output(["git","rev-list","--parents","-n","1",after],text=True).split()==[after,before]
-          assert subprocess.check_output(["git","diff","--no-renames","--name-status",before,after],text=True).strip()=="A\t"+p
+          diff=subprocess.check_output(["git","diff","--no-renames","--name-status",before,after],text=True).strip()
+          choices={
+            "A\t"+prefix+"real-cycle-20261204-001.json":("browser",{"version":1,"purpose":"public_readonly_cycle","max_inference_calls":2,"targets":["iana","met"]}),
+            "A\t"+prefix+"artdiscovery-review-20261204-001.json":("review",{"version":1,"purpose":"artdiscovery_report_review","max_inference_calls":2,"run_id":47302370592})
+          }
+          assert diff in choices
+          mode,expected=choices[diff]
+          p=diff.split("\t")[1]
           f=Path(p)
           assert f.is_file() and not f.is_symlink() and f.stat().st_size<2048
-          assert json.loads(f.read_text())=={"version":1,"purpose":"public_readonly_cycle","max_inference_calls":2,"targets":["iana","met"]}
+          assert json.loads(f.read_text())==expected
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("mode="+mode,file=out)
           PY
       - name: Install existing WebAction browser
+        if: steps.request.outputs.mode == 'browser'
         run: |
           python -m pip install playwright==1.56.0 'Pillow>=12,<13'
           python -m playwright install --with-deps chromium
       - name: Run bounded live decision cycle
+        if: steps.request.outputs.mode == 'browser'
         env:
           GROQ_API_KEY: ${{ secrets.Groqagent }}
         run: python tools/webaction/groq_real_cycle.py --live
+      - name: Review actual ArtDiscovery checkpoint
+        if: steps.request.outputs.mode == 'review'
+        env:
+          GROQ_API_KEY: ${{ secrets.Groqagent }}
+          GH_REVIEW_TOKEN: ${{ github.token }}
+        run: python tools/webaction/groq_artdiscovery_review.py --live
       - name: Save decision receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: groq-real-cycle
-          path: evidence/groq-real-cycle.json
+          path: |
+            evidence/groq-real-cycle.json
+            evidence/groq-artdiscovery-review.json
           retention-days: 7
           if-no-files-found: warn
