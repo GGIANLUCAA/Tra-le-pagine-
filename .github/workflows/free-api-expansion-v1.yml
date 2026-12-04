@@ -1,0 +1,23 @@
+name: Universal API Engine - anonymous expansion
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-expansion-v1.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/free_api_engine/expansion_probe.py --self-test
+      - run: python tools/free_api_engine/expansion_probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KEYLESS_EXPANSION_REPORT
+          path: keyless-expansion-report.json
+          retention-days: 7
