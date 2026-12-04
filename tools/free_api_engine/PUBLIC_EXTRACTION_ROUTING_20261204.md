@@ -1,4 +1,4 @@
-# Public extraction routing — verified 2026-12-04
+# Public extraction routing — updated 2026-12-05
 
 Status is based on actual GitHub runs, not on the mere existence of a provider API.
 
@@ -15,6 +15,9 @@ Status is based on actual GitHub runs, not on the mere existence of a provider A
 | TikTok Display | HOLD authorization; oEmbed markup only | 47351807721 |
 | eBay Browse | HOLD keyset aliases not configured | 47434395687 |
 | Made-in-China, Subito, Gumtree, TrovoCamper | individual page Product/Offer schema candidates verified | 47434395687 |
+| CamperOnLine, Marktplaats | PAGE_CORROBORATED_CANDIDATE | 47446443854, 47446699269 |
+| Kleinanzeigen | PAGE_CORROBORATED_CANDIDATE, explicit EUR and visible price agreement; photos not yet isolated | 47446699269 |
+| Camperusati.eu | public detail readable, price extraction pending | 47446443854 |
 | Amazon | detail content present; structured price association not yet verified | 47434395687 |
 | AliExpress, Vinted | list extraction succeeded earlier, individual detail not verified | 47434395687 |
 
@@ -28,3 +31,6 @@ Prefer an approved platform API or a documented public feed, then reviewed publi
 - Do not retry explicit blocks or add paid services, recurring schedules or production integrations without separate authorization.
 
 Evidence: evidence/official-item-pilot-20261204.json and previous dated social/market evidence files. One-shot workflow: .github/workflows/free-api-official-item-pilot.yml.
+
+## Commercial adapter update — 2026-12-05
+`product_schema.py` and `product_page.py` passed offline checks. Run 47437604218 returned 10/14 structured offer candidates (79 image references); run 47446443854 corroborated 5/7 page identities; run 47446699269 returned 5/5 page-corroborated candidates, including the first Kleinanzeigen EUR price. These are sample-level results, not site-wide coverage or verified sale conditions. Keep review_required and sale_conditions_verified=false. Evidence: evidence/product-page-acceptance-20261205.json. No production deployment.
