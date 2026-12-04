@@ -32,9 +32,9 @@ def entries(report,preview_dir, *, discovery=False):
         score=row.get("aesthetic_raw")
         if not isinstance(score,(int,float)) or not math.isfinite(score): continue
         tags=sorted(set(row.get("subject_tags",[])+row.get("mood_tags",[])))
-        discovery=sorted({q["genre"] for q in row.get("discovery_queries",[]) if "genre" in q})
+        discovery_genres=sorted({q["genre"] for q in row.get("discovery_queries",[]) if "genre" in q})
         corroborated = row.get("corroborated_genres", editorial.corroborated_genres(row))
-        yield dict(row,tags=tags,discovery=discovery,corroborated=corroborated)
+        yield dict(row,tags=tags,discovery=discovery_genres,corroborated=corroborated)
 def render(report,preview_dir,out, reviews=None, *, approved_only=False, discovery=False):
     import os
     reviews = reviews or {}
@@ -78,8 +78,8 @@ def render(report,preview_dir,out, reviews=None, *, approved_only=False, discove
             except ValueError:
                 valid = False
             if valid:
-                links.append(f\'<li>{esc(r.get("title"))} · {esc(r.get("source"))} · <a href="{esc(source)}" rel="noopener noreferrer">Visualizza alla fonte</a></li>\')
-        page = page.replace("</html>", f\'<section><h2>Opere da esplorare alla fonte ({len(links)})</h2><p>Nessun download o riutilizzo autorizzato da questo elenco.</p><ul>{"".join(links)}</ul></section></html>\')
+                links.append(f'<li>{esc(r.get("title"))} · {esc(r.get("source"))} · <a href="{esc(source)}" rel="noopener noreferrer">Visualizza alla fonte</a></li>')
+        page = page.replace("</html>", f'<section><h2>Opere da esplorare alla fonte ({len(links)})</h2><p>Nessun download o riutilizzo autorizzato da questo elenco.</p><ul>{"".join(links)}</ul></section></html>')
     tmp = out.with_suffix(".tmp")
     tmp.write_text(page,encoding="utf-8")
     tmp.replace(out)
