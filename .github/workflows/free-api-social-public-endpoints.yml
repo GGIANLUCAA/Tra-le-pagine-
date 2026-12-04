@@ -1,0 +1,70 @@
+name: Public social API benchmark
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-social-public-endpoints.yml']
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public endpoints without credentials
+        shell: bash
+        run: |
+          python -u - <<'PY'
+          import urllib.request as u, urllib.parse as p, urllib.error as e
+          import json, time, concurrent.futures, xml.etree.ElementTree as ET, re, html
+          def query(base, **params):
+              return base+"?"+p.urlencode(params)
+          cases=[
+            ("YouTube RSS NASA","rss",query("https://www.youtube.com/feeds/videos.xml",channel_id="UCLA_DiR1FfKNvjuUpBHmylQ")),
+            ("YouTube oEmbed","embed",query("https://www.youtube.com/oembed",url="https://www.youtube.com/watch?v=Lbnb_HZP9io",format="json")),
+            ("TikTok creator NASA","embed",query("https://www.tiktok.com/oembed",url="https://www.tiktok.com/@nasa")),
+            ("TikTok video doc example","embed",query("https://www.tiktok.com/oembed",url="https://www.tiktok.com/@scout2015/video/6718335390845095173")),
+            ("Facebook public reel","embed",query("https://graph.facebook.com/v27.0/oembed_video",url="https://www.facebook.com/reel/2083312795719758",omitscript="true")),
+            ("Instagram museum post","embed",query("https://graph.facebook.com/v27.0/instagram_oembed",url="https://www.instagram.com/p/BvPAOLoHY4u/",omitscript="true")),
+            ("X public post","embed",query("https://publish.twitter.com/oembed",url="https://twitter.com/XEng/status/1800959499932496139",omit_script="true")),
+            ("Bluesky public feed","bsky",query("https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed",actor="bsky.app",limit=10)),
+            ("Mastodon public timeline","mastodon",query("https://mastodon.social/api/v1/timelines/public",limit=5,local="true")),
+          ]
+          def check(case):
+              name,kind,url=case
+              t=time.monotonic(); row=dict(name=name,kind=kind,url=url)
+              try:
+                  req=u.Request(url,headers={"User-Agent":"PublicEndpointPilot/1.0","Accept":"application/json,application/atom+xml;q=0.9,*/*;q=0.1"})
+                  with u.urlopen(req,timeout=12) as res:
+                      raw=res.read(1000001);row.update(http=res.status,bytes=len(raw),content_type=res.headers.get("Content-Type"),final_url=res.geturl())
+                  if len(raw)>1000000: raise ValueError("response cap")
+                  if kind=="rss":
+                      root=ET.fromstring(raw); ns={"a":"http://www.w3.org/2005/Atom","yt":"http://www.youtube.com/xml/schemas/2015"}
+                      entries=root.findall("a:entry",ns)
+                      row.update(count=len(entries),status="DATA_OK" if entries else "EMPTY",samples=[dict(title=x.findtext("a:title",namespaces=ns),id=x.findtext("yt:videoId",namespaces=ns)) for x in entries[:2]])
+                  else:
+                      d=json.loads(raw)
+                      if kind=="embed":
+                          markup=d.get("html") or ""; txt=html.unescape(re.sub(r"<[^>]+>"," ",markup)); txt=" ".join(txt.split())
+                          row.update(status="EMBED_OK" if markup else "NO_EMBED",keys=sorted(d.keys()),title=d.get("title"),provider=d.get("provider_name"),embed_chars=len(markup),text_chars=len(txt),thumbnail_present=bool(d.get("thumbnail_url")),text_sample=txt[:180],error=d.get("error"))
+                      elif kind=="bsky":
+                          posts=[x["post"] for x in d.get("feed",[]) if x.get("post",{}).get("record",{}).get("text")]
+                          row.update(status="DATA_OK" if posts else "EMPTY",count=len(posts),metrics=list(k for k in ("likeCount","replyCount","repostCount","quoteCount") if posts and k in posts[0]),sample_lengths=[len(x["record"]["text"]) for x in posts[:3]],cursor_present=bool(d.get("cursor")))
+                      else:
+                          posts=[x for x in d if isinstance(x,dict) and x.get("content")] if isinstance(d,list) else []
+                          row.update(status="DATA_OK" if posts else "EMPTY",count=len(posts),metrics=list(k for k in ("favourites_count","reblogs_count","replies_count") if posts and k in posts[0]))
+              except e.HTTPError as ex:
+                  row.update(status="HTTP_ERROR",http=ex.code,reason=str(ex),retry_after=ex.headers.get("Retry-After"))
+                  try:
+                      d=json.loads(ex.read(3000));row["error"]=d.get("error") if isinstance(d,dict) else None
+                  except Exception: pass
+              except Exception as ex:
+                  row.update(status="ERROR",reason=str(ex)[:250])
+              row["ms"]=round((time.monotonic()-t)*1000)
+              print("SOCIAL_ENDPOINT "+json.dumps(row,ensure_ascii=True),flush=True)
+              return row
+          start=time.monotonic()
+          # Distinct documented endpoints, bounded requests, no retry or challenge bypass.
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              rows=list(pool.map(check,cases))
+          print("SOCIAL_TOTAL",json.dumps(dict(cases=len(rows),seconds=round(time.monotonic()-start,3))))
+          PY
