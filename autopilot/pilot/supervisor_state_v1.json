@@ -1765,5 +1765,48 @@
       "scope": "Read-only reconciliation; no merge or deployment",
       "previous_blob_sha": "62932f6a874d8a110e8776a566c95ab842984a48"
     }
+  },
+  "repaired_cinema_reserve_20261204": {
+    "state": "TWO_EXISTING_NATIVE_PRIVATE_NO_MATCH_REVIEW_ONLY",
+    "repair_run": 47318674380,
+    "items": [
+      {
+        "work": "The Reverse of a Framed Painting — Cornelius Norbertus Gijsbrechts",
+        "sha256": "c0aea53adc1af0ae6d9075756d9cef7ca32915ba4e38c7b16fe2ae48d3444e69",
+        "bytes": 49330747,
+        "repair_artifact": 15831923818,
+        "scan_run": 47351064898,
+        "scan_job": 145103319345,
+        "scan_artifact": 15849857496,
+        "scan": "PRIVATE_SCAN_NO_MATCH",
+        "local_exact_sha_verified": true,
+        "local_full_decode": true,
+        "visual_samples": 10,
+        "cover_sha256": "8ebab1424ef2b7e4955d5641f5ad47d81f4ff5d19d8a90cff85ef952e35c9dac",
+        "duration": 29,
+        "resolution": "1080x1920",
+        "music": "Cylinder Two — Chris Zabriskie CC BY 4.0",
+        "lufs": -17.32,
+        "peak": -3.72,
+        "editorial_observation": "Actual sampled frames show recognizable original trompe-l'oeil and slow camera movement; small titles, no date in original cover, no stronger narrative payoff verified. Legacy caption credits obsolete music; correct before release.",
+        "remaining": "Final full listening of replacement music, continuous editorial review, correct caption and cover date if required, final manifest and explicit authorization."
+      },
+      {
+        "work": "Monkeys as Judges of Art — Gabriel von Max",
+        "sha256": "bc46932fcfd8f739ca1cb0c4c37e945ce4b07a4450e35cf90083b11f7f7c7196",
+        "bytes": 150545424,
+        "repair_artifact": 15832771584,
+        "scan_run": 47351550661,
+        "scan_job": 145105019335,
+        "scan_artifact": 15850391792,
+        "scan": "PRIVATE_SCAN_NO_MATCH",
+        "music": "Reflections — Alexander Nakarada CC BY 4.0",
+        "remaining": "Retrieve existing exact repair artifact for editorial review, verify replacement audio, cover, caption, final manifest and authorization; no duplicate scan."
+      }
+    ],
+    "release_eligible_count": 0,
+    "new_meta_writes": 0,
+    "additional_paid_calls": 0,
+    "limitations": "Existing scan jobs made private draft writes in their own cycles. No new social write or scheduling in this cycle. Daumier private transfer bridge remains unverified; Vibert already staged, not editorially cleared."
   }
 }
