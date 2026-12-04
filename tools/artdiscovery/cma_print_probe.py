@@ -1,5 +1,9 @@
 """Cleveland official print JPEG pilot, independent of Met originals and HF."""
 import json
+import hashlib
+import os
+import tempfile
+from pathlib import Path
 import re
 import time
 from urllib.parse import urlsplit
@@ -40,7 +44,36 @@ def download(url,cap):
             raise ValueError("byte cap")
         return data
 
-def probe(search=pilot.api,fetch=download,delay=time.sleep):
+def retain_print(directory, row, data, meta):
+    """Retain verified bytes locally, without overwriting an existing asset."""
+    directory = Path(directory).resolve()
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    name = meta["sha256"] + ".jpg"
+    path = directory / name
+    if hashlib.sha256(data).hexdigest() != meta["sha256"] or len(data) != meta["bytes"]:
+        raise ValueError("unverified local bytes")
+    if path.is_symlink():
+        raise ValueError("unexpected symlink")
+    if not path.exists():
+        with tempfile.NamedTemporaryFile(dir=directory, delete=False) as handle:
+            tmp = Path(handle.name)
+            handle.write(data)
+        try:
+            # Atomically install without overwriting an existing key.
+            try:
+                os.link(tmp, path)
+            except FileExistsError:
+                pass
+        finally:
+            tmp.unlink(missing_ok=True)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != meta["bytes"]:
+        raise ValueError("local print length mismatch")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != meta["sha256"]:
+        raise ValueError("local print digest mismatch")
+    return {"local_file": name, "local_verified": True}
+
+
+def probe(search=pilot.api,fetch=download,delay=time.sleep, *, directory=None):
     rows={}
     errors=[]
     for term in ("woman","children","landscape"):
@@ -68,7 +101,8 @@ def probe(search=pilot.api,fetch=download,delay=time.sleep):
                 raise ValueError("byte cap")
             total+=len(data)
             meta=verify(data)
-            receipts.append({**r,**meta,"status":"PRINT_JPEG_VERIFIED"})
+            retained = retain_print(directory, r, data, meta) if directory is not None else {}
+            receipts.append({**r,**meta,**retained,"status":"PRINT_JPEG_VERIFIED"})
         except (HTTPError,URLError,ValueError,OSError) as exc:
             receipts.append({"id":r["id"],"status":"HOLD" if getattr(exc,"code",None) in (403,429) else "ERROR","http":getattr(exc,"code",None),"error":type(exc).__name__})
             if getattr(exc,"code",None) in (403,429):
@@ -78,7 +112,21 @@ def probe(search=pilot.api,fetch=download,delay=time.sleep):
     return {"eligible":len(rows),"verified":len(good),"distinct":len({r["sha256"] for r in good}),"source_bytes":total,"cloud_written":0,"original_tiff_verified":0,"receipts":receipts,"errors":errors}
 
 if __name__=="__main__":
-    result=probe()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--directory", type=Path, help="Persistent private local print directory")
+    parser.add_argument("--out", type=Path, help="Private JSON receipt path")
+    args = parser.parse_args()
+    if any(p and p.resolve().is_relative_to(Path(__file__).resolve().parents[2])
+           for p in (args.directory, args.out)):
+        parser.error("image bytes and receipts must remain outside the repository")
+    result=probe(directory=args.directory)
+    if args.out:
+        args.out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.out.parent, delete=False) as handle:
+            tmp = Path(handle.name)
+            json.dump(result, handle, ensure_ascii=False, indent=2)
+        tmp.replace(args.out)
     print("CMA_PRINT_PROBE",json.dumps(result,ensure_ascii=False))
     if not result["distinct"]:
         raise SystemExit(2)
