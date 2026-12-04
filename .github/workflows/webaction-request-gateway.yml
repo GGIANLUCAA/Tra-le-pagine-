@@ -78,6 +78,34 @@ jobs:
               else:
                   raise AssertionError("existing request modification accepted")
           PY
+      - name: Verify image validation and rejection policy
+        run: |
+          PYTHONPATH=tools/webaction python - <<'PY'
+          from io import BytesIO
+          from PIL import Image
+          from acquire import checked_url, inspect_image
+          good = {"isPublicDomain": True, "primaryImage": "https://images.metmuseum.org/CRDImages/ep/original/test.jpg"}
+          assert checked_url(good) == good["primaryImage"]
+          for patch in ({"isPublicDomain": False}, {"primaryImage":"https://example.com/test.jpg"}, {"primaryImage":"https://images.metmuseum.org/CRDImages/../test.jpg"}):
+              try:
+                  checked_url(good | patch)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("invalid URL or rights accepted")
+          image = BytesIO()
+          Image.new("RGB", (900, 1000)).save(image, format="JPEG")
+          assert inspect_image(image.getvalue())["height"] == 1000
+          for size in ((10,10),):
+              image = BytesIO()
+              Image.new("RGB", size).save(image, format="JPEG")
+              try:
+                  inspect_image(image.getvalue())
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("undersized image accepted")
+          PY
       - name: Execute reviewed request
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
