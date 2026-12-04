@@ -17,7 +17,7 @@ Status is based on actual GitHub runs, not on the mere existence of a provider A
 | Made-in-China, Subito, Gumtree, TrovoCamper | individual page Product/Offer schema candidates verified | 47434395687 |
 | CamperOnLine, Marktplaats | PAGE_CORROBORATED_CANDIDATE | 47446443854, 47446699269 |
 | Kleinanzeigen | PAGE_CORROBORATED_CANDIDATE, explicit EUR and visible price agreement, negotiable price and 20 listing photo URLs demonstrated | 47446699269, 47448773260 |
-| Camperusati.eu | public detail readable, price extraction pending | 47446443854 |
+| Camperusati.eu | TEMPLATE_CORROBORATED_CANDIDATE, two agreeing EUR price cells and matching photo ID; no canonical identity | 47450498860 |
 | Amazon | detail content present; structured price association not yet verified | 47434395687 |
 | AliExpress, Vinted | list extraction succeeded earlier, individual detail not verified | 47434395687 |
 
@@ -34,3 +34,5 @@ Evidence: evidence/official-item-pilot-20261204.json and previous dated social/m
 
 ## Commercial adapter update — 2026-12-05
 `product_schema.py` and `product_page.py` passed offline checks. Run 47437604218 returned 10/14 structured offer candidates (79 image references); run 47446443854 corroborated 5/7 page identities; run 47446699269 returned 5/5 page-corroborated candidates, including the first Kleinanzeigen EUR price. These are sample-level results, not site-wide coverage or verified sale conditions. Keep review_required and sale_conditions_verified=false. Evidence: evidence/product-page-acceptance-20261205.json. No production deployment.
+
+Legacy nested-table parser correction passed offline tests and one live sample (47450498860). Kleinanzeigen negotiable EUR price and 20 image URLs passed 47448773260. Neither test establishes broad coverage or final sale conditions.
