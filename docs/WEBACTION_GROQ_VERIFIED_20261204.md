@@ -10,3 +10,11 @@ Run: https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/47324507467
 Transport documentation: https://console.groq.com/docs/quickstart
 
 For reuse: validate structured inputs and outputs, independently enforce permissions and budgets, stop on access denial and quota exhaustion. The pilot has only synthetic cases; do not treat it as validation of arbitrary project states. Next gate: bounded real checkpoint decision, then allowlisted execution and verified receipt, without modifying existing project engines or introducing recurring work. No authenticated ChatGPT session, chat-reading or message injection has been demonstrated. PR #422 local fallback is still open and conflicts with updated workflow; do not merge without reconciliation.
+
+## Real decision-to-execution gate — PASSED (04 Dec 2026)
+
+PR #424 merged as ee761a5246a9ae316bf3ba302b7c1e9ed6c2007f. Explicit one-shot request commit 7b93ac5169fe51cea8e2bf96e3a6c74fefdd87da. Run 47325228270: policy and live success, five offline cycle tests passed. IANA HTTP 200 -> Groq CHECK_MET (155 ms, 225 tokens) -> existing Playwright MET metadata HTTP 200, object 436535 -> Groq STOP (211 ms, 217 tokens). Two actual inference requests, 442 total tokens; live script step about 4.92 seconds excluding runner setup/browser installation. The reported last response quota was 998 requests and 7471 tokens remaining (snapshot only). Instructions in Italian are deterministic renderings of model-selected allowed actions, not unrestricted generated commands. The browser subprocess does not inherit Groq credentials. No images downloaded, publications, chat messages, recurring tasks or production-engine changes. Artifact 15835208329, ZIP sha256:ba97afb514c4f525468034510a4f25e3f526fdd39dc89207bd71ad2ec774f576.
+
+Evidence: https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/47325228270
+
+Next gate: verified structured checkpoint from a specific project, reviewed allowlisted action and validated actual resulting state. Do not equate this narrow two-probe test with general project autonomy or the ability to read/write existing ChatGPT conversations. No new schedule or automatic chat-control mechanism.
