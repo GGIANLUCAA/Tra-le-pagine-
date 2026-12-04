@@ -46,6 +46,35 @@ class CmaPrintTests(unittest.TestCase):
             self.assertEqual(third["verified"],0)
             self.assertEqual(path.read_bytes(),b"corrupted")
 
+    def test_catalog_retention_skips_verified_prior_and_corrupt_file(self):
+        from cma_print_probe import acquire_catalog_prints
+        from pathlib import Path
+        import tempfile
+        raw_record = record()
+        c = candidate(raw_record)
+        row = {**c, "source": "CMA", "download_allowed": True,
+               "analysis_status": "VISUAL_V2_UNCALIBRATED", "museum_print_candidate": raw_record}
+        b=io.BytesIO()
+        Image.new("RGB",(32,24),"blue").save(b,"JPEG")
+        calls=[]
+        def fetch(url,cap):
+            calls.append(url)
+            return b.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            kwargs={"fetch":fetch,"delay":lambda _:None}
+            first=acquire_catalog_prints({"records":[row,row]},root/"prints",root/"ledger.json",**kwargs)
+            self.assertEqual(first["new_local_receipts"],1)
+            second=acquire_catalog_prints({"records":[row]},root/"prints",root/"ledger.json",**kwargs)
+            self.assertEqual(second["reused"],1)
+            self.assertEqual(len(calls),1)
+            p=next((root/"prints").glob("*.jpg"))
+            p.write_bytes(b"bad")
+            third=acquire_catalog_prints({"records":[row]},root/"prints",root/"ledger.json",**kwargs)
+            self.assertEqual(third["receipts"][0]["status"],"LOCAL_INTEGRITY_HOLD")
+            self.assertEqual(len(calls),1)
+            self.assertEqual(p.read_bytes(),b"bad")
+
     def test_rate_limit_stops(self):
         from urllib.error import HTTPError
         calls=[]
