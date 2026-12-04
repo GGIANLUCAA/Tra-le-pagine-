@@ -30,7 +30,7 @@ jobs:
           # Museum's CC0 search and IIIF API; no generation or credential.
           for artist in ['Mary Cassatt','Edouard Manet','Berthe Morisot','Gustave Caillebotte']:
               try:
-                  params={'q':artist,'query[term][is_public_domain]':'true','limit':40,'fields':'id,title,artist_title,image_id,is_public_domain,artwork_type_title,medium_display'}
+                  params={'query[bool][must][0][match_phrase][artist_title]':artist,'query[bool][filter][0][term][is_public_domain]':'true','limit':40,'fields':'id,title,artist_title,image_id,is_public_domain,artwork_type_title,medium_display'}
                   response=json.loads(get('https://api.artic.edu/api/v1/artworks/search?'+urllib.parse.urlencode(params),3000000))
                   rows=response['data']
               except Exception as e:
@@ -41,18 +41,20 @@ jobs:
                   oid=d.get('id');title=d.get('title','')
                   if not isinstance(oid,int) or oid in seen:continue
                   try:
-                      assert d.get('artist_title','').replace('É','E')==artist
-                      assert d.get('is_public_domain') is True
-                      assert d.get('artwork_type_title') in ('Painting','Pastel') or 'pastel' in d.get('medium_display','').lower()
-                      iid=d['image_id'];assert re.fullmatch(r'[a-zA-Z0-9-]+',iid)
+                      d=json.loads(get('https://api.artic.edu/api/v1/artworks/'+str(oid)+'?fields=id,title,artist_title,image_id,is_public_domain,artwork_type_title,medium_display',1000000))['data']
+                      title=d['title']
+                      assert (d.get('artist_title') or '').replace('É','E')==artist, 'ARTIST_MISMATCH'
+                      assert d.get('is_public_domain') is True, 'RIGHTS_NOT_CONFIRMED'
+                      assert d.get('artwork_type_title') in ('Painting','Pastel') or 'pastel' in (d.get('medium_display') or '').lower(), 'MEDIUM_MISMATCH'
+                      iid=d['image_id'];assert isinstance(iid,str) and re.fullmatch(r'[a-zA-Z0-9-]+',iid), 'NO_IMAGE'
                       url='https://www.artic.edu/iiif/2/'+iid+'/full/3000,/0/default.jpg'
-                      b=get(url,40000000);im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
+                      b=get(url,40000000);im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000, 'IMAGE_TOO_SMALL'
                       (root/(str(oid)+'.jpg')).write_bytes(b)
                       records.append({'id':oid,'title':title,'artist':artist,'source_url':'https://www.artic.edu/artworks/'+str(oid),'image_url':url,'medium':d.get('medium_display'),'rights':'Art Institute of Chicago CC0 public domain','sha256':hashlib.sha256(b).hexdigest(),'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING','museum':'AIC'})
                       seen.add(oid);count+=1
                       print('SOURCE_BYTES_VERIFIED',oid,artist,title)
                   except Exception as e:
-                      print('SOURCE_HOLD',oid,type(e).__name__)
+                      print('SOURCE_HOLD',oid,type(e).__name__,str(e) if isinstance(e,AssertionError) else '')
                   time.sleep(0.3)
           (root/'INDEX.json').write_text(json.dumps(records,indent=2))
           if records:
