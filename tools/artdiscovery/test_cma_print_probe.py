@@ -75,6 +75,36 @@ class CmaPrintTests(unittest.TestCase):
             self.assertEqual(len(calls),1)
             self.assertEqual(p.read_bytes(),b"bad")
 
+    def test_prioritize_exact_review_and_owner_selection(self):
+        from cma_print_probe import acquire_catalog_prints
+        from pathlib import Path
+        import tempfile
+        rows=[]
+        for n in range(1,7):
+            rec=record(n)
+            rows.append({**candidate(rec), "source":"CMA", "download_allowed":True,
+                "analysis_status":"VISUAL_V2_UNCALIBRATED", "museum_print_candidate":rec,
+                "preview_sha256":str(n)*64, "aesthetic_raw":n,
+                "owner_priority":n==2})
+        reviews={
+            "cma:1":{"decision":"approved","artistic_rating":5,"reviewer":"fixture","preview_sha256":"1"*64},
+            "cma:6":{"decision":"rejected","artistic_rating":1,"reviewer":"fixture","preview_sha256":"6"*64},
+            "cma:5":{"decision":"rejected","artistic_rating":1,"reviewer":"fixture","preview_sha256":"0"*64},
+        }
+        calls=[]
+        data=io.BytesIO()
+        Image.new("RGB",(32,24),"blue").save(data,"JPEG")
+        def fetch(url,cap):
+            calls.append(url)
+            return data.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            result=acquire_catalog_prints({"records":rows},root/"prints",root/"ledger.json",
+                fetch=fetch,delay=lambda _:None,max_items=3,reviews=reviews)
+            self.assertEqual(result["new_local_receipts"],3)
+            self.assertEqual([x["id"] for x in result["receipts"]],["cma:1","cma:2","cma:5"])
+            self.assertEqual(calls,[rows[i]["image_url"] for i in (0,1,4)])
+
     def test_rate_limit_stops(self):
         from urllib.error import HTTPError
         calls=[]
