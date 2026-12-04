@@ -75,6 +75,30 @@ def decide():
     usage = body.get("usage") or {}
     return {"status":"PASSED" if all(r["pass"] for r in rows) else "HOLD_DECISION_QUALITY","model":MODEL,"api_calls":1,"latency_ms":round((time.monotonic()-start)*1000),"tokens":{k:v for k,v in usage.items() if k in ("prompt_tokens","completion_tokens","total_tokens") and type(v) is int},"quota":quota,"decisions":rows}
 
+def http_diagnostic(exc):
+    # Never log raw response text, credentials, or arbitrary server fields.
+    result = {"status": "HOLD_HTTP", "http_status": exc.code, "api_calls": 1}
+    allowed_codes = {"model_permission_blocked_org", "model_permission_blocked_project",
+                     "invalid_api_key", "rate_limit_exceeded", "spend_limit_exceeded"}
+    allowed_types = {"permissions_error", "invalid_request_error", "authentication_error",
+                     "rate_limit_error", "server_error"}
+    try:
+        error = json.loads(exc.read(65536)).get("error", {})
+        if isinstance(error, dict):
+            if error.get("code") in allowed_codes:
+                result["provider_code"] = error["code"]
+            if error.get("type") in allowed_types:
+                result["provider_type"] = error["type"]
+    except Exception:
+        pass
+    if exc.code == 403:
+        result["next_step"] = "CHECK_GROQ_PERMISSIONS_NO_RETRY"
+    elif exc.code == 401:
+        result["next_step"] = "CHECK_SECRET_NO_RETRY"
+    elif exc.code == 429:
+        result["next_step"] = "CHECK_QUOTA_NO_RETRY"
+    return result
+
 def self_test():
     assert verify_reply({"decisions":[{"id":k,"action":v} for k,v in EXPECTED.items()]}) == EXPECTED
     for case in CASES:
@@ -95,7 +119,7 @@ def main():
     try:
         report = decide()
     except HTTPError as exc:
-        report = {"status":"HOLD_HTTP","http_status":exc.code,"api_calls":1}
+        report = http_diagnostic(exc)
     except Exception as exc:
         report = {"status":"HOLD","error_type":type(exc).__name__}
     out = Path("evidence")
