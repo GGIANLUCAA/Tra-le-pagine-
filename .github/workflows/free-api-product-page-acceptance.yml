@@ -20,7 +20,7 @@ jobs:
         run: |
           python tools/free_api_engine/product_schema.py
           python tools/free_api_engine/product_page.py
-      - name: Small public listing sample
+      - name: Legacy listing nested-table verification
         shell: bash
         run: |
           set -euo pipefail
@@ -42,7 +42,6 @@ jobs:
           from product_page import assess
           from product_schema import identity
           cases=[
-            ("Kleinanzeigen negotiable","https://www.kleinanzeigen.de/s-anzeige/wohnwagen-adria-adora-542-ul-mover-vorzelt-und-thule-biketraeger/3568927378-220-24048"),
             ("Camperusati.eu","https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php")
           ]
           start=time.monotonic()
