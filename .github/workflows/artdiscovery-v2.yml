@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   archive:
-    if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && !contains(github.event.head_commit.message, '[artdiscovery-scale]') && !contains(github.event.head_commit.message, '[artdiscovery-offline]') && !contains(github.event.head_commit.message, '[artdiscovery-source-probe]') && !contains(github.event.head_commit.message, '[artdiscovery-hf-probe]')
+    if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && !contains(github.event.head_commit.message, '[artdiscovery-scale]') && !contains(github.event.head_commit.message, '[artdiscovery-offline]') && !contains(github.event.head_commit.message, '[artdiscovery-source-probe]') && !contains(github.event.head_commit.message, '[artdiscovery-hf-probe]') && !contains(github.event.head_commit.message, '[artdiscovery-hf-prepare]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -387,3 +387,29 @@ jobs:
               print("HF_IDENTITY_HOLD",json.dumps({"stage":stage,"error":type(exc).__name__,"http":code,"cloud_written":0}))
               raise SystemExit(2)
           PY
+
+  hf_prepare:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && contains(github.event.head_commit.message, '[artdiscovery-hf-prepare]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artdiscovery
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow
+      - name: Verify preparation logic
+        run: python -m unittest discover -s tools/artdiscovery -p 'test_hf_pilot_prepare.py' -v
+      - name: Prepare and verify local originals only
+        run: python tools/artdiscovery/hf_pilot_prepare.py --out /tmp/artdiscovery/hf-local-pilot.json
+      - name: Retain only metadata receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artdiscovery-hf-local-pilot
+          path: /tmp/artdiscovery/hf-local-pilot.json
+          if-no-files-found: warn
+          retention-days: 7
