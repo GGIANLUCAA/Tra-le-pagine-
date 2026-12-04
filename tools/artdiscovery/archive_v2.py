@@ -49,6 +49,59 @@ def commons(term,page,limit):
     yield from commons_rows(doc)
 
 
+ELDERLY_WOMEN_CATEGORY = "Category:Portrait paintings of old women"
+ELDERLY_WOMEN_GENRE = "donne_anziane"
+
+
+def collect_elderly_women_page(catalog):
+    """Enumerate one direct category page; commit its cursor only after ingestion."""
+    from urllib.parse import quote
+    key = ELDERLY_WOMEN_CATEGORY
+    catalog.db.execute("CREATE TABLE IF NOT EXISTS collection_cursors(name TEXT PRIMARY KEY, token TEXT, done INTEGER NOT NULL)")
+    state = catalog.db.execute("SELECT token,done FROM collection_cursors WHERE name=?", (key,)).fetchone()
+    if state and state[1]:
+        return
+    params = {
+        "action": "query", "format": "json", "formatversion": 2,
+        "generator": "categorymembers", "gcmtitle": key, "gcmnamespace": 6,
+        "gcmtype": "file", "gcmlimit": 10, "prop": "imageinfo",
+        "iiprop": "url|mime|extmetadata", "iiurlwidth": 960,
+        "iiextmetadatafilter": "Artist|DateTimeOriginal|LicenseShortName|LicenseUrl|Copyrighted|Restrictions",
+        "maxlag": 5,
+    }
+    if state and state[0]:
+        params.update(json.loads(state[0]))
+    doc = pilot.api("https://commons.wikimedia.org/w/api.php", params)
+    if doc.get("error"):
+        raise ValueError("Commons category API: " + str(doc["error"].get("code", "unknown")))
+    pages = doc.get("query", {}).get("pages", [])
+    if not isinstance(pages, list) or not pages:
+        raise ValueError("Commons category returned no file pages")
+    cursor = doc.get("continue")
+    if cursor is not None:
+        if (not isinstance(cursor, dict) or set(cursor) != {"continue", "gcmcontinue"}
+                or any(not isinstance(v, str) or not v or len(v) > 4000 for v in cursor.values())
+                or (state and state[0] and cursor == json.loads(state[0]))):
+            raise ValueError("invalid or repeated Commons category continuation")
+    rows = {r["id"]: r for r in commons_rows(doc)}
+    for page in pages:
+        title, pageid = page.get("title"), page.get("pageid")
+        if not isinstance(title, str) or not title.startswith("File:") or type(pageid) is not int:
+            raise ValueError("unexpected non-file Commons category member")
+        rid = "commons:" + str(pageid)
+        row = rows.get(rid)
+        if row is None:
+            row = {"id": rid, "title": title.removeprefix("File:"), "source": "COMMONS",
+                   "source_url": "https://commons.wikimedia.org/wiki/" + quote(title.replace(" ", "_")),
+                   "image_url": None, "download_allowed": False, "rights_evidence": None}
+        row.update(discovery_queries=[{"genre": ELDERLY_WOMEN_GENRE, "term": key}],
+                   analysis_status="NOT_RUN", publication_status="HOLD")
+        catalog.ingest([row])
+    catalog.db.execute("INSERT INTO collection_cursors VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET token=excluded.token,done=excluded.done",
+                       (key, json.dumps(cursor) if cursor else None, int(cursor is None)))
+    catalog.db.commit()
+
+
 def commons_exact(titles):
     """Resolve specific Commons filenames using the same rights parser as search."""
     if not isinstance(titles,(list,tuple)) or not 1<=len(titles)<=5:
@@ -280,6 +333,16 @@ def collect_resume(catalog, genres, sources, limit):
     errors=[]
     consecutive_failures = defaultdict(int)
     blocked = set()
+    if ELDERLY_WOMEN_GENRE in genres and "commons" in sources:
+        try:
+            collect_elderly_women_page(catalog)
+        except (ValueError, KeyError, OSError) as exc:
+            errors.append({"source": "commons", "genre": ELDERLY_WOMEN_GENRE,
+                           "term": ELDERLY_WOMEN_CATEGORY, "error": str(exc)})
+            # Isolate a failing source for this round instead of immediately retrying.
+            blocked.add("commons")
+        finally:
+            time.sleep(1)
     for genre in genres:
         for term in pilot.GENRES[genre]:
             for name in sources:
