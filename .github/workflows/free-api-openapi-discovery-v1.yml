@@ -9,6 +9,7 @@ jobs:
   discover:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    # Index cap raised only for fixed directory URL; one new controlled attempt.
     if: github.run_attempt == 1
     steps:
       - uses: actions/checkout@v4
