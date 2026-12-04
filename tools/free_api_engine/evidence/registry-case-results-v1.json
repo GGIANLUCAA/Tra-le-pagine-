@@ -63,5 +63,134 @@
     "case_id": "books_calvino_v1",
     "sample_value": "Italo Calvino",
     "request_url": "https://openlibrary.org/search.json?q=Italo+Calvino&limit=3&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year"
+  },
+  {
+    "case_id": "endoflife_python_v1",
+    "request_url": "https://endoflife.date/api/v1/products/python/",
+    "checked_at": "2026-12-04T14:17:09.105914+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 11718,
+    "elapsed_ms": 51
+  },
+  {
+    "case_id": "homebrew_wget_v1",
+    "request_url": "https://formulae.brew.sh/api/formula/wget.json",
+    "checked_at": "2026-12-04T14:17:09.106405+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 5364,
+    "elapsed_ms": 55
+  },
+  {
+    "case_id": "packagist_psr_v1",
+    "request_url": "https://packagist.org/packages/psr/log.json",
+    "checked_at": "2026-12-04T14:17:09.106746+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 13871,
+    "elapsed_ms": 146
+  },
+  {
+    "case_id": "rubygems_rake_v1",
+    "request_url": "https://rubygems.org/api/v1/gems/rake.json",
+    "checked_at": "2026-12-04T14:17:09.107073+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1691,
+    "elapsed_ms": 40
+  },
+  {
+    "case_id": "cdnjs_jquery_v1",
+    "request_url": "https://api.cdnjs.com/libraries/jquery?fields=name,version",
+    "checked_at": "2026-12-04T14:17:09.147599+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 35,
+    "elapsed_ms": 109
+  },
+  {
+    "case_id": "brewery_sandiego_v1",
+    "request_url": "https://api.openbrewerydb.org/v1/breweries?by_city=san_diego&per_page=1",
+    "checked_at": "2026-12-04T14:17:09.156976+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 406,
+    "elapsed_ms": 337
+  },
+  {
+    "case_id": "fruityvice_apple_v1",
+    "request_url": "https://www.fruityvice.com/api/fruit/apple",
+    "checked_at": "2026-12-04T14:17:09.161696+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 164,
+    "elapsed_ms": 516
+  },
+  {
+    "case_id": "brasilapi_cep_v1",
+    "request_url": "https://brasilapi.com.br/api/cep/v2/01001000",
+    "checked_at": "2026-12-04T14:17:09.252944+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 404,
+    "validation": "NOT_VALIDATED",
+    "elapsed_ms": 213
+  },
+  {
+    "case_id": "ibge_state_v1",
+    "request_url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados/35",
+    "checked_at": "2026-12-04T14:17:09.257099+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 90,
+    "elapsed_ms": 584
+  },
+  {
+    "case_id": "wolnelektury_book_v1",
+    "request_url": "https://wolnelektury.pl/api/books/pan-tadeusz/",
+    "checked_at": "2026-12-04T14:17:09.466184+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 9325,
+    "elapsed_ms": 643
+  },
+  {
+    "case_id": "bcb_historical_v1",
+    "request_url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.11/dados?formato=json&dataInicial=02%2F01%2F2025&dataFinal=02%2F01%2F2025",
+    "checked_at": "2026-12-04T14:17:09.494000+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 42,
+    "elapsed_ms": 723
+  },
+  {
+    "case_id": "color_api_red_v2",
+    "request_url": "https://www.thecolorapi.com/id?hex=ff0000",
+    "checked_at": "2026-12-04T14:17:09.677885+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 839,
+    "elapsed_ms": 81
+  },
+  {
+    "case_id": "color_pizza_red_v2",
+    "request_url": "https://api.color.pizza/v1/?values=ff0000",
+    "checked_at": "2026-12-04T14:17:09.759052+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 447,
+    "elapsed_ms": 557
   }
 ]
