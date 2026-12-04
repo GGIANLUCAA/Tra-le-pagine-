@@ -14,11 +14,16 @@ jobs:
       VIDU_API_KEY: ${{ secrets.VIDUOK || secrets.VIDU_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install imageio-ffmpeg
       - name: Check ArtMotion ledgers and exact existing task; never submit
         run: |
           python -u - <<'PY'
           import json,pathlib,hashlib,urllib.request,tempfile,subprocess,re
           from src import vidu_project_gateway_v1 as g
+          import imageio_ffmpeg
           root=pathlib.Path('artmotion_readback');root.mkdir()
           prefix='CHAT_GATEWAY_V1_'
           terminal={'video_collected','failed','cancelled'}
@@ -48,7 +53,7 @@ jobs:
                                   while chunk:=f.read(1048576):
                                       o.write(chunk)
                                       if o.tell()>100_000_000:raise ValueError('SIZE_LIMIT')
-                              subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(dest),'-f','null','-'],check=True,capture_output=True)
+                              subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',str(dest),'-f','null','-'],check=True,capture_output=True)
                               record.update(result='EXACT_GET_DECODE_PASS',raw_sha256=hashlib.sha256(dest.read_bytes()).hexdigest())
                   except Exception as e:
                       record['error_type']=type(e).__name__
