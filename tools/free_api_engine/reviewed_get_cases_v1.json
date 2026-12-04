@@ -3343,6 +3343,1429 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "vatcomply_rates_batch7",
+      "record_id": "sample:vatcomply_rates",
+      "category": "economy",
+      "url": "https://api.vatcomply.com/rates?base=EUR&date=2025-01-02",
+      "docs": "https://www.vatcomply.com/documentation",
+      "checks": [
+        [
+          "base",
+          "eq",
+          "EUR"
+        ],
+        [
+          "date",
+          "eq",
+          "2025-01-02"
+        ],
+        [
+          "rates.USD",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cbu_rates_batch7",
+      "record_id": "sample:cbu_rates",
+      "category": "economy",
+      "url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2025-01-02/",
+      "docs": "https://cbu.uz/uz/arkhiv-kursov-valyut/",
+      "checks": [
+        [
+          "0.Ccy",
+          "eq",
+          "USD"
+        ],
+        [
+          "0.Rate",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "awesome_fx_batch7",
+      "record_id": "sample:awesome_fx",
+      "category": "economy",
+      "url": "https://economia.awesomeapi.com.br/json/last/USD-BRL",
+      "docs": "https://docs.awesomeapi.com.br/api-de-moedas",
+      "checks": [
+        [
+          "USDBRL.code",
+          "eq",
+          "USD"
+        ],
+        [
+          "USDBRL.codein",
+          "eq",
+          "BRL"
+        ],
+        [
+          "USDBRL.bid",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_er_batch7",
+      "record_id": "sample:open_er",
+      "category": "economy",
+      "url": "https://open.er-api.com/v6/latest/EUR",
+      "docs": "https://www.exchangerate-api.com/docs/free",
+      "checks": [
+        [
+          "result",
+          "eq",
+          "success"
+        ],
+        [
+          "base_code",
+          "eq",
+          "EUR"
+        ],
+        [
+          "rates.USD",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "coinlore_batch7",
+      "record_id": "sample:coinlore",
+      "category": "finance",
+      "url": "https://api.coinlore.net/api/ticker/?id=90",
+      "docs": "https://www.coinlore.com/cryptocurrency-data-api",
+      "checks": [
+        [
+          "0.symbol",
+          "eq",
+          "BTC"
+        ],
+        [
+          "0.name",
+          "eq",
+          "Bitcoin"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "mempool_fee_batch7",
+      "record_id": "sample:mempool_fee",
+      "category": "finance",
+      "url": "https://mempool.space/api/v1/fees/recommended",
+      "docs": "https://mempool.space/docs/api/rest",
+      "checks": [
+        [
+          "fastestFee",
+          "present",
+          null
+        ],
+        [
+          "hourFee",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "defillama_chain_batch7",
+      "record_id": "sample:defillama_chain",
+      "category": "finance",
+      "url": "https://api.llama.fi/v2/chains",
+      "docs": "https://defillama.com/docs/api",
+      "checks": [
+        [
+          "0.name",
+          "present",
+          null
+        ],
+        [
+          "0.tvl",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gemini_public_batch7",
+      "record_id": "sample:gemini_public",
+      "category": "finance",
+      "url": "https://api.gemini.com/v1/pubticker/btcusd",
+      "docs": "https://docs.gemini.com/rest-api/",
+      "checks": [
+        [
+          "last",
+          "present",
+          null
+        ],
+        [
+          "volume.BTC",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "kraken_public_batch7",
+      "record_id": "sample:kraken_public",
+      "category": "finance",
+      "url": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
+      "docs": "https://docs.kraken.com/api/docs/rest-api/get-ticker-information/",
+      "checks": [
+        [
+          "result.XXBTZUSD.c.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "coinbase_public_batch7",
+      "record_id": "sample:coinbase_public",
+      "category": "finance",
+      "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot",
+      "docs": "https://docs.cdp.coinbase.com/coinbase-app/track-apis/spot-price",
+      "checks": [
+        [
+          "data.base",
+          "eq",
+          "BTC"
+        ],
+        [
+          "data.currency",
+          "eq",
+          "USD"
+        ],
+        [
+          "data.amount",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "bitstamp_public_batch7",
+      "record_id": "sample:bitstamp_public",
+      "category": "finance",
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "docs": "https://www.bitstamp.net/api/",
+      "checks": [
+        [
+          "last",
+          "present",
+          null
+        ],
+        [
+          "timestamp",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "bitfinex_public_batch7",
+      "record_id": "sample:bitfinex_public",
+      "category": "finance",
+      "url": "https://api-pub.bitfinex.com/v2/ticker/tBTCUSD",
+      "docs": "https://docs.bitfinex.com/reference/rest-public-ticker",
+      "checks": [
+        [
+          "6",
+          "present",
+          null
+        ],
+        [
+          "7",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_insider_geo_batch7",
+      "record_id": "sample:open_insider_geo",
+      "category": "geo",
+      "url": "https://api.zippopotam.us/de/10115",
+      "docs": "https://www.zippopotam.us/",
+      "checks": [
+        [
+          "country abbreviation",
+          "eq",
+          "DE"
+        ],
+        [
+          "post code",
+          "eq",
+          "10115"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "geojs_ip_batch7",
+      "record_id": "sample:geojs_ip",
+      "category": "network",
+      "url": "https://get.geojs.io/v1/ip/geo/1.1.1.1.json",
+      "docs": "https://www.geojs.io/docs/v1/endpoints/geo/",
+      "checks": [
+        [
+          "ip",
+          "eq",
+          "1.1.1.1"
+        ],
+        [
+          "country_code",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ripe_asn_batch7",
+      "record_id": "sample:ripe_asn",
+      "category": "network",
+      "url": "https://stat.ripe.net/data/as-overview/data.json?resource=AS13335",
+      "docs": "https://stat.ripe.net/docs/data-api/",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "ok"
+        ],
+        [
+          "data.resource",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rdap_ip_batch7",
+      "record_id": "sample:rdap_ip",
+      "category": "network",
+      "url": "https://rdap.apnic.net/ip/1.1.1.1",
+      "docs": "https://www.apnic.net/about-apnic/whois_search/about/rdap/",
+      "checks": [
+        [
+          "objectClassName",
+          "eq",
+          "ip network"
+        ],
+        [
+          "startAddress",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rdap_asn_batch7",
+      "record_id": "sample:rdap_asn",
+      "category": "network",
+      "url": "https://rdap.arin.net/registry/autnum/13335",
+      "docs": "https://www.arin.net/resources/registry/whois/rdap/",
+      "checks": [
+        [
+          "objectClassName",
+          "eq",
+          "autnum"
+        ],
+        [
+          "startAutnum",
+          "eq",
+          13335
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "google_doh_aaaa_batch7",
+      "record_id": "sample:google_doh_aaaa",
+      "category": "network",
+      "url": "https://dns.google/resolve?name=example.com&type=AAAA",
+      "docs": "https://developers.google.com/speed/public-dns/docs/doh/json",
+      "checks": [
+        [
+          "Status",
+          "eq",
+          0
+        ],
+        [
+          "Answer.0.type",
+          "eq",
+          28
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikimedia_language_batch7",
+      "record_id": "sample:wikimedia_language",
+      "category": "knowledge",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=general&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Siteinfo",
+      "checks": [
+        [
+          "query.general.lang",
+          "eq",
+          "en"
+        ],
+        [
+          "query.general.sitename",
+          "eq",
+          "Wikipedia"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_sanctions_catalog_batch7",
+      "record_id": "sample:open_sanctions_catalog",
+      "category": "open_data",
+      "url": "https://data.opensanctions.org/datasets/latest/index.json",
+      "docs": "https://www.opensanctions.org/docs/bulk/",
+      "checks": [
+        [
+          "datasets.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hdx_ckan_batch7",
+      "record_id": "sample:hdx_ckan",
+      "category": "open_data",
+      "url": "https://data.humdata.org/api/3/action/package_search?q=population&rows=1",
+      "docs": "https://data.humdata.org/about",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "argentina_ckan_batch7",
+      "record_id": "sample:argentina_ckan",
+      "category": "open_data",
+      "url": "https://datos.gob.ar/api/3/action/package_search?q=transporte&rows=1",
+      "docs": "https://datos.gob.ar/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "singapore_dataset_batch7",
+      "record_id": "sample:singapore_dataset",
+      "category": "open_data",
+      "url": "https://api-open.data.gov.sg/v1/public/api/datasets",
+      "docs": "https://guide.data.gov.sg/",
+      "checks": [
+        [
+          "data.datasets.0.datasetId",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "us_fema_batch7",
+      "record_id": "sample:us_fema",
+      "category": "government",
+      "url": "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?$top=1&$select=disasterNumber,state",
+      "docs": "https://www.fema.gov/about/openfema/api",
+      "checks": [
+        [
+          "DisasterDeclarationsSummaries.0.disasterNumber",
+          "present",
+          null
+        ],
+        [
+          "DisasterDeclarationsSummaries.0.state",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_police_batch7",
+      "record_id": "sample:uk_police",
+      "category": "government",
+      "url": "https://data.police.uk/api/forces",
+      "docs": "https://data.police.uk/docs/",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_parliament_batch7",
+      "record_id": "sample:uk_parliament",
+      "category": "government",
+      "url": "https://members-api.parliament.uk/api/Members/Search?Name=Starmer&take=1",
+      "docs": "https://members-api.parliament.uk/index.html",
+      "checks": [
+        [
+          "items.0.value.nameDisplayAs",
+          "contains",
+          "Starmer"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_bank_holidays_batch7",
+      "record_id": "sample:uk_bank_holidays",
+      "category": "calendar",
+      "url": "https://www.gov.uk/bank-holidays.json",
+      "docs": "https://www.gov.uk/bank-holidays",
+      "checks": [
+        [
+          "england-and-wales.division",
+          "eq",
+          "england-and-wales"
+        ],
+        [
+          "england-and-wales.events.0.date",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fr_holidays_batch7",
+      "record_id": "sample:fr_holidays",
+      "category": "calendar",
+      "url": "https://calendrier.api.gouv.fr/jours-feries/metropole/2025.json",
+      "docs": "https://calendrier.api.gouv.fr/",
+      "checks": [
+        [
+          "2025-01-01",
+          "present",
+          null
+        ],
+        [
+          "2025-07-14",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gov_uk_search_batch7",
+      "record_id": "sample:gov_uk_search",
+      "category": "government",
+      "url": "https://www.gov.uk/api/search.json?q=passport&count=1",
+      "docs": "https://docs.publishing.service.gov.uk/repos/search-api.html",
+      "checks": [
+        [
+          "results.0.title",
+          "present",
+          null
+        ],
+        [
+          "results.0.link",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_product_facts_batch7",
+      "record_id": "sample:open_product_facts",
+      "category": "food",
+      "url": "https://world.openpetfoodfacts.org/api/v2/search?fields=code,product_name&page_size=1",
+      "docs": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+      "checks": [
+        [
+          "products.0.code",
+          "present",
+          null
+        ],
+        [
+          "products.0.product_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cocktail_db_batch7",
+      "record_id": "sample:cocktail_db",
+      "category": "food",
+      "url": "https://www.thecocktaildb.com/api/json/v1/1/search.php?s=Virgin%20Mojito",
+      "docs": "https://www.thecocktaildb.com/api.php",
+      "checks": [
+        [
+          "drinks.0.strDrink",
+          "contains",
+          "Mojito"
+        ],
+        [
+          "drinks.0.strAlcoholic",
+          "eq",
+          "Non alcoholic"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fishwatch_batch7",
+      "record_id": "sample:fishwatch",
+      "category": "nature",
+      "url": "https://www.fishwatch.gov/api/species",
+      "docs": "https://www.fishwatch.gov/developers",
+      "checks": [
+        [
+          "0.Species Name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "obis_taxon_batch7",
+      "record_id": "sample:obis_taxon",
+      "category": "nature",
+      "url": "https://api.obis.org/v3/taxon/127160",
+      "docs": "https://api.obis.org/",
+      "checks": [
+        [
+          "scientificName",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "worms_taxon_batch7",
+      "record_id": "sample:worms_taxon",
+      "category": "nature",
+      "url": "https://www.marinespecies.org/rest/AphiaRecordByAphiaID/127160",
+      "docs": "https://www.marinespecies.org/rest/",
+      "checks": [
+        [
+          "AphiaID",
+          "eq",
+          127160
+        ],
+        [
+          "scientificname",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "paleobio_batch7",
+      "record_id": "sample:paleobio",
+      "category": "science",
+      "url": "https://paleobiodb.org/data1.2/taxa/single.json?name=Triceratops",
+      "docs": "https://paleobiodb.org/data1.2/",
+      "checks": [
+        [
+          "records.0.nam",
+          "contains",
+          "Triceratops"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ensembl_lookup_batch7",
+      "record_id": "sample:ensembl_lookup",
+      "category": "science",
+      "url": "https://rest.ensembl.org/lookup/symbol/homo_sapiens/BRCA2?content-type=application/json",
+      "docs": "https://rest.ensembl.org/",
+      "checks": [
+        [
+          "display_name",
+          "eq",
+          "BRCA2"
+        ],
+        [
+          "species",
+          "eq",
+          "homo_sapiens"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ebi_ols_batch7",
+      "record_id": "sample:ebi_ols",
+      "category": "science",
+      "url": "https://www.ebi.ac.uk/ols4/api/search?q=painting&rows=1",
+      "docs": "https://www.ebi.ac.uk/ols4/help",
+      "checks": [
+        [
+          "response.docs.0.iri",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_citations_batch7",
+      "record_id": "sample:open_citations",
+      "category": "research",
+      "url": "https://opencitations.net/index/api/v2/citation-count/doi:10.1038/nature12373",
+      "docs": "https://opencitations.net/index/api/v2",
+      "checks": [
+        [
+          "0.count",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ror_org_batch7",
+      "record_id": "sample:ror_org",
+      "category": "research",
+      "url": "https://api.ror.org/v2/organizations?query=University%20of%20Bologna",
+      "docs": "https://ror.readme.io/docs/rest-api",
+      "checks": [
+        [
+          "items.0.id",
+          "present",
+          null
+        ],
+        [
+          "number_of_results",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openalex_institution_batch7",
+      "record_id": "sample:openalex_institution",
+      "category": "research",
+      "url": "https://api.openalex.org/institutions?search=University%20of%20Bologna&per_page=1",
+      "docs": "https://docs.openalex.org/",
+      "checks": [
+        [
+          "results.0.display_name",
+          "contains",
+          "Bologna"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "datacite_repository_batch7",
+      "record_id": "sample:datacite_repository",
+      "category": "research",
+      "url": "https://api.datacite.org/repositories?page%5Bsize%5D=1",
+      "docs": "https://support.datacite.org/docs/api",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "figshare_article_batch7",
+      "record_id": "sample:figshare_article",
+      "category": "research",
+      "url": "https://api.figshare.com/v2/articles?page_size=1",
+      "docs": "https://docs.figshare.com/",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "zenodo_communities_batch7",
+      "record_id": "sample:zenodo_communities",
+      "category": "research",
+      "url": "https://zenodo.org/api/communities?q=science&size=1",
+      "docs": "https://developers.zenodo.org/",
+      "checks": [
+        [
+          "hits.hits.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dryad_dataset_batch7",
+      "record_id": "sample:dryad_dataset",
+      "category": "research",
+      "url": "https://datadryad.org/api/v2/datasets?page=1&per_page=1",
+      "docs": "https://datadryad.org/api/v2/docs/",
+      "checks": [
+        [
+          "_embedded.stash:datasets.0.identifier",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gbif_dataset_batch7",
+      "record_id": "sample:gbif_dataset",
+      "category": "nature",
+      "url": "https://api.gbif.org/v1/dataset/search?q=Italy&limit=1",
+      "docs": "https://techdocs.gbif.org/en/openapi/",
+      "checks": [
+        [
+          "results.0.key",
+          "present",
+          null
+        ],
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "noaa_coops_batch7",
+      "record_id": "sample:noaa_coops",
+      "category": "environment",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250101&end_date=20250101&station=9414290&product=water_level&datum=MLLW&time_zone=gmt&units=metric&format=json",
+      "docs": "https://api.tidesandcurrents.noaa.gov/api/prod/",
+      "checks": [
+        [
+          "metadata.id",
+          "eq",
+          "9414290"
+        ],
+        [
+          "data.0.v",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usgs_water_metadata_batch7",
+      "record_id": "sample:usgs_water_metadata",
+      "category": "environment",
+      "url": "https://waterservices.usgs.gov/nwis/iv/?format=json&sites=01646500&parameterCd=00060",
+      "docs": "https://waterservices.usgs.gov/",
+      "checks": [
+        [
+          "value.timeSeries.0.sourceInfo.siteCode.0.value",
+          "eq",
+          "01646500"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "luchmeetnet_station_batch7",
+      "record_id": "sample:luchmeetnet_station",
+      "category": "environment",
+      "url": "https://api.luchtmeetnet.nl/open_api/stations?page=1",
+      "docs": "https://api-docs.luchtmeetnet.nl/",
+      "checks": [
+        [
+          "data.0.number",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "energy_dk_batch7",
+      "record_id": "sample:energy_dk",
+      "category": "environment",
+      "url": "https://api.energidataservice.dk/dataset/CO2Emis?limit=1",
+      "docs": "https://www.energidataservice.dk/",
+      "checks": [
+        [
+          "records.0.PriceArea",
+          "present",
+          null
+        ],
+        [
+          "records.0.CO2Emission",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nasa_power_batch7",
+      "record_id": "sample:nasa_power",
+      "category": "environment",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&longitude=12.5&latitude=41.9&start=20250101&end=20250101&format=JSON",
+      "docs": "https://power.larc.nasa.gov/docs/",
+      "checks": [
+        [
+          "properties.parameter.ALLSKY_SFC_SW_DWN.20250101",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "pvgis_public_batch7",
+      "record_id": "sample:pvgis_public",
+      "category": "environment",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=41.9&lon=12.5&peakpower=1&loss=14&outputformat=json",
+      "docs": "https://joint-research-centre.ec.europa.eu/pvgis-photovoltaic-geographical-information-system/getting-started-pvgis/api-non-interactive-service",
+      "checks": [
+        [
+          "outputs.totals.fixed.E_y",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hapi_catalog_batch7",
+      "record_id": "sample:hapi_catalog",
+      "category": "space",
+      "url": "https://cdaweb.gsfc.nasa.gov/hapi/catalog",
+      "docs": "https://hapi-server.org/",
+      "checks": [
+        [
+          "catalog.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nasa_exoplanets_batch7",
+      "record_id": "sample:nasa_exoplanets",
+      "category": "space",
+      "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20top%201%20pl_name%20from%20ps&format=json",
+      "docs": "https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html",
+      "checks": [
+        [
+          "0.pl_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "minor_planet_batch7",
+      "record_id": "sample:minor_planet",
+      "category": "space",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433",
+      "docs": "https://ssd-api.jpl.nasa.gov/doc/sbdb.html",
+      "checks": [
+        [
+          "object.fullname",
+          "contains",
+          "Eros"
+        ],
+        [
+          "object.spkid",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jpl_close_approach_batch7",
+      "record_id": "sample:jpl_close_approach",
+      "category": "space",
+      "url": "https://ssd-api.jpl.nasa.gov/cad.api?date-min=2025-01-01&date-max=2025-01-02&dist-max=0.1&limit=1",
+      "docs": "https://ssd-api.jpl.nasa.gov/doc/cad.html",
+      "checks": [
+        [
+          "signature.source",
+          "present",
+          null
+        ],
+        [
+          "fields.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jpl_fireball_batch7",
+      "record_id": "sample:jpl_fireball",
+      "category": "space",
+      "url": "https://ssd-api.jpl.nasa.gov/fireball.api?limit=1",
+      "docs": "https://ssd-api.jpl.nasa.gov/doc/fireball.html",
+      "checks": [
+        [
+          "fields.0",
+          "present",
+          null
+        ],
+        [
+          "data.0.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_notify_iss_batch7",
+      "record_id": "sample:open_notify_iss",
+      "category": "space",
+      "url": "https://api.open-notify.org/iss-now.json",
+      "docs": "http://open-notify.org/Open-Notify-API/ISS-Location-Now/",
+      "checks": [
+        [
+          "message",
+          "eq",
+          "success"
+        ],
+        [
+          "iss_position.latitude",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "celestrak_gp_batch7",
+      "record_id": "sample:celestrak_gp",
+      "category": "space",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON",
+      "docs": "https://celestrak.org/NORAD/documentation/gp-data-formats.php",
+      "checks": [
+        [
+          "0.NORAD_CAT_ID",
+          "eq",
+          25544
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "overpass_retry_batch7",
+      "record_id": "sample:osm_overpass",
+      "category": "geo",
+      "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A5%5D%3Bnode%2826804935%29%3Bout%20body%3B",
+      "docs": "https://wiki.openstreetmap.org/wiki/Overpass_API",
+      "checks": [
+        [
+          "elements.0.id",
+          "eq",
+          26804935
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "prior_timeout"
+    },
+    {
+      "case_id": "valhalla_route_batch7",
+      "record_id": "sample:valhalla_route",
+      "category": "transport",
+      "url": "https://valhalla1.openstreetmap.de/route?json=%7B%22locations%22%3A%5B%7B%22lat%22%3A48.8566%2C%22lon%22%3A2.3522%7D%2C%7B%22lat%22%3A48.8606%2C%22lon%22%3A2.3376%7D%5D%2C%22costing%22%3A%22pedestrian%22%7D",
+      "docs": "https://valhalla.github.io/valhalla/api/turn-by-turn/api-reference/",
+      "checks": [
+        [
+          "trip.summary.length",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "osrm_route_batch7",
+      "record_id": "sample:osrm_route",
+      "category": "transport",
+      "url": "https://router.project-osrm.org/route/v1/driving/2.3522,48.8566;2.3376,48.8606?overview=false&steps=false",
+      "docs": "https://project-osrm.org/docs/v5.24.0/api/",
+      "checks": [
+        [
+          "code",
+          "eq",
+          "Ok"
+        ],
+        [
+          "routes.0.distance",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "airport_weather_batch7",
+      "record_id": "sample:airport_weather",
+      "category": "transport",
+      "url": "https://aviationweather.gov/api/data/metar?ids=KJFK&format=json",
+      "docs": "https://aviationweather.gov/data/api/",
+      "checks": [
+        [
+          "0.icaoId",
+          "eq",
+          "KJFK"
+        ],
+        [
+          "0.rawOb",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "aviation_taf_batch7",
+      "record_id": "sample:aviation_taf",
+      "category": "transport",
+      "url": "https://aviationweather.gov/api/data/taf?ids=KJFK&format=json",
+      "docs": "https://aviationweather.gov/data/api/",
+      "checks": [
+        [
+          "0.icaoId",
+          "eq",
+          "KJFK"
+        ],
+        [
+          "0.rawTAF",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "railway_station_de_batch7",
+      "record_id": "sample:railway_station_de",
+      "category": "transport",
+      "url": "https://v6.db.transport.rest/stops/8011160",
+      "docs": "https://transport.rest/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "8011160"
+        ],
+        [
+          "name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "tenders_guru_es_batch7",
+      "record_id": "sample:tenders_guru_es",
+      "category": "business",
+      "url": "https://tenders.guru/api/es/tenders?page=1",
+      "docs": "https://tenders.guru/es/api",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fr_public_procurement_batch7",
+      "record_id": "sample:fr_public_procurement",
+      "category": "business",
+      "url": "https://www.boamp.fr/api/explore/v2.1/catalog/datasets/boamp/records?limit=1",
+      "docs": "https://www.boamp.fr/",
+      "checks": [
+        [
+          "results.0.idweb",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "sec_company_tickers_batch7",
+      "record_id": "sample:sec_company_tickers",
+      "category": "business",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+      "docs": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+      "checks": [
+        [
+          "cik",
+          "eq",
+          320193
+        ],
+        [
+          "entityName",
+          "contains",
+          "Apple"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "itunes_lookup_batch7",
+      "record_id": "sample:itunes_lookup",
+      "category": "media",
+      "url": "https://itunes.apple.com/lookup?id=909253",
+      "docs": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/",
+      "checks": [
+        [
+          "results.0.artistId",
+          "eq",
+          909253
+        ],
+        [
+          "results.0.artistName",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openwhyd_batch7",
+      "record_id": "sample:openwhyd",
+      "category": "music",
+      "url": "https://openwhyd.org/hot?format=json",
+      "docs": "https://openwhyd.github.io/openwhyd/API",
+      "checks": [
+        [
+          "0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "listenbrainz_artist_batch7",
+      "record_id": "sample:listenbrainz",
+      "category": "music",
+      "url": "https://api.listenbrainz.org/1/stats/sitewide/artists?range=all_time&count=1",
+      "docs": "https://listenbrainz.readthedocs.io/en/latest/users/api/index.html",
+      "checks": [
+        [
+          "payload.artists.0.artist_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "different_range"
+    },
+    {
+      "case_id": "openlibrary_subject_batch7",
+      "record_id": "sample:openlibrary_subject",
+      "category": "books",
+      "url": "https://openlibrary.org/subjects/painting.json?limit=1",
+      "docs": "https://openlibrary.org/dev/docs/api/subjects",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "painting"
+        ],
+        [
+          "works.0.key",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gutendex_author_batch7",
+      "record_id": "sample:gutendex_author",
+      "category": "books",
+      "url": "https://gutendex.com/books/?search=shakespeare",
+      "docs": "https://gutendex.com/",
+      "checks": [
+        [
+          "results.0.authors.0.name",
+          "contains",
+          "Shakespeare"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "librarything_isbn_batch7",
+      "record_id": "sample:librarything_isbn",
+      "category": "books",
+      "url": "https://www.librarything.com/api/thingISBN/9780140328721",
+      "docs": "https://www.librarything.com/services/",
+      "checks": [
+        [
+          "isbn",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "xml_only"
+    },
+    {
+      "case_id": "harvard_library_batch7",
+      "record_id": "sample:harvard_library",
+      "category": "books",
+      "url": "https://api.lib.harvard.edu/v2/items.json?title=painting&limit=1",
+      "docs": "https://library.harvard.edu/services-tools/harvard-library-apis",
+      "checks": [
+        [
+          "items.mods.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_museum_smk_batch7",
+      "record_id": "sample:open_museum_smk",
+      "category": "art",
+      "url": "https://api.smk.dk/api/v1/art/search/?keys=painting&rows=1",
+      "docs": "https://api.smk.dk/api/v1/docs/",
+      "checks": [
+        [
+          "items.0.object_number",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikimedia_geosearch_batch7",
+      "record_id": "sample:wikimedia_geosearch",
+      "category": "media",
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=41.9%7C12.5&gsradius=1000&gslimit=1&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Geosearch",
+      "checks": [
+        [
+          "query.geosearch.0.pageid",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikipedia_summary_batch7",
+      "record_id": "sample:wikipedia_summary",
+      "category": "knowledge",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Leonardo_da_Vinci",
+      "docs": "https://en.wikipedia.org/api/rest_v1/",
+      "checks": [
+        [
+          "title",
+          "eq",
+          "Leonardo da Vinci"
+        ],
+        [
+          "extract",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikimedia_random_batch7",
+      "record_id": "sample:wikimedia_random",
+      "category": "knowledge",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&list=random&rnnamespace=0&rnlimit=1&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Random",
+      "checks": [
+        [
+          "query.random.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
