@@ -94,7 +94,8 @@ def commons_rows(doc):
                "date":value("DateTimeOriginal"),"source":"COMMONS",
                "source_url":ii.get("descriptionurl"),"image_url":url,
                "download_allowed":allowed,"rights_evidence":("Commons "+license_name) if allowed else None,
-               "reported_license":license_name,"reported_license_url":license_url}
+               "reported_license":license_name,"reported_license_url":license_url,
+               "reported_copyrighted":value("Copyrighted"),"reported_restrictions":value("Restrictions")}
 
 def openverse(term,page,limit):
     """Broad cross-institution discovery, reference-only until source validation."""
