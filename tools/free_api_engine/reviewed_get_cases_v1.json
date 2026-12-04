@@ -5756,6 +5756,947 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "ndl_oai_batch9",
+      "record_id": "sample:ndl_oai",
+      "category": "archive",
+      "url": "https://ndlsearch.ndl.go.jp/api/oaipmh?verb=Identify",
+      "docs": "https://ndlsearch.ndl.go.jp/help/api/oai_pmh",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification",
+      "reason": "Revised XML parser supports legacy encoding and strips external DTD without resolving entities"
+    },
+    {
+      "case_id": "pubmed_esummary_xml_batch9",
+      "record_id": "sample:pubmed_esummary_xml",
+      "category": "science",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=12345678&retmode=xml",
+      "docs": "https://www.ncbi.nlm.nih.gov/books/NBK25500/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//Id",
+          "eq",
+          "12345678"
+        ],
+        [
+          ".//Item",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "eSummaryResult"
+      ],
+      "reason": "Revised XML parser supports legacy encoding and strips external DTD without resolving entities"
+    },
+    {
+      "case_id": "russian_fx_xml_batch9",
+      "record_id": "sample:russian_fx_xml",
+      "category": "economy",
+      "url": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=10/01/2025",
+      "docs": "https://www.cbr.ru/development/SXML/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//CharCode",
+          "eq",
+          "EUR"
+        ],
+        [
+          ".//Value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "ValCurs"
+      ],
+      "reason": "Revised XML parser supports legacy encoding and strips external DTD without resolving entities"
+    },
+    {
+      "case_id": "quickchart_png_batch9",
+      "record_id": "sample:quickchart_png_alt",
+      "category": "generate",
+      "url": "https://quickchart.io/chart?width=120&height=80&devicePixelRatio=1&chart=%7B%22type%22%3A%22bar%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22A%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B2%5D%7D%5D%7D%7D",
+      "docs": "https://quickchart.io/documentation/",
+      "checks": [
+        [
+          "width",
+          "eq",
+          120
+        ],
+        [
+          "height",
+          "eq",
+          80
+        ]
+      ],
+      "comparison_group": null,
+      "format": "png",
+      "reason": "Use documented chart, width and height parameters with strict JSON"
+    },
+    {
+      "case_id": "kroki_dot_batch9",
+      "record_id": "sample:kroki_svg",
+      "category": "generate",
+      "url": "https://kroki.io/graphviz/svg/eNpLyUwvSizIUHBXqPZIzcnJ17ULzy_KSanlAgB1EAjQ",
+      "docs": "https://docs.kroki.io/kroki/setup/usage/",
+      "checks": [
+        [
+          ".//g",
+          "present",
+          null
+        ],
+        [
+          ".//title",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "svg"
+      ],
+      "reason": "Support SVG external DTD without dereferencing"
+    },
+    {
+      "case_id": "ndl_oai_formats_batch9",
+      "record_id": "sample:ndl_oai_formats",
+      "category": "archive",
+      "url": "https://ndlsearch.ndl.go.jp/api/oaipmh?verb=ListMetadataFormats",
+      "docs": "https://ndlsearch.ndl.go.jp/en/help/api/specifications",
+      "checks": [
+        [
+          ".//metadataPrefix",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "supported_metadata_formats"
+    },
+    {
+      "case_id": "zenodo_oai_record_batch9",
+      "record_id": "sample:zenodo_oai_record",
+      "category": "archive",
+      "url": "https://zenodo.org/oai2d?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:zenodo.org:3242073",
+      "docs": "https://developers.zenodo.org/",
+      "checks": [
+        [
+          ".//record/header/identifier",
+          "contains",
+          "3242073"
+        ],
+        [
+          ".//metadata",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "record_retrieval"
+    },
+    {
+      "case_id": "bielefeld_oai_formats_batch9",
+      "record_id": "sample:bielefeld_oai_formats",
+      "category": "archive",
+      "url": "https://pub.uni-bielefeld.de/oai?verb=ListMetadataFormats",
+      "docs": "https://pub.uni-bielefeld.de/",
+      "checks": [
+        [
+          ".//metadataPrefix",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "supported_metadata_formats"
+    },
+    {
+      "case_id": "hal_oai_formats_batch9",
+      "record_id": "sample:hal_oai_formats",
+      "category": "archive",
+      "url": "https://api.archives-ouvertes.fr/oai/hal?verb=ListMetadataFormats",
+      "docs": "https://api.archives-ouvertes.fr/docs/oai",
+      "checks": [
+        [
+          ".//metadataPrefix",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "OAI-PMH"
+      ]
+    },
+    {
+      "case_id": "wikimedia_commons_search_batch9",
+      "record_id": "sample:wikimedia_commons_search",
+      "category": "media",
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=painting%20Sorolla&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url%7Csize&format=json&formatversion=2",
+      "docs": "https://www.mediawiki.org/wiki/API:Imageinfo",
+      "checks": [
+        [
+          "query.pages.0.imageinfo.0.url",
+          "present",
+          null
+        ],
+        [
+          "query.pages.0.imageinfo.0.width",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rijks_search_api_batch9",
+      "record_id": "sample:rijks_search_api",
+      "category": "art",
+      "url": "https://data.rijksmuseum.nl/search/collection?title=Night%20Watch",
+      "docs": "https://data.rijksmuseum.nl/",
+      "checks": [
+        [
+          "orderedItems.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cleveland_artists_batch9",
+      "record_id": "sample:cleveland_artists",
+      "category": "art",
+      "url": "https://openaccess-api.clevelandart.org/api/artists/?q=Monet&limit=1",
+      "docs": "https://openaccess-api.clevelandart.org/",
+      "checks": [
+        [
+          "data.0.name",
+          "contains",
+          "Monet"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "harvard_iiif_batch9",
+      "record_id": "sample:harvard_iiif",
+      "category": "art",
+      "url": "https://iiif.harvardartmuseums.org/manifests/object/299843",
+      "docs": "https://harvardartmuseums.org/collections/api",
+      "checks": [
+        [
+          "@id",
+          "present",
+          null
+        ],
+        [
+          "sequences.0.canvases.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "loc_photo_batch9",
+      "record_id": "sample:loc_photo",
+      "category": "art",
+      "url": "https://www.loc.gov/photos/?fo=json&q=photograph&c=1",
+      "docs": "https://www.loc.gov/apis/",
+      "checks": [
+        [
+          "results.0.title",
+          "present",
+          null
+        ],
+        [
+          "results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "loc_maps_batch9",
+      "record_id": "sample:loc_maps",
+      "category": "geo",
+      "url": "https://www.loc.gov/maps/?fo=json&q=Italy&c=1",
+      "docs": "https://www.loc.gov/apis/",
+      "checks": [
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "chronicling_america_batch9",
+      "record_id": "sample:chronicling_america",
+      "category": "books",
+      "url": "https://www.loc.gov/newspapers/?fo=json&q=painting&c=1",
+      "docs": "https://www.loc.gov/apis/",
+      "checks": [
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openlibrary_works_batch9",
+      "record_id": "sample:openlibrary_works",
+      "category": "books",
+      "url": "https://openlibrary.org/works/OL45804W.json",
+      "docs": "https://openlibrary.org/developers/api",
+      "checks": [
+        [
+          "key",
+          "eq",
+          "/works/OL45804W"
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openlibrary_editions_batch9",
+      "record_id": "sample:openlibrary_editions",
+      "category": "books",
+      "url": "https://openlibrary.org/works/OL45804W/editions.json?limit=1",
+      "docs": "https://openlibrary.org/developers/api",
+      "checks": [
+        [
+          "entries.0.key",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "internetarchive_books_batch9",
+      "record_id": "sample:internetarchive_books",
+      "category": "archive",
+      "url": "https://archive.org/advancedsearch.php?q=mediatype%3Atexts%20AND%20creator%3A%22Jane%20Austen%22&fl%5B%5D=identifier&rows=1&output=json",
+      "docs": "https://archive.org/developers/",
+      "checks": [
+        [
+          "response.docs.0.identifier",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "internetarchive_music_batch9",
+      "record_id": "sample:internetarchive_music",
+      "category": "audio",
+      "url": "https://archive.org/advancedsearch.php?q=mediatype%3Aaudio%20AND%20collection%3Aetree&fl%5B%5D=identifier&rows=1&output=json",
+      "docs": "https://archive.org/developers/",
+      "checks": [
+        [
+          "response.docs.0.identifier",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "internetarchive_movies_batch9",
+      "record_id": "sample:internetarchive_movies",
+      "category": "media",
+      "url": "https://archive.org/advancedsearch.php?q=mediatype%3Amovies%20AND%20collection%3Aprelinger&fl%5B%5D=identifier&rows=1&output=json",
+      "docs": "https://archive.org/developers/",
+      "checks": [
+        [
+          "response.docs.0.identifier",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "musicbrainz_recording_batch9",
+      "record_id": "sample:musicbrainz_recording",
+      "category": "music",
+      "url": "https://musicbrainz.org/ws/2/recording/?query=recording%3A%22Yesterday%22%20AND%20artist%3ABeatles&fmt=json&limit=1",
+      "docs": "https://musicbrainz.org/doc/MusicBrainz_API",
+      "checks": [
+        [
+          "recordings.0.title",
+          "eq",
+          "Yesterday"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "musicbrainz_release_batch9",
+      "record_id": "sample:musicbrainz_release",
+      "category": "music",
+      "url": "https://musicbrainz.org/ws/2/release/?query=release%3A%22Abbey%20Road%22%20AND%20artist%3ABeatles&fmt=json&limit=1",
+      "docs": "https://musicbrainz.org/doc/MusicBrainz_API",
+      "checks": [
+        [
+          "releases.0.title",
+          "eq",
+          "Abbey Road"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "listenbrainz_releases_batch9",
+      "record_id": "sample:listenbrainz_releases",
+      "category": "music",
+      "url": "https://api.listenbrainz.org/1/stats/sitewide/releases?range=all_time&count=1",
+      "docs": "https://listenbrainz.readthedocs.io/en/latest/users/api/index.html",
+      "checks": [
+        [
+          "payload.releases.0.release_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openverse_audio_wind_batch9",
+      "record_id": "sample:openverse_audio_wind",
+      "category": "audio",
+      "url": "https://api.openverse.org/v1/audio/?q=wind&page_size=1",
+      "docs": "https://api.openverse.org/v1/",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.license",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "tvmaze_cast_batch9",
+      "record_id": "sample:tvmaze_cast",
+      "category": "media",
+      "url": "https://api.tvmaze.com/shows/82/cast",
+      "docs": "https://www.tvmaze.com/api",
+      "checks": [
+        [
+          "0.person.name",
+          "present",
+          null
+        ],
+        [
+          "0.character.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "tvmaze_schedule_batch9",
+      "record_id": "sample:tvmaze_schedule",
+      "category": "media",
+      "url": "https://api.tvmaze.com/schedule?country=GB&date=2025-01-02",
+      "docs": "https://www.tvmaze.com/api",
+      "checks": [
+        [
+          "0.airdate",
+          "eq",
+          "2025-01-02"
+        ],
+        [
+          "0.show.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "itunes_audiobook_batch9",
+      "record_id": "sample:itunes_audiobook",
+      "category": "audio",
+      "url": "https://itunes.apple.com/search?term=shakespeare&entity=audiobook&limit=1",
+      "docs": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/",
+      "checks": [
+        [
+          "results.0.collectionName",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "radio_browser_genre_batch9",
+      "record_id": "sample:radio_browser_genre",
+      "category": "audio",
+      "url": "https://de1.api.radio-browser.info/json/stations/bytag/classical?limit=1&hidebroken=true",
+      "docs": "https://api.radio-browser.info/",
+      "checks": [
+        [
+          "0.stationuuid",
+          "present",
+          null
+        ],
+        [
+          "0.url_resolved",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fontsource_batch9",
+      "record_id": "sample:fontsource",
+      "category": "design",
+      "url": "https://api.fontsource.org/v1/fonts/roboto",
+      "docs": "https://fontsource.org/docs/api",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "roboto"
+        ],
+        [
+          "family",
+          "eq",
+          "Roboto"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "iconify_search_batch9",
+      "record_id": "sample:iconify_search",
+      "category": "design",
+      "url": "https://api.iconify.design/search?query=camera&limit=32",
+      "docs": "https://iconify.design/docs/api/",
+      "checks": [
+        [
+          "icons.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "emoji_hub_batch9",
+      "record_id": "sample:emoji_hub",
+      "category": "design",
+      "url": "https://emojihub.yurace.pro/api/random",
+      "docs": "https://github.com/cheatsnake/emojihub",
+      "checks": [
+        [
+          "name",
+          "present",
+          null
+        ],
+        [
+          "unicode.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "color_palette_colormind_batch9",
+      "record_id": "sample:color_palette_colormind",
+      "category": "design",
+      "url": "https://colormind.io/list/",
+      "docs": "https://colormind.io/api-access/",
+      "checks": [
+        [
+          "result.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "universities_batch9",
+      "record_id": "sample:universities",
+      "category": "education",
+      "url": "https://universities.hipolabs.com/search?country=Italy&name=Bologna",
+      "docs": "https://github.com/Hipo/university-domains-list",
+      "checks": [
+        [
+          "0.country",
+          "eq",
+          "Italy"
+        ],
+        [
+          "0.name",
+          "contains",
+          "Bologna"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "opentdb_categories_batch9",
+      "record_id": "sample:opentdb_categories",
+      "category": "education",
+      "url": "https://opentdb.com/api_category.php",
+      "docs": "https://opentdb.com/api_config.php",
+      "checks": [
+        [
+          "trivia_categories.0.id",
+          "present",
+          null
+        ],
+        [
+          "trivia_categories.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "public_domain_poetry_batch9",
+      "record_id": "sample:public_domain_poetry",
+      "category": "books",
+      "url": "https://poetrydb.org/author,random/Shakespeare;1",
+      "docs": "https://poetrydb.org/",
+      "checks": [
+        [
+          "0.author",
+          "contains",
+          "Shakespeare"
+        ],
+        [
+          "0.lines.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "quote_quotable_batch9",
+      "record_id": "sample:quote_quotable",
+      "category": "literature",
+      "url": "https://api.quotable.io/quotes/random?limit=1",
+      "docs": "https://github.com/lukePeavey/quotable",
+      "checks": [
+        [
+          "0.content",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "zenquotes_batch9",
+      "record_id": "sample:zenquotes",
+      "category": "literature",
+      "url": "https://zenquotes.io/api/random",
+      "docs": "https://docs.zenquotes.io/",
+      "checks": [
+        [
+          "0.q",
+          "present",
+          null
+        ],
+        [
+          "0.a",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "stoic_quotes_batch9",
+      "record_id": "sample:stoic_quotes",
+      "category": "literature",
+      "url": "https://stoic.tekloon.net/stoic-quote",
+      "docs": "https://github.com/tekloon/stoic-quote-lambda",
+      "checks": [
+        [
+          "data.quote",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_meteo_elevation_batch9",
+      "record_id": "sample:open_meteo_elevation",
+      "category": "geo",
+      "url": "https://api.open-meteo.com/v1/elevation?latitude=45.54&longitude=10.22",
+      "docs": "https://open-meteo.com/en/docs/elevation-api",
+      "checks": [
+        [
+          "elevation.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "citybikes_batch9",
+      "record_id": "sample:citybikes",
+      "category": "transport",
+      "url": "https://api.citybik.es/v2/networks",
+      "docs": "https://api.citybik.es/v2/",
+      "checks": [
+        [
+          "networks.0.id",
+          "present",
+          null
+        ],
+        [
+          "networks.0.location.city",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gbfs_citi_batch9",
+      "record_id": "sample:gbfs_citi",
+      "category": "transport",
+      "url": "https://gbfs.citibikenyc.com/gbfs/gbfs.json",
+      "docs": "https://gbfs.org/",
+      "checks": [
+        [
+          "data.en.feeds.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "swiss_transport_connections_batch9",
+      "record_id": "sample:swiss_transport_connections",
+      "category": "transport",
+      "url": "https://transport.opendata.ch/v1/connections?from=Bern&to=Zurich&limit=1",
+      "docs": "https://transport.opendata.ch/docs.html",
+      "checks": [
+        [
+          "connections.0.from.station.name",
+          "contains",
+          "Bern"
+        ],
+        [
+          "connections.0.to.station.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "tfl_stop_batch9",
+      "record_id": "sample:tfl_stop",
+      "category": "transport",
+      "url": "https://api.tfl.gov.uk/StopPoint/940GZZLUKSX",
+      "docs": "https://api.tfl.gov.uk/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "940GZZLUKSX"
+        ],
+        [
+          "commonName",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "vehicle_recalls_batch9",
+      "record_id": "sample:vehicle_recalls",
+      "category": "vehicles",
+      "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ford&model=focus&modelYear=2015",
+      "docs": "https://www.nhtsa.gov/nhtsa-datasets-and-apis",
+      "checks": [
+        [
+          "results.0.NHTSACampaignNumber",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fueleconomy_menu_batch9",
+      "record_id": "sample:fueleconomy_menu",
+      "category": "vehicles",
+      "url": "https://www.fueleconomy.gov/ws/rest/vehicle/menu/make?year=2020",
+      "docs": "https://www.fueleconomy.gov/feg/ws/index.shtml",
+      "checks": [
+        [
+          ".//menuItem/value",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "menuItems"
+      ]
+    },
+    {
+      "case_id": "open_elevation_italy_batch9",
+      "record_id": "sample:open_elevation_italy",
+      "category": "geo",
+      "url": "https://api.opentopodata.org/v1/srtm90m?locations=45.54,10.22",
+      "docs": "https://www.opentopodata.org/api/",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "OK"
+        ],
+        [
+          "results.0.elevation",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usgs_elevation_batch9",
+      "record_id": "sample:usgs_elevation",
+      "category": "geo",
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-77.0365&y=38.8977&units=Meters&wkid=4326&includeDate=false",
+      "docs": "https://apps.nationalmap.gov/epqs/",
+      "checks": [
+        [
+          "value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_meteo_flood_batch9",
+      "record_id": "sample:open_meteo_flood",
+      "category": "environment",
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=45.54&longitude=10.22&daily=river_discharge&forecast_days=1",
+      "docs": "https://open-meteo.com/en/docs/flood-api",
+      "checks": [
+        [
+          "daily.river_discharge.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usgs_water_sites_batch9",
+      "record_id": "sample:usgs_water_sites",
+      "category": "environment",
+      "url": "https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=01646500",
+      "docs": "https://waterservices.usgs.gov/",
+      "checks": [
+        [
+          "",
+          "contains",
+          "01646500"
+        ],
+        [
+          "",
+          "contains",
+          "site_no"
+        ]
+      ],
+      "comparison_group": null,
+      "format": "text"
+    },
+    {
+      "case_id": "gutenberg_catalog_rdf_batch9",
+      "record_id": "sample:gutenberg_catalog_rdf",
+      "category": "books",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.rdf",
+      "docs": "https://www.gutenberg.org/ebooks/offline_catalogs.html",
+      "checks": [
+        [
+          ".//title",
+          "contains",
+          "Pride and Prejudice"
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "RDF"
+      ]
     }
   ]
 }
