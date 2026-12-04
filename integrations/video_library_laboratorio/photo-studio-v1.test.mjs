@@ -163,6 +163,10 @@ test('gallery scrolls automatically in bounded batches without replacing existin
  document.getElementById('viewer').open=false;document.getElementById('viewer').onclose();scroll.hit(sentinel);
  assert.equal(grid.childElementCount,96);assert.equal(grid.children[0],first);scroll.hit(sentinel);
  assert.equal(grid.childElementCount,110);assert.equal(grid.children[0],first);assert.equal(sentinel.hidden,true);assert.equal(scroll.targets.size,0);
+ const original=grid.children.slice(),button=first.children[1].children.at(-1).children[0];
+ button.onclick();assert.equal(grid.childElementCount,110);assert.ok(grid.children.every((x,i)=>x===original[i]));assert.equal(first.className,'tile selected');assert.equal(button.textContent,'✓ Selezionata');assert.equal(document.getElementById('selectedCount').textContent,'1 selezionate');assert.equal(document.getElementById('export').disabled,false);
+ document.getElementById('clear').onclick();assert.ok(grid.children.every((x,i)=>x===original[i]));assert.equal(first.className,'tile');assert.equal(button.textContent,'Seleziona');assert.equal(document.getElementById('export').disabled,true);
+ button.onclick();document.getElementById('only').onclick();assert.equal(grid.childElementCount,1);grid.children[0].children[1].children.at(-1).children[0].onclick();assert.equal(grid.childElementCount,0);document.getElementById('only').onclick();
  document.getElementById('q').value='Photo 1';document.getElementById('q').oninput();assert.equal(grid.childElementCount,21);assert.equal(sentinel.hidden,true);
 });
 
