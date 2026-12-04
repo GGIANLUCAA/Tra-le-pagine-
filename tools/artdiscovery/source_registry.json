@@ -93,17 +93,19 @@
       "group": "museums_and_art_collections",
       "status": "METADATA_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
-      "asset_acquisition": "PER_ITEM_THUMBNAIL_ACQUISITION_IMPLEMENTED_CI_PENDING",
+      "asset_acquisition": "PER_ITEM_THUMBNAIL_ACQUISITION_OFFLINE_CI_PASSED",
       "validation_run": 47221220000,
       "distinct_records": 6,
       "validated_pages": 2,
       "asset_probe": {
-        "status": "BOUNDED_PREVIEWS_VERIFIED_MAIN_CYCLE_INTEGRATION_PENDING_CI",
+        "status": "BOUNDED_PREVIEWS_VERIFIED_OFFLINE_INTEGRATION_PASSED",
         "validation_run": 47228517373,
         "verified_previews": 2,
         "verified_originals": 0,
         "cloud_written": 0,
-        "integration_commit": "f9ece5c4ec34895a4ae36c06739feb2205ce84c0"
+        "integration_commit": "f9ece5c4ec34895a4ae36c06739feb2205ce84c0",
+        "integration_run": 47272745567,
+        "integration_tests": 126
       }
     },
     {
@@ -149,7 +151,9 @@
       "access": "VERIFY_OFFICIAL_METHOD",
       "download_allowed": false,
       "validation_run": 47228556685,
-      "run": 47228556685
+      "run": 47228556685,
+      "alternative_metadata_documentation": "https://api.bnf.fr/fr/api-sru-catalogue-general",
+      "alternative_status": "DOCUMENTATION_ONLY_NOT_LIVE_VALIDATED"
     }
   ],
   "candidates": [
@@ -731,9 +735,12 @@
     {
       "name": "Mauritshuis",
       "group": "museums_and_art_collections",
-      "status": "CANDIDATE_UNVALIDATED",
-      "access": "VERIFY_OFFICIAL_METHOD",
-      "download_allowed": false
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "MANUAL_COLLECTION_DOWNLOAD_AUTOMATION_UNVERIFIED",
+      "download_allowed": false,
+      "documentation": "https://www.mauritshuis.nl/en/contact/requesting-visual-material",
+      "discovery_notes": "Official collection downloads and attribution guidance; FAQ permits noncommercial research/study. Automated retrieval not established; reference-only pending provider access and item checks.",
+      "rights_documentation": "https://www.mauritshuis.nl/en/contact/faq"
     },
     {
       "name": "Van Gogh Museum",
