@@ -5,7 +5,8 @@ Discovery URLs are documentation pointers, NEVER executable input.
 Evidence is append-only by case revision. A positive sample is not uptime,
 unlimited access, accuracy for all inputs, or production/rights approval.
 """
-import argparse, csv, json, time, unittest, urllib.request, urllib.error, statistics, socket, ssl
+import argparse, csv, json, time, unittest, urllib.request, urllib.error, statistics, socket, ssl, io, re, struct
+import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -227,6 +228,41 @@ def validate_get(case,payload):
         return bool(case["checks"])
     except (KeyError,IndexError,TypeError,ValueError,AttributeError): return False
 
+def validate_raw(case,raw):
+    fmt=case.get("format","json")
+    if fmt=="json": return validate_get(case,json.loads(raw))
+    if fmt=="xml":
+        # Parse only UTF-8/ASCII XML, reject declarations enabling entities.
+        src=raw.decode("utf-8-sig")
+        if "<!DOCTYPE" in src.upper() or "<!ENTITY" in src.upper(): return False
+        root=ET.fromstring(src)
+        for node in root.iter():
+            if isinstance(node.tag,str): node.tag=node.tag.split("}")[-1]
+        if root.tag not in case.get("roots",[]): return False
+        for path,rule,expected in case["checks"]:
+            matches=root.findall(path)
+            vals=["".join(n.itertext()).strip() for n in matches]
+            if rule=="present": ok=bool(matches)
+            elif rule=="eq": ok=any(v.casefold()==str(expected).casefold() for v in vals)
+            elif rule=="contains": ok=any(str(expected).casefold() in v.casefold() for v in vals)
+            else: ok=False
+            if not ok: return False
+        return bool(case["checks"])
+    if fmt=="csv":
+        reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")),delimiter=case.get("delimiter",","))
+        rows=list(reader)
+        if not rows:return False
+        return any(validate_get(case,row) for row in rows[:1000])
+    if fmt=="text":
+        src=raw.decode("utf-8-sig")
+        if re.search(r"<\s*(?:html|!doctype|body)\b",src,re.I):return False
+        return validate_get(case,src.strip())
+    if fmt=="png":
+        if len(raw)<33 or raw[:8]!=b"\x89PNG\r\n\x1a\n" or raw[12:16]!=b"IHDR": return False
+        w,h=struct.unpack(">II",raw[16:24])
+        return validate_get(case,{"width":w,"height":h}) and b"IEND" in raw[-16:]
+    return False
+
 def run_get(case_id):
     c=GET_CASES[case_id]
     url=c["url"]
@@ -236,20 +272,24 @@ def run_get(case_id):
     try:
         p=urlsplit(url)
         if p.scheme!="https" or not normalize(url) or p.port is not None: raise ValueError("Invalid reviewed HTTPS URL")
-        req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":UA})
+        fmt=c.get("format","json")
+        accept={"json":"application/json","xml":"application/xml, text/xml, image/svg+xml","csv":"text/csv","text":"text/plain","png":"image/png"}[fmt]
+        req=urllib.request.Request(url,headers={"Accept":accept,"User-Agent":UA})
         with urllib.request.build_opener(NoRedirect()).open(req,timeout=12) as res:
             out["http_status"]=res.status
+            out["content_type"]=res.headers.get("Content-Type","")[:120]
+            out["response_format"]=fmt
             raw=res.read(MAX_BYTES+1)
         if len(raw)>MAX_BYTES: out["status"]="OVERSIZED"
         else:
-            passed=out["http_status"]==200 and validate_get(c,json.loads(raw))
+            passed=out["http_status"]==200 and validate_raw(c,raw)
             out.update(status="DATA_OK" if passed else "SEMANTIC_MISMATCH",validation="EXPECTED_VALUE_OK" if passed else "SEMANTIC_MISMATCH")
         out["bytes"]=len(raw)
     except urllib.error.HTTPError as e:
         out.update(http_status=e.code,status={401:"AUTH_REQUIRED",403:"FORBIDDEN",429:"RATE_LIMITED"}.get(e.code,"HTTP_ERROR"),failure_class="HTTP_"+str(e.code))
         if e.headers and e.headers.get("Retry-After"): out["retry_after"]=e.headers["Retry-After"][:120]
-    except (ValueError,TypeError,UnicodeDecodeError):
-        out.update(status="INVALID_RESPONSE",failure_class="INVALID_JSON_OR_REQUEST")
+    except (ValueError,TypeError,UnicodeDecodeError,ET.ParseError,csv.Error,struct.error):
+        out.update(status="INVALID_RESPONSE",failure_class="INVALID_FORMAT_OR_REQUEST")
     except (OSError,TimeoutError) as e:
         reason=getattr(e,"reason",e)
         out["failure_class"]=("DNS_ERROR" if isinstance(reason,socket.gaierror) else "TLS_ERROR" if isinstance(reason,ssl.SSLError) else "TIMEOUT" if isinstance(reason,TimeoutError) else "CONNECTION_REFUSED" if isinstance(reason,ConnectionRefusedError) else "NETWORK_ERROR")
@@ -374,6 +414,19 @@ class Tests(unittest.TestCase):
         results=comparisons([{"case_id":"color_api_red_v2","status":"DATA_OK","elapsed_ms":50}])
         self.assertIn("ff0000",results["color_name_lookup"]["shared_inputs"])
         self.assertEqual(results["color_name_lookup"]["decision"],"REVIEW_REQUIRED")
+    def test_xml_content(self):
+        c={"format":"xml","roots":["OAI-PMH"],"checks":[["./Identify/repositoryName","contains","Library"]]}
+        self.assertTrue(validate_raw(c,b'<OAI-PMH xmlns="urn:oai"><Identify><repositoryName>National Library</repositoryName></Identify></OAI-PMH>'))
+        self.assertFalse(validate_raw(c,b'<OAI-PMH><error>not available</error></OAI-PMH>'))
+        self.assertFalse(validate_raw(c,b'<!DOCTYPE OAI-PMH><OAI-PMH/>'))
+    def test_csv_content(self):
+        c={"format":"csv","checks":[["date","eq","2025-01-01"],["value","present",None]]}
+        self.assertTrue(validate_raw(c,b'date,value\n2025-01-01,3\n'))
+        self.assertFalse(validate_raw(c,b'date,value\n2025-01-02,3\n'))
+    def test_text_content(self):
+        c={"format":"text","checks":[["","contains","answer"]]}
+        self.assertTrue(validate_raw(c,b'answer 42'))
+        self.assertFalse(validate_raw(c,b'<html>answer</html>'))
     def test_inventory(self):
         items,catalog=inventory()
         self.assertGreater(len(catalog),1500)
