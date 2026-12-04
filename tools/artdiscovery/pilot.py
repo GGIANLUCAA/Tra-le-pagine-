@@ -127,7 +127,13 @@ def cleveland(term, page, limit):
                "date":x.get("creation_date"),"source":"CMA",
                "source_url":"https://www.clevelandart.org/art/"+x["accession_number"],
                "image_url":image["url"], "rights_evidence":"CMA CC0" if allowed else None,
-               "download_allowed":allowed}
+               "download_allowed":allowed,
+               "museum_print_candidate": {
+                   "id": x.get("id"), "title": x.get("title"),
+                   "type": x.get("type"), "share_license_status": x.get("share_license_status"),
+                   "accession_number": x.get("accession_number"),
+                   "images": {"print": {"url": ((x.get("images") or {}).get("print") or {}).get("url")}}
+               }}
 
 def collect(genres, limit, pages, sources):
     records,errors={},[]
