@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             tools/webaction
             requests/webaction
+          fetch-depth: 2
           persist-credentials: false
       - name: Install browser
         run: |
