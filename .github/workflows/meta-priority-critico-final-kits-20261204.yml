@@ -1,0 +1,110 @@
+name: Meta | prepare exact Critico V359 V360 final kits
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-priority-critico-final-kits-20261204.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - work: gijsbrechts-critico
+            run: '45037341013'
+            artifact: ARTVISION_GIJSBRECHTS_REVERSE_CRITICO_V359_FULLHD_PRIVATE
+            master: GIJSBRECHTS_REVERSE_CRITICO_V359_FULLHD.mp4
+            cover: COVER_CRITICO_V2_9x16.jpg
+            qa: QA_V359.json
+            scanrun: '47315228667'
+            sha: 6e6dc0bf4e01cfc369f193e57da0f9baa5e679c25a4638f62ba4a86d69ae0728
+            bytes: '67568288'
+          - work: vonmax-critico
+            run: '45045149956'
+            artifact: ARTVISION_VONMAX_MONKEYS_CRITICO_V360_FULLHD_PRIVATE
+            master: VONMAX_MONKEYS_CRITICO_V360_FULLHD.mp4
+            cover: COVER_CRITICO_V2_9x16.jpg
+            qa: QA_V360.json
+            scanrun: '47315228667'
+            sha: 9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05
+            bytes: '134210097'
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      WORK: ${{ matrix.work }}
+      SOURCE_RUN: ${{ matrix.run }}
+      SOURCE_ARTIFACT: ${{ matrix.artifact }}
+      MASTER: ${{ matrix.master }}
+      COVER: ${{ matrix.cover }}
+      QA: ${{ matrix.qa }}
+      SCAN_RUN: ${{ matrix.scanrun }}
+      EXPECTED_SHA: ${{ matrix.sha }}
+      EXPECTED_BYTES: ${{ matrix.bytes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p report
+          gh run download "$SOURCE_RUN" --name "$SOURCE_ARTIFACT" --dir "$RUNNER_TEMP/kit"
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require
+          work=os.environ['WORK'];h=os.environ['EXPECTED_SHA'];n=int(os.environ['EXPECTED_BYTES'])
+          root=Path(os.environ['RUNNER_TEMP'])/'kit'
+          def file(name):
+              paths=list(root.rglob(name));require(len(paths)==1,'ARTIFACT_LAYOUT');return paths[0]
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def put(key,data):
+              st,old=api.request('objects/'+key,limit=len(data))
+              if st==404:
+                  st,ack=api.request('objects/'+key,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'WRITE_UNCONFIRMED')
+              else:require(st==200 and old==data,'OBJECT_CONFLICT')
+              st,back=api.request('objects/'+key,limit=len(data))
+              require(st==200 and back==data,'READBACK')
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          master=file(os.environ['MASTER'])
+          with master.open('rb') as f:require(master.stat().st_size==n and hashlib.file_digest(f,'sha256').hexdigest()==h,'MASTER_IDENTITY')
+          cover=file(os.environ['COVER']);im=Image.open(cover);require(im.size==(1080,1920),'COVER_DIMENSIONS');im.verify()
+          coverbytes=cover.read_bytes();c=sha(coverbytes)
+          scan_key='facebook-staging/receipts/'+work+'-'+h+'/native-private-scan.json'
+          st,raw=api.request('objects/'+scan_key,limit=65536)
+          require(st==200,'SCAN_RECEIPT')
+          scan=json.loads(raw)
+          require(scan['phase']=='PRIVATE_SCAN_NO_MATCH' and scan['sha256']==h and scan['bytes']==n and str(scan['run'])==os.environ['SCAN_RUN'] and scan['owner_verified'] is True and scan['published_readback'] is False and scan['copyright_complete'] is True and scan['matches_found'] is False,'SCAN_IDENTITY')
+          qa=file(os.environ['QA']).read_bytes()
+          # Exact archive is pinned by successful artifact and master hash; retain original QA unchanged.
+          require(isinstance(json.loads(qa),dict),'QA_INVALID')
+          credits=file('FONTI_LICENZE_E_CREDITI.md').read_bytes()
+          original_caption=file('POST_FACEBOOK.txt').read_bytes()
+          prefix='facebook-staging/kits/20261204/'+work+'/'+h+'/'
+          srt=file('SOTTOTITOLI_SEPARATI.srt').read_bytes()
+          script=file('COPIONE_IT.txt').read_bytes()
+          require(b' --> ' in srt and len(script)>100,'SUBTITLE_SCRIPT_MISSING')
+          for name,data in [('subtitle-original-it.srt',srt),('script-it.txt',script),('cover-original.jpg',coverbytes),('source-qa.json',qa),('source-credits.md',credits),('caption-original-draft.txt',original_caption)]:
+              put(prefix+name,data)
+          report={'work':work,'sha256':h,'bytes':n,'cover_sha256':c,'caption_draft_sha256':sha(original_caption),'source_credits_sha256':sha(credits),'native_scan_verified':True,'subtitle_original_sha256':sha(srt),'script_sha256':sha(script),'subtitle_sync_verified':False,'exact_kit_readback':True,'owner_art_approval':True,'full_listening_attestation_recovered':False,'continuous_review_attestation_recovered':False,'release_eligible':False,'scheduled':False,'meta_writes':0,'remaining_gate':'EDITORIAL_REVIEW_AND_FINAL_MANIFEST'}
+          Path('report/summary.json').write_text(json.dumps(report,indent=2))
+          Path('report/cover.jpg').write_bytes(coverbytes)
+          print('PRIORITY_KIT',json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PRIORITY_CRITICO_FINAL_KIT_${{ matrix.work }}
+          path: report/
+          retention-days: 30
