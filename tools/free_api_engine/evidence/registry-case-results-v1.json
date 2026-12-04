@@ -1938,5 +1938,788 @@
     "validation": "EXPECTED_VALUE_OK",
     "bytes": 2381,
     "elapsed_ms": 338
+  },
+  {
+    "case_id": "vatcomply_rates_batch7",
+    "request_url": "https://api.vatcomply.com/rates?base=EUR&date=2025-01-02",
+    "checked_at": "2026-12-04T18:05:53.083605+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 449,
+    "elapsed_ms": 383
+  },
+  {
+    "case_id": "cbu_rates_batch7",
+    "request_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2025-01-02/",
+    "checked_at": "2026-12-04T18:05:53.084115+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 296,
+    "elapsed_ms": 2176
+  },
+  {
+    "case_id": "awesome_fx_batch7",
+    "request_url": "https://economia.awesomeapi.com.br/json/last/USD-BRL",
+    "checked_at": "2026-12-04T18:05:53.084457+00:00",
+    "status": "RATE_LIMITED",
+    "http_status": 429,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_429",
+    "elapsed_ms": 235
+  },
+  {
+    "case_id": "open_er_batch7",
+    "request_url": "https://open.er-api.com/v6/latest/EUR",
+    "checked_at": "2026-12-04T18:05:53.084798+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 3040,
+    "elapsed_ms": 437
+  },
+  {
+    "case_id": "coinlore_batch7",
+    "request_url": "https://api.coinlore.net/api/ticker/?id=90",
+    "checked_at": "2026-12-04T18:05:53.319830+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 360,
+    "elapsed_ms": 119
+  },
+  {
+    "case_id": "mempool_fee_batch7",
+    "request_url": "https://mempool.space/api/v1/fees/recommended",
+    "checked_at": "2026-12-04T18:05:53.438763+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 74,
+    "elapsed_ms": 271
+  },
+  {
+    "case_id": "defillama_chain_batch7",
+    "request_url": "https://api.llama.fi/v2/chains",
+    "checked_at": "2026-12-04T18:05:53.466737+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 58490,
+    "elapsed_ms": 61
+  },
+  {
+    "case_id": "gemini_public_batch7",
+    "request_url": "https://api.gemini.com/v1/pubticker/btcusd",
+    "checked_at": "2026-12-04T18:05:53.521913+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 146,
+    "elapsed_ms": 396
+  },
+  {
+    "case_id": "kraken_public_batch7",
+    "request_url": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
+    "checked_at": "2026-12-04T18:05:53.527932+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 312,
+    "elapsed_ms": 87
+  },
+  {
+    "case_id": "coinbase_public_batch7",
+    "request_url": "https://api.coinbase.com/v2/prices/BTC-USD/spot",
+    "checked_at": "2026-12-04T18:05:53.615271+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 60,
+    "elapsed_ms": 55
+  },
+  {
+    "case_id": "bitstamp_public_batch7",
+    "request_url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+    "checked_at": "2026-12-04T18:05:53.670286+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 256,
+    "elapsed_ms": 570
+  },
+  {
+    "case_id": "bitfinex_public_batch7",
+    "request_url": "https://api-pub.bitfinex.com/v2/ticker/tBTCUSD",
+    "checked_at": "2026-12-04T18:05:53.709738+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 99,
+    "elapsed_ms": 90
+  },
+  {
+    "case_id": "open_insider_geo_batch7",
+    "request_url": "https://api.zippopotam.us/de/10115",
+    "checked_at": "2026-12-04T18:05:53.799639+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 205,
+    "elapsed_ms": 149
+  },
+  {
+    "case_id": "geojs_ip_batch7",
+    "request_url": "https://get.geojs.io/v1/ip/geo/1.1.1.1.json",
+    "checked_at": "2026-12-04T18:05:53.918162+00:00",
+    "status": "SEMANTIC_MISMATCH",
+    "http_status": 200,
+    "validation": "SEMANTIC_MISMATCH",
+    "bytes": 161,
+    "elapsed_ms": 57
+  },
+  {
+    "case_id": "ripe_asn_batch7",
+    "request_url": "https://stat.ripe.net/data/as-overview/data.json?resource=AS13335",
+    "checked_at": "2026-12-04T18:05:53.949102+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 704,
+    "elapsed_ms": 532
+  },
+  {
+    "case_id": "rdap_ip_batch7",
+    "request_url": "https://rdap.apnic.net/ip/1.1.1.1",
+    "checked_at": "2026-12-04T18:05:53.975490+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 3854,
+    "elapsed_ms": 179
+  },
+  {
+    "case_id": "rdap_asn_batch7",
+    "request_url": "https://rdap.arin.net/registry/autnum/13335",
+    "checked_at": "2026-12-04T18:05:54.154627+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 11878,
+    "elapsed_ms": 345
+  },
+  {
+    "case_id": "google_doh_aaaa_batch7",
+    "request_url": "https://dns.google/resolve?name=example.com&type=AAAA",
+    "checked_at": "2026-12-04T18:05:54.240187+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 318,
+    "elapsed_ms": 51
+  },
+  {
+    "case_id": "wikimedia_language_batch7",
+    "request_url": "https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=general&format=json",
+    "checked_at": "2026-12-04T18:05:54.291070+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 3035,
+    "elapsed_ms": 225
+  },
+  {
+    "case_id": "wikipedia_summary_batch7",
+    "request_url": "https://en.wikipedia.org/api/rest_v1/page/summary/Leonardo_da_Vinci",
+    "checked_at": "2026-12-04T18:05:56.516006+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 3253,
+    "elapsed_ms": 81
+  },
+  {
+    "case_id": "wikimedia_random_batch7",
+    "request_url": "https://en.wikipedia.org/w/api.php?action=query&list=random&rnnamespace=0&rnlimit=1&format=json",
+    "checked_at": "2026-12-04T18:05:58.597136+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 174,
+    "elapsed_ms": 159
+  },
+  {
+    "case_id": "open_sanctions_catalog_batch7",
+    "request_url": "https://data.opensanctions.org/datasets/latest/index.json",
+    "checked_at": "2026-12-04T18:05:54.480975+00:00",
+    "status": "OVERSIZED",
+    "http_status": 200,
+    "validation": "NOT_VALIDATED",
+    "bytes": 2000001,
+    "elapsed_ms": 554
+  },
+  {
+    "case_id": "hdx_ckan_batch7",
+    "request_url": "https://data.humdata.org/api/3/action/package_search?q=population&rows=1",
+    "checked_at": "2026-12-04T18:05:54.499847+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 6465,
+    "elapsed_ms": 297
+  },
+  {
+    "case_id": "argentina_ckan_batch7",
+    "request_url": "https://datos.gob.ar/api/3/action/package_search?q=transporte&rows=1",
+    "checked_at": "2026-12-04T18:05:54.797042+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 12044
+  },
+  {
+    "case_id": "singapore_dataset_batch7",
+    "request_url": "https://api-open.data.gov.sg/v1/public/api/datasets",
+    "checked_at": "2026-12-04T18:05:55.034831+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 404,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_404",
+    "elapsed_ms": 340
+  },
+  {
+    "case_id": "us_fema_batch7",
+    "request_url": "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?$top=1&$select=disasterNumber,state",
+    "checked_at": "2026-12-04T18:05:55.259756+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 389,
+    "elapsed_ms": 380
+  },
+  {
+    "case_id": "uk_police_batch7",
+    "request_url": "https://data.police.uk/api/forces",
+    "checked_at": "2026-12-04T18:05:55.374788+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 2258,
+    "elapsed_ms": 658
+  },
+  {
+    "case_id": "uk_parliament_batch7",
+    "request_url": "https://members-api.parliament.uk/api/Members/Search?Name=Starmer&take=1",
+    "checked_at": "2026-12-04T18:05:55.639288+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1360,
+    "elapsed_ms": 412
+  },
+  {
+    "case_id": "uk_bank_holidays_batch7",
+    "request_url": "https://www.gov.uk/bank-holidays.json",
+    "checked_at": "2026-12-04T18:05:56.032541+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 20070,
+    "elapsed_ms": 89
+  },
+  {
+    "case_id": "gov_uk_search_batch7",
+    "request_url": "https://www.gov.uk/api/search.json?q=passport&count=1",
+    "checked_at": "2026-12-04T18:05:58.121528+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1876,
+    "elapsed_ms": 512
+  },
+  {
+    "case_id": "fr_holidays_batch7",
+    "request_url": "https://calendrier.api.gouv.fr/jours-feries/metropole/2025.json",
+    "checked_at": "2026-12-04T18:05:56.051553+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 318,
+    "elapsed_ms": 283
+  },
+  {
+    "case_id": "open_product_facts_batch7",
+    "request_url": "https://world.openpetfoodfacts.org/api/v2/search?fields=code,product_name&page_size=1",
+    "checked_at": "2026-12-04T18:05:56.334869+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 141,
+    "elapsed_ms": 935
+  },
+  {
+    "case_id": "cocktail_db_batch7",
+    "request_url": "https://www.thecocktaildb.com/api/json/v1/1/search.php?s=Virgin%20Mojito",
+    "checked_at": "2026-12-04T18:05:57.269959+00:00",
+    "status": "SEMANTIC_MISMATCH",
+    "http_status": 200,
+    "validation": "SEMANTIC_MISMATCH",
+    "bytes": 15,
+    "elapsed_ms": 219
+  },
+  {
+    "case_id": "fishwatch_batch7",
+    "request_url": "https://www.fishwatch.gov/api/species",
+    "checked_at": "2026-12-04T18:05:57.488881+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 301,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_301",
+    "elapsed_ms": 341
+  },
+  {
+    "case_id": "obis_taxon_batch7",
+    "request_url": "https://api.obis.org/v3/taxon/127160",
+    "checked_at": "2026-12-04T18:05:57.829875+00:00",
+    "status": "SEMANTIC_MISMATCH",
+    "http_status": 200,
+    "validation": "SEMANTIC_MISMATCH",
+    "bytes": 816,
+    "elapsed_ms": 625
+  },
+  {
+    "case_id": "worms_taxon_batch7",
+    "request_url": "https://www.marinespecies.org/rest/AphiaRecordByAphiaID/127160",
+    "checked_at": "2026-12-04T18:05:58.454472+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 919,
+    "elapsed_ms": 1189
+  },
+  {
+    "case_id": "paleobio_batch7",
+    "request_url": "https://paleobiodb.org/data1.2/taxa/single.json?name=Triceratops",
+    "checked_at": "2026-12-04T18:05:58.633421+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 146,
+    "elapsed_ms": 244
+  },
+  {
+    "case_id": "ensembl_lookup_batch7",
+    "request_url": "https://rest.ensembl.org/lookup/symbol/homo_sapiens/BRCA2?content-type=application/json",
+    "checked_at": "2026-12-04T18:05:58.755987+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 437,
+    "elapsed_ms": 964
+  },
+  {
+    "case_id": "ebi_ols_batch7",
+    "request_url": "https://www.ebi.ac.uk/ols4/api/search?q=painting&rows=1",
+    "checked_at": "2026-12-04T18:05:58.877234+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 5648,
+    "elapsed_ms": 1140
+  },
+  {
+    "case_id": "open_citations_batch7",
+    "request_url": "https://opencitations.net/index/api/v2/citation-count/doi:10.1038/nature12373",
+    "checked_at": "2026-12-04T18:05:59.643802+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 301,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_301",
+    "elapsed_ms": 806
+  },
+  {
+    "case_id": "ror_org_batch7",
+    "request_url": "https://api.ror.org/v2/organizations?query=University%20of%20Bologna",
+    "checked_at": "2026-12-04T18:05:59.720221+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 22472,
+    "elapsed_ms": 774
+  },
+  {
+    "case_id": "openalex_institution_batch7",
+    "request_url": "https://api.openalex.org/institutions?search=University%20of%20Bologna&per_page=1",
+    "checked_at": "2026-12-04T18:06:00.016807+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 26746,
+    "elapsed_ms": 556
+  },
+  {
+    "case_id": "datacite_repository_batch7",
+    "request_url": "https://api.datacite.org/repositories?page%5Bsize%5D=1",
+    "checked_at": "2026-12-04T18:06:00.450099+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 3523,
+    "elapsed_ms": 769
+  },
+  {
+    "case_id": "figshare_article_batch7",
+    "request_url": "https://api.figshare.com/v2/articles?page_size=1",
+    "checked_at": "2026-12-04T18:06:00.494654+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1206,
+    "elapsed_ms": 630
+  },
+  {
+    "case_id": "zenodo_communities_batch7",
+    "request_url": "https://zenodo.org/api/communities?q=science&size=1",
+    "checked_at": "2026-12-04T18:06:00.572631+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 8158,
+    "elapsed_ms": 572
+  },
+  {
+    "case_id": "dryad_dataset_batch7",
+    "request_url": "https://datadryad.org/api/v2/datasets?page=1&per_page=1",
+    "checked_at": "2026-12-04T18:06:01.124885+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 5164,
+    "elapsed_ms": 471
+  },
+  {
+    "case_id": "gbif_dataset_batch7",
+    "request_url": "https://api.gbif.org/v1/dataset/search?q=Italy&limit=1",
+    "checked_at": "2026-12-04T18:06:01.144850+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1340,
+    "elapsed_ms": 548
+  },
+  {
+    "case_id": "noaa_coops_batch7",
+    "request_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250101&end_date=20250101&station=9414290&product=water_level&datum=MLLW&time_zone=gmt&units=metric&format=json",
+    "checked_at": "2026-12-04T18:06:01.219566+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 18093,
+    "elapsed_ms": 486
+  },
+  {
+    "case_id": "usgs_water_metadata_batch7",
+    "request_url": "https://waterservices.usgs.gov/nwis/iv/?format=json&sites=01646500&parameterCd=00060",
+    "checked_at": "2026-12-04T18:06:01.596194+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 2415,
+    "elapsed_ms": 8382
+  },
+  {
+    "case_id": "luchmeetnet_station_batch7",
+    "request_url": "https://api.luchtmeetnet.nl/open_api/stations?page=1",
+    "checked_at": "2026-12-04T18:06:01.692432+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1651,
+    "elapsed_ms": 701
+  },
+  {
+    "case_id": "energy_dk_batch7",
+    "request_url": "https://api.energidataservice.dk/dataset/CO2Emis?limit=1",
+    "checked_at": "2026-12-04T18:06:01.705749+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 182,
+    "elapsed_ms": 713
+  },
+  {
+    "case_id": "nasa_power_batch7",
+    "request_url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&longitude=12.5&latitude=41.9&start=20250101&end=20250101&format=JSON",
+    "checked_at": "2026-12-04T18:06:02.393603+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 538,
+    "elapsed_ms": 223
+  },
+  {
+    "case_id": "pvgis_public_batch7",
+    "request_url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=41.9&lon=12.5&peakpower=1&loss=14&outputformat=json",
+    "checked_at": "2026-12-04T18:06:02.419222+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 5192,
+    "elapsed_ms": 1653
+  },
+  {
+    "case_id": "hapi_catalog_batch7",
+    "request_url": "https://cdaweb.gsfc.nasa.gov/hapi/catalog",
+    "checked_at": "2026-12-04T18:06:02.616311+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 14174
+  },
+  {
+    "case_id": "nasa_exoplanets_batch7",
+    "request_url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20top%201%20pl_name%20from%20ps&format=json",
+    "checked_at": "2026-12-04T18:06:04.072296+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 12096
+  },
+  {
+    "case_id": "minor_planet_batch7",
+    "request_url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433",
+    "checked_at": "2026-12-04T18:06:06.841249+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1970,
+    "elapsed_ms": 192
+  },
+  {
+    "case_id": "jpl_close_approach_batch7",
+    "request_url": "https://ssd-api.jpl.nasa.gov/cad.api?date-min=2025-01-01&date-max=2025-01-02&dist-max=0.1&limit=1",
+    "checked_at": "2026-12-04T18:06:09.033654+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 384,
+    "elapsed_ms": 110
+  },
+  {
+    "case_id": "jpl_fireball_batch7",
+    "request_url": "https://ssd-api.jpl.nasa.gov/fireball.api?limit=1",
+    "checked_at": "2026-12-04T18:06:11.143851+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 247,
+    "elapsed_ms": 94
+  },
+  {
+    "case_id": "open_notify_iss_batch7",
+    "request_url": "https://api.open-notify.org/iss-now.json",
+    "checked_at": "2026-12-04T18:06:09.977947+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "CONNECTION_REFUSED",
+    "elapsed_ms": 62
+  },
+  {
+    "case_id": "celestrak_gp_batch7",
+    "request_url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON",
+    "checked_at": "2026-12-04T18:06:10.040206+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 424,
+    "elapsed_ms": 132
+  },
+  {
+    "case_id": "overpass_retry_batch7",
+    "request_url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A5%5D%3Bnode%2826804935%29%3Bout%20body%3B",
+    "checked_at": "2026-12-04T18:06:10.172349+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "retry_reason": "prior_timeout",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 12541
+  },
+  {
+    "case_id": "valhalla_route_batch7",
+    "request_url": "https://valhalla1.openstreetmap.de/route?json=%7B%22locations%22%3A%5B%7B%22lat%22%3A48.8566%2C%22lon%22%3A2.3522%7D%2C%7B%22lat%22%3A48.8606%2C%22lon%22%3A2.3376%7D%5D%2C%22costing%22%3A%22pedestrian%22%7D",
+    "checked_at": "2026-12-04T18:06:11.237469+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 8899,
+    "elapsed_ms": 819
+  },
+  {
+    "case_id": "osrm_route_batch7",
+    "request_url": "https://router.project-osrm.org/route/v1/driving/2.3522,48.8566;2.3376,48.8606?overview=false&steps=false",
+    "checked_at": "2026-12-04T18:06:12.056469+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 590,
+    "elapsed_ms": 824
+  },
+  {
+    "case_id": "airport_weather_batch7",
+    "request_url": "https://aviationweather.gov/api/data/metar?ids=KJFK&format=json",
+    "checked_at": "2026-12-04T18:06:12.880001+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 563,
+    "elapsed_ms": 117
+  },
+  {
+    "case_id": "aviation_taf_batch7",
+    "request_url": "https://aviationweather.gov/api/data/taf?ids=KJFK&format=json",
+    "checked_at": "2026-12-04T18:06:14.996925+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 2999,
+    "elapsed_ms": 7296
+  },
+  {
+    "case_id": "railway_station_de_batch7",
+    "request_url": "https://v6.db.transport.rest/stops/8011160",
+    "checked_at": "2026-12-04T18:06:16.168455+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "DNS_ERROR",
+    "elapsed_ms": 511
+  },
+  {
+    "case_id": "tenders_guru_es_batch7",
+    "request_url": "https://tenders.guru/api/es/tenders?page=1",
+    "checked_at": "2026-12-04T18:06:16.679611+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 12049
+  },
+  {
+    "case_id": "fr_public_procurement_batch7",
+    "request_url": "https://www.boamp.fr/api/explore/v2.1/catalog/datasets/boamp/records?limit=1",
+    "checked_at": "2026-12-04T18:06:16.790368+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 13323,
+    "elapsed_ms": 908
+  },
+  {
+    "case_id": "sec_company_tickers_batch7",
+    "request_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+    "checked_at": "2026-12-04T18:06:17.698225+00:00",
+    "status": "FORBIDDEN",
+    "http_status": 403,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_403",
+    "elapsed_ms": 157
+  },
+  {
+    "case_id": "itunes_lookup_batch7",
+    "request_url": "https://itunes.apple.com/lookup?id=909253",
+    "checked_at": "2026-12-04T18:06:17.854971+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 286,
+    "elapsed_ms": 242
+  },
+  {
+    "case_id": "openwhyd_batch7",
+    "request_url": "https://openwhyd.org/hot?format=json",
+    "checked_at": "2026-12-04T18:06:18.097075+00:00",
+    "status": "SEMANTIC_MISMATCH",
+    "http_status": 200,
+    "validation": "SEMANTIC_MISMATCH",
+    "bytes": 7379,
+    "elapsed_ms": 363
+  },
+  {
+    "case_id": "listenbrainz_artist_batch7",
+    "request_url": "https://api.listenbrainz.org/1/stats/sitewide/artists?range=all_time&count=1",
+    "checked_at": "2026-12-04T18:06:18.460548+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "retry_reason": "different_range",
+    "bytes": 266,
+    "elapsed_ms": 650
+  },
+  {
+    "case_id": "openlibrary_subject_batch7",
+    "request_url": "https://openlibrary.org/subjects/painting.json?limit=1",
+    "checked_at": "2026-12-04T18:06:19.110690+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 4570,
+    "elapsed_ms": 349
+  },
+  {
+    "case_id": "gutendex_author_batch7",
+    "request_url": "https://gutendex.com/books/?search=shakespeare",
+    "checked_at": "2026-12-04T18:06:19.459295+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 12070
+  },
+  {
+    "case_id": "librarything_isbn_batch7",
+    "request_url": "https://www.librarything.com/api/thingISBN/9780140328721",
+    "checked_at": "2026-12-04T18:06:22.293203+00:00",
+    "status": "FORBIDDEN",
+    "http_status": 403,
+    "validation": "NOT_VALIDATED",
+    "retry_reason": "xml_only",
+    "failure_class": "HTTP_403",
+    "elapsed_ms": 82
+  },
+  {
+    "case_id": "harvard_library_batch7",
+    "request_url": "https://api.lib.harvard.edu/v2/items.json?title=painting&limit=1",
+    "checked_at": "2026-12-04T18:06:22.375634+00:00",
+    "status": "FORBIDDEN",
+    "http_status": 403,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_403",
+    "elapsed_ms": 316
+  },
+  {
+    "case_id": "open_museum_smk_batch7",
+    "request_url": "https://api.smk.dk/api/v1/art/search/?keys=painting&rows=1",
+    "checked_at": "2026-12-04T18:06:22.691675+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 5456,
+    "elapsed_ms": 913
+  },
+  {
+    "case_id": "wikimedia_geosearch_batch7",
+    "request_url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=41.9%7C12.5&gsradius=1000&gslimit=1&format=json",
+    "checked_at": "2026-12-04T18:06:22.713725+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 164,
+    "elapsed_ms": 526
   }
 ]
