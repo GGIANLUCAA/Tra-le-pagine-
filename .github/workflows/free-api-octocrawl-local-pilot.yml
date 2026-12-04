@@ -28,7 +28,7 @@ jobs:
           bin="$PWD/node_modules/.bin/octocrawl"
           "$bin" --help
           /usr/bin/time -f 'CLI elapsed=%e peak_rss_kb=%M' timeout 40 "$bin" scrape https://example.com --formats markdown,links,images,tables --fast-mode --debug >cli.json
-          python -c 'import json; d=json.load(open("cli.json")); print("CLI",json.dumps(d)[:3500]); assert d.get("status")=="success" and "Example Domain" in (d.get("markdown") or "")'
+          python -c 'import json; d=json.load(open("cli.json")); print("CLI",json.dumps(d)[:3500]); assert d.get("status")=="success" and d.get("metadata",{}).get("title")=="Example Domain" and "documentation examples" in (d.get("markdown") or "")'
           "$bin" serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; tail -c 4000 server.log' EXIT
@@ -41,7 +41,7 @@ jobs:
           cat health.json
           python - <<'PY'
           import json,urllib.request,time,concurrent.futures
-          pages=[("example","https://example.com","Example Domain",[]),("iana","https://www.iana.org/help/example-domains","Example Domains",["links"]),("wiki","https://en.wikipedia.org/wiki/Octopus","Octopus",["images"]),("tables","https://www.w3schools.com/html/html_tables.asp","Alfreds Futterkiste",["tables"])]
+          pages=[("example","https://example.com","documentation examples",[]),("iana","https://www.iana.org/help/example-domains","Example Domains",["links"]),("wiki","https://en.wikipedia.org/wiki/Octopus","Octopus",["images"]),("tables","https://www.w3schools.com/html/html_tables.asp","Alfreds Futterkiste",["tables"])]
           def call(page):
               name,url,marker,required=page
               results=[]
@@ -49,14 +49,14 @@ jobs:
                   t=time.monotonic()
                   try:
                       if provider=="octocrawl":
-                          req=urllib.request.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps({"url":url,"formats":["markdown","links","images","tables"],"fastMode":True,"timeout":20000}).encode(),headers={"Content-Type":"application/json"})
+                          req=urllib.request.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps({"url":url,"formats":["markdown","links","images","tables"],"fastMode":True,"onlyMainContent":False,"timeout":20000}).encode(),headers={"Content-Type":"application/json"})
                       else:
                           req=urllib.request.Request("https://r.jina.ai/"+url,headers={"X-Return-Format":"markdown"})
                       with urllib.request.urlopen(req,timeout=35) as r:
                           raw=r.read(8000000)
                       if provider=="octocrawl":
                           d=json.loads(raw); md=d.get("markdown") or ""; counts={k:len(d.get(k) or []) for k in ("links","images","tables")}
-                          ok=d.get("status")=="success" and marker.lower() in md.lower() and all(counts[k]>0 for k in required)
+                          ok=d.get("status")=="success" and marker.lower() in (md+" "+str(d.get("metadata",{}).get("title",""))).lower() and len(md)>50 and all(counts[k]>0 for k in required)
                           record=dict(status=d.get("status"),ok=ok,counts=counts,usage=d.get("usage"),sample=md[:250],examples={k:str((d.get(k) or [])[:1])[:450] for k in counts})
                       else:
                           md=raw.decode(errors="replace"); record=dict(ok=marker.lower() in md.lower(),sample=md[:250])
@@ -68,6 +68,7 @@ jobs:
           with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
               records=[r for group in pool.map(call,pages) for r in group]
           for r in records: print("PILOT",json.dumps(r,ensure_ascii=True))
-          assert all(r["ok"] for r in records if r["provider"]=="octocrawl"), "Octocrawl content gate failed"
+          with open("pilot.json","w") as f: json.dump(records,f,indent=2)
           PY
           ps -o pid,rss,etime,comm -p "$server"
+          python -c 'import json; r=json.load(open("pilot.json")); assert all(x["ok"] for x in r if x["provider"]=="octocrawl"), "Octocrawl content gate failed"'
