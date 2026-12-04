@@ -59,9 +59,22 @@ def latest(project, token, fetch=github):
         raise ValueError("unverified run identity")
     status=row.get("status")
     conclusion=row.get("conclusion")
+    mode="REGISTERED_DEFAULT"
+    if project=="artdiscovery" and status=="completed" and conclusion=="success":
+        details=fetch(f"actions/runs/{run}/jobs?per_page=100",token)
+        jobs=details.get("jobs",[])
+        # Only exempt proven metadata-only modes; incomplete evidence keeps artifact gate.
+        if (type(details.get("total_count")) is int and details["total_count"]==len(jobs)
+                and jobs and all(j.get("run_id")==run and j.get("status")=="completed" for j in jobs)):
+            active=[j for j in jobs if j.get("conclusion")!="skipped"]
+            if len(active)==1 and active[0].get("conclusion")=="success":
+                name=active[0].get("name")
+                if name in ("hf_identity_probe","offline"):
+                    artifact_expected=False
+                    mode={"hf_identity_probe":"IDENTITY_PROBE","offline":"OFFLINE_TESTS"}[name]
     return {"project":project,"status":status if status in STATUS else "UNKNOWN",
             "conclusion":conclusion if conclusion in CONCLUSIONS else None,
-            "run_id":run,"sha":sha,"updated_at":date,"artifact_expected":artifact_expected}
+            "run_id":run,"sha":sha,"updated_at":date,"artifact_expected":artifact_expected,"mode":mode}
 
 def expected(state):
     if state["status"] in STATUS-{"completed"}:
@@ -178,10 +191,25 @@ class Tests(unittest.TestCase):
     def test_latest_identity(self):
         wid,branch,_=PROJECTS["artdiscovery"]
         row={"id":123,"workflow_id":wid,"head_branch":branch,"head_sha":"a"*40,"updated_at":"2026-12-04T10:00:00Z","status":"completed","conclusion":"success"}
-        self.assertEqual(latest("artdiscovery","fake",lambda p,t:{"workflow_runs":[row]})["run_id"],123)
+        self.assertEqual(latest("artdiscovery","fake",lambda p,t:{"workflow_runs":[row]} if "/workflows/" in p else {"total_count":0,"jobs":[]})["run_id"],123)
         row["head_branch"]="wrong"
         with self.assertRaises(ValueError):
             latest("artdiscovery","fake",lambda p,t:{"workflow_runs":[row]})
+    def test_identity_probe_mode(self):
+        wid,branch,_=PROJECTS["artdiscovery"]
+        row={"id":123,"workflow_id":wid,"head_branch":branch,"head_sha":"a"*40,"updated_at":"2026-12-04T10:00:00Z","status":"completed","conclusion":"success"}
+        jobs=[{"run_id":123,"name":"hf_identity_probe","status":"completed","conclusion":"success"},
+              {"run_id":123,"name":"archive","status":"completed","conclusion":"skipped"}]
+        def fetch(p,t):
+            return {"workflow_runs":[row]} if "/workflows/" in p else {"total_count":len(jobs),"jobs":jobs}
+        state=latest("artdiscovery","fake",fetch)
+        self.assertEqual(state["mode"],"IDENTITY_PROBE")
+        self.assertEqual(expected(state),"CHECK_JOBS")
+        jobs[0]["name"]="archive"
+        self.assertEqual(expected(latest("artdiscovery","fake",fetch)),"CHECK_ARTIFACTS")
+        jobs[0]["name"]="hf_identity_probe"
+        jobs[1]["conclusion"]="success"
+        self.assertEqual(expected(latest("artdiscovery","fake",fetch)),"CHECK_ARTIFACTS")
     def test_batch(self):
         r={"reviews":[]}
         execute(r,"fake","fake",lambda p,t:self.state(p),lambda s,k:({p:expected(self.state(p)) for p in PROJECTS},{}),
