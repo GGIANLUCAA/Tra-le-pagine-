@@ -4,12 +4,14 @@ on:
     paths:
       - 'tools/webaction/groq_real_cycle.py'
       - 'tools/webaction/groq_artdiscovery_review.py'
+      - 'tools/webaction/groq_project_supervisor.py'
       - '.github/workflows/webaction-groq-real-cycle.yml'
   push:
     branches: [main]
     paths:
       - 'requests/webaction-groq/real-cycle-20261204-001.json'
       - 'requests/webaction-groq/artdiscovery-review-20261204-001.json'
+      - 'requests/webaction-groq/project-review-*.json'
 permissions:
   contents: read
 concurrency:
@@ -27,6 +29,7 @@ jobs:
       - run: python tools/webaction/groq_supervisor.py
       - run: python tools/webaction/groq_real_cycle.py --self-test
       - run: python tools/webaction/groq_artdiscovery_review.py --self-test
+      - run: python tools/webaction/groq_project_supervisor.py --self-test
   live:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository == 'GGIANLUCAA/Tra-le-pagine-'
     needs: policy
@@ -47,7 +50,7 @@ jobs:
         id: request
         run: |
           python - <<'PY'
-          import json, os, subprocess
+          import json, os, re, subprocess
           from pathlib import Path
           event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
           prefix="requests/webaction-groq/"
@@ -59,8 +62,11 @@ jobs:
             "A\t"+prefix+"real-cycle-20261204-001.json":("browser",{"version":1,"purpose":"public_readonly_cycle","max_inference_calls":2,"targets":["iana","met"]}),
             "A\t"+prefix+"artdiscovery-review-20261204-001.json":("review",{"version":1,"purpose":"artdiscovery_report_review","max_inference_calls":2,"run_id":47302370592})
           }
-          assert diff in choices
-          mode,expected=choices[diff]
+          if re.fullmatch(r'A\trequests/webaction-groq/project-review-[a-z0-9][a-z0-9-]{0,62}\.json',diff):
+              mode,expected='projects',{'version':1,'purpose':'registered_project_review','max_inference_calls':1}
+          else:
+              assert diff in choices
+              mode,expected=choices[diff]
           p=diff.split("\t")[1]
           f=Path(p)
           assert f.is_file() and not f.is_symlink() and f.stat().st_size<2048
@@ -84,6 +90,12 @@ jobs:
           GROQ_API_KEY: ${{ secrets.Groqagent }}
           GH_REVIEW_TOKEN: ${{ github.token }}
         run: python tools/webaction/groq_artdiscovery_review.py --live
+      - name: Review latest registered project runs
+        if: steps.request.outputs.mode == 'projects'
+        env:
+          GROQ_API_KEY: ${{ secrets.Groqagent }}
+          GH_REVIEW_TOKEN: ${{ github.token }}
+        run: python tools/webaction/groq_project_supervisor.py --live
       - name: Save decision receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -92,5 +104,6 @@ jobs:
           path: |
             evidence/groq-real-cycle.json
             evidence/groq-artdiscovery-review.json
+            evidence/groq-project-supervisor.json
           retention-days: 7
           if-no-files-found: warn
