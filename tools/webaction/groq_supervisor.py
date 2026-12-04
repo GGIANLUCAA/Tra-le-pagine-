@@ -4,6 +4,7 @@ import json
 import os
 import time
 from pathlib import Path
+from io import BytesIO
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
 
@@ -79,7 +80,8 @@ def http_diagnostic(exc):
     # Never log raw response text, credentials, or arbitrary server fields.
     result = {"status": "HOLD_HTTP", "http_status": exc.code, "api_calls": 1}
     allowed_codes = {"model_permission_blocked_org", "model_permission_blocked_project",
-                     "invalid_api_key", "rate_limit_exceeded", "spend_limit_exceeded"}
+                     "invalid_api_key", "rate_limit_exceeded", "spend_limit_exceeded",
+                     "model_terms_required", "model_not_found", "model_decommissioned"}
     allowed_types = {"permissions_error", "invalid_request_error", "authentication_error",
                      "rate_limit_error", "server_error"}
     try:
@@ -99,6 +101,22 @@ def http_diagnostic(exc):
         result["next_step"] = "CHECK_QUOTA_NO_RETRY"
     return result
 
+def check_model():
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not key:
+        return {"status": "HOLD_SECRET_MISSING", "api_calls": 0}
+    req = Request("https://api.groq.com/openai/v1/models", headers={"Authorization": "Bearer " + key}, method="GET")
+    try:
+        with build_opener(NoRedirect()).open(req, timeout=20) as resp:
+            body = json.loads(resp.read(262144))
+        available = any(isinstance(m, dict) and m.get("id") == MODEL for m in body.get("data", []))
+        return {"status": "CATALOG_REACHABLE", "model_listed": available,
+                "generation_permission_verified": False, "api_calls": 1}
+    except HTTPError as exc:
+        return http_diagnostic(exc)
+    except Exception as exc:
+        return {"status": "HOLD", "error_type": type(exc).__name__}
+
 def self_test():
     assert verify_reply({"decisions":[{"id":k,"action":v} for k,v in EXPECTED.items()]}) == EXPECTED
     for case in CASES:
@@ -107,17 +125,24 @@ def self_test():
     assert guard(CASES[2],"RETRY_ONCE") == "HOLD"
     assert guard(CASES[3] | {"attempts":1},"RETRY_ONCE") == "HOLD"
     assert guard(CASES[1],"CONTINUE") == "STOP"
+    err = HTTPError("https://api.groq.com", 403, "Forbidden", {}, BytesIO(b'{"error":{"code":"model_permission_blocked_project","type":"permissions_error","message":"NEVER_LOG"}}'))
+    diagnostic = http_diagnostic(err)
+    assert diagnostic["provider_code"] == "model_permission_blocked_project"
+    assert "NEVER_LOG" not in json.dumps(diagnostic)
     print("OFFLINE_POLICY_PASSED")
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--check-model", action="store_true")
     args = parser.parse_args()
+    if args.live and args.check_model:
+        parser.error("choose one API operation")
     self_test()
-    if not args.live:
+    if not (args.live or args.check_model):
         return 0
     try:
-        report = decide()
+        report = check_model() if args.check_model else decide()
     except HTTPError as exc:
         report = http_diagnostic(exc)
     except Exception as exc:
@@ -126,7 +151,7 @@ def main():
     out.mkdir(exist_ok=True)
     (out/"groq-decision.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
-    return 0 if report["status"]=="PASSED" else 1
+    return 0 if report["status"] in ("PASSED", "CATALOG_REACHABLE") else 1
 
 if __name__ == "__main__":
     raise SystemExit(main())
