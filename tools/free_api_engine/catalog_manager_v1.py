@@ -86,7 +86,7 @@ def candidate_catalog():
     return entries
 
 def observation(row,source):
-    return {k:row[k] for k in ("status","http_status","elapsed_ms","checked_at","bytes","ms","case_id","validation","failure_class","retry_after","retry_reason") if k in row}|{"evidence":source}
+    return {k:row[k] for k in ("status","http_status","elapsed_ms","checked_at","bytes","ms","case_id","validation","failure_class","retry_after","retry_reason","content_type","response_format") if k in row}|{"evidence":source}
 
 def inventory(new_rows=()):
     catalog=candidate_catalog()
@@ -134,6 +134,8 @@ def inventory(new_rows=()):
         if rid not in items:
             add(rid,case["category"],case["docs"],case["url"],"fixed_sample",{"status":"NOT_TESTED"},"reviewed_get_cases_v1.json")
         items[rid]["reviewed_case_ids"]=[c["case_id"] for c in GET_CASES.values() if c["record_id"]==rid]
+        items[rid]["response_format"]=case.get("format","json")
+        if case.get("capability"): items[rid]["capability"]=case["capability"]
         if case.get("comparison_group"): items[rid]["comparison_group"]=case["comparison_group"]
     for row in new_rows:
         cid=row.get("case_id")
@@ -378,7 +380,7 @@ def report(rows,out):
     for filename,selected in (("ready.csv",[r for r in records if r["state"]=="PARAMETERIZED_OK"]),
                               ("samples.csv",[r for r in records if r["state"]=="SAMPLE_OK"]),
                               ("diagnostics.csv",[r for r in records if r["state"] not in ("PARAMETERIZED_OK","SAMPLE_OK")])):
-        fields=["id","category","kind","state","docs_url","sample_url","selection_role","next_action","production_approved"]
+        fields=["id","category","kind","state","response_format","capability","docs_url","sample_url","selection_role","next_action","production_approved"]
         with (out/filename).open("w",encoding="utf-8",newline="") as f:
             w=csv.DictWriter(f,fieldnames=fields,extrasaction="ignore");w.writeheader();w.writerows(selected)
     print("REGISTRY_SUMMARY "+json.dumps(stats),flush=True)
