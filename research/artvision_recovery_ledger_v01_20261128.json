@@ -2706,5 +2706,56 @@
     "limits": "No blanket artistic approval, no waiver of rights, factual accuracy, integrity, exact version, platform or publication authorization. Do not repin rule guard. No new render or paid calls.",
     "publication_authorized": false,
     "master_modified": false
+  },
+  "shared_cinema_audio_gain_probe_20261204": {
+    "status": "SIXTH_EXACT_AAC_MATCH_AND_NULL_OUTPUT_GAIN_PROBE",
+    "source_case": "waterhouse-magic-circle-v158",
+    "source_mp4_sha256": "57ec493478c5f4a0c1a35cd336df7b157bf557a17efb1eca4fdeba49def95660",
+    "source_artifact": 13344664433,
+    "aac_adts_sha256": "ee095d8747f3e9aba2769817ec2abedb94f9748427ae96a9c334f58ddc23b2d5",
+    "confirmed_group_count": 6,
+    "confirmed_works": 3,
+    "scope": "Six versions, not six unique works. Fifth-to-sixth match measured locally from existing V158 MP4 without new download; first five documented in shared_cinema_audio_cluster_20261201.",
+    "baseline": {
+      "integrated_lufs": -24.1,
+      "true_peak_dbtp": -9.8,
+      "lra": 5.1
+    },
+    "method": "FFmpeg -map 0:a:0 -c copy -f adts piped to sha256sum; two full 48s decoded audio volume filters followed by ebur128=peak=true, null muxer. No derivative file or encoding. No subjective listening.",
+    "tests": [
+      {
+        "gain_db": 8.1,
+        "lufs": -16,
+        "peak_dbtp": -1.7,
+        "lra": 5.1,
+        "measurement_gate": "PASS_DECODED_SIGNAL_ONLY",
+        "margin_db": 0.2
+      },
+      {
+        "gain_db": 10.1,
+        "lufs": -14,
+        "peak_dbtp": 0.3,
+        "lra": 5.1,
+        "measurement_gate": "FAIL_TRUE_PEAK"
+      }
+    ],
+    "rule_source": {
+      "path": "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md",
+      "blob": "77e91bb55cd183611118d1065796ee92f0b01576",
+      "reference_lufs": [
+        -16,
+        -14
+      ],
+      "reference_peak_dbtp_max": -1.5,
+      "baseline": "REVIEW_REQUIRED",
+      "adaptive_director": "NOT_LOCATED_INTEGRALLY"
+    },
+    "decision": "Gain-only -16 LUFS technically plausible; 0.2 dB margin is small, encode/readback and listening required before approval. Do not blanket apply across works. Musical suitability and rights each pending. No new render; no new rule promoted.",
+    "full_listening": "NON VALUTATO",
+    "rights": "PENDING",
+    "new_render": false,
+    "paid_calls": 0,
+    "main_modified": false,
+    "published": false
   }
 }
