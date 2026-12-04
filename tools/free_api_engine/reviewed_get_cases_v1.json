@@ -4766,6 +4766,996 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "ndl_oai_batch8",
+      "record_id": "sample:ndl_oai",
+      "category": "archive",
+      "url": "https://ndlsearch.ndl.go.jp/api/oaipmh?verb=Identify",
+      "docs": "https://ndlsearch.ndl.go.jp/help/api/oai_pmh",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "zenodo_oai_batch8",
+      "record_id": "sample:zenodo_oai",
+      "category": "archive",
+      "url": "https://zenodo.org/oai2d?verb=Identify",
+      "docs": "https://developers.zenodo.org/",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "arxiv_oai_batch8",
+      "record_id": "sample:arxiv_oai",
+      "category": "archive",
+      "url": "https://export.arxiv.org/oai2?verb=Identify",
+      "docs": "https://info.arxiv.org/help/oa/index.html",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "hal_oai_batch8",
+      "record_id": "sample:hal_oai",
+      "category": "archive",
+      "url": "https://api.archives-ouvertes.fr/oai/hal?verb=Identify",
+      "docs": "https://api.archives-ouvertes.fr/docs/oai",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "mit_oai_batch8",
+      "record_id": "sample:mit_oai",
+      "category": "archive",
+      "url": "https://dspace.mit.edu/oai/request?verb=Identify",
+      "docs": "https://libraries.mit.edu/dspace/",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "bielefeld_oai_batch8",
+      "record_id": "sample:bielefeld_oai",
+      "category": "archive",
+      "url": "https://pub.uni-bielefeld.de/oai?verb=Identify",
+      "docs": "https://pub.uni-bielefeld.de/",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "cnr_clarin_oai_batch8",
+      "record_id": "sample:cnr_clarin_oai",
+      "category": "archive",
+      "url": "https://dspace-clarin-it.ilc.cnr.it/server/oai/request?verb=Identify",
+      "docs": "https://centres.clarin.eu/oai_pmh",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "louvain_oai_batch8",
+      "record_id": "sample:louvain_oai",
+      "category": "archive",
+      "url": "https://repository.clarin.uclouvain.be/oai-pmh?verb=Identify",
+      "docs": "https://centres.clarin.eu/oai_pmh",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "europepmc_oai_batch8",
+      "record_id": "sample:europepmc_oai",
+      "category": "archive",
+      "url": "https://europepmc.org/oai.cgi?verb=Identify",
+      "docs": "https://europepmc.org/OaiService",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "pmc_oai_batch8",
+      "record_id": "sample:pmc_oai",
+      "category": "archive",
+      "url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=Identify",
+      "docs": "https://pmc.ncbi.nlm.nih.gov/tools/oai/",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "gallica_oai_batch8",
+      "record_id": "sample:gallica_oai",
+      "category": "archive",
+      "url": "https://oai.bnf.fr/oai2/OAIHandler?verb=Identify",
+      "docs": "https://api.bnf.fr/",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "edinburgh_oai_batch8",
+      "record_id": "sample:edinburgh_oai",
+      "category": "archive",
+      "url": "https://era.ed.ac.uk/oai/request?verb=Identify",
+      "docs": "https://era.ed.ac.uk/",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "figshare_oai_batch8",
+      "record_id": "sample:figshare_oai",
+      "category": "archive",
+      "url": "https://api.figshare.com/v2/oai?verb=Identify",
+      "docs": "https://docs.figshare.com/",
+      "format": "xml",
+      "checks": [
+        [
+          "./Identify/repositoryName",
+          "present",
+          null
+        ],
+        [
+          "./Identify/protocolVersion",
+          "eq",
+          "2.0"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "OAI-PMH"
+      ],
+      "capability": "repository_identification"
+    },
+    {
+      "case_id": "ndl_opensearch_batch8",
+      "record_id": "sample:ndl_opensearch",
+      "category": "books",
+      "url": "https://ndlsearch.ndl.go.jp/api/opensearch?title=%E6%97%A5%E6%9C%AC&cnt=1",
+      "docs": "https://ndlsearch.ndl.go.jp/en/help/api/specifications",
+      "format": "xml",
+      "checks": [
+        [
+          "./channel/item/title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "rss"
+      ]
+    },
+    {
+      "case_id": "ndl_iiif_manifest_batch8",
+      "record_id": "sample:ndl_iiif_manifest",
+      "category": "art",
+      "url": "https://dl.ndl.go.jp/api/iiif/3048007/manifest.json",
+      "docs": "https://www.ndl.go.jp/en/dlib/standards/lod/uri",
+      "format": "json",
+      "checks": [
+        [
+          "@id",
+          "contains",
+          "3048007"
+        ],
+        [
+          "sequences.0.canvases.0.images.0.resource.@id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jp_diet_minutes_batch8",
+      "record_id": "sample:jp_diet_minutes",
+      "category": "legal_data",
+      "url": "https://kokkai.ndl.go.jp/api/meeting_list?from=2025-01-01&until=2025-01-31&maximumRecords=1&recordPacking=json",
+      "docs": "https://kokkai.ndl.go.jp/api.html",
+      "format": "json",
+      "checks": [
+        [
+          "meetingRecord.0.issueID",
+          "present",
+          null
+        ],
+        [
+          "meetingRecord.0.date",
+          "contains",
+          "2025-01"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dnb_sru_batch8",
+      "record_id": "sample:dnb_sru",
+      "category": "books",
+      "url": "https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&query=tit%3DGoethe&maximumRecords=1&recordSchema=MARC21-xml",
+      "docs": "https://www.dnb.de/sru",
+      "format": "xml",
+      "checks": [
+        [
+          ".//recordData",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "searchRetrieveResponse"
+      ]
+    },
+    {
+      "case_id": "bnf_sru_batch8",
+      "record_id": "sample:bnf_sru",
+      "category": "books",
+      "url": "https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&query=bib.title%20all%20%22Victor%20Hugo%22&maximumRecords=1&recordSchema=dublincore",
+      "docs": "https://api.bnf.fr/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//recordData",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "searchRetrieveResponse"
+      ]
+    },
+    {
+      "case_id": "arxiv_atom_batch8",
+      "record_id": "sample:arxiv_atom",
+      "category": "science",
+      "url": "https://export.arxiv.org/api/query?search_query=id:1706.03762&start=0&max_results=1",
+      "docs": "https://info.arxiv.org/help/api/",
+      "format": "xml",
+      "checks": [
+        [
+          "./entry/title",
+          "contains",
+          "Attention Is All You Need"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "feed"
+      ]
+    },
+    {
+      "case_id": "pubmed_esummary_xml_batch8",
+      "record_id": "sample:pubmed_esummary_xml",
+      "category": "science",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=12345678&retmode=xml",
+      "docs": "https://www.ncbi.nlm.nih.gov/books/NBK25500/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//Id",
+          "eq",
+          "12345678"
+        ],
+        [
+          ".//Item",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "eSummaryResult"
+      ]
+    },
+    {
+      "case_id": "europepmc_xml_batch8",
+      "record_id": "sample:europepmc_xml",
+      "category": "science",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12345678&pageSize=1&format=xml",
+      "docs": "https://europepmc.org/RestfulWebService",
+      "format": "xml",
+      "checks": [
+        [
+          ".//result/id",
+          "eq",
+          "12345678"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "responseWrapper"
+      ]
+    },
+    {
+      "case_id": "crossref_unixref_batch8",
+      "record_id": "sample:crossref_unixref",
+      "category": "research",
+      "url": "https://api.crossref.org/works/10.1038/nature12373/transform/application/vnd.crossref.unixref+xml",
+      "docs": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//doi",
+          "eq",
+          "10.1038/nature12373"
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "doi_records"
+      ]
+    },
+    {
+      "case_id": "open_citations_csv_batch8",
+      "record_id": "sample:open_citations_csv",
+      "category": "research",
+      "url": "https://opencitations.net/index/api/v2/citation-count/doi:10.1038/nature12373?format=csv",
+      "docs": "https://opencitations.net/index/api/v2",
+      "format": "csv",
+      "checks": [
+        [
+          "count",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ecb_sdmx_csv_batch8",
+      "record_id": "sample:ecb_sdmx_csv",
+      "category": "economy",
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2025-01-02&endPeriod=2025-01-02&format=csvdata",
+      "docs": "https://data.ecb.europa.eu/help/api",
+      "format": "csv",
+      "checks": [
+        [
+          "TIME_PERIOD",
+          "eq",
+          "2025-01-02"
+        ],
+        [
+          "OBS_VALUE",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "worldbank_xml_batch8",
+      "record_id": "sample:worldbank_xml",
+      "category": "economy",
+      "url": "https://api.worldbank.org/v2/country/ITA/indicator/SP.POP.TOTL?date=2023:2023",
+      "docs": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392",
+      "format": "xml",
+      "checks": [
+        [
+          ".//countryiso3code",
+          "eq",
+          "ITA"
+        ],
+        [
+          ".//date",
+          "eq",
+          "2023"
+        ],
+        [
+          ".//value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "data"
+      ]
+    },
+    {
+      "case_id": "czech_fx_xml_batch8",
+      "record_id": "sample:czech_fx_xml",
+      "category": "economy",
+      "url": "https://www.cnb.cz/en/financial_markets/foreign_exchange_market/exchange_rate_fixing/daily.xml?date=02.01.2025",
+      "docs": "https://www.cnb.cz/en/financial_markets/foreign_exchange_market/exchange_rate_fixing/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//tabulka",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "kurzy"
+      ]
+    },
+    {
+      "case_id": "russian_fx_xml_batch8",
+      "record_id": "sample:russian_fx_xml",
+      "category": "economy",
+      "url": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=10/01/2025",
+      "docs": "https://www.cbr.ru/development/SXML/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//CharCode",
+          "eq",
+          "EUR"
+        ],
+        [
+          ".//Value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "ValCurs"
+      ]
+    },
+    {
+      "case_id": "noaa_tides_csv_batch8",
+      "record_id": "sample:noaa_tides_csv",
+      "category": "environment",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250101&end_date=20250101&station=9414290&product=water_level&datum=MLLW&time_zone=gmt&units=metric&format=csv",
+      "docs": "https://api.tidesandcurrents.noaa.gov/api/prod/",
+      "format": "csv",
+      "checks": [
+        [
+          "Date Time",
+          "contains",
+          "2025-01-01"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usgs_quake_csv_batch8",
+      "record_id": "sample:usgs_quake_csv",
+      "category": "science",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2024-01-01&endtime=2024-01-02&minmagnitude=6&limit=1",
+      "docs": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "format": "csv",
+      "checks": [
+        [
+          "id",
+          "present",
+          null
+        ],
+        [
+          "mag",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "kroki_svg_batch8",
+      "record_id": "sample:kroki_svg",
+      "category": "generate",
+      "url": "https://kroki.io/graphviz/svg/eNpLyUwvSizIUHBXqPZIzcnJ17ULzy_KSanlAgB1EAjQ",
+      "docs": "https://docs.kroki.io/kroki/setup/usage/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//g",
+          "present",
+          null
+        ],
+        [
+          ".//title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "svg"
+      ]
+    },
+    {
+      "case_id": "iconify_svg_alt_batch8",
+      "record_id": "sample:iconify_svg_alt",
+      "category": "design",
+      "url": "https://api.iconify.design/mdi/camera.svg",
+      "docs": "https://iconify.design/docs/api/",
+      "format": "xml",
+      "checks": [
+        [
+          ".//path",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "svg"
+      ]
+    },
+    {
+      "case_id": "qr_png_alt_batch8",
+      "record_id": "sample:qr_png_alt",
+      "category": "generate",
+      "url": "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=FreeAPIEngineBatch8",
+      "docs": "https://goqr.me/api/",
+      "format": "png",
+      "checks": [
+        [
+          "width",
+          "eq",
+          100
+        ],
+        [
+          "height",
+          "eq",
+          100
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "quickchart_png_alt_batch8",
+      "record_id": "sample:quickchart_png_alt",
+      "category": "generate",
+      "url": "https://quickchart.io/chart?w=120&h=80&devicePixelRatio=1&c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27A%27%5D%2Cdatasets%3A%5B%7Bdata%3A%5B2%5D%7D%7D%7D",
+      "docs": "https://quickchart.io/documentation/",
+      "format": "png",
+      "checks": [
+        [
+          "width",
+          "eq",
+          120
+        ],
+        [
+          "height",
+          "eq",
+          80
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jina_reader_batch8",
+      "record_id": "sample:jina_reader",
+      "category": "web",
+      "url": "https://r.jina.ai/https://www.iana.org/help/example-domains",
+      "docs": "https://jina.ai/reader/",
+      "format": "text",
+      "checks": [
+        [
+          "",
+          "contains",
+          "example domains"
+        ],
+        [
+          "",
+          "contains",
+          "IANA"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "mathjs_text_batch8",
+      "record_id": "sample:mathjs_text",
+      "category": "utility",
+      "url": "https://api.mathjs.org/v4/?expr=sqrt%28144%29",
+      "docs": "https://api.mathjs.org/",
+      "format": "text",
+      "checks": [
+        [
+          "",
+          "eq",
+          "12"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "kegg_text_batch8",
+      "record_id": "sample:kegg_text",
+      "category": "science",
+      "url": "https://rest.kegg.jp/info/kegg",
+      "docs": "https://www.kegg.jp/kegg/rest/keggapi.html",
+      "format": "text",
+      "checks": [
+        [
+          "",
+          "contains",
+          "KEGG"
+        ],
+        [
+          "",
+          "contains",
+          "Release"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uniprot_fasta_batch8",
+      "record_id": "sample:uniprot_fasta",
+      "category": "science",
+      "url": "https://rest.uniprot.org/uniprotkb/P69905.fasta",
+      "docs": "https://www.uniprot.org/help/api",
+      "format": "text",
+      "checks": [
+        [
+          "",
+          "contains",
+          ">sp|P69905|"
+        ],
+        [
+          "",
+          "contains",
+          "Homo sapiens"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ensembl_fasta_batch8",
+      "record_id": "sample:ensembl_fasta",
+      "category": "science",
+      "url": "https://rest.ensembl.org/sequence/id/ENSG00000139618?content-type=text/x-fasta",
+      "docs": "https://rest.ensembl.org/",
+      "format": "text",
+      "checks": [
+        [
+          "",
+          "contains",
+          ">ENSG00000139618"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nobel_laureate_batch8",
+      "record_id": "sample:nobel_laureate",
+      "category": "science",
+      "url": "https://api.nobelprize.org/2.1/laureates?name=Einstein&limit=1",
+      "docs": "https://www.nobelprize.org/about/developer-zone-2/",
+      "format": "json",
+      "checks": [
+        [
+          "laureates.0.id",
+          "eq",
+          "26"
+        ],
+        [
+          "laureates.0.knownName.en",
+          "eq",
+          "Albert Einstein"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_culture_korea_batch8",
+      "record_id": "sample:open_culture_korea",
+      "category": "art",
+      "url": "https://www.khs.go.kr/cha/SearchKindOpenapi.do?pageUnit=1&pageIndex=1",
+      "docs": "https://khs.go.kr/html/HtmlPage.do?mn=NS_04_04_03&pg=%2Fpublicinfo%2Fpbinfo3_0202.jsp",
+      "format": "xml",
+      "checks": [
+        [
+          ".//ccbaAsno",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "result"
+      ]
+    },
+    {
+      "case_id": "rss_bbc_world_batch8",
+      "record_id": "sample:rss_bbc_world",
+      "category": "news",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "docs": "https://www.bbc.co.uk/news/10628494",
+      "format": "xml",
+      "checks": [
+        [
+          "./channel/item/title",
+          "present",
+          null
+        ],
+        [
+          "./channel/item/link",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "rss"
+      ],
+      "capability": "public_feed"
+    },
+    {
+      "case_id": "rss_nasa_batch8",
+      "record_id": "sample:rss_nasa",
+      "category": "news",
+      "url": "https://www.nasa.gov/news-release/feed/",
+      "docs": "https://www.nasa.gov/",
+      "format": "xml",
+      "checks": [
+        [
+          "./channel/item/title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "rss"
+      ],
+      "capability": "public_feed"
+    },
+    {
+      "case_id": "rss_eu_batch8",
+      "record_id": "sample:eu_legislation",
+      "category": "legal_data",
+      "url": "https://eur-lex.europa.eu/EN/display-feed.html?rssId=161",
+      "docs": "https://eur-lex.europa.eu/",
+      "format": "xml",
+      "checks": [
+        [
+          "./channel/item/title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "roots": [
+        "rss"
+      ],
+      "capability": "public_feed",
+      "reason": "Validate actual feed elements instead of root alone"
+    },
+    {
+      "case_id": "doaj_article_search_batch8",
+      "record_id": "sample:doaj_article_search",
+      "category": "research",
+      "url": "https://doaj.org/api/search/articles/painting?pageSize=1",
+      "docs": "https://doaj.org/api/",
+      "format": "json",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.bibjson.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hal_json_search_batch8",
+      "record_id": "sample:hal_json_search",
+      "category": "research",
+      "url": "https://api.archives-ouvertes.fr/search/?q=title_t:painting&rows=1&fl=docid,title_s",
+      "docs": "https://api.archives-ouvertes.fr/docs/search",
+      "format": "json",
+      "checks": [
+        [
+          "response.docs.0.docid",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "japan_search_cross_batch8",
+      "record_id": "sample:japan_search_cross",
+      "category": "art",
+      "url": "https://jpsearch.go.jp/api/item/search/jps-cross?keyword=%E6%B5%AE%E4%B8%96%E7%B5%B5&size=1",
+      "docs": "https://jpsearch.go.jp/api/introduction",
+      "format": "json",
+      "checks": [
+        [
+          "list.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
