@@ -48,7 +48,8 @@ def main():
         report_data = json.loads(report.read_text(encoding="utf-8"))
         reviews_path = state / "reviews.json"
         reviews = json.loads(reviews_path.read_text(encoding="utf-8")) if reviews_path.exists() else {}
-        count = private_gallery.render(report_data, previews, state / "gallery.html", reviews)
+        # Private discovery includes permitted review-only previews and source references.
+        count = private_gallery.render(report_data, previews, state / "gallery.html", reviews, discovery=True)
         print("PRIVATE_GALLERY_IMAGES", count, flush=True)
         queue = review_queue.sample(report_data, previews, reviews)
         # Keep the blinded queue private; never include it in public site builds.
