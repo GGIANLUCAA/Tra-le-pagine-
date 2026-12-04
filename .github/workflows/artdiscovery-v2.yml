@@ -353,6 +353,38 @@ jobs:
               print("HF_IDENTITY_PROBE",json.dumps({"bucket":bucket,"oidc_exchange":True,"private":True,
                   "anonymous_denied":True,"bucket_bytes":info.size,"files":info.total_files,
                   "account_quota_verified":False,"write_tested":False,"cloud_written":0}))
+              # The existing token is bucket-scoped; successful enumeration alone cannot prove
+              # visibility of every private repository. Never promote this result to a quota gate.
+              if os.environ.get("HF_WRITE_CANARY") != "true":
+                  stage = "account_inventory_probe"
+                  try:
+                      api = HfApi(endpoint="https://huggingface.co",token=token)
+                      seen = set()
+                      count = total = 0
+                      target = None
+                      for item in api.list_user_repos(token=token):
+                          if count >= 10000:
+                              raise ValueError("inventory bound exceeded")
+                          key = (item.type, item.id)
+                          if key in seen or type(item.storage) is not int or item.storage < 0:
+                              raise ValueError("invalid inventory row")
+                          seen.add(key)
+                          count += 1
+                          total += item.storage
+                          if item.type == "bucket" and item.id == bucket:
+                              target = item.storage
+                      if target is None or target < info.size:
+                          raise ValueError("target bucket not covered")
+                      print("HF_ACCOUNT_INVENTORY_PROBE",json.dumps({
+                          "listed_repositories":count,"listed_storage_bytes":total,
+                          "target_bucket_covered":True,"bucket_scope_only":True,
+                          "inventory_complete":False,"zero_cost_verified":False,
+                          "cloud_written":0}))
+                  except Exception as exc:
+                      print("HF_ACCOUNT_INVENTORY_HOLD",json.dumps({
+                          "error":type(exc).__name__,
+                          "http":getattr(getattr(exc,"response",None),"status_code",None),
+                          "inventory_complete":False,"cloud_written":0}))
               if os.environ.get("HF_WRITE_CANARY") == "true":
                   # Owner screenshots 06:25/06:31 CET show free 0/100 GB,
                   # zero billed use and all pre-warming toggles off. One
