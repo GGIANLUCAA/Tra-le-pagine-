@@ -1,0 +1,109 @@
+name: ArtVision | repair four priority soundtracks without changing video
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-priority-four-audio-repair-20261204.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-priority-four-audio-repair-20261204
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        work: [gijsbrechts-cinema, vonmax-cinema, gijsbrechts-critico, vonmax-critico]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK: ${{ matrix.work }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: visionvideo-audio-review-originals-and-report
+          run-id: 46087016150
+          github-token: ${{ github.token }}
+          path: audio-review
+      - name: Produce one private audio-only review; no Meta or TTS calls
+        run: |
+          set -euo pipefail
+          mkdir -p prepared
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests pillow
+          python3 -u - <<'PY'
+          import hashlib,json,os,subprocess,re,shutil
+          from pathlib import Path
+          import requests
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          from tools.meta_reels_prescan_policy_v3 import quarantined_music
+          specs=json.loads("[{\"work\":\"gijsbrechts-cinema\",\"run\":45011863977,\"artifact\":\"ARTVISION_V353_GIJSBRECHTS_REAL_HD_ANDROID_DOWNLOAD\",\"master\":\"GIJSBRECHTS_REVERSE_CINEMA_V353_FULLHD.mp4\",\"sha\":\"84f893e9e4d262b7b754d33406e5fc1b832157c3c62b07b2523786a9082f2b5d\",\"bytes\":49334374,\"track\":5,\"format\":\"cinema\",\"reason\":\"Mistero del trompe-l'oeil: base ambient da ascoltare; non promette effetto comico.\"},{\"work\":\"vonmax-cinema\",\"run\":45012316219,\"artifact\":\"ARTVISION_V354_VON_MAX_REAL_HD_ANDROID_DELIVERY\",\"master\":\"VON_MAX_MONKEYS_JUDGES_CINEMA_V354_FULLHD.mp4\",\"sha\":\"8be3540fd039452c3113f8c0011c97f45b08d136f1b745d3a65f465d1d3bcbb5\",\"bytes\":150549522,\"track\":8,\"format\":\"cinema\",\"reason\":\"Contrasto ironico con osservazione riflessiva; scelta provvisoria, da ascoltare.\"},{\"work\":\"gijsbrechts-critico\",\"run\":45037341013,\"artifact\":\"ARTVISION_GIJSBRECHTS_REVERSE_CRITICO_V359_FULLHD_PRIVATE\",\"master\":\"GIJSBRECHTS_REVERSE_CRITICO_V359_FULLHD.mp4\",\"sha\":\"6e6dc0bf4e01cfc369f193e57da0f9baa5e679c25a4638f62ba4a86d69ae0728\",\"bytes\":67568288,\"track\":4,\"format\":\"critico\",\"voiceArtifact\":\"ARTVISION_GIJSBRECHTS_REVERSE_V359_ONE_VOICE\",\"voice\":\"MARCO_ROMEO_V359_ONE_TAKE.mp3\",\"voiceSha\":\"b502ce57d2978f8476718a78518f0c1c5f42c60cff0520c9b93c7c70caf27976\",\"reason\":\"Atmosfera minima per lasciare spazio alla rivelazione narrata; ipotesi da ascoltare.\"},{\"work\":\"vonmax-critico\",\"run\":45045149956,\"artifact\":\"ARTVISION_VONMAX_MONKEYS_CRITICO_V360_FULLHD_PRIVATE\",\"master\":\"VONMAX_MONKEYS_CRITICO_V360_FULLHD.mp4\",\"sha\":\"9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05\",\"bytes\":134210097,\"track\":7,\"format\":\"critico\",\"voiceArtifact\":\"ARTVISION_VONMAX_MONKEYS_V360_ONE_VOICE\",\"voice\":\"MARCO_ROMEO_V360_ONE_TAKE.mp3\",\"voiceSha\":\"27b79fa506f9422801c551dd2b55c7ba19fc6e88e19fd08c8a8f74a355b60079\",\"reason\":\"Ballata discreta a supporto della domanda sul giudizio umano; ipotesi da ascoltare.\"}]")
+          tracks=json.loads("{\"4\":[\"Cylinder One\",\"Chris Zabriskie\",\"13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e\",\"https://chriszabriskie.com/cylinders/\"],\"5\":[\"Cylinder Two\",\"Chris Zabriskie\",\"fc6a97f8a1e47d22793819b73a0c4e2fb0969ffe6e064eaea2b3e6c0ce3f30ad\",\"https://chriszabriskie.com/cylinders/\"],\"7\":[\"Simple Ballad\",\"Alexander Nakarada\",\"57539bd6756caf23ee6134bbcf397d9520275716d6d29c2699fb2876f50ed9bf\",\"https://creatorchords.com/music/simple-ballad/\"],\"8\":[\"Reflections\",\"Alexander Nakarada\",\"fcedbda6ce76d66da937e153c436bf7ba4610da81d03982c43333446e8732371\",\"https://creatorchords.com/music/reflections/\"]}")
+          s=next(x for x in specs if x['work']==os.environ['WORK']);dest=Path('prepared')
+          rec={'work':s['work'],'source_sha256':s['sha'],'state':'HOLD','meta_writes':0,'tts_calls':0,'scheduled':False,'release_eligible':False,'full_listening':False,'music_fit_hypothesis':s['reason']}
+          def sha(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          def run(args):subprocess.run(args,check=True,timeout=240)
+          def video_hash(p):return subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-'],timeout=120).decode().strip()
+          def unique(root,name):
+              ps=list(root.rglob(name));assert len(ps)==1,'SOURCE_LAYOUT';return ps[0]
+          try:
+              root=Path(os.environ['RUNNER_TEMP'])/'source'
+              run(['gh','run','download',str(s['run']),'--name',s['artifact'],'--dir',str(root)])
+              source=unique(root,s['master']);assert source.stat().st_size==s['bytes'] and sha(source)==s['sha'],'MASTER_IDENTITY'
+              tech=analyze_media(source);assert tech['full_decode'] and tech['audio_present'],'MASTER_DECODE'
+              d=tech['duration']
+              title,artist,h,url=tracks[str(s['track'])]
+              assert not quarantined_music(title,artist,url),'QUARANTINED_MUSIC_HOLD'
+              music_root=Path('audio-review').resolve()
+              report=json.loads((music_root/'report.json').read_text())
+              matches=[x for x in report['tracks'] if x.get('id')==s['track'] and x.get('downloaded') and not x.get('errors') and x.get('sha256')==h and x.get('title')==title and x.get('artist')==artist and x.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+              assert len(matches)==1,'MUSIC_MANIFEST'
+              audio=(music_root/matches[0]['file']).resolve()
+              assert audio.is_relative_to(music_root) and audio.is_file() and sha(audio)==h and float(matches[0]['duration_s'])>=d,'MUSIC_BYTES'
+              official=requests.get(url,timeout=25);assert official.status_code==200 and len(official.content)<=4000000,'LICENSE_PAGE'
+              (dest/'MUSIC_SOURCE_PAGE.html').write_bytes(official.content)
+              rec.update(music_title=title,music_artist=artist,music_sha256=h,official_source=url,license_url='https://creativecommons.org/licenses/by/4.0/',license_source_sha256=sha(dest/'MUSIC_SOURCE_PAGE.html'),license_link_found=any(x in official.text.casefold() for x in ('creativecommons.org/licenses/by/4.0','cc by 4.0','attribution 4.0')))
+              # Private candidate only: require manual scope and actual listening before any Meta scan.
+              target=dest/'REVIEW.mp4'
+              cmd=['ffmpeg','-nostdin','-v','error','-y','-threads','2','-i',str(source)]
+              if s['format']=='cinema':
+                  af=f'atrim=duration={d},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st={d-2}:d=2,loudnorm=I=-15.5:TP=-2.2:LRA=10'
+                  cmd+=['-i',str(audio),'-map','0:v:0','-map','1:a:0','-af',af]
+              else:
+                  vr=Path(os.environ['RUNNER_TEMP'])/'voice'
+                  run(['gh','run','download',str(s['run']),'--name',s['voiceArtifact'],'--dir',str(vr)])
+                  voice=unique(vr,s['voice']);assert sha(voice)==s['voiceSha'],'VOICE_SHA'
+                  af=f'[1:a]adelay=300|300,volume=1.0,loudnorm=I=-16:TP=-2.0:LRA=8[v];[2:a]atrim=duration={d},asetpts=PTS-STARTPTS,loudnorm=I=-39:TP=-8:LRA=12,afade=t=in:st=0:d=1.0,afade=t=out:st={d-3.2}:d=3.2[m];[m][v]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=.9[a]'
+                  cmd+=['-i',str(voice),'-i',str(audio),'-filter_complex',af,'-map','0:v:0','-map','[a]']
+                  rec.update(voice_source_sha256=s['voiceSha'],voice_source_unchanged=True,voice_lead_seconds=.3)
+              cmd+=['-c:v','copy','-c:a','aac','-b:a','192k','-ar','48000','-ac','2','-t',str(d),'-movflags','+faststart',str(target)]
+              run(cmd)
+              vh=video_hash(source);assert vh==video_hash(target),'PICTURE_STREAM_CHANGED'
+              new=analyze_media(target);gate=media_audio_gate(new,s['format'])
+              assert new['full_decode'] and new['audio_present'] and abs(new['duration']-d)<.2 and gate['decision']=='PASS','NEW_AUDIO_GATE'
+              for name in ('COVER_V353_9x16.jpg','COVER_V354_9x16.jpg','COVER_CRITICO_V2_9x16.jpg','SOTTOTITOLI_SEPARATI.srt','COPIONE_IT.txt','POST_FACEBOOK.txt','FONTI_LICENZE_CREDITI.md','FONTI_LICENZE_E_CREDITI.md'):
+                  ps=list(root.rglob(name))
+                  if len(ps)==1:shutil.copyfile(ps[0],dest/('ORIGINAL_'+name))
+              (dest/'NEW_MUSIC_CREDIT.txt').write_text(f'Musica: {title} — {artist}; fonte {url}; CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; estratto, dissolvenze e normalizzazione/mix.')
+              rec.update(state='AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW',export_sha256=sha(target),bytes=target.stat().st_size,video_stream_unchanged=True,video_stream_hash=vh,tech=new,audio_gate=gate,remaining_gate='FULL_LISTENING_AND_ARTISTIC_FIT_COMPARISON_RIGHTS_AND_NEW_NATIVE_SCAN')
+          except Exception as e:
+              rec['blocker']=str(e) if isinstance(e,AssertionError) else type(e).__name__
+          finally:
+              (dest/'receipt.json').write_text(json.dumps(rec,indent=2,ensure_ascii=False))
+              print('PRIORITY_AUDIO_REPAIR',json.dumps(rec),flush=True)
+          assert rec['state']=='AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW','REPAIR_HOLD'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PRIORITY_AUDIO_REPAIR_${{ matrix.work }}
+          path: prepared/
+          retention-days: 30
