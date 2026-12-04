@@ -10685,6 +10685,141 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "adoptium_releases_batch15",
+      "record_id": "sample:adoptium_releases",
+      "category": "software",
+      "url": "https://api.adoptium.net/v3/info/available_releases",
+      "docs": "https://api.adoptium.net/q/swagger-ui/",
+      "checks": [
+        [
+          "available_lts_releases",
+          "nonempty",
+          null
+        ],
+        [
+          "most_recent_lts",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "modrinth_sodium_batch15",
+      "record_id": "sample:modrinth_sodium",
+      "category": "software",
+      "url": "https://api.modrinth.com/v2/project/sodium",
+      "docs": "https://docs.modrinth.com/api/",
+      "checks": [
+        [
+          "slug",
+          "eq",
+          "sodium"
+        ],
+        [
+          "title",
+          "eq",
+          "Sodium"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jolpica_hamilton_batch15",
+      "record_id": "sample:jolpica_hamilton",
+      "category": "open_data",
+      "url": "https://api.jolpi.ca/ergast/f1/drivers/hamilton/",
+      "docs": "https://github.com/jolpica/jolpica-f1/blob/main/docs/endpoints/drivers.md",
+      "checks": [
+        [
+          "MRData.DriverTable.Drivers.0.driverId",
+          "eq",
+          "hamilton"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openf1_session_batch15",
+      "record_id": "sample:openf1_session",
+      "category": "open_data",
+      "url": "https://api.openf1.org/v1/sessions?session_key=9161",
+      "docs": "https://openf1.org/docs/",
+      "checks": [
+        [
+          "0.session_key",
+          "eq",
+          9161
+        ],
+        [
+          "0.session_name",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usaspending_agency_batch15",
+      "record_id": "sample:usaspending_agency",
+      "category": "government",
+      "url": "https://api.usaspending.gov/api/v2/references/agency/456/",
+      "docs": "https://api.usaspending.gov/docs/intro-tutorial",
+      "checks": [
+        [
+          "id",
+          "eq",
+          456
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "artpublica_stats_batch15",
+      "record_id": "sample:artpublica_stats",
+      "category": "art",
+      "url": "https://art-publica.com/api/art/v1/stats",
+      "docs": "https://art-publica.com/docs",
+      "checks": [
+        [
+          "data",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "artpublica_search_batch15",
+      "record_id": "sample:artpublica_search",
+      "category": "art",
+      "url": "https://art-publica.com/api/art/v1/search?q=Monet&per_page=2",
+      "docs": "https://art-publica.com/docs",
+      "checks": [
+        [
+          "data.0.title",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "artpublica_smart_search_batch15",
+      "record_id": "sample:artpublica_smart_search",
+      "category": "art",
+      "url": "https://art-publica.com/api/art/v1/smart-search?q=stormy+seascape&limit=2",
+      "docs": "https://art-publica.com/docs",
+      "checks": [
+        [
+          "data.0.title",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
