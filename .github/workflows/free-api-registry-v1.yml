@@ -1,5 +1,5 @@
 name: Free API registry
-# Batch 3: 38 reviewed cases, matched comparisons and diagnostics.
+# Batch 4: validate 11 newly parameterized operations; resume 56 cases.
 on:
   push:
     branches: [feature/free-api-engine-v1-20261204]
@@ -17,6 +17,7 @@ jobs:
           persist-credentials: false
       - name: Validate registry and run reviewed pending cases
         run: |
+          python tools/free_api_engine/keyless_operations.py --self-test
           python tools/free_api_engine/catalog_manager_v1.py --self-test
           args=()
           prior=tools/free_api_engine/evidence/registry-case-results-v1.json
