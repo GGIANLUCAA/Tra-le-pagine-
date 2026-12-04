@@ -8279,6 +8279,1294 @@
         "Structure"
       ],
       "capability": "dataflow_metadata"
+    },
+    {
+      "case_id": "zipcloud_jp_batch12",
+      "record_id": "sample:zipcloud_jp",
+      "category": "geo",
+      "url": "https://zipcloud.ibsnet.co.jp/api/search?zipcode=1000001",
+      "docs": "https://zipcloud.ibsnet.co.jp/doc/api",
+      "checks": [
+        [
+          "status",
+          "eq",
+          200
+        ],
+        [
+          "results.0.zipcode",
+          "eq",
+          "1000001"
+        ],
+        [
+          "results.0.address1",
+          "eq",
+          "東京都"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "heartrails_jp_batch12",
+      "record_id": "sample:heartrails_jp",
+      "category": "geo",
+      "url": "https://geoapi.heartrails.com/api/json?method=getCities&prefecture=%E6%9D%B1%E4%BA%AC%E9%83%BD",
+      "docs": "https://geoapi.heartrails.com/api.html",
+      "checks": [
+        [
+          "response.location.0.city",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "japan_local_municipality_batch12",
+      "record_id": "sample:japan_local_municipality",
+      "category": "geo",
+      "url": "https://local.yohaku.city/api/v1/towns/13101",
+      "docs": "https://local.yohaku.city/api/",
+      "checks": [
+        [
+          "code",
+          "eq",
+          "13101"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "digitraffic_road_batch12",
+      "record_id": "sample:digitraffic_road",
+      "category": "transport",
+      "url": "https://tie.digitraffic.fi/api/weather/v1/stations",
+      "docs": "https://www.digitraffic.fi/en/road-traffic/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "FeatureCollection"
+        ],
+        [
+          "features.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "digitraffic_train_batch12",
+      "record_id": "sample:digitraffic_train",
+      "category": "transport",
+      "url": "https://rata.digitraffic.fi/api/v1/metadata/stations",
+      "docs": "https://www.digitraffic.fi/en/railway-traffic/",
+      "checks": [
+        [
+          "0.stationName",
+          "present",
+          null
+        ],
+        [
+          "0.stationShortCode",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "finna_recovery_search_batch12",
+      "record_id": "sample:finna",
+      "category": "art",
+      "url": "https://api.finna.fi/v1/search?lookfor=painting&limit=1",
+      "docs": "https://www.kiwi.fi/spaces/Finna/pages/53839221/Finna%2BAPI%2Bin%2BEnglish",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "OK"
+        ],
+        [
+          "records.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "Retry the documented v1 search endpoint with bounded result count"
+    },
+    {
+      "case_id": "norway_library_batch12",
+      "record_id": "sample:norway_library",
+      "category": "books",
+      "url": "https://api.nb.no/catalog/v1/items?q=Ibsen&page=0&size=1",
+      "docs": "https://www.nb.no/en/nb-api/",
+      "checks": [
+        [
+          "_embedded.items.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "norway_museum_batch12",
+      "record_id": "sample:norway_museum",
+      "category": "art",
+      "url": "https://api.dimu.org/api/solr/select?q=painting&rows=1&wt=json",
+      "docs": "https://api.dimu.org/doc/public_api.html",
+      "checks": [
+        [
+          "response.docs.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "metropolitan_museum_search_v3_batch12",
+      "record_id": "sample:met",
+      "category": "art",
+      "url": "https://collectionapi.metmuseum.org/public/collection/v1/search?q=painting&hasImages=true",
+      "docs": "https://metmuseum.github.io/",
+      "checks": [
+        [
+          "total",
+          "present",
+          null
+        ],
+        [
+          "objectIDs.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "Search operation rather than previously unavailable object operation"
+    },
+    {
+      "case_id": "wikimedia_wikisource_batch12",
+      "record_id": "sample:wikimedia_wikisource",
+      "category": "books",
+      "url": "https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=Pride%20and%20Prejudice&srlimit=1&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Search",
+      "checks": [
+        [
+          "query.search.0.title",
+          "contains",
+          "Pride and Prejudice"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "tatoeba_examples_batch12",
+      "record_id": "sample:tatoeba_examples",
+      "category": "language",
+      "url": "https://tatoeba.org/en/api_v0/search?from=eng&query=good%20morning&to=ita",
+      "docs": "https://en.wiki.tatoeba.org/articles/show/api",
+      "checks": [
+        [
+          "results.0.text",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jisho_dictionary_batch12",
+      "record_id": "sample:jisho_dictionary",
+      "category": "language",
+      "url": "https://jisho.org/api/v1/search/words?keyword=cat",
+      "docs": "https://jisho.org/",
+      "checks": [
+        [
+          "meta.status",
+          "eq",
+          200
+        ],
+        [
+          "data.0.senses.0.english_definitions.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "kanji_api_batch12",
+      "record_id": "sample:kanji_api",
+      "category": "language",
+      "url": "https://kanjiapi.dev/v1/kanji/%E5%B1%B1",
+      "docs": "https://kanjiapi.dev/",
+      "checks": [
+        [
+          "kanji",
+          "eq",
+          "山"
+        ],
+        [
+          "meanings.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "bible_helloao_batch12",
+      "record_id": "sample:bible_helloao",
+      "category": "books",
+      "url": "https://bible.helloao.org/api/available_translations.json",
+      "docs": "https://bible.helloao.org/docs/",
+      "checks": [
+        [
+          "translations.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "sepharia_batch12",
+      "record_id": "sample:sepharia",
+      "category": "books",
+      "url": "https://www.sefaria.org/api/texts/Genesis.1.1?context=0",
+      "docs": "https://developers.sefaria.org/",
+      "checks": [
+        [
+          "ref",
+          "eq",
+          "Genesis 1:1"
+        ],
+        [
+          "text",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "mdn_search_batch12",
+      "record_id": "sample:mdn_search",
+      "category": "development",
+      "url": "https://developer.mozilla.org/api/v1/search?q=fetch&locale=en-US",
+      "docs": "https://developer.mozilla.org/",
+      "checks": [
+        [
+          "documents.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "depsdev_batch12",
+      "record_id": "sample:depsdev",
+      "category": "development",
+      "url": "https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.21",
+      "docs": "https://docs.deps.dev/api/v3/",
+      "checks": [
+        [
+          "version.versionKey.version",
+          "eq",
+          "4.17.21"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "osv_vuln_batch12",
+      "record_id": "sample:osv_vuln",
+      "category": "development",
+      "url": "https://api.osv.dev/v1/vulns/GHSA-35jh-r3h4-6jhm",
+      "docs": "https://google.github.io/osv.dev/api/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "GHSA-35jh-r3h4-6jhm"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nvd_cve_batch12",
+      "record_id": "sample:nvd_cve",
+      "category": "development",
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2014-0160",
+      "docs": "https://nvd.nist.gov/developers/vulnerabilities",
+      "checks": [
+        [
+          "vulnerabilities.0.cve.id",
+          "eq",
+          "CVE-2014-0160"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "github_advisories_batch12",
+      "record_id": "sample:github_advisories",
+      "category": "development",
+      "url": "https://api.github.com/advisories?per_page=1",
+      "docs": "https://docs.github.com/en/rest/security-advisories/global-advisories",
+      "checks": [
+        [
+          "0.ghsa_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "npm_registry_search_batch12",
+      "record_id": "sample:npm_registry_search",
+      "category": "development",
+      "url": "https://registry.npmjs.org/-/v1/search?text=ffmpeg&size=1",
+      "docs": "https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md",
+      "checks": [
+        [
+          "objects.0.package.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jsdelivr_stats_batch12",
+      "record_id": "sample:jsdelivr_stats",
+      "category": "development",
+      "url": "https://data.jsdelivr.com/v1/stats/packages/npm/jquery",
+      "docs": "https://github.com/jsdelivr/data.jsdelivr.com",
+      "checks": [
+        [
+          "hits.total",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "haskell_hackage_batch12",
+      "record_id": "sample:haskell_hackage",
+      "category": "development",
+      "url": "https://hackage.haskell.org/package/aeson/preferred.json",
+      "docs": "https://hackage.haskell.org/api",
+      "checks": [
+        [
+          "normal-version.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "elixir_hexdocs_batch12",
+      "record_id": "sample:elixir_hexdocs",
+      "category": "development",
+      "url": "https://hex.pm/api/packages/jason",
+      "docs": "https://github.com/hexpm/specifications",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "jason"
+        ],
+        [
+          "releases.0.version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "pypi_python_versions_batch12",
+      "record_id": "sample:pypi_python_versions",
+      "category": "development",
+      "url": "https://pypi.org/pypi/requests/2.32.3/json",
+      "docs": "https://docs.pypi.org/api/json/",
+      "checks": [
+        [
+          "info.name",
+          "eq",
+          "requests"
+        ],
+        [
+          "info.version",
+          "eq",
+          "2.32.3"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "conda_packages_batch12",
+      "record_id": "sample:conda_packages",
+      "category": "development",
+      "url": "https://api.anaconda.org/package/conda-forge/numpy",
+      "docs": "https://api.anaconda.org/",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "numpy"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "homebrew_cask_batch12",
+      "record_id": "sample:homebrew_cask",
+      "category": "development",
+      "url": "https://formulae.brew.sh/api/cask/firefox.json",
+      "docs": "https://formulae.brew.sh/api/",
+      "checks": [
+        [
+          "token",
+          "eq",
+          "firefox"
+        ],
+        [
+          "version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "github_licenses_batch12",
+      "record_id": "sample:github_licenses",
+      "category": "development",
+      "url": "https://api.github.com/licenses/mit",
+      "docs": "https://docs.github.com/en/rest/licenses",
+      "checks": [
+        [
+          "key",
+          "eq",
+          "mit"
+        ],
+        [
+          "spdx_id",
+          "eq",
+          "MIT"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "spdx_license_batch12",
+      "record_id": "sample:spdx_license",
+      "category": "development",
+      "url": "https://spdx.org/licenses/MIT.json",
+      "docs": "https://spdx.org/licenses/",
+      "checks": [
+        [
+          "licenseId",
+          "eq",
+          "MIT"
+        ],
+        [
+          "isOsiApproved",
+          "eq",
+          true
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "opensource_osi_batch12",
+      "record_id": "sample:opensource_osi",
+      "category": "development",
+      "url": "https://api.opensource.org/license/MIT",
+      "docs": "https://api.opensource.org/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "MIT"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_environment_flood_batch12",
+      "record_id": "sample:uk_environment_flood",
+      "category": "environment",
+      "url": "https://environment.data.gov.uk/flood-monitoring/id/stations?_limit=1",
+      "docs": "https://environment.data.gov.uk/flood-monitoring/doc/reference",
+      "checks": [
+        [
+          "items.0.stationReference",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_environment_water_batch12",
+      "record_id": "sample:uk_environment_water",
+      "category": "environment",
+      "url": "https://environment.data.gov.uk/hydrology/id/stations.json?_limit=1",
+      "docs": "https://environment.data.gov.uk/hydrology/doc/reference",
+      "checks": [
+        [
+          "items.0.@id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "river_level_us_batch12",
+      "record_id": "sample:river_level_us",
+      "category": "environment",
+      "url": "https://api.water.noaa.gov/nwps/v1/gauges/BLRM2",
+      "docs": "https://api.water.noaa.gov/nwps/v1/docs/",
+      "checks": [
+        [
+          "lid",
+          "eq",
+          "BLRM2"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "swisstopo_height_batch12",
+      "record_id": "sample:swisstopo_height",
+      "category": "geo",
+      "url": "https://api3.geo.admin.ch/rest/services/height?easting=2600000&northing=1200000&sr=2056",
+      "docs": "https://api3.geo.admin.ch/services/sdiservices.html",
+      "checks": [
+        [
+          "height",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "french_address_reverse_batch12",
+      "record_id": "sample:french_address_reverse",
+      "category": "geo",
+      "url": "https://data.geopf.fr/geocodage/reverse?lon=2.2945&lat=48.8584&limit=1",
+      "docs": "https://geoservices.ign.fr/geocodage",
+      "checks": [
+        [
+          "features.0.properties.label",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "us_census_geocoder_batch12",
+      "record_id": "sample:us_census_geocoder",
+      "category": "geo",
+      "url": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=1600+Pennsylvania+Ave+NW+Washington+DC&benchmark=Public_AR_Current&format=json",
+      "docs": "https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html",
+      "checks": [
+        [
+          "result.addressMatches.0.matchedAddress",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_geo_postcode_batch12",
+      "record_id": "sample:uk_geo_postcode",
+      "category": "geo",
+      "url": "https://api.postcodes.io/outcodes/SW1A",
+      "docs": "https://postcodes.io/docs",
+      "checks": [
+        [
+          "result.outcode",
+          "eq",
+          "SW1A"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "adresse_norway_batch12",
+      "record_id": "sample:adresse_norway",
+      "category": "geo",
+      "url": "https://ws.geonorge.no/adresser/v1/sok?sok=Karl%20Johans%20gate&treffPerSide=1",
+      "docs": "https://ws.geonorge.no/adresser/v1/",
+      "checks": [
+        [
+          "adresser.0.adressetekst",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "brazil_zip_other_batch12",
+      "record_id": "sample:brazil_zip_other",
+      "category": "geo",
+      "url": "https://viacep.com.br/ws/70040900/json/",
+      "docs": "https://viacep.com.br/",
+      "checks": [
+        [
+          "uf",
+          "eq",
+          "DF"
+        ],
+        [
+          "cep",
+          "eq",
+          "70040-900"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "france_public_service_batch12",
+      "record_id": "sample:france_public_service",
+      "category": "government",
+      "url": "https://etablissements-publics.api.gouv.fr/v3/communes/75056/mairie",
+      "docs": "https://api.gouv.fr/les-api/api_etablissements_publics",
+      "checks": [
+        [
+          "features.0.properties.nom",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_legislation_batch12",
+      "record_id": "sample:uk_legislation",
+      "category": "legal_data",
+      "url": "https://www.legislation.gov.uk/ukpga/2010/15/data.xml",
+      "docs": "https://www.legislation.gov.uk/developer",
+      "checks": [
+        [
+          ".//Title",
+          "contains",
+          "Equality Act"
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "Legislation"
+      ]
+    },
+    {
+      "case_id": "france_associations_batch12",
+      "record_id": "sample:france_associations",
+      "category": "business",
+      "url": "https://www.data.gouv.fr/api/1/datasets/?q=registre%20national%20des%20associations&page_size=1",
+      "docs": "https://doc.data.gouv.fr/api/reference/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "us_cfpb_batch12",
+      "record_id": "sample:us_cfpb",
+      "category": "finance",
+      "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?size=1&field=product",
+      "docs": "https://cfpb.github.io/api/ccdb/",
+      "checks": [
+        [
+          "hits.hits.0._source.product",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "frankfurter_currency_list_batch12",
+      "record_id": "sample:frankfurter_currency_list",
+      "category": "economy",
+      "url": "https://api.frankfurter.dev/v1/currencies",
+      "docs": "https://frankfurter.dev/",
+      "checks": [
+        [
+          "EUR",
+          "eq",
+          "Euro"
+        ],
+        [
+          "USD",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_bank_project_batch12",
+      "record_id": "sample:open_bank_project",
+      "category": "finance",
+      "url": "https://api.openbankproject.com/obp/v5.1.0/banks",
+      "docs": "https://www.openbankproject.com/",
+      "checks": [
+        [
+          "banks.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gbif_species_suggest_batch12",
+      "record_id": "sample:gbif_species_suggest",
+      "category": "nature",
+      "url": "https://api.gbif.org/v1/species/suggest?q=Panthera&limit=1",
+      "docs": "https://techdocs.gbif.org/en/openapi/",
+      "checks": [
+        [
+          "0.key",
+          "present",
+          null
+        ],
+        [
+          "0.scientificName",
+          "contains",
+          "Panthera"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "inaturalist_places_batch12",
+      "record_id": "sample:inaturalist_places",
+      "category": "nature",
+      "url": "https://api.inaturalist.org/v1/places/autocomplete?q=Italy&per_page=1",
+      "docs": "https://api.inaturalist.org/v1/docs/",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.display_name",
+          "contains",
+          "Italy"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openfda_food_recall_batch12",
+      "record_id": "sample:openfda_food_recall",
+      "category": "health_data",
+      "url": "https://api.fda.gov/food/enforcement.json?limit=1",
+      "docs": "https://open.fda.gov/apis/food/enforcement/",
+      "checks": [
+        [
+          "results.0.recall_number",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openfda_drug_label_batch12",
+      "record_id": "sample:openfda_drug_label",
+      "category": "health_data",
+      "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:aspirin&limit=1",
+      "docs": "https://open.fda.gov/apis/drug/label/",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "who_gho_batch12",
+      "record_id": "sample:who_gho",
+      "category": "health_data",
+      "url": "https://ghoapi.azureedge.net/api/Indicator?$top=1",
+      "docs": "https://www.who.int/data/gho/info/gho-odata-api",
+      "checks": [
+        [
+          "value.0.IndicatorCode",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_foodfacts_brand_batch12",
+      "record_id": "sample:open_foodfacts_brand",
+      "category": "food",
+      "url": "https://world.openfoodfacts.org/brand/barilla.json?page_size=1",
+      "docs": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+      "checks": [
+        [
+          "products.0.code",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_beautyfacts_search_batch12",
+      "record_id": "sample:open_beautyfacts_search",
+      "category": "food",
+      "url": "https://world.openbeautyfacts.org/cgi/search.pl?search_terms=shampoo&search_simple=1&action=process&json=1&page_size=1",
+      "docs": "https://world.openbeautyfacts.org/data",
+      "checks": [
+        [
+          "products.0.code",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openfoodfacts_product_v3_batch12",
+      "record_id": "sample:openfoodfacts_product_v3",
+      "category": "food",
+      "url": "https://world.openfoodfacts.org/api/v2/product/5449000000996?fields=code,product_name",
+      "docs": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+      "checks": [
+        [
+          "code",
+          "eq",
+          "5449000000996"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dog_api_v2_breed_batch12",
+      "record_id": "sample:dog_api_v2_breed",
+      "category": "animals",
+      "url": "https://dogapi.dog/api/v2/breeds?page[size]=1",
+      "docs": "https://dogapi.dog/docs/api-v2",
+      "checks": [
+        [
+          "data.0.attributes.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cat_image_no_key_batch12",
+      "record_id": "sample:cat_image_no_key",
+      "category": "animals",
+      "url": "https://api.thecatapi.com/v1/images/search?limit=1",
+      "docs": "https://developers.thecatapi.com/",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.url",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dog_image_no_key_batch12",
+      "record_id": "sample:dog_image_no_key",
+      "category": "animals",
+      "url": "https://api.thedogapi.com/v1/images/search?limit=1",
+      "docs": "https://developers.thedogapi.com/",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.url",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_trivia_token_batch12",
+      "record_id": "sample:open_trivia_token",
+      "category": "games",
+      "url": "https://opentdb.com/api_count_global.php",
+      "docs": "https://opentdb.com/api_config.php",
+      "checks": [
+        [
+          "overall.total_num_of_questions",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "chess_openings_lichess_batch12",
+      "record_id": "sample:chess_openings_lichess",
+      "category": "games",
+      "url": "https://explorer.lichess.ovh/masters?play=e2e4&topGames=0&recentGames=0",
+      "docs": "https://lichess.org/api",
+      "checks": [
+        [
+          "moves.0.uci",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "japanese_anime_kitsu_batch12",
+      "record_id": "sample:japanese_anime_kitsu",
+      "category": "media",
+      "url": "https://kitsu.io/api/edge/anime?filter%5Btext%5D=totoro&page%5Blimit%5D=1",
+      "docs": "https://kitsu.docs.apiary.io/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dnd5e_monsters_batch12",
+      "record_id": "sample:dnd5e_monsters",
+      "category": "games",
+      "url": "https://www.dnd5eapi.co/api/2014/monsters/goblin",
+      "docs": "https://www.dnd5eapi.co/",
+      "checks": [
+        [
+          "index",
+          "eq",
+          "goblin"
+        ],
+        [
+          "name",
+          "eq",
+          "Goblin"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "pokemon_tcg_batch12",
+      "record_id": "sample:pokemon_tcg",
+      "category": "games",
+      "url": "https://api.pokemontcg.io/v2/cards?q=name:pikachu&pageSize=1",
+      "docs": "https://docs.pokemontcg.io/",
+      "checks": [
+        [
+          "data.0.name",
+          "contains",
+          "Pikachu"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "magic_tcg_sets_batch12",
+      "record_id": "sample:magic_tcg_sets",
+      "category": "games",
+      "url": "https://api.magicthegathering.io/v1/sets?pageSize=1",
+      "docs": "https://docs.magicthegathering.io/",
+      "checks": [
+        [
+          "sets.0.code",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_meteo_climate_batch12",
+      "record_id": "sample:open_meteo_climate",
+      "category": "weather",
+      "url": "https://climate-api.open-meteo.com/v1/climate?latitude=41.9&longitude=12.5&start_date=2020-01-01&end_date=2020-01-02&models=MRI_AGCM3_2_S&daily=temperature_2m_max",
+      "docs": "https://open-meteo.com/en/docs/climate-api",
+      "checks": [
+        [
+          "daily.time.0",
+          "eq",
+          "2020-01-01"
+        ],
+        [
+          "daily.temperature_2m_max_MRI_AGCM3_2_S.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_meteo_seasonal_batch12",
+      "record_id": "sample:open_meteo_seasonal",
+      "category": "weather",
+      "url": "https://seasonal-api.open-meteo.com/v1/seasonal?latitude=41.9&longitude=12.5&daily=temperature_2m_max&forecast_days=7",
+      "docs": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+      "checks": [
+        [
+          "daily.time.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "sunrise_sunset_org_batch12",
+      "record_id": "sample:sunrise_sunset_org",
+      "category": "science",
+      "url": "https://api.sunrisesunset.io/json?lat=41.9&lng=12.5&date=2025-06-21",
+      "docs": "https://sunrisesunset.io/api/",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "OK"
+        ],
+        [
+          "results.sunrise",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "date_holidays_batch12",
+      "record_id": "sample:date_holidays",
+      "category": "calendar",
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2025/JP",
+      "docs": "https://date.nager.at/swagger/index.html",
+      "checks": [
+        [
+          "0.countryCode",
+          "eq",
+          "JP"
+        ],
+        [
+          "0.date",
+          "eq",
+          "2025-01-01"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "swiss_holidays_batch12",
+      "record_id": "sample:swiss_holidays",
+      "category": "calendar",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=CH&languageIsoCode=EN&validFrom=2025-01-01&validTo=2025-01-02",
+      "docs": "https://www.openholidaysapi.org/en/",
+      "checks": [
+        [
+          "0.startDate",
+          "eq",
+          "2025-01-01"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "internet_archive_availability_batch12",
+      "record_id": "sample:internet_archive_availability",
+      "category": "archive",
+      "url": "https://archive.org/metadata/prelinger",
+      "docs": "https://archive.org/developers/",
+      "checks": [
+        [
+          "metadata.identifier",
+          "eq",
+          "prelinger"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "commons_fileinfo_batch12",
+      "record_id": "sample:commons_fileinfo",
+      "category": "media",
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AExample.jpg&prop=imageinfo&iiprop=size%7Cmime&format=json&formatversion=2",
+      "docs": "https://www.mediawiki.org/wiki/API:Imageinfo",
+      "checks": [
+        [
+          "query.pages.0.imageinfo.0.mime",
+          "eq",
+          "image/jpeg"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wsrv_image_resize_batch12",
+      "record_id": "sample:wsrv_image_resize",
+      "category": "generate",
+      "url": "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg&w=80&h=80&fit=contain&output=png",
+      "docs": "https://images.weserv.nl/docs/",
+      "checks": [
+        [
+          "width",
+          "eq",
+          80
+        ]
+      ],
+      "comparison_group": null,
+      "format": "png"
+    },
+    {
+      "case_id": "dicebear_svg_batch12",
+      "record_id": "sample:dicebear_svg",
+      "category": "generate",
+      "url": "https://api.dicebear.com/9.x/bottts/svg?seed=api-engine",
+      "docs": "https://www.dicebear.com/how-to-use/http-api/",
+      "checks": [
+        [
+          ".//path",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "svg"
+      ]
+    },
+    {
+      "case_id": "robohash_png_batch12",
+      "record_id": "sample:robohash_png",
+      "category": "generate",
+      "url": "https://robohash.org/freeapi-engine.png?size=80x80",
+      "docs": "https://robohash.org/",
+      "checks": [
+        [
+          "width",
+          "eq",
+          80
+        ],
+        [
+          "height",
+          "eq",
+          80
+        ]
+      ],
+      "comparison_group": null,
+      "format": "png"
+    },
+    {
+      "case_id": "dummy_image_batch12",
+      "record_id": "sample:dummy_image",
+      "category": "generate",
+      "url": "https://dummyimage.com/80x60/000/fff.png",
+      "docs": "https://dummyimage.com/",
+      "checks": [
+        [
+          "width",
+          "eq",
+          80
+        ],
+        [
+          "height",
+          "eq",
+          60
+        ]
+      ],
+      "comparison_group": null,
+      "format": "png"
+    },
+    {
+      "case_id": "lorem_picsum_info_batch12",
+      "record_id": "sample:lorem_picsum_info",
+      "category": "media",
+      "url": "https://picsum.photos/id/237/info",
+      "docs": "https://picsum.photos/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "237"
+        ],
+        [
+          "author",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openclipart_batch12",
+      "record_id": "sample:openclipart",
+      "category": "design",
+      "url": "https://openclipart.org/search/json/?query=flower&amount=1",
+      "docs": "https://openclipart.org/",
+      "checks": [
+        [
+          "payload.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "qrserver_decode_batch12",
+      "record_id": "sample:qrserver_decode",
+      "category": "generate",
+      "url": "https://api.qrserver.com/v1/read-qr-code/?fileurl=https%3A%2F%2Fapi.qrserver.com%2Fv1%2Fcreate-qr-code%2F%3Fsize%3D100x100%26data%3DAPIENGINE",
+      "docs": "https://goqr.me/api/",
+      "checks": [
+        [
+          "0.symbol.0.data",
+          "eq",
+          "APIENGINE"
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
