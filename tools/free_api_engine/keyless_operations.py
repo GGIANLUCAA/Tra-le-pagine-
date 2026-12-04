@@ -38,9 +38,9 @@ def make_url(operation,value,limit=3):
     elif operation=="research.crossref":
         params={"query.bibliographic":v,"rows":limit,"select":"DOI,title,author,published"}
     elif operation=="software.pypi":
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}",v):
-            raise ValueError("Invalid package name")
-        base+=v+"/json"
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}(?:@[A-Za-z0-9][A-Za-z0-9._+-]{0,40})?",v):
+            raise ValueError("Invalid package name/version")
+        base+=v.replace("@","/")+"/json"
     elif operation=="economy.population":
         if not re.fullmatch(r"[A-Z]{3}",v):
             raise ValueError("Use ISO3 country code")
@@ -119,6 +119,9 @@ class Tests(unittest.TestCase):
     def test_block_path(self):
         for v in ("../../x","https://bad.example","a?x=b","a/b"):
             with self.assertRaises(ValueError): make_url("software.pypi",v)
+    def test_versioned_pypi(self):
+        url,_,_=make_url("software.pypi","Pillow@11.3.0")
+        self.assertEqual(url,"https://pypi.org/pypi/Pillow/11.3.0/json")
     def test_limit(self):
         with self.assertRaises(ValueError):make_url("art.search","x",500)
     def test_worldbank(self):
