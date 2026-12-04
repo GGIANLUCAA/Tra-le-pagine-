@@ -154,6 +154,7 @@ test('gallery scrolls automatically in bounded batches without replacing existin
  }
  const rows=Array.from({length:110},(_,i)=>({id:i.toString(16).padStart(64,'0'),artist:'Fixture',work:'Work',title:'Photo '+i,type:'photo'}));
  rows.push({id:'f'.repeat(64),artist:'Fixture',work:'Work',title:'Rejected fixture',type:'photo',editorial:{state:'exclude',categories:[]}});
+ for(const [i,n] of [[0,94],[1,82],[2,62]])rows[i].editorial={state:'review',categories:[],scores:{beauty:n,emotion:n,quality:n,originality:n}};
  const localStorage={getItem(){return null},setItem(){}};
  const fetch=async path=>({ok:true,status:200,json:async()=>({items:path.includes('kind=works')?rows:[],warnings:[],next_cursor:null})});
  new Function('document','IntersectionObserver','localStorage','fetch','Option','location',client)(document,IntersectionObserver,localStorage,fetch,Element,{hostname:'example.test'});
@@ -170,6 +171,7 @@ test('gallery scrolls automatically in bounded batches without replacing existin
  button.onclick();document.getElementById('only').onclick();assert.equal(grid.childElementCount,1);grid.children[0].children[1].children.at(-1).children[0].onclick();assert.equal(grid.childElementCount,0);document.getElementById('only').onclick();
  document.getElementById('q').value='Photo 1';document.getElementById('q').oninput();assert.equal(grid.childElementCount,21);assert.equal(sentinel.hidden,true);
  document.getElementById('q').value='';document.getElementById('q').oninput();const editorial=document.getElementById('editorial');editorial.value='exclude';editorial.oninput();assert.equal(grid.childElementCount,1);const rejected=grid.children[0].children[1].children.at(-1).children[0];assert.equal(rejected.disabled,true);rejected.onclick();assert.equal(document.getElementById('export').disabled,true);editorial.value='';editorial.oninput();assert.equal(grid.childElementCount,48);
+ for(const [tier,count] of [['quality-top',1],['quality-beautiful',1],['quality-mediocre',1],['quality-bad',1],['quality-unrated',48]]){editorial.value=tier;editorial.oninput();assert.equal(grid.childElementCount,count,tier)}
 });
 
 
