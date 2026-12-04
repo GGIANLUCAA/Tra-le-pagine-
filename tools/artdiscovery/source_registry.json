@@ -95,7 +95,14 @@
       "asset_acquisition": "REFERENCE_ONLY",
       "validation_run": 47221220000,
       "distinct_records": 6,
-      "validated_pages": 2
+      "validated_pages": 2,
+      "asset_probe": {
+        "status": "BOUNDED_PREVIEWS_VERIFIED_NOT_ENABLED",
+        "validation_run": 47228517373,
+        "verified_previews": 2,
+        "verified_originals": 0,
+        "cloud_written": 0
+      }
     }
   ],
   "blocked": [
@@ -125,9 +132,14 @@
     {
       "name": "Japan Search",
       "group": "aggregators_and_open_web",
-      "status": "CANDIDATE_UNVALIDATED",
+      "status": "METADATA_PROBE_VALIDATED_NOT_REGISTERED",
       "access": "VERIFY_OFFICIAL_METHOD",
-      "download_allowed": false
+      "download_allowed": false,
+      "validation_run": 47228556685,
+      "distinct_records": 6,
+      "validated_pages": 2,
+      "asset_acquisition": "REFERENCE_ONLY",
+      "archive_registered": false
     },
     {
       "name": "K-samsök (Sweden)",
@@ -234,9 +246,10 @@
     {
       "name": "Gallica (BnF)",
       "group": "aggregators_and_open_web",
-      "status": "CANDIDATE_UNVALIDATED",
+      "status": "HTTP_403_HOLD",
       "access": "VERIFY_OFFICIAL_METHOD",
-      "download_allowed": false
+      "download_allowed": false,
+      "validation_run": 47228556685
     },
     {
       "name": "Biodiversity Heritage Library",
