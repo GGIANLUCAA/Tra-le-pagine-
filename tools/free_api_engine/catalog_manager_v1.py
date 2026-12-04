@@ -27,6 +27,17 @@ CASES={
  "wikidata_sorolla_v1":("research.wikidata","Joaquín Sorolla",3,"wikidata"),
  "openverse_forest_v1":("media.openverse","forest",3,"openverse"),
  "books_calvino_v1":("research.books","Italo Calvino",3,"openlibrary"),
+ "rdap_domain_v1":("network.rdap_com","example.com",1,"verisign"),
+ "color_dynamic_v1":("design.color_lookup","663399",1,"thecolorapi"),
+ "palette_dynamic_v1":("design.palette_names","663399,ffffff",2,"colorpizza"),
+ "viacep_dynamic_v1":("geo.postcode_br","20040002",1,"viacep"),
+ "fr_commune_dynamic_v1":("geo.fr_commune","69123",1,"geo_gouv"),
+ "pubchem_dynamic_v1":("science.chemical","702",1,"pubchem"),
+ "nager_v4_dynamic_v1":("calendar.holidays_v4","2027/FR",3,"nager"),
+ "tvmaze_dynamic_v1":("media.tv_search","Sherlock",3,"tvmaze"),
+ "musicbrainz_dynamic_v1":("music.artist_search","Ludwig van Beethoven",3,"musicbrainz"),
+ "fruit_dynamic_v1":("food.fruit","banana",1,"fruityvice"),
+ "lifecycle_dynamic_v1":("software.lifecycle","nodejs",3,"endoflife"),
 }
 def load(path): return json.loads(path.read_text(encoding="utf-8"))
 GET_CASES={x["case_id"]:x for x in load(ROOT/"reviewed_get_cases_v1.json")["items"]}
@@ -177,8 +188,30 @@ def validate(case_id,row):
             ok=any("forest" in x.get("title","").casefold() and str(x.get("foreign_landing_url","")).startswith("https://") for x in data)
         elif case_id=="books_calvino_v1":
             ok=any(any("calvino" in a.casefold() for a in x.get("author_name",[])) and x.get("key") for x in data)
+        elif case_id=="rdap_domain_v1":
+            ok=data["ldhName"].lower()=="example.com" and any(x.get("eventAction")=="registration" for x in data["events"])
+        elif case_id=="color_dynamic_v1":
+            ok=data["hex"]["value"].lower()=="#663399" and data["rgb"]["r"]==102 and data["rgb"]["g"]==51 and data["rgb"]["b"]==153
+        elif case_id=="palette_dynamic_v1":
+            ok={x["hex"].lower() for x in data}=={"#663399","#ffffff"}
+        elif case_id=="viacep_dynamic_v1":
+            ok=data["cep"]=="20040-002" and data["uf"]=="RJ"
+        elif case_id=="fr_commune_dynamic_v1":
+            ok=data["code"]=="69123" and data["nom"].lower()=="lyon"
+        elif case_id=="pubchem_dynamic_v1":
+            ok=data[0]["CID"]==702 and data[0]["MolecularFormula"]=="C2H6O"
+        elif case_id=="nager_v4_dynamic_v1":
+            ok=any(x.get("date")=="2027-01-01" for x in data)
+        elif case_id=="tvmaze_dynamic_v1":
+            ok=any(x.get("name","").casefold()=="sherlock" for x in data)
+        elif case_id=="musicbrainz_dynamic_v1":
+            ok=any("beethoven" in x.get("name","").casefold() and x.get("id") for x in data)
+        elif case_id=="fruit_dynamic_v1":
+            ok=data["name"].lower()=="banana" and data["nutritions"]["calories"]>0
+        elif case_id=="lifecycle_dynamic_v1":
+            ok=data["name"]=="nodejs" and bool(data["releases"])
         else: ok=False
-    except (TypeError,KeyError,AttributeError): ok=False
+    except (TypeError,KeyError,AttributeError,IndexError): ok=False
     return "EXPECTED_VALUE_OK" if ok else "SEMANTIC_MISMATCH"
 
 def validate_get(case,payload):
