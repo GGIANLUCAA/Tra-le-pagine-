@@ -1,4 +1,4 @@
-"""Candidate museum/library adapters. Reference-only until live validation."""
+"""Museum/library adapters; reference-only unless a verified asset gate permits acquisition."""
 import re
 import pilot
 
@@ -53,8 +53,9 @@ def internet_archive(term,page,limit):
                "source_url":"https://archive.org/details/"+ident,
                "download_allowed":False,"rights_evidence":None}
 
-def smk(term,page,limit):
+def smk(term,page,limit,*,acquire=True):
     from urllib.parse import urlencode
+    from smk_asset_probe import eligible, RIGHTS
     size=min(limit,20)
     doc=pilot.api("https://api.smk.dk/api/v1/art/search/",{
         "keys":term,"rows":size,"offset":(page-1)*size,
@@ -75,9 +76,16 @@ def smk(term,page,limit):
         if not title: continue
         artist="; ".join(p["creator"] for p in (row.get("production") or [])
                         if isinstance(p,dict) and isinstance(p.get("creator"),str))
+        preview = eligible(row) if acquire else None
         yield {"id":"smk:"+ident,"source":"SMK National Gallery of Denmark",
                "title":title,"artist":artist,"source_url":"https://api.smk.dk/api/v1/art/?"+urlencode({"object_number":number}),
                "reported_public_domain":row.get("public_domain"),
-               "reported_license":row.get("rights"),"download_allowed":False,"rights_evidence":None}
+               "reported_license":row.get("rights"),"image_url":preview,
+               "asset_kind":"museum_thumbnail" if preview else None,
+               "download_allowed":bool(preview),
+               "rights_evidence":("SMK public_domain=true; "+RIGHTS) if preview else None}
 
-CANDIDATES={"wellcome":wellcome,"princeton":princeton,"internet_archive":internet_archive,"smk":smk}
+def smk_reference(term,page,limit):
+    yield from smk(term,page,limit,acquire=False)
+
+CANDIDATES={"wellcome":wellcome,"princeton":princeton,"internet_archive":internet_archive,"smk":smk_reference}
