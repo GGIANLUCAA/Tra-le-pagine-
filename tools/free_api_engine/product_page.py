@@ -20,8 +20,7 @@ class PageMeta(HTMLParser):
         self.price_tag=None
         self.listing_images=[]
         self.camper_prices={"anteprima01":[],"anteprima03":[]}
-        self.camper_price_class=None
-        self.camper_price_parts=[]
+        self.td_stack=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=="link" and "canonical" in a.get("rel","").lower().split():
@@ -32,20 +31,19 @@ class PageMeta(HTMLParser):
         if tag=="img" and a.get("id") in ("viewad-image","foto2"):
             src=a.get("src") or a.get("data-src")
             if src:self.listing_images.append((a["id"],src))
-        if tag=="td" and a.get("class") in self.camper_prices:
-            self.camper_price_class=a["class"]
-            self.camper_price_parts=[]
+        if tag=="td":
+            classes=set(a.get("class","").split())&set(self.camper_prices)
+            self.td_stack.append(next(iter(classes)) if len(classes)==1 else None)
         if tag=="h1":self.in_h1=True;self.h1.append("")
         if a.get("id")=="viewad-price" and not self.in_price:
             self.in_price=True;self.price_tag=tag;self.price_nodes.append("")
     def handle_endtag(self,tag):
-        if tag=="td" and self.camper_price_class:
-            self.camper_prices[self.camper_price_class].append(" ".join(self.camper_price_parts).strip())
-            self.camper_price_class=None
+        if tag=="td" and self.td_stack:self.td_stack.pop()
         if tag=="h1":self.in_h1=False
         if self.in_price and tag==self.price_tag:self.in_price=False
     def handle_data(self,data):
-        if self.camper_price_class:self.camper_price_parts.append(data)
+        if self.td_stack and self.td_stack[-1]:
+            self.camper_prices[self.td_stack[-1]].append(" ".join(data.split()))
         if self.in_h1:self.h1[-1]+=data
         if self.in_price:self.price_nodes[-1]+=data
 
@@ -133,6 +131,8 @@ if __name__=="__main__":
     legacy="https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php"
     sample='<h1>Camper Usato Wingamm OASI 690 Semintegrale</h1><td class="anteprima01">: 59000,00€</td><td class="anteprima03">59000,00 €</td><img id="foto2" src="../_foto/014652/IMG_5421.jpg">'
     assert assess(sample,legacy)["offers"][0]["price"]=="59000.00"
+    nested=sample.replace('<td class="anteprima01">: 59000,00€</td>','<td class="anteprima01">Prezzo <b>: 59000,00€</b><table><tr><td>99,00 €</td></tr></table></td>')
+    assert assess(nested,legacy)["offers"][0]["price"]=="59000.00"
     assert not assess(sample.replace("59000,00 €","58000,00 €"),legacy)["offers"]
     assert not assess(sample.replace("/014652/","/999999/"),legacy)["offers"]
     p={"@type":"Product","name":"Hobby Caravan","offers":{"price":2000,"priceCurrency":"EUR"}}
