@@ -1,0 +1,107 @@
+name: Meta | prepare exact approved Gijsbrechts and Von Max final kits
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-priority-two-final-kits-20261204.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - work: gijsbrechts
+            run: '45011863977'
+            artifact: ARTVISION_V353_GIJSBRECHTS_REAL_HD_ANDROID_DOWNLOAD
+            master: GIJSBRECHTS_REVERSE_CINEMA_V353_FULLHD.mp4
+            cover: COVER_V353_9x16.jpg
+            qa: QA_V353.json
+            scanrun: '47307784747'
+            sha: 84f893e9e4d262b7b754d33406e5fc1b832157c3c62b07b2523786a9082f2b5d
+            bytes: '49334374'
+          - work: vonmax
+            run: '45012316219'
+            artifact: ARTVISION_V354_VON_MAX_REAL_HD_ANDROID_DELIVERY
+            master: VON_MAX_MONKEYS_JUDGES_CINEMA_V354_FULLHD.mp4
+            cover: COVER_V354_9x16.jpg
+            qa: QA_V354.json
+            scanrun: '47307957030'
+            sha: 8be3540fd039452c3113f8c0011c97f45b08d136f1b745d3a65f465d1d3bcbb5
+            bytes: '150549522'
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      WORK: ${{ matrix.work }}
+      SOURCE_RUN: ${{ matrix.run }}
+      SOURCE_ARTIFACT: ${{ matrix.artifact }}
+      MASTER: ${{ matrix.master }}
+      COVER: ${{ matrix.cover }}
+      QA: ${{ matrix.qa }}
+      SCAN_RUN: ${{ matrix.scanrun }}
+      EXPECTED_SHA: ${{ matrix.sha }}
+      EXPECTED_BYTES: ${{ matrix.bytes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p report
+          gh run download "$SOURCE_RUN" --name "$SOURCE_ARTIFACT" --dir "$RUNNER_TEMP/kit"
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require
+          work=os.environ['WORK'];h=os.environ['EXPECTED_SHA'];n=int(os.environ['EXPECTED_BYTES'])
+          root=Path(os.environ['RUNNER_TEMP'])/'kit'
+          def file(name):
+              paths=list(root.rglob(name));require(len(paths)==1,'ARTIFACT_LAYOUT');return paths[0]
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def put(key,data):
+              st,old=api.request('objects/'+key,limit=len(data))
+              if st==404:
+                  st,ack=api.request('objects/'+key,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'WRITE_UNCONFIRMED')
+              else:require(st==200 and old==data,'OBJECT_CONFLICT')
+              st,back=api.request('objects/'+key,limit=len(data))
+              require(st==200 and back==data,'READBACK')
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          master=file(os.environ['MASTER'])
+          with master.open('rb') as f:require(master.stat().st_size==n and hashlib.file_digest(f,'sha256').hexdigest()==h,'MASTER_IDENTITY')
+          cover=file(os.environ['COVER']);im=Image.open(cover);require(im.size==(1080,1920),'COVER_DIMENSIONS');im.verify()
+          coverbytes=cover.read_bytes();c=sha(coverbytes)
+          if work=='gijsbrechts':require(c=='8ebab1424ef2b7e4955d5641f5ad47d81f4ff5d19d8a90cff85ef952e35c9dac','COVER_SHA')
+          scan_key='facebook-staging/receipts/'+work+'-cinema-'+h+'/native-private-scan.json'
+          st,raw=api.request('objects/'+scan_key,limit=65536)
+          require(st==200,'SCAN_RECEIPT')
+          scan=json.loads(raw)
+          require(scan['phase']=='PRIVATE_SCAN_NO_MATCH' and scan['sha256']==h and scan['bytes']==n and str(scan['run'])==os.environ['SCAN_RUN'] and scan['owner_verified'] is True and scan['published_readback'] is False and scan['copyright_complete'] is True and scan['matches_found'] is False,'SCAN_IDENTITY')
+          qa=file(os.environ['QA']).read_bytes()
+          require(h in qa.decode(),'QA_MASTER')
+          credits=file('FONTI_LICENZE_CREDITI.md').read_bytes()
+          original_caption=file('POST_FACEBOOK.txt').read_bytes()
+          prefix='facebook-staging/kits/20261204/'+work+'/'+h+'/'
+          for name,data in [('cover-original.jpg',coverbytes),('source-qa.json',qa),('source-credits.md',credits),('caption-original-draft.txt',original_caption)]:
+              put(prefix+name,data)
+          report={'work':work,'sha256':h,'bytes':n,'cover_sha256':c,'caption_draft_sha256':sha(original_caption),'source_credits_sha256':sha(credits),'native_scan_verified':True,'exact_kit_readback':True,'owner_art_approval':True,'full_listening_attestation_recovered':False,'continuous_review_attestation_recovered':False,'release_eligible':False,'scheduled':False,'meta_writes':0,'remaining_gate':'EDITORIAL_REVIEW_AND_FINAL_MANIFEST'}
+          Path('report/summary.json').write_text(json.dumps(report,indent=2))
+          Path('report/cover.jpg').write_bytes(coverbytes)
+          print('PRIORITY_KIT',json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PRIORITY_FINAL_KIT_${{ matrix.work }}
+          path: report/
+          retention-days: 30
