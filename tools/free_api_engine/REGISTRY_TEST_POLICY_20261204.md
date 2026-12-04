@@ -26,3 +26,6 @@ Output: registry.json (tutti i record e puntatori), ready.csv (solo adattatori p
 
 ## Primo ciclo verificato
 Run 47351602993; 5/5 casi reali con controllo del valore atteso, 5/5 unit test. 119 record (10 parametrizzati positivi, 84 campioni positivi, 25 altre condizioni), 1637 puntatori (54 con corrispondenza documentale a record). Non sono provider unici. Versione 2 della coda aggiunge 13 casi GET e due verifiche colore con uguale input; attendere i log effettivi prima di dichiarare i risultati. Il registro non è ancora una API gateway operativa né un tester automatico di qualsiasi specifica.
+
+## Aggiornamento collaudo progressivo
+Il lotto 5 (run 47364111043) ha completato 97 nuove revisioni di caso, 82 positive. Include nuove operazioni, test semantici di funzionalità già note e recuperi mirati: non equivale a 82 nuovi provider. La coda conserva gli esiti e non ripete gli stessi case_id. La versione successiva del registro distingue anche URL di richiesta e hostname distinti tra i casi positivi, senza equipararli a provider indipendenti. Il file comparisons.json conserva confronti su input uguali; nessuna eliminazione automatica delle alternative. I nuovi lotti restano esecuzioni esplicite nel ramo di sviluppo, con 4 worker e limite massimo di 100 casi revisionati per ciclo.
