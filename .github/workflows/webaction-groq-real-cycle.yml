@@ -1,0 +1,70 @@
+name: WebAction - Groq real cycle
+on:
+  pull_request:
+    paths:
+      - 'tools/webaction/groq_real_cycle.py'
+      - '.github/workflows/webaction-groq-real-cycle.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'requests/webaction-groq/real-cycle-20261204-001.json'
+permissions:
+  contents: read
+concurrency:
+  group: webaction-groq-real-cycle
+  cancel-in-progress: false
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: tools/webaction
+          persist-credentials: false
+      - run: python tools/webaction/groq_supervisor.py
+      - run: python tools/webaction/groq_real_cycle.py --self-test
+  live:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.repository == 'GGIANLUCAA/Tra-le-pagine-'
+    needs: policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            tools/webaction
+            requests/webaction-groq
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate explicit single-cycle request
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          p="requests/webaction-groq/real-cycle-20261204-001.json"
+          before,after=event["before"],event["after"]
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()==after
+          assert subprocess.check_output(["git","rev-list","--parents","-n","1",after],text=True).split()==[after,before]
+          assert subprocess.check_output(["git","diff","--no-renames","--name-status",before,after],text=True).strip()=="A\t"+p
+          f=Path(p)
+          assert f.is_file() and not f.is_symlink() and f.stat().st_size<2048
+          assert json.loads(f.read_text())=={"version":1,"purpose":"public_readonly_cycle","max_inference_calls":2,"targets":["iana","met"]}
+          PY
+      - name: Install existing WebAction browser
+        run: |
+          python -m pip install playwright==1.56.0 'Pillow>=12,<13'
+          python -m playwright install --with-deps chromium
+      - name: Run bounded live decision cycle
+        env:
+          GROQ_API_KEY: ${{ secrets.Groqagent }}
+        run: python tools/webaction/groq_real_cycle.py --live
+      - name: Save decision receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: groq-real-cycle
+          path: evidence/groq-real-cycle.json
+          retention-days: 7
+          if-no-files-found: warn
