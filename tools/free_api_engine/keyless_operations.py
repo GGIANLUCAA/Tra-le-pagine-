@@ -21,6 +21,17 @@ OPERATIONS={
  "research.wikidata":("https://www.wikidata.org/w/api.php","search","Wikidata"),
  "media.openverse":("https://api.openverse.org/v1/images/","results","Openverse"),
  "research.books":("https://openlibrary.org/search.json","docs","Open Library"),
+ "network.rdap_com":("https://rdap.verisign.com/com/v1/domain/","ldhName","Verisign RDAP"),
+ "design.color_lookup":("https://www.thecolorapi.com/id","hex.value","The Color API"),
+ "design.palette_names":("https://api.color.pizza/v1/","colors","Color Pizza"),
+ "geo.postcode_br":("https://viacep.com.br/ws/","cep","ViaCEP"),
+ "geo.fr_commune":("https://geo.api.gouv.fr/communes/","code","French geographic API"),
+ "science.chemical":("https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/","PropertyTable.Properties","PubChem"),
+ "calendar.holidays_v4":("https://nagerholidays.com/api/v4/Holidays/","0.date","Nager.Date v4"),
+ "media.tv_search":("https://api.tvmaze.com/search/shows","0.show.id","TVmaze"),
+ "music.artist_search":("https://musicbrainz.org/ws/2/artist/","artists","MusicBrainz"),
+ "food.fruit":("https://www.fruityvice.com/api/fruit/","name","Fruityvice"),
+ "software.lifecycle":("https://endoflife.date/api/v1/products/","result.name","EndOfLife.date"),
 }
 def query(value):
     if not isinstance(value,str) or not 1<=len(value.strip())<=100 or any(ord(c)<32 or ord(c)==127 for c in value):
@@ -64,6 +75,39 @@ def make_url(operation,value,limit=3):
         params={"q":v,"page_size":limit}
     elif operation=="research.books":
         params={"q":v,"limit":limit,"fields":"key,title,author_name,first_publish_year"}
+    elif operation=="network.rdap_com":
+        v=v.lower()
+        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.com",v):
+            raise ValueError("Use one .com domain")
+        base+=v
+    elif operation in ("design.color_lookup","design.palette_names"):
+        if operation=="design.color_lookup":
+            if not re.fullmatch(r"[0-9A-Fa-f]{6}",v): raise ValueError("Use 6 hexadecimal digits")
+            params={"hex":v}
+        else:
+            if not re.fullmatch(r"[0-9A-Fa-f]{6}(?:,[0-9A-Fa-f]{6}){0,4}",v): raise ValueError("Use 1..5 comma separated hex colors")
+            if len(v.split(","))>limit: raise ValueError("Palette exceeds limit")
+            params={"values":v}
+    elif operation=="geo.postcode_br":
+        if not re.fullmatch(r"[0-9]{8}",v): raise ValueError("Use Brazilian CEP: 8 digits")
+        base+=v+"/json/"
+    elif operation=="geo.fr_commune":
+        if not re.fullmatch(r"(?:[0-9]{5}|2[AB][0-9]{3})",v): raise ValueError("Use French INSEE code")
+        base+=v;params={"fields":"nom,code,population,codeDepartement,codeRegion"}
+    elif operation=="science.chemical":
+        if not re.fullmatch(r"[1-9][0-9]{0,9}",v): raise ValueError("Use PubChem CID")
+        base+=v+"/property/MolecularFormula,MolecularWeight/JSON"
+    elif operation=="calendar.holidays_v4":
+        if not re.fullmatch(r"20[2-9][0-9]/[A-Z]{2}",v): raise ValueError("Use YYYY/ISO2")
+        year,country=v.split("/")
+        base+=country+"/"+year
+    elif operation=="media.tv_search":
+        params={"q":v}
+    elif operation=="music.artist_search":
+        params={"query":v,"fmt":"json","limit":limit}
+    elif operation in ("food.fruit","software.lifecycle"):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,59}",v): raise ValueError("Use name or slug")
+        base+=v.lower()+("/" if operation=="software.lifecycle" else "")
     return base+("?" + urllib.parse.urlencode(params) if params else ""),expected,provider
 
 def execute(operation,value,limit=3,transport=None):
@@ -92,8 +136,24 @@ def execute(operation,value,limit=3,transport=None):
                     data={k:info.get(k) for k in ("name","version","summary","requires_python","license")}
                 elif operation=="software.npm":
                     data={k:payload.get(k) for k in ("name","version","description","license")}
-                elif operation=="calendar.holidays":
+                elif operation in ("calendar.holidays","calendar.holidays_v4"):
                     data=payload[:limit]
+                elif operation=="network.rdap_com":
+                    data={k:payload.get(k) for k in ("ldhName","status","events","secureDNS","nameservers")}
+                    data["nameservers"]=[x.get("ldhName") for x in payload.get("nameservers",[]) if isinstance(x,dict)]
+                    data["registrars"]=[{"handle":x.get("handle"),"publicIds":x.get("publicIds")} for x in payload.get("entities",[]) if isinstance(x,dict) and "registrar" in x.get("roles",[])]
+                elif operation=="design.color_lookup":
+                    data={k:payload.get(k) for k in ("hex","rgb","hsl","name","XYZ","CMYK","contrast")}
+                elif operation=="geo.postcode_br":
+                    data={k:payload.get(k) for k in ("cep","localidade","uf","ibge","ddd","logradouro","bairro")}
+                elif operation=="geo.fr_commune":
+                    data={k:payload.get(k) for k in ("nom","code","population","codeDepartement","codeRegion")}
+                elif operation=="media.tv_search":
+                    data=[{k:x["show"].get(k) for k in ("id","name","premiered","language","genres","status","url","summary")} for x in payload[:limit]]
+                elif operation=="food.fruit":
+                    data={k:payload.get(k) for k in ("name","id","family","order","genus","nutritions")}
+                elif operation=="software.lifecycle":
+                    data={"name":payload["result"]["name"],"releases":payload["result"].get("releases",[])[:limit]}
                 if isinstance(data,list):
                     data=data[:limit]
                 report.update(status="EMPTY_RESULT" if data in (None,"",[],{}) else "DATA_OK",data=data)
@@ -122,6 +182,14 @@ class Tests(unittest.TestCase):
     def test_versioned_pypi(self):
         url,_,_=make_url("software.pypi","Pillow@11.3.0")
         self.assertEqual(url,"https://pypi.org/pypi/Pillow/11.3.0/json")
+    def test_new_url_constraints(self):
+        for op,value in (("network.rdap_com","https://bad.example"),("geo.postcode_br","../../x"),("science.chemical","0"),("design.palette_names","ff00ff,000000"),("geo.fr_commune","bad")):
+            with self.assertRaises(ValueError): make_url(op,value,1)
+        self.assertEqual(make_url("calendar.holidays_v4","2027/IT")[0],"https://nagerholidays.com/api/v4/Holidays/IT/2027")
+    def test_rdap_projection(self):
+        r=execute("network.rdap_com","example.com",transport=lambda u:(200,{"ldhName":"EXAMPLE.COM","entities":[{"roles":["registrant"],"vcardArray":["private"]}]}))
+        self.assertEqual(r["data"]["registrars"],[])
+        self.assertNotIn("entities",r["data"])
     def test_limit(self):
         with self.assertRaises(ValueError):make_url("art.search","x",500)
     def test_worldbank(self):
