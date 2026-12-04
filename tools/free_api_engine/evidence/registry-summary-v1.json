@@ -1,13 +1,13 @@
 {
-  "run_id": 47351602993,
-  "job_id": 145105202240,
-  "artifact_id": 15848888530,
-  "offline_tests_passed": 5,
+  "run_id": 47352285694,
+  "job_id": 145107564326,
+  "artifact_id": 15850474903,
+  "offline_tests_passed": 7,
   "summary": {
-    "test_records": 119,
+    "test_records": 130,
     "states": {
-      "SAMPLE_OK": 84,
-      "ENDPOINT_REVIEW": 5,
+      "SAMPLE_OK": 94,
+      "ENDPOINT_REVIEW": 6,
       "CONNECTIVITY_REVIEW": 12,
       "ACCESS_HOLD": 3,
       "RESPONSE_REVIEW": 3,
@@ -17,13 +17,14 @@
     },
     "directory_pointers": 1637,
     "directory_pointer_states": {
-      "DISCOVERED_UNVERIFIED": 1583,
-      "HAS_MATCHING_TEST_RECORD": 54
+      "DISCOVERED_UNVERIFIED": 1572,
+      "HAS_MATCHING_TEST_RECORD": 65
     },
-    "case_results": 5,
+    "case_results": 18,
     "pending_reviewed_cases": 0,
     "new_case_states": {
-      "DATA_OK": 5
+      "DATA_OK": 17,
+      "HTTP_ERROR": 1
     }
   },
   "limitations": "Operation-level records overlap by provider. Sample success does not prove reliability or unrestricted use. Raw discovered URLs are not automatically tested."
