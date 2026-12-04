@@ -7,6 +7,7 @@ import subprocess
 import time
 from pathlib import Path
 from io import BytesIO
+from unittest.mock import patch
 from urllib.error import HTTPError
 
 MODEL = "openai/gpt-oss-20b"
@@ -152,6 +153,14 @@ def self_test():
     diagnostic = http_diagnostic(err)
     assert diagnostic["provider_code"] == "model_permission_blocked_project"
     assert "NEVER_LOG" not in json.dumps(diagnostic)
+    fake = "gsk_test_1234567890"
+    with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, stdout=b'{"data":[]}\n200\n999\n5000', stderr=b"")) as call:
+        reply, quota = groq_request(fake, "models")
+        assert reply == {"data": []} and quota["x-ratelimit-remaining-requests"] == 999
+        assert fake not in " ".join(call.call_args.args[0])
+        assert fake.encode() in call.call_args.kwargs["input"]
+    err = HTTPError("https://api.groq.com", 403, "Forbidden", {}, BytesIO(b"error code: 1010"))
+    assert http_diagnostic(err)["edge_error"] == "1010"
     print("OFFLINE_POLICY_PASSED")
 
 def main():
