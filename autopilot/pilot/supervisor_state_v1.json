@@ -649,7 +649,7 @@
     "native_calendar_run": 47034558847,
     "post_audit_predue_run": 47035793053,
     "exact_kits_verified": 3,
-    "post_publication_qa_complete": 3,
+    "post_publication_qa_complete": 4,
     "source_branch": "feature/malczewski-exact-media-recovery-20261202",
     "source_path": "queue/visionevideo-native-scheduled-three-reconciliation-20261203.json",
     "source_blob": "d8d827ad675da89ca576d6e0879324b1ad2241fe",
@@ -806,7 +806,7 @@
         "release_run": 47038322655,
         "release_job": 144020040050,
         "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
-        "state": "PUBLISHED_LIVE_ACCOUNT_READBACK_MEDIA_AUDIT_PENDING",
+        "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED_AUDIO_PEAK_REVIEW",
         "evidence_comment": 7368217781,
         "native_calendar_verified": true,
         "cover_sha256": "3aa51d23c06f5835ba5a294a350ecfc5afa8ce32f9e023b589e11c32e6e6c979",
@@ -816,13 +816,49 @@
         "post_audit_request": {
           "branch": "audit/breton-served-readonly-20261204",
           "commit": "76e385ac4a0f3e7c9488168eea3bcc8658b188a2",
-          "state": "PUSH_CONFIRMED_RUN_NOT_YET_OBSERVED"
+          "state": "COMPLETED"
+        },
+        "native_published": true,
+        "post_audit": {
+          "run": 47298490409,
+          "job": 144923826030,
+          "independent_matching_run": 47298543318,
+          "independent_matching_job": 144924148148,
+          "copyright_no_match": true,
+          "title_matches": true,
+          "caption_matches": true,
+          "cover_visual_match": true,
+          "privacy": "EVERYONE",
+          "master": {
+            "width": 720,
+            "height": 1280,
+            "duration": 43.008,
+            "lufs": -15.69,
+            "peak": -2.1,
+            "lra": 1.2
+          },
+          "served": {
+            "width": 720,
+            "height": 1280,
+            "duration": 43.028042,
+            "lufs": -14.17,
+            "peak": -0.69,
+            "lra": 1.2,
+            "full_decode": true,
+            "audio_present": true
+          },
+          "delta_lufs": 1.52,
+          "audio_review_needed": true,
+          "human_playback_verified": false,
+          "territory_verified": false,
+          "monetization_verified": false,
+          "new_meta_writes": 0
         }
       }
     ],
-    "action": "No reupload. Observe exact Breton audit push once; no duplicate workflow. Empty approved queue, next candidate Vibert still editorial HOLD.",
+    "action": "No reupload. All four due releases measured. Monet and Breton post-transcode peak review only; no proven clipping. Vibert final editorial gate remains.",
     "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified.",
-    "last_cycle_note": "Three completed native post-audits reconciled into original receipt; no new native inventory query.",
+    "last_cycle_note": "Breton exact served media audit and matching independent existing audit complete. No further duplicate audit needed.",
     "published_count_source": "Zernio live account posts, first three new items additionally native audits",
     "scheduled_count_native_as_of_last_full_inventory": 3,
     "future_schedule_receipts": 0
@@ -1657,5 +1693,50 @@
     "job": 144905512577,
     "state": "PERIODIC_READY_EMPTY_APPROVED_QUEUE",
     "release_eligible_count": 0
+  },
+  "audio_headroom_pilot_20261204": {
+    "state": "OFFLINE_SINGLE_AUDIO_SAMPLE_TEST_PASS_NOT_PRODUCTION_POLICY",
+    "source": "Breton exact archive 15521357559 member breton/REVIEW.mp4, SHA256 independently matched",
+    "observed_peak_deltas_db": [
+      {
+        "work": "Couture",
+        "delta": 0.65
+      },
+      {
+        "work": "Monet",
+        "delta": 0.95
+      },
+      {
+        "work": "Bresdin",
+        "delta": -0.1
+      },
+      {
+        "work": "Breton",
+        "delta": 1.41
+      }
+    ],
+    "sample_count": 4,
+    "internal_served_peak_review_threshold_dbtp": -1.5,
+    "review_count": 2,
+    "local_test": {
+      "filter": "aresample=192000,alimiter=limit=0.66834:attack=5:release=50:level=false:latency=true,aresample=48000",
+      "codec": "AAC 192k",
+      "original": {
+        "lufs": -15.69,
+        "peak_dbtp": -2.1,
+        "lra": 1.2
+      },
+      "test": {
+        "lufs": -15.78,
+        "peak_dbtp": -3.15,
+        "lra": 1.2
+      },
+      "source_master_unchanged": true,
+      "private_audio_only": true
+    },
+    "proposal": "Trial approx -3.2 dBTP measured export headroom on future cinema candidates, preserving -16 to -14 LUFS and listening review. Validate on varied audio and actual native served bytes; no guarantee, no automatic new threshold or change to approved exports.",
+    "limitations": "Small convenience sample, no independent listening, no native upload of pilot, no proof of clipping or reach. Do not repair existing posts solely for warning.",
+    "new_meta_writes": 0,
+    "new_paid_calls": 0
   }
 }
