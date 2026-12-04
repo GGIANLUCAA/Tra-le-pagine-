@@ -266,6 +266,8 @@ jobs:
         if: contains(github.event.head_commit.message, '[nga-catalog]')
         run: |
           set -eu
+          python -m pip install pillow
+          python -m unittest discover -s tools/artdiscovery -p 'test_nga*.py' -v
           root="$(mktemp -d)"
           trap 'rm -rf "$root"' EXIT
           base="https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/7d9e089e23856a7dbf187174b4a37e043ef0eade/data"
@@ -290,6 +292,10 @@ jobs:
           print('NGA_REAL_CATALOG',json.dumps(result,ensure_ascii=False))
           assert result['selected']>=10, 'Not enough verified metadata matches'
           assert all(not x['download_allowed'] and x['rights_evidence'] is None for x in result['records'])
+          from nga_asset_probe import probe
+          assets=probe(result['records'])
+          print('NGA_ASSET_PROBE',json.dumps(assets,ensure_ascii=False))
+          assert assets['distinct']>0, 'No verified NGA image bytes'
           PY
 
       - name: Bounded live Finna reference probe
