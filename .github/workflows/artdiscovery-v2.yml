@@ -172,7 +172,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Bounded live Rijksmuseum reference probe
-        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') && !contains(github.event.head_commit.message, '[smk-rights]') && !contains(github.event.head_commit.message, '[smk-preview]') && !contains(github.event.head_commit.message, '[wikidata]') && !contains(github.event.head_commit.message, '[wikidata-assets]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') && !contains(github.event.head_commit.message, '[smk-rights]') && !contains(github.event.head_commit.message, '[smk-preview]') && !contains(github.event.head_commit.message, '[wikidata]') && !contains(github.event.head_commit.message, '[wikidata-assets]') && !contains(github.event.head_commit.message, '[cma-print]') }}
         run: |
           PYTHONPATH=tools/artdiscovery python - <<'PY'
           import json
@@ -200,6 +200,13 @@ jobs:
           python -m pip install pillow
           PYTHONPATH=tools/artdiscovery python -m unittest discover -s tools/artdiscovery -p 'test_wikidata_asset_probe.py' -v
           python tools/artdiscovery/wikidata_asset_probe.py
+
+      - name: Bounded Cleveland print JPEG probe
+        if: contains(github.event.head_commit.message, '[cma-print]')
+        run: |
+          python -m pip install pillow
+          python -m unittest discover -s tools/artdiscovery -p 'test_cma_print_probe.py' -v
+          python tools/artdiscovery/cma_print_probe.py
 
       - name: Bounded live Finna reference probe
         if: contains(github.event.head_commit.message, '[finna]')
