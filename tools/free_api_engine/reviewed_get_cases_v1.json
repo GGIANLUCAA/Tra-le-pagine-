@@ -11055,6 +11055,216 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "met_paginated_monet_batch17",
+      "record_id": "sample:met_paginated_monet",
+      "category": "art",
+      "url": "https://collectionapi.metmuseum.org/public/collection/v1.1/search?q=Monet&hasImages=true&limit=5",
+      "docs": "https://metmuseum.github.io/",
+      "checks": [
+        [
+          "total",
+          "present",
+          null
+        ],
+        [
+          "objectIDs.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "getty_irises_batch17",
+      "record_id": "sample:getty_irises",
+      "category": "art",
+      "url": "https://data.getty.edu/museum/collection/object/c88b3df0-de91-4f5b-a9ef-7b2b9a6d8abb",
+      "docs": "https://data.getty.edu/museum/collection/docs/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "HumanMadeObject"
+        ],
+        [
+          "id",
+          "contains",
+          "c88b3df0-de91-4f5b-a9ef-7b2b9a6d8abb"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "getty_vangogh_batch17",
+      "record_id": "sample:getty_vangogh",
+      "category": "art",
+      "url": "https://data.getty.edu/museum/collection/person/c3a876a9-5333-40d5-8488-6cc722058f5e",
+      "docs": "https://data.getty.edu/museum/collection/docs/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "Person"
+        ],
+        [
+          "id",
+          "contains",
+          "c3a876a9-5333-40d5-8488-6cc722058f5e"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "getty_iiif_batch17",
+      "record_id": "sample:getty_iiif",
+      "category": "art",
+      "url": "https://media.getty.edu/iiif/manifest/53be857e-41e8-4198-b45d-2e0f52d3051b",
+      "docs": "https://data.getty.edu/museum/collection/docs/",
+      "checks": [
+        [
+          "@type",
+          "eq",
+          "sc:Manifest"
+        ],
+        [
+          "sequences.0.canvases.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "getty_image_info_batch17",
+      "record_id": "sample:getty_image_info",
+      "category": "art",
+      "url": "https://media.getty.edu/iiif/image/e5d29650-11f8-4897-9540-54a9dd65b04f/info.json",
+      "docs": "https://data.getty.edu/museum/collection/docs/",
+      "checks": [
+        [
+          "width",
+          "present",
+          null
+        ],
+        [
+          "height",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openrouter_catalog_batch17",
+      "record_id": "sample:openrouter_catalog",
+      "category": "software",
+      "url": "https://openrouter.ai/api/v1/models",
+      "docs": "https://openrouter.ai/docs/api/api-reference/models/get-models",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ],
+        [
+          "data.0.pricing",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openrouter_image_catalog_batch17",
+      "record_id": "sample:openrouter_image_catalog",
+      "category": "software",
+      "url": "https://openrouter.ai/api/v1/images/models",
+      "docs": "https://openrouter.ai/docs/api/api-reference/images/list-image-models",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "arquivo_search_batch17",
+      "record_id": "sample:arquivo_search",
+      "category": "archive",
+      "url": "https://arquivo.pt/textsearch?q=Lisboa&maxItems=2",
+      "docs": "https://sobre.arquivo.pt/en/api/",
+      "checks": [
+        [
+          "response_items.0.originalURL",
+          "present",
+          null
+        ],
+        [
+          "response_items.0.tstamp",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "commoncrawl_indexes_batch17",
+      "record_id": "sample:commoncrawl_indexes",
+      "category": "archive",
+      "url": "https://index.commoncrawl.org/collinfo.json",
+      "docs": "https://index.commoncrawl.org/",
+      "checks": [
+        [
+          "0.id",
+          "contains",
+          "CC-MAIN"
+        ],
+        [
+          "0.cdx-api",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wayback_lookup_batch17",
+      "record_id": "sample:wayback_lookup",
+      "category": "archive",
+      "url": "https://archive.org/wayback/available?url=example.org&timestamp=20200101",
+      "docs": "https://archive.org/help/wayback_api.php",
+      "checks": [
+        [
+          "archived_snapshots.closest.url",
+          "contains",
+          "example.org"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "vimeo_oembed_batch17",
+      "record_id": "sample:vimeo_oembed",
+      "category": "media",
+      "url": "https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F76979871",
+      "docs": "https://developer.vimeo.com/api/oembed/videos",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "video"
+        ],
+        [
+          "video_id",
+          "eq",
+          76979871
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
