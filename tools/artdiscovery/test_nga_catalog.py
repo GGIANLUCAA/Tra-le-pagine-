@@ -27,3 +27,25 @@ class NgaCatalogTests(unittest.TestCase):
             self.assertFalse(result["records"][0]["download_allowed"])
             self.assertEqual(result["downloads"],0)
             self.assertEqual(result["cloud_written"],0)
+
+    def test_local_import_does_not_repeat_first_300(self):
+        from nga_catalog import catalog_rows
+        with tempfile.TemporaryDirectory() as d:
+            obj=Path(d)/"objects.csv"
+            img=Path(d)/"images.csv"
+            with obj.open("w",newline="",encoding="utf-8") as f:
+                w=csv.writer(f)
+                w.writerow(["objectid","title","classification","attribution"])
+                w.writerows([[i,"Woman "+str(i),"Painting","Artist"] for i in range(1,306)])
+            with img.open("w",newline="",encoding="utf-8") as f:
+                w=csv.writer(f)
+                w.writerow(["depictstmsobjectid","uuid","iiifURL","openaccess","viewtype","maxpixels"])
+                for i in range(1,306):
+                    u="12345678-1234-1234-1234-"+str(i).zfill(12)
+                    w.writerow([i,u,"https://api.nga.gov/iiif/"+u,1,"primary",""])
+            sample=discover(obj,img,limit=60)
+            self.assertEqual(sample["selected"],60)
+            records=list(catalog_rows(obj,img))
+            self.assertEqual(len(records),305)
+            self.assertEqual(len({r["id"] for r in records}),305)
+            self.assertTrue(all(r["download_allowed"] for r in records))
