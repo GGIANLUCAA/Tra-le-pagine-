@@ -653,8 +653,8 @@
   },
   "publication_reconciliation_20261203": {
     "scope": "Technical checkpoint, no new release permission",
-    "observed_utc": "2026-12-04T08:31:55.880Z",
-    "published_count_native": 15,
+    "observed_utc": "2026-12-04T18:50:15.763Z",
+    "published_count_native": 16,
     "native_calendar_run": 47034558847,
     "post_audit_predue_run": 47035793053,
     "exact_kits_verified": 3,
@@ -867,8 +867,8 @@
     ],
     "action": "No reupload. All four due releases measured. Monet and Breton post-transcode peak review only; no proven clipping. Vibert final editorial gate remains.",
     "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified.",
-    "last_cycle_note": "Breton exact served media audit and matching independent existing audit complete. No further duplicate audit needed.",
-    "published_count_source": "Zernio live account posts, first three new items additionally native audits",
+    "last_cycle_note": "Gijsbrechts release actual public at 17:30 CET; separate 20:30 attempt blocked before coordinator. No new submission.",
+    "published_count_source": "Zernio live account posts; Gijsbrechts native audit independently verified",
     "scheduled_count_native_as_of_last_full_inventory": 3,
     "future_schedule_receipts": 0
   },
@@ -1776,7 +1776,7 @@
     }
   },
   "repaired_cinema_reserve_20261204": {
-    "state": "TWO_EXISTING_NATIVE_PRIVATE_NO_MATCH_REVIEW_ONLY",
+    "state": "ONE_PUBLISHED_ONE_PRIVATE_REVIEW",
     "repair_run": 47318674380,
     "items": [
       {
@@ -1798,7 +1798,10 @@
         "lufs": -17.32,
         "peak": -3.72,
         "editorial_observation": "Actual sampled frames show recognizable original trompe-l'oeil and slow camera movement; small titles, no date in original cover, no stronger narrative payoff verified. Legacy caption credits obsolete music; correct before release.",
-        "remaining": "Final full listening of replacement music, continuous editorial review, correct caption and cover date if required, final manifest and explicit authorization."
+        "remaining": "No further release. Published native and served media audit complete; human playback and other distribution checks separate.",
+        "state": "PUBLISHED_NATIVE_VERIFIED",
+        "permalink": "https://www.facebook.com/reel/40294672840175876/",
+        "actual_cover_sha256": "b975150072a584093a4db393e4722b6ba5b20eb73fe2f788af7b572f27fcee43"
       },
       {
         "work": "Monkeys as Judges of Art — Gabriel von Max",
@@ -1819,10 +1822,10 @@
     "limitations": "Existing scan jobs made private draft writes in their own cycles. No new social write or scheduling in this cycle. Daumier private transfer bridge remains unverified; Vibert already staged, not editorially cleared."
   },
   "gijsbrechts_owner_release_20261204": {
-    "state": "SCHEDULE_WORKFLOW_QUEUED_NOT_CONFIRMED",
+    "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED_AUDIO_PEAK_REVIEW",
     "work": "The Reverse of a Framed Painting — Cornelius Norbertus Gijsbrechts",
     "export_sha256": "c0aea53adc1af0ae6d9075756d9cef7ca32915ba4e38c7b16fe2ae48d3444e69",
-    "cover_sha256": "3a7c1c79a9de1c0338ac26e73174f6d50849d93d6d55d9227cb9f8765414eaed",
+    "cover_sha256": "b975150072a584093a4db393e4722b6ba5b20eb73fe2f788af7b572f27fcee43",
     "owner_artist_and_release_comment": 7415629767,
     "owner_full_playback_and_same_day_release_comment": 7415704269,
     "private_scan_run": 47351064898,
@@ -1832,8 +1835,35 @@
     "release_job": 145149355526,
     "requested_slot": "2026-12-04T20:30:00+01:00",
     "scope": "One exact Cinema Reel, Facebook organic, Dec 4 only",
-    "next": "Inspect existing run's final receipt, no duplicate execution. If confirmed, read native publication and post-QA after slot. HOLD on uncertain write or expired slot; no automatic rollover.",
+    "next": "Never resubmit this exact work. Actual published cover differs from local cover proposed in failed attempt; native audit confirms actual manifest cover match. Reconcile original release receipt separately if available; no duplicate or reupload for audio warning.",
     "scheduled": false,
-    "published": false
+    "published": true,
+    "video_id": "40294672840175876",
+    "post_id": "1510949542095441_122109724215557976",
+    "permalink": "https://www.facebook.com/reel/40294672840175876/",
+    "published_at": "2026-12-04T16:30:01Z",
+    "attempted_cover_sha256": "3a7c1c79a9de1c0338ac26e73174f6d50849d93d6d55d9227cb9f8765414eaed",
+    "actual_manifest_digest": "f707811e57aa855c7b3f5d6248a5f76ebdd006d49fbc41bfd16de89e9b3dab9b",
+    "attempted_release_result": "NATIVE_DUPLICATE_OR_UNKNOWN_BEFORE_COORDINATOR",
+    "post_audit": {
+      "run": 47383688587,
+      "job": 145218237914,
+      "full_decode": true,
+      "audio_present": true,
+      "copyright_no_match": true,
+      "title_matches": true,
+      "caption_matches": true,
+      "cover_visual_match": true,
+      "served_width": 720,
+      "served_height": 1280,
+      "served_duration": 29.118708,
+      "lufs": -14.07,
+      "peak": -1.02,
+      "lra": 6.8,
+      "audio_review_needed": true,
+      "human_playback_verified": false,
+      "territory_verified": false,
+      "monetization_verified": false
+    }
   }
 }
