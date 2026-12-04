@@ -72,4 +72,40 @@ class GalleryTests(unittest.TestCase):
             row["discovery_access_evidence"]=""
             self.assertEqual(g.render(report,root,out,discovery=True),0)
 
+    def test_print_link_private_only_and_integrity_checked(self):
+        import io
+        from PIL import Image
+        from cma_print_probe import candidate, retain_print
+        from originals_verify import verify
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            b=io.BytesIO()
+            Image.new("RGB",(32,24),"blue").save(b,"JPEG")
+            data=b.getvalue()
+            meta=verify(data)
+            sha=meta["sha256"]
+            name=sha+".jpg"
+            (root/name).write_bytes(data)
+            raw={"id":1,"type":"Painting","share_license_status":"CC0","accession_number":"1900.1",
+                 "images":{"print":{"url":"https://openaccess-cdn.clevelandart.org/1900.1/1900.1_print.jpg"}}}
+            item=candidate(raw)
+            row={**item,"source":"CMA","analysis_status":"VISUAL_V2_UNCALIBRATED",
+                 "download_allowed":True,"preview_file":name,"preview_sha256":sha,
+                 "preview_bytes":len(data),"aesthetic_raw":5,"museum_print_candidate":raw}
+            prints=root/"museum-prints"
+            receipt={**item,**meta,**retain_print(prints,item,data,meta),"status":"PRINT_JPEG_VERIFIED"}
+            ledger={row["id"]:receipt}
+            out=root/"gallery.html"
+            kwargs={"print_dir":prints,"print_ledger":ledger}
+            g.render({"records":[row]},root,out,discovery=True,**kwargs)
+            self.assertIn("Apri alta risoluzione",out.read_text())
+            self.assertIn("museum-prints/"+name,out.read_text())
+            g.render({"records":[row]},root,out,discovery=False,**kwargs)
+            self.assertNotIn("Apri alta risoluzione",out.read_text())
+            g.render({"records":[row]},root,out,discovery=True,approved_only=True,**kwargs)
+            self.assertNotIn("Apri alta risoluzione",out.read_text())
+            (prints/name).write_bytes(b"corrupted")
+            g.render({"records":[row]},root,out,discovery=True,**kwargs)
+            self.assertNotIn("Apri alta risoluzione",out.read_text())
+
 if __name__=="__main__": unittest.main()
