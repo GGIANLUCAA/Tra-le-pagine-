@@ -1,4 +1,4 @@
-name: ArtMotion - Chase and Morisot exact museum preflight
+name: ArtMotion - Millet Homer and Morisot exact source preflight
 on:
   push:
     branches: [main]
@@ -20,7 +20,7 @@ jobs:
           import json, pathlib, hashlib, urllib.request, io
           from PIL import Image,ImageOps,ImageDraw
           root=pathlib.Path('sources');root.mkdir()
-          targets=[(10468,'William Merritt Chase','For the Little One'),(10464,'William Merritt Chase','At the Seaside'),(10471,'William Merritt Chase','Alice Gerson in Prospect Park'),(10475,'William Merritt Chase','Seventeenth Century Lady'),(10470,'William Merritt Chase','Lady in Black'),(10472,'William Merritt Chase','Bessie Potter'),(10466,'William Merritt Chase','Edward Guthrie Kennedy'),(437160,'Berthe Morisot','Young Woman Seated on a Sofa'),(437159,'Berthe Morisot','Young Woman Knitting'),(438009,'Berthe Morisot','The Pink Dress (Albertie-Marguerite Carré, later Madame Ferdinand-Henri Himmes, 1854–1935)')]
+          targets=[[437095,"Jean-François Millet","Calling the Cows Home"],[437096,"Jean-François Millet","Garden Scene"],[437098,"Jean-François Millet","Shepherdess Seated on a Rock"],[11141,"Winslow Homer","The Studio"],[11134,"Winslow Homer","Rainy Day in Camp"],[11112,"Winslow Homer","Camp Fire"],[11127,"Winslow Homer","Moonlight, Wood Island Light"],[11130,"Winslow Homer","Northeaster"],[11143,"Winslow Homer","Taking on Wet Provisions (Schooner Marked Newport, K. W.)"],[337864,"Berthe Morisot","A Woman Seated at a Bench on the Avenue du Bois"]]
           records=[]
           def get(url,limit):
               req=urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum source verification'})
@@ -34,7 +34,7 @@ jobs:
                   assert d['artistDisplayName']==artist, 'ARTIST'
                   assert d['isPublicDomain'] is True, 'RIGHTS'
                   assert d['title']==title, 'TITLE'
-                  assert 'oil' in d['medium'].lower(), 'MEDIUM'
+                  assert any(k in d['medium'].lower() for k in ('oil','watercolor','gouache','pastel')), 'MEDIUM'
                   url=d['primaryImage'];assert url.startswith('https://images.metmuseum.org/')
                   b=get(url,60000000); im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
                   (root/(str(oid)+'.jpg')).write_bytes(b)
@@ -56,6 +56,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ARTMOTION_CHASE_MORISOT_SOURCE_PREFLIGHT
+          name: ARTMOTION_MILLET_HOMER_MORISOT_SOURCE_PREFLIGHT
           path: sources/
           retention-days: 90
