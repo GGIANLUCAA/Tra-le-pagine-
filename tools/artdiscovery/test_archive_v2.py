@@ -190,5 +190,41 @@ class V2Tests(unittest.TestCase):
             self.assertFalse(result["download_allowed"])
             self.assertEqual(result["upstream_provider"],"museum")
 
+class OwnerPriorityTests(unittest.TestCase):
+    def test_exact_cma_and_rights(self):
+        record = {"id": 123, "accession_number": "1926.1976",
+                  "title": "Violette Heymann", "share_license_status": "CC0",
+                  "images": {"web": {"url": "https://openaccess-cdn.clevelandart.org/test.jpg"}}}
+        with patch.object(v.pilot, "api", return_value={"data": record}) as api:
+            r = v.priority_museum_work("cma", "1926.1976", "Violette Heymann")
+            self.assertTrue(r["download_allowed"])
+            self.assertTrue(r["owner_priority"])
+            self.assertEqual(r["id"], "cma:123")
+            self.assertTrue(api.call_args.args[0].endswith("/1926.1976"))
+            record["share_license_status"] = "Copyrighted"
+            self.assertFalse(v.priority_museum_work("cma", "1926.1976", "Violette Heymann")["download_allowed"])
+            with self.assertRaises(ValueError):
+                v.priority_museum_work("cma", "1946.8", "Violette Heymann")
+            with self.assertRaises(ValueError):
+                v.priority_museum_work("cma", "1926.1976", "Wrong title")
+
+    def test_priority_queue_preserves_normal_sources(self):
+        ordinary = row("a")
+        priority = dict(row("z"), owner_priority=True)
+        self.assertEqual([x["id"] for x in v.balanced([ordinary, priority])], ["z", "a"])
+
+    def test_priority_ingest_is_resumable(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = v.Catalog(Path(d)/"c.db")
+            p = dict(row("a"), owner_priority=True, priority_identifier="aic:76395")
+            with patch.object(v, "PRIORITY_WORKS", (("aic", "76395", "Flower Clouds"),)), patch.object(v, "priority_museum_work", return_value=p) as fn, patch.object(v.time, "sleep"):
+                errors = []
+                v.collect_priority_works(c, ["aic"], set(), errors)
+                v.collect_priority_works(c, ["aic"], set(), errors)
+                self.assertEqual(fn.call_count, 1)
+                self.assertEqual(errors, [])
+                self.assertEqual(len(c.all()), 1)
+            c.close()
+
 if __name__=="__main__":
     unittest.main()
