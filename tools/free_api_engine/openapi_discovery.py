@@ -2,7 +2,8 @@
 """OpenAPI discovery pilot: classify spec security, never execute upstream operations."""
 import argparse,json,re,time,unittest,urllib.request,urllib.error
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit,quote,urlunsplit
+from http.client import HTTPException
 from collections import Counter
 
 INDEX="https://api.apis.guru/v2/list.json"
@@ -30,10 +31,13 @@ def inspect(spec):
             rows.append({"method":method.upper(),"path":path,"operation_id":op.get("operationId"),"auth":state,"review_priority":method=="get" and state in ("DECLARED_NO_AUTH","DECLARED_OPTIONAL_AUTH","UNSPECIFIED_AUTH"),"execution_allowed":False})
     return rows
 def fetch(url):
+    if not isinstance(url,str) or any(ord(ch)<32 or ord(ch)==127 for ch in url):
+        raise ValueError('Invalid documentation URL')
     p=urlsplit(url)
     if p.scheme!="https" or p.hostname!="api.apis.guru" or p.username or p.password or p.port or not p.path.startswith("/v2/"):
         raise ValueError("Unapproved documentation host")
     limit=40_000_000 if url==INDEX else MAX
+    url=urlunsplit((p.scheme,p.netloc,quote(p.path,safe="/:%@!    req=urllib.request.Request(url,headers=\x27()*+,;=-._~"),p.query,""))
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"FreeAPIEngine-OpenAPI-Pilot/1.0"})
     with urllib.request.build_opener(NoRedirect()).open(req,timeout=12) as res:
         data=res.read(limit+1)
@@ -43,6 +47,7 @@ def run():
     index=fetch(INDEX)
     if not isinstance(index,dict):raise ValueError("bad index")
     keys=sorted(index)
+    print("DIRECTORY_INDEX_COUNT",len(keys),flush=True)
     chosen=[]
     for domain in PREFER:
         matches=[k for k in keys if k.split(":")[0]==domain or k.split(":")[0].endswith("."+domain)]
@@ -55,7 +60,7 @@ def run():
             rows=inspect(fetch(url))
             report["specs"].append({"key":key,"status":"PARSED","version":version,"source":url,"counts":dict(Counter(r["auth"] for r in rows)),"get_candidates":sum(r["review_priority"] for r in rows)})
             report["operations"].extend(dict(r,spec_key=key) for r in rows)
-        except (ValueError,TypeError,KeyError,OSError) as exc:
+        except (ValueError,TypeError,KeyError,OSError,HTTPException) as exc:
             report["specs"].append({"key":key,"status":"UNAVAILABLE","error_type":type(exc).__name__})
             if isinstance(exc,urllib.error.HTTPError) and exc.code==429:break
         time.sleep(1)
