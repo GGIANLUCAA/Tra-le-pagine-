@@ -8,6 +8,7 @@ unlimited access, accuracy for all inputs, or production/rights approval.
 import argparse, csv, json, time, unittest, urllib.request, urllib.error, statistics, socket, ssl, io, re, struct
 import xml.etree.ElementTree as ET
 import hashlib
+import gzip, zlib
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -285,6 +286,15 @@ def validate_raw(case,raw):
         return validate_get(case,{"width":w,"height":h}) and b"IEND" in raw[-16:]
     return False
 
+def bounded_decode(raw,encoding):
+    if len(raw)>MAX_BYTES: return raw
+    encoding=encoding.strip().lower()
+    if encoding in ("","identity"): return raw
+    if encoding=="gzip":
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+            return stream.read(MAX_BYTES+1)
+    raise ValueError("Unsupported Content-Encoding")
+
 def run_get(case_id):
     c=GET_CASES[case_id]
     url=c["url"]
@@ -296,12 +306,19 @@ def run_get(case_id):
         if p.scheme!="https" or not normalize(url) or p.port is not None: raise ValueError("Invalid reviewed HTTPS URL")
         fmt=c.get("format","json")
         accept={"json":"application/json","xml":"application/xml, text/xml, image/svg+xml","csv":"text/csv","text":"text/plain","png":"image/png"}[fmt]
-        req=urllib.request.Request(url,headers={"Accept":accept,"User-Agent":UA})
+        headers={"Accept":accept,"User-Agent":UA}
+        if c.get("accept") in ("application/vnd.api+json","application/geo+json"): headers["Accept"]=c["accept"]
+        if c.get("gzip") is True: headers["Accept-Encoding"]="gzip"
+        if p.hostname in ("tie.digitraffic.fi","rata.digitraffic.fi","meri.digitraffic.fi"):
+            headers["Digitraffic-User"]="FreeAPIEngine/1.0"
+        req=urllib.request.Request(url,headers=headers)
         with urllib.request.build_opener(NoRedirect()).open(req,timeout=12) as res:
             out["http_status"]=res.status
             out["content_type"]=res.headers.get("Content-Type","")[:120]
             out["response_format"]=fmt
-            raw=res.read(MAX_BYTES+1)
+            wire=res.read(MAX_BYTES+1)
+            out["wire_bytes"]=len(wire)
+            raw=bounded_decode(wire,res.headers.get("Content-Encoding",""))
         if len(raw)>MAX_BYTES: out["status"]="OVERSIZED"
         else:
             out["response_sha256"]=hashlib.sha256(raw).hexdigest()
@@ -316,7 +333,7 @@ def run_get(case_id):
             # Keep only safe redirect host/path metadata; never auto-follow.
             q=urlsplit(target)
             out["redirect_hint"]=(q.netloc+q.path)[:300]
-    except (ValueError,TypeError,UnicodeDecodeError,ET.ParseError,csv.Error,struct.error):
+    except (ValueError,TypeError,UnicodeDecodeError,ET.ParseError,csv.Error,struct.error,gzip.BadGzipFile,zlib.error,EOFError):
         out.update(status="INVALID_RESPONSE",failure_class="INVALID_FORMAT_OR_REQUEST")
     except (OSError,TimeoutError) as e:
         reason=getattr(e,"reason",e)
@@ -458,6 +475,10 @@ class Tests(unittest.TestCase):
         c={"format":"text","checks":[["","contains","answer"]]}
         self.assertTrue(validate_raw(c,b'answer 42'))
         self.assertFalse(validate_raw(c,b'<html>answer</html>'))
+    def test_bounded_gzip(self):
+        self.assertEqual(bounded_decode(gzip.compress(b"hello"),"gzip"),b"hello")
+        self.assertEqual(len(bounded_decode(gzip.compress(b"x"*(MAX_BYTES+2)),"gzip")),MAX_BYTES+1)
+        with self.assertRaises(ValueError): bounded_decode(b"hello","br")
     def test_inventory(self):
         items,catalog=inventory()
         self.assertGreater(len(catalog),1500)
