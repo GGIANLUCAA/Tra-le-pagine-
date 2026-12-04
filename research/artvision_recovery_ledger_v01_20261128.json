@@ -3012,5 +3012,118 @@
     "paid_calls": 0,
     "main_modified": false,
     "published": false
+  },
+  "bocklin_v361_direct_reference_20261204": {
+    "status": "EXACT_OWNER_APPROVED_REFERENCE_RECOVERED_AND_SAMPLED_VISUAL_REVIEW",
+    "source_manifest": "queue/artvision_v361_five_delivered_20261122.json",
+    "source_manifest_blob": "72bc145e2665a14b3218b2c9b865d1a99cc17c70",
+    "run": 45058353495,
+    "artifact": 14768396553,
+    "artifact_crc": "PASS_LOCAL",
+    "files": [
+      {
+        "name": "ARTVISION_BOCKLIN_V361_FULLHD.mp4",
+        "sha256": "9ae2062b81ad51580938ee77e122403778fcccac8713c9f317ac3471addbcfe9",
+        "bytes": 34096394,
+        "decode": "PASS_LOCAL"
+      },
+      {
+        "name": "ARTVISION_BOCKLIN_V361_ANDROID.mp4",
+        "sha256": "5c495e73f5000d30a33da699e2ac67baa2695454047bc776a435cacc6e2e4ee4",
+        "bytes": 7160643,
+        "decode": "PASS_LOCAL"
+      }
+    ],
+    "owner_approval": "2026-11-22 exact hashes in later manifest; bundled QA predates approval",
+    "duration_s": 55.8,
+    "fullhd_resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "planned_scenes": 10,
+    "artworks": 3,
+    "frames_viewed_seconds": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      9,
+      12,
+      15,
+      19,
+      21,
+      24,
+      29,
+      32,
+      36,
+      39,
+      42,
+      46,
+      49,
+      51,
+      53,
+      55.6
+    ],
+    "observations": [
+      {
+        "time_s": [
+          0,
+          3
+        ],
+        "finding": "Whole horizontal painting occupies about one third of vertical frame height with substantial dark margins; English title and artist visible at 1 and 3 seconds. Stronger detail-first hook is an untested alternative for future work."
+      },
+      {
+        "time_s": [
+          5,
+          15
+        ],
+        "finding": "Cliffs, doorway, boat with white figure, cypresses and tombs are shown in large-scale vertical crops; high contrast and mystery, particularly 9–12 seconds."
+      },
+      {
+        "time_s": [
+          24,
+          36
+        ],
+        "finding": "Ruin and storm sky/crows, different compositions; sampled stills show repeated subject but do not prove mechanical motion."
+      },
+      {
+        "time_s": [
+          39,
+          46
+        ],
+        "finding": "Roman Landscape brighter than earlier compositions, paper-like vertical seam visible in rendered stills; origin and authenticity of seam not independently compared to original source image; do not treat as AI/render flaw."
+      },
+      {
+        "time_s": [
+          49,
+          55.6
+        ],
+        "finding": "Return to Island of the Dead, progressively smaller whole-work composition in samples, matching title in closing samples at 53 and 55.6 seconds."
+      }
+    ],
+    "selected_photo_seconds": [
+      7,
+      12,
+      15,
+      29,
+      42
+    ],
+    "photo_archive_sha256": "b1629a179bdb866588d5dfe757582d37a7ae2fab928cabbab990b1b24366f693",
+    "photo_archive_crc": "PASS",
+    "preview_sha256": "b77aa5857355c16f3cce59fa3823cc28450e3127e486a5926a7e26ed65bf968e",
+    "contact_sha256": "6b46880d201039b272452eb40a42f8920a84db3284cce94ba9178885bb9c4cee",
+    "rights": "Bundled museum source records identify two Met and one Cleveland CC0 images; exact reproduction rights not independently rechecked. Music listed Night on the Docks - Piano, Kevin MacLeod, CC BY 4.0, current quarantine for new social exports. No publication authorization.",
+    "full_motion": "NON VALUTATO",
+    "full_listening": "NON VALUTATO",
+    "overall_score": "NON VALUTATO",
+    "rule_baseline": "REVIEW_REQUIRED",
+    "decision": "Preserve approved master. Carry artwork-specific detail-first hypothesis into future paired tests; no new universal rule based on sampled frames. Do not remake merely to change opening on accepted master.",
+    "permanent_photo_archive": "NOT CONFIRMED",
+    "new_render": false,
+    "paid_calls": 0,
+    "main_modified": false,
+    "published": false
   }
 }
