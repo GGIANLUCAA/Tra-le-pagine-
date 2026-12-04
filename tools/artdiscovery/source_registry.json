@@ -9,7 +9,8 @@
     "No paid services without authorization; cap requests, rotate sources, respect retry and quotas.",
     "Beauty and originality first; no fixed preference for famous art or museum-only sources.",
     "Validate unique live records across pages, rights evidence, image integrity, relevance and actual yield before activation.",
-    "Prioritize large pre-existing art catalogs (Wikipedia, Wikidata, WikiArt, WGA and similar) for multilingual artwork discovery, cross-source identity resolution and rights-cleared original image retrieval. Count Wikimedia-derived aggregators separately; never duplicate works or infer image rights from catalog inclusion."
+    "Prioritize large pre-existing art catalogs (Wikipedia, Wikidata, WikiArt, WGA and similar) for multilingual artwork discovery, cross-source identity resolution and rights-cleared original image retrieval. Count Wikimedia-derived aggregators separately; never duplicate works or infer image rights from catalog inclusion.",
+    "Prefer structured open catalog datasets and official search APIs over repeated isolated museum keyword queries; search by subject, art movement, composition, emotion, period and medium in multiple languages, then verify image-level rights and actual bytes before acquisition. Large catalogs remain discovery indexes until their access methods are validated."
   ],
   "validated": [
     {
@@ -141,7 +142,10 @@
       "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
       "download_allowed": false,
-      "documentation": "https://www.europeana.eu/en/apis"
+      "documentation": "https://api.europeana.eu/en",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Official API, free account key required; filter image type and reuse rights; verify original provider license.",
+      "asset_acquisition": "REFERENCE_ONLY"
     },
     {
       "name": "Digital Public Library of America",
@@ -214,7 +218,10 @@
       "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
       "download_allowed": false,
-      "documentation": "https://artnap.com/"
+      "documentation": "https://huggingface.co/datasets/artnap/public-domain-artworks",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Public-domain artwork metadata dataset; investigate bounded dataset ingestion and original source URLs; verify dataset and file rights individually.",
+      "asset_acquisition": "REFERENCE_ONLY"
     },
     {
       "name": "Pinax",
@@ -295,7 +302,11 @@
       "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
       "download_allowed": false,
-      "documentation": "https://www.si.edu/openaccess/faq"
+      "documentation": "https://www.si.edu/openaccess/devtools",
+      "terms": "https://www.si.edu/openaccess/faq",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Official API and bulk GitHub metadata; prioritize CC0 media-bearing art, prints and historical photographs; exclude restricted media and non-art objects.",
+      "asset_acquisition": "REFERENCE_ONLY"
     },
     {
       "name": "National Gallery of Art Washington",
@@ -303,7 +314,10 @@
       "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
       "download_allowed": false,
-      "documentation": "https://www.nga.gov/artworks/free-images-and-open-access"
+      "documentation": "https://www.nga.gov/artworks/free-images-and-open-access",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Public domain collection dataset; investigate metadata and official image endpoints.",
+      "asset_acquisition": "REFERENCE_ONLY"
     },
     {
       "name": "Getty Museum",
@@ -1200,8 +1214,9 @@
       "download_allowed": false,
       "documentation": "https://art.wiki/en/about",
       "discovery_priority": "HIGH",
-      "discovery_notes": "Large museum art index; use as discovery lead and resolve to source museums or Commons; verify access terms.",
-      "asset_acquisition": "REFERENCE_ONLY"
+      "discovery_notes": "2,638,977 works; discovery index only; respect automation terms and resolve source museum.",
+      "asset_acquisition": "REFERENCE_ONLY",
+      "terms": "https://art.wiki/en/terms"
     },
     {
       "name": "Crotos",
@@ -1212,6 +1227,50 @@
       "documentation": "https://www.wikidata.org/wiki/Wikidata:WikiProject_sum_of_all_paintings",
       "discovery_priority": "HIGH",
       "discovery_notes": "Wikidata-based art discovery tool; not independent source count; direct access not verified.",
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Open Art Archive",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://openartarchive.com/",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "400,000+ claimed public-domain artworks; movement and subject search; verify automation terms and per-asset provenance.",
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Artifact World Gallery",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://artifactworldgallery.com/open-data",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Open data aggregate; subject, movement, color; verify dataset license and source images.",
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Standard Ebooks Art Database",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://standardebooks.org/contribute/how-tos/how-to-choose-and-create-a-cover-image",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Curated artwork discovery; US public domain is not automatically worldwide clearance.",
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Open Art Library",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://www.openartlibrary.com/home",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "High-quality scans hosted on Internet Archive; verify terms and asset rights, count as discovery index.",
       "asset_acquisition": "REFERENCE_ONLY"
     }
   ]
