@@ -28,10 +28,20 @@ def from_event(event):
     head = event.get("head_commit") or {}
     if len(commits) != 1 or head.get("id") != event.get("after"):
         raise ValueError("exactly one new request commit required")
-    added = head.get("added", [])
-    if len(added) != 1 or head.get("modified") or head.get("removed"):
+    before, after = event.get("before"), event.get("after")
+    if not all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{40}", v) for v in (before, after)):
+        raise ValueError("invalid event SHAs")
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, timeout=15)
+    if git("rev-parse", "HEAD").decode().strip() != after:
+        raise ValueError("checkout does not match request commit")
+    parents = git("rev-list", "--parents", "-n", "1", after).decode().split()
+    if parents != [after, before]:
+        raise ValueError("request commit must have exactly the previous head as parent")
+    fields = git("diff", "--no-renames", "--name-status", "-z", before, after, "--").decode().split("\0")
+    if len(fields) != 3 or fields[0] != "A" or fields[2] != "":
         raise ValueError("request commit must only add one file")
-    path = added[0]
+    path = fields[1]
     if not isinstance(path, str) or not re.fullmatch(r"requests/webaction/[a-z0-9][a-z0-9-]{0,62}\.json", path):
         raise ValueError("invalid request path")
     f = ROOT / path

@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             tools/webaction
             requests/webaction
+          fetch-depth: 2
           persist-credentials: false
       - name: Install browser
         run: |
@@ -40,6 +41,42 @@ jobs:
                   pass
               else:
                   raise AssertionError("invalid input accepted")
+          PY
+      - name: Test real Git diff request validation
+        run: |
+          PYTHONPATH=tools/webaction python - <<'PY'
+          import json, tempfile, subprocess
+          from pathlib import Path
+          import gateway
+          with tempfile.TemporaryDirectory() as d:
+              gateway.ROOT = Path(d)
+              def git(*args):
+                  return subprocess.check_output(["git", *args], cwd=d).decode().strip()
+              git("init", "-q")
+              git("config", "user.email", "test@example.com")
+              git("config", "user.name", "WebAction test")
+              git("commit", "--allow-empty", "-qm", "base")
+              before = git("rev-parse", "HEAD")
+              f = Path(d) / "requests/webaction/test-request.json"
+              f.parent.mkdir(parents=True)
+              data = dict(version=1,request_id="test-request",action="public_probe",target="met")
+              f.write_text(json.dumps(data))
+              git("add", ".")
+              git("commit", "-qm", "add request")
+              after = git("rev-parse", "HEAD")
+              event = dict(ref="refs/heads/main",before=before,after=after,commits=[{"id":after}],head_commit={"id":after})
+              assert gateway.from_event(event) == data
+              f.write_text(json.dumps(data | {"target":"iana"}))
+              git("add", ".")
+              git("commit", "-qm", "modify request")
+              newer = git("rev-parse", "HEAD")
+              event.update(before=after,after=newer,commits=[{"id":newer}],head_commit={"id":newer})
+              try:
+                  gateway.from_event(event)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("existing request modification accepted")
           PY
       - name: Execute reviewed request
         run: |
