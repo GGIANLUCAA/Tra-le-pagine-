@@ -47,6 +47,8 @@ def main():
         run("archive_v2.py", "--db", db, "--out", report, "--preview-dir", previews,
             "--max-images", args.max_images, "--vision", "--resume")
         report_data = json.loads(report.read_text(encoding="utf-8"))
+        reviews_path = state / "reviews.json"
+        reviews = json.loads(reviews_path.read_text(encoding="utf-8")) if reviews_path.exists() else {}
         # Retain high-resolution museum print JPEGs under the existing cycle lock.
         # These are private local files, not originals or verified cloud objects.
         try:
@@ -54,15 +56,13 @@ def main():
                 print_result = {"status": "HOST_COOLDOWN", "remote_writes": 0}
             else:
                 print_result = cma_print_probe.acquire_catalog_prints(
-                    report_data, state / "museum-prints", state / "museum-print-ledger.json")
+                    report_data, state / "museum-prints", state / "museum-print-ledger.json", reviews=reviews)
         except (OSError, ValueError) as exc:
             print_result = {"status": "HOLD", "error": type(exc).__name__, "remote_writes": 0}
         print_tmp = state / "museum-print-report.json.tmp"
         print_tmp.write_text(json.dumps(print_result, ensure_ascii=False, indent=2), encoding="utf-8")
         print_tmp.replace(state / "museum-print-report.json")
         print("PRIVATE_MUSEUM_PRINTS", json.dumps({k:v for k,v in print_result.items() if k != "receipts"}), flush=True)
-        reviews_path = state / "reviews.json"
-        reviews = json.loads(reviews_path.read_text(encoding="utf-8")) if reviews_path.exists() else {}
         # Private discovery includes permitted review-only previews and source references.
         ledger_path = state / "museum-print-ledger.json"
         try:
