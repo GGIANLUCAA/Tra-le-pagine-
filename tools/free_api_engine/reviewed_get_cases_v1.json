@@ -245,7 +245,8 @@
           0
         ]
       ],
-      "comparison_group": "color_name_lookup"
+      "comparison_group": "color_name_lookup",
+      "fixture": "ff0000"
     },
     {
       "case_id": "color_pizza_red_v2",
@@ -275,7 +276,733 @@
           0
         ]
       ],
-      "comparison_group": "color_name_lookup"
+      "comparison_group": "color_name_lookup",
+      "fixture": "ff0000"
+    },
+    {
+      "case_id": "brasilapi_cep_v2",
+      "record_id": "sample:brasilapi",
+      "category": "geo",
+      "url": "https://brasilapi.com.br/api/cep/v1/01001000",
+      "docs": "https://brasilapi.com.br/docs",
+      "checks": [
+        [
+          "cep",
+          "eq",
+          "01001000"
+        ],
+        [
+          "state",
+          "eq",
+          "SP"
+        ]
+      ],
+      "comparison_group": "br_postcode",
+      "fixture": "01001000",
+      "reason": "Retry using documented v1 instead of failed v2"
+    },
+    {
+      "case_id": "viacep_cep_v1",
+      "record_id": "sample:viacep",
+      "category": "geo",
+      "url": "https://viacep.com.br/ws/01001000/json/",
+      "docs": "https://viacep.com.br/",
+      "checks": [
+        [
+          "cep",
+          "eq",
+          "01001-000"
+        ],
+        [
+          "uf",
+          "eq",
+          "SP"
+        ]
+      ],
+      "comparison_group": "br_postcode",
+      "fixture": "01001000"
+    },
+    {
+      "case_id": "opencep_cep_v1",
+      "record_id": "sample:opencep",
+      "category": "geo",
+      "url": "https://opencep.com/v1/01001000",
+      "docs": "https://opencep.com/",
+      "checks": [
+        [
+          "cep",
+          "eq",
+          "01001-000"
+        ],
+        [
+          "uf",
+          "eq",
+          "SP"
+        ]
+      ],
+      "comparison_group": "br_postcode",
+      "fixture": "01001000"
+    },
+    {
+      "case_id": "color_api_teal_v3",
+      "record_id": "sample:design_color",
+      "category": "design",
+      "url": "https://www.thecolorapi.com/id?hex=008080",
+      "docs": "https://www.thecolorapi.com/docs",
+      "checks": [
+        [
+          "hex.value",
+          "eq",
+          "#008080"
+        ],
+        [
+          "rgb.g",
+          "eq",
+          128
+        ],
+        [
+          "rgb.b",
+          "eq",
+          128
+        ]
+      ],
+      "comparison_group": "color_name_lookup",
+      "fixture": "008080"
+    },
+    {
+      "case_id": "color_pizza_teal_v3",
+      "record_id": "rare:Color Pizza",
+      "category": "design",
+      "url": "https://api.color.pizza/v1/?values=008080",
+      "docs": "https://api.color.pizza/v1/docs/",
+      "checks": [
+        [
+          "colors.0.hex",
+          "eq",
+          "#008080"
+        ],
+        [
+          "colors.0.rgb.g",
+          "eq",
+          128
+        ],
+        [
+          "colors.0.rgb.b",
+          "eq",
+          128
+        ]
+      ],
+      "comparison_group": "color_name_lookup",
+      "fixture": "008080"
+    },
+    {
+      "case_id": "color_api_blue_v3",
+      "record_id": "sample:design_color",
+      "category": "design",
+      "url": "https://www.thecolorapi.com/id?hex=0000ff",
+      "docs": "https://www.thecolorapi.com/docs",
+      "checks": [
+        [
+          "hex.value",
+          "eq",
+          "#0000ff"
+        ],
+        [
+          "rgb.b",
+          "eq",
+          255
+        ]
+      ],
+      "comparison_group": "color_name_lookup",
+      "fixture": "0000ff"
+    },
+    {
+      "case_id": "color_pizza_blue_v3",
+      "record_id": "rare:Color Pizza",
+      "category": "design",
+      "url": "https://api.color.pizza/v1/?values=0000ff",
+      "docs": "https://api.color.pizza/v1/docs/",
+      "checks": [
+        [
+          "colors.0.hex",
+          "eq",
+          "#0000ff"
+        ],
+        [
+          "colors.0.rgb.b",
+          "eq",
+          255
+        ]
+      ],
+      "comparison_group": "color_name_lookup",
+      "fixture": "0000ff"
+    },
+    {
+      "case_id": "france_company_v1",
+      "record_id": "sample:france_company",
+      "category": "business",
+      "url": "https://recherche-entreprises.api.gouv.fr/search?q=552081317&per_page=1",
+      "docs": "https://recherche-entreprises.api.gouv.fr/docs/",
+      "checks": [
+        [
+          "results.0.siren",
+          "eq",
+          "552081317"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "norway_company_v1",
+      "record_id": "sample:norway_company",
+      "category": "business",
+      "url": "https://data.brreg.no/enhetsregisteret/api/enheter/923609016",
+      "docs": "https://data.brreg.no/enhetsregisteret/api/docs/index.html",
+      "checks": [
+        [
+          "organisasjonsnummer",
+          "eq",
+          "923609016"
+        ],
+        [
+          "navn",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "opentopo_denver_v1",
+      "record_id": "sample:opentopo",
+      "category": "geo",
+      "url": "https://api.opentopodata.org/v1/srtm90m?locations=39.7471,-104.9963",
+      "docs": "https://www.opentopodata.org/api/",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "OK"
+        ],
+        [
+          "results.0.elevation",
+          "present",
+          null
+        ],
+        [
+          "results.0.location.lat",
+          "eq",
+          39.7471
+        ]
+      ],
+      "comparison_group": "elevation",
+      "fixture": "Denver"
+    },
+    {
+      "case_id": "openelevation_denver_v2",
+      "record_id": "sample:open_elevation",
+      "category": "geo",
+      "url": "https://api.open-elevation.com/api/v1/lookup?locations=39.7471,-104.9963",
+      "docs": "https://github.com/Jorl17/open-elevation/blob/master/docs/api.md",
+      "checks": [
+        [
+          "results.0.latitude",
+          "eq",
+          39.7471
+        ],
+        [
+          "results.0.elevation",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": "elevation",
+      "fixture": "Denver"
+    },
+    {
+      "case_id": "france_commune_v1",
+      "record_id": "sample:france_geo",
+      "category": "geo",
+      "url": "https://geo.api.gouv.fr/communes/75056?fields=nom,code,population",
+      "docs": "https://geo.api.gouv.fr/decoupage-administratif/communes",
+      "checks": [
+        [
+          "code",
+          "eq",
+          "75056"
+        ],
+        [
+          "nom",
+          "eq",
+          "Paris"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "chamber_brazil_v1",
+      "record_id": "sample:brazil_chamber",
+      "category": "government",
+      "url": "https://dadosabertos.camara.leg.br/api/v2/partidos?itens=1",
+      "docs": "https://dadosabertos.camara.leg.br/swagger/api.html",
+      "checks": [
+        [
+          "dados.0.id",
+          "present",
+          null
+        ],
+        [
+          "dados.0.sigla",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ol_isbn_v2",
+      "record_id": "sample:openlibrary_isbn",
+      "category": "books",
+      "url": "https://openlibrary.org/isbn/9780140328721.json",
+      "docs": "https://openlibrary.org/dev/docs/api/books",
+      "checks": [
+        [
+          "isbn_13.0",
+          "eq",
+          "9780140328721"
+        ],
+        [
+          "title",
+          "contains",
+          "Matilda"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "googlebooks_isbn_v1",
+      "record_id": "sample:google_books",
+      "category": "books",
+      "url": "https://www.googleapis.com/books/v1/volumes?q=isbn:9780140328721&maxResults=1",
+      "docs": "https://developers.google.com/books/docs/v1/using",
+      "checks": [
+        [
+          "items.0.volumeInfo.title",
+          "contains",
+          "Matilda"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikimedia_commons_file_v1",
+      "record_id": "sample:commons_metadata",
+      "category": "media",
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AMona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg&prop=imageinfo&iiprop=url&format=json&formatversion=2",
+      "docs": "https://www.mediawiki.org/wiki/API:Imageinfo",
+      "checks": [
+        [
+          "query.pages.0.imageinfo.0.url",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "itunes_podcast_v1",
+      "record_id": "sample:itunes_podcast",
+      "category": "audio",
+      "url": "https://itunes.apple.com/search?term=history&entity=podcast&limit=1",
+      "docs": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/",
+      "checks": [
+        [
+          "results.0.kind",
+          "eq",
+          "podcast"
+        ],
+        [
+          "results.0.collectionName",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "listenbrainz_stats_v1",
+      "record_id": "sample:listenbrainz",
+      "category": "music",
+      "url": "https://api.listenbrainz.org/1/stats/sitewide/artists?range=week&count=1",
+      "docs": "https://listenbrainz.readthedocs.io/en/latest/users/api/index.html",
+      "checks": [
+        [
+          "payload.artists.0.artist_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "songsterr_search_v1",
+      "record_id": "sample:songsterr",
+      "category": "music",
+      "url": "https://www.songsterr.com/api/songs?pattern=beethoven",
+      "docs": "https://www.songsterr.com/a/wa/api/",
+      "checks": [
+        [
+          "0.title",
+          "present",
+          null
+        ],
+        [
+          "0.artist",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "isro_centres_v1",
+      "record_id": "sample:isro",
+      "category": "science",
+      "url": "https://isro.vercel.app/api/centres",
+      "docs": "https://isro.vercel.app",
+      "checks": [
+        [
+          "centres.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "inspirehep_v1",
+      "record_id": "sample:inspirehep",
+      "category": "science",
+      "url": "https://inspirehep.net/api/literature?q=Einstein&size=1",
+      "docs": "https://github.com/inspirehep/rest-api-doc",
+      "checks": [
+        [
+          "hits.hits.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uniprot_v1",
+      "record_id": "sample:uniprot",
+      "category": "science",
+      "url": "https://rest.uniprot.org/uniprotkb/P69905.json",
+      "docs": "https://www.uniprot.org/help/api",
+      "checks": [
+        [
+          "primaryAccession",
+          "eq",
+          "P69905"
+        ],
+        [
+          "organism.scientificName",
+          "eq",
+          "Homo sapiens"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "europepmc_retry_v2",
+      "record_id": "sample:europe_pmc",
+      "category": "science",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12345678&format=json&pageSize=1",
+      "docs": "https://europepmc.org/RestfulWebService",
+      "checks": [
+        [
+          "resultList.result.0.id",
+          "eq",
+          "12345678"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "pubchem_v1",
+      "record_id": "sample:pubchem",
+      "category": "science",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/property/MolecularFormula,MolecularWeight/JSON",
+      "docs": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
+      "checks": [
+        [
+          "PropertyTable.Properties.0.CID",
+          "eq",
+          2244
+        ],
+        [
+          "PropertyTable.Properties.0.MolecularFormula",
+          "eq",
+          "C9H8O4"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nager_v4_v1",
+      "record_id": "sample:nager_v4",
+      "category": "calendar",
+      "url": "https://nagerholidays.com/api/v4/Holidays/IT/2027",
+      "docs": "https://github.com/nager/Nager.Date/blob/main/doc/examples/rest-api.md",
+      "checks": [
+        [
+          "0.date",
+          "eq",
+          "2027-01-01"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_holidays_retry_v2",
+      "record_id": "sample:openholidays",
+      "category": "calendar",
+      "url": "https://openholidaysapi.org/Countries?languageIsoCode=EN",
+      "docs": "https://www.openholidaysapi.org/en/",
+      "checks": [
+        [
+          "0.isoCode",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_meteo_archive_v1",
+      "record_id": "sample:weather_archive",
+      "category": "weather",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=41.9&longitude=12.5&start_date=2024-01-01&end_date=2024-01-01&daily=temperature_2m_max&timezone=Europe%2FRome",
+      "docs": "https://open-meteo.com/en/docs/historical-weather-api",
+      "checks": [
+        [
+          "daily.time.0",
+          "eq",
+          "2024-01-01"
+        ],
+        [
+          "daily.temperature_2m_max.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "launch_library_v1",
+      "record_id": "sample:launch_library",
+      "category": "space",
+      "url": "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=1",
+      "docs": "https://thespacedevs.com/llapi",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "spaceflight_news_v1",
+      "record_id": "sample:spaceflight_news",
+      "category": "news",
+      "url": "https://api.spaceflightnewsapi.net/v4/articles/?limit=1",
+      "docs": "https://spaceflightnewsapi.net",
+      "checks": [
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "digitalocean_status_v1",
+      "record_id": "sample:digitalocean_status",
+      "category": "development",
+      "url": "https://status.digitalocean.com/api/v2/status.json",
+      "docs": "https://status.digitalocean.com/api",
+      "checks": [
+        [
+          "status.indicator",
+          "present",
+          null
+        ],
+        [
+          "page.name",
+          "contains",
+          "DigitalOcean"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "codeberg_public_v1",
+      "record_id": "sample:codeberg",
+      "category": "development",
+      "url": "https://codeberg.org/api/v1/repos/forgejo/forgejo",
+      "docs": "https://codeberg.org/api/swagger",
+      "checks": [
+        [
+          "full_name",
+          "eq",
+          "forgejo/forgejo"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jsdelivr_versions_v1",
+      "record_id": "sample:jsdelivr",
+      "category": "development",
+      "url": "https://data.jsdelivr.com/v1/package/npm/jquery",
+      "docs": "https://github.com/jsdelivr/data.jsdelivr.com",
+      "checks": [
+        [
+          "versions.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openvsx_v1",
+      "record_id": "sample:openvsx",
+      "category": "development",
+      "url": "https://open-vsx.org/api/redhat/java/latest",
+      "docs": "https://open-vsx.org/",
+      "checks": [
+        [
+          "namespace",
+          "eq",
+          "redhat"
+        ],
+        [
+          "name",
+          "eq",
+          "java"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nuget_v1",
+      "record_id": "sample:nuget",
+      "category": "development",
+      "url": "https://api.nuget.org/v3-flatcontainer/newtonsoft.json/index.json",
+      "docs": "https://learn.microsoft.com/en-us/nuget/api/overview",
+      "checks": [
+        [
+          "versions.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hexpm_v1",
+      "record_id": "sample:hexpm",
+      "category": "development",
+      "url": "https://hex.pm/api/packages/phoenix",
+      "docs": "https://github.com/hexpm/specifications",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "phoenix"
+        ],
+        [
+          "releases.0.version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "frankfurter_history_v1",
+      "record_id": "sample:frankfurter_history",
+      "category": "economy",
+      "url": "https://api.frankfurter.dev/v1/2025-01-02?base=EUR&symbols=USD",
+      "docs": "https://frankfurter.dev/",
+      "checks": [
+        [
+          "date",
+          "eq",
+          "2025-01-02"
+        ],
+        [
+          "base",
+          "eq",
+          "EUR"
+        ],
+        [
+          "rates.USD",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "us_treasury_v1",
+      "record_id": "sample:us_treasury",
+      "category": "economy",
+      "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date,tot_pub_debt_out_amt&page%5Bsize%5D=1&sort=-record_date",
+      "docs": "https://fiscaldata.treasury.gov/api-documentation/",
+      "checks": [
+        [
+          "data.0.record_date",
+          "present",
+          null
+        ],
+        [
+          "data.0.tot_pub_debt_out_amt",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "census_v1",
+      "record_id": "sample:us_census",
+      "category": "government",
+      "url": "https://api.census.gov/data/2020/dec/pl?get=NAME,P1_001N&for=state:06",
+      "docs": "https://www.census.gov/data/developers/data-sets.html",
+      "checks": [
+        [
+          "1.0",
+          "eq",
+          "California"
+        ],
+        [
+          "1.1",
+          "eq",
+          "39538223"
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
