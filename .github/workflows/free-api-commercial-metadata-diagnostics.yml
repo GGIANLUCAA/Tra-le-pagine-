@@ -1,0 +1,90 @@
+name: Commercial metadata and link diagnostics
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-commercial-metadata-diagnostics.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect bounded public data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/octodiag"
+          cd "$RUNNER_TEMP/octodiag"
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          node_modules/.bin/octocrawl serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          PYTHONPATH="$GITHUB_WORKSPACE/tools/free_api_engine" python -u - <<'PY'
+          import json,re,time,urllib.request as u
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          from product_page import assess
+          from product_schema import identity
+          class Probe(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.stack=[];self.prices=[];self.images=[];self.links=[];self.meta=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=="meta" and a.get("property","").startswith(("og:","product:")):
+                      self.meta.append(a["property"])
+                  if tag=="img":
+                      src=a.get("src") or a.get("data-src") or ""
+                      if src:self.images.append({"id":a.get("id",""),"class":a.get("class",""),"src_host":urlsplit(src).hostname,"src_path":urlsplit(src).path[:100]})
+                  if tag=="a" and a.get("href"):self.links.append(a["href"])
+                  if tag not in ("area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"):
+                      self.stack.append((tag,a.get("id",""),a.get("class",""),a.get("itemprop","")))
+              def handle_endtag(self,tag):
+                  for i in range(len(self.stack)-1,-1,-1):
+                      if self.stack[i][0]==tag:self.stack=self.stack[:i];break
+              def handle_data(self,data):
+                  d=" ".join(data.split())
+                  if len(d)<=100 and re.search(r"€|EUR\b",d) and re.search(r"\d",d):
+                      self.prices.append({"text":d,"context":self.stack[-4:]})
+          cases=[
+            ("Camperusati.eu","https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php"),
+            ("Kleinanzeigen second","https://www.kleinanzeigen.de/s-anzeige/wohnwagen-adria-adora-542-ul-mover-vorzelt-und-thule-biketraeger/3568927378-220-24048"),
+            ("Craigslist listing search","https://losangeles.craigslist.org/search/rva?query=trailer")
+          ]
+          for name,url in cases:
+              row={"site":name,"url":url};t=time.monotonic()
+              try:
+                  body={"url":url,"formats":["rawHtml","links"],"fastMode":True,"timeout":12000}
+                  req=u.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+                  with u.urlopen(req,timeout=18) as res:raw=res.read(8000001)
+                  if len(raw)>8000000:raise ValueError("cap")
+                  d=json.loads(raw);ev=d.get("evidence") or {};final=ev.get("finalUrl") or url
+                  row.update(engine=d.get("status"),http=ev.get("httpStatus"),reason=d.get("failureReason") or d.get("blockReason"))
+                  if d.get("status")=="success" and identity(final)==identity(url) and not d.get("truncated"):
+                      html=d.get("rawHtml") or "";p=Probe();p.feed(html)
+                      if name.startswith("Craigslist"):
+                          links=list(dict.fromkeys(x for x in p.links+(d.get("links") or []) if isinstance(x,str) and re.search(r"/\d{7,}\.html(?:$|[?#])",x)))
+                          row.update(listing_links=len(links),examples=links[:3],total_links=len(p.links))
+                      else:
+                          result=assess(html,final)
+                          for offer in result["offers"]:offer["image_count"]=len(offer.pop("image_urls",[]))
+                          row.update(result=result,price_nodes=p.prices[:15],image_templates=p.images[:12],og_meta=list(dict.fromkeys(p.meta)))
+                  else:row["state"]="UNVERIFIED_RESPONSE"
+              except Exception as ex:row.update(state="ERROR",reason=type(ex).__name__)
+              row["ms"]=round((time.monotonic()-t)*1000)
+              print("META_DIAG "+json.dumps(row,ensure_ascii=True),flush=True)
+              time.sleep(1)
+          PY
