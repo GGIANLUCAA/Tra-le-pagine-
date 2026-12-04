@@ -88,76 +88,9 @@ jobs:
               if start[0][2]!=source:
                   print('RECOVERY_IGNORE_STATUS_ONLY_OR_OLD_RUN');raise SystemExit(0)
           else:
-              # Explicit push recovery must name the exact predecessor and next source.
-              # Never retain stale source defaults or dispatch from a generic push.
+              # Explicit push recovery requires the exact predecessor and next source.
               if os.environ['GITHUB_EVENT_NAME']=='push':
-                  matches=re.findall(r'^\[artmotion-recovery-pilot-v1\] previous=([a-z0-9-]{1,60}) next=([a-z0-9-]{1,60})
-                  print('RECOVERY_NOT_NEEDED_OR_QUEUE_CHANGED');raise SystemExit(0)
-              source=start[0][2]
-          for cycle in range(4):
-              assert re.fullmatch(r'[0-9]+',source)
-              run=api('actions/runs/'+source)
-              assert run['name']=='ArtMotion - half-hour clip bank' and run['path']=='.github/workflows/'+producer and run['head_branch']=='main' and run['head_repository']['full_name'].lower()==repo.lower(),'HOLD_SOURCE_IDENTITY'
-              if run['conclusion']!='success':
-                  print('RECOVERY_SOURCE_NOT_COMPLETE');raise SystemExit(0)
-              art=api('actions/runs/'+source+'/artifacts?name=ARTMOTION_BANK_'+source)
-              assert art['total_count']==1 and art['artifacts'][0]['expired'] is False and art['artifacts'][0]['size_in_bytes']>65536,'HOLD_SOURCE_ARTIFACT'
-              wait=max(0,start[0][0]+1800-int(time.time())+5)
-              assert wait<=1805,'HOLD_WAIT_RANGE'
-              print('RECOVERY_WAIT_SECONDS',wait,flush=True)
-              time.sleep(wait)
-              now=snapshot()
-              if now[0]!=start[0] or not now[1] or now[1][0]!=start[1][0]:
-                  print('RECOVERY_ALREADY_HANDLED_OR_QUEUE_CHANGED');raise SystemExit(0)
-              assert int(time.time())-now[0][0]>=1800,'HOLD_CADENCE'
-              active=api('actions/workflows/'+producer+'/runs?per_page=30')['workflow_runs']
-              if any(x['status'] not in ('completed',) for x in active):
-                  print('RECOVERY_EXISTING_PRODUCER_ACTIVE');raise SystemExit(0)
-              # Collection is a technical fact, not artistic approval. A rejected predecessor
-              # remains excluded by its queue status and stable paid ledger; advance to a new source.
-              # Only a successful real collection can trigger its successor; status-only,
-              # failed, ambiguous or exhausted cycles stop. The producer owns all paid gates.
-              subprocess.run(['gh','workflow','run',producer,'--repo',repo,'--ref','main'],check=True,timeout=60)
-              print('RECOVERY_DISPATCH_ACCEPTED',now[1][0])
-              # No subsequent dispatch unless the exact new ledger and its successful producer
-              # run appear. Never retry an ambiguous dispatch; bounded observation only.
-              target=now[1][0]
-              deadline=time.monotonic()+480
-              observed=None
-              while time.monotonic()<deadline:
-                  time.sleep(20)
-                  try:
-                      candidate=snapshot()
-                  except AssertionError as exc:
-                      if str(exc)=='HOLD_UNRESOLVED_LEDGER':
-                          continue
-                      raise
-                  if candidate[0]==now[0]:
-                      continue
-                  if candidate[0][1]!=target or candidate[0][3]!='video_collected':
-                      print('RECOVERY_STOP_UNEXPECTED_OR_FAILED_SUCCESSOR');raise SystemExit(0)
-                  next_source=candidate[0][2]
-                  assert re.fullmatch(r'[0-9]+',next_source)
-                  rr=api('actions/runs/'+next_source)
-                  if rr['status']!='completed':
-                      continue
-                  if rr['conclusion']!='success':
-                      print('RECOVERY_STOP_UNSUCCESSFUL_SUCCESSOR');raise SystemExit(0)
-                  aa=api('actions/runs/'+next_source+'/artifacts?name=ARTMOTION_BANK_'+next_source)
-                  if aa['total_count']!=1 or aa['artifacts'][0]['expired'] or aa['artifacts'][0]['size_in_bytes']<=65536:
-                      continue
-                  observed=candidate
-                  break
-              if not observed:
-                  print('RECOVERY_STOP_NO_VERIFIED_SUCCESSOR');raise SystemExit(0)
-              start=observed
-              source=start[0][2]
-              print('RECOVERY_VERIFIED_SUCCESSOR',start[0][1],source)
-              if not start[1]:
-                  print('RECOVERY_STOP_QUEUE_EMPTY');raise SystemExit(0)
-          print('RECOVERY_BOUNDED_FOUR_COMPLETE')
-          PY
-,os.environ['RECOVERY_COMMIT_MESSAGE'],re.M)
+                  matches=[m.groups() for line in os.environ['RECOVERY_COMMIT_MESSAGE'].splitlines() if (m:=re.fullmatch(r'\[artmotion-recovery-pilot-v1\] previous=([a-z0-9-]{1,60}) next=([a-z0-9-]{1,60})',line))]
                   if len(matches)!=1:
                       print('RECOVERY_HOLD_EXPLICIT_PAIR_REQUIRED');raise SystemExit(0)
                   previous,expected=matches[0]
