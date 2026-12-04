@@ -1,0 +1,281 @@
+{
+  "schema": "reviewed-get-cases-v1",
+  "note": "Curated, public read-only fixtures. Exact expected identities or non-empty fields. No credentials. No automatic execution from discovery input.",
+  "items": [
+    {
+      "case_id": "endoflife_python_v1",
+      "record_id": "sample:endoflife",
+      "category": "software",
+      "url": "https://endoflife.date/api/v1/products/python/",
+      "docs": "https://endoflife.date/docs/api",
+      "checks": [
+        [
+          "result.name",
+          "eq",
+          "python"
+        ],
+        [
+          "result.releases.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "homebrew_wget_v1",
+      "record_id": "sample:homebrew",
+      "category": "software",
+      "url": "https://formulae.brew.sh/api/formula/wget.json",
+      "docs": "https://formulae.brew.sh/api/",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "wget"
+        ],
+        [
+          "versions.stable",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "packagist_psr_v1",
+      "record_id": "sample:packagist",
+      "category": "software",
+      "url": "https://packagist.org/packages/psr/log.json",
+      "docs": "https://packagist.org/apidoc",
+      "checks": [
+        [
+          "package.name",
+          "eq",
+          "psr/log"
+        ],
+        [
+          "package.versions",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rubygems_rake_v1",
+      "record_id": "sample:rubygems",
+      "category": "software",
+      "url": "https://rubygems.org/api/v1/gems/rake.json",
+      "docs": "https://guides.rubygems.org/rubygems-org-api/",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "rake"
+        ],
+        [
+          "version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cdnjs_jquery_v1",
+      "record_id": "sample:cdnjs",
+      "category": "software",
+      "url": "https://api.cdnjs.com/libraries/jquery?fields=name,version",
+      "docs": "https://cdnjs.com/api",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "jquery"
+        ],
+        [
+          "version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "brewery_sandiego_v1",
+      "record_id": "sample:open_brewery",
+      "category": "food",
+      "url": "https://api.openbrewerydb.org/v1/breweries?by_city=san_diego&per_page=1",
+      "docs": "https://www.openbrewerydb.org/documentation",
+      "checks": [
+        [
+          "0.city",
+          "eq",
+          "San Diego"
+        ],
+        [
+          "0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fruityvice_apple_v1",
+      "record_id": "sample:fruityvice",
+      "category": "food",
+      "url": "https://www.fruityvice.com/api/fruit/apple",
+      "docs": "https://www.fruityvice.com/",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "Apple"
+        ],
+        [
+          "nutritions.calories",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "brasilapi_cep_v1",
+      "record_id": "sample:brasilapi",
+      "category": "geo",
+      "url": "https://brasilapi.com.br/api/cep/v2/01001000",
+      "docs": "https://brasilapi.com.br/docs",
+      "checks": [
+        [
+          "cep",
+          "eq",
+          "01001000"
+        ],
+        [
+          "state",
+          "eq",
+          "SP"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ibge_state_v1",
+      "record_id": "sample:ibge",
+      "category": "geo",
+      "url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados/35",
+      "docs": "https://servicodados.ibge.gov.br/api/docs/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          35
+        ],
+        [
+          "sigla",
+          "eq",
+          "SP"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wolnelektury_book_v1",
+      "record_id": "sample:wolnelektury",
+      "category": "books",
+      "url": "https://wolnelektury.pl/api/books/pan-tadeusz/",
+      "docs": "https://wolnelektury.pl/api/",
+      "checks": [
+        [
+          "title",
+          "contains",
+          "Pan Tadeusz"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "bcb_historical_v1",
+      "record_id": "sample:bcb",
+      "category": "economy",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.11/dados?formato=json&dataInicial=02%2F01%2F2025&dataFinal=02%2F01%2F2025",
+      "docs": "https://dadosabertos.bcb.gov.br/",
+      "checks": [
+        [
+          "0.data",
+          "eq",
+          "02/01/2025"
+        ],
+        [
+          "0.valor",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "color_api_red_v2",
+      "record_id": "sample:design_color",
+      "category": "design",
+      "url": "https://www.thecolorapi.com/id?hex=ff0000",
+      "docs": "https://www.thecolorapi.com/docs",
+      "checks": [
+        [
+          "hex.value",
+          "eq",
+          "#ff0000"
+        ],
+        [
+          "rgb.r",
+          "eq",
+          255
+        ],
+        [
+          "rgb.g",
+          "eq",
+          0
+        ],
+        [
+          "rgb.b",
+          "eq",
+          0
+        ]
+      ],
+      "comparison_group": "color_name_lookup"
+    },
+    {
+      "case_id": "color_pizza_red_v2",
+      "record_id": "rare:Color Pizza",
+      "category": "design",
+      "url": "https://api.color.pizza/v1/?values=ff0000",
+      "docs": "https://api.color.pizza/v1/docs/",
+      "checks": [
+        [
+          "colors.0.hex",
+          "eq",
+          "#ff0000"
+        ],
+        [
+          "colors.0.rgb.r",
+          "eq",
+          255
+        ],
+        [
+          "colors.0.rgb.g",
+          "eq",
+          0
+        ],
+        [
+          "colors.0.rgb.b",
+          "eq",
+          0
+        ]
+      ],
+      "comparison_group": "color_name_lookup"
+    }
+  ]
+}
