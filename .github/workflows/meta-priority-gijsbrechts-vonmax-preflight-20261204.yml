@@ -1,0 +1,99 @@
+name: ArtVision | owner priority exact existing Gijsbrechts and Von Max
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-priority-gijsbrechts-vonmax-preflight-20261204.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-priority-existing-20261204
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - work: gijsbrechts
+            run: '45011863977'
+            artifact: ARTVISION_V353_GIJSBRECHTS_REAL_HD_ANDROID_DOWNLOAD
+            sha: 84f893e9e4d262b7b754d33406e5fc1b832157c3c62b07b2523786a9082f2b5d
+            bytes: '49334374'
+            duration: '29'
+          - work: vonmax
+            run: '45012316219'
+            artifact: ARTVISION_V354_VON_MAX_REAL_HD_ANDROID_DELIVERY
+            sha: 8be3540fd039452c3113f8c0011c97f45b08d136f1b745d3a65f465d1d3bcbb5
+            bytes: '150549522'
+            duration: '47'
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      WORK: ${{ matrix.work }}
+      SOURCE_RUN: ${{ matrix.run }}
+      SOURCE_ARTIFACT: ${{ matrix.artifact }}
+      EXPECTED_SHA: ${{ matrix.sha }}
+      EXPECTED_BYTES: ${{ matrix.bytes }}
+      EXPECTED_DURATION: ${{ matrix.duration }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover exact approved source, analyze and privately stage if within existing limits
+        run: |
+          set -euo pipefail
+          mkdir -p report
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          gh run download "$SOURCE_RUN" --name "$SOURCE_ARTIFACT" --dir "$RUNNER_TEMP/existing"
+          python3 - <<'PY'
+          import hashlib,json,os,re,zipfile,shutil
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,stage,MAX_BYTES,require
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          root=Path(os.environ['RUNNER_TEMP'])/'existing'
+          work=os.environ['WORK'];h=os.environ['EXPECTED_SHA'];n=int(os.environ['EXPECTED_BYTES'])
+          out={'work':work,'sha256':h,'bytes':n,'meta_writes':0,'scheduled':False,'release_eligible':False}
+          def save():
+              Path('report/report.json').write_text(json.dumps(out,indent=2))
+              print('PRIORITY_PREFLIGHT',json.dumps(out),flush=True)
+          def digest(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          try:
+              files=list(root.rglob('*.mp4'))
+              matches=[p for p in files if p.stat().st_size==n and digest(p)==h]
+              if not matches:
+                  for z in root.rglob('*.zip'):
+                      with zipfile.ZipFile(z) as f:
+                          for i in f.infolist():
+                              if i.filename.lower().endswith('.mp4') and i.file_size==n:
+                                  dest=root/('extracted-'+str(len(matches))+'.mp4')
+                                  with f.open(i) as s,dest.open('wb') as d:shutil.copyfileobj(s,d)
+                                  if digest(dest)==h:matches.append(dest)
+              require(bool(matches),'EXACT_APPROVED_MASTER_NOT_FOUND')
+              video=matches[0]
+              tech=analyze_media(video)
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and abs(tech['duration']-float(os.environ['EXPECTED_DURATION']))<.25,'TECH_IDENTITY')
+              out.update(master_verified=True,tech=tech,audio_gate=media_audio_gate(tech,'cinema'),files=[{'name':p.name,'bytes':p.stat().st_size} for p in root.rglob('*') if p.is_file()][:150])
+              if n<=MAX_BYTES:
+                  api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+                  out['private_stage']=stage(api,video.read_bytes(),work+'-cinema',h,n,allow_create=True)
+              else:
+                  out['private_stage']='HOLD_EXISTING_SIZE_LIMIT_USE_VERIFIED_ANDROID_DELIVERY'
+              out['phase']='EXACT_RECOVERY_COMPLETE_PRIVATE_REVIEW_PENDING'
+              save()
+          except Exception as e:
+              code=str(e)
+              out['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              save();raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PRIORITY_EXISTING_PREFLIGHT_${{ matrix.work }}
+          path: report/report.json
+          retention-days: 30
