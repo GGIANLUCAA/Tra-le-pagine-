@@ -20,14 +20,26 @@ jobs:
           import json, pathlib, hashlib, urllib.request, io
           from PIL import Image,ImageOps,ImageDraw
           root=pathlib.Path('sources');root.mkdir()
-          targets=[(10400,'Mary Cassatt'),(10401,'Mary Cassatt'),(10402,'Mary Cassatt'),(10425,'Mary Cassatt'),(10422,'Mary Cassatt'),(10403,'Mary Cassatt'),(10397,'Mary Cassatt'),(10396,'Mary Cassatt'),(13531,'Mary Cassatt'),(436965,'Edouard Manet'),(438002,'Edouard Manet'),(436964,'Edouard Manet'),(436960,'Edouard Manet'),(436952,'Edouard Manet'),(436945,'Edouard Manet')]
+          targets=[]
           records=[]
           def get(url,limit):
               req=urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum source verification'})
               with urllib.request.urlopen(req,timeout=45) as f:b=f.read(limit+1)
               if len(b)>limit:raise ValueError('SIZE_LIMIT')
               return b
+          import urllib.parse, time
+          # Museum search is authoritative for IDs; object-level gates remain unchanged.
+          for artist in ['Mary Cassatt']:
+              query=urllib.parse.urlencode({'q':artist,'artistOrCulture':'true','hasImages':'true','isPublicDomain':'true','departmentId':11})
+              result=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/search?'+query,2000000))
+              ids=result.get('objectIDs') or []
+              assert isinstance(ids,list) and len(ids)<5000
+              print('MUSEUM_SEARCH_MATCHES',len(ids))
+              for oid in ids[:35]:
+                  targets.append((int(oid),artist))
           for oid,artist in targets:
+              if len([r for r in records if r['status'].startswith('SOURCE_BYTES_VERIFIED')])>=12:break
+              time.sleep(0.25)
               title='Unverified'
               try:
                   d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),2000000))
@@ -54,6 +66,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ARTMOTION_CASSATT_MANET_SOURCE_PREFLIGHT
+          name: ARTMOTION_CASSATT_SEARCH_PREFLIGHT
           path: sources/
           retention-days: 90
