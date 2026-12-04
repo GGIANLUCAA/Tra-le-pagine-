@@ -12,6 +12,7 @@ import time
 import warnings
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.error import HTTPError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 HOST="images.metmuseum.org"
@@ -81,6 +82,10 @@ def run(plan, directory, *, limit=5, budget=50_000_000, fetch=download):
                              "title":row.get("title"),"artist":row.get("artist"),
                              "object_key":"originals/sha256/"+meta["sha256"]+".jpg",
                              "asset_kind":"original","status":"ORIGINAL_LOCAL_VERIFIED"})
+        except HTTPError as e:
+            receipts.append({"id":row["id"],"status":"HOLD" if e.code in (403,429) else "ERROR","http":e.code})
+            if e.code in (403,429):
+                break
         except Exception as e:
             receipts.append({"id":row["id"],"status":"ERROR","error":str(e)})
     good=[r for r in receipts if r["status"]=="ORIGINAL_LOCAL_VERIFIED"]
