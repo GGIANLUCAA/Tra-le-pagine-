@@ -1,0 +1,48 @@
+name: WebAction - Groq decision pilot
+on:
+  pull_request:
+    paths:
+      - 'tools/webaction/groq_supervisor.py'
+      - '.github/workflows/webaction-groq-supervisor.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'requests/webaction-groq/pilot-20261204.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: webaction-groq-pilot
+  cancel-in-progress: false
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: tools/webaction
+          persist-credentials: false
+      - run: python tools/webaction/groq_supervisor.py
+  live:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == 'GGIANLUCAA/Tra-le-pagine-'
+    needs: policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: tools/webaction
+          persist-credentials: false
+      - name: One bounded Groq request
+        env:
+          GROQ_API_KEY: ${{ secrets.Groqagent }}
+        run: python tools/webaction/groq_supervisor.py --live
+      - name: Save sanitized decision report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: groq-decision-report
+          path: evidence/groq-decision.json
+          retention-days: 7
+          if-no-files-found: warn
