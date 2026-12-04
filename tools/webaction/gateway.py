@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ID = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
-TARGETS = {"iana", "met", "example"}
+TARGETS = {"iana", "met", "example", "met_image"}
 ROOT = Path(__file__).resolve().parents[2]
 
 def validate(data):
@@ -64,7 +64,7 @@ def main():
     receipt = {"status": "HOLD", "request_id": None}
     try:
         if args.self_test:
-            data = validate({"version": 1, "request_id": "gateway-self-test", "action": "public_probe", "target": "met"})
+            data = validate({"version": 1, "request_id": "gateway-self-test", "action": "public_probe", "target": "met_image"})
         else:
             data = from_event(json.loads(args.event.read_text()))
         receipt.update(data)

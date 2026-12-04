@@ -5,7 +5,7 @@ on:
       target:
         description: Public read-only target
         type: choice
-        options: [all, example, iana, met]
+        options: [all, example, iana, met, met_image]
         default: all
   pull_request:
     paths:
@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - name: Install Playwright and Chromium
         run: |
-          python -m pip install playwright==1.56.0
+          python -m pip install playwright==1.56.0 'Pillow>=12,<13'
           python -m playwright install --with-deps chromium
       - name: Test browser interactions
         env:

@@ -5,11 +5,13 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+from acquire import acquire
 
 TARGETS = {
     "example": ("https://example.com/", "Example Domain"),
     "iana": ("https://www.iana.org/domains/reserved", "IANA"),
     "met": ("https://collectionapi.metmuseum.org/public/collection/v1/objects/436535", "objectID"),
+    "met_image": ("https://collectionapi.metmuseum.org/public/collection/v1/objects/436535", "objectID"),
 }
 FIXTURE = """<label for="name">Name</label><input id="name">
 <button onclick="document.querySelector('#result').textContent=document.querySelector('#name').value">Confirm</button>
@@ -65,7 +67,7 @@ def main():
                 page.screenshot(path=str(out / "local.png"))
                 context.close()
                 save()
-                names = TARGETS if args.target == "all" else [args.target]
+                names = ["example", "iana", "met", "met_image"] if args.target == "all" else [args.target]
                 for name in names:
                     url, marker = TARGETS[name]
                     host = urlsplit(url).hostname
@@ -88,10 +90,13 @@ def main():
                         result["final_host"] = urlsplit(page.url).hostname
                         result["marker_present"] = marker.lower() in page.locator("body").inner_text(timeout=8000).lower()
                         if response and response.ok and result["final_host"] == host and result["marker_present"]:
-                            if name == "met":
+                            if name in ("met", "met_image"):
                                 record = met_record(response.json())
                                 (out / "met-record.json").write_text(json.dumps(record, ensure_ascii=False, indent=2))
                                 result["catalog_record"] = record
+                                if name == "met_image":
+                                    result["image"] = acquire(record, out)
+                                    (out / "met-image.json").write_text(json.dumps(result["image"], indent=2))
                             page.screenshot(path=str(out / (name + ".png")))
                             result["status"] = "PASSED"
                     except Exception as exc:
