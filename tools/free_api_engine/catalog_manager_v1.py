@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Offline inventory + resumable, bounded anonymous test queue.
+
+Discovery URLs are documentation pointers, NEVER executable input.
+Evidence is append-only by case revision. A positive sample is not uptime,
+unlimited access, accuracy for all inputs, or production/rights approval.
+"""
+import argparse, csv, json, time, unittest
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qsl
+from datetime import datetime, timezone
+from engine import REGISTRY, RESTRICTIONS
+from keyless_operations import OPERATIONS, execute, make_url
+
+ROOT=Path(__file__).parent
+E=ROOT/"evidence"
+DIRECTORIES=("keyless-discovery-20261204.json","keyless-directory-expansion-20261204.json",
+             "expanded-directory-sources-20261204.json","api-meta-search-v2-20261204.json",
+             "asian-directory-import-20261204.json")
+# Explicitly reviewed cases, never auto-promote a discovered URL. Revisions
+# change only after a material correction. Values are public test fixtures.
+CASES={
+ "pypi_version_v2":("software.pypi","Pillow@11.3.0",1,"pypi"),
+ "npm_named_v1":("software.npm","zod",1,"npm"),
+ "wikidata_sorolla_v1":("research.wikidata","Joaquín Sorolla",3,"wikidata"),
+ "openverse_forest_v1":("media.openverse","forest",3,"openverse"),
+ "books_calvino_v1":("research.books","Italo Calvino",3,"openlibrary"),
+}
+def load(path): return json.loads(path.read_text(encoding="utf-8"))
+def normalize(url):
+    if not isinstance(url,str): return None
+    try:
+        p=urlsplit(url)
+        if p.scheme not in ("https","http") or not p.hostname or p.username or p.password:
+            return None
+        if any(k.lower() in ("token","api_key","apikey","access_token","key","secret","password","signature","sig") for k,v in parse_qsl(p.query) if v):
+            return None
+        # Same normalization as directory census: preserve path and query;
+        # remove scheme, www, fragment and terminal slash.
+        host=p.netloc.lower()
+        if host.startswith("www."): host=host[4:]
+        return (host+p.path+("?" + p.query if p.query else "")).rstrip("/")
+    except ValueError: return None
+
+def state(status,http=None):
+    if status=="DATA_OK": return "SAMPLE_OK"
+    if status=="METADATA_ONLY": return "METADATA_ONLY"
+    if status=="SERVICE_PAUSED": return "SUSPENDED_REMOTE"
+    if status in ("AUTH_REQUIRED",) or http==401: return "AUTH_REVIEW"
+    if status=="RATE_LIMITED" or http==429: return "QUOTA_HOLD"
+    if status=="FORBIDDEN" or http==403: return "ACCESS_HOLD"
+    if http in (301,302,307,308,404,410): return "ENDPOINT_REVIEW"
+    if status in ("TIMEOUT","NETWORK_ERROR") or (isinstance(http,int) and http>=500): return "CONNECTIVITY_REVIEW"
+    if status in ("NOT_TESTED",None): return "PENDING"
+    return "RESPONSE_REVIEW"
+
+def candidate_catalog():
+    entries={}
+    for file in DIRECTORIES:
+        for x in load(E/file)["items"]:
+            url=x.get("docs_url")
+            k=normalize(url)
+            if not k: continue
+            if k not in entries:
+                entries[k]={"name":x.get("name") or x.get("title") or k,"category":x.get("category") or "unknown",
+                            "docs_url":url,"sources":[],"status":"DISCOVERED_UNVERIFIED","probe_allowed":False}
+            for s in x.get("sources",[]) if isinstance(x.get("sources"),list) else []:
+                if isinstance(s,str) and s not in entries[k]["sources"]: entries[k]["sources"].append(s)
+            if file not in entries[k]["sources"]: entries[k]["sources"].append(file)
+    return entries
+
+def observation(row,source):
+    return {k:row[k] for k in ("status","http_status","elapsed_ms","checked_at","bytes","ms","case_id","validation") if k in row}|{"evidence":source}
+
+def inventory(new_rows=()):
+    catalog=candidate_catalog()
+    items={}
+    def add(id,category,docs,url,kind,row,source,**extra):
+        rec=items.setdefault(id,{"id":id,"category":category,"docs_url":docs,"sample_url":url,
+                                "kind":kind,"observations":[],"production_approved":False})
+        rec.update(extra)
+        rec["observations"].append(observation(row,source))
+    old=load(E/"keyless-live-evidence-20261204.json")
+    for group,run in ((old["original_results"],old["original_run"]),(old["coverage"]["rows"],old["coverage_run"])):
+        for row in group:
+            r=REGISTRY[row["id"]]
+            add("sample:"+r["id"],r["category"],r["docs"],r["url"],"fixed_sample",row,
+                "github_actions:"+str(run),existing_adapter=r["existing_adapter"] or None,
+                notes=RESTRICTIONS.get(r["id"],"Verify terms and quotas."))
+    expansion=load(E/"keyless-expansion-live-20261204.json")
+    fixed={r["id"]:r for r in load(ROOT/"expansion_candidates_v1.json")["items"]}
+    for row in expansion["rows"]:
+        r=fixed[row["id"]]
+        add("sample:"+r["id"],r["category"],r["docs"],r["url"],"fixed_sample",row,
+            "github_actions:"+str(expansion["run_id"]),validator=r["check"])
+    for op,(url,validator,provider) in OPERATIONS.items():
+        add("operation:"+op,op.split(".")[0],None,url,"parameterized",{"status":"NOT_TESTED"},"keyless_operations.py",
+            provider=provider,validator=validator)
+    for row in old["operations"]:
+        op=row["operation"]
+        add("operation:"+op,op.split(".")[0],None,OPERATIONS[op][0],"parameterized",row,
+            "github_actions:"+str(old["operation_run"]))
+    rare=load(E/"rare-pilot-followup-20261204.json")
+    for row in rare["prior_run"]["results"]+rare["live"]:
+        if row["name"]=="Not Human Search": url="https://nothumansearch.ai/api/v1/search"
+        else: url=row.get("url")
+        add("rare:"+row["name"],"rare",None,url,"fixed_sample",
+            dict(row,http_status=row.get("http")), "rare-pilot-followup-20261204.json")
+    global_e=load(E/"global-expansion-v2-20261204.json")
+    for key,row in global_e["results"].items():
+        if row.get("kind")!="media_metadata_sample" and row.get("status")!="UNAVAILABLE": continue
+        # Failed index downloads are diagnostic records, not API positives.
+        status="DATA_OK" if row["status"]=="DATA_OK" else "NETWORK_ERROR" if row.get("http") is None else "HTTP_ERROR"
+        add("global:"+key,"media_or_catalog",None,row.get("source"),"global_sample" if status=="DATA_OK" else "global_diagnostic",
+            {"status":status,"http_status":row.get("http")},"github_actions:"+str(global_e["run_id"]))
+    for row in new_rows:
+        if row.get("case_id") not in CASES: continue
+        op=CASES[row["case_id"]][0]
+        if row.get("operation")!=op: continue
+        add("operation:"+op,op.split(".")[0],None,OPERATIONS[op][0],"parameterized",row,"case:"+row["case_id"])
+    for rec in items.values():
+        last=rec["observations"][-1]
+        rec["state"]=state(last["status"],last.get("http_status"))
+        if rec["kind"]=="parameterized" and rec["state"]=="SAMPLE_OK":
+            rec["state"]="PARAMETERIZED_OK"
+        rec["ever_positive"]=any(o["status"]=="DATA_OK" for o in rec["observations"])
+        rec["selection_role"]="UNRANKED"
+        rec["next_action"]={
+            "PARAMETERIZED_OK":"Use bounded tested operation; verify terms and reliability separately.",
+            "SAMPLE_OK":"Prepare parameterized case with known expected value; no blind retest.",
+            "PENDING":"Review and queue a concrete test case.",
+            "SUSPENDED_REMOTE":"Respect provider pause; independent local installation is a separate lane.",
+            "QUOTA_HOLD":"Respect Retry-After and published quota before a new reviewed test.",
+            "ACCESS_HOLD":"Do not bypass restrictions; consult official public access options.",
+            "ENDPOINT_REVIEW":"Check official docs and corrected endpoint before retry.",
+            "CONNECTIVITY_REVIEW":"Diagnose DNS/TLS/HTTP from another authorized environment; bounded retries.",
+            "METADATA_ONLY":"Do not count main feature as operational.",
+            "AUTH_REVIEW":"Check official anonymous access; do not obtain credentials automatically.",
+            "RESPONSE_REVIEW":"Check content type, schema and known expected value before retry."
+        }[rec["state"]]
+        k=normalize(rec.get("docs_url"))
+        if k in catalog:
+            catalog[k].setdefault("matching_test_ids",[]).append(rec["id"])
+    for rec in catalog.values():
+        if rec.get("matching_test_ids"): rec["status"]="HAS_MATCHING_TEST_RECORD"
+    return items,catalog
+
+def validate(case_id,row):
+    if row.get("status")!="DATA_OK": return "TRANSPORT_OR_SCHEMA_FAILURE"
+    data=row.get("data")
+    try:
+        if case_id=="pypi_version_v2":
+            ok=data["name"].lower()=="pillow" and data["version"]=="11.3.0"
+        elif case_id=="npm_named_v1":
+            ok=data["name"]=="zod" and bool(data["version"])
+        elif case_id=="wikidata_sorolla_v1":
+            ok=any("sorolla" in x.get("label","").casefold() and x.get("id","").startswith("Q") for x in data)
+        elif case_id=="openverse_forest_v1":
+            ok=any("forest" in x.get("title","").casefold() and str(x.get("foreign_landing_url","")).startswith("https://") for x in data)
+        elif case_id=="books_calvino_v1":
+            ok=any(any("calvino" in a.casefold() for a in x.get("author_name",[])) and x.get("key") for x in data)
+        else: ok=False
+    except (TypeError,KeyError,AttributeError): ok=False
+    return "EXPECTED_VALUE_OK" if ok else "SEMANTIC_MISMATCH"
+
+def run_case(case_id):
+    op,value,limit,_=CASES[case_id]
+    result=execute(op,value,limit)
+    validation=validate(case_id,result)
+    data=result.pop("data",None)
+    result["validation"]=validation
+    if result["status"]=="DATA_OK" and validation!="EXPECTED_VALUE_OK":
+        result["status"]="SEMANTIC_MISMATCH"
+    result["case_id"]=case_id
+    result["sample_value"]=value
+    result["request_url"]=make_url(op,value,limit)[0]
+    return result
+
+def queued(previous):
+    # Every completed revision (including failures) is skipped on subsequent runs.
+    # A new attempt requires a reviewed revised case, not an automatic retry.
+    seen={x["case_id"] for x in previous}
+    return [k for k in CASES if k not in seen]
+def batch(previous,limit,workers):
+    groups=defaultdict(list)
+    for case_id in queued(previous)[:limit]:
+        groups[CASES[case_id][3]].append(case_id)
+    def group(ids):
+        out=[]
+        for i,k in enumerate(ids):
+            if i: time.sleep(2)
+            result=run_case(k);out.append(result)
+            if result.get("http_status") in (401,403,429): break
+        return out
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return [r for g in pool.map(group,groups.values()) for r in g]
+
+def report(rows,out):
+    items,catalog=inventory(rows)
+    out.mkdir(parents=True,exist_ok=True)
+    records=list(items.values())
+    stats={"test_records":len(records),"states":dict(Counter(r["state"] for r in records)),
+           "directory_pointers":len(catalog),"directory_pointer_states":dict(Counter(r["status"] for r in catalog.values())),
+           "case_results":len(rows),"pending_reviewed_cases":len(queued(rows)),
+           "new_case_states":dict(Counter(r["status"] for r in rows))}
+    (out/"registry.json").write_text(json.dumps({"generated_at":datetime.now(timezone.utc).isoformat(),
+      "summary":stats,"records":records,"discovery_candidates":list(catalog.values()),
+      "limits":"Not a count of unique providers. Discovery catalogues and documented endpoints are not live tested. All publication and rights gates unchanged."},ensure_ascii=False,indent=2),encoding="utf-8")
+    (out/"case-results.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+    for filename,selected in (("ready.csv",[r for r in records if r["state"] in ("PARAMETERIZED_OK","SAMPLE_OK")]),
+                              ("diagnostics.csv",[r for r in records if r["state"] not in ("PARAMETERIZED_OK","SAMPLE_OK")])):
+        fields=["id","category","kind","state","docs_url","sample_url","selection_role","next_action","production_approved"]
+        with (out/filename).open("w",encoding="utf-8",newline="") as f:
+            w=csv.DictWriter(f,fieldnames=fields,extrasaction="ignore");w.writeheader();w.writerows(selected)
+    print("REGISTRY_SUMMARY "+json.dumps(stats),flush=True)
+    print("CASE_RESULTS "+json.dumps(rows,ensure_ascii=True),flush=True)
+    return stats
+
+class Tests(unittest.TestCase):
+    def test_normalize(self):
+        self.assertEqual(normalize("https://www.example.org/docs/#x"),"example.org/docs")
+        self.assertIsNone(normalize("https://example.org/?api_key=abc"))
+        self.assertIsNone(normalize("https://u:p@example.org/"))
+    def test_status(self):
+        for status,http,expect in [("DATA_OK",200,"SAMPLE_OK"),("HTTP_ERROR",403,"ACCESS_HOLD"),("HTTP_ERROR",429,"QUOTA_HOLD"),("HTTP_ERROR",410,"ENDPOINT_REVIEW"),("SERVICE_PAUSED",503,"SUSPENDED_REMOTE"),("NETWORK_ERROR",None,"CONNECTIVITY_REVIEW")]:
+            self.assertEqual(state(status,http),expect)
+    def test_false_success(self):
+        self.assertEqual(validate("npm_named_v1",{"status":"DATA_OK","data":{"name":"wrong","version":"1"}}),"SEMANTIC_MISMATCH")
+        self.assertEqual(validate("npm_named_v1",{"status":"DATA_OK","data":{"name":"zod","version":"1"}}),"EXPECTED_VALUE_OK")
+    def test_resume(self):
+        self.assertNotIn("npm_named_v1",queued([{"case_id":"npm_named_v1","status":"NETWORK_ERROR"}]))
+        self.assertEqual(len(queued([])),len(CASES))
+    def test_inventory(self):
+        items,catalog=inventory()
+        self.assertGreater(len(catalog),1500)
+        self.assertTrue(all(not r["probe_allowed"] for r in catalog.values()))
+        self.assertTrue(all(not r["production_approved"] for r in items.values()))
+        self.assertEqual(items["operation:art.search"]["state"],"PARAMETERIZED_OK")
+        self.assertEqual(items["rare:Octocrawl"]["state"],"SUSPENDED_REMOTE")
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--self-test",action="store_true")
+    p.add_argument("--live",action="store_true",help="Run reviewed new case revisions only")
+    p.add_argument("--limit",type=int,default=5)
+    p.add_argument("--workers",type=int,default=4)
+    p.add_argument("--out",type=Path,default=Path("api-registry"))
+    p.add_argument("--resume",type=Path,help="Prior case-results.json")
+    a=p.parse_args()
+    if a.self_test:
+        raise SystemExit(0 if unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Tests)).wasSuccessful() else 1)
+    if not 1<=a.limit<=100 or not 1<=a.workers<=8: p.error("limit 1..100, workers 1..8")
+    previous=load(a.resume) if a.resume else []
+    if not isinstance(previous,list) or any(not isinstance(x,dict) or x.get("case_id") not in CASES for x in previous): p.error("Invalid resume evidence")
+    if a.live: previous+=batch(previous,a.limit,a.workers)
+    report(previous,a.out)
