@@ -1,0 +1,25 @@
+name: Universal API Engine - global source census
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-global-census-v1.yml']
+permissions:
+  contents: read
+jobs:
+  discover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+      SERPAPI_KEY: ${{ secrets.SERPAPI_API_KEY || secrets.SERPAPI_KEY || secrets.SERPAPI }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/free_api_engine/global_census_v1.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FREE_API_GLOBAL_CENSUS
+          path: global-census.json
+          retention-days: 30
