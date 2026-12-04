@@ -50,8 +50,11 @@ def main():
         # Retain high-resolution museum print JPEGs under the existing cycle lock.
         # These are private local files, not originals or verified cloud objects.
         try:
-            print_result = cma_print_probe.acquire_catalog_prints(
-                report_data, state / "museum-prints", state / "museum-print-ledger.json")
+            if cma_print_probe.HOST in report_data.get("cycle", {}).get("image_hosts_on_cooldown", []):
+                print_result = {"status": "HOST_COOLDOWN", "remote_writes": 0}
+            else:
+                print_result = cma_print_probe.acquire_catalog_prints(
+                    report_data, state / "museum-prints", state / "museum-print-ledger.json")
         except (OSError, ValueError) as exc:
             print_result = {"status": "HOLD", "error": type(exc).__name__, "remote_writes": 0}
         print_tmp = state / "museum-print-report.json.tmp"
@@ -61,7 +64,13 @@ def main():
         reviews_path = state / "reviews.json"
         reviews = json.loads(reviews_path.read_text(encoding="utf-8")) if reviews_path.exists() else {}
         # Private discovery includes permitted review-only previews and source references.
-        count = private_gallery.render(report_data, previews, state / "gallery.html", reviews, discovery=True)
+        ledger_path = state / "museum-print-ledger.json"
+        try:
+            print_ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else {}
+        except (OSError, ValueError):
+            print_ledger = {}
+        count = private_gallery.render(report_data, previews, state / "gallery.html", reviews, discovery=True,
+                                       print_dir=state / "museum-prints", print_ledger=print_ledger)
         print("PRIVATE_GALLERY_IMAGES", count, flush=True)
         queue = review_queue.sample(report_data, previews, reviews)
         # Keep the blinded queue private; never include it in public site builds.
