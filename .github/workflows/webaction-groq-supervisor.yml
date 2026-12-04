@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'requests/webaction-groq/diagnostic-20261204.json'
+      - 'requests/webaction-groq/supported-client-20261204.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,10 +34,10 @@ jobs:
         with:
           sparse-checkout: tools/webaction
           persist-credentials: false
-      - name: One read-only Groq catalog request
+      - name: Check catalog, then one bounded inference only if allowed
         env:
           GROQ_API_KEY: ${{ secrets.Groqagent }}
-        run: python tools/webaction/groq_supervisor.py --check-model
+        run: python tools/webaction/groq_supervisor.py --validated-live
       - name: Save sanitized decision report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
