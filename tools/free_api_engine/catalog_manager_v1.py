@@ -5,13 +5,13 @@ Discovery URLs are documentation pointers, NEVER executable input.
 Evidence is append-only by case revision. A positive sample is not uptime,
 unlimited access, accuracy for all inputs, or production/rights approval.
 """
-import argparse, csv, json, time, unittest
+import argparse, csv, json, time, unittest, urllib.request, urllib.error
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qsl
 from datetime import datetime, timezone
-from engine import REGISTRY, RESTRICTIONS
+from engine import REGISTRY, RESTRICTIONS, NoRedirect, UA, MAX_BYTES, lookup
 from keyless_operations import OPERATIONS, execute, make_url
 
 ROOT=Path(__file__).parent
@@ -29,6 +29,8 @@ CASES={
  "books_calvino_v1":("research.books","Italo Calvino",3,"openlibrary"),
 }
 def load(path): return json.loads(path.read_text(encoding="utf-8"))
+GET_CASES={x["case_id"]:x for x in load(ROOT/"reviewed_get_cases_v1.json")["items"]}
+ALL_CASES=tuple(CASES)+tuple(GET_CASES)
 def normalize(url):
     if not isinstance(url,str): return None
     try:
@@ -115,8 +117,22 @@ def inventory(new_rows=()):
         status="DATA_OK" if row["status"]=="DATA_OK" else "NETWORK_ERROR" if row.get("http") is None else "HTTP_ERROR"
         add("global:"+key,"media_or_catalog",None,row.get("source"),"global_sample" if status=="DATA_OK" else "global_diagnostic",
             {"status":status,"http_status":row.get("http")},"github_actions:"+str(global_e["run_id"]))
+    for case in GET_CASES.values():
+        rid=case["record_id"]
+        if rid not in items:
+            add(rid,case["category"],case["docs"],case["url"],"fixed_sample",{"status":"NOT_TESTED"},"reviewed_get_cases_v1.json")
+        items[rid]["reviewed_case_ids"]=[c["case_id"] for c in GET_CASES.values() if c["record_id"]==rid]
+        if case.get("comparison_group"): items[rid]["comparison_group"]=case["comparison_group"]
     for row in new_rows:
-        if row.get("case_id") not in CASES: continue
+        cid=row.get("case_id")
+        if cid in GET_CASES:
+            c=GET_CASES[cid]
+            if row.get("request_url")!=c["url"]: continue
+            add(c["record_id"],c["category"],c["docs"],c["url"],"fixed_sample",row,"case:"+cid)
+            items[c["record_id"]]["sample_url"]=c["url"]
+            items[c["record_id"]]["docs_url"]=c["docs"]
+            continue
+        if cid not in CASES: continue
         op=CASES[row["case_id"]][0]
         if row.get("operation")!=op: continue
         add("operation:"+op,op.split(".")[0],None,OPERATIONS[op][0],"parameterized",row,"case:"+row["case_id"])
@@ -165,7 +181,46 @@ def validate(case_id,row):
     except (TypeError,KeyError,AttributeError): ok=False
     return "EXPECTED_VALUE_OK" if ok else "SEMANTIC_MISMATCH"
 
+def validate_get(case,payload):
+    try:
+        for path,rule,expected in case["checks"]:
+            value=lookup(payload,path)
+            if rule=="eq":
+                ok=value.casefold()==expected.casefold() if isinstance(value,str) and isinstance(expected,str) else value==expected
+            elif rule=="contains": ok=isinstance(value,str) and expected.casefold() in value.casefold()
+            elif rule=="present": ok=value is not None and value not in ("",[],{})
+            else: ok=False
+            if not ok: return False
+        return bool(case["checks"])
+    except (KeyError,IndexError,TypeError,ValueError,AttributeError): return False
+
+def run_get(case_id):
+    c=GET_CASES[case_id]
+    url=c["url"]
+    start=time.monotonic()
+    out={"case_id":case_id,"request_url":url,"checked_at":datetime.now(timezone.utc).isoformat(),"status":"NETWORK_ERROR","http_status":None,"validation":"NOT_VALIDATED"}
+    try:
+        p=urlsplit(url)
+        if p.scheme!="https" or not normalize(url) or p.port is not None: raise ValueError("Invalid reviewed HTTPS URL")
+        req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":UA})
+        with urllib.request.build_opener(NoRedirect()).open(req,timeout=12) as res:
+            out["http_status"]=res.status
+            raw=res.read(MAX_BYTES+1)
+        if len(raw)>MAX_BYTES: out["status"]="OVERSIZED"
+        else:
+            passed=out["http_status"]==200 and validate_get(c,json.loads(raw))
+            out.update(status="DATA_OK" if passed else "SEMANTIC_MISMATCH",validation="EXPECTED_VALUE_OK" if passed else "SEMANTIC_MISMATCH")
+        out["bytes"]=len(raw)
+    except urllib.error.HTTPError as e:
+        out.update(http_status=e.code,status={401:"AUTH_REQUIRED",403:"FORBIDDEN",429:"RATE_LIMITED"}.get(e.code,"HTTP_ERROR"))
+    except (ValueError,TypeError,UnicodeDecodeError):
+        out["status"]="INVALID_RESPONSE"
+    except (OSError,TimeoutError): pass
+    out["elapsed_ms"]=round((time.monotonic()-start)*1000)
+    return out
+
 def run_case(case_id):
+    if case_id in GET_CASES: return run_get(case_id)
     op,value,limit,_=CASES[case_id]
     result=execute(op,value,limit)
     validation=validate(case_id,result)
@@ -182,11 +237,11 @@ def queued(previous):
     # Every completed revision (including failures) is skipped on subsequent runs.
     # A new attempt requires a reviewed revised case, not an automatic retry.
     seen={x["case_id"] for x in previous}
-    return [k for k in CASES if k not in seen]
+    return [k for k in ALL_CASES if k not in seen]
 def batch(previous,limit,workers):
     groups=defaultdict(list)
     for case_id in queued(previous)[:limit]:
-        groups[CASES[case_id][3]].append(case_id)
+        groups[urlsplit(GET_CASES[case_id]["url"]).hostname if case_id in GET_CASES else urlsplit(make_url(*CASES[case_id][:3])[0]).hostname].append(case_id)
     def group(ids):
         out=[]
         for i,k in enumerate(ids):
@@ -209,7 +264,8 @@ def report(rows,out):
       "summary":stats,"records":records,"discovery_candidates":list(catalog.values()),
       "limits":"Not a count of unique providers. Discovery catalogues and documented endpoints are not live tested. All publication and rights gates unchanged."},ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"case-results.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
-    for filename,selected in (("ready.csv",[r for r in records if r["state"] in ("PARAMETERIZED_OK","SAMPLE_OK")]),
+    for filename,selected in (("ready.csv",[r for r in records if r["state"]=="PARAMETERIZED_OK"]),
+                              ("samples.csv",[r for r in records if r["state"]=="SAMPLE_OK"]),
                               ("diagnostics.csv",[r for r in records if r["state"] not in ("PARAMETERIZED_OK","SAMPLE_OK")])):
         fields=["id","category","kind","state","docs_url","sample_url","selection_role","next_action","production_approved"]
         with (out/filename).open("w",encoding="utf-8",newline="") as f:
@@ -231,7 +287,15 @@ class Tests(unittest.TestCase):
         self.assertEqual(validate("npm_named_v1",{"status":"DATA_OK","data":{"name":"zod","version":"1"}}),"EXPECTED_VALUE_OK")
     def test_resume(self):
         self.assertNotIn("npm_named_v1",queued([{"case_id":"npm_named_v1","status":"NETWORK_ERROR"}]))
-        self.assertEqual(len(queued([])),len(CASES))
+        self.assertEqual(len(queued([])),len(ALL_CASES))
+    def test_get_semantics(self):
+        case=GET_CASES["ibge_state_v1"]
+        self.assertTrue(validate_get(case,{"id":35,"sigla":"SP"}))
+        self.assertFalse(validate_get(case,{"id":35,"sigla":"RJ"}))
+    def test_manifest(self):
+        self.assertEqual(len(set(ALL_CASES)),len(ALL_CASES))
+        for c in GET_CASES.values():
+            self.assertTrue(c["url"].startswith("https://") and normalize(c["url"]) and c["checks"])
     def test_inventory(self):
         items,catalog=inventory()
         self.assertGreater(len(catalog),1500)
@@ -253,6 +317,6 @@ if __name__=="__main__":
         raise SystemExit(0 if unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Tests)).wasSuccessful() else 1)
     if not 1<=a.limit<=100 or not 1<=a.workers<=8: p.error("limit 1..100, workers 1..8")
     previous=load(a.resume) if a.resume else []
-    if not isinstance(previous,list) or any(not isinstance(x,dict) or x.get("case_id") not in CASES for x in previous): p.error("Invalid resume evidence")
+    if not isinstance(previous,list) or any(not isinstance(x,dict) or x.get("case_id") not in ALL_CASES for x in previous): p.error("Invalid resume evidence")
     if a.live: previous+=batch(previous,a.limit,a.workers)
     report(previous,a.out)
