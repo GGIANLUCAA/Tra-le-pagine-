@@ -164,9 +164,9 @@
       "documentation": "https://www.nga.gov/artworks/free-images-and-open-access",
       "discovery_priority": "HIGH",
       "discovery_notes": "Public domain collection dataset; investigate metadata and official image endpoints.",
-      "asset_acquisition": "REFERENCE_ONLY",
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED",
       "catalog_importer": {
-        "status": "LIVE_VALIDATED",
+        "status": "LIVE_VALIDATED_CACHE_INTEGRATION_TESTED",
         "commit": "db6f3aef39f8d95ac49bbb9b01ee41a288dedc46",
         "test_commit": "cb377d169bfe94673f13f2bbd90bbe7de754b169",
         "dataset": "https://github.com/NationalGalleryOfArt/opendata",
@@ -177,11 +177,17 @@
       "distinct_records": 60,
       "matched_thematic_paintings": 632,
       "open_primary_image_records": 64009,
-      "archive_registered": false,
+      "archive_registered": "OPTIONAL_LOCAL_CSV_CACHE",
       "asset_probe": {
-        "status": "PENDING",
-        "commit": "e183e7de04665d78434ce7d351131386be04d00c"
-      }
+        "status": "BOUNDED_PREVIEWS_VERIFIED",
+        "validation_run": 47437711459,
+        "verified_previews": 3,
+        "distinct": 3,
+        "bytes": 1244662,
+        "originals_verified": 0,
+        "cloud_written": 0
+      },
+      "integration_test_run": 47450558869
     }
   ],
   "blocked": [
