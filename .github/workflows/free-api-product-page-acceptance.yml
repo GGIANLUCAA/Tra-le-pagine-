@@ -42,11 +42,8 @@ jobs:
           from product_page import assess
           from product_schema import identity
           cases=[
-            ("Kleinanzeigen","https://www.kleinanzeigen.de/s-anzeige/hobby-prestige-620-cl-auflastung/3590141803-220-20538"),
-            ("Subito","https://www.subito.it/caravan-e-camper/adria-650-sp-2-8-jtd-torino-663001491.htm"),
-            ("CamperOnLine","https://www.camperonline.it/camper-usati/caravan-tabbert-rossini-450-fu-finest-edition-letti-gemelli-2023_202477"),
-            ("Marktplaats","https://www.marktplaats.nl/v/caravans-en-kamperen/caravans/m2473362096-fendt-tendenza-515-sg-mover-luifel-2024-2000kg"),
-            ("TrovoCamper","https://www.trovocamper.it/caravan-roulotte-top-adria-new-action-sports-072026-letti-gemelli-mover-1300-kg-annuncio-276393")
+            ("Kleinanzeigen negotiable","https://www.kleinanzeigen.de/s-anzeige/wohnwagen-adria-adora-542-ul-mover-vorzelt-und-thule-biketraeger/3568927378-220-24048"),
+            ("Camperusati.eu","https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php")
           ]
           start=time.monotonic()
           for site,url in cases:
