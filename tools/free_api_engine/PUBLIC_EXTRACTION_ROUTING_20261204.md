@@ -16,7 +16,7 @@ Status is based on actual GitHub runs, not on the mere existence of a provider A
 | eBay Browse | HOLD keyset aliases not configured | 47434395687 |
 | Made-in-China, Subito, Gumtree, TrovoCamper | individual page Product/Offer schema candidates verified | 47434395687 |
 | CamperOnLine, Marktplaats | PAGE_CORROBORATED_CANDIDATE | 47446443854, 47446699269 |
-| Kleinanzeigen | PAGE_CORROBORATED_CANDIDATE, explicit EUR and visible price agreement; photos not yet isolated | 47446699269 |
+| Kleinanzeigen | PAGE_CORROBORATED_CANDIDATE, explicit EUR and visible price agreement, negotiable price and 20 listing photo URLs demonstrated | 47446699269, 47448773260 |
 | Camperusati.eu | public detail readable, price extraction pending | 47446443854 |
 | Amazon | detail content present; structured price association not yet verified | 47434395687 |
 | AliExpress, Vinted | list extraction succeeded earlier, individual detail not verified | 47434395687 |
