@@ -21,6 +21,31 @@ class CmaPrintTests(unittest.TestCase):
         self.assertEqual(result["distinct"],1)
         self.assertEqual(result["original_tiff_verified"],0)
         self.assertEqual(result["cloud_written"],0)
+    def test_local_retention_and_duplicate_integrity(self):
+        import tempfile
+        from pathlib import Path
+        import hashlib
+        b=io.BytesIO()
+        Image.new("RGB",(32,24),"blue").save(b,"JPEG")
+        raw=b.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            kwargs=dict(search=lambda *a:{"data":[record(),record(2)]},
+                        fetch=lambda *a:raw,delay=lambda _:None,directory=root)
+            first=probe(**kwargs)
+            self.assertEqual(first["distinct"],1)
+            self.assertEqual(len(list(root.glob("*.jpg"))),1)
+            good=first["receipts"][0]
+            self.assertTrue(good["local_verified"])
+            path=root/good["local_file"]
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),good["sha256"])
+            second=probe(**kwargs)
+            self.assertEqual(second["verified"],2)
+            path.write_bytes(b"corrupted")
+            third=probe(**kwargs)
+            self.assertEqual(third["verified"],0)
+            self.assertEqual(path.read_bytes(),b"corrupted")
+
     def test_rate_limit_stops(self):
         from urllib.error import HTTPError
         calls=[]
