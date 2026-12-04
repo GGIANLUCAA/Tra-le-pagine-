@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   archive:
-    if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && !contains(github.event.head_commit.message, '[artdiscovery-scale]') && !contains(github.event.head_commit.message, '[artdiscovery-offline]') && !contains(github.event.head_commit.message, '[artdiscovery-source-probe]')
+    if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && !contains(github.event.head_commit.message, '[artdiscovery-scale]') && !contains(github.event.head_commit.message, '[artdiscovery-offline]') && !contains(github.event.head_commit.message, '[artdiscovery-source-probe]') && !contains(github.event.head_commit.message, '[artdiscovery-hf-probe]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -272,3 +272,65 @@ jobs:
           path: /tmp/artdiscovery-scale/benchmark.json
           if-no-files-found: warn
           retention-days: 7
+
+  hf_identity_probe:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && contains(github.event.head_commit.message, '[artdiscovery-hf-probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Hub client
+        run: python -m pip install 'huggingface_hub>=1.19.0,<2'
+      - name: Verify scoped identity and private bucket (no writes)
+        run: |
+          python - <<'PY'
+          import json, os
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          from huggingface_hub import HfApi
+
+          bucket = "gian00/Gianluca"
+          stage = "github_identity"
+          try:
+              url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+              url += ("&" if "?" in url else "?") + urlencode({"audience":"https://huggingface.co"})
+              with urlopen(Request(url, headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}),timeout=20) as res:
+                  identity = json.load(res)["value"]
+              stage = "hf_exchange"
+              payload = {"grant_type":"urn:ietf:params:oauth:grant-type:token-exchange",
+                         "subject_token_type":"urn:ietf:params:oauth:token-type:id_token",
+                         "subject_token":identity,"resource":"buckets/"+bucket}
+              with urlopen(Request("https://huggingface.co/oauth/token",
+                                  data=json.dumps(payload).encode(),
+                                  headers={"Content-Type":"application/json"}),timeout=20) as res:
+                  exchange = json.load(res)
+              token = exchange["access_token"]
+              if not isinstance(token,str) or not token or exchange.get("token_type","").lower()!="bearer":
+                  raise ValueError("invalid exchange")
+              stage = "authenticated_bucket_info"
+              info = HfApi(endpoint="https://huggingface.co",token=token).bucket_info(bucket_id=bucket,token=token)
+              if info.id != bucket or info.private is not True:
+                  raise ValueError("incorrect bucket or public")
+              stage = "anonymous_denial"
+              try:
+                  HfApi(endpoint="https://huggingface.co",token=False).bucket_info(bucket_id=bucket,token=False)
+              except Exception as exc:
+                  code=getattr(getattr(exc,"response",None),"status_code",None)
+                  if code not in (401,403,404):
+                      raise
+              else:
+                  raise ValueError("anonymous access not denied")
+              print("HF_IDENTITY_PROBE",json.dumps({"bucket":bucket,"oidc_exchange":True,"private":True,
+                  "anonymous_denied":True,"bucket_bytes":info.size,"files":info.total_files,
+                  "account_quota_verified":False,"write_tested":False,"cloud_written":0}))
+          except Exception as exc:
+              code = exc.code if isinstance(exc,HTTPError) else getattr(getattr(exc,"response",None),"status_code",None)
+              print("HF_IDENTITY_HOLD",json.dumps({"stage":stage,"error":type(exc).__name__,"http":code,"cloud_written":0}))
+              raise SystemExit(2)
+          PY
