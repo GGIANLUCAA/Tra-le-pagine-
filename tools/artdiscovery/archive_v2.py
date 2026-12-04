@@ -39,9 +39,6 @@ def met(term, page, limit):
 
 def commons(term,page,limit):
     """Public Commons file search. Keep non-PD/CC0 results as references."""
-    from urllib.parse import urlsplit
-    from html import unescape
-    import re
     doc=pilot.api("https://commons.wikimedia.org/w/api.php",{
         "action":"query","format":"json","formatversion":2,
         "generator":"search","gsrsearch":term+" painting filetype:bitmap",
@@ -49,6 +46,31 @@ def commons(term,page,limit):
         "prop":"imageinfo","iiprop":"url|mime|extmetadata","iiurlwidth":960,
         "iiextmetadatafilter":"Artist|DateTimeOriginal|LicenseShortName|LicenseUrl|Copyrighted|Restrictions",
         "maxlag":5})
+    yield from commons_rows(doc)
+
+
+def commons_exact(titles):
+    """Resolve specific Commons filenames using the same rights parser as search."""
+    if not isinstance(titles,(list,tuple)) or not 1<=len(titles)<=5:
+        raise ValueError("Commons exact batch limit")
+    if any(not isinstance(t,str) or not 1<=len(t)<=240 or any(c in t for c in '|<>\\/\r\n') for t in titles):
+        raise ValueError("invalid Commons filename")
+    requested={t.replace('_',' ') for t in titles}
+    doc=pilot.api("https://commons.wikimedia.org/w/api.php",{
+        "action":"query","format":"json","formatversion":2,
+        "titles":"|".join("File:"+t for t in titles),
+        "prop":"imageinfo","iiprop":"url|mime|extmetadata","iiurlwidth":960,
+        "iiextmetadatafilter":"Artist|DateTimeOriginal|LicenseShortName|LicenseUrl|Copyrighted|Restrictions",
+        "maxlag":5})
+    for row in commons_rows(doc):
+        if row['title'].replace('_',' ') in requested:
+            yield row
+
+
+def commons_rows(doc):
+    from urllib.parse import urlsplit
+    from html import unescape
+    import re
     if doc.get("error"):
         raise ValueError("Commons API: "+str(doc["error"].get("code","unknown")))
     for x in sorted(doc.get("query",{}).get("pages",[]),key=lambda p:p.get("index",0)):
