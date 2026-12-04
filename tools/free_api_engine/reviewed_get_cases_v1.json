@@ -9567,6 +9567,415 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "digitraffic_road_batch13",
+      "record_id": "sample:digitraffic_road",
+      "category": "transport",
+      "url": "https://tie.digitraffic.fi/api/weather/v1/stations",
+      "docs": "https://www.digitraffic.fi/en/road-traffic/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "FeatureCollection"
+        ],
+        [
+          "features.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "gzip": true,
+      "reason": "Provider official instructions require Accept-Encoding gzip; prior HTTP 406"
+    },
+    {
+      "case_id": "digitraffic_train_batch13",
+      "record_id": "sample:digitraffic_train",
+      "category": "transport",
+      "url": "https://rata.digitraffic.fi/api/v1/metadata/stations",
+      "docs": "https://www.digitraffic.fi/en/railway-traffic/",
+      "checks": [
+        [
+          "0.stationName",
+          "present",
+          null
+        ],
+        [
+          "0.stationShortCode",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "gzip": true,
+      "reason": "Provider official instructions require Accept-Encoding gzip; prior HTTP 406"
+    },
+    {
+      "case_id": "japanese_anime_kitsu_batch13",
+      "record_id": "sample:japanese_anime_kitsu",
+      "category": "media",
+      "url": "https://kitsu.io/api/edge/anime?filter%5Btext%5D=totoro&page%5Blimit%5D=1",
+      "docs": "https://kitsu.docs.apiary.io/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "accept": "application/vnd.api+json",
+      "reason": "JSON:API media type per documented client; prior HTTP 406"
+    },
+    {
+      "case_id": "depsdev_batch13",
+      "record_id": "sample:depsdev",
+      "category": "development",
+      "url": "https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.21",
+      "docs": "https://docs.deps.dev/api/v3/",
+      "checks": [
+        [
+          "versionKey.version",
+          "eq",
+          "4.17.21"
+        ],
+        [
+          "versionKey.name",
+          "eq",
+          "lodash"
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "Correct documented GetVersion response path"
+    },
+    {
+      "case_id": "open_meteo_climate_batch13",
+      "record_id": "sample:open_meteo_climate",
+      "category": "weather",
+      "url": "https://climate-api.open-meteo.com/v1/climate?latitude=41.9&longitude=12.5&start_date=2020-01-01&end_date=2020-01-02&models=MRI_AGCM3_2_S&daily=temperature_2m_max",
+      "docs": "https://open-meteo.com/en/docs/climate-api",
+      "checks": [
+        [
+          "daily.time.0",
+          "eq",
+          "2020-01-01"
+        ],
+        [
+          "daily.temperature_2m_max.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "Single model response omits model suffix"
+    },
+    {
+      "case_id": "uk_legislation_batch13",
+      "record_id": "sample:uk_legislation",
+      "category": "legal_data",
+      "url": "https://www.legislation.gov.uk/ukpga/2010/15/section/1/data.xml",
+      "docs": "https://www.legislation.gov.uk/developer",
+      "checks": [
+        [
+          ".//Title",
+          "present",
+          null
+        ],
+        [
+          ".//P1",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "Legislation"
+      ],
+      "reason": "Request only one section instead of entire oversized act"
+    },
+    {
+      "case_id": "digitraffic_marine_batch13",
+      "record_id": "sample:digitraffic_marine",
+      "category": "transport",
+      "url": "https://meri.digitraffic.fi/api/port-call/v1/ports",
+      "docs": "https://www.digitraffic.fi/en/marine-traffic/",
+      "checks": [
+        [
+          "0.portName",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "gzip": true
+    },
+    {
+      "case_id": "japan_postal_geo_batch13",
+      "record_id": "sample:japan_postal_geo",
+      "category": "geo",
+      "url": "https://geoapi.heartrails.com/api/json?method=getTowns&postal=1000001",
+      "docs": "https://geoapi.heartrails.com/api.html",
+      "checks": [
+        [
+          "response.location.0.city",
+          "present",
+          null
+        ],
+        [
+          "response.location.0.prefecture",
+          "eq",
+          "東京都"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "france_education_catalog_batch13",
+      "record_id": "sample:france_education_catalog",
+      "category": "education",
+      "url": "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://data.education.gouv.fr/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "france_culture_catalog_batch13",
+      "record_id": "sample:france_culture_catalog",
+      "category": "art",
+      "url": "https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://data.culture.gouv.fr/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "paris_open_data_batch13",
+      "record_id": "sample:paris_open_data",
+      "category": "open_data",
+      "url": "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://opendata.paris.fr/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "brussels_open_data_batch13",
+      "record_id": "sample:brussels_open_data",
+      "category": "open_data",
+      "url": "https://opendata.brussels.be/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://opendata.brussels.be/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "toulouse_open_data_batch13",
+      "record_id": "sample:toulouse_open_data",
+      "category": "open_data",
+      "url": "https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://data.toulouse-metropole.fr/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "swiss_geo_catalog_batch13",
+      "record_id": "sample:swiss_geo_catalog",
+      "category": "geo",
+      "url": "https://api3.geo.admin.ch/rest/services/api/MapServer?lang=en",
+      "docs": "https://api3.geo.admin.ch/services/sdiservices.html",
+      "checks": [
+        [
+          "layers.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "library_princeton_batch13",
+      "record_id": "sample:library_princeton",
+      "category": "books",
+      "url": "https://catalog.princeton.edu/catalog.json?q=painting&per_page=1",
+      "docs": "https://catalog.princeton.edu/",
+      "checks": [
+        [
+          "response.docs.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openalex_concept_batch13",
+      "record_id": "sample:openalex_concept",
+      "category": "research",
+      "url": "https://api.openalex.org/topics?search=art%20history&per_page=1",
+      "docs": "https://docs.openalex.org/",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.display_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikimedia_italian_wikisource_batch13",
+      "record_id": "sample:wikimedia_italian_wikisource",
+      "category": "books",
+      "url": "https://it.wikisource.org/w/api.php?action=query&list=search&srsearch=Divina%20Commedia&srlimit=1&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Search",
+      "checks": [
+        [
+          "query.search.0.title",
+          "contains",
+          "Commedia"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dbpedia_lookup_batch13",
+      "record_id": "sample:dbpedia_lookup",
+      "category": "knowledge",
+      "url": "https://lookup.dbpedia.org/api/search?query=Leonardo%20da%20Vinci&format=JSON&maxResults=1",
+      "docs": "https://www.dbpedia.org/resources/lookup/",
+      "checks": [
+        [
+          "docs.0.resource.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikidata_sparql_entity_batch13",
+      "record_id": "sample:wikidata_sparql_entity",
+      "category": "knowledge",
+      "url": "https://query.wikidata.org/sparql?query=SELECT%20%3Fitem%20WHERE%20%7B%20VALUES%20%3Fitem%20%7B%20wd%3AQ42%20%7D%20%7D&format=json",
+      "docs": "https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service",
+      "checks": [
+        [
+          "results.bindings.0.item.value",
+          "contains",
+          "Q42"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "data_europa_search_batch13",
+      "record_id": "sample:data_europa_search",
+      "category": "open_data",
+      "url": "https://data.europa.eu/api/hub/search/datasets?q=transport&limit=1",
+      "docs": "https://data.europa.eu/en/about",
+      "checks": [
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "npm_registry_downloads_batch13",
+      "record_id": "sample:npm_registry_downloads",
+      "category": "development",
+      "url": "https://api.npmjs.org/downloads/point/2025-01-01:2025-01-02/axios",
+      "docs": "https://github.com/npm/registry/blob/main/docs/download-counts.md",
+      "checks": [
+        [
+          "package",
+          "eq",
+          "axios"
+        ],
+        [
+          "downloads",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "python_release_feed_batch13",
+      "record_id": "sample:python_release_feed",
+      "category": "development",
+      "url": "https://www.python.org/downloads/feed.rss",
+      "docs": "https://www.python.org/downloads/",
+      "checks": [
+        [
+          "./channel/item/title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "rss"
+      ],
+      "capability": "public_feed"
+    },
+    {
+      "case_id": "public_rss_esa_batch13",
+      "record_id": "sample:public_rss_esa",
+      "category": "space",
+      "url": "https://www.esa.int/rssfeed/Our_Activities/Space_Science",
+      "docs": "https://www.esa.int/",
+      "checks": [
+        [
+          "./channel/item/title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "rss"
+      ],
+      "capability": "public_feed"
     }
   ]
 }
