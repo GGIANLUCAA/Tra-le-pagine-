@@ -373,7 +373,18 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
         stats["image_attempts"] += 1
         row["analysis_attempts"]=row.get("analysis_attempts",0)+1
         try:
-            raw=pilot.fetch(row["image_url"], timeout=10)
+            if row.get("source") == "SMK National Gallery of Denmark":
+                from smk_asset_probe import eligible, fetch, CAP, RIGHTS
+                from originals_verify import verify
+                permitted = eligible({"id": row["id"].removeprefix("smk:"),
+                    "public_domain": row.get("reported_public_domain"),
+                    "rights": row.get("reported_license"), "image_thumbnail": row["image_url"]})
+                if not permitted or row.get("rights_evidence") != "SMK public_domain=true; " + RIGHTS:
+                    raise ValueError("SMK asset permission or URL mismatch")
+                raw = fetch(permitted, CAP)
+                verify(raw)
+            else:
+                raw=pilot.fetch(row["image_url"], timeout=10)
             host_failures[host] = 0
             stats["bytes_downloaded"] += len(raw)
             digest=hashlib.sha256(raw).hexdigest()
@@ -405,7 +416,7 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
         except Exception as e:
             if isinstance(e, (URLError, TimeoutError)):
                 host_failures[host] += 1
-                if getattr(e, "code", None) == 429 or host_failures[host] >= 2:
+                if getattr(e, "code", None) in (403, 429) or host_failures[host] >= 2:
                     blocked_hosts.add(host)
             if not repair:
                 row["analysis_status"] = "ERROR"
