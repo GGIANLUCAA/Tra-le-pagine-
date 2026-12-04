@@ -217,7 +217,7 @@ def validate(case_id,row):
 def validate_get(case,payload):
     try:
         for path,rule,expected in case["checks"]:
-            value=lookup(payload,path)
+            value=lookup(payload,path) if path else payload
             if rule=="eq":
                 ok=value.casefold()==expected.casefold() if isinstance(value,str) and isinstance(expected,str) else value==expected
             elif rule=="contains": ok=isinstance(value,str) and expected.casefold() in value.casefold()
@@ -320,7 +320,11 @@ def report(rows,out):
     items,catalog=inventory(rows)
     out.mkdir(parents=True,exist_ok=True)
     records=list(items.values())
-    stats={"test_records":len(records),"states":dict(Counter(r["state"] for r in records)),
+    successful_cases=[r for r in rows if r.get("status")=="DATA_OK" and r.get("request_url")]
+    stats={"test_records":len(records),
+           "positive_distinct_test_urls":len({r["request_url"] for r in successful_cases}),
+           "positive_distinct_test_hosts":len({urlsplit(r["request_url"]).hostname for r in successful_cases}),
+           "positive_cases_by_category":dict(Counter((GET_CASES[r["case_id"]]["category"] if r["case_id"] in GET_CASES else CASES[r["case_id"]][0].split(".")[0]) for r in successful_cases)),"states":dict(Counter(r["state"] for r in records)),
            "directory_pointers":len(catalog),"directory_pointer_states":dict(Counter(r["status"] for r in catalog.values())),
            "case_results":len(rows),"pending_reviewed_cases":len(queued(rows)),
            "new_case_states":dict(Counter(r["status"] for r in rows))}
@@ -359,6 +363,9 @@ class Tests(unittest.TestCase):
         case=GET_CASES["ibge_state_v1"]
         self.assertTrue(validate_get(case,{"id":35,"sigla":"SP"}))
         self.assertFalse(validate_get(case,{"id":35,"sigla":"RJ"}))
+    def test_scalar_json(self):
+        self.assertTrue(validate_get({"checks":[["","eq",14]]},14))
+        self.assertFalse(validate_get({"checks":[["","eq",14]]},15))
     def test_manifest(self):
         self.assertEqual(len(set(ALL_CASES)),len(ALL_CASES))
         for c in GET_CASES.values():
