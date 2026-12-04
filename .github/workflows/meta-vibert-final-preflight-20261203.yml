@@ -1,7 +1,7 @@
-name: Meta | Vibert V2 final exact read-only preflight
+name: Meta | Vibert V2 Mobile cover and native slot read-only preflight
 on:
   push:
-    branches: [main]
+    branches: ["audit/vibert-mobile-slot-20261204"]
     paths: ['.github/workflows/meta-vibert-final-preflight-20261203.yml']
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/audit/vibert-mobile-slot-20261204'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -42,7 +42,7 @@ jobs:
           from tools.meta_reels_run_v3 import load_client
           from tools.meta_reels_d1_ledger_v3 import D1Ledger
           h='dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62'
-          c='3ee96ab1824629ce824687a35e3023191960cc714514b26c2b8611bd50ea2a7e'
+          c='90dbe81d13f3d66e2d527d01c407ec4299d1ea80389d944ed657c9dd3ca4655e'
           work='jehan-georges-vibert-a-night-class-1980-292'
           caption="Un uomo in costume d’epoca posa sotto le luci elettriche. Intorno a lui, gli allievi disegnano con ambizione: Vibert osserva con ironia la formazione accademica del suo tempo.\n\nA Night Class (c. 1881) — Jehan-Georges Vibert. Cleveland Museum of Art, 1980.292, CC0: https://www.clevelandart.org/art/1980.292.\nMusica: Cylinder Six — Chris Zabriskie, dall’album Cylinders (2014), CC BY 4.0: https://chriszabriskie.com/cylinders/ ; https://chriszabriskie.com/use/ ; https://creativecommons.org/licenses/by/4.0/ . Estratto, dissolvenze e normalizzazione.\n\n#Vibert #ANightClass #StoriaDellArte #VisioneVideo\n"
           report={'work':work,'sha256':h,'meta_writes':0,'r2_writes':0,'scheduled':False,'release_eligible':False,'phase':'PRECHECK'}
@@ -59,20 +59,18 @@ jobs:
               w=q['v2']
               require(q['publication_authorized_conditionally'] is True,'CHECKPOINT_AUTHORIZATION')
               require(w['export_sha256']==h and len(h)==64,'CHECKPOINT_MASTER_SHA')
-              require(w['cover_sha256']==c and len(c)==64,'CHECKPOINT_COVER_SHA')
               require(sha(caption.encode())==w['caption_sha256'],'CAPTION_IDENTITY')
               api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
               require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
-              raw=get('facebook-staging/verified/vibert-v2/'+h+'.mp4',13511784)
-              require(len(raw)==13511784 and sha(raw)==h,'MASTER_IDENTITY')
-              Path('preflight/master.mp4').write_bytes(raw)
-              cv=get('facebook-staging/kits/20261203/vibert/'+h+'/cover.jpg',322981)
-              require(len(cv)==322981 and sha(cv)==c,'COVER_IDENTITY')
-              Path('preflight/cover.jpg').write_bytes(cv)
-              require(Image.open('preflight/cover.jpg').size==(1080,1920),'COVER_DIMENSIONS')
-              tech=analyze_media(Path('preflight/master.mp4'))
-              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and abs(tech['duration']-42)<.2 and media_audio_gate(tech,'cinema')['decision']=='PASS','TECH_GATE')
-              report.update(master_verified=True,cover_verified=True,caption_verified=True,tech=tech)
+              prefix='facebook-staging/kits/20261203/vibert/'+h+'/'
+              approval=json.loads(get(prefix+'owner-editorial-approval-20261204.json',16384))
+              require(approval['owner_review']['outcome']=='VIDEO_APPROVED_USE_MOBILE','OWNER_REVIEW')
+              require(approval['exact']['export_sha256']==h and approval['exact']['cover_sha256']==c and approval['exact']['caption_sha256']==w['caption_sha256'],'APPROVED_KIT_IDENTITY')
+              cv=get(prefix+'cover-mobile-review-v2.jpg',219621)
+              require(len(cv)==219621 and sha(cv)==c,'MOBILE_COVER_IDENTITY')
+              from io import BytesIO
+              require(Image.open(BytesIO(cv)).size==(1080,1920),'COVER_DIMENSIONS')
+              report.update(prior_master_preflight_run=47152919298,mobile_cover_verified=True,caption_verified=True)
               scan=json.loads(get('facebook-staging/receipts/vibert-v2-'+h+'/native-private-scan.json',65536))
               require(scan['phase']=='PRIVATE_SCAN_NO_MATCH' and scan['sha256']==h and scan['bytes']==13511784 and scan['owner_verified'] is True and scan['published_readback'] is False and scan['copyright_complete'] is True and scan['matches_found'] is False,'SCAN_RECEIPT')
               report['scan_verified']=True
@@ -85,9 +83,10 @@ jobs:
               report['page_locks']=len(ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)))
               report['pending_jobs']=len(ledger.client.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,)))
               report['owner_listening']='APPROVAL_RECORDED_ISSUE_401'
-              report['continuous_visual_review_verified']=False
-              report['phase']='PREFLIGHT_COMPLETE_EDITORIAL_HOLD'
-              report['remaining_gate']='CONTINUOUS_VISUAL_REVIEW_AND_FINAL_MANIFEST'
+              report['owner_visual_approval_verified']=True
+              report['independent_visual_review_verified']=False
+              report['phase']='PREFLIGHT_COMPLETE_SLOT_APPROVAL_PENDING'
+              report['remaining_gate']='APPROVED_SLOT_AND_FINAL_MANIFEST'
               save()
           except Exception as e:
               code=str(e)
