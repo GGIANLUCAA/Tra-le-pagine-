@@ -1,5 +1,5 @@
 name: Free API registry
-# Batch 4: validate 11 newly parameterized operations; resume 56 cases.
+# Batch 5: broad reviewed fixtures, resume 67 cases.
 on:
   push:
     branches: [feature/free-api-engine-v1-20261204]
@@ -22,7 +22,7 @@ jobs:
           args=()
           prior=tools/free_api_engine/evidence/registry-case-results-v1.json
           if test -f "$prior"; then args+=(--resume "$prior"); fi
-          python tools/free_api_engine/catalog_manager_v1.py --live --workers 4 --limit 50 --out api-registry "${args[@]}"
+          python tools/free_api_engine/catalog_manager_v1.py --live --workers 4 --limit 100 --out api-registry "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: free-api-registry
