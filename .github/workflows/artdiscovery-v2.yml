@@ -162,7 +162,7 @@ jobs:
   source_probe:
     if: github.ref == 'refs/heads/artdiscovery/v2-archive-20261203' && contains(github.event.head_commit.message, '[artdiscovery-source-probe]')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -202,11 +202,65 @@ jobs:
           python tools/artdiscovery/wikidata_asset_probe.py
 
       - name: Bounded Cleveland print JPEG probe
-        if: contains(github.event.head_commit.message, '[cma-print]')
+        if: contains(github.event.head_commit.message, '[cma-print]') && !contains(github.event.head_commit.message, '[cma-catalog-reuse]')
         run: |
           python -m pip install pillow
           python -m unittest discover -s tools/artdiscovery -p 'test_cma_print_probe.py' -v
           python tools/artdiscovery/cma_print_probe.py
+
+      - name: Live Cleveland catalog acquisition and restart integrity
+        if: contains(github.event.head_commit.message, '[cma-print]') && contains(github.event.head_commit.message, '[cma-catalog-reuse]')
+        env:
+          OMP_NUM_THREADS: '2'
+        run: |
+          python -m pip install pillow
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.48,<5'
+          PYTHONPATH=tools/artdiscovery python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          import archive_v2 as a
+          import cma_print_probe as c
+          root = Path('/tmp/artdiscovery-cma-reuse')
+          cat = a.Catalog(root/'catalog.db')
+          try:
+              rows = [r for r in a.pilot.cleveland('woman',1,8)
+                      if c.candidate(r.get('museum_print_candidate') or {}) and r.get('download_allowed')]
+              for r in rows:
+                  r.update(discovery_queries=[{'genre':'donne_anziane','term':'woman'}],
+                           analysis_status='NOT_RUN',publication_status='HOLD')
+              cat.ingest(rows)
+              stats = a.run_analysis(cat,a.AestheticVision(),6,root/'previews')
+              if c.HOST in stats.get('image_hosts_on_cooldown',[]):
+                  raise SystemExit('CMA image host cooling down: defer all print downloads')
+              report = a.report(cat,[],root/'previews')
+          finally:
+              cat.close()
+          first = c.acquire_catalog_prints(report,root/'prints',root/'ledger.json',max_items=6)
+          assert first['new_local_receipts']>0, 'No verified high-resolution images'
+          ledger = json.loads((root/'ledger.json').read_text())
+          verified = {k:v for k,v in ledger.items() if v.get('local_verified')}
+          def forbidden(*args):
+              raise AssertionError('Unexpected repeated download')
+          cat = a.Catalog(root/'catalog.db')
+          try:
+              report = a.report(cat,[],root/'previews')
+          finally:
+              cat.close()
+          report['records'] = [r for r in report['records'] if r['id'] in verified]
+          second = c.acquire_catalog_prints(report,root/'prints',root/'ledger.json',fetch=forbidden)
+          assert second['attempted']==0 and second['reused']==len(verified)
+          files = list((root/'prints').glob('*.jpg'))
+          assert len(files)==len({r['sha256'] for r in verified.values()})
+          for receipt in verified.values():
+              p=root/'prints'/receipt['local_file']
+              assert p.stat().st_size==receipt['bytes']
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==receipt['sha256']
+          print('CMA_CATALOG_REUSE_VERIFIED',json.dumps({'catalog':len(rows),
+             'visual_previews':stats['new_visual'],'verified_prints':len(files),
+             'local_bytes':sum(p.stat().st_size for p in files),'second_cycle_reused':second['reused'],
+             'second_cycle_network_downloads':second['attempted'],'cloud_photo_writes':0}))
+          PY
 
       - name: Bounded live Finna reference probe
         if: contains(github.event.head_commit.message, '[finna]')
