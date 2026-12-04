@@ -8,7 +8,8 @@
     "Use official APIs, permitted feeds, snapshots or manual/reference search where automation is not allowed. Never bypass blocks.",
     "No paid services without authorization; cap requests, rotate sources, respect retry and quotas.",
     "Beauty and originality first; no fixed preference for famous art or museum-only sources.",
-    "Validate unique live records across pages, rights evidence, image integrity, relevance and actual yield before activation."
+    "Validate unique live records across pages, rights evidence, image integrity, relevance and actual yield before activation.",
+    "Prioritize large pre-existing art catalogs (Wikipedia, Wikidata, WikiArt, WGA and similar) for multilingual artwork discovery, cross-source identity resolution and rights-cleared original image retrieval. Count Wikimedia-derived aggregators separately; never duplicate works or infer image rights from catalog inclusion."
   ],
   "validated": [
     {
@@ -167,9 +168,13 @@
     {
       "name": "Wikidata",
       "group": "aggregators_and_open_web",
-      "status": "CANDIDATE_UNVALIDATED",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
-      "download_allowed": false
+      "download_allowed": false,
+      "documentation": "https://www.wikidata.org/wiki/Wikidata:WikiProject_sum_of_all_paintings",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Priority structured artwork discovery, author/subject/collection and external IDs; bounded queries; resolve P18 through existing Commons rights gate.",
+      "asset_acquisition": "REFERENCE_ONLY"
     },
     {
       "name": "Google Arts & Culture",
@@ -181,9 +186,13 @@
     {
       "name": "WikiArt",
       "group": "aggregators_and_open_web",
-      "status": "CANDIDATE_UNVALIDATED",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
-      "download_allowed": false
+      "download_allowed": false,
+      "documentation": "https://www.wikiart.org/uk/App/GetApi",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Read-only official API subject to access terms; verify permission and individual asset rights, no bulk scraping.",
+      "asset_acquisition": "REFERENCE_ONLY"
     },
     {
       "name": "Artvee",
@@ -1160,6 +1169,50 @@
       "status": "CANDIDATE_UNVALIDATED",
       "access": "REFERENCE_ONLY_UNTIL_TERMS_AND_PERMISSION_VERIFIED",
       "download_allowed": false
+    },
+    {
+      "name": "Wikipedia",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://www.mediawiki.org/wiki/API:Images",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Discover artists, artwork lists and linked Commons files through official MediaWiki API; do not assume local images are freely reusable.",
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Web Gallery of Art",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://www.wga.hu/database/download/",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Official downloadable catalogue for research; database and image rights require separate verification.",
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "ART WIKI",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://art.wiki/en/about",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Large museum art index; use as discovery lead and resolve to source museums or Commons; verify access terms.",
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Crotos",
+      "group": "aggregators_and_open_web",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "documentation": "https://www.wikidata.org/wiki/Wikidata:WikiProject_sum_of_all_paintings",
+      "discovery_priority": "HIGH",
+      "discovery_notes": "Wikidata-based art discovery tool; not independent source count; direct access not verified.",
+      "asset_acquisition": "REFERENCE_ONLY"
     }
   ]
 }
