@@ -342,11 +342,77 @@ class Catalog:
     def close(self):
         self.db.close()
 
+# Explicit owner-approved seeds: resolve exact museum IDs, never a fuzzy title match.
+PRIORITY_WORKS = (
+    ("aic", "76395", "Flower Clouds"),
+    ("cma", "1926.1976", "Violette Heymann"),
+    ("cma", "1946.8", "The Wren and the Bear"),
+    ("cma", "1965.233", "Twilight in the Wilderness"),
+    ("cma", "1915.684", "The Monastery of San Pedro"),
+    ("cma", "1994.197", "The Garden Court"),
+    ("cma", "2024.32", "The Good Samaritan"),
+    ("cma", "1926.25", "Orpheus"),
+)
+
+def priority_museum_work(source, identifier, title):
+    if source == "aic":
+        x = pilot.api("https://api.artic.edu/api/v1/artworks/" + identifier,
+                      {"fields": pilot.FIELDS}).get("data") or {}
+        if str(x.get("id")) != identifier or not x.get("image_id"):
+            raise ValueError("AIC exact record unavailable")
+        row = {"id": "aic:" + identifier, "title": x.get("title"),
+               "artist": x.get("artist_display"), "date": x.get("date_display"),
+               "source": "AIC", "source_url": "https://www.artic.edu/artworks/" + identifier,
+               "image_url": "https://www.artic.edu/iiif/2/" + x["image_id"] + "/full/843,/0/default.jpg",
+               "download_allowed": x.get("is_public_domain") is True,
+               "rights_evidence": "AIC is_public_domain=true" if x.get("is_public_domain") is True else None}
+    elif source == "cma":
+        x = pilot.api("https://openaccess-api.clevelandart.org/api/artworks/" + identifier, {}).get("data") or {}
+        if not isinstance(x, dict) or x.get("accession_number") != identifier or not x.get("id"):
+            raise ValueError("CMA exact record unavailable")
+        image = ((x.get("images") or {}).get("web") or {}).get("url")
+        if not image:
+            raise ValueError("CMA image unavailable")
+        allowed = x.get("share_license_status") == "CC0"
+        row = {"id": "cma:" + str(x["id"]), "title": x.get("title"),
+               "artist": "; ".join(c.get("description", "") for c in x.get("creators") or []),
+               "date": x.get("creation_date"), "source": "CMA",
+               "source_url": "https://www.clevelandart.org/art/" + identifier,
+               "image_url": image, "download_allowed": allowed,
+               "rights_evidence": "CMA CC0" if allowed else None}
+    else:
+        raise ValueError("unsupported exact museum")
+    if title.casefold() not in str(row.get("title") or "").casefold():
+        raise ValueError("exact record title mismatch")
+    u = urlsplit(row["image_url"])
+    if u.scheme != "https" or u.hostname not in {"www.artic.edu", "openaccess-cdn.clevelandart.org"} or u.username or u.password:
+        raise ValueError("unexpected museum image host")
+    row.update(owner_priority=True, priority_identifier=source + ":" + identifier,
+               discovery_queries=[{"genre": "owner_priority", "term": title}],
+               analysis_status="NOT_RUN", publication_status="HOLD")
+    return row
+
+def collect_priority_works(catalog, sources, blocked, errors):
+    known = {r.get("priority_identifier") for r in catalog.all()}
+    for source, identifier, title in PRIORITY_WORKS:
+        if source not in sources or source in blocked or source + ":" + identifier in known:
+            continue
+        try:
+            catalog.ingest([priority_museum_work(source, identifier, title)])
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            errors.append({"source": source, "stage": "owner_priority", "identifier": identifier,
+                           "error": str(exc)})
+            if isinstance(exc, (HTTPError, URLError, TimeoutError)):
+                blocked.add(source)
+        finally:
+            time.sleep(1)
+
 def collect_resume(catalog, genres, sources, limit):
     """Checkpoint only after records are committed. A failed query never blocks other queries."""
     errors=[]
     consecutive_failures = defaultdict(int)
     blocked = set()
+    collect_priority_works(catalog, sources, blocked, errors)
     if "commons" in sources:
         for genre, category in COMMONS_PAINTING_COLLECTIONS.items():
             if genre not in genres:
@@ -392,6 +458,9 @@ def collect_resume(catalog, genres, sources, limit):
 def balanced(rows):
     groups=defaultdict(deque)
     for row in rows:
+        if row.get("owner_priority") is True:
+            yield row
+            continue
         queries=row.get("discovery_queries") or [{"genre":"unknown"}]
         key=(queries[0]["genre"],row.get("source","unknown"))
         groups[key].append(row)
