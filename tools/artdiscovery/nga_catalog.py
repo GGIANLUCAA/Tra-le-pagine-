@@ -47,6 +47,17 @@ def discover(objects,images,*,limit=60):
             break
     return {"matched_paintings":len(works),"selected":len(selected),"records":list(selected.values()),"downloads":0,"cloud_written":0}
 
+def catalog_rows(objects, images, *, limit=300):
+    """Import from operator-provided official CSV cache; preserve source evidence."""
+    from nga_asset_probe import permitted
+    for row in discover(objects,images,limit=limit)["records"]:
+        if not permitted(row):
+            continue
+        yield {**row,"download_allowed":True,
+               "rights_evidence":"NGA official published_images.csv openaccess=1",
+               "discovery_queries":[{"genre":tag,"term":tag,"source":"nga","page":1}
+                                    for tag in row["tags"]]}
+
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
