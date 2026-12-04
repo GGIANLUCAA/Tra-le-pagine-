@@ -1,0 +1,163 @@
+name: Official social and item data pilot
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-official-item-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  official:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      META_USER: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE: ${{ vars.META_PAGE_ID }}
+      META_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID || secrets.EBAY_APP_ID }}
+      EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET || secrets.EBAY_CERT_ID }}
+    steps:
+      - name: Official API read-only scope and data check
+        shell: bash
+        run: |
+          python -u - <<'PY'
+          import os,re,json,time,base64,urllib.request as u,urllib.parse as p,urllib.error as e
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=u.build_opener(NoRedirect())
+          def request(url,headers,data=None):
+              with opener.open(u.Request(url,headers=headers,data=data),timeout=15) as r:
+                  return json.loads(r.read(2000000))
+          def report(name,fn):
+              t=time.monotonic(); row={"test":name}
+              try: row.update(fn())
+              except e.HTTPError as ex:
+                  row.update(status="HTTP_ERROR",http=ex.code)
+                  try:
+                      d=json.loads(ex.read(65536)); err=d.get("error")
+                      if isinstance(err,dict):row.update(code=err.get("code"),subcode=err.get("error_subcode"))
+                      elif isinstance(err,str):row["code"]=err[:60]
+                      elif d.get("errors"):row["code"]=d["errors"][0].get("errorId")
+                  except Exception:pass
+              except Exception as ex:row.update(status="ERROR",type=type(ex).__name__)
+              row["ms"]=round((time.monotonic()-t)*1000)
+              print("OFFICIAL "+json.dumps(row),flush=True)
+              return row
+          token=os.environ.get("META_USER",""); version=os.environ.get("META_VERSION","");page=os.environ.get("META_PAGE","")
+          if token and re.fullmatch(r"v\d+\.\d+",version) and re.fullmatch(r"\d+",page):
+              def graph(path,**params):
+                  return request("https://graph.facebook.com/"+version+"/"+path+"?"+p.urlencode(params),{"Authorization":"Bearer "+token})
+              def permissions():
+                  d=graph("me/permissions");granted=sorted(x["permission"] for x in d.get("data",[]) if x.get("status")=="granted")
+                  return dict(status="DATA_OK",granted=granted)
+              report("Meta scopes",permissions)
+              def own():
+                  d=graph(page,fields="id,instagram_business_account")
+                  own.ig=str((d.get("instagram_business_account") or {}).get("id",""))
+                  return dict(status="DATA_OK",page_match=str(d.get("id"))==page,instagram_linked=bool(own.ig))
+              own.ig=""
+              report("Meta linked Instagram",own)
+              def competitor():
+                  d=graph("54971236771/posts",fields="id,message,created_time,permalink_url",limit=5)
+                  posts=d.get("data",[])
+                  return dict(status="DATA_OK" if posts else "EMPTY",count=len(posts),messages=sum(bool(x.get("message")) for x in posts),links=sum(bool(x.get("permalink_url")) for x in posts))
+              report("Facebook public NASA page",competitor)
+              if re.fullmatch(r"\d+",own.ig):
+                  def ig():
+                      d=graph(own.ig,fields="business_discovery.username(nationalgallery){username,followers_count,media_count,media.limit(5){caption,permalink,timestamp,like_count,comments_count}}")
+                      b=d.get("business_discovery") or {};posts=(b.get("media") or {}).get("data",[])
+                      return dict(status="DATA_OK" if posts else "EMPTY",username=b.get("username"),followers=b.get("followers_count"),count=len(posts),captions=sum(bool(x.get("caption")) for x in posts))
+                  report("Instagram Business Discovery",ig)
+              else:print('OFFICIAL {"test":"Instagram Business Discovery","status":"MISSING_LINKED_ACCOUNT_OR_PERMISSION"}')
+          else:print('OFFICIAL {"test":"Meta","status":"MISSING_CONFIGURATION"}')
+          client=os.environ.get("EBAY_CLIENT_ID","");secret=os.environ.get("EBAY_CLIENT_SECRET","")
+          if client and secret:
+              def ebay():
+                  auth=base64.b64encode((client+":"+secret).encode()).decode()
+                  d=request("https://api.ebay.com/identity/v1/oauth2/token",{"Authorization":"Basic "+auth,"Content-Type":"application/x-www-form-urlencoded"},p.urlencode({"grant_type":"client_credentials","scope":"https://api.ebay.com/oauth/api_scope"}).encode())
+                  access=d["access_token"]
+                  data=request("https://api.ebay.com/buy/browse/v1/item_summary/search?"+p.urlencode({"q":"roulotte","limit":5}),{"Authorization":"Bearer "+access,"X-EBAY-C-MARKETPLACE-ID":"EBAY_IT"})
+                  items=data.get("itemSummaries",[])
+                  return dict(status="DATA_OK" if items else "EMPTY",count=len(items),samples=[{k:x.get(k) for k in ("title","price","itemWebUrl")} for x in items[:2]])
+              report("eBay Browse",ebay)
+          else:print('OFFICIAL {"test":"eBay Browse","status":"MISSING_CONFIGURED_KEYSET"}')
+          PY
+  items:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read individual product pages and structured data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/octoitems"
+          cd "$RUNNER_TEMP/octoitems"
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          node_modules/.bin/octocrawl serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          python -u - <<'PY'
+          import json,re,time,urllib.request as u,concurrent.futures
+          from html.parser import HTMLParser
+          class LD(HTMLParser):
+              def __init__(self):super().__init__();self.active=False;self.buf=[];self.docs=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=="script" and dict(attrs).get("type","").lower()=="application/ld+json":self.active=True;self.buf=[]
+              def handle_data(self,data):
+                  if self.active:self.buf.append(data)
+              def handle_endtag(self,tag):
+                  if tag=="script" and self.active:
+                      try:self.docs.append(json.loads("".join(self.buf)))
+                      except ValueError:pass
+                      self.active=False
+          def walk(d):
+              if isinstance(d,dict):
+                  yield d
+                  for v in d.values():yield from walk(v)
+              elif isinstance(d,list):
+                  for v in d:yield from walk(v)
+          cases=[
+            ("Made-in-China","https://chinamaygood.en.made-in-china.com/product/kJFUvKcynTVG/China-Window-Parts-and-Accessories-Brackets-Hinges-Springs-for-Motorhome-Caravan-Windows.html"),
+            ("AliExpress","https://www.aliexpress.us/item/3256811467426159.html"),
+            ("Amazon","https://www.amazon.it/dp/B09WN1K2L8"),
+            ("Vinted","https://www.vinted.it/items/11082595732-fornelli-da-cucina-gampingaz"),
+            ("Gumtree","https://www.gumtree.com/p/caravans/sprite-major-4-yr2017-fixed-transverse-island-bed-mover/1805232531"),
+            ("Subito","https://www.subito.it/caravan-e-camper/roulotte-viterbo-670754862.htm"),
+            ("TrovoCamper","https://www.trovocamper.it/roulotte-tabbert-caravan-usate-fustinoni-berga-annuncio-277464"),
+          ]
+          def check(item):
+              name,url=item;t=time.monotonic();row={"site":name,"url":url}
+              try:
+                  body={"url":url,"formats":["rawHtml","markdown","images"],"fastMode":True,"onlyMainContent":True,"timeout":15000}
+                  req=u.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+                  with u.urlopen(req,timeout=22) as r:raw=r.read(8000001)
+                  if len(raw)>8000000:raise ValueError("cap")
+                  d=json.loads(raw);meta=d.get("metadata") or {};ev=d.get("evidence") or {};md=d.get("markdown") or ""
+                  row.update(status=d.get("status"),reason=d.get("failureReason") or d.get("blockReason"),http=ev.get("httpStatus"),title=meta.get("title"),images=len(d.get("images") or []),chars=len(md),raw_chars=len(d.get("rawHtml") or ""),truncated=d.get("truncated"),external_cost=(d.get("usage") or {}).get("externalCostUsd"))
+                  parser=LD();parser.feed(d.get("rawHtml") or "")
+                  candidates=[]
+                  for x in walk(parser.docs):
+                      typ=x.get("@type",[]);typ=[typ] if isinstance(typ,str) else typ
+                      if not isinstance(typ,list) or not any(y in ("Product","Vehicle","Car","IndividualProduct") for y in typ):continue
+                      offers=x.get("offers") or []; offers=[offers] if isinstance(offers,dict) else offers
+                      for offer in offers if isinstance(offers,list) else []:
+                          if not isinstance(offer,dict):continue
+                          price=offer.get("price",offer.get("lowPrice"));curr=offer.get("priceCurrency")
+                          if price is not None and curr and x.get("name"):
+                              candidates.append(dict(title=str(x["name"])[:160],price=price,currency=curr,availability=offer.get("availability"),image_present=bool(x.get("image")),source="schema.org"))
+                  row["structured_candidates"]=candidates[:3]
+                  row["price_hints"]=list(dict.fromkeys(re.findall(r"(?:[€$£][ \t]*\d[\d.,]*|\d[\d.,]*[ \t]*€)",md)))[:5]
+                  row["classification"]="STRUCTURED_CANDIDATE" if d.get("status")=="success" and candidates else "PARTIAL" if d.get("status")=="success" else "BLOCKED_OR_ERROR"
+              except Exception as ex:row.update(classification="ERROR",reason=type(ex).__name__)
+              row["ms"]=round((time.monotonic()-t)*1000);print("ITEM "+json.dumps(row,ensure_ascii=True),flush=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(check,cases))
+          PY
