@@ -46,4 +46,30 @@ class GalleryTests(unittest.TestCase):
                  "rights_evidence":"PD","preview_file":sha+".jpg","preview_sha256":sha,"preview_bytes":len(data),"aesthetic_raw":float("inf")}
             self.assertEqual(list(g.entries({"records":[row]},root)),[])
 
+    def test_discovery_separates_preview_access_and_reuse(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); data=b"preview"; sha=hashlib.sha256(data).hexdigest()
+            name=sha+".jpg"; (root/name).write_bytes(data)
+            row=dict(id="1",title="Discovery image",source_url="https://example.org/art",
+                     analysis_status="VISUAL_V2_UNCALIBRATED",download_allowed=False,
+                     rights_evidence=None,preview_file=name,preview_sha256=sha,
+                     preview_bytes=len(data),aesthetic_raw=5,
+                     discovery_preview_allowed=True,discovery_access_evidence="fixture")
+            link=dict(id="2",title="Link only",source_url="https://example.org/other")
+            unsafe=dict(id="3",title="Unsafe link",source_url="javascript:alert(1)")
+            out=root/"gallery.html"
+            report={"records":[row,link,unsafe]}
+            self.assertEqual(g.render(report,root,out),0)
+            self.assertEqual(g.render(report,root,out,discovery=True),1)
+            page=out.read_text()
+            self.assertIn("Riutilizzo da verificare",page)
+            self.assertIn("https://example.org/other",page)
+            self.assertNotIn("javascript:alert",page)
+            self.assertEqual(g.render(report,root,out,approved_only=True,discovery=True),0)
+            self.assertNotIn("https://example.org/other",out.read_text())
+            self.assertEqual(g.build_site(report,root,root/"site",{}),0)
+            self.assertEqual(list((root/"site"/"images").iterdir()),[])
+            row["discovery_access_evidence"]=""
+            self.assertEqual(g.render(report,root,out,discovery=True),0)
+
 if __name__=="__main__": unittest.main()
