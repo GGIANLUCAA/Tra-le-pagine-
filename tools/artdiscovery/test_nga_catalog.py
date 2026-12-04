@@ -18,11 +18,12 @@ class NgaCatalogTests(unittest.TestCase):
                 w.writerow(["depictstmsobjectid","uuid","iiifURL","openaccess","viewtype","maxpixels"])
                 u="12345678-1234-1234-1234-123456789abc"
                 root="https://api.nga.gov/iiif/"+u
-                w.writerows([[1,u,root,1,"primary",0],[1,u,root,1,"primary",0],[2,u,root,1,"primary",0],[3,u,root,0,"primary",0],[4,u,"https://evil.test/iiif/"+u,1,"primary",0]])
+                w.writerows([[1,u,root,1,"primary",""],[1,u,root,1,"primary",0],[2,u,root,1,"primary",0],[3,u,root,0,"primary",0],[4,u,"https://evil.test/iiif/"+u,1,"primary",0]])
             result=discover(obj,img)
             self.assertEqual(result["matched_paintings"],3)
             self.assertEqual(result["selected"],1)
             self.assertEqual(result["records"][0]["tags"],["donne","animali"])
+            self.assertIsNone(result["records"][0]["reported_maxpixels"])
             self.assertFalse(result["records"][0]["download_allowed"])
             self.assertEqual(result["downloads"],0)
             self.assertEqual(result["cloud_written"],0)
