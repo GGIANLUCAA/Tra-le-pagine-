@@ -1,5 +1,6 @@
 """Cleveland official print JPEG pilot, independent of Met originals and HF."""
 import json
+import math
 import hashlib
 import os
 import tempfile
@@ -112,7 +113,7 @@ def probe(search=pilot.api,fetch=download,delay=time.sleep, *, directory=None):
     return {"eligible":len(rows),"verified":len(good),"distinct":len({r["sha256"] for r in good}),"source_bytes":total,"cloud_written":0,"original_tiff_verified":0,"receipts":receipts,"errors":errors}
 
 def acquire_catalog_prints(report, directory, ledger_path, *, fetch=download,
-                           delay=time.sleep, max_items=6, max_bytes=50_000_000):
+                           delay=time.sleep, max_items=6, max_bytes=50_000_000, reviews=None):
     """Reuse cataloged, visually analyzed painting candidates and retain private JPEGs.
     A verified prior receipt suppresses network retrieval of the same source asset.
     """
@@ -136,7 +137,29 @@ def acquire_catalog_prints(report, directory, ledger_path, *, fetch=download,
             json.dump(ledger, handle, ensure_ascii=False, indent=2)
         tmp.replace(ledger_path)
 
-    for row in report.get("records", []):
+    # A recorded review applies only to the exact preview it assessed.
+    reviews = reviews or {}
+    def matched_review(row):
+        review = reviews.get(row.get("id"), {})
+        digest = row.get("preview_sha256", "")
+        if (isinstance(review, dict) and isinstance(digest, str)
+                and re.fullmatch(r"[a-f0-9]{64}", digest)
+                and review.get("preview_sha256") == digest and review.get("reviewer")):
+            return review
+        return {}
+
+    def priority(row):
+        review = matched_review(row)
+        rating = review.get("artistic_rating")
+        approved = review.get("decision") == "approved"
+        rating = rating if type(rating) is int and 1 <= rating <= 5 else 0
+        raw = row.get("aesthetic_raw")
+        raw = raw if type(raw) in (float, int) and math.isfinite(raw) else float("-inf")
+        return (not approved, -rating, row.get("owner_priority") is not True, -raw, str(row.get("id", "")))
+
+    for row in sorted(report.get("records", []), key=priority):
+        if matched_review(row).get("decision") == "rejected":
+            continue
         if (row.get("source") != "CMA" or row.get("analysis_status") != "VISUAL_V2_UNCALIBRATED"
                 or not row.get("download_allowed") or row.get("rights_evidence") != "CMA CC0"):
             continue
