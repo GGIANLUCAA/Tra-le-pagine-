@@ -32,3 +32,8 @@ Il lotto 5 (run 47364111043) ha completato 97 nuove revisioni di caso, 82 positi
 
 ## Stato al termine del lotto 10
 405 revisioni eseguite, 317 positive su 242 hostname distinti; 493 record nel registro integrato, di cui 397 positivi. Lotto 11: 39 richieste curate per nuovi portali pubblici, dati statistici, patrimonio culturale, meteo e trasporti asiatici. Non contare gli esiti prima della verifica del run. I 1.637 puntatori di documentazione restano un inventario distinto dai collaudi. Nessun nuovo cron o merge.
+
+
+## Aggiornamento formato e recupero (lotti 8–13)
+Il registro supporta direttamente JSON, XML/SVG, CSV, testo e PNG. Le verifiche OAI Identify, ListMetadataFormats e i feed RSS sono capacità limitate distinte dalla ricerca e dal recupero di documenti. Le risposte XML sono analizzate senza dereferenziare DTD esterni; entità e subset interni sono rifiutati. Le codifiche legacy ammesse sono esplicite. Il lotto 12 (run 47431472905) ha eseguito 76 revisioni nuove, 54 positive: 520 casi persistiti, 405 URL di test positivi, 300 hostname distinti positivi, 606 record di registro di cui 484 positivi. Non sono 484 provider unici.
+Il lotto 13 introduce negoziazione esplicita di formato JSON:API e decompressione gzip limitata sia in ingresso sia in uscita, senza disattivare TLS o seguire redirect. La documentazione Digitraffic (https://www.digitraffic.fi/en/support/instructions/) spiega HTTP 406 quando non viene richiesta compressione gzip. I casi precedenti restano immutati; nuove revisioni documentano la correzione. deps.dev: https://docs.deps.dev/api/v3/. Non rieseguire ciecamente i casi sospesi o bloccati per quote.
