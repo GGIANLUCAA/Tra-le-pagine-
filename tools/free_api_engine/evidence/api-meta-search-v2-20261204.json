@@ -1,0 +1,1340 @@
+{
+  "run": 47329985876,
+  "sources": [
+    {
+      "source": "Free API Today",
+      "status": "RECEIVED",
+      "rows": 185,
+      "new_declared_docs": 99,
+      "auth_counts": {
+        "DECLARED_NO_AUTH": 185
+      },
+      "sample_keys": [
+        "slug",
+        "name",
+        "category",
+        "description",
+        "page",
+        "docs",
+        "sample_request",
+        "auth",
+        "https",
+        "cors",
+        "up",
+        "checked_at",
+        "latency_ms",
+        "days_up",
+        "days_checked"
+      ],
+      "generated_at": "2026-12-04T11:30:02.413Z",
+      "status_source": "live",
+      "up_count": 155,
+      "attribution": "Free API Today, https://freeapi.today/open-data/; CC BY 4.0; selected fields extracted."
+    },
+    {
+      "source": "FreePublicAPIs",
+      "status": "RECEIVED",
+      "rows": 976,
+      "new_declared_docs": 0,
+      "auth_counts": {
+        "DIRECTORY_CLAIM_AT_LEAST_ONE_KEYLESS": 976
+      },
+      "sample_keys": [
+        "id",
+        "emoji",
+        "title",
+        "description",
+        "documentation",
+        "methods",
+        "health",
+        "popularity",
+        "avg_reliability",
+        "avg_error",
+        "avg_latency",
+        "source"
+      ],
+      "method_count": 0,
+      "health_present": 973
+    },
+    {
+      "source": "PublicAPIs.lol",
+      "status": "UNAVAILABLE",
+      "error": "ValueError",
+      "http": null
+    },
+    {
+      "source": "Hugging Face datasets",
+      "status": "RECEIVED",
+      "rows": 8,
+      "note": "search results, not verified anonymous APIs"
+    },
+    {
+      "source": "Hugging Face spaces",
+      "status": "RECEIVED",
+      "rows": 108,
+      "note": "search results, not verified anonymous APIs"
+    }
+  ],
+  "summary": {
+    "baseline_docs": 1479,
+    "new_declared_docs": 99,
+    "total_declared_docs": 1578,
+    "records": 1161,
+    "hf_candidates": 116
+  },
+  "items": [
+    {
+      "name": "Open-Meteo Forecast",
+      "docs_url": "https://open-meteo.com/en/docs",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open-Meteo Air Quality",
+      "docs_url": "https://open-meteo.com/en/docs/air-quality-api",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open-Meteo Marine",
+      "docs_url": "https://open-meteo.com/en/docs/marine-weather-api",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open-Meteo Historical Weather",
+      "docs_url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open-Meteo Flood",
+      "docs_url": "https://open-meteo.com/en/docs/flood-api",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open-Meteo Elevation",
+      "docs_url": "https://open-meteo.com/en/docs/elevation-api",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open-Meteo Geocoding",
+      "docs_url": "https://open-meteo.com/en/docs/geocoding-api",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "wttr.in",
+      "docs_url": "https://github.com/chubin/wttr.in",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "7Timer!",
+      "docs_url": "https://www.7timer.info/doc.php?lang=en",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "US National Weather Service",
+      "docs_url": "https://www.weather.gov/documentation/services-web-api",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "MET Norway Locationforecast",
+      "docs_url": "https://api.met.no/weatherapi/locationforecast/2.0/documentation",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Sunrise Sunset",
+      "docs_url": "https://sunrise-sunset.org/api",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "SunriseSunset.io",
+      "docs_url": "https://sunrisesunset.io/api/",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "USGS Earthquake Catalog",
+      "docs_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Carbon Intensity (Great Britain)",
+      "docs_url": "https://carbon-intensity.github.io/api-definitions/",
+      "category": "weather",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open Topo Data",
+      "docs_url": "https://www.opentopodata.org/api/",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Nominatim (OpenStreetMap)",
+      "docs_url": "https://nominatim.org/release-docs/latest/api/Overview/",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Photon",
+      "docs_url": "https://photon.komoot.io/",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Zippopotam.us",
+      "docs_url": "https://www.zippopotam.us/",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Postcodes.io",
+      "docs_url": "https://postcodes.io/docs",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "BigDataCloud Reverse Geocoding",
+      "docs_url": "https://www.bigdatacloud.com/free-api/free-reverse-geocode-to-city-api",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "geo.api.gouv.fr",
+      "docs_url": "https://geo.api.gouv.fr/decoupage-administratif",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Base Adresse Nationale (France)",
+      "docs_url": "https://adresse.data.gouv.fr/outils/api-doc/adresse",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "CountriesNow",
+      "docs_url": "https://documenter.getpostman.com/view/1134062/T1LJjU52",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "OSRM demo server",
+      "docs_url": "https://project-osrm.org/docs/v5.24.0/api/",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Where the ISS at?",
+      "docs_url": "https://wheretheiss.at/w/developer",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Flagpedia flag CDN",
+      "docs_url": "https://flagpedia.net/download/api",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "CityBikes",
+      "docs_url": "https://api.citybik.es/v2/",
+      "category": "geo",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Nager.Date",
+      "docs_url": "https://date.nager.at/Api",
+      "category": "calendar",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "OpenHolidays API",
+      "docs_url": "https://www.openholidaysapi.org/en/",
+      "category": "calendar",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "TimeAPI.io",
+      "docs_url": "https://timeapi.io/swagger/index.html",
+      "category": "calendar",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "ipify",
+      "docs_url": "https://www.ipify.org/",
+      "category": "network",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "ipwho.is",
+      "docs_url": "https://ipwhois.io/documentation",
+      "category": "network",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "country.is",
+      "docs_url": "https://country.is/",
+      "category": "network",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "GeoJS",
+      "docs_url": "https://www.geojs.io/docs/v1/endpoints/geo/",
+      "category": "network",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Google Public DNS over HTTPS",
+      "docs_url": "https://developers.google.com/speed/public-dns/docs/doh/json",
+      "category": "network",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Cloudflare DNS over HTTPS",
+      "docs_url": "https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/",
+      "category": "network",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "RDAP.org",
+      "docs_url": "https://about.rdap.org/",
+      "category": "network",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Pwned Passwords",
+      "docs_url": "https://haveibeenpwned.com/API/v3#PwnedPasswords",
+      "category": "network",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Wayback Machine Availability",
+      "docs_url": "https://archive.org/help/wayback_api.php",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Frankfurter",
+      "docs_url": "https://frankfurter.dev/",
+      "category": "finance",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "ExchangeRate-API (open access)",
+      "docs_url": "https://www.exchangerate-api.com/docs/free",
+      "category": "finance",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Currency API (fawazahmed0)",
+      "docs_url": "https://github.com/fawazahmed0/exchange-api",
+      "category": "finance",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "VATComply",
+      "docs_url": "https://www.vatcomply.com/documentation",
+      "category": "finance",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "NBP Web API (National Bank of Poland)",
+      "docs_url": "https://api.nbp.pl/en.html",
+      "category": "finance",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "US Treasury Fiscal Data",
+      "docs_url": "https://fiscaldata.treasury.gov/api-documentation/",
+      "category": "finance",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "World Bank Indicators",
+      "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/topics/125589",
+      "category": "finance",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "CoinGecko (public)",
+      "docs_url": "https://docs.coingecko.com/v3.0.1/reference/introduction",
+      "category": "crypto",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Coinpaprika",
+      "docs_url": "https://api.coinpaprika.com/",
+      "category": "crypto",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "CoinLore",
+      "docs_url": "https://www.coinlore.com/cryptocurrency-data-api",
+      "category": "crypto",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Binance market data",
+      "docs_url": "https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints",
+      "category": "crypto",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Kraken public market data",
+      "docs_url": "https://docs.kraken.com/api/docs/rest-api/get-ticker-information",
+      "category": "crypto",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Coinbase prices",
+      "docs_url": "https://docs.cdp.coinbase.com/coinbase-app/docs/track/api-prices",
+      "category": "crypto",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Blockchain.com ticker",
+      "docs_url": "https://www.blockchain.com/explorer/api/exchange_rates_api",
+      "category": "crypto",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "mempool.space",
+      "docs_url": "https://mempool.space/docs/api/rest",
+      "category": "crypto",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "BrasilAPI — CEP",
+      "docs_url": "https://brasilapi.com.br/docs#tag/CEP-V2",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "ViaCEP",
+      "docs_url": "https://viacep.com.br/",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "OpenCEP",
+      "docs_url": "https://opencep.com/",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "IBGE — Localidades",
+      "docs_url": "https://servicodados.ibge.gov.br/api/docs/localidades",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "IBGE — Nomes",
+      "docs_url": "https://servicodados.ibge.gov.br/api/docs/nomes?versao=2",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "IBGE — Agregados (SIDRA)",
+      "docs_url": "https://servicodados.ibge.gov.br/api/docs/agregados?versao=3",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Banco Central do Brasil — PTAX",
+      "docs_url": "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/aplicacao#!/recursos",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "AwesomeAPI — Câmbio",
+      "docs_url": "https://docs.awesomeapi.com.br/api-de-moedas",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Câmara dos Deputados — Dados Abertos",
+      "docs_url": "https://dadosabertos.camara.leg.br/swagger/api.html",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Senado Federal — Dados Abertos",
+      "docs_url": "https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "FIPE API (Parallelum)",
+      "docs_url": "https://deividfortuna.github.io/fipe/",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "CNPJ.ws (public)",
+      "docs_url": "https://docs.cnpj.ws/referencia-de-api/api-publica",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "ReceitaWS",
+      "docs_url": "https://developers.receitaws.com.br/#/operations/queryCNPJFree",
+      "category": "brazil",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Launch Library 2",
+      "docs_url": "https://ll.thespacedevs.com/docs/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Spaceflight News",
+      "docs_url": "https://api.spaceflightnewsapi.net/v4/docs/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "NASA Image and Video Library",
+      "docs_url": "https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "arXiv API",
+      "docs_url": "https://info.arxiv.org/help/api/index.html",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Crossref REST API",
+      "docs_url": "https://api.crossref.org/swagger-ui/index.html",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "OpenAlex",
+      "docs_url": "https://docs.openalex.org/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Europe PMC",
+      "docs_url": "https://europepmc.org/RestfulWebService",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "PubChem PUG REST",
+      "docs_url": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "GBIF",
+      "docs_url": "https://techdocs.gbif.org/en/openapi/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "iNaturalist",
+      "docs_url": "https://api.inaturalist.org/v1/docs/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Newton",
+      "docs_url": "https://github.com/aunyks/newton-api",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "math.js web service",
+      "docs_url": "https://api.mathjs.org/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "openFDA",
+      "docs_url": "https://open.fda.gov/apis/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "disease.sh",
+      "docs_url": "https://disease.sh/docs/",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "ClinicalTrials.gov",
+      "docs_url": "https://clinicaltrials.gov/data-api/api",
+      "category": "science",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Nobel Prize API",
+      "docs_url": "https://www.nobelprize.org/about/developer-zone-2/",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Wikipedia REST API",
+      "docs_url": "https://en.wikipedia.org/api/rest_v1/",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Wikidata",
+      "docs_url": "https://www.wikidata.org/w/api.php",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Wikimedia Pageviews",
+      "docs_url": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open Library",
+      "docs_url": "https://openlibrary.org/developers/api",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Gutendex",
+      "docs_url": "https://gutendex.com/",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "PoetryDB",
+      "docs_url": "https://github.com/thundercomb/poetrydb#readme",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Datamuse",
+      "docs_url": "https://www.datamuse.com/api/",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "MyMemory Translation",
+      "docs_url": "https://mymemory.translated.net/doc/spec.php",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "bible-api.com",
+      "docs_url": "https://bible-api.com/",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "ZenQuotes",
+      "docs_url": "https://docs.zenquotes.io/zenquotes-documentation/",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Hacker News API",
+      "docs_url": "https://github.com/HackerNews/API",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "DEV Community API",
+      "docs_url": "https://developers.forem.com/api/v1",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Stack Exchange API",
+      "docs_url": "https://api.stackexchange.com/docs",
+      "category": "reference",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "TVmaze",
+      "docs_url": "https://www.tvmaze.com/api",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Jikan",
+      "docs_url": "https://docs.api.jikan.moe/",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Kitsu",
+      "docs_url": "https://kitsu.docs.apiary.io/",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Studio Ghibli API",
+      "docs_url": "https://ghibliapi.vercel.app/",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "iTunes Search API",
+      "docs_url": "https://performance-partners.apple.com/search-api",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "MusicBrainz",
+      "docs_url": "https://musicbrainz.org/doc/MusicBrainz_API",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Deezer API",
+      "docs_url": "https://developers.deezer.com/api",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Lyrics.ovh",
+      "docs_url": "https://lyricsovh.docs.apiary.io/",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Radio Browser",
+      "docs_url": "https://api.radio-browser.info/",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Art Institute of Chicago",
+      "docs_url": "https://api.artic.edu/docs/",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "The Met Collection",
+      "docs_url": "https://metmuseum.github.io/",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Cleveland Museum of Art",
+      "docs_url": "https://openaccess-api.clevelandart.org/",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "xkcd",
+      "docs_url": "https://xkcd.com/json.html",
+      "category": "media",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "PokéAPI",
+      "docs_url": "https://pokeapi.co/docs/v2",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Rick and Morty API",
+      "docs_url": "https://rickandmortyapi.com/documentation",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "SWAPI (swapi.tech)",
+      "docs_url": "https://www.swapi.tech/documentation",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "D&D 5e API",
+      "docs_url": "https://5e-bits.github.io/docs/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open5e",
+      "docs_url": "https://api.open5e.com/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open Trivia Database",
+      "docs_url": "https://opentdb.com/api_config.php",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "The Trivia API",
+      "docs_url": "https://the-trivia-api.com/docs/v2/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "JokeAPI",
+      "docs_url": "https://v2.jokeapi.dev/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Official Joke API",
+      "docs_url": "https://github.com/15Dkatz/official_joke_api",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "icanhazdadjoke",
+      "docs_url": "https://icanhazdadjoke.com/api",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Chuck Norris Jokes",
+      "docs_url": "https://api.chucknorris.io/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Deck of Cards",
+      "docs_url": "https://deckofcardsapi.com/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Advice Slip",
+      "docs_url": "https://api.adviceslip.com/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Bored API",
+      "docs_url": "https://bored-api.appbrewery.com/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Useless Facts",
+      "docs_url": "https://uselessfacts.jsph.pl/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "yesno.wtf",
+      "docs_url": "https://yesno.wtf/#api",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Agify",
+      "docs_url": "https://agify.io/documentation",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Genderize",
+      "docs_url": "https://genderize.io/documentation",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Nationalize",
+      "docs_url": "https://nationalize.io/documentation",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Scryfall",
+      "docs_url": "https://scryfall.com/docs/api",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "YGOPRODeck",
+      "docs_url": "https://ygoprodeck.com/api-guide/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "CheapShark",
+      "docs_url": "https://apidocs.cheapshark.com/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "FreeToGame",
+      "docs_url": "https://www.freetogame.com/api-doc",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Lichess API",
+      "docs_url": "https://lichess.org/api",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Chess.com Published Data",
+      "docs_url": "https://www.chess.com/news/view/published-data-api",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Disney API",
+      "docs_url": "https://disneyapi.dev/docs/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Minecraft Server Status",
+      "docs_url": "https://api.mcsrvstat.us/",
+      "category": "games",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Dog CEO",
+      "docs_url": "https://dog.ceo/dog-api/documentation/",
+      "category": "animals",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "The Cat API",
+      "docs_url": "https://developers.thecatapi.com/",
+      "category": "animals",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "random.dog",
+      "docs_url": "https://random.dog/woof.json",
+      "category": "animals",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "RandomFox",
+      "docs_url": "https://randomfox.ca/",
+      "category": "animals",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Cat Facts (catfact.ninja)",
+      "docs_url": "https://catfact.ninja/",
+      "category": "animals",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "MeowFacts",
+      "docs_url": "https://github.com/wh-iterabb-it/meowfacts",
+      "category": "animals",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "HTTP Cats",
+      "docs_url": "https://http.cat/",
+      "category": "animals",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "HTTP Status Dogs",
+      "docs_url": "https://http.dog/",
+      "category": "animals",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open Food Facts",
+      "docs_url": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+      "category": "food",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Open Brewery DB",
+      "docs_url": "https://www.openbrewerydb.org/documentation",
+      "category": "food",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Fruityvice",
+      "docs_url": "https://www.fruityvice.com/doc/index.html",
+      "category": "food",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Foodish",
+      "docs_url": "https://github.com/surhud004/Foodish#readme",
+      "category": "food",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Coffee (alexflipnote)",
+      "docs_url": "https://coffee.alexflipnote.dev/",
+      "category": "food",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "JSONPlaceholder",
+      "docs_url": "https://jsonplaceholder.typicode.com/guide/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "DummyJSON",
+      "docs_url": "https://dummyjson.com/docs",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Random User Generator",
+      "docs_url": "https://randomuser.me/documentation",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "httpbin",
+      "docs_url": "https://httpbin.org/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Postman Echo",
+      "docs_url": "https://learning.postman.com/docs/developer/echo-api/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "UUID Tools",
+      "docs_url": "https://www.uuidtools.com/docs",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Lorem Picsum",
+      "docs_url": "https://picsum.photos/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "DiceBear",
+      "docs_url": "https://www.dicebear.com/how-to-use/http-api/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "RoboHash",
+      "docs_url": "https://robohash.org/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "placehold.co",
+      "docs_url": "https://placehold.co/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "QR Server (goQR.me)",
+      "docs_url": "https://goqr.me/api/doc/create-qr-code/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "The Color API",
+      "docs_url": "https://www.thecolorapi.com/docs",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "EmojiHub",
+      "docs_url": "https://github.com/cheatsnake/emojihub#readme",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "GitLab REST API (public data)",
+      "docs_url": "https://docs.gitlab.com/api/rest/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "npm registry",
+      "docs_url": "https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "PyPI JSON API",
+      "docs_url": "https://docs.pypi.org/api/json/",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "crates.io API",
+      "docs_url": "https://doc.rust-lang.org/cargo/reference/registry-web-api.html",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Packagist",
+      "docs_url": "https://packagist.org/apidoc",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "cdnjs API",
+      "docs_url": "https://cdnjs.com/api",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "jsDelivr Data API",
+      "docs_url": "https://www.jsdelivr.com/docs/data.jsdelivr.com",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "endoflife.date",
+      "docs_url": "https://endoflife.date/docs/api",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "NVD CVE API",
+      "docs_url": "https://nvd.nist.gov/developers/vulnerabilities",
+      "category": "dev",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "data.police.uk",
+      "docs_url": "https://data.police.uk/docs/",
+      "category": "government",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Transport for London Unified API",
+      "docs_url": "https://api.tfl.gov.uk/",
+      "category": "government",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Federal Register",
+      "docs_url": "https://www.federalregister.gov/developers/documentation/api/v1",
+      "category": "government",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "Jolpica F1 (Ergast successor)",
+      "docs_url": "https://github.com/jolpica/jolpica-f1/blob/main/docs/README.md",
+      "category": "sports",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "NHL web API",
+      "docs_url": "https://github.com/Zmalski/NHL-API-Reference",
+      "category": "sports",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "MLB Stats API",
+      "docs_url": "https://github.com/toddrob99/MLB-StatsAPI/wiki/Endpoints",
+      "category": "sports",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    },
+    {
+      "name": "wger Workout Manager",
+      "docs_url": "https://wger.de/en/software/api",
+      "category": "sports",
+      "source": "Free API Today",
+      "auth_state": "DECLARED_NO_AUTH"
+    }
+  ]
+}
