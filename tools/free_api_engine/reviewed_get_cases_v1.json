@@ -1003,6 +1003,1861 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "restcountries_it_batch5",
+      "record_id": "sample:restcountries_it",
+      "category": "geo",
+      "url": "https://restcountries.com/v3.1/alpha/IT?fields=name,cca2,capital",
+      "docs": "https://restcountries.com/",
+      "checks": [
+        [
+          "0.cca2",
+          "eq",
+          "IT"
+        ],
+        [
+          "0.capital.0",
+          "eq",
+          "Rome"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "worldbank_country_batch5",
+      "record_id": "sample:worldbank_country",
+      "category": "economy",
+      "url": "https://api.worldbank.org/v2/country/ITA?format=json",
+      "docs": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392",
+      "checks": [
+        [
+          "1.0.id",
+          "eq",
+          "ITA"
+        ],
+        [
+          "1.0.capitalCity",
+          "eq",
+          "Rome"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikimedia_pageviews_batch5",
+      "record_id": "sample:wikimedia_pageviews",
+      "category": "media",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Leonardo_da_Vinci/daily/20250101/20250102",
+      "docs": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/",
+      "checks": [
+        [
+          "items.0.article",
+          "eq",
+          "Leonardo_da_Vinci"
+        ],
+        [
+          "items.0.views",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openlibrary_author_batch5",
+      "record_id": "sample:openlibrary_author",
+      "category": "books",
+      "url": "https://openlibrary.org/search/authors.json?q=Jules%20Verne&limit=1",
+      "docs": "https://openlibrary.org/dev/docs/api/authors",
+      "checks": [
+        [
+          "docs.0.name",
+          "contains",
+          "Jules Verne"
+        ],
+        [
+          "docs.0.key",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openlibrary_books_recovery_batch5",
+      "record_id": "sample:openlibrary_isbn",
+      "category": "books",
+      "url": "https://openlibrary.org/api/books?bibkeys=ISBN:9780140328721&format=json&jscmd=data",
+      "docs": "https://openlibrary.org/dev/docs/api/books",
+      "checks": [
+        [
+          "ISBN:9780140328721.title",
+          "contains",
+          "Matilda"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "archive_metadata_batch5",
+      "record_id": "sample:archive_metadata",
+      "category": "archive",
+      "url": "https://archive.org/metadata/prideandprejudice00aust",
+      "docs": "https://archive.org/developers/metadata-schema/index.html",
+      "checks": [
+        [
+          "metadata.identifier",
+          "eq",
+          "prideandprejudice00aust"
+        ],
+        [
+          "metadata.title",
+          "contains",
+          "Pride"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "archive_wayback_batch5",
+      "record_id": "sample:archive_wayback",
+      "category": "archive",
+      "url": "https://archive.org/wayback/available?url=example.com&timestamp=20200101",
+      "docs": "https://archive.org/help/wayback_api.php",
+      "checks": [
+        [
+          "archived_snapshots.closest.url",
+          "present",
+          null
+        ],
+        [
+          "archived_snapshots.closest.available",
+          "eq",
+          true
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "artic_details_batch5",
+      "record_id": "sample:artic_details",
+      "category": "art",
+      "url": "https://api.artic.edu/api/v1/artworks/27992?fields=id,title,artist_display,image_id",
+      "docs": "https://api.artic.edu/docs/",
+      "checks": [
+        [
+          "data.id",
+          "eq",
+          27992
+        ],
+        [
+          "data.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cleveland_details_batch5",
+      "record_id": "sample:cleveland_details",
+      "category": "art",
+      "url": "https://openaccess-api.clevelandart.org/api/artworks/?q=monet&limit=1",
+      "docs": "https://openaccess-api.clevelandart.org/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ],
+        [
+          "data.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "met_recovery_batch5",
+      "record_id": "sample:met",
+      "category": "art",
+      "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/436535",
+      "docs": "https://metmuseum.github.io/",
+      "checks": [
+        [
+          "objectID",
+          "eq",
+          436535
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gutendex_recovery_batch5",
+      "record_id": "sample:gutendex",
+      "category": "books",
+      "url": "https://gutendex.com/books/1342/",
+      "docs": "https://gutendex.com/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          1342
+        ],
+        [
+          "title",
+          "contains",
+          "Pride and Prejudice"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "poetry_title_batch5",
+      "record_id": "sample:poetry_title",
+      "category": "books",
+      "url": "https://poetrydb.org/title/Ozymandias/title,author",
+      "docs": "https://poetrydb.org/",
+      "checks": [
+        [
+          "0.title",
+          "eq",
+          "Ozymandias"
+        ],
+        [
+          "0.author",
+          "contains",
+          "Shelley"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "bible_public_batch5",
+      "record_id": "sample:bible_public",
+      "category": "books",
+      "url": "https://bible-api.com/john%203:16",
+      "docs": "https://bible-api.com/",
+      "checks": [
+        [
+          "reference",
+          "eq",
+          "John 3:16"
+        ],
+        [
+          "text",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "quran_edition_batch5",
+      "record_id": "sample:quran_edition",
+      "category": "books",
+      "url": "https://api.alquran.cloud/v1/surah/1/en.asad",
+      "docs": "https://alquran.cloud/api",
+      "checks": [
+        [
+          "data.number",
+          "eq",
+          1
+        ],
+        [
+          "data.ayahs.0.text",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dictionary_api_batch5",
+      "record_id": "sample:dictionary_api",
+      "category": "language",
+      "url": "https://api.dictionaryapi.dev/api/v2/entries/en/architecture",
+      "docs": "https://dictionaryapi.dev/",
+      "checks": [
+        [
+          "0.word",
+          "eq",
+          "architecture"
+        ],
+        [
+          "0.meanings.0.definitions.0.definition",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "datamuse_rhyme_batch5",
+      "record_id": "sample:datamuse_rhyme",
+      "category": "language",
+      "url": "https://api.datamuse.com/words?rel_rhy=cat&max=3",
+      "docs": "https://www.datamuse.com/api/",
+      "checks": [
+        [
+          "0.word",
+          "present",
+          null
+        ],
+        [
+          "0.score",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "mymemory_translate_batch5",
+      "record_id": "sample:mymemory_translate",
+      "category": "language",
+      "url": "https://api.mymemory.translated.net/get?q=Good%20morning&langpair=en%7Cit",
+      "docs": "https://mymemory.translated.net/doc/spec.php",
+      "checks": [
+        [
+          "responseStatus",
+          "eq",
+          200
+        ],
+        [
+          "responseData.translatedText",
+          "contains",
+          "giorno"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wiktionary_definition_batch5",
+      "record_id": "sample:wiktionary_definition",
+      "category": "language",
+      "url": "https://en.wiktionary.org/api/rest_v1/page/definition/cat",
+      "docs": "https://en.wiktionary.org/",
+      "checks": [
+        [
+          "en.0.definitions.0.definition",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nominatim_lookup_batch5",
+      "record_id": "sample:nominatim_lookup",
+      "category": "geo",
+      "url": "https://nominatim.openstreetmap.org/search?q=Rome%2C%20Italy&format=jsonv2&limit=1",
+      "docs": "https://nominatim.org/release-docs/latest/api/Search/",
+      "checks": [
+        [
+          "0.display_name",
+          "contains",
+          "Roma"
+        ],
+        [
+          "0.lat",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "photon_geo_batch5",
+      "record_id": "sample:photon_geo",
+      "category": "geo",
+      "url": "https://photon.komoot.io/api/?q=Rome&limit=1&lang=en",
+      "docs": "https://github.com/komoot/photon",
+      "checks": [
+        [
+          "features.0.properties.countrycode",
+          "eq",
+          "IT"
+        ],
+        [
+          "features.0.geometry.type",
+          "eq",
+          "Point"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "geocoding_openmeteo_batch5",
+      "record_id": "sample:geocoding_openmeteo",
+      "category": "geo",
+      "url": "https://geocoding-api.open-meteo.com/v1/search?name=Rome&count=1&language=en",
+      "docs": "https://open-meteo.com/en/docs/geocoding-api",
+      "checks": [
+        [
+          "results.0.country_code",
+          "eq",
+          "IT"
+        ],
+        [
+          "results.0.name",
+          "eq",
+          "Rome"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "zippopotam_it_batch5",
+      "record_id": "sample:zippopotam_it",
+      "category": "geo",
+      "url": "https://api.zippopotam.us/it/00118",
+      "docs": "https://www.zippopotam.us/",
+      "checks": [
+        [
+          "post code",
+          "eq",
+          "00118"
+        ],
+        [
+          "country abbreviation",
+          "eq",
+          "IT"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "postcodes_uk_batch5",
+      "record_id": "sample:postcodes_uk",
+      "category": "geo",
+      "url": "https://api.postcodes.io/postcodes/SW1A1AA",
+      "docs": "https://postcodes.io/docs",
+      "checks": [
+        [
+          "result.postcode",
+          "eq",
+          "SW1A 1AA"
+        ],
+        [
+          "result.country",
+          "eq",
+          "England"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usgs_geo_batch5",
+      "record_id": "sample:usgs_geo",
+      "category": "science",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2024-01-01&endtime=2024-01-02&minmagnitude=6&limit=1",
+      "docs": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "FeatureCollection"
+        ],
+        [
+          "metadata.count",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "noaa_weather_batch5",
+      "record_id": "sample:noaa_weather",
+      "category": "weather",
+      "url": "https://api.weather.gov/points/38.8977,-77.0365",
+      "docs": "https://www.weather.gov/documentation/services-web-api",
+      "checks": [
+        [
+          "properties.forecast",
+          "contains",
+          "weather.gov"
+        ],
+        [
+          "properties.gridId",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "metno_weather_batch5",
+      "record_id": "sample:metno_weather",
+      "category": "weather",
+      "url": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.91&lon=10.75",
+      "docs": "https://api.met.no/weatherapi/locationforecast/2.0/documentation",
+      "checks": [
+        [
+          "properties.timeseries.0.data.instant.details.air_temperature",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "sunrise_sunset_batch5",
+      "record_id": "sample:sunrise_sunset",
+      "category": "science",
+      "url": "https://api.sunrise-sunset.org/json?lat=41.9&lng=12.5&date=2025-06-21&formatted=0",
+      "docs": "https://sunrise-sunset.org/api",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "OK"
+        ],
+        [
+          "results.sunrise",
+          "contains",
+          "2025-06-21"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "carbon_uk_batch5",
+      "record_id": "sample:carbon_uk",
+      "category": "environment",
+      "url": "https://api.carbonintensity.org.uk/intensity/date/2025-01-01",
+      "docs": "https://carbonintensity.org.uk/",
+      "checks": [
+        [
+          "data.0.from",
+          "contains",
+          "2025-01-01"
+        ],
+        [
+          "data.0.intensity.forecast",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gbif_species_batch5",
+      "record_id": "sample:gbif_species",
+      "category": "nature",
+      "url": "https://api.gbif.org/v1/species/match?name=Quercus%20robur",
+      "docs": "https://techdocs.gbif.org/en/openapi/",
+      "checks": [
+        [
+          "canonicalName",
+          "eq",
+          "Quercus robur"
+        ],
+        [
+          "kingdom",
+          "eq",
+          "Plantae"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "inaturalist_taxa_batch5",
+      "record_id": "sample:inaturalist_taxa",
+      "category": "nature",
+      "url": "https://api.inaturalist.org/v1/taxa?q=Quercus%20robur&rank=species&per_page=1",
+      "docs": "https://api.inaturalist.org/v1/docs/",
+      "checks": [
+        [
+          "results.0.name",
+          "eq",
+          "Quercus robur"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "itis_species_batch5",
+      "record_id": "sample:itis_species",
+      "category": "nature",
+      "url": "https://www.itis.gov/ITISWebService/jsonservice/getFullRecordFromTSN?tsn=180543",
+      "docs": "https://www.itis.gov/ws_description.html",
+      "checks": [
+        [
+          "scientificName.tsn",
+          "eq",
+          "180543"
+        ],
+        [
+          "scientificName.combinedName",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fda_device_batch5",
+      "record_id": "sample:fda_device",
+      "category": "health_data",
+      "url": "https://api.fda.gov/device/recall.json?limit=1",
+      "docs": "https://open.fda.gov/apis/device/recall/",
+      "checks": [
+        [
+          "results.0.recall_number",
+          "present",
+          null
+        ],
+        [
+          "results.0.product_description",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "clinicaltrials_study_batch5",
+      "record_id": "sample:clinicaltrials_study",
+      "category": "health_data",
+      "url": "https://clinicaltrials.gov/api/v2/studies/NCT00000102",
+      "docs": "https://clinicaltrials.gov/data-api/api",
+      "checks": [
+        [
+          "protocolSection.identificationModule.nctId",
+          "eq",
+          "NCT00000102"
+        ],
+        [
+          "protocolSection.identificationModule.briefTitle",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "pubmed_search_batch5",
+      "record_id": "sample:pubmed_search",
+      "category": "science",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=12345678%5Buid%5D&retmode=json&retmax=1",
+      "docs": "https://www.ncbi.nlm.nih.gov/books/NBK25500/",
+      "checks": [
+        [
+          "esearchresult.idlist.0",
+          "eq",
+          "12345678"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "crossref_doi_batch5",
+      "record_id": "sample:crossref_doi",
+      "category": "research",
+      "url": "https://api.crossref.org/works/10.1038%2Fnature12373",
+      "docs": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+      "checks": [
+        [
+          "message.DOI",
+          "eq",
+          "10.1038/nature12373"
+        ],
+        [
+          "message.title.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "datacite_doi_batch5",
+      "record_id": "sample:datacite_doi",
+      "category": "research",
+      "url": "https://api.datacite.org/dois/10.5281%2Fzenodo.1000000",
+      "docs": "https://support.datacite.org/docs/api",
+      "checks": [
+        [
+          "data.attributes.doi",
+          "eq",
+          "10.5281/zenodo.1000000"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openalex_doi_batch5",
+      "record_id": "sample:openalex_doi",
+      "category": "research",
+      "url": "https://api.openalex.org/works/https://doi.org/10.1038/nature12373",
+      "docs": "https://docs.openalex.org/",
+      "checks": [
+        [
+          "doi",
+          "contains",
+          "10.1038/nature12373"
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "zenodo_record_batch5",
+      "record_id": "sample:zenodo_record",
+      "category": "research",
+      "url": "https://zenodo.org/api/records/1000000",
+      "docs": "https://developers.zenodo.org/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          1000000
+        ],
+        [
+          "metadata.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "semantic_scholar_batch5",
+      "record_id": "sample:semantic_scholar",
+      "category": "research",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1038/nature12373?fields=title,year,externalIds",
+      "docs": "https://api.semanticscholar.org/api-docs/graph",
+      "checks": [
+        [
+          "externalIds.DOI",
+          "eq",
+          "10.1038/nature12373"
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_food_product_batch5",
+      "record_id": "sample:open_food_product",
+      "category": "food",
+      "url": "https://world.openfoodfacts.org/api/v2/product/3017620422003?fields=code,product_name",
+      "docs": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+      "checks": [
+        [
+          "code",
+          "eq",
+          "3017620422003"
+        ],
+        [
+          "product.product_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_beauty_product_batch5",
+      "record_id": "sample:open_beauty_product",
+      "category": "food",
+      "url": "https://world.openbeautyfacts.org/api/v2/search?fields=code,product_name&page_size=1",
+      "docs": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+      "checks": [
+        [
+          "products.0.code",
+          "present",
+          null
+        ],
+        [
+          "products.0.product_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "meal_recipe_batch5",
+      "record_id": "sample:meal_recipe",
+      "category": "food",
+      "url": "https://www.themealdb.com/api/json/v1/1/search.php?s=Arrabiata",
+      "docs": "https://www.themealdb.com/api.php",
+      "checks": [
+        [
+          "meals.0.strMeal",
+          "contains",
+          "Arrabiata"
+        ],
+        [
+          "meals.0.strInstructions",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_library_musicbrainz_batch5",
+      "record_id": "sample:open_library_musicbrainz",
+      "category": "music",
+      "url": "https://musicbrainz.org/ws/2/release-group/?query=releasegroup%3AAbbey%20Road%20AND%20artist%3ABeatles&fmt=json&limit=1",
+      "docs": "https://musicbrainz.org/doc/MusicBrainz_API",
+      "checks": [
+        [
+          "release-groups.0.title",
+          "eq",
+          "Abbey Road"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "radio_it_batch5",
+      "record_id": "sample:radio_it",
+      "category": "audio",
+      "url": "https://de1.api.radio-browser.info/json/stations/search?countrycode=IT&limit=1&hidebroken=true",
+      "docs": "https://api.radio-browser.info/",
+      "checks": [
+        [
+          "0.countrycode",
+          "eq",
+          "IT"
+        ],
+        [
+          "0.url_resolved",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "tvmaze_episode_batch5",
+      "record_id": "sample:tvmaze_episode",
+      "category": "media",
+      "url": "https://api.tvmaze.com/shows/82/episodebynumber?season=1&number=1",
+      "docs": "https://www.tvmaze.com/api",
+      "checks": [
+        [
+          "season",
+          "eq",
+          1
+        ],
+        [
+          "number",
+          "eq",
+          1
+        ],
+        [
+          "name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "anime_jikan_batch5",
+      "record_id": "sample:jikan",
+      "category": "media",
+      "url": "https://api.jikan.moe/v4/anime/1",
+      "docs": "https://docs.api.jikan.moe/",
+      "checks": [
+        [
+          "data.mal_id",
+          "eq",
+          1
+        ],
+        [
+          "data.title",
+          "eq",
+          "Cowboy Bebop"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "pokemon_character_batch5",
+      "record_id": "sample:pokemon_character",
+      "category": "games",
+      "url": "https://pokeapi.co/api/v2/pokemon/pikachu",
+      "docs": "https://pokeapi.co/docs/v2",
+      "checks": [
+        [
+          "id",
+          "eq",
+          25
+        ],
+        [
+          "name",
+          "eq",
+          "pikachu"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_trivia_batch5",
+      "record_id": "sample:open_trivia",
+      "category": "games",
+      "url": "https://opentdb.com/api.php?amount=1&type=multiple",
+      "docs": "https://opentdb.com/api_config.php",
+      "checks": [
+        [
+          "response_code",
+          "eq",
+          0
+        ],
+        [
+          "results.0.correct_answer",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "chess_daily_batch5",
+      "record_id": "sample:chess_daily",
+      "category": "games",
+      "url": "https://api.chess.com/pub/puzzle",
+      "docs": "https://www.chess.com/news/view/published-data-api",
+      "checks": [
+        [
+          "fen",
+          "present",
+          null
+        ],
+        [
+          "pgn",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "lichess_variant_batch5",
+      "record_id": "sample:lichess_variant",
+      "category": "games",
+      "url": "https://lichess.org/api/puzzle/daily",
+      "docs": "https://lichess.org/api",
+      "checks": [
+        [
+          "puzzle.id",
+          "present",
+          null
+        ],
+        [
+          "puzzle.solution.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "steam_store_batch5",
+      "record_id": "sample:steam_store",
+      "category": "games",
+      "url": "https://store.steampowered.com/api/appdetails?appids=570",
+      "docs": "https://partner.steamgames.com/doc/webapi",
+      "checks": [
+        [
+          "570.success",
+          "eq",
+          true
+        ],
+        [
+          "570.data.steam_appid",
+          "eq",
+          570
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "github_release_batch5",
+      "record_id": "sample:github_release",
+      "category": "software",
+      "url": "https://api.github.com/repos/python/cpython/releases/latest",
+      "docs": "https://docs.github.com/en/rest/releases",
+      "checks": [
+        [
+          "tag_name",
+          "present",
+          null
+        ],
+        [
+          "html_url",
+          "contains",
+          "python/cpython"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gitlab_project_batch5",
+      "record_id": "sample:gitlab_project",
+      "category": "software",
+      "url": "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab",
+      "docs": "https://docs.gitlab.com/api/projects/",
+      "checks": [
+        [
+          "path_with_namespace",
+          "eq",
+          "gitlab-org/gitlab"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gitea_project_batch5",
+      "record_id": "sample:gitea_project",
+      "category": "software",
+      "url": "https://gitea.com/api/v1/repos/gitea/tea",
+      "docs": "https://gitea.com/api/swagger",
+      "checks": [
+        [
+          "full_name",
+          "eq",
+          "gitea/tea"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "go_module_batch5",
+      "record_id": "sample:go_module",
+      "category": "software",
+      "url": "https://proxy.golang.org/golang.org/x/text/@latest",
+      "docs": "https://go.dev/ref/mod#goproxy-protocol",
+      "checks": [
+        [
+          "Version",
+          "present",
+          null
+        ],
+        [
+          "Time",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hackernews_item_batch5",
+      "record_id": "sample:hackernews_item",
+      "category": "news",
+      "url": "https://hacker-news.firebaseio.com/v0/item/8863.json",
+      "docs": "https://github.com/HackerNews/API",
+      "checks": [
+        [
+          "id",
+          "eq",
+          8863
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hackernews_search_batch5",
+      "record_id": "sample:hackernews_search",
+      "category": "news",
+      "url": "https://hn.algolia.com/api/v1/search?query=python&tags=story&hitsPerPage=1",
+      "docs": "https://hn.algolia.com/api",
+      "checks": [
+        [
+          "hits.0.objectID",
+          "present",
+          null
+        ],
+        [
+          "hits.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "stackoverflow_tags_batch5",
+      "record_id": "sample:stackoverflow_tags",
+      "category": "software",
+      "url": "https://api.stackexchange.com/2.3/tags/python/info?site=stackoverflow",
+      "docs": "https://api.stackexchange.com/docs",
+      "checks": [
+        [
+          "items.0.name",
+          "eq",
+          "python"
+        ],
+        [
+          "items.0.count",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jsonplaceholder_post_batch5",
+      "record_id": "sample:jsonplaceholder_post",
+      "category": "test",
+      "url": "https://jsonplaceholder.typicode.com/posts/1",
+      "docs": "https://jsonplaceholder.typicode.com/guide/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          1
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dummyjson_product_batch5",
+      "record_id": "sample:dummyjson_product",
+      "category": "test",
+      "url": "https://dummyjson.com/products/1",
+      "docs": "https://dummyjson.com/docs/products",
+      "checks": [
+        [
+          "id",
+          "eq",
+          1
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "httpbin_params_batch5",
+      "record_id": "sample:httpbin_params",
+      "category": "test",
+      "url": "https://httpbin.org/get?sample=api-registry",
+      "docs": "https://httpbin.org/",
+      "checks": [
+        [
+          "args.sample",
+          "eq",
+          "api-registry"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "postman_echo_batch5",
+      "record_id": "sample:postman_echo",
+      "category": "test",
+      "url": "https://postman-echo.com/get?sample=api-registry",
+      "docs": "https://www.postman-echo.com/",
+      "checks": [
+        [
+          "args.sample",
+          "eq",
+          "api-registry"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "google_dns_batch5",
+      "record_id": "sample:google_dns",
+      "category": "network",
+      "url": "https://dns.google/resolve?name=example.com&type=A",
+      "docs": "https://developers.google.com/speed/public-dns/docs/doh/json",
+      "checks": [
+        [
+          "Status",
+          "eq",
+          0
+        ],
+        [
+          "Answer.0.data",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "iana_bootstrap_batch5",
+      "record_id": "sample:iana_bootstrap",
+      "category": "network",
+      "url": "https://data.iana.org/rdap/dns.json",
+      "docs": "https://www.iana.org/assignments/rdap-dns/rdap-dns.xhtml",
+      "checks": [
+        [
+          "services.0.0.0",
+          "present",
+          null
+        ],
+        [
+          "publication",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rdap_org_batch5",
+      "record_id": "sample:rdap_org",
+      "category": "network",
+      "url": "https://rdap.publicinterestregistry.org/rdap/domain/example.org",
+      "docs": "https://www.iana.org/assignments/rdap-dns/rdap-dns.xhtml",
+      "checks": [
+        [
+          "ldhName",
+          "eq",
+          "example.org"
+        ],
+        [
+          "events.0.eventDate",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "certificate_transparency_batch5",
+      "record_id": "sample:certificate_transparency",
+      "category": "network",
+      "url": "https://crt.sh/?q=example.com&output=json",
+      "docs": "https://crt.sh/",
+      "checks": [
+        [
+          "0.common_name",
+          "present",
+          null
+        ],
+        [
+          "0.not_before",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ecb_rates_batch5",
+      "record_id": "sample:ecb_rates",
+      "category": "economy",
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2025-01-02&endPeriod=2025-01-02&format=jsondata",
+      "docs": "https://data.ecb.europa.eu/help/api",
+      "checks": [
+        [
+          "dataSets.0.series",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "coinpaprika_btc_batch5",
+      "record_id": "sample:coinpaprika_btc",
+      "category": "finance",
+      "url": "https://api.coinpaprika.com/v1/coins/btc-bitcoin",
+      "docs": "https://docs.coinpaprika.com/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "btc-bitcoin"
+        ],
+        [
+          "symbol",
+          "eq",
+          "BTC"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "coingecko_coin_batch5",
+      "record_id": "sample:coingecko_coin",
+      "category": "finance",
+      "url": "https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false",
+      "docs": "https://docs.coingecko.com/",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "bitcoin"
+        ],
+        [
+          "symbol",
+          "eq",
+          "btc"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "blockchain_stats_batch5",
+      "record_id": "sample:blockchain_stats",
+      "category": "finance",
+      "url": "https://blockchain.info/stats?format=json",
+      "docs": "https://www.blockchain.com/explorer/api/charts_api",
+      "checks": [
+        [
+          "n_blocks_total",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "eurostat_population_batch5",
+      "record_id": "sample:eurostat_population",
+      "category": "economy",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&geo=IT&sex=T&age=TOTAL&time=2024",
+      "docs": "https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access",
+      "checks": [
+        [
+          "dimension.geo.category.index.IT",
+          "present",
+          null
+        ],
+        [
+          "value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "data_gouv_dataset_batch5",
+      "record_id": "sample:data_gouv_dataset",
+      "category": "open_data",
+      "url": "https://www.data.gouv.fr/api/1/datasets/?q=transport&page_size=1",
+      "docs": "https://doc.data.gouv.fr/api/reference/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ],
+        [
+          "data.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "canada_ckan_batch5",
+      "record_id": "sample:canada_ckan",
+      "category": "open_data",
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://open.canada.ca/en/access-our-application-programming-interface-api",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "italy_ckan_batch5",
+      "record_id": "sample:italy_ckan",
+      "category": "open_data",
+      "url": "https://www.dati.gov.it/opendata/api/3/action/package_search?q=trasporti&rows=1",
+      "docs": "https://www.dati.gov.it/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "swiss_transport_batch5",
+      "record_id": "sample:swiss_transport",
+      "category": "transport",
+      "url": "https://transport.opendata.ch/v1/locations?query=Geneva&type=station",
+      "docs": "https://transport.opendata.ch/docs.html",
+      "checks": [
+        [
+          "stations.0.name",
+          "present",
+          null
+        ],
+        [
+          "stations.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "tfl_line_batch5",
+      "record_id": "sample:tfl_line",
+      "category": "transport",
+      "url": "https://api.tfl.gov.uk/Line/victoria/Status",
+      "docs": "https://api.tfl.gov.uk/",
+      "checks": [
+        [
+          "0.id",
+          "eq",
+          "victoria"
+        ],
+        [
+          "0.lineStatuses.0.statusSeverity",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nhtsa_model_batch5",
+      "record_id": "sample:nhtsa_model",
+      "category": "vehicles",
+      "url": "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/fiat/modelyear/2020?format=json",
+      "docs": "https://vpic.nhtsa.dot.gov/api/",
+      "checks": [
+        [
+          "Results.0.Make_Name",
+          "eq",
+          "FIAT"
+        ],
+        [
+          "Results.0.Model_Name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "aviation_airport_batch5",
+      "record_id": "sample:aviation_airport",
+      "category": "transport",
+      "url": "https://api.aviationapi.com/v1/airports?apt=KJFK",
+      "docs": "https://docs.aviationapi.com/",
+      "checks": [
+        [
+          "KJFK.0.site_number",
+          "present",
+          null
+        ],
+        [
+          "KJFK.0.facility_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "space_launch_batch5",
+      "record_id": "sample:space_launch",
+      "category": "space",
+      "url": "https://ll.thespacedevs.com/2.3.0/launches/previous/?limit=1",
+      "docs": "https://thespacedevs.com/llapi",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nasa_image_batch5",
+      "record_id": "sample:nasa_image",
+      "category": "space",
+      "url": "https://images-api.nasa.gov/search?q=Saturn&media_type=image&page_size=1",
+      "docs": "https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf",
+      "checks": [
+        [
+          "collection.items.0.data.0.nasa_id",
+          "present",
+          null
+        ],
+        [
+          "collection.items.0.data.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "remotive_jobs_batch5",
+      "record_id": "sample:remotive_jobs",
+      "category": "jobs",
+      "url": "https://remotive.com/api/remote-jobs?category=software-dev&limit=1",
+      "docs": "https://remotive.com/remote-jobs/api",
+      "checks": [
+        [
+          "jobs.0.id",
+          "present",
+          null
+        ],
+        [
+          "jobs.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "pypi_project_batch5",
+      "record_id": "sample:pypi_project",
+      "category": "software",
+      "url": "https://pypi.org/pypi/httpx/0.28.1/json",
+      "docs": "https://docs.pypi.org/api/json/",
+      "checks": [
+        [
+          "info.name",
+          "eq",
+          "httpx"
+        ],
+        [
+          "info.version",
+          "eq",
+          "0.28.1"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "npm_project_batch5",
+      "record_id": "sample:npm_project",
+      "category": "software",
+      "url": "https://registry.npmjs.org/lodash/4.17.21",
+      "docs": "https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "lodash"
+        ],
+        [
+          "version",
+          "eq",
+          "4.17.21"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "crates_project_batch5",
+      "record_id": "sample:crates_project",
+      "category": "software",
+      "url": "https://crates.io/api/v1/crates/tokio",
+      "docs": "https://crates.io/data-access",
+      "checks": [
+        [
+          "crate.id",
+          "eq",
+          "tokio"
+        ],
+        [
+          "crate.max_version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "maven_search_batch5",
+      "record_id": "sample:maven_search",
+      "category": "software",
+      "url": "https://search.maven.org/solrsearch/select?q=g:org.slf4j%20AND%20a:slf4j-api&rows=1&wt=json",
+      "docs": "https://central.sonatype.org/search/rest-api-guide/",
+      "checks": [
+        [
+          "response.docs.0.id",
+          "eq",
+          "org.slf4j:slf4j-api"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jikan_manga_batch5",
+      "record_id": "sample:jikan_manga",
+      "category": "media",
+      "url": "https://api.jikan.moe/v4/manga/1",
+      "docs": "https://docs.api.jikan.moe/",
+      "checks": [
+        [
+          "data.mal_id",
+          "eq",
+          1
+        ],
+        [
+          "data.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikidata_entity_batch5",
+      "record_id": "sample:wikidata_entity",
+      "category": "knowledge",
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q42.json",
+      "docs": "https://www.wikidata.org/wiki/Wikidata:Data_access",
+      "checks": [
+        [
+          "entities.Q42.id",
+          "eq",
+          "Q42"
+        ],
+        [
+          "entities.Q42.labels.en.value",
+          "eq",
+          "Douglas Adams"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "mediawiki_wiki_search_batch5",
+      "record_id": "sample:mediawiki_wiki_search",
+      "category": "knowledge",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=Leonardo%20da%20Vinci&srlimit=1&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Search",
+      "checks": [
+        [
+          "query.search.0.title",
+          "contains",
+          "Leonardo da Vinci"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openverse_audio_search_batch5",
+      "record_id": "sample:openverse_audio_search",
+      "category": "audio",
+      "url": "https://api.openverse.org/v1/audio/?q=rain&page_size=1",
+      "docs": "https://api.openverse.org/v1/",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.url",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openverse_images_search_batch5",
+      "record_id": "sample:openverse_images_search",
+      "category": "media",
+      "url": "https://api.openverse.org/v1/images/?q=forest&page_size=1",
+      "docs": "https://api.openverse.org/v1/",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.url",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "internetarchive_software_batch5",
+      "record_id": "sample:internetarchive_software",
+      "category": "archive",
+      "url": "https://archive.org/advancedsearch.php?q=mediatype%3Asoftware%20AND%20title%3A%22public%20domain%22&fl%5B%5D=identifier&rows=1&output=json",
+      "docs": "https://archive.org/developers/",
+      "checks": [
+        [
+          "response.docs.0.identifier",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "eu_holidays_batch5",
+      "record_id": "sample:eu_holidays",
+      "category": "calendar",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=IT&languageIsoCode=EN&validFrom=2025-01-01&validTo=2025-01-02",
+      "docs": "https://www.openholidaysapi.org/en/",
+      "checks": [
+        [
+          "0.startDate",
+          "eq",
+          "2025-01-01"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nager_country_batch5",
+      "record_id": "sample:nager_country",
+      "category": "calendar",
+      "url": "https://date.nager.at/api/v3/CountryInfo/IT",
+      "docs": "https://date.nager.at/swagger/index.html",
+      "checks": [
+        [
+          "countryCode",
+          "eq",
+          "IT"
+        ],
+        [
+          "commonName",
+          "eq",
+          "Italy"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "bored_activity_batch5",
+      "record_id": "sample:bored_activity",
+      "category": "entertainment",
+      "url": "https://bored-api.appbrewery.com/random",
+      "docs": "https://bored-api.appbrewery.com/",
+      "checks": [
+        [
+          "activity",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "useless_facts_batch5",
+      "record_id": "sample:useless_facts",
+      "category": "entertainment",
+      "url": "https://uselessfacts.jsph.pl/api/v2/facts/random?language=en",
+      "docs": "https://uselessfacts.jsph.pl/",
+      "checks": [
+        [
+          "text",
+          "present",
+          null
+        ],
+        [
+          "id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cat_fact_batch5",
+      "record_id": "sample:cat_fact",
+      "category": "animals",
+      "url": "https://catfact.ninja/fact",
+      "docs": "https://catfact.ninja/",
+      "checks": [
+        [
+          "fact",
+          "present",
+          null
+        ],
+        [
+          "length",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dog_breed_batch5",
+      "record_id": "sample:dog_breed",
+      "category": "animals",
+      "url": "https://dog.ceo/api/breed/hound/list",
+      "docs": "https://dog.ceo/dog-api/",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "success"
+        ],
+        [
+          "message.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
