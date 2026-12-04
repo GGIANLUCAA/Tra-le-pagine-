@@ -1,0 +1,47 @@
+name: Meta | prevention of repeated publication mistakes
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/meta-prescan-regression-20261204.yml'
+      - 'tools/meta_reels_prescan_policy_v3.py'
+      - 'tools/meta_reels_gate_v3.py'
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          python3 -m pip install --quiet requests pillow
+          python3 -m unittest discover -s tests -p test_meta_reels_gate_v3.py -q
+          python3 - <<'PY'
+          from tools.meta_reels_prescan_policy_v3 import check_before_private_scan, quarantined_music
+          from tools.meta_reels_gate_v3 import manifest_gate
+          base=dict(work_id='test-only',track='Cylinder Six',composer='Chris Zabriskie',
+                    music_source='https://chriszabriskie.com/cylinders/',license_ref='test fixture',
+                    recording_rights_ref='test fixture',artwork_rights_ref='test fixture',
+                    authorization_ref='test fixture',caption='Test only',format='cinema',
+                    export_sha256='a'*64,recording_sha256='b'*64,
+                    worldwide_commercial_rights_verified=True)
+          assert check_before_private_scan(base)['decision']=='PASS'
+          for credit in ('Kevin MacLeod','Kevin Mac Leod','Incompetech','USUAN1100646','USUAN1100731'):
+              assert quarantined_music(credit)
+              assert 'QUARANTINED_MUSIC_HOLD' in check_before_private_scan(dict(base,composer=credit))['errors']
+          for field in ('recording_sha256','music_source','authorization_ref','artwork_rights_ref','recording_rights_ref'):
+              record=dict(base);record.pop(field)
+              assert check_before_private_scan(record)['decision']=='HOLD'
+          assert check_before_private_scan(dict(base,worldwide_commercial_rights_verified=False))['decision']=='HOLD'
+          assert check_before_private_scan(dict(base,format='critico'))['decision']=='HOLD'
+          assert check_before_private_scan(dict(base,format='critico',voice_commercial_rights_verified=True,voice_rights_ref='fixture'))['decision']=='PASS'
+          for name,track,isrc in [('gijsbrechts-cinema','Investigations','USUAN1100646'),('gijsbrechts-critico','Investigations','USUAN1100646'),('vonmax-cinema','Merry Go','USUAN1100731'),('vonmax-critico','Merry Go','USUAN1100731')]:
+              out=check_before_private_scan(dict(base,work_id=name,track=track,composer='Kevin MacLeod',isrc=isrc))
+              assert 'QUARANTINED_MUSIC_HOLD' in out['errors']
+              print('REGRESSION',name,out['decision'],'QUARANTINED_MUSIC_HOLD')
+          print('PRESCAN_REGRESSION_PASS; NO META WRITES; NO PUBLICATION')
+          PY
