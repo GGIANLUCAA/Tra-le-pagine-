@@ -1,0 +1,114 @@
+name: ArtVision | Gijsbrechts six-language mobile subtitle correction
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-priority-gijsbrechts-subtitles-v2-20261204.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  subtitles:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - work: gijsbrechts
+            run: '45037341013'
+            voice_artifact: ARTVISION_GIJSBRECHTS_REVERSE_V359_ONE_VOICE
+            voice_file: MARCO_ROMEO_V359_ONE_TAKE.mp3
+            voice_sha: b502ce57d2978f8476718a78518f0c1c5f42c60cff0520c9b93c7c70caf27976
+            config: artvision_critico_gijsbrechts_reverse_v359.json
+            duration_ms: '67533'
+            export_sha: 1e4204be6d3adf453972ebf255d0cafd1b1467c8ff6683f2a8901868f9d25c78
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK: ${{ matrix.work }}
+      RUN: ${{ matrix.run }}
+      VOICE_ARTIFACT: ${{ matrix.voice_artifact }}
+      VOICE_FILE: ${{ matrix.voice_file }}
+      VOICE_SHA: ${{ matrix.voice_sha }}
+      CONFIG: ${{ matrix.config }}
+      DURATION_MS: ${{ matrix.duration_ms }}
+      EXPORT_SHA: ${{ matrix.export_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p review/subtitles
+          gh run download "$RUN" --name "$VOICE_ARTIFACT" --dir voice
+          python3 - <<'PY'
+          import hashlib,json,os,unicodedata,textwrap,math
+          from pathlib import Path
+          from tools.meta_reels_captions_v3 import LOCALES,parse
+          work=os.environ['WORK'];duration=int(os.environ['DURATION_MS']);out=Path('review')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def unique(name):
+              p=list(Path('voice').rglob(name));assert len(p)==1,'VOICE_LAYOUT';return p[0]
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',s).lower() if c.isalpha() or c.isdigit())
+          voice=unique(os.environ['VOICE_FILE']);assert sha(voice)==os.environ['VOICE_SHA'],'VOICE_SHA'
+          align=unique('ALIGNMENT.json');a=json.loads(align.read_text())
+          chars,starts,ends=(a[k] for k in ('characters','character_start_times_seconds','character_end_times_seconds'))
+          assert len(chars)==len(starts)==len(ends) and all(math.isfinite(float(x)) for x in starts+ends),'ALIGNMENT_INVALID'
+          data=json.loads(Path('queue/artvision-priority-multilingual-draft-20261204.json').read_text())
+          assert tuple(data['locales'])==LOCALES,'LOCALE_SET'
+          rows=data['works'][work];assert all(len(row)==6 and all(isinstance(t,str) and t.strip() for t in row) for row in rows),'TRANSLATIONS'
+          cfg=json.loads((Path('config')/os.environ['CONFIG']).read_text())
+          assert norm(' '.join(r[0] for r in rows))==norm(' '.join(cfg['paragraphs'])),'SPOKEN_TEXT_MISMATCH'
+          normchars=[];positions=[]
+          for i,ch in enumerate(chars):
+              for c in norm(ch):normchars.append(c);positions.append(i)
+          joined=''.join(normchars);pos=0;spans=[]
+          for row in rows:
+              needle=norm(row[0]);j=joined.find(needle,pos)
+              assert j>=pos,'SPOKEN_SEGMENT_NOT_ALIGNED'
+              # The source contains voice direction tags; do not interpolate missing speech.
+              begin=round(1000*(float(starts[positions[j]])+.3))
+              end=round(1000*(float(ends[positions[j+len(needle)-1]])+.3))
+              assert 0<=begin<end<=duration,'CUE_RANGE'
+              spans.append((begin,end));pos=j+len(needle)
+          def fmt(ms):return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
+          def wrap(s):return textwrap.wrap(s,width=42,break_long_words=False,break_on_hyphens=False)
+          # Find a shared readable segmentation. Merge adjacent short units only
+          # when all six languages fit and the exact aligned interval permits it.
+          # Display years as numerals while retaining original spoken anchors.
+          display=[list(row) for row in rows]
+          for row in display:
+              row[0]=row[0].replace('milleseicentosessantotto','1668').replace('milleseicentosettantadue','1672')
+          dp={len(rows):[]}
+          for i in range(len(rows)-1,-1,-1):
+              start=spans[i][0]
+              for j in range(i,min(i+4,len(rows))):
+                  if j+1 not in dp:continue
+                  end=min(duration,spans[j][1]+300,spans[j+1][0] if j+1<len(rows) else duration)
+                  if not 650<=end-start<=7500:continue
+                  lines=[wrap(' '.join(display[k][loc] for k in range(i,j+1))) for loc in range(6)]
+                  if any(len(x)>2 or not x or max(map(len,x))>42 or sum(map(len,x))*1000>21*(end-start) for x in lines):continue
+                  dp[i]=[(start,end,lines,i,j)]+dp[j+1];break
+          if 0 not in dp:
+              for i,row in enumerate(display):
+                  start,end=spans[i]
+                  limit=min(duration,end+300,spans[i+1][0] if i+1<len(rows) else duration)
+                  print('CUE_DIAGNOSTIC',i,'ms',limit-start,'chars',[len(t) for t in row], 'lines',[len(wrap(t)) for t in row],flush=True)
+              raise AssertionError('READING_SPEED_OR_LINE_LENGTH_HOLD')
+          cues=dp[0];hashes={};times=None
+          for idx,loc in enumerate(LOCALES):
+              raw=('\n\n'.join(f'{k+1}\n{fmt(start)} --> {fmt(end)}\n'+'\n'.join(lines[idx]) for k,(start,end,lines,i,j) in enumerate(cues))+'\n').encode()
+              p=out/'subtitles'/('reel.'+loc+'.srt');p.write_bytes(raw)
+              got=parse(raw,duration)
+              if times is not None:assert times==got,'LOCALE_SYNC'
+              times=got;hashes[loc]=sha(p)
+          result={'work':work,'state':'ALIGNMENT_AND_FORMAT_PASS_TRANSLATION_REVIEW_PENDING','voice_sha256':sha(voice),'alignment_sha256':sha(align),'export_sha256':os.environ['EXPORT_SHA'],'cue_count':len(cues),'locales':list(LOCALES),'subtitle_sha256':hashes,'default_locale':'it_IT','timing_source':'original ElevenLabs character alignment plus same 300ms voice lead','translation_reviewed':False,'native_readback':False,'meta_writes':0,'tts_calls':0,'release_eligible':False}
+          (out/'receipt.json').write_text(json.dumps(result,indent=2))
+          print('MULTILINGUAL_ALIGNMENT',json.dumps(result),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PRIORITY_MULTILINGUAL_V2_${{ matrix.work }}
+          path: review/
+          retention-days: 30
