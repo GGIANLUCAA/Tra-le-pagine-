@@ -150,7 +150,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Bounded live Rijksmuseum reference probe
-        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') && !contains(github.event.head_commit.message, '[smk-rights]') && !contains(github.event.head_commit.message, '[smk-preview]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[finna]') && !contains(github.event.head_commit.message, '[expansion]') && !contains(github.event.head_commit.message, '[smk-rights]') && !contains(github.event.head_commit.message, '[smk-preview]') && !contains(github.event.head_commit.message, '[wikidata]') }}
         run: |
           PYTHONPATH=tools/artdiscovery python - <<'PY'
           import json
@@ -165,6 +165,12 @@ jobs:
           print("RIJKS_LIVE",json.dumps({"references":len(rows),"unique":len({r["id"] for r in rows}),"resolved_titles":resolved,"downloads":0}))
           assert resolved>0, "No live metadata resolution"
           PY
+
+      - name: Wikidata structured subject discovery
+        if: contains(github.event.head_commit.message, '[wikidata]')
+        run: |
+          PYTHONPATH=tools/artdiscovery python -m unittest discover -s tools/artdiscovery -p 'test_wikidata_candidate.py' -v
+          python tools/artdiscovery/wikidata_candidate.py
 
       - name: Bounded live Finna reference probe
         if: contains(github.event.head_commit.message, '[finna]')
