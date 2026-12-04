@@ -1,0 +1,93 @@
+name: ArtVision | verify exact revised social bundles V2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-priority-final-private-bundle-v2-20261204.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        work: [gijsbrechts-cinema, gijsbrechts-critico, vonmax-cinema, vonmax-critico]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK: ${{ matrix.work }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          gh run download 47318674380 --name "PRIORITY_AUDIO_REPAIR_$WORK" --dir source
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import hashlib,json,os,re,subprocess,shutil
+          from pathlib import Path
+          from PIL import Image,ImageOps
+          from tools.meta_reels_captions_v3 import LOCALES,parse
+          from tools.meta_reels_prescan_policy_v3 import quarantined_music
+          work=os.environ['WORK'];root=Path('source');out=Path('review')
+          def sha(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          def unique(root,name):
+              ps=list(root.rglob(name));assert len(ps)==1,'LAYOUT_'+name;return ps[0]
+          d=json.loads(Path('queue/artvision-priority-social-final-draft-20261204.json').read_text())
+          s=next(x for x in d['items'] if x['work']==work)
+          rec=json.loads(unique(root,'receipt.json').read_text())
+          video=unique(root,'REVIEW.mp4')
+          assert sha(video)==s['sha']==rec['export_sha256'] and video.stat().st_size==s['bytes'],'EXPORT_IDENTITY'
+          assert rec['state']=='AUDIO_REPLACED_TECH_PASS_PRIVATE_REVIEW' and rec['video_stream_unchanged'] is True,'MEDIA_RECEIPT'
+          assert rec['audio_gate']['decision']=='PASS','AUDIO_GATE'
+          assert sha(unique(root,'MUSIC_SOURCE_PAGE.html'))==rec['license_source_sha256'],'MUSIC_SOURCE_RECEIPT'
+          caption=s['caption'];assert not quarantined_music(caption,rec['music_title'],rec['music_artist'],rec['official_source']),'QUARANTINE'
+          assert rec['music_title'] in caption and rec['music_artist'] in caption and rec['official_source'] in caption and rec['license_url'] in caption and s['accession'] in caption,'CAPTION_CREDITS'
+          tags=re.findall(r'(?<!\w)#[\w]+',caption);assert len(tags)==5 and len(set(t.casefold() for t in tags))==5,'HASHTAGS'
+          covers=[p for p in root.rglob('ORIGINAL_*9x16.jpg') if sha(p)==s['cover']]
+          assert len(covers)==1,'COVER_HASH'
+          cover=covers[0];im=Image.open(cover);assert im.size==(1080,1920),'COVER_SIZE';im.verify()
+          shutil.copyfile(cover,out/'cover.jpg')
+          im=Image.open(cover).convert('RGB');im.resize((360,640)).save(out/'mobile-preview.jpg',quality=93)
+          # Sample actual exported opening/ending; these are not continuous visual review.
+          dsec=rec['tech']['duration'];samples=[]
+          for i,t in enumerate([.1,1,2,3,5,7,dsec/2,dsec-5,dsec-3,dsec-1,.0+max(0,dsec-.1)]):
+              p=out/f'frame-{i:02}.jpg'
+              subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-ss',str(t),'-i',str(video),'-frames:v','1','-vf','scale=360:640','-q:v','3',str(p)],check=True,timeout=60)
+              if p.is_file():samples.append(p)
+          assert len(samples)>=10,'FRAME_SAMPLE'
+          sheet=Image.new('RGB',(180*4,320*3),(20,20,20))
+          for i,p in enumerate(samples):sheet.paste(ImageOps.contain(Image.open(p).convert('RGB'),(180,320)),((i%4)*180,(i//4)*320))
+          sheet.save(out/'contact-sheet.jpg',quality=94)
+          sub={}
+          if s['format']=='critico':
+              subprocess.run(['gh','run','download',str(s['subrun']),'--name',s['subartifact'],'--dir','subs'],check=True,timeout=90)
+              sr=json.loads(unique(Path('subs'),'receipt.json').read_text())
+              assert sr['export_sha256']==s['sha'] and sr['voice_sha256']==rec['voice_source_sha256'],'SUBTITLE_EXPORT_VOICE'
+              times=None
+              for loc in LOCALES:
+                  name='reel.'+loc+'.srt';p=unique(Path('subs'),name)
+                  assert sha(p)==sr['subtitle_sha256'][loc],'SUBTITLE_HASH'
+                  now=parse(p.read_bytes(),round(dsec*1000))
+                  if times is not None:assert now==times,'SUBTITLE_TIMING'
+                  times=now;sub[loc]=sha(p)
+                  (out/'subtitles').mkdir(exist_ok=True);shutil.copyfile(p,out/'subtitles'/name)
+              assert len(sub)==6,'SUBTITLE_LOCALES'
+          (out/'facebook-caption.txt').write_text(caption+'\n')
+          (out/'title.txt').write_text(s['title']+'\n')
+          report=dict(work=work,export_sha256=s['sha'],cover_sha256=s['cover'],caption_sha256=sha(out/'facebook-caption.txt'),hashtags=tags,subtitle_sha256=sub,subtitle_format_verified=s['format']=='critico',caption_credit_fields_verified=True,cover_file_verified=True,actual_frame_samples=len(samples),mobile_visual_review=False,translation_reviewed=False,full_listening=False,commercial_rights_final=False,native_new_scan=False,scheduled=False,meta_writes=0,release_eligible=False)
+          (out/'receipt.json').write_text(json.dumps(report,indent=2))
+          print('SOCIAL_BUNDLE',json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PRIORITY_SOCIAL_BUNDLE_V2_${{ matrix.work }}
+          path: review/
+          retention-days: 30
