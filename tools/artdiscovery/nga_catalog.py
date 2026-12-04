@@ -33,7 +33,7 @@ def discover(objects,images,*,limit=60):
     selected={}
     for row in rows(images,{"depictstmsobjectid","uuid","iiifurl","openaccess","viewtype","maxpixels"}):
         ident=row["depictstmsobjectid"]
-        if ident not in works or ident in selected or row["openaccess"]!="1" or row["viewtype"].casefold()!="primary" or row["maxpixels"]!="0":
+        if ident not in works or ident in selected or row["openaccess"]!="1" or row["viewtype"].casefold()!="primary" or row["maxpixels"].strip() not in ("","0"):
             continue
         u=urlsplit(row["iiifurl"])
         if not UUID.fullmatch(row["uuid"]) or u.scheme!="https" or u.netloc!="api.nga.gov" or u.query or u.fragment or u.path.rstrip("/")!="/iiif/"+row["uuid"]:
@@ -41,7 +41,7 @@ def discover(objects,images,*,limit=60):
         title,artist,tags=works[ident]
         selected[ident]={"id":"nga:"+ident,"source":"NGA","title":title,"artist":artist,"tags":tags,
             "source_url":"https://www.nga.gov/artworks/"+ident,"image_url":row["iiifurl"].rstrip("/")+"/full/!1600,1600/0/default.jpg",
-            "reported_openaccess":1,"reported_maxpixels":0,"asset_kind":"iiif_derivative_candidate",
+            "reported_openaccess":1,"reported_maxpixels":int(row["maxpixels"]) if row["maxpixels"].strip() else None,"asset_kind":"iiif_derivative_candidate",
             "download_allowed":False,"rights_evidence":None}
         if len(selected)>=limit:
             break
