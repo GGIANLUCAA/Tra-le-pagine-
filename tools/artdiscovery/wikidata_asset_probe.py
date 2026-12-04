@@ -20,6 +20,7 @@ def probe(rows, resolve=commons_exact, download=fetch):
     resolved=list(resolve(list(selected)))
     eligible=[r for r in resolved if r.get("download_allowed") is True
         and r.get("rights_evidence") and r["title"].replace("_"," ") in selected]
+    metadata=[{"id":r["id"],"title":r["title"],"license":r.get("reported_license"),"license_url":r.get("reported_license_url"),"copyrighted":r.get("reported_copyrighted"),"restrictions":r.get("reported_restrictions"),"eligible":r.get("download_allowed") is True} for r in resolved]
     receipts=[]
     seen=set()
     for r in eligible:
@@ -49,7 +50,7 @@ def probe(rows, resolve=commons_exact, download=fetch):
         time.sleep(2)
     good=[r for r in receipts if r["status"]=="PREVIEW_VERIFIED"]
     return {"references":len(selected),"resolved":len(resolved),"rights_eligible":len(eligible),
-        "verified":len(good),"distinct":len({r["sha256"] for r in good}),"cloud_written":0,"receipts":receipts}
+        "verified":len(good),"distinct":len({r["sha256"] for r in good}),"cloud_written":0,"receipts":receipts,"rights_metadata":metadata}
 
 if __name__=="__main__":
     result=probe(discover("cat",1,10))
