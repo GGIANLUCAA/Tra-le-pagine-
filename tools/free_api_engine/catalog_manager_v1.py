@@ -7,6 +7,7 @@ unlimited access, accuracy for all inputs, or production/rights approval.
 """
 import argparse, csv, json, time, unittest, urllib.request, urllib.error, statistics, socket, ssl, io, re, struct
 import xml.etree.ElementTree as ET
+import hashlib
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -230,14 +231,32 @@ def validate_get(case,payload):
         return bool(case["checks"])
     except (KeyError,IndexError,TypeError,ValueError,AttributeError): return False
 
+def safe_xml(raw):
+    # Allow common XML encodings, but reject internal subsets and all entity
+    # declarations. External public/system DTD declarations are stripped,
+    # never retrieved. Decode explicitly before checking markup.
+    if raw.startswith((b"\xff\xfe",b"\xfe\xff")):
+        src=raw.decode("utf-16")
+    else:
+        enc=re.match(br'\s*<\?xml[^>]*encoding=["\']([^"\']+)["\']',raw[:256],re.I)
+        encoding=enc.group(1).decode("ascii").lower() if enc else "utf-8-sig"
+        allowed={"utf-8","utf-8-sig","ascii","us-ascii","windows-1251","windows-1252","iso-8859-1","iso-8859-15"}
+        if encoding not in allowed: raise ValueError("Unsupported XML encoding")
+        src=raw.decode(encoding)
+    if "<!ENTITY" in src.upper(): raise ValueError("XML entity declaration refused")
+    if "<!DOCTYPE" in src.upper():
+        # No internal subset, no arbitrary entity resolution.
+        pattern=r'<!DOCTYPE\s+[\w:.-]+(?:\s+(?:SYSTEM\s+["\'][^"\'<>\[\]]*["\']|PUBLIC\s+["\'][^"\'<>\[\]]*["\']\s+["\'][^"\'<>\[\]]*["\']))?\s*>'
+        src,n=re.subn(pattern,"",src,count=1,flags=re.I)
+        if n!=1 or "<!DOCTYPE" in src.upper(): raise ValueError("Unsafe DTD")
+    return ET.fromstring(src)
+
 def validate_raw(case,raw):
     fmt=case.get("format","json")
     if fmt=="json": return validate_get(case,json.loads(raw))
     if fmt=="xml":
-        # Parse only UTF-8/ASCII XML, reject declarations enabling entities.
-        src=raw.decode("utf-8-sig")
-        if "<!DOCTYPE" in src.upper() or "<!ENTITY" in src.upper(): return False
-        root=ET.fromstring(src)
+        try: root=safe_xml(raw)
+        except (ValueError,UnicodeError,ET.ParseError): return False
         for node in root.iter():
             if isinstance(node.tag,str): node.tag=node.tag.split("}")[-1]
         if root.tag not in case.get("roots",[]): return False
@@ -245,6 +264,7 @@ def validate_raw(case,raw):
             matches=root.findall(path)
             vals=["".join(n.itertext()).strip() for n in matches]
             if rule=="present": ok=bool(matches)
+            elif rule=="nonempty": ok=any(vals)
             elif rule=="eq": ok=any(v.casefold()==str(expected).casefold() for v in vals)
             elif rule=="contains": ok=any(str(expected).casefold() in v.casefold() for v in vals)
             else: ok=False
@@ -269,7 +289,7 @@ def run_get(case_id):
     c=GET_CASES[case_id]
     url=c["url"]
     start=time.monotonic()
-    out={"case_id":case_id,"request_url":url,"checked_at":datetime.now(timezone.utc).isoformat(),"status":"NETWORK_ERROR","http_status":None,"validation":"NOT_VALIDATED"}
+    out={"case_id":case_id,"request_url":url,"checked_at":datetime.now(timezone.utc).isoformat(),"status":"NETWORK_ERROR","http_status":None,"validation":"NOT_VALIDATED","response_format":c.get("format","json")}
     if c.get("reason"): out["retry_reason"]=c["reason"]
     try:
         p=urlsplit(url)
@@ -284,12 +304,18 @@ def run_get(case_id):
             raw=res.read(MAX_BYTES+1)
         if len(raw)>MAX_BYTES: out["status"]="OVERSIZED"
         else:
+            out["response_sha256"]=hashlib.sha256(raw).hexdigest()
             passed=out["http_status"]==200 and validate_raw(c,raw)
             out.update(status="DATA_OK" if passed else "SEMANTIC_MISMATCH",validation="EXPECTED_VALUE_OK" if passed else "SEMANTIC_MISMATCH")
         out["bytes"]=len(raw)
     except urllib.error.HTTPError as e:
         out.update(http_status=e.code,status={401:"AUTH_REQUIRED",403:"FORBIDDEN",429:"RATE_LIMITED"}.get(e.code,"HTTP_ERROR"),failure_class="HTTP_"+str(e.code))
         if e.headers and e.headers.get("Retry-After"): out["retry_after"]=e.headers["Retry-After"][:120]
+        if e.code in (301,302,303,307,308) and e.headers:
+            target=e.headers.get("Location","")
+            # Keep only safe redirect host/path metadata; never auto-follow.
+            q=urlsplit(target)
+            out["redirect_hint"]=(q.netloc+q.path)[:300]
     except (ValueError,TypeError,UnicodeDecodeError,ET.ParseError,csv.Error,struct.error):
         out.update(status="INVALID_RESPONSE",failure_class="INVALID_FORMAT_OR_REQUEST")
     except (OSError,TimeoutError) as e:
@@ -421,6 +447,9 @@ class Tests(unittest.TestCase):
         self.assertTrue(validate_raw(c,b'<OAI-PMH xmlns="urn:oai"><Identify><repositoryName>National Library</repositoryName></Identify></OAI-PMH>'))
         self.assertFalse(validate_raw(c,b'<OAI-PMH><error>not available</error></OAI-PMH>'))
         self.assertFalse(validate_raw(c,b'<!DOCTYPE OAI-PMH><OAI-PMH/>'))
+        self.assertTrue(validate_raw(c,b'<!DOCTYPE OAI-PMH SYSTEM "http://example.org/oai.dtd"><OAI-PMH><Identify><repositoryName>National Library</repositoryName></Identify></OAI-PMH>'))
+        self.assertFalse(validate_raw(c,b'<!DOCTYPE OAI-PMH [<!ENTITY x SYSTEM "file:///etc/passwd">]><OAI-PMH><Identify><repositoryName>&x;</repositoryName></Identify></OAI-PMH>'))
+        self.assertEqual(safe_xml(b'<?xml version="1.0" encoding="windows-1251"?><x>\xc0</x>').text,"А")
     def test_csv_content(self):
         c={"format":"csv","checks":[["date","eq","2025-01-01"],["value","present",None]]}
         self.assertTrue(validate_raw(c,b'date,value\n2025-01-01,3\n'))
