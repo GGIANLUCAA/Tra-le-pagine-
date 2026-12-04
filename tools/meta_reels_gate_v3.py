@@ -7,6 +7,7 @@ A PASS grants only the next phase; it is not evidence that a write occurred.
 from datetime import datetime
 import re
 import math
+from tools.meta_reels_prescan_policy_v3 import quarantined_music
 
 PAGE = "1510949542095441"
 SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -62,7 +63,7 @@ def manifest_gate(m, now):
         if m.get("credits_verified") is not True: e.append("CREDITS_HOLD")
         # Active precautionary quarantine: an otherwise valid license is not clearance.
         # Check public credits in addition to the required independent rights dossier.
-        if re.search(r"mac[\s\W_]*leod|incompetech|\bUSUAN(?:1100859|1500027|1700033|1100235|1100748|1100238)\b",caption,re.I):
+        if quarantined_music(caption, m.get("music_title"), m.get("music_composer"), m.get("music_source"), m.get("music_isrc")):
             e.append("QUARANTINED_MUSIC_HOLD")
     try:
         if timestamp(m["scheduled_at"])-timestamp(now)<900: e.append("SLOT_TOO_CLOSE")
