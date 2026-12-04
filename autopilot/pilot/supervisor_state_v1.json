@@ -644,8 +644,8 @@
   },
   "publication_reconciliation_20261203": {
     "scope": "Technical checkpoint, no new release permission",
-    "observed_utc": "2026-12-03T15:00:30.977Z",
-    "published_count_native": 13,
+    "observed_utc": "2026-12-04T08:31:55.880Z",
+    "published_count_native": 15,
     "native_calendar_run": 47034558847,
     "post_audit_predue_run": 47035793053,
     "exact_kits_verified": 3,
@@ -769,34 +769,33 @@
         },
         "native_published": true,
         "post_audit": {
-          "run": 47192741788,
-          "job": 144562404204,
-          "artifact": 15767967222,
-          "commit": "2de2ad1eb6d59d830ed367bad69736deb3d967ea",
-          "kit_verified": true,
-          "ledger_state_observed": "SCHEDULE_CONFIRMED",
-          "native_published": true,
+          "run": 47224709643,
+          "job": 144675851872,
           "copyright_no_match": true,
           "title_matches": true,
           "caption_matches": true,
           "cover_visual_match": true,
           "privacy": "EVERYONE",
-          "native_duration": 43.904,
+          "master": {
+            "width": 720,
+            "height": 1280,
+            "duration": 43.904,
+            "lufs": -14.02,
+            "peak": -2.2
+          },
           "served": {
-            "full_decode": true,
-            "audio_present": true,
+            "width": 720,
+            "height": 1280,
+            "duration": 43.924042,
             "lufs": -14.18,
             "peak": -2.3,
-            "lra": 2.6,
-            "opening_quiet_seconds": 0,
-            "longest_quiet_seconds": 0
+            "full_decode": true,
+            "audio_present": true
           },
-          "matching_public_posts": 1,
+          "audio_review_needed": false,
           "human_playback_verified": false,
           "territory_verified": false,
-          "monetization_verified": false,
-          "recommendation_eligibility_verified": false,
-          "new_meta_writes": 0
+          "monetization_verified": false
         }
       },
       {
@@ -807,19 +806,26 @@
         "release_run": 47038322655,
         "release_job": 144020040050,
         "sha256": "249c92861b2f3820de1526a6ba9d8d96d9f7f9f502ddfd4534a13ff976559918",
-        "state": "SCHEDULE_CONFIRMED_NATIVE_RECEIPT_VERIFIED",
+        "state": "PUBLISHED_LIVE_ACCOUNT_READBACK_MEDIA_AUDIT_PENDING",
         "evidence_comment": 7368217781,
         "native_calendar_verified": true,
         "cover_sha256": "3aa51d23c06f5835ba5a294a350ecfc5afa8ce32f9e023b589e11c32e6e6c979",
-        "manifest_digest": "6823d8f97b38c50a26347dfcc22f14d09707b39987311fa2585d013dd735f6b2"
+        "manifest_digest": "6823d8f97b38c50a26347dfcc22f14d09707b39987311fa2585d013dd735f6b2",
+        "published_at": "2026-12-04T08:00:03Z",
+        "permalink": "https://www.facebook.com/reel/1370651658392983/",
+        "post_audit_request": {
+          "branch": "audit/breton-served-readonly-20261204",
+          "commit": "76e385ac4a0f3e7c9488168eea3bcc8658b188a2",
+          "state": "PUSH_CONFIRMED_RUN_NOT_YET_OBSERVED"
+        }
       }
     ],
-    "action": "Three Dec 3 native technical post-audits complete. No reupload or repeat; Monet actual listening remains HOLD. Breton post-slot only; Bresdin ledger reconciliation pending.",
+    "action": "No reupload. Observe exact Breton audit push once; no duplicate workflow. Empty approved queue, next candidate Vibert still editorial HOLD.",
     "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified.",
     "last_cycle_note": "Three completed native post-audits reconciled into original receipt; no new native inventory query.",
-    "published_count_source": "Zernio live account posts, Couture and Monet additionally official native audit receipts",
+    "published_count_source": "Zernio live account posts, first three new items additionally native audits",
     "scheduled_count_native_as_of_last_full_inventory": 3,
-    "future_schedule_receipts": 1
+    "future_schedule_receipts": 0
   },
   "insights_followup_20261203": {
     "scope": "Technical checkpoint, no private metric values committed",
@@ -855,6 +861,11 @@
       "unique_impressions_unavailable": 3,
       "storage": "Dedicated token still unverified; no private metric values committed",
       "next": "Do not infer completion or reach from plays; validate structured retention schema privately before using it."
+    },
+    "latest_runtime": {
+      "run": 47280020518,
+      "job": 144863050051,
+      "state": "DEDICATED_D1_TOKEN_MISSING"
     }
   },
   "next_editorial_candidates_20261203": {
@@ -1640,5 +1651,11 @@
     "limitations": "Simulated DOM not actual mobile or extraction throughput; exact-head CI success; no new deployment or asset review. HTTPS checks refer to existing preview, not patched UI deployment.",
     "next": "Review isolated preview update retaining existing modules/bindings and rollback; still require actual mobile UX and matched extraction throughput before promotion.",
     "regression_ci_job": 144832914682
+  },
+  "periodic_publication_observation_20261204": {
+    "run": 47292954606,
+    "job": 144905512577,
+    "state": "PERIODIC_READY_EMPTY_APPROVED_QUEUE",
+    "release_eligible_count": 0
   }
 }
