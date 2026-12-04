@@ -1,0 +1,24 @@
+name: Free API Engine V1 checks
+on:
+  pull_request:
+    paths:
+      - 'tools/free_api_engine/**'
+      - '.github/workflows/free-api-engine-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline tests
+        run: python3 tools/free_api_engine/engine.py --self-test
+      - name: Bounded keyless live pilot
+        run: python3 tools/free_api_engine/engine.py --probe artic met crossref europe_pmc pypi worldbank --out free-api-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FREE_API_ENGINE_V1_REPORT
+          path: free-api-report.json
+          retention-days: 7
