@@ -1,0 +1,37 @@
+name: Free API Engine - reusable operation pilot
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-operation-pilot-v1.yml']
+permissions:
+  contents: read
+jobs:
+  operations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.run_attempt == 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/free_api_engine/keyless_operations.py --self-test
+      - name: Live parameterized queries with no credentials
+        run: |
+          python - <<'PY'
+          import sys,json,time,pathlib
+          sys.path.insert(0,'tools/free_api_engine')
+          from keyless_operations import execute
+          queries=[('art.search','Sorolla'),('research.crossref','renewable energy'),('software.pypi','pillow'),('economy.population','ITA'),('currency.ecb','USD'),('calendar.holidays','2027/IT')]
+          result=[]
+          for operation,value in queries:
+              report=execute(operation,value,2)
+              result.append(report)
+              print('OPERATION_RESULT',json.dumps({k:v for k,v in report.items() if k!='data'}),flush=True)
+              time.sleep(2)
+          pathlib.Path('operations-report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KEYLESS_OPERATIONS_REPORT
+          path: operations-report.json
+          retention-days: 7
