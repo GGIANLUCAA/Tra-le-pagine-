@@ -191,6 +191,15 @@
       "attempts": "Run 47192741788 completed; exact kit, native identity and served media verified; existing ledger SQL write-ahead receipt + CAS via authorized Cloudflare connector, readback PASS",
       "evidence": "commit 2de2ad1eb6d59d830ed367bad69736deb3d967ea; job 144562404204; artifact 15767967222; 1 matching public post; served -14.18 LUFS/-2.30 dBTP; ledger observed SCHEDULE_CONFIRMED; current authorized D1 SELECT confirms exact matching native IDs, SCHEDULE_CONFIRMED revision 11, no QA receipt at revision >=11 and no page lock.; D1 revision 11→12, exact private manifest digest/fingerprint/slot/IDs verified, original job 144562404204 audit proof reused, sanitized gate PASS with four pending warnings, QA receipt and transition event readback PASS.",
       "next": "No repeat transition or audit; human playback, territory, monetization and recommendation eligibility remain unverified. Collect due Insights only with authorized storage."
+    },
+    "post_slot_gijsbrechts": {
+      "priority": 1,
+      "owner": "native coordinator",
+      "dependency": "actual served audio listening",
+      "state": "NATIVE_TECHNICAL_AUDIT_COMPLETE_AUDIO_REVIEW_PENDING",
+      "attempts": "Existing push-triggered audit retrieved; no rerun",
+      "evidence": "commit f1707b64a4cb9fccc998db0fe5bd8aae3499d5f3; run 47383688587; job 145218237914; artifact 15867020259; public identity, title, caption, cover, unique post and copyright NO_MATCH verified; served full decode and audio present; audio_review_needed=true",
+      "next": "Actual served audio listening only; no reupload or repeat audit."
     }
   },
   "policy": {
