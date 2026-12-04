@@ -192,5 +192,387 @@
     "validation": "EXPECTED_VALUE_OK",
     "bytes": 447,
     "elapsed_ms": 557
+  },
+  {
+    "case_id": "brasilapi_cep_v2",
+    "request_url": "https://brasilapi.com.br/api/cep/v1/01001000",
+    "checked_at": "2026-12-04T15:15:29.362165+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 404,
+    "validation": "NOT_VALIDATED",
+    "retry_reason": "Retry using documented v1 instead of failed v2",
+    "failure_class": "HTTP_404",
+    "elapsed_ms": 1274
+  },
+  {
+    "case_id": "viacep_cep_v1",
+    "request_url": "https://viacep.com.br/ws/01001000/json/",
+    "checked_at": "2026-12-04T15:15:29.362899+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 290,
+    "elapsed_ms": 580
+  },
+  {
+    "case_id": "opencep_cep_v1",
+    "request_url": "https://opencep.com/v1/01001000",
+    "checked_at": "2026-12-04T15:15:29.363307+00:00",
+    "status": "FORBIDDEN",
+    "http_status": 403,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_403",
+    "elapsed_ms": 1465
+  },
+  {
+    "case_id": "color_api_teal_v3",
+    "request_url": "https://www.thecolorapi.com/id?hex=008080",
+    "checked_at": "2026-12-04T15:15:29.363712+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 974,
+    "elapsed_ms": 335
+  },
+  {
+    "case_id": "color_api_blue_v3",
+    "request_url": "https://www.thecolorapi.com/id?hex=0000ff",
+    "checked_at": "2026-12-04T15:15:31.698336+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 882,
+    "elapsed_ms": 245
+  },
+  {
+    "case_id": "color_pizza_teal_v3",
+    "request_url": "https://api.color.pizza/v1/?values=008080",
+    "checked_at": "2026-12-04T15:15:29.943426+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 437,
+    "elapsed_ms": 980
+  },
+  {
+    "case_id": "color_pizza_blue_v3",
+    "request_url": "https://api.color.pizza/v1/?values=0000ff",
+    "checked_at": "2026-12-04T15:15:32.923528+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 427,
+    "elapsed_ms": 538
+  },
+  {
+    "case_id": "france_company_v1",
+    "request_url": "https://recherche-entreprises.api.gouv.fr/search?q=552081317&per_page=1",
+    "checked_at": "2026-12-04T15:15:30.636383+00:00",
+    "status": "RATE_LIMITED",
+    "http_status": 429,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_429",
+    "retry_after": "4",
+    "elapsed_ms": 846
+  },
+  {
+    "case_id": "norway_company_v1",
+    "request_url": "https://data.brreg.no/enhetsregisteret/api/enheter/923609016",
+    "checked_at": "2026-12-04T15:15:30.828400+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 3050,
+    "elapsed_ms": 761
+  },
+  {
+    "case_id": "opentopo_denver_v1",
+    "request_url": "https://api.opentopodata.org/v1/srtm90m?locations=39.7471,-104.9963",
+    "checked_at": "2026-12-04T15:15:31.482708+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 185,
+    "elapsed_ms": 272
+  },
+  {
+    "case_id": "openelevation_denver_v2",
+    "request_url": "https://api.open-elevation.com/api/v1/lookup?locations=39.7471,-104.9963",
+    "checked_at": "2026-12-04T15:15:31.589013+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 80,
+    "elapsed_ms": 558
+  },
+  {
+    "case_id": "france_commune_v1",
+    "request_url": "https://geo.api.gouv.fr/communes/75056?fields=nom,code,population",
+    "checked_at": "2026-12-04T15:15:31.754699+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 51,
+    "elapsed_ms": 769
+  },
+  {
+    "case_id": "chamber_brazil_v1",
+    "request_url": "https://dadosabertos.camara.leg.br/api/v2/partidos?itens=1",
+    "checked_at": "2026-12-04T15:15:31.943742+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 13661
+  },
+  {
+    "case_id": "ol_isbn_v2",
+    "request_url": "https://openlibrary.org/isbn/9780140328721.json",
+    "checked_at": "2026-12-04T15:15:32.147236+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 302,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_302",
+    "elapsed_ms": 185
+  },
+  {
+    "case_id": "googlebooks_isbn_v1",
+    "request_url": "https://www.googleapis.com/books/v1/volumes?q=isbn:9780140328721&maxResults=1",
+    "checked_at": "2026-12-04T15:15:32.332226+00:00",
+    "status": "RATE_LIMITED",
+    "http_status": 429,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_429",
+    "elapsed_ms": 65
+  },
+  {
+    "case_id": "wikimedia_commons_file_v1",
+    "request_url": "https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AMona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg&prop=imageinfo&iiprop=url&format=json&formatversion=2",
+    "checked_at": "2026-12-04T15:15:32.397223+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 810,
+    "elapsed_ms": 162
+  },
+  {
+    "case_id": "itunes_podcast_v1",
+    "request_url": "https://itunes.apple.com/search?term=history&entity=podcast&limit=1",
+    "checked_at": "2026-12-04T15:15:32.523752+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1702,
+    "elapsed_ms": 548
+  },
+  {
+    "case_id": "listenbrainz_stats_v1",
+    "request_url": "https://api.listenbrainz.org/1/stats/sitewide/artists?range=week&count=1",
+    "checked_at": "2026-12-04T15:15:32.559407+00:00",
+    "status": "INVALID_RESPONSE",
+    "http_status": 200,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "INVALID_JSON_OR_REQUEST",
+    "elapsed_ms": 638
+  },
+  {
+    "case_id": "songsterr_search_v1",
+    "request_url": "https://www.songsterr.com/api/songs?pattern=beethoven",
+    "checked_at": "2026-12-04T15:15:33.071450+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 7194,
+    "elapsed_ms": 299
+  },
+  {
+    "case_id": "isro_centres_v1",
+    "request_url": "https://isro.vercel.app/api/centres",
+    "checked_at": "2026-12-04T15:15:33.197116+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 4042,
+    "elapsed_ms": 646
+  },
+  {
+    "case_id": "inspirehep_v1",
+    "request_url": "https://inspirehep.net/api/literature?q=Einstein&size=1",
+    "checked_at": "2026-12-04T15:15:33.370320+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 21940,
+    "elapsed_ms": 691
+  },
+  {
+    "case_id": "uniprot_v1",
+    "request_url": "https://rest.uniprot.org/uniprotkb/P69905.json",
+    "checked_at": "2026-12-04T15:15:33.461146+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 241776,
+    "elapsed_ms": 1131
+  },
+  {
+    "case_id": "europepmc_retry_v2",
+    "request_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12345678&format=json&pageSize=1",
+    "checked_at": "2026-12-04T15:15:33.843585+00:00",
+    "status": "NETWORK_ERROR",
+    "http_status": null,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "TIMEOUT",
+    "elapsed_ms": 13067
+  },
+  {
+    "case_id": "pubchem_v1",
+    "request_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/property/MolecularFormula,MolecularWeight/JSON",
+    "checked_at": "2026-12-04T15:15:34.061087+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 166,
+    "elapsed_ms": 257
+  },
+  {
+    "case_id": "nager_v4_v1",
+    "request_url": "https://nagerholidays.com/api/v4/Holidays/IT/2027",
+    "checked_at": "2026-12-04T15:15:34.317724+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1959,
+    "elapsed_ms": 110
+  },
+  {
+    "case_id": "open_holidays_retry_v2",
+    "request_url": "https://openholidaysapi.org/Countries?languageIsoCode=EN",
+    "checked_at": "2026-12-04T15:15:34.427546+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 3262,
+    "elapsed_ms": 681
+  },
+  {
+    "case_id": "open_meteo_archive_v1",
+    "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=41.9&longitude=12.5&start_date=2024-01-01&end_date=2024-01-01&daily=temperature_2m_max&timezone=Europe%2FRome",
+    "checked_at": "2026-12-04T15:15:34.592365+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 304,
+    "elapsed_ms": 628
+  },
+  {
+    "case_id": "launch_library_v1",
+    "request_url": "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=1",
+    "checked_at": "2026-12-04T15:15:35.108435+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 9336,
+    "elapsed_ms": 1612
+  },
+  {
+    "case_id": "spaceflight_news_v1",
+    "request_url": "https://api.spaceflightnewsapi.net/v4/articles/?limit=1",
+    "checked_at": "2026-12-04T15:15:35.220462+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1208,
+    "elapsed_ms": 731
+  },
+  {
+    "case_id": "digitalocean_status_v1",
+    "request_url": "https://status.digitalocean.com/api/v2/status.json",
+    "checked_at": "2026-12-04T15:15:35.951344+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 223,
+    "elapsed_ms": 80
+  },
+  {
+    "case_id": "codeberg_public_v1",
+    "request_url": "https://codeberg.org/api/v1/repos/forgejo/forgejo",
+    "checked_at": "2026-12-04T15:15:36.031322+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 2664,
+    "elapsed_ms": 609
+  },
+  {
+    "case_id": "jsdelivr_versions_v1",
+    "request_url": "https://data.jsdelivr.com/v1/package/npm/jquery",
+    "checked_at": "2026-12-04T15:15:36.640030+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 936,
+    "elapsed_ms": 714
+  },
+  {
+    "case_id": "openvsx_v1",
+    "request_url": "https://open-vsx.org/api/redhat/java/latest",
+    "checked_at": "2026-12-04T15:15:36.720493+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 10945,
+    "elapsed_ms": 291
+  },
+  {
+    "case_id": "nuget_v1",
+    "request_url": "https://api.nuget.org/v3-flatcontainer/newtonsoft.json/index.json",
+    "checked_at": "2026-12-04T15:15:37.012018+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 1462,
+    "elapsed_ms": 83
+  },
+  {
+    "case_id": "hexpm_v1",
+    "request_url": "https://hex.pm/api/packages/phoenix",
+    "checked_at": "2026-12-04T15:15:37.095348+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 40688,
+    "elapsed_ms": 144
+  },
+  {
+    "case_id": "frankfurter_history_v1",
+    "request_url": "https://api.frankfurter.dev/v1/2025-01-02?base=EUR&symbols=USD",
+    "checked_at": "2026-12-04T15:15:37.239175+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 70,
+    "elapsed_ms": 456
+  },
+  {
+    "case_id": "us_treasury_v1",
+    "request_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date,tot_pub_debt_out_amt&page%5Bsize%5D=1&sort=-record_date",
+    "checked_at": "2026-12-04T15:15:37.354235+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "bytes": 587,
+    "elapsed_ms": 224
+  },
+  {
+    "case_id": "census_v1",
+    "request_url": "https://api.census.gov/data/2020/dec/pl?get=NAME,P1_001N&for=state:06",
+    "checked_at": "2026-12-04T15:15:37.578305+00:00",
+    "status": "HTTP_ERROR",
+    "http_status": 302,
+    "validation": "NOT_VALIDATED",
+    "failure_class": "HTTP_302",
+    "elapsed_ms": 298
   }
 ]
