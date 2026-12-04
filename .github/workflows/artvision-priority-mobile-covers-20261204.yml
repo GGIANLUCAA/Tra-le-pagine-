@@ -1,0 +1,82 @@
+name: ArtVision | mobile cover private improvement
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-priority-mobile-covers-20261204.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  covers:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        work: [gijsbrechts-cinema, gijsbrechts-critico, vonmax-cinema, vonmax-critico]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK: ${{ matrix.work }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          gh run download 47322410206 --name "PRIORITY_SOCIAL_BUNDLE_$WORK" --dir source
+          python3 -m pip install --quiet pillow
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw,ImageFont,ImageOps
+          import os,json,hashlib
+          from pathlib import Path
+          work=os.environ['WORK'];out=Path('review')
+          s=next(x for x in json.loads(Path('queue/artvision-priority-social-final-draft-20261204.json').read_text())['items'] if x['work']==work)
+          p=Path('source/cover.jpg')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert sha(p)==s['cover'],'SOURCE_COVER'
+          im=Image.open(p).convert('RGB');assert im.size==(1080,1920),'SOURCE_DIMENSIONS'
+          # Use only the already verified authentic artwork rectangle within the existing cover.
+          # Crop boundaries were selected from the actual mobile preview inspected on 04/12.
+          specs={
+            'gijsbrechts-cinema':((20,570,1060,1360),['THE REVERSE OF A','FRAMED PAINTING'],'CORNELIUS NORBERTUS GIJSBRECHTS','1668–1672'),
+            'gijsbrechts-critico':((36,250,1044,1000),['THE REVERSE OF A','FRAMED PAINTING'],'CORNELIUS NORBERTUS GIJSBRECHTS','1668–1672'),
+            'vonmax-cinema':((72,608,1008,1330),['MONKEYS AS','JUDGES OF ART'],'GABRIEL VON MAX','1889'),
+            'vonmax-critico':((44,250,1036,1016),['MONKEYS AS','JUDGES OF ART'],'GABRIEL VON MAX','1889')
+          }
+          crop,lines,artist,year=specs[work]
+          art=im.crop(crop)
+          # Full artwork crop, no AI alterations; preserve its native aspect.
+          bg=Image.new('RGB',(1080,1920),(17,20,28));d=ImageDraw.Draw(bg)
+          fonts=Path('/usr/share/fonts/truetype/dejavu')
+          def font(name,size):return ImageFont.truetype(str(fonts/name),size)
+          def fit(text,name,start,maxwidth):
+              for sz in range(start,25,-1):
+                  f=font(name,sz)
+                  if d.textlength(text,font=f)<=maxwidth:return f
+              raise ValueError('TEXT_TOO_LONG')
+          gold=(201,177,125);white=(245,239,222)
+          label='CRITICO D’ARTE' if s['format']=='critico' else 'CINEMA'
+          d.text((540,375),label,font=font('DejaVuSans.ttf',35),fill=gold,anchor='mm')
+          art=ImageOps.contain(art,(960,750),Image.Resampling.LANCZOS)
+          x=(1080-art.width)//2;y=420+(750-art.height)//2
+          bg.paste(art,(x,y));d.rectangle((x-2,y-2,x+art.width+1,y+art.height+1),outline=gold,width=2)
+          for i,line in enumerate(lines):
+              f=fit(line,'DejaVuSerif.ttf',66,940)
+              d.text((540,1235+i*84),line,font=f,fill=white,anchor='mm')
+          d.text((540,1435),artist,font=fit(artist,'DejaVuSans.ttf',38,925),fill=white,anchor='mm')
+          d.text((540,1515),year,font=font('DejaVuSerif.ttf',40),fill=gold,anchor='mm')
+          d.line((300,1568,780,1568),fill=gold,width=2)
+          target=out/'cover-mobile-review.jpg';bg.save(target,quality=95,subsampling=0)
+          bg.resize((360,640),Image.Resampling.LANCZOS).save(out/'preview-360.jpg',quality=95)
+          rec={'work':work,'old_cover_sha256':s['cover'],'new_cover_sha256':sha(target),'export_sha256':s['sha'],'artwork_derived_only_from_existing_cover':True,'year_added':year,'state':'PRIVATE_VISUAL_REVIEW_REQUIRED','meta_writes':0,'release_eligible':False}
+          (out/'receipt.json').write_text(json.dumps(rec,indent=2))
+          print('MOBILE_COVER',json.dumps(rec),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PRIORITY_MOBILE_COVER_${{ matrix.work }}
+          path: review/
+          retention-days: 30
