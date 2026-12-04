@@ -1,16 +1,16 @@
 {
-  "run_id": 47363197978,
-  "job_id": 145145932880,
-  "artifact_id": 15855107412,
+  "run_id": 47364111043,
+  "job_id": 145149145064,
+  "artifact_id": 15855163157,
   "offline_tests_passed": 19,
   "summary": {
-    "test_records": 171,
+    "test_records": 262,
     "states": {
-      "SAMPLE_OK": 118,
-      "ENDPOINT_REVIEW": 8,
-      "CONNECTIVITY_REVIEW": 12,
+      "SAMPLE_OK": 198,
+      "CONNECTIVITY_REVIEW": 15,
       "ACCESS_HOLD": 4,
-      "RESPONSE_REVIEW": 4,
+      "ENDPOINT_REVIEW": 11,
+      "RESPONSE_REVIEW": 9,
       "PARAMETERIZED_OK": 21,
       "SUSPENDED_REMOTE": 1,
       "METADATA_ONLY": 1,
@@ -18,18 +18,19 @@
     },
     "directory_pointers": 1637,
     "directory_pointer_states": {
-      "DISCOVERED_UNVERIFIED": 1551,
-      "HAS_MATCHING_TEST_RECORD": 86
+      "DISCOVERED_UNVERIFIED": 1533,
+      "HAS_MATCHING_TEST_RECORD": 104
     },
-    "case_results": 67,
+    "case_results": 164,
     "pending_reviewed_cases": 0,
     "new_case_states": {
-      "DATA_OK": 57,
-      "HTTP_ERROR": 4,
+      "DATA_OK": 139,
+      "HTTP_ERROR": 9,
       "FORBIDDEN": 1,
       "RATE_LIMITED": 2,
-      "NETWORK_ERROR": 2,
-      "INVALID_RESPONSE": 1
+      "NETWORK_ERROR": 7,
+      "INVALID_RESPONSE": 2,
+      "SEMANTIC_MISMATCH": 4
     }
   },
   "limitations": "Operation-level records overlap by provider. Sample success does not prove reliability or unrestricted use. Raw discovered URLs are not automatically tested."
