@@ -45,7 +45,8 @@ def main():
         except BlockingIOError:
             parser.exit(75, "An ArtDiscovery cycle is already running for this state directory.\n")
         run("archive_v2.py", "--db", db, "--out", report, "--preview-dir", previews,
-            "--max-images", args.max_images, "--vision", "--resume")
+            "--max-images", args.max_images, "--vision", "--resume",
+            *(("--nga-cache",state / "nga-catalog") if (state / "nga-catalog" / "objects.csv").is_file() and (state / "nga-catalog" / "published_images.csv").is_file() else ()))
         report_data = json.loads(report.read_text(encoding="utf-8"))
         reviews_path = state / "reviews.json"
         reviews = json.loads(reviews_path.read_text(encoding="utf-8")) if reviews_path.exists() else {}
