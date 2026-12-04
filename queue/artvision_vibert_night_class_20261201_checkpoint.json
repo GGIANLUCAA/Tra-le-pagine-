@@ -49,11 +49,11 @@
     "artifact_expires_at": "2026-12-08T05:20:19Z",
     "artifact_crc_pass": true
   },
-  "next_gate": "FINAL_EDITORIAL_MANIFEST_AND_NATIVE_CALENDAR_BEFORE_SCHEDULE",
+  "next_gate": "CONTINUOUS_VISUAL_REVIEW_AND_FINAL_MANIFEST_BEFORE_ONE_SCHEDULE",
   "release_blockers": [
-    "V2 actual full listening and continuous visual review",
-    "private persistent archive and exact export Meta native copyright scan",
-    "release gate, calendar, publication and site readback"
+    "V2 continuous visual review evidence; owner listening approval recorded separately in issue #401",
+    "final release manifest and refreshed native calendar/duplicate checks before scheduling",
+    "post-publication and site readback"
   ],
   "source_preflight": {
     "status": "PASS_EXACT_MUSEUM_IDENTITY_CC0",
@@ -209,6 +209,23 @@
       "copyright_complete": true,
       "matches_found": false,
       "scheduled": false
+    },
+    "final_preflight": {
+      "run_id": 47152919298,
+      "job_id": 144418994246,
+      "phase": "PREFLIGHT_COMPLETE_EDITORIAL_HOLD",
+      "master_verified": true,
+      "cover_verified": true,
+      "caption_verified": true,
+      "scan_verified": true,
+      "owner_listening": "APPROVAL_RECORDED_ISSUE_401",
+      "continuous_visual_review_verified": false,
+      "native_inventory_observed_at": "2026-12-03T16:38:53Z",
+      "native_duplicate_matches": 0,
+      "unidentified": 0,
+      "page_locks": 0,
+      "pending_jobs": 0,
+      "meta_writes": 0
     }
   }
 }
