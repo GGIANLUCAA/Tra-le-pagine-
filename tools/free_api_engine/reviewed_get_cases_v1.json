@@ -11265,6 +11265,192 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "getty_iiif_batch18_v2",
+      "record_id": "sample:getty_iiif",
+      "category": "art",
+      "url": "https://media.getty.edu/iiif/manifest/53be857e-41e8-4198-b45d-2e0f52d3051b",
+      "docs": "https://data.getty.edu/museum/collection/docs/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "Manifest"
+        ],
+        [
+          "id",
+          "contains",
+          "53be857e-41e8-4198-b45d-2e0f52d3051b"
+        ],
+        [
+          "label.en.0",
+          "eq",
+          "Irises"
+        ],
+        [
+          "items.0.items.0.items.0.body.type",
+          "eq",
+          "Image"
+        ],
+        [
+          "items.0.items.0.items.0.body.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "retry_reason": "Observed official manifest uses IIIF Presentation v3 id/type/items and language-map label; retain original batch17 failure."
+    },
+    {
+      "case_id": "whitney_artist_batch18",
+      "record_id": "sample:whitney_artist",
+      "category": "art",
+      "url": "https://whitney.org/api/artists/962",
+      "docs": "https://whitney.org/about/website/api",
+      "checks": [
+        [
+          "data.id",
+          "eq",
+          "962"
+        ],
+        [
+          "data.type",
+          "eq",
+          "artist"
+        ],
+        [
+          "data.attributes.display_name",
+          "contains",
+          "O'Keeffe"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "whitney_moon_batch18",
+      "record_id": "sample:whitney_moon",
+      "category": "art",
+      "url": "https://whitney.org/api/artworks?q%5Btitle_cont%5D=moon&q%5Bclassification_eq%5D=Paintings",
+      "docs": "https://whitney.org/about/website/api",
+      "checks": [
+        [
+          "data.0.type",
+          "present",
+          null
+        ],
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "yale_lux_estimate_batch18",
+      "record_id": "sample:yale_lux_estimate",
+      "category": "art",
+      "url": "https://lux.collections.yale.edu/api/search-estimate/item?q=%7B%22text%22%3A%22painting%22%7D",
+      "docs": "https://apis.io/apis/yale/yale-search-api/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "OrderedCollection"
+        ],
+        [
+          "totalItems",
+          "present",
+          null
+        ],
+        [
+          "first.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "plumb_python_batch18",
+      "record_id": "sample:plumb_python",
+      "category": "web",
+      "url": "https://plumbsearch.org/search?q=python&format=json",
+      "docs": "https://plumbsearch.org/",
+      "checks": [
+        [
+          "results.0.url",
+          "present",
+          null
+        ],
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "getty_activity_batch18",
+      "record_id": "sample:getty_activity",
+      "category": "art",
+      "url": "https://data.getty.edu/museum/collection/activity-stream/page/1",
+      "docs": "https://data.getty.edu/museum/collection/docs/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "OrderedCollectionPage"
+        ],
+        [
+          "orderedItems.0.type",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "loc_historical_film_batch18",
+      "record_id": "sample:loc_historical_film",
+      "category": "archive",
+      "url": "https://www.loc.gov/film-and-videos/?q=painting&fo=json&c=2",
+      "docs": "https://www.loc.gov/apis/json-and-yaml/",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "met_sorolla_paginated_batch18",
+      "record_id": "sample:met_sorolla_paginated",
+      "category": "art",
+      "url": "https://collectionapi.metmuseum.org/public/collection/v1.1/search?q=Sorolla&hasImages=true&artistOrCulture=true&limit=5",
+      "docs": "https://metmuseum.github.io/",
+      "checks": [
+        [
+          "objectIDs.0",
+          "present",
+          null
+        ],
+        [
+          "total",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
