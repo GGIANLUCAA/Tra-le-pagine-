@@ -653,7 +653,7 @@
   },
   "publication_reconciliation_20261203": {
     "scope": "Technical checkpoint, no new release permission",
-    "observed_utc": "2026-12-04T18:50:15.763Z",
+    "observed_utc": "2026-12-04T18:52:34.016Z",
     "published_count_native": 16,
     "native_calendar_run": 47034558847,
     "post_audit_predue_run": 47035793053,
@@ -865,12 +865,12 @@
         }
       }
     ],
-    "action": "No reupload. All four due releases measured. Monet and Breton post-transcode peak review only; no proven clipping. Vibert final editorial gate remains.",
+    "action": "Do not resubmit Gijsbrechts or Von Max. Existing Von Max native calendar receipt for 20:30 CET; audit once after due. No new schedule approval implied.",
     "limitations": "Zernio not authoritative for native scheduled posts. No new Meta writes. Four separate recovered films HOLD; same-day Dec 2 authorization expired. Dedicated Insights storage permission still unverified.",
     "last_cycle_note": "Gijsbrechts release actual public at 17:30 CET; separate 20:30 attempt blocked before coordinator. No new submission.",
     "published_count_source": "Zernio live account posts; Gijsbrechts native audit independently verified",
     "scheduled_count_native_as_of_last_full_inventory": 3,
-    "future_schedule_receipts": 0
+    "future_schedule_receipts": 1
   },
   "insights_followup_20261203": {
     "scope": "Technical checkpoint, no private metric values committed",
@@ -1776,7 +1776,7 @@
     }
   },
   "repaired_cinema_reserve_20261204": {
-    "state": "ONE_PUBLISHED_ONE_PRIVATE_REVIEW",
+    "state": "ONE_PUBLISHED_ONE_SCHEDULE_CONFIRMED",
     "repair_run": 47318674380,
     "items": [
       {
@@ -1813,13 +1813,31 @@
         "scan_artifact": 15850391792,
         "scan": "PRIVATE_SCAN_NO_MATCH",
         "music": "Reflections — Alexander Nakarada CC BY 4.0",
-        "remaining": "Retrieve existing exact repair artifact for editorial review, verify replacement audio, cover, caption, final manifest and authorization; no duplicate scan."
+        "remaining": "No new upload, no new cover change. Read back publication after scheduled slot, exact served media and actual release cover. Assistant sampled 16 frames only; no independent full listening.",
+        "state": "SCHEDULE_CONFIRMED_EXISTING_NATIVE_RECEIPT",
+        "scheduled_at": "2026-12-04T20:30:00+01:00",
+        "release_run": 47362235999,
+        "release_job": 145142573243,
+        "native_calendar_verified": true,
+        "video_id": "1673915677474560",
+        "post_id": "1510949542095441_122109725397557976",
+        "manifest_digest": "9b13ac1040a480682adc325d9ed2285e60184e7f12656e792d3ae2473b044fde",
+        "local_exact_sha_verified": true,
+        "local_full_decode": true,
+        "visual_samples": 16,
+        "duration": 47,
+        "resolution": "1080x1920",
+        "local_review_cover_sha256": "939254b436171034a413536964e0f56b6ff3f6525ea87c23570a9dd254ff27c4",
+        "local_review_caption_sha256": "18df811a1feb49cffa032ff8767327d43ed1929ee4303f578471185c80ee7d40",
+        "local_review_kit_sha256": "ae7cf55ddaf3a50512654dda9d62b11eedc90cb7808bc546ff9ee48cc5a17930",
+        "local_review_kit_bytes": 151469181,
+        "local_kit_is_private_not_actual_release_manifest": true
       }
     ],
     "release_eligible_count": 0,
     "new_meta_writes": 0,
     "additional_paid_calls": 0,
-    "limitations": "Existing scan jobs made private draft writes in their own cycles. No new social write or scheduling in this cycle. Daumier private transfer bridge remains unverified; Vibert already staged, not editorially cleared."
+    "limitations": "Both actual release receipts from existing workflow. No Meta writes in this turn. Local Von Max kit prepared before discovering prior scheduling; not the actual scheduled kit, do not replace cover. No new independent full listening. Daumier private transfer bridge remains unverified."
   },
   "gijsbrechts_owner_release_20261204": {
     "state": "PUBLISHED_NATIVE_TECHNICAL_QA_MEASURED_AUDIO_PEAK_REVIEW",
@@ -1864,6 +1882,15 @@
       "human_playback_verified": false,
       "territory_verified": false,
       "monetization_verified": false
+    },
+    "actual_release_receipt": {
+      "run": 47362235999,
+      "job": 145142572687,
+      "slot": "2026-12-04T17:30:00+01:00",
+      "native_calendar_verified": true,
+      "manifest_digest": "f707811e57aa855c7b3f5d6248a5f76ebdd006d49fbc41bfd16de89e9b3dab9b",
+      "video_id": "40294672840175876",
+      "post_id": "1510949542095441_122109724215557976"
     }
   }
 }
