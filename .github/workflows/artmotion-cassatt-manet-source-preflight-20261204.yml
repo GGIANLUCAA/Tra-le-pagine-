@@ -1,0 +1,59 @@
+name: ArtMotion - Cassatt and Manet source preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-cassatt-manet-source-preflight-20261204.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, urllib.request, io
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('sources');root.mkdir()
+          targets=[(10400,'Mary Cassatt'),(10401,'Mary Cassatt'),(10402,'Mary Cassatt'),(10425,'Mary Cassatt'),(10422,'Mary Cassatt'),(10403,'Mary Cassatt'),(10397,'Mary Cassatt'),(10396,'Mary Cassatt'),(13531,'Mary Cassatt'),(436965,'Edouard Manet'),(438002,'Edouard Manet'),(436964,'Edouard Manet'),(436960,'Edouard Manet'),(436952,'Edouard Manet'),(436945,'Edouard Manet')]
+          records=[]
+          def get(url,limit):
+              req=urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum source verification'})
+              with urllib.request.urlopen(req,timeout=45) as f:b=f.read(limit+1)
+              if len(b)>limit:raise ValueError('SIZE_LIMIT')
+              return b
+          for oid,artist in targets:
+              title='Unverified'
+              try:
+                  d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),2000000))
+                  assert d['objectID']==oid and artist in d['artistDisplayName'].replace('É','E') and d['isPublicDomain'] is True
+                  title=d['title']; assert title and ('oil' in d['medium'].lower() or 'pastel' in d['medium'].lower())
+                  url=d['primaryImage'];assert url.startswith('https://images.metmuseum.org/')
+                  b=get(url,60000000); im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
+                  (root/(str(oid)+'.jpg')).write_bytes(b)
+                  records.append({'id':oid,'title':title,'artist':artist,'source_url':d['objectURL'],'image_url':url,'medium':d['medium'],'rights':'Met Open Access public domain','sha256':hashlib.sha256(b).hexdigest(),'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING'})
+                  print('SOURCE_BYTES_VERIFIED',oid)
+              except Exception as e:
+                  records.append({'id':oid,'title':title,'status':'HOLD','error_type':type(e).__name__})
+                  print('SOURCE_HOLD',oid,type(e).__name__)
+          (root/'INDEX.json').write_text(json.dumps(records,indent=2))
+          good=[r for r in records if r['status'].startswith('SOURCE_BYTES_VERIFIED')]
+          if good:
+              sheet=Image.new('RGB',(480*3,470*((len(good)+2)//3)),(26,26,26)); draw=ImageDraw.Draw(sheet)
+              for i,r in enumerate(good):
+                  x=(i%3)*480;y=(i//3)*470;im=ImageOps.contain(Image.open(root/(str(r['id'])+'.jpg')).convert('RGB'),(460,415));sheet.paste(im,(x+(480-im.width)//2,y+(420-im.height)//2));draw.text((x+8,y+430),r['title'][:65],fill='white')
+              sheet.save(root/'CONTACT.jpg',quality=92)
+          print('SOURCE_ONLY_TOTAL',len(good),'PAID_POSTS',0)
+          if not good:raise SystemExit('HOLD_NO_SOURCES')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_CASSATT_MANET_SOURCE_PREFLIGHT
+          path: sources/
+          retention-days: 90
