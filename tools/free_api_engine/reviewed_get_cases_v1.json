@@ -10820,6 +10820,241 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "adoptium_releases_batch16_v2",
+      "record_id": "sample:adoptium_releases",
+      "category": "software",
+      "url": "https://api.adoptium.net/v3/info/available_releases",
+      "docs": "https://api.adoptium.net/q/swagger-ui/",
+      "checks": [
+        [
+          "available_lts_releases",
+          "present",
+          null
+        ],
+        [
+          "most_recent_lts",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "retry_reason": "Batch 15 used unsupported JSON nonempty rule; use documented present validator. Prior evidence retained."
+    },
+    {
+      "case_id": "openf1_session_batch16_v2",
+      "record_id": "sample:openf1_session",
+      "category": "open_data",
+      "url": "https://api.openf1.org/v1/sessions?session_key=9161",
+      "docs": "https://openf1.org/docs/",
+      "checks": [
+        [
+          "0.session_key",
+          "eq",
+          9161
+        ],
+        [
+          "0.session_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "retry_reason": "Batch 15 used unsupported JSON nonempty rule; use documented present validator. Prior evidence retained."
+    },
+    {
+      "case_id": "artpublica_stats_batch16_v2",
+      "record_id": "sample:artpublica_stats",
+      "category": "art",
+      "url": "https://art-publica.com/api/art/v1/stats",
+      "docs": "https://art-publica.com/docs",
+      "checks": [
+        [
+          "data",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "retry_reason": "Batch 15 used unsupported JSON nonempty rule; use documented present validator. Prior evidence retained."
+    },
+    {
+      "case_id": "artpublica_search_batch16_v2",
+      "record_id": "sample:artpublica_search",
+      "category": "art",
+      "url": "https://art-publica.com/api/art/v1/search?q=Monet&per_page=2",
+      "docs": "https://art-publica.com/docs",
+      "checks": [
+        [
+          "data.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "retry_reason": "Batch 15 used unsupported JSON nonempty rule; use documented present validator. Prior evidence retained."
+    },
+    {
+      "case_id": "artpublica_smart_search_batch16_v2",
+      "record_id": "sample:artpublica_smart_search",
+      "category": "art",
+      "url": "https://art-publica.com/api/art/v1/smart-search?q=stormy+seascape&limit=2",
+      "docs": "https://art-publica.com/docs",
+      "checks": [
+        [
+          "data.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "retry_reason": "Batch 15 used unsupported JSON nonempty rule; use documented present validator. Prior evidence retained."
+    },
+    {
+      "case_id": "hf_model_bert_batch16",
+      "record_id": "sample:hf_model_bert",
+      "category": "software",
+      "url": "https://huggingface.co/api/models/google-bert/bert-base-uncased",
+      "docs": "https://huggingface.co/docs/hub/api",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "google-bert/bert-base-uncased"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hf_image_models_batch16",
+      "record_id": "sample:hf_image_models",
+      "category": "software",
+      "url": "https://huggingface.co/api/models?pipeline_tag=text-to-image&limit=2",
+      "docs": "https://huggingface.co/docs/hub/api",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.pipeline_tag",
+          "eq",
+          "text-to-image"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hf_video_models_batch16",
+      "record_id": "sample:hf_video_models",
+      "category": "software",
+      "url": "https://huggingface.co/api/models?pipeline_tag=image-to-video&limit=2",
+      "docs": "https://huggingface.co/docs/hub/api",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.pipeline_tag",
+          "eq",
+          "image-to-video"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hf_dataset_batch16",
+      "record_id": "sample:hf_dataset",
+      "category": "software",
+      "url": "https://huggingface.co/api/datasets?search=artbench&limit=2",
+      "docs": "https://huggingface.co/docs/hub/api",
+      "checks": [
+        [
+          "0.id",
+          "contains",
+          "artbench"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "sepia_search_batch16",
+      "record_id": "sample:sepia_search",
+      "category": "media",
+      "url": "https://sepiasearch.org/api/v1/search/videos?search=painting&count=2",
+      "docs": "https://docs.joinpeertube.org/api-rest-reference.html",
+      "checks": [
+        [
+          "data.0.name",
+          "present",
+          null
+        ],
+        [
+          "data.0.uuid",
+          "present",
+          null
+        ],
+        [
+          "data.0.duration",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dailymotion_search_batch16",
+      "record_id": "sample:dailymotion_search",
+      "category": "media",
+      "url": "https://api.dailymotion.com/videos?search=painting&limit=2&fields=id,title,duration",
+      "docs": "https://developers.dailymotion.com/v0/reference/perform-an-api-call",
+      "checks": [
+        [
+          "list.0.id",
+          "present",
+          null
+        ],
+        [
+          "list.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "artpublica_categories_batch16",
+      "record_id": "sample:artpublica_categories",
+      "category": "art",
+      "url": "https://art-publica.com/api/art/v1/categories",
+      "docs": "https://art-publica.com/docs",
+      "checks": [
+        [
+          "data",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "artpublica_museums_batch16",
+      "record_id": "sample:artpublica_museums",
+      "category": "art",
+      "url": "https://art-publica.com/api/art/v1/museums",
+      "docs": "https://art-publica.com/docs",
+      "checks": [
+        [
+          "data",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
