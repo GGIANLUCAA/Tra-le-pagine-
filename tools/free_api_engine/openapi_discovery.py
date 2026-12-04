@@ -33,10 +33,11 @@ def fetch(url):
     p=urlsplit(url)
     if p.scheme!="https" or p.hostname!="api.apis.guru" or p.username or p.password or p.port or not p.path.startswith("/v2/"):
         raise ValueError("Unapproved documentation host")
+    limit=40_000_000 if url==INDEX else MAX
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"FreeAPIEngine-OpenAPI-Pilot/1.0"})
     with urllib.request.build_opener(NoRedirect()).open(req,timeout=12) as res:
-        data=res.read(MAX+1)
-    if len(data)>MAX:raise ValueError("oversized")
+        data=res.read(limit+1)
+    if len(data)>limit:raise ValueError("oversized")
     return json.loads(data)
 def run():
     index=fetch(INDEX)
