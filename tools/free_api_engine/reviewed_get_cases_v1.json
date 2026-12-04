@@ -9976,6 +9976,715 @@
         "rss"
       ],
       "capability": "public_feed"
+    },
+    {
+      "case_id": "hebcal_convert_batch14",
+      "record_id": "sample:hebcal_convert",
+      "category": "calendar",
+      "url": "https://www.hebcal.com/converter?cfg=json&gy=2025&gm=1&gd=1&g2h=1",
+      "docs": "https://www.hebcal.com/home/219/hebrew-date-converter-rest-api",
+      "checks": [
+        [
+          "gy",
+          "eq",
+          2025
+        ],
+        [
+          "gm",
+          "eq",
+          1
+        ],
+        [
+          "gd",
+          "eq",
+          1
+        ],
+        [
+          "hebrew",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "enrico_holidays_batch14",
+      "record_id": "sample:enrico_holidays",
+      "category": "calendar",
+      "url": "https://kayaposoft.com/enrico/json/v2.0/?action=getPublicHolidaysForYear&year=2025&country=ita",
+      "docs": "https://kayaposoft.com/enrico/",
+      "checks": [
+        [
+          "0.date.year",
+          "eq",
+          2025
+        ],
+        [
+          "0.name.0.text",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "vam_collection_batch14",
+      "record_id": "sample:vam_collection",
+      "category": "art",
+      "url": "https://api.vam.ac.uk/v2/objects/search?q=painting&page_size=1",
+      "docs": "https://developers.vam.ac.uk/",
+      "checks": [
+        [
+          "records.0.systemNumber",
+          "present",
+          null
+        ],
+        [
+          "records.0._primaryTitle",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usgs_volcano_batch14",
+      "record_id": "sample:usgs_volcano",
+      "category": "science",
+      "url": "https://volcanoes.usgs.gov/hans-public/api/volcano/getElevatedVolcanoes",
+      "docs": "https://volcanoes.usgs.gov/hans-public/",
+      "checks": [
+        [
+          "0.volcanoName",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "noaa_ncei_earthquakes_batch14",
+      "record_id": "sample:noaa_ncei_earthquakes",
+      "category": "science",
+      "url": "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/earthquakes?year=1906&month=4&day=18",
+      "docs": "https://www.ncei.noaa.gov/products/natural-hazards",
+      "checks": [
+        [
+          "items.0.year",
+          "eq",
+          1906
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ncei_access_daily_batch14",
+      "record_id": "sample:ncei_access_daily",
+      "category": "weather",
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00094728&startDate=2025-01-01&endDate=2025-01-01&format=json",
+      "docs": "https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation",
+      "checks": [
+        [
+          "0.DATE",
+          "eq",
+          "2025-01-01"
+        ],
+        [
+          "0.STATION",
+          "eq",
+          "USW00094728"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usgs_earthquake_feed_batch14",
+      "record_id": "sample:usgs_earthquake_feed",
+      "category": "science",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson",
+      "docs": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "FeatureCollection"
+        ],
+        [
+          "metadata.generated",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_metoffice_flood_batch14",
+      "record_id": "sample:uk_metoffice_flood",
+      "category": "environment",
+      "url": "https://environment.data.gov.uk/flood-monitoring/id/floodAreas?_limit=1",
+      "docs": "https://environment.data.gov.uk/flood-monitoring/doc/reference",
+      "checks": [
+        [
+          "items.0.fwdCode",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "maltadata_ckan_batch14",
+      "record_id": "sample:maltadata_ckan",
+      "category": "open_data",
+      "url": "https://open.data.gov.mt/api/3/action/package_search?rows=1",
+      "docs": "https://open.data.gov.mt/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "spain_catalog_batch14",
+      "record_id": "sample:spain_catalog",
+      "category": "open_data",
+      "url": "https://datos.gob.es/apidata/catalog/dataset?_pageSize=1&_format=json",
+      "docs": "https://datos.gob.es/en/apidata",
+      "checks": [
+        [
+          "result.items.0._about",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "czech_catalog_batch14",
+      "record_id": "sample:czech_catalog",
+      "category": "open_data",
+      "url": "https://data.gov.cz/sparql?query=SELECT%20%3Fs%20WHERE%20%7B%20%3Fs%20a%20%3Chttp%3A%2F%2Fwww.w3.org%2Fns%2Fdcat%23Dataset%3E%20%7D%20LIMIT%201&format=application%2Fsparql-results%2Bjson",
+      "docs": "https://data.gov.cz/",
+      "checks": [
+        [
+          "results.bindings.0.s.value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "slovak_ckan_batch14",
+      "record_id": "sample:slovak_ckan",
+      "category": "open_data",
+      "url": "https://data.gov.sk/api/3/action/package_search?rows=1",
+      "docs": "https://data.gov.sk/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "eurostat_tourism_batch14",
+      "record_id": "sample:eurostat_tourism",
+      "category": "economy",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_ninat?lang=EN&geo=IT&time=2024&unit=NR&c_resid=TOTAL&nace_r2=I551-I553",
+      "docs": "https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access",
+      "checks": [
+        [
+          "dimension.geo.category.index.IT",
+          "present",
+          null
+        ],
+        [
+          "value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "german_traffic_batch14",
+      "record_id": "sample:german_traffic",
+      "category": "transport",
+      "url": "https://verkehr.autobahn.de/o/autobahn/",
+      "docs": "https://autobahn.api.bund.dev/",
+      "checks": [
+        [
+          "roads.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "german_roadworks_batch14",
+      "record_id": "sample:german_roadworks",
+      "category": "transport",
+      "url": "https://verkehr.autobahn.de/o/autobahn/A1/services/roadworks",
+      "docs": "https://autobahn.api.bund.dev/",
+      "checks": [
+        [
+          "roadworks.0.identifier",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "austrian_weather_batch14",
+      "record_id": "sample:austrian_weather",
+      "category": "weather",
+      "url": "https://dataset.api.hub.geosphere.at/v1/datasets",
+      "docs": "https://dataset.api.hub.geosphere.at/v1/docs",
+      "checks": [
+        [
+          "datasets.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fmi_wfs_batch14",
+      "record_id": "sample:fmi_wfs",
+      "category": "weather",
+      "url": "https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=ListStoredQueries",
+      "docs": "https://en.ilmatieteenlaitos.fi/open-data",
+      "checks": [
+        [
+          ".//StoredQuery",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "ListStoredQueriesResponse"
+      ]
+    },
+    {
+      "case_id": "smhi_station_batch14",
+      "record_id": "sample:smhi_station",
+      "category": "weather",
+      "url": "https://opendata-download-metobs.smhi.se/api/version/latest/parameter/1/station/98210/period/latest-day/data.json",
+      "docs": "https://opendata.smhi.se/apidocs/metobs/",
+      "checks": [
+        [
+          "value.0.value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "metno_sunrise_batch14",
+      "record_id": "sample:metno_sunrise",
+      "category": "science",
+      "url": "https://api.met.no/weatherapi/sunrise/3.0/sun?lat=59.91&lon=10.75&date=2025-06-21&offset=%2B02%3A00",
+      "docs": "https://api.met.no/weatherapi/sunrise/3.0/documentation",
+      "checks": [
+        [
+          "properties.sunrise.time",
+          "contains",
+          "2025-06-21"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "metno_ocean_batch14",
+      "record_id": "sample:metno_ocean",
+      "category": "weather",
+      "url": "https://api.met.no/weatherapi/oceanforecast/2.0/complete?lat=58.9&lon=10.7",
+      "docs": "https://api.met.no/weatherapi/oceanforecast/2.0/documentation",
+      "checks": [
+        [
+          "properties.timeseries.0.data.instant.details",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "noaa_buoy_batch14",
+      "record_id": "sample:noaa_buoy",
+      "category": "environment",
+      "url": "https://www.ndbc.noaa.gov/data/realtime2/41001.txt",
+      "docs": "https://www.ndbc.noaa.gov/faq/measdes.shtml",
+      "checks": [
+        [
+          "",
+          "contains",
+          "#YY"
+        ],
+        [
+          "",
+          "contains",
+          "WVHT"
+        ]
+      ],
+      "comparison_group": null,
+      "format": "text"
+    },
+    {
+      "case_id": "noaa_space_weather_batch14",
+      "record_id": "sample:noaa_space_weather",
+      "category": "space",
+      "url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+      "docs": "https://www.swpc.noaa.gov/products-and-data",
+      "checks": [
+        [
+          "0.0",
+          "eq",
+          "time_tag"
+        ],
+        [
+          "1.1",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "noaa_alerts_batch14",
+      "record_id": "sample:noaa_alerts",
+      "category": "space",
+      "url": "https://services.swpc.noaa.gov/json/solar-cycle/predicted-solar-cycle.json",
+      "docs": "https://www.swpc.noaa.gov/products/solar-cycle-progression",
+      "checks": [
+        [
+          "0.time-tag",
+          "present",
+          null
+        ],
+        [
+          "0.predicted_ssn",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_meteo_ensemble_batch14",
+      "record_id": "sample:open_meteo_ensemble",
+      "category": "weather",
+      "url": "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=41.9&longitude=12.5&hourly=temperature_2m&models=icon_seamless&forecast_days=1",
+      "docs": "https://open-meteo.com/en/docs/ensemble-api",
+      "checks": [
+        [
+          "hourly.time.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "unesco_whc_batch14",
+      "record_id": "sample:unesco_whc",
+      "category": "art",
+      "url": "https://whc.unesco.org/en/list/xml/",
+      "docs": "https://whc.unesco.org/en/syndication/",
+      "checks": [
+        [
+          ".//row/site",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "query"
+      ]
+    },
+    {
+      "case_id": "unesco_data_batch14",
+      "record_id": "sample:unesco_data",
+      "category": "open_data",
+      "url": "https://data.unesco.org/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://data.unesco.org/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "dataverse_search_batch14",
+      "record_id": "sample:dataverse_search",
+      "category": "research",
+      "url": "https://dataverse.harvard.edu/api/search?q=painting&per_page=1",
+      "docs": "https://guides.dataverse.org/en/latest/api/search.html",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "OK"
+        ],
+        [
+          "data.items.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cern_opendata_batch14",
+      "record_id": "sample:cern_opendata",
+      "category": "research",
+      "url": "https://opendata.cern.ch/api/records/?q=atlas&size=1",
+      "docs": "https://opendata.cern.ch/docs/about",
+      "checks": [
+        [
+          "hits.hits.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cern_invenio_batch14",
+      "record_id": "sample:cern_invenio",
+      "category": "research",
+      "url": "https://cds.cern.ch/search?p=physics&of=recjson&rg=1",
+      "docs": "https://cds.cern.ch/help/",
+      "checks": [
+        [
+          "0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openlibrary_recent_batch14",
+      "record_id": "sample:openlibrary_recent",
+      "category": "books",
+      "url": "https://openlibrary.org/recentchanges.json?limit=1",
+      "docs": "https://openlibrary.org/dev/docs/api/recentchanges",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikimedia_wikibooks_batch14",
+      "record_id": "sample:wikimedia_wikibooks",
+      "category": "books",
+      "url": "https://en.wikibooks.org/w/api.php?action=query&list=search&srsearch=Python&srlimit=1&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Search",
+      "checks": [
+        [
+          "query.search.0.title",
+          "contains",
+          "Python"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wikimedia_wikivoyage_batch14",
+      "record_id": "sample:wikimedia_wikivoyage",
+      "category": "geo",
+      "url": "https://en.wikivoyage.org/w/api.php?action=query&list=search&srsearch=Bologna&srlimit=1&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Search",
+      "checks": [
+        [
+          "query.search.0.title",
+          "contains",
+          "Bologna"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_data_soft_catalog_batch14",
+      "record_id": "sample:open_data_soft_catalog",
+      "category": "open_data",
+      "url": "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://help.opendatasoft.com/apis/ods-explore-v2/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "usgs_minerals_batch14",
+      "record_id": "sample:usgs_minerals",
+      "category": "science",
+      "url": "https://mrdata.usgs.gov/services/mrds?service=WMS&version=1.3.0&request=GetCapabilities",
+      "docs": "https://mrdata.usgs.gov/",
+      "checks": [
+        [
+          ".//Capability",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "WMS_Capabilities",
+        "WMT_MS_Capabilities"
+      ]
+    },
+    {
+      "case_id": "french_energy_odre_batch14",
+      "record_id": "sample:french_energy_odre",
+      "category": "environment",
+      "url": "https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://odre.opendatasoft.com/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "belgium_energy_elia_batch14",
+      "record_id": "sample:belgium_energy_elia",
+      "category": "environment",
+      "url": "https://opendata.elia.be/api/explore/v2.1/catalog/datasets?limit=1",
+      "docs": "https://opendata.elia.be/",
+      "checks": [
+        [
+          "results.0.dataset_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openfoodfacts_country_batch14",
+      "record_id": "sample:openfoodfacts_country",
+      "category": "food",
+      "url": "https://world.openfoodfacts.org/country/italy.json?page_size=1",
+      "docs": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+      "checks": [
+        [
+          "products.0.code",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openlibrary_languages_batch14",
+      "record_id": "sample:openlibrary_languages",
+      "category": "books",
+      "url": "https://openlibrary.org/languages/ita.json",
+      "docs": "https://openlibrary.org/developers/api",
+      "checks": [
+        [
+          "key",
+          "eq",
+          "/languages/ita"
+        ],
+        [
+          "name",
+          "eq",
+          "Italian"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "freedictionary_wiki_batch14",
+      "record_id": "sample:freedictionary_wiki",
+      "category": "language",
+      "url": "https://en.wiktionary.org/w/api.php?action=query&titles=architecture&prop=extracts&exintro=1&explaintext=1&format=json&formatversion=2",
+      "docs": "https://www.mediawiki.org/wiki/Extension:TextExtracts",
+      "checks": [
+        [
+          "query.pages.0.title",
+          "eq",
+          "architecture"
+        ],
+        [
+          "query.pages.0.extract",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "italian_wiktionary_batch14",
+      "record_id": "sample:italian_wiktionary",
+      "category": "language",
+      "url": "https://it.wiktionary.org/w/api.php?action=query&list=search&srsearch=architettura&srlimit=1&format=json",
+      "docs": "https://www.mediawiki.org/wiki/API:Search",
+      "checks": [
+        [
+          "query.search.0.title",
+          "contains",
+          "architettura"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_meteo_dwd_batch14",
+      "record_id": "sample:open_meteo_dwd",
+      "category": "weather",
+      "url": "https://api.open-meteo.com/v1/dwd-icon?latitude=41.9&longitude=12.5&hourly=temperature_2m&forecast_days=1",
+      "docs": "https://open-meteo.com/en/docs/dwd-api",
+      "checks": [
+        [
+          "hourly.temperature_2m.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
