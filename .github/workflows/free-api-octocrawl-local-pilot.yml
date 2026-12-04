@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -39,6 +42,8 @@ jobs:
           done
           test -s health.json
           cat health.json
+          python "$GITHUB_WORKSPACE/tools/free_api_engine/octocrawl_client.py" https://www.iana.org/help/example-domains --allow-host www.iana.org --whole-page >adapter.json
+          python -c 'import json; d=json.load(open("adapter.json")); assert d["status"]=="success" and d["links"] and "example domains" in (d["markdown"]+d["metadata"]["title"]).lower(); print("ADAPTER_OK",len(d["links"]),len(d["images"]),len(d["tables"]))'
           python - <<'PY'
           import json,urllib.request,time,concurrent.futures
           pages=[("example","https://example.com","documentation examples",[]),("iana","https://www.iana.org/help/example-domains","Example Domains",["links"]),("wiki","https://en.wikipedia.org/wiki/Octopus","Octopus",["images"]),("tables","https://www.w3schools.com/html/html_tables.asp","Alfreds Futterkiste",["tables"])]
