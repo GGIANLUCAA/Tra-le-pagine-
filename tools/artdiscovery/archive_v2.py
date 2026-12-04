@@ -540,6 +540,14 @@ def run_analysis(catalog,vision,budget,preview_dir=None):
                     raise ValueError("SMK asset permission or URL mismatch")
                 raw = fetch(permitted, CAP)
                 verify(raw)
+            elif row.get("source") == "NGA":
+                from nga_asset_probe import permitted, download, CAP
+                from originals_verify import verify
+                if not permitted(row) or row.get("rights_evidence") != "NGA official published_images.csv openaccess=1":
+                    raise ValueError("NGA asset permission or URL mismatch")
+                raw=download(row["image_url"],CAP)
+                if max(verify(raw)["pixels"])>1600:
+                    raise ValueError("unexpected NGA derivative dimensions")
             else:
                 raw=pilot.fetch(row["image_url"], timeout=10)
             host_failures[host] = 0
@@ -635,6 +643,7 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--preview-dir",type=Path)
     p.add_argument("--vision",action="store_true")
+    p.add_argument("--nga-cache",type=Path,help="Local official NGA objects.csv and published_images.csv")
     p.add_argument("--rounds",type=int,default=1,choices=range(1,9))
     p.add_argument("--resume",action="store_true",help="Resume each source/genre/query from a persistent page cursor")
     a=p.parse_args()
@@ -656,6 +665,15 @@ def main():
     else:
         rows,errors=pilot.collect(a.genres,a.limit,1,funcs)
         cat.ingest(rows)
+    if a.nga_cache:
+        from nga_catalog import catalog_rows
+        try:
+            rows=list(catalog_rows(a.nga_cache/"objects.csv",a.nga_cache/"published_images.csv"))
+            for row in rows:
+                row.update(analysis_status="NOT_RUN",publication_status="HOLD")
+            cat.ingest(rows)
+        except (OSError,ValueError,KeyError) as exc:
+            errors.append({"source":"nga","stage":"local_catalog","error":type(exc).__name__})
     if a.vision:
         try: stats = run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir)
         except Exception as e: errors.append({"stage":"vision","error":str(e)})
