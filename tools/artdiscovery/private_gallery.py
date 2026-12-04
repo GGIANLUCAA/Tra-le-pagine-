@@ -35,7 +35,43 @@ def entries(report,preview_dir, *, discovery=False):
         discovery_genres=sorted({q["genre"] for q in row.get("discovery_queries",[]) if "genre" in q})
         corroborated = row.get("corroborated_genres", editorial.corroborated_genres(row))
         yield dict(row,tags=tags,discovery=discovery_genres,corroborated=corroborated)
-def render(report,preview_dir,out, reviews=None, *, approved_only=False, discovery=False):
+def verified_print_link(row, directory, ledger, out):
+    """Only private, current, integrity-checked museum print links."""
+    import os
+    from cma_print_probe import candidate, CAP
+    if row.get("source") != "CMA" or not row.get("download_allowed") or row.get("rights_evidence") != "CMA CC0":
+        return ""
+    expected = candidate(row.get("museum_print_candidate") or {})
+    receipt = ledger.get(row["id"])
+    if not expected or not isinstance(receipt, dict):
+        return ""
+    if expected["id"] != row["id"] or expected["source_url"] != row.get("source_url"):
+        return ""
+    if any(receipt.get(k) != expected[k] for k in ("id","image_url","source_url","rights_evidence","asset_kind")):
+        return ""
+    if receipt.get("status") != "PRINT_JPEG_VERIFIED" or receipt.get("local_verified") is not True:
+        return ""
+    sha = receipt.get("sha256")
+    if not isinstance(sha, str) or not HEX.fullmatch(sha) or receipt.get("local_file") != sha+".jpg":
+        return ""
+    root = Path(directory).resolve()
+    p = root/(sha+".jpg")
+    try:
+        if p.is_symlink() or not p.is_file() or p.resolve().parent != root:
+            return ""
+        size = p.stat().st_size
+        if not 0 < size <= CAP or size != receipt.get("bytes") or hashlib.sha256(p.read_bytes()).hexdigest() != sha:
+            return ""
+    except OSError:
+        return ""
+    pixels = receipt.get("pixels")
+    dims = f"{pixels[0]} × {pixels[1]} px · " if isinstance(pixels, list) and len(pixels)==2 and all(type(n) is int and n>0 for n in pixels) else ""
+    src = os.path.relpath(p,out.parent).replace(os.sep,"/")
+    return f'<p class="museum-print"><a href="{esc(src)}" target="_blank" rel="noopener noreferrer">Apri alta risoluzione</a> · {dims}{size/1_000_000:.2f} MB · file locale verificato</p>'
+
+
+def render(report,preview_dir,out, reviews=None, *, approved_only=False, discovery=False,
+           print_dir=None, print_ledger=None):
     import os
     reviews = reviews or {}
     discovery = discovery and not approved_only
@@ -53,7 +89,8 @@ def render(report,preview_dir,out, reviews=None, *, approved_only=False, discove
         approved = editorial.approved(r, reviews)
         state, label = ("approved", "Approvata") if approved else ("pending", "Da rivedere")
         reuse_label = "Riutilizzo da verificare" if not (r.get("download_allowed") and r.get("rights_evidence")) else "Evidenza diritti presente"
-        cards.append(f'<article data-tags="{esc("|".join(r["tags"]))}" data-review="{state}" data-genre="{esc("|".join(r["corroborated"]))}" data-source="{esc(r.get("source"))}" data-score="{r["aesthetic_raw"]}"><img loading="lazy" src="{esc(src)}" alt="{esc(r.get("title"))}"><h2>{esc(r.get("title"))}</h2><p>{esc(r.get("artist"))} · {esc(r.get("source"))}</p><p>Tag visivi IA: {esc(", ".join(r["tags"])) or "—"}</p><p>Genere corroborato: {esc(", ".join(r["corroborated"])) or "—"}</p><p>Ricerca: {esc(", ".join(r["discovery"]))}</p><p>Indice estetico grezzo: {r["aesthetic_raw"]:.2f} · non calibrato</p>{link}<p>{reuse_label}</p><p>Revisione artistica: {label}</p></article>')
+        print_link = verified_print_link(r, print_dir, print_ledger, out) if discovery and print_dir is not None and isinstance(print_ledger, dict) else ""
+        cards.append(f'<article data-tags="{esc("|".join(r["tags"]))}" data-review="{state}" data-genre="{esc("|".join(r["corroborated"]))}" data-source="{esc(r.get("source"))}" data-score="{r["aesthetic_raw"]}"><img loading="lazy" src="{esc(src)}" alt="{esc(r.get("title"))}"><h2>{esc(r.get("title"))}</h2><p>{esc(r.get("artist"))} · {esc(r.get("source"))}</p><p>Tag visivi IA: {esc(", ".join(r["tags"])) or "—"}</p><p>Genere corroborato: {esc(", ".join(r["corroborated"])) or "—"}</p><p>Ricerca: {esc(", ".join(r["discovery"]))}</p><p>Indice estetico grezzo: {r["aesthetic_raw"]:.2f} · non calibrato</p>{link}{print_link}<p>{reuse_label}</p><p>Revisione artistica: {label}</p></article>')
     options="".join(f'<option value="{esc(t)}">{esc(t)}</option>' for t in tags)
     genres="".join(f'<option value="{esc(t)}">{esc(t)}</option>'
                    for t in sorted({genre for r in rows for genre in r["corroborated"]}))
