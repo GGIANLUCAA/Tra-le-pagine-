@@ -18,3 +18,11 @@ PR #424 merged as ee761a5246a9ae316bf3ba302b7c1e9ed6c2007f. Explicit one-shot re
 Evidence: https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/47325228270
 
 Next gate: verified structured checkpoint from a specific project, reviewed allowlisted action and validated actual resulting state. Do not equate this narrow two-probe test with general project autonomy or the ability to read/write existing ChatGPT conversations. No new schedule or automatic chat-control mechanism.
+
+## Actual ArtDiscovery checkpoint review — PASSED (04 Dec 2026)
+
+PR #426 merged 7a7f870b6642883534d8386ee10f3a585094732c; request commit c0519557cd1f3bd391bc9bc1394473614e2e926c. Run 47329014152 policy/live jobs succeeded. Read-only GitHub API verified completed ArtDiscovery run 47302370592, exact branch and commit, archive job and required steps. Groq chose CHECK_REPORT (231 ms, 327 tokens); verified unexpired artifact 15826952406, 183990 bytes, reported digest sha256:497df8f29a0fd6c67d939d973b718299619f27f7ffbea8ce31955e7277b46ac9, matching run/commit. Groq then selected STOP_REVIEW (235 ms, 326 tokens). Total 2 inference requests, 653 tokens, 466 ms combined decision latency, about 1.52 s live review step excluding runner preparation. Source archive logs separately confirmed 134 tests, 147 verified previews, 147 local gallery entries, 5 local originals, 8641709 bytes and zero cloud writes. The supervisor verified artifact metadata, not ZIP contents. Durable storage and deployed private gallery not verified by that historical run; project_complete remains false. No actual production-engine changes or uploads. Review receipt artifact 15839001221, ZIP digest sha256:13f3453afe854c532c09595e5925b40452bf299c51472ce145411838f9297ffb.
+
+Evidence: https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/47329014152
+
+The one-shot mode is pinned to this historical checkpoint, not a general live monitor; do not infer current storage or gallery state from it. Next gate: generalized bounded checkpoint adapters and real authorized project actions, using fresh evidence. Existing ChatGPT conversation control is still unverified; no recurring workflow added.
