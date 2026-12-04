@@ -36,6 +36,37 @@ for _category in _categories:
     _seen_category_ids.add(_category_id)
     GENRES[_category_id] = _keywords
 
+# Independent provisional category contrasts; not proof of authenticity or rights.
+THEMATIC_CONTRASTS = {
+    "bambini_infanzia": ("a painting depicting children playing or early childhood", "a painting depicting adults or landscapes without children"),
+    "fanciulli_ragazzi": ("a painting depicting boys or adolescent male youths", "a painting depicting adult men or girls"),
+    "donne_anziane": ("a painting depicting an elderly woman with an aged expressive face", "a painting depicting a young woman or elderly man"),
+    "uomini_anziani": ("a painting depicting an elderly man with an aged expressive face", "a painting depicting a young man or elderly woman"),
+    "giovani_donne_fanciulle": ("a painting depicting a young woman or girl", "a painting depicting an elderly woman or adult man"),
+    "donne_piedi_scalzi": ("a painting depicting a woman with visibly bare feet", "a painting depicting a woman wearing shoes or whose feet are not visible"),
+    "baci_amori_abbracci": ("a painting depicting people kissing or embracing affectionately", "a painting depicting people standing apart without affectionate contact"),
+    "madri_figli": ("a painting depicting a mother caring for or holding her child", "a painting depicting an adult alone or unrelated people"),
+    "animali": ("a painting depicting animals as meaningful visible subjects", "a painting depicting a scene containing no visible animals"),
+    "gatti_animali_misteriosi": ("a painting depicting cats, ravens, wolves or owls prominently depicted", "a painting depicting ordinary portraits or landscapes without those animals"),
+    "figure_mitologiche": ("a painting depicting mythological gods, heroes, nymphs or centaurs", "a painting depicting ordinary historical people"),
+    "demoni_inferi": ("a painting depicting demonic supernatural beings or infernal allegories", "a painting depicting ordinary humans or benign angels"),
+    "angeli_celesti": ("a painting depicting angels or celestial supernatural figures", "a painting depicting ordinary humans without celestial attributes"),
+    "morte_aldila_trapasso": ("a painting depicting death, skeletons, souls or passage to the afterlife", "a painting depicting ordinary living people without death symbolism"),
+    "paura_terrore_inquietudine": ("a painting depicting an atmosphere of fear, terror or dread", "a painting depicting a peaceful cheerful scene"),
+    "inquietanti_enigmatici": ("a painting depicting enigmatic unsettling and uncanny imagery", "a painting depicting an ordinary reassuring scene"),
+    "assurdi_strani_bizzarri": ("a painting depicting absurd incongruous objects or impossible scenes", "a painting depicting an ordinary coherent realistic scene"),
+    "mostri_creature_fantastiche": ("a painting depicting monsters or fantastic supernatural hybrids", "a painting depicting ordinary real animals or humans"),
+    "alchimia_magia_esoterismo": ("a painting depicting alchemical laboratory, magical rituals or esoteric symbols", "a painting depicting an ordinary workshop or home"),
+    "streghe_donne_misteriose": ("a painting depicting witches or sorceresses in an occult scene", "a painting depicting ordinary women in everyday surroundings"),
+    "pachamama_madre_terra": ("a painting depicting Mother Earth personification or sacred feminine fertility symbolism", "a painting depicting a generic landscape or unrelated female portrait"),
+    "terra_natura_aldila": ("a painting depicting nature united with spirits or a passage between earth and the afterlife", "a painting depicting a landscape without spiritual imagery"),
+    "foreste_incantate_natura_spirituale": ("a painting depicting an enchanted or sacred forest with mystical atmosphere", "a painting depicting an ordinary realistic woodland"),
+    "solitudine_malinconia_visioni": ("a painting depicting solitude, melancholy or contemplative inner visions", "a painting depicting a cheerful crowded gathering"),
+    "surrealismo_sogni_incubi": ("a painting depicting dreamlike impossible juxtapositions or nightmares", "a painting depicting a conventional realistic scene"),
+}
+if set(THEMATIC_CONTRASTS) != _seen_category_ids:
+    raise RuntimeError("thematic visual prompts must cover the canonical taxonomy")
+
 SUBJECTS = {"bambini":"children", "donne":"adult women", "uomini":"adult men",
             "anziani":"elderly people", "famiglia":"a family", "animali":"animals",
             "paesaggio":"a landscape", "interno":"an indoor scene", "ritratto":"a portrait"}
@@ -141,6 +172,7 @@ class Vision:
         for group, vocab in [("subject_tags",SUBJECTS),("mood_tags",MOODS)]:
             self.groups[group]={key:(f"an artwork depicting {value}",f"an artwork without {value}") for key,value in vocab.items()}
         self.groups["mood_tags"].update(MOOD_CONTRASTS)
+        self.groups["thematic_tags"]=THEMATIC_CONTRASTS
         self.groups["proxies"]=AESTHETIC
         self.pairs=[pair for group in self.groups.values() for pair in group.values()]
     def analyze(self,img):
@@ -164,6 +196,8 @@ class Vision:
             else:
                 result[group]=[key for key,val in sorted(items.items(),key=lambda x:-x[1]) if val>1][:5]
                 result[group+"_margins"]=items
+        # Keep legacy tags intact and expose new independent category signals to ranking.
+        result["subject_tags"] = list(dict.fromkeys(result.get("subject_tags", []) + result.get("thematic_tags", [])))
         result["model"]="openai/clip-vit-base-patch32"
         result["analysis_status"]="VISUAL_PROXY_UNCALIBRATED"
         return result
