@@ -1,0 +1,368 @@
+{
+  "schema": "keyless-evidence-20261204",
+  "coverage_run": 47327225851,
+  "operation_run": 47327373330,
+  "original_run": 47325735782,
+  "original_results": [
+    {
+      "id": "artic",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "elapsed_ms": 424
+    },
+    {
+      "id": "met",
+      "status": "HTTP_ERROR",
+      "http_status": 410,
+      "elapsed_ms": 313
+    },
+    {
+      "id": "crossref",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "elapsed_ms": 2914
+    },
+    {
+      "id": "europe_pmc",
+      "status": "NETWORK_ERROR",
+      "http_status": null,
+      "elapsed_ms": 11032
+    },
+    {
+      "id": "pypi",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "elapsed_ms": 43
+    },
+    {
+      "id": "worldbank",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "elapsed_ms": 195
+    }
+  ],
+  "coverage": {
+    "counts": {
+      "DATA_OK": 22,
+      "FORBIDDEN": 1,
+      "NETWORK_ERROR": 3,
+      "HTTP_ERROR": 1
+    },
+    "rows": [
+      {
+        "id": "cleveland",
+        "checked_at": "2026-12-04T11:39:57.808765+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 671
+      },
+      {
+        "id": "finna",
+        "checked_at": "2026-12-04T11:40:00.480296+00:00",
+        "status": "FORBIDDEN",
+        "http_status": 403,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 384
+      },
+      {
+        "id": "rijks",
+        "checked_at": "2026-12-04T11:40:02.864049+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 921
+      },
+      {
+        "id": "commons",
+        "checked_at": "2026-12-04T11:40:05.785427+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 387
+      },
+      {
+        "id": "loc",
+        "checked_at": "2026-12-04T11:40:08.172066+00:00",
+        "status": "NETWORK_ERROR",
+        "http_status": null,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 10048
+      },
+      {
+        "id": "archive",
+        "checked_at": "2026-12-04T11:40:20.220471+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 362
+      },
+      {
+        "id": "openverse_images",
+        "checked_at": "2026-12-04T11:40:22.582549+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 1380
+      },
+      {
+        "id": "openverse_audio",
+        "checked_at": "2026-12-04T11:40:25.962565+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 42
+      },
+      {
+        "id": "nasa_media",
+        "checked_at": "2026-12-04T11:40:28.004452+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 292
+      },
+      {
+        "id": "openalex",
+        "checked_at": "2026-12-04T11:40:57.299600+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 843
+      },
+      {
+        "id": "github_public",
+        "checked_at": "2026-12-04T11:41:00.142333+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 265
+      },
+      {
+        "id": "npm",
+        "checked_at": "2026-12-04T11:41:02.407808+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 45
+      },
+      {
+        "id": "hackernews",
+        "checked_at": "2026-12-04T11:41:04.452590+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 188
+      },
+      {
+        "id": "openholidays",
+        "checked_at": "2026-12-04T11:41:06.640296+00:00",
+        "status": "NETWORK_ERROR",
+        "http_status": null,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 10230
+      },
+      {
+        "id": "openfoodfacts",
+        "checked_at": "2026-12-04T11:41:18.870015+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 936
+      },
+      {
+        "id": "zenodo",
+        "checked_at": "2026-12-04T11:41:21.806125+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 1858
+      },
+      {
+        "id": "datacite",
+        "checked_at": "2026-12-04T11:41:25.664011+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 952
+      },
+      {
+        "id": "europe_data",
+        "checked_at": "2026-12-04T11:41:28.616277+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 575
+      },
+      {
+        "id": "wikidata",
+        "checked_at": "2026-12-04T11:40:28.364739+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 303
+      },
+      {
+        "id": "wikipedia_it",
+        "checked_at": "2026-12-04T11:40:30.667515+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 321
+      },
+      {
+        "id": "openlibrary",
+        "checked_at": "2026-12-04T11:40:32.988732+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 370
+      },
+      {
+        "id": "gutendex",
+        "checked_at": "2026-12-04T11:40:35.358912+00:00",
+        "status": "NETWORK_ERROR",
+        "http_status": null,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 10079
+      },
+      {
+        "id": "librivox",
+        "checked_at": "2026-12-04T11:40:47.438112+00:00",
+        "status": "HTTP_ERROR",
+        "http_status": 404,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 159
+      },
+      {
+        "id": "gbif",
+        "checked_at": "2026-12-04T11:40:49.597369+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 607
+      },
+      {
+        "id": "inaturalist",
+        "checked_at": "2026-12-04T11:40:52.204769+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 327
+      },
+      {
+        "id": "usgs",
+        "checked_at": "2026-12-04T11:40:54.531886+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 114
+      },
+      {
+        "id": "eurostat",
+        "checked_at": "2026-12-04T11:40:56.646018+00:00",
+        "status": "DATA_OK",
+        "http_status": 200,
+        "rights_status": "REVIEW_REQUIRED",
+        "production_approved": false,
+        "elapsed_ms": 585
+      }
+    ]
+  },
+  "operations": [
+    {
+      "operation": "art.search",
+      "provider": "Art Institute Chicago",
+      "checked_at": "2026-12-04T11:40:55.261529+00:00",
+      "status": "DATA_OK",
+      "commercial_status": "REVIEW_REQUIRED",
+      "http_status": 200,
+      "elapsed_ms": 279
+    },
+    {
+      "operation": "research.crossref",
+      "provider": "Crossref",
+      "checked_at": "2026-12-04T11:40:57.540994+00:00",
+      "status": "DATA_OK",
+      "commercial_status": "REVIEW_REQUIRED",
+      "http_status": 200,
+      "elapsed_ms": 910
+    },
+    {
+      "operation": "software.pypi",
+      "provider": "PyPI",
+      "checked_at": "2026-12-04T11:41:00.451180+00:00",
+      "status": "INVALID_OR_OVERSIZED",
+      "commercial_status": "REVIEW_REQUIRED",
+      "http_status": null,
+      "elapsed_ms": 154
+    },
+    {
+      "operation": "economy.population",
+      "provider": "World Bank",
+      "checked_at": "2026-12-04T11:41:02.605293+00:00",
+      "status": "DATA_OK",
+      "commercial_status": "REVIEW_REQUIRED",
+      "http_status": 200,
+      "elapsed_ms": 2183
+    },
+    {
+      "operation": "currency.ecb",
+      "provider": "Frankfurter",
+      "checked_at": "2026-12-04T11:41:06.788740+00:00",
+      "status": "DATA_OK",
+      "commercial_status": "REVIEW_REQUIRED",
+      "http_status": 200,
+      "elapsed_ms": 73
+    },
+    {
+      "operation": "calendar.holidays",
+      "provider": "Nager.Date",
+      "checked_at": "2026-12-04T11:41:08.862076+00:00",
+      "status": "DATA_OK",
+      "commercial_status": "REVIEW_REQUIRED",
+      "http_status": 200,
+      "elapsed_ms": 170
+    }
+  ],
+  "summary": {
+    "distinct_tested_endpoints": 35,
+    "at_least_one_data_ok": 28,
+    "failed_baseline_endpoints": 7,
+    "parameterized_operations_data_ok": 5,
+    "parameterized_operations_tested": 6,
+    "production_approval": false
+  },
+  "limitations": [
+    "Point-in-time evidence, not unlimited usage or commercial clearance.",
+    "PyPI package-specific failure; version-specific fix committed but not yet live verified.",
+    "Nager.Date tested v3; current v4 documentation requires migration review.",
+    "Commercial terms separate from no-auth access. Open-Meteo hosted free tier is noncommercial; OpenAlex and Openverse anonymous quotas limited.",
+    "No live deployment or scheduled service."
+  ]
+}
