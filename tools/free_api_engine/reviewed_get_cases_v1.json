@@ -7448,6 +7448,837 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "ckan_australia_batch11",
+      "record_id": "sample:ckan_australia",
+      "category": "open_data",
+      "url": "https://data.gov.au/data/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://data.gov.au/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_newzealand_batch11",
+      "record_id": "sample:ckan_newzealand",
+      "category": "open_data",
+      "url": "https://catalogue.data.govt.nz/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://www.data.govt.nz/catalogue-guide/using-data-govt-nz-apis/accessing-dataset-metadata-via-api",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_finland_batch11",
+      "record_id": "sample:ckan_finland",
+      "category": "open_data",
+      "url": "https://www.avoindata.fi/data/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://www.avoindata.fi/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_switzerland_batch11",
+      "record_id": "sample:ckan_switzerland",
+      "category": "open_data",
+      "url": "https://opendata.swiss/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://opendata.swiss/en/faq",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "catalog_luxembourg_batch11",
+      "record_id": "sample:catalog_luxembourg",
+      "category": "open_data",
+      "url": "https://data.public.lu/api/1/datasets/?page_size=1&q=transport",
+      "docs": "https://data.public.lu/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ],
+        [
+          "data.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_ireland_batch11",
+      "record_id": "sample:ckan_ireland",
+      "category": "open_data",
+      "url": "https://data.gov.ie/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://data.gov.ie/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_croatia_batch11",
+      "record_id": "sample:ckan_croatia",
+      "category": "open_data",
+      "url": "https://data.gov.hr/ckan/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://data.gov.hr/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_slovenia_batch11",
+      "record_id": "sample:ckan_slovenia",
+      "category": "open_data",
+      "url": "https://podatki.gov.si/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://podatki.gov.si/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_boston_batch11",
+      "record_id": "sample:ckan_boston",
+      "category": "open_data",
+      "url": "https://data.boston.gov/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://data.boston.gov/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_toronto_batch11",
+      "record_id": "sample:ckan_toronto",
+      "category": "open_data",
+      "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://open.toronto.ca/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_helsinki_batch11",
+      "record_id": "sample:ckan_helsinki",
+      "category": "open_data",
+      "url": "https://hri.fi/data/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://hri.fi/en_gb/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ckan_berlin_batch11",
+      "record_id": "sample:ckan_berlin",
+      "category": "open_data",
+      "url": "https://datenregister.berlin.de/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://daten.berlin.de/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "catalog_portugal_batch11",
+      "record_id": "sample:catalog_portugal",
+      "category": "open_data",
+      "url": "https://dados.gov.pt/api/1/datasets/?page_size=1&q=transport",
+      "docs": "https://dados.gov.pt/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ],
+        [
+          "data.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wellcome_works_batch11",
+      "record_id": "sample:wellcome_works",
+      "category": "art",
+      "url": "https://api.wellcomecollection.org/catalogue/v2/works?query=woodblock&pageSize=1",
+      "docs": "https://developers.wellcomecollection.org/api/catalogue",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wellcome_images_batch11",
+      "record_id": "sample:wellcome_images",
+      "category": "media",
+      "url": "https://api.wellcomecollection.org/catalogue/v2/images?query=painting&pageSize=1",
+      "docs": "https://developers.wellcomecollection.org/api/catalogue",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.type",
+          "eq",
+          "Image"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wellcome_content_batch11",
+      "record_id": "sample:wellcome_content",
+      "category": "media",
+      "url": "https://api.wellcomecollection.org/content/v0/articles?pageSize=1",
+      "docs": "https://developers.wellcomecollection.org/api/content",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "statbank_metadata_batch11",
+      "record_id": "sample:statbank_metadata",
+      "category": "economy",
+      "url": "https://api.statbank.dk/v1/tableinfo/FOLK1A?lang=en",
+      "docs": "https://www.dst.dk/en/Statistik/hjaelp-til-statistikbanken/api",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "FOLK1A"
+        ],
+        [
+          "variables.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "capability": "table_metadata"
+    },
+    {
+      "case_id": "ssb_table_batch11",
+      "record_id": "sample:ssb_table",
+      "category": "economy",
+      "url": "https://data.ssb.no/api/v0/en/table/07459",
+      "docs": "https://www.ssb.no/en/api",
+      "checks": [
+        [
+          "title",
+          "present",
+          null
+        ],
+        [
+          "variables.0.code",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "capability": "table_metadata"
+    },
+    {
+      "case_id": "statfin_root_batch11",
+      "record_id": "sample:statfin_root",
+      "category": "economy",
+      "url": "https://pxdata.stat.fi/PXWeb/api/v1/en/StatFin",
+      "docs": "https://stat.fi/en/services/statistical-data-services/open-data-and-interfaces/interface-use-of-databases",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.text",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "capability": "table_catalogue"
+    },
+    {
+      "case_id": "scb_root_batch11",
+      "record_id": "sample:scb_root",
+      "category": "economy",
+      "url": "https://api.scb.se/OV0104/v1/doris/en/ssd",
+      "docs": "https://www.scb.se/en/services/open-data-api/",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.text",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "capability": "table_catalogue"
+    },
+    {
+      "case_id": "ons_datasets_batch11",
+      "record_id": "sample:ons_datasets",
+      "category": "economy",
+      "url": "https://api.beta.ons.gov.uk/v1/datasets?limit=1",
+      "docs": "https://developer.ons.gov.uk/",
+      "checks": [
+        [
+          "items.0.id",
+          "present",
+          null
+        ],
+        [
+          "items.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "capability": "table_catalogue"
+    },
+    {
+      "case_id": "cbs_table_catalogue_batch11",
+      "record_id": "sample:cbs_table_catalogue",
+      "category": "economy",
+      "url": "https://opendata.cbs.nl/ODataCatalog/Tables?$top=1&$format=json",
+      "docs": "https://www.cbs.nl/en-gb/our-services/open-data",
+      "checks": [
+        [
+          "value.0.Identifier",
+          "present",
+          null
+        ],
+        [
+          "value.0.Title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "capability": "table_catalogue"
+    },
+    {
+      "case_id": "un_sdg_series_batch11",
+      "record_id": "sample:un_sdg_series",
+      "category": "economy",
+      "url": "https://unstats.un.org/SDGAPI/v1/sdg/Series/List",
+      "docs": "https://unstats.un.org/SDGAPI/swagger/",
+      "checks": [
+        [
+          "0.code",
+          "present",
+          null
+        ],
+        [
+          "0.description",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "bls_series_batch11",
+      "record_id": "sample:bls_series",
+      "category": "economy",
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0",
+      "docs": "https://www.bls.gov/developers/",
+      "checks": [
+        [
+          "status",
+          "eq",
+          "REQUEST_SUCCEEDED"
+        ],
+        [
+          "Results.series.0.seriesID",
+          "eq",
+          "CUUR0000SA0"
+        ],
+        [
+          "Results.series.0.data.0.value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hko_current_batch11",
+      "record_id": "sample:hko_current",
+      "category": "weather",
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=en",
+      "docs": "https://data.gov.hk/en-data/dataset/hk-hko-rss-current-weather-report/resource/923a02ae-4a14-4a28-8a2b-1215d3dff08f",
+      "checks": [
+        [
+          "temperature.data.0.value",
+          "present",
+          null
+        ],
+        [
+          "humidity.data.0.value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hko_forecast_batch11",
+      "record_id": "sample:hko_forecast",
+      "category": "weather",
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=en",
+      "docs": "https://data.gov.hk/en-data/dataset/hk-hko-rss-9-day-weather-forecast/resource/c91dace6-d45a-44b3-9474-1b2c3d9acd75",
+      "checks": [
+        [
+          "weatherForecast.0.forecastDate",
+          "present",
+          null
+        ],
+        [
+          "weatherForecast.0.forecastWeather",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hko_localforecast_batch11",
+      "record_id": "sample:hko_localforecast",
+      "category": "weather",
+      "url": "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=flw&lang=en",
+      "docs": "https://data.gov.hk/en-data/dataset/hk-hko-rss-local-weather-forecast/resource/e32c9a60-46dc-450f-a39a-cb30740384a1",
+      "checks": [
+        [
+          "forecastDesc",
+          "present",
+          null
+        ],
+        [
+          "updateTime",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "jma_tokyo_forecast_batch11",
+      "record_id": "sample:jma_tokyo_forecast",
+      "category": "weather",
+      "url": "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json",
+      "docs": "https://www.jma.go.jp/bosai/forecast/",
+      "checks": [
+        [
+          "0.publishingOffice",
+          "present",
+          null
+        ],
+        [
+          "0.timeSeries.0.areas.0.weathers.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "taiwan_twse_list_batch11",
+      "record_id": "sample:taiwan_twse_list",
+      "category": "finance",
+      "url": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "docs": "https://openapi.twse.com.tw/",
+      "checks": [
+        [
+          "0.Code",
+          "present",
+          null
+        ],
+        [
+          "0.Name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hk_traffic_mtr_batch11",
+      "record_id": "sample:hk_traffic_mtr",
+      "category": "transport",
+      "url": "https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=TWL&sta=CEN",
+      "docs": "https://data.gov.hk/",
+      "checks": [
+        [
+          "status",
+          "eq",
+          1
+        ],
+        [
+          "data.TWL-CEN",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hk_kmb_stops_batch11",
+      "record_id": "sample:hk_kmb_stops",
+      "category": "transport",
+      "url": "https://data.etabus.gov.hk/v1/transport/kmb/stop",
+      "docs": "https://data.gov.hk/",
+      "checks": [
+        [
+          "data.0.stop",
+          "present",
+          null
+        ],
+        [
+          "data.0.name_en",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hk_kmb_route_batch11",
+      "record_id": "sample:hk_kmb_route",
+      "category": "transport",
+      "url": "https://data.etabus.gov.hk/v1/transport/kmb/route/1/outbound/1",
+      "docs": "https://data.gov.hk/",
+      "checks": [
+        [
+          "data.route",
+          "eq",
+          "1"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hk_citybus_routes_batch11",
+      "record_id": "sample:hk_citybus_routes",
+      "category": "transport",
+      "url": "https://rt.data.gov.hk/v2/transport/citybus/route/ctb",
+      "docs": "https://data.gov.hk/",
+      "checks": [
+        [
+          "data.0.route",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "open_data_socrata_batch11",
+      "record_id": "sample:open_data_socrata",
+      "category": "open_data",
+      "url": "https://api.us.socrata.com/api/catalog/v1?q=transport&limit=1",
+      "docs": "https://dev.socrata.com/docs/other/catalog.html",
+      "checks": [
+        [
+          "results.0.resource.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.resource.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "nyc_socrata_batch11",
+      "record_id": "sample:nyc_socrata",
+      "category": "open_data",
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=unique_key,created_date,complaint_type&$limit=1",
+      "docs": "https://dev.socrata.com/",
+      "checks": [
+        [
+          "0.unique_key",
+          "present",
+          null
+        ],
+        [
+          "0.complaint_type",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "chicago_socrata_batch11",
+      "record_id": "sample:chicago_socrata",
+      "category": "open_data",
+      "url": "https://data.cityofchicago.org/resource/ijzp-q8t2.json?$select=id,date,primary_type&$limit=1",
+      "docs": "https://data.cityofchicago.org/",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ],
+        [
+          "0.primary_type",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "denmark_open_data_batch11",
+      "record_id": "sample:denmark_open_data",
+      "category": "open_data",
+      "url": "https://www.opendata.dk/api/3/action/package_search?q=transport&rows=1",
+      "docs": "https://www.opendata.dk/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "poland_catalog_batch11",
+      "record_id": "sample:poland_catalog",
+      "category": "open_data",
+      "url": "https://api.dane.gov.pl/1.4/datasets?page=1&per_page=1",
+      "docs": "https://dane.gov.pl/",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "oecd_dataflow_batch11",
+      "record_id": "sample:oecd_dataflow",
+      "category": "economy",
+      "url": "https://sdmx.oecd.org/public/rest/v1/dataflow/OECD.SDD.STES/DSD_STES@DF_CLI/latest?references=none",
+      "docs": "https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html",
+      "checks": [
+        [
+          ".//Dataflow",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "Structure"
+      ],
+      "capability": "dataflow_metadata"
     }
   ]
 }
