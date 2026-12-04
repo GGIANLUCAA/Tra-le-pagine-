@@ -21,7 +21,17 @@
     {
       "name": "Cleveland Museum of Art",
       "status": "METADATA_VALIDATED",
-      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED",
+      "print_probe": {
+        "status": "HIGH_RES_JPEG_LOCAL_VERIFIED_REUSE",
+        "validation_run": 47352846197,
+        "distinct_print_jpegs": 6,
+        "source_bytes": 27641594,
+        "reuse_run": 47431015284,
+        "second_cycle_reused": 5,
+        "second_cycle_network_downloads": 0,
+        "cloud_written": 0
+      }
     },
     {
       "name": "Metropolitan Museum of Art",
@@ -335,7 +345,15 @@
       "documentation": "https://www.nga.gov/artworks/free-images-and-open-access",
       "discovery_priority": "HIGH",
       "discovery_notes": "Public domain collection dataset; investigate metadata and official image endpoints.",
-      "asset_acquisition": "REFERENCE_ONLY"
+      "asset_acquisition": "REFERENCE_ONLY",
+      "catalog_importer": {
+        "status": "IMPLEMENTED_LIVE_VALIDATION_PENDING",
+        "commit": "db6f3aef39f8d95ac49bbb9b01ee41a288dedc46",
+        "test_commit": "cb377d169bfe94673f13f2bbd90bbe7de754b169",
+        "dataset": "https://github.com/NationalGalleryOfArt/opendata",
+        "dataset_revision": "7d9e089e23856a7dbf187174b4a37e043ef0eade",
+        "filter": "painting, primary, openaccess=1, maxpixels=0"
+      }
     },
     {
       "name": "Getty Museum",
