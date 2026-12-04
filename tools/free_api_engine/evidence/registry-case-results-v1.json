@@ -1,0 +1,67 @@
+[
+  {
+    "operation": "software.pypi",
+    "provider": "PyPI",
+    "checked_at": "2026-12-04T14:13:17.258520+00:00",
+    "status": "DATA_OK",
+    "commercial_status": "REVIEW_REQUIRED",
+    "http_status": 200,
+    "elapsed_ms": 42,
+    "validation": "EXPECTED_VALUE_OK",
+    "case_id": "pypi_version_v2",
+    "sample_value": "Pillow@11.3.0",
+    "request_url": "https://pypi.org/pypi/Pillow/11.3.0/json"
+  },
+  {
+    "operation": "software.npm",
+    "provider": "npm",
+    "checked_at": "2026-12-04T14:13:17.259253+00:00",
+    "status": "DATA_OK",
+    "commercial_status": "REVIEW_REQUIRED",
+    "http_status": 200,
+    "elapsed_ms": 51,
+    "validation": "EXPECTED_VALUE_OK",
+    "case_id": "npm_named_v1",
+    "sample_value": "zod",
+    "request_url": "https://registry.npmjs.org/zod/latest"
+  },
+  {
+    "operation": "research.wikidata",
+    "provider": "Wikidata",
+    "checked_at": "2026-12-04T14:13:17.259791+00:00",
+    "status": "DATA_OK",
+    "commercial_status": "REVIEW_REQUIRED",
+    "http_status": 200,
+    "elapsed_ms": 218,
+    "validation": "EXPECTED_VALUE_OK",
+    "case_id": "wikidata_sorolla_v1",
+    "sample_value": "Joaquín Sorolla",
+    "request_url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Joaqu%C3%ADn+Sorolla&language=en&limit=3&format=json"
+  },
+  {
+    "operation": "media.openverse",
+    "provider": "Openverse",
+    "checked_at": "2026-12-04T14:13:17.260208+00:00",
+    "status": "DATA_OK",
+    "commercial_status": "REVIEW_REQUIRED",
+    "http_status": 200,
+    "elapsed_ms": 659,
+    "validation": "EXPECTED_VALUE_OK",
+    "case_id": "openverse_forest_v1",
+    "sample_value": "forest",
+    "request_url": "https://api.openverse.org/v1/images/?q=forest&page_size=3"
+  },
+  {
+    "operation": "research.books",
+    "provider": "Open Library",
+    "checked_at": "2026-12-04T14:13:17.300878+00:00",
+    "status": "DATA_OK",
+    "commercial_status": "REVIEW_REQUIRED",
+    "http_status": 200,
+    "elapsed_ms": 527,
+    "validation": "EXPECTED_VALUE_OK",
+    "case_id": "books_calvino_v1",
+    "sample_value": "Italo Calvino",
+    "request_url": "https://openlibrary.org/search.json?q=Italo+Calvino&limit=3&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year"
+  }
+]
