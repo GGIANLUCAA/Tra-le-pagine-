@@ -71,3 +71,34 @@ class CycleIntegrationTests(unittest.TestCase):
             self.assertTrue(all(set(r)=={"id","preview_sha256","preview_file","decision"} for r in queue["items"]))
             self.assertFalse(queue["upload_authorized"])
             self.assertNotIn("--apply",calls[-1][1])
+
+    def test_discovery_visibility(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            site=root/"site"
+            def fake_run(script,*args):
+                if script!="archive_v2.py":
+                    return
+                previews=root/"previews"
+                previews.mkdir()
+                p=previews/"sample.jpg"
+                Image.new("RGB",(32,32),"blue").save(p,"JPEG")
+                data=p.read_bytes()
+                sha=hashlib.sha256(data).hexdigest()
+                p.rename(previews/(sha+".jpg"))
+                rows=[dict(id="private",title="Review only",source_url="https://example.org/private",
+                           preview_file=sha+".jpg",preview_sha256=sha,preview_bytes=len(data),
+                           aesthetic_raw=4,download_allowed=False,rights_evidence=None,
+                           discovery_preview_allowed=True,discovery_access_evidence="fixture",
+                           analysis_status="VISUAL_V2_UNCALIBRATED"),
+                      dict(id="ref",title="Source only",source_url="https://example.org/reference")]
+                (root/"report.json").write_text(json.dumps({"records":rows}))
+            with patch.object(run_cycle,"run",side_effect=fake_run), patch("sys.argv",["run_cycle","--state-dir",tmp,"--site-build",str(site)]):
+                run_cycle.main()
+            page=(root/"gallery.html").read_text()
+            self.assertEqual(page.count("<article data-tags="),1)
+            self.assertIn("Riutilizzo da verificare",page)
+            self.assertIn("https://example.org/reference",page)
+            self.assertEqual(list((site/"images").iterdir()),[])
+            self.assertNotIn("Review only",(site/"index.html").read_text())
