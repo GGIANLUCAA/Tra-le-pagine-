@@ -13,20 +13,27 @@ from hf_transfer import transfer
 TERMS = ("surrealism", "grotesque", "children", "woman", "old man",
          "mother and child", "landscape", "domestic life", "night", "symbolism")
 LIMIT=100
+MAX_PAGES=3
 BYTE_CAP=500_000_000
 
 def prepare(directory, *, search=met, verify_run=run, dry_transfer=transfer):
     records={}
     errors=[]
-    for term in TERMS:
-        try:
-            for row in islice(search(term,1,20),20):
-                records.setdefault(row["id"],row)
-        except (HTTPError, URLError, ValueError) as exc:
-            errors.append({"term":term,"error":type(exc).__name__,"http":getattr(exc,"code",None)})
-            if getattr(exc,"code",None) in (403,429):
+    stop=False
+    for page in range(1, MAX_PAGES+1):
+        for term in TERMS:
+            try:
+                for row in islice(search(term,page,20),20):
+                    records.setdefault(row["id"],row)
+            except (HTTPError, URLError, ValueError) as exc:
+                errors.append({"term":term,"page":page,"error":type(exc).__name__,"http":getattr(exc,"code",None)})
+                if getattr(exc,"code",None) in (403,429):
+                    stop=True
+                    break
+            if plan({"records":list(records.values())},LIMIT)["eligible"]>=LIMIT:
+                stop=True
                 break
-        if plan({"records":list(records.values())},LIMIT)["eligible"]>=LIMIT:
+        if stop:
             break
     selected=plan({"records":list(records.values())},LIMIT)
     receipts=verify_run(selected,directory,limit=LIMIT,budget=BYTE_CAP)
