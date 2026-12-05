@@ -303,12 +303,20 @@ jobs:
           for row in result['records']:
               tags=list(row.get('thematic_candidates',[]))
               title=row.get('title','')
-              if re.search(r'\bgriffin\b',title,re.I) and re.search(r'\b(harbor|launching|bolt|mrs\.|samuel)\b',title,re.I):
+              if re.search(r'\bgriffin\b',title,re.I) and re.search(r'\b(harbor|launching|bolt|sailing|lake|samuel|mrs)\b',title,re.I):
                   tags=[tag for tag in tags if tag!='mostri_creature_fantastiche']
               if tags:
                   thematic.append({**row,'thematic_candidates':tags})
           remaining=sum(row['id'] not in set(prior) for row in thematic)
-          batch=diverse_sample(thematic,limit=24,exclude=prior)
+          from collections import Counter
+          acquired=Counter(tag for item in ledger['records'] for tag in set(item.get('thematic_candidates',[])))
+          # Prefer themes with fewer prior verified candidates; title tags remain unreviewed hints.
+          sparse=[row for row in thematic if any(acquired[tag]<5 for tag in row['thematic_candidates']) and row['id'] not in prior]
+          first=diverse_sample(sparse,limit=24,exclude=prior)
+          batch=first
+          if len(first)<24:
+              batch+=diverse_sample(thematic,limit=24-len(first),exclude=prior+[x['id'] for x in first])
+          print('NGA_PRIORITY_PLAN',json.dumps({'less_represented_selected':len(first) if len(first)==24 else sum(any(acquired[tag]<5 for tag in row['thematic_candidates']) for row in batch),'prior_theme_hints':dict(acquired)},ensure_ascii=False))
           print('NGA_BATCH_PLAN',json.dumps({'prior_exclusions':len(set(prior)),'remaining_thematic_candidates':remaining,'selected':len(batch)}))
           assert not set(prior).intersection(x['id'] for x in batch), 'Previously verified work selected'
           assets=probe(batch,max_items=24,max_bytes=60_000_000)
