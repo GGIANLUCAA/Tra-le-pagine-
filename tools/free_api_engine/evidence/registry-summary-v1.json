@@ -1,11 +1,11 @@
 {
-  "run_id": 47486185989,
-  "job_id": 145568264658,
-  "artifact_id": 15917719860,
+  "run_id": 47487132557,
+  "job_id": 145571258014,
+  "artifact_id": 15919080815,
   "summary": {
-    "test_records": 754,
-    "positive_distinct_test_urls": 524,
-    "positive_distinct_test_hosts": 373,
+    "test_records": 763,
+    "positive_distinct_test_urls": 530,
+    "positive_distinct_test_hosts": 379,
     "positive_cases_by_category": {
       "software": 35,
       "research": 20,
@@ -13,7 +13,7 @@
       "food": 11,
       "geo": 31,
       "books": 23,
-      "economy": 23,
+      "economy": 24,
       "design": 12,
       "business": 5,
       "audio": 7,
@@ -34,7 +34,7 @@
       "games": 18,
       "test": 6,
       "finance": 12,
-      "open_data": 31,
+      "open_data": 34,
       "transport": 16,
       "vehicles": 5,
       "jobs": 1,
@@ -44,17 +44,17 @@
       "web": 2,
       "utility": 3,
       "legal_data": 3,
-      "government": 7,
+      "government": 9,
       "generate": 7,
       "education": 2,
       "literature": 2
     },
     "states": {
-      "SAMPLE_OK": 583,
+      "SAMPLE_OK": 589,
       "ENDPOINT_REVIEW": 35,
       "CONNECTIVITY_REVIEW": 47,
       "ACCESS_HOLD": 13,
-      "RESPONSE_REVIEW": 50,
+      "RESPONSE_REVIEW": 53,
       "PARAMETERIZED_OK": 21,
       "SUSPENDED_REMOTE": 1,
       "METADATA_ONLY": 1,
@@ -65,18 +65,25 @@
       "DISCOVERED_UNVERIFIED": 1440,
       "HAS_MATCHING_TEST_RECORD": 197
     },
-    "case_results": 684,
+    "case_results": 693,
     "pending_reviewed_cases": 0,
     "new_case_states": {
-      "DATA_OK": 525,
+      "DATA_OK": 531,
       "HTTP_ERROR": 49,
       "FORBIDDEN": 11,
       "RATE_LIMITED": 3,
       "NETWORK_ERROR": 36,
       "INVALID_RESPONSE": 5,
-      "SEMANTIC_MISMATCH": 48,
+      "SEMANTIC_MISMATCH": 51,
       "OVERSIZED": 7
     }
   },
-  "limitations": "Operation-level records overlap by provider. Distinct test hosts are not independent providers. Sample success does not prove reliability or unrestricted use."
+  "limitations": "Operation-level records overlap by provider. Distinct test hosts are not independent providers. Sample success does not prove reliability or unrestricted use.",
+  "latest_local_evidence": {
+    "batch": 28,
+    "execution": "local registry runner using verified case results from batch 27 CI logs as resume",
+    "case_revisions": 3,
+    "operations": 3,
+    "positive": 2
+  }
 }

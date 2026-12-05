@@ -12968,6 +12968,85 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "uk_find_tender_releases_batch28",
+      "record_id": "sample:uk_find_tender_releases",
+      "category": "government",
+      "url": "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?limit=1",
+      "docs": "https://www.find-tender.service.gov.uk/apidocumentation",
+      "checks": [
+        [
+          "releases.0.ocid",
+          "contains",
+          "ocds-"
+        ],
+        [
+          "releases.0.date",
+          "present",
+          null
+        ],
+        [
+          "releases.0.tender.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ted_notice_xml_batch28",
+      "record_id": "sample:ted_notice_xml",
+      "category": "government",
+      "url": "https://ted.europa.eu/en/notice/564613-2023/xml",
+      "docs": "https://docs.ted.europa.eu/ODS/latest/reuse/download-direct.html",
+      "format": "xml",
+      "roots": [
+        "TED_EXPORT"
+      ],
+      "checks": [
+        [
+          ".//NO_DOC_OJS",
+          "contains",
+          "564613"
+        ],
+        [
+          ".//NOTICE_DATA",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "canada_contracts_dataset_batch28",
+      "record_id": "sample:canada_contracts_dataset",
+      "category": "government",
+      "url": "https://open.canada.ca/data/en/api/3/action/package_show?id=d8f85d91-7dec-4fd1-8055-483b77225d8b",
+      "docs": "https://open.canada.ca/en/access-our-application-programming-interface-api",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.id",
+          "eq",
+          "d8f85d91-7dec-4fd1-8055-483b77225d8b"
+        ],
+        [
+          "result.title",
+          "contains",
+          "Contracts"
+        ],
+        [
+          "result.resources.0.url",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
