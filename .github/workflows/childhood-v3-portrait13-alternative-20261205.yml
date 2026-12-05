@@ -19,14 +19,14 @@ jobs:
           import requests,pathlib,io,hashlib,json
           from PIL import Image
           root=pathlib.Path('portrait13');root.mkdir()
-          url='https://cache.getarchive.net/Prod/thumb/cdn2/L3Bob3RvLzIwMjIvMDEvMTEvd2lsbGlhbS1ib3VndWVyZWF1LXBldGl0ZS1maWxsZS1hdXgteWV1eC1ibGV1cy1zbml0ZS1tdXNldW0tZDcxMjYzLTY0MC5qcGc%3D/320/400/jpg'
-          for u in [url.replace('/320/400/','/600/751/'),url]:
+          url='https://sniteartmuseum.nd.edu/assets/140400/800x/1980_028_v0002.jpg'
+          for u in [url, 'https://raclinmurphymuseum.nd.edu/assets/140400/800x/1980_028_v0002.jpg']:
               try:
                   r=requests.get(u,timeout=30);r.raise_for_status()
                   im=Image.open(io.BytesIO(r.content));im.load();w,h=im.size
                   assert min(w,h)>=320
                   p=root/'portrait_13.jpg';p.write_bytes(r.content)
-                  row=dict(id='commons:91733913',number=13,title='La petite fille aux yeux bleus',artist='William-Adolphe Bouguereau',source='https://picryl.com/media/william-bouguereau-petite-fille-aux-yeux-bleus-snite-museum-d71263',rights_status='Public domain according to Picryl; final reproduction review pending',status='IMAGE_BYTES_VERIFIED',filename=p.name,width=w,height=h,bytes=len(r.content),sha256=hashlib.sha256(r.content).hexdigest(),download_url=r.url)
+                  row=dict(id='commons:91733913',number=13,title='La petite fille aux yeux bleus',artist='William-Adolphe Bouguereau',source='https://commons.wikimedia.org/wiki/File:William_Bouguereau-_Petite_fille_aux_yeux_bleus_-_Snite_Museum.jpg',rights_status='Museum reproduction source recorded by Commons as public domain; final reproduction review pending',status='IMAGE_BYTES_VERIFIED',filename=p.name,width=w,height=h,bytes=len(r.content),sha256=hashlib.sha256(r.content).hexdigest(),download_url=r.url)
                   (root/'PORTRAIT13_MANIFEST.json').write_text(json.dumps(row,indent=2));print(w,h);break
               except Exception as e:print(str(e)[:200])
           else:raise SystemExit('HOLD')
