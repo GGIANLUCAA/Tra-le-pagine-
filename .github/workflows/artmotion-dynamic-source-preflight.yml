@@ -1,0 +1,80 @@
+name: ArtMotion - dynamic museum source reserve
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-dynamic-source-preflight.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artmotion-source-scout
+  cancel-in-progress: false
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, urllib.request, urllib.parse, io, time
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('sources');root.mkdir()
+          q=json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())
+          seen={e.get('object_id') for e in q['entries']}
+          hashes={e.get('original_sha256') for e in q['entries']}
+          artists=['Joaquín Sorolla','John Singer Sargent','Mary Cassatt','John William Waterhouse','Edouard Manet','Berthe Morisot','Camille Pissarro','Claude Monet']
+          base='https://collectionapi.metmuseum.org/public/collection/v1/'
+          records=[]; errors=[]; checked=0; deadline=time.monotonic()+720
+          def get(url,limit):
+              req=urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum source verification'})
+              with urllib.request.urlopen(req,timeout=12) as f:b=f.read(limit+1)
+              if len(b)>limit:raise ValueError('SIZE_LIMIT')
+              return b
+          for artist in artists:
+              if len(records)>=12 or checked>=96 or time.monotonic()>deadline:break
+              try:
+                  ids=json.loads(get(base+'search?'+urllib.parse.urlencode({'q':artist,'artistOrCulture':'true','hasImages':'true'}),2000000)).get('objectIDs') or []
+              except Exception as e:
+                  errors.append({'artist':artist,'error':type(e).__name__});continue
+              accepted=0
+              for oid in ids[:60]:
+                  if len(records)>=12 or accepted>=3 or checked>=96 or time.monotonic()>deadline:break
+                  if oid in seen:continue
+                  seen.add(oid);checked+=1
+                  try:
+                      d=json.loads(get(base+'objects/'+str(oid),2000000))
+                      assert d['objectID']==oid and d['isPublicDomain'] is True
+                      assert d['artistDisplayName'].casefold()==artist.casefold()
+                      assert d.get('classification','').lower()=='paintings' or any(k in d['medium'].lower() for k in ('oil on','watercolor','gouache','pastel'))
+                      url=d['primaryImage'];assert url.startswith('https://images.metmuseum.org/')
+                      b=get(url,30000000); digest=hashlib.sha256(b).hexdigest()
+                      if digest in hashes:continue
+                      im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
+                      hashes.add(digest);(root/(str(oid)+'.jpg')).write_bytes(b)
+                      records.append({'id':oid,'title':d['title'],'artist':d['artistDisplayName'],'source_url':d['objectURL'],'image_url':url,'medium':d['medium'],'rights':'Met Open Access public domain','sha256':digest,'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING'})
+                      accepted+=1
+                  except Exception as e:
+                      errors.append({'id':oid,'error':type(e).__name__})
+          (root/'INDEX.json').write_text(json.dumps(records,indent=2))
+          (root/'REPORT.json').write_text(json.dumps({'checked':checked,'accepted':len(records),'errors':errors,'paid_posts':0},indent=2))
+          if records:
+              sheet=Image.new('RGB',(1440,470*((len(records)+2)//3)),(26,26,26)); draw=ImageDraw.Draw(sheet)
+              for i,r in enumerate(records):
+                  x=i%3*480;y=i//3*470;im=ImageOps.contain(Image.open(root/(str(r['id'])+'.jpg')).convert('RGB'),(460,415));sheet.paste(im,(x+(480-im.width)//2,y+(420-im.height)//2));draw.text((x+8,y+430),str(r['id'])+' '+r['title'][:45],fill='white')
+              sheet.save(root/'CONTACT.jpg',quality=92)
+          print('VERIFIED_CANDIDATES',len(records),'PAID_POSTS',0)
+          if not records:raise SystemExit('HOLD_NO_NEW_SOURCES')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_DYNAMIC_SOURCE_PREFLIGHT
+          path: sources/
+          retention-days: 90
