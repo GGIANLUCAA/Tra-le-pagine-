@@ -1,0 +1,155 @@
+name: ArtDiscovery - Volti di primavera
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-subject-film.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow numpy imageio-ffmpeg
+      - name: Acquire six Renoir oil paintings and render subject-only montage
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p /tmp/sf /tmp/sf-out
+          python - <<'PY'
+          import csv, json, hashlib, io, math, re, time, urllib.request, urllib.parse, subprocess, wave
+          from pathlib import Path
+          import numpy as np
+          import imageio_ffmpeg
+          from PIL import Image,ImageOps,ImageDraw,ImageFont
+          root=Path('/tmp/sf');out=Path('/tmp/sf-out')
+          ff=[imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y']
+          # Exact identities from official NGA catalog pages, one subject per distinct oil.
+          plans=[
+            ('37637','Woman with a Cat',.50,.36,.72,3.8),
+            ('35083','Head of a Young Girl',.55,.46,.91,3.0),
+            ('52207','Young Woman Braiding Her Hair',.48,.33,.62,3.1),
+            ('43518','Girl with a Basket of Oranges',.51,.34,.64,3.0),
+            ('52220','Young Spanish Woman with a Guitar',.50,.36,.70,3.8),
+            ('51136','Mlle Charlotte Berthier',.47,.34,.64,4.4),
+          ]
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def fetch(url,host,cap):
+              u=urllib.parse.urlsplit(url)
+              if u.scheme!='https' or u.netloc!=host or u.fragment or u.query: raise ValueError('host')
+              with opener.open(urllib.request.Request(url,headers={'User-Agent':'ArtDiscoverySubjectCinema/1.0'}),timeout=30) as res:
+                  raw=res.read(cap+1)
+              if not 0<len(raw)<=cap:raise ValueError('size')
+              return raw
+          base='https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/7d9e089e23856a7dbf187174b4a37e043ef0eade/data/'
+          ids={p[0] for p in plans}
+          def rows(name):
+              raw=fetch(base+name,'raw.githubusercontent.com',100000000)
+              for row in csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))):
+                  yield {k.lower():v or '' for k,v in row.items() if isinstance(k,str)}
+          works={r['objectid']:r for r in rows('objects.csv') if r['objectid'] in ids and r['classification'].casefold()=='painting' and 'renoir' in r['attribution'].casefold() and 'oil' in r.get('medium','').casefold()}
+          images={}
+          for r in rows('published_images.csv'):
+              id=r['depictstmsobjectid'];u=urllib.parse.urlsplit(r['iiifurl'])
+              if id in works and r['openaccess']=='1' and r['viewtype'].casefold()=='primary' and r['maxpixels'].strip() in ('','0') and u.scheme=='https' and u.netloc=='api.nga.gov' and not u.query and not u.fragment and u.path.rstrip('/')=='/iiif/'+r['uuid'] and re.fullmatch(r'[0-9a-fA-F-]{36}',r['uuid']):
+                  images.setdefault(id,r['iiifurl'].rstrip('/'))
+          selected=[]; hashes=set();Image.MAX_IMAGE_PIXELS=80000000
+          for id,title,cx,cy,hf,sec in plans:
+              if id not in images or works[id]['title'].strip().casefold()!=title.casefold():
+                  print('SUBJECT_HOLD',id,'identity or rights');continue
+              url=images[id]+'/full/!3200,3200/0/default.jpg'
+              try:
+                  raw=fetch(url,'api.nga.gov',25000000)
+                  with Image.open(io.BytesIO(raw)) as im:
+                      assert im.format=='JPEG' and min(im.size)>=1000
+                      im.verify()
+                  im=ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert('RGB');iw,ih=im.size
+                  sha=hashlib.sha256(raw).hexdigest()
+                  if sha in hashes:continue
+                  hashes.add(sha)
+                  h=min(ih*hf,iw*16/9);w=h*9/16
+                  x=max(0,min(iw-w,cx*iw-w/2));y=max(0,min(ih-h,cy*ih-h/2))
+                  box=(x,y,x+w,y+h)
+                  # No artificial backgrounds, no stretching. One portrait crop per work.
+                  crop=im.transform((1080,1920),Image.Transform.EXTENT,box,Image.Resampling.BICUBIC)
+                  frame=root/(id+'.jpg');crop.save(frame,quality=97,subsampling=0)
+                  info=dict(id='nga:'+id,title=title,artist=works[id]['attribution'],source='https://www.nga.gov/artworks/'+id,url=url,rights='NGA published_images.csv openaccess=1',pixels=[iw,ih],sha256=sha,crop=list(box),seconds=sec)
+                  selected.append((frame,info));print('SUBJECT_IMAGE',json.dumps(info),flush=True)
+              except urllib.error.HTTPError as e:
+                  print('SUBJECT_HOLD',id,e.code,flush=True)
+                  if e.code in (403,429):break
+              except (OSError,ValueError,AssertionError) as e:print('SUBJECT_HOLD',id,type(e).__name__,flush=True)
+              time.sleep(.7)
+          assert len(selected)>=5,'Minimum five compatible unique works'
+          # Subject crops are retained as a real contact sheet and for editorial review.
+          sheet=Image.new('RGB',(len(selected)*216,410),(24,21,19));draw=ImageDraw.Draw(sheet)
+          for i,(p,d) in enumerate(selected):
+              sheet.paste(Image.open(p).resize((216,384)),(i*216,0));draw.text((i*216+5,389),d['id'],fill='white')
+          sheet.save(out/'ritagli.jpg',quality=95)
+          # Mostly still, with a few very subtle trajectories, aligned with the musical phrases.
+          fps=24;clips=[];dur=[];motion=[]
+          for i,(p,d) in enumerate(selected):
+              n=round(d['seconds']*fps);dur.append(n/fps);dst=root/f'clip{i}.mp4'
+              if i in (0,2,4):
+                  vf=f"scale=2160:3840,zoompan=z='1.005+0.026*on/{n-1}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1080x1920:fps=24,setsar=1,format=yuv420p"
+                  inp=['-i',str(p)];motion.append('subtle approach')
+              else:
+                  vf='scale=1080:1920,setsar=1,format=yuv420p';inp=['-loop','1','-framerate','24','-i',str(p)];motion.append('still')
+              subprocess.run(ff+inp+['-vf',vf,'-frames:v',str(n),'-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',str(dst)],check=True);clips.append(dst)
+          fades=[.125,.25,.125,.25,.375][:len(clips)-1];offsets=[0.]
+          for i,d in enumerate(dur[:-1]):offsets.append(offsets[-1]+d-fades[i])
+          total=sum(dur)-sum(fades)
+          # Original non-looping piano and soft string-like harmony, timed to each portrait.
+          sr=44100;N=round(total*sr);audio=np.zeros((N,2))
+          def note(p,at,v,length,pan,soft=False):
+              k=round(at*sr);m=min(round(length*sr),N-k)
+              if m<=0:return
+              t=np.arange(m)/sr;f=440*2**((p-69)/12)
+              env=(1-np.exp(-t*(5 if soft else 90)))*np.exp(-t*(.55 if soft else 1.4))
+              y=(np.sin(2*np.pi*f*t)+.18*np.sin(4*np.pi*f*t+.22)+.04*np.sin(6*np.pi*f*t))*env
+              audio[k:k+m,0]+=v*y*math.sqrt((1-pan)/2);audio[k:k+m,1]+=v*y*math.sqrt((1+pan)/2)
+          chords=[(48,55,64,67),(45,52,60,64),(53,60,65,69),(43,55,59,62),(50,57,65,69),(48,55,64,72)]
+          melody=[(67,69,72),(64,67,69),(69,72,76),(71,69,67),(74,76,77),(76,72,67)]
+          for i,at in enumerate(offsets):
+              ch=chords[i];ds=dur[i]+.7
+              note(ch[0],at,.085,ds,-.3,True)
+              for j,p in enumerate(ch[1:]):note(p,at+.08+j*.11,.045,ds,.18,True)
+              for j,p in enumerate(melody[i]):note(p,at+.07+j*dur[i]/3,.12 if j==0 else .085,3.5,.1)
+          wet=audio.copy()
+          for lag,gain in ((.09,.12),(.18,.08),(.30,.04)):
+              k=int(lag*sr);wet[k:,0]+=audio[:-k,1]*gain;wet[k:,1]+=audio[:-k,0]*gain
+          wet*=np.minimum(1,np.arange(N)/(sr*.04))[:,None]*np.minimum(1,np.arange(N)[::-1]/(sr*1.3))[:,None]
+          wet=(wet/max(.01,np.max(abs(wet)))*.78*32767).astype('<i2')
+          with wave.open(str(root/'score.wav'),'wb') as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr);w.writeframes(wet.tobytes())
+          cmd=[]
+          for p in clips:cmd+=['-i',str(p)]
+          cmd+=['-i',str(root/'score.wav')]
+          filters=[];prev='0:v'
+          for i in range(1,len(clips)):
+              lab=f'v{i}';filters.append(f'[{prev}][{i}:v]xfade=transition=fade:duration={fades[i-1]}:offset={offsets[i]:.5f}[{lab}]');prev=lab
+          filters.append(f'[{prev}]format=yuv420p[vout]')
+          movie=out/'Volti-di-primavera.mp4'
+          subprocess.run(ff+cmd+['-filter_complex_threads','1','-filter_complex',';'.join(filters),'-map','[vout]','-map',f'{len(clips)}:a','-c:v','libx264','-preset','veryfast','-crf','19','-threads','2','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',str(movie)],check=True)
+          log=subprocess.run([ff[0],'-hide_banner','-i',str(movie),'-map','0:v:0','-map','0:a:0','-f','null','-'],capture_output=True,text=True,check=True).stderr
+          m=re.search(r'Duration: (\d+):(\d+):(\d+\.\d+)',log);assert m and '1080x1920' in log and 'Audio: aac' in log
+          actual=sum(float(v)*s for v,s in zip(m.groups(),(3600,60,1)));assert 15<=actual<=25
+          cover=Image.open(selected[0][0]).convert('RGBA');layer=Image.new('RGBA',cover.size);d=ImageDraw.Draw(layer)
+          for y in range(1370,1920):d.line((0,y,1080,y),fill=(22,18,16,int(190*(y-1370)/550)))
+          cover=Image.alpha_composite(cover,layer);d=ImageDraw.Draw(cover);font='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          d.text((540,1620),'Volti di primavera',font=ImageFont.truetype(font,69),anchor='mm',fill='#fff5e3')
+          cover.convert('RGB').save(out/'copertina.jpg',quality=95)
+          (out/'descrizione-social.txt').write_text('Volti di primavera\n\nLa delicatezza di uno sguardo, il calore della luce, la poesia di un istante. Dettagli da dipinti a olio di Auguste Renoir, National Gallery of Art, Washington. Musica strumentale originale.\n\n#Renoir #Arte #Pittura #Impressionismo #FineArt #VisioneVideo',encoding='utf-8')
+          receipt=dict(title='Volti di primavera',duration=actual,bytes=movie.stat().st_size,sha256=hashlib.sha256(movie.read_bytes()).hexdigest(),works=[d for p,d in selected],motion=motion,technical_decode='PASS',editorial_review='PENDING',audio='original synthetic instrumental, not auditioned',published=False)
+          (out/'crediti.json').write_text(json.dumps(receipt,indent=2,ensure_ascii=False));print('SUBJECT_FILM_VERIFIED',json.dumps(receipt),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artdiscovery-subject-film
+          path: /tmp/sf-out/
+          retention-days: 1
+          if-no-files-found: error
