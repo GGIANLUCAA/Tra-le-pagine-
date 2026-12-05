@@ -1,0 +1,75 @@
+name: Cinema Cats - approved original sources
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/cinema-cats-approved-20261205.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow requests
+      - run: |
+          python -u - <<'PY'
+          import requests,pathlib,hashlib,json,io,time,re,concurrent.futures,urllib.parse
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('cats');root.mkdir()
+          entries=[
+          (5,"Hide and Seek","Henriëtte Ronner-Knip","Henriëtte Ronner-Knip - Hide and seek.jpg"),
+          (11,"New Tenants","Henriëtte Ronner-Knip","Henriette Ronner - A study of a cat keeping a watchful eye on her playful kittens.png"),
+          (18,"The Last Move","Henriëtte Ronner-Knip","Henriette Ronner-Knip - The Last Move.jpg"),
+          (21,"The Little Patient","Julius Adam","Julius Adam Der kleine Patient 1885.jpg"),
+          (22,"Mother Cat with Three Kittens (1887)","Julius Adam","Julius Adam dJ Katzenmutter mit drei Jungen 1887.jpg"),
+          (29,"Two Kittens in a Basket with Blue Cloth","Julius Adam","Julius Adam Zwei Kätzchen im Korb mit blauem Tuch.jpg"),
+          (30,"Cat with Her Kittens","Julius Adam","Julius Adam - Cat with her Kittens.jpg"),
+          (35,"Playing with a Ball of Yarn","Alfred Arthur Brunel-Neuville","Alfred Brunel de Neuville Das Spiel mit dem Wollknäuel.jpg"),
+          (39,"A Mischievous Game","Charles van den Eycken","Charles van den Eycken - Een ondeugend spel.jpg"),
+          (41,"Cats and the Cockatoo","Carl Reichert","Carl Reichert - Cats and the cockatoo, 1898.jpg"),
+          (43,"Three Kittens and a Frog","Carl Reichert","Carl Reichert Drei Kätzchen und ein Frosch.jpg"),
+          (45,"Kittens in the Boudoir","Carl Reichert","Carl Reichert Kätzchen im Boudoir.jpg"),
+          (46,"My Wife's Lovers","Carl Kahler","Carl Kahler - My Wife's Lovers.jpg")]
+          s=requests.Session();s.headers['User-Agent']='ArtDiscoverySourceReview/1.0 (owner-requested artwork provenance research; github.com/GGIANLUCAA/Tra-le-pagine-)'
+          rows=[]
+          for n,title,artist,name in entries:
+              f=name.replace(' ','_');q=urllib.parse.quote(f,safe='');h=hashlib.md5(f.encode()).hexdigest();base=f'{h[0]}/{h[:2]}/{q}'
+              url='https://upload.wikimedia.org/wikipedia/commons/'+base
+              row=dict(number=n,title=title,artist=artist,source='https://commons.wikimedia.org/wiki/File:'+q,rights_status='Public domain artwork; individual reproduction review pending',errors=[])
+              urls=[url,'https://upload.wikimedia.org/wikipedia/commons/thumb/'+base+'/960px-'+q,'https://thumb.wikimedia.org/wikipedia/commons/thumb/'+base+'/500px-'+q]
+              for u in urls:
+                  try:
+                      r=s.get(u,timeout=(8,20));r.raise_for_status()
+                      assert len(r.content)<35_000_000
+                      im=Image.open(io.BytesIO(r.content));im.verify();im=Image.open(io.BytesIO(r.content));im.load();w,h=im.size
+                      assert min(w,h)>=350
+                      ext={'JPEG':'jpg','PNG':'png','WEBP':'webp'}[im.format];p=root/f'{n:02d}.{ext}';p.write_bytes(r.content)
+                      row.update(status='VERIFIED_BYTES',filename=p.name,width=w,height=h,sha256=hashlib.sha256(r.content).hexdigest(),download_url=r.url)
+                      break
+                  except Exception as e:row['errors'].append(str(e)[:200])
+              row.setdefault('status','HOLD_SOURCE');rows.append(row);print(n,row['status'],row.get('width'),row.get('height'),flush=True);time.sleep(1.2)
+          # Exact gallery record for #7, no lookalike substitution.
+          row=dict(number=7,title='Three Sleepy Kittens',artist='Henriëtte Ronner-Knip',source='https://www.simonis-buunk.com/artwork/henriette-ronner-painting-three-sleepy-kittens/27631/',status='HOLD_SOURCE',errors=[],rights_status='Gallery reproduction rights unverified; private review only')
+          try:
+              from html import unescape
+              r=s.get(row['source'],timeout=20);r.raise_for_status()
+              match=re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)',r.text)
+              if not match:raise ValueError('No identified gallery image')
+              u=unescape(match.group(1));rr=s.get(u,timeout=20);rr.raise_for_status()
+              im=Image.open(io.BytesIO(rr.content));im.load();assert min(im.size)>=350
+              p=root/'07.jpg';im.convert('RGB').save(p,quality=95)
+              row.update(status='GALLERY_IMAGE_REVIEW_REQUIRED',filename=p.name,width=im.width,height=im.height,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),download_url=u)
+          except Exception as e:row['errors'].append(str(e)[:200])
+          rows.append(row)
+          (root/'MANIFEST.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          print('VERIFIED',sum(x['status']=='VERIFIED_BYTES' for x in rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CATS_APPROVED_${{ github.run_id }}
+          path: cats/
+          retention-days: 7
