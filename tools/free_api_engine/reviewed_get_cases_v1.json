@@ -13257,6 +13257,101 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "uk_dft_annual_daily_flow_batch31",
+      "record_id": "sample:uk_dft_annual_daily_flow",
+      "category": "transport",
+      "url": "https://roadtraffic.dft.gov.uk/api/average-annual-daily-flow?filter%5Bcount_point_id%5D=51&page%5Bsize%5D=1",
+      "docs": "https://roadtraffic.dft.gov.uk/api-documentation",
+      "checks": [
+        [
+          "data.0.count_point_id",
+          "eq",
+          51
+        ],
+        [
+          "data.0.year",
+          "present",
+          null
+        ],
+        [
+          "data.0.all_motor_vehicles",
+          "present",
+          null
+        ],
+        [
+          "data.0.cars_and_taxis",
+          "present",
+          null
+        ],
+        [
+          "data.0.estimation_method",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_dft_raw_traffic_counts_batch31",
+      "record_id": "sample:uk_dft_raw_traffic_counts",
+      "category": "transport",
+      "url": "https://roadtraffic.dft.gov.uk/api/raw-counts?filter%5Bcount_point_id%5D=51&page%5Bsize%5D=1",
+      "docs": "https://roadtraffic.dft.gov.uk/api-documentation",
+      "checks": [
+        [
+          "data.0.count_point_id",
+          "eq",
+          51
+        ],
+        [
+          "data.0.count_date",
+          "present",
+          null
+        ],
+        [
+          "data.0.hour",
+          "present",
+          null
+        ],
+        [
+          "data.0.direction_of_travel",
+          "present",
+          null
+        ],
+        [
+          "data.0.all_motor_vehicles",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "swiss_stac_ev_charging_layer_batch31",
+      "record_id": "sample:swiss_stac_ev_charging_layer",
+      "category": "transport",
+      "url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.bfe.ladestellen-elektromobilitaet",
+      "docs": "https://docs.geo.admin.ch/download-data/stac-api/overview.html",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "ch.bfe.ladestellen-elektromobilitaet"
+        ],
+        [
+          "type",
+          "eq",
+          "Collection"
+        ],
+        [
+          "extent.spatial.bbox.0.0",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }

@@ -8359,5 +8359,47 @@
     "response_sha256": "33124a7520d3e5a0049e4805272459d1f54811a3341ae8d8ecff98a8364a04d5",
     "bytes": 422932,
     "elapsed_ms": 4910
+  },
+  {
+    "case_id": "uk_dft_annual_daily_flow_batch31",
+    "request_url": "https://roadtraffic.dft.gov.uk/api/average-annual-daily-flow?filter%5Bcount_point_id%5D=51&page%5Bsize%5D=1",
+    "checked_at": "2026-12-05T15:56:12.629365+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/json",
+    "wire_bytes": 3845,
+    "response_sha256": "4d11b3a954167cde3b3d60151e8233ed07c85744248beb968a53b8c258481b1b",
+    "bytes": 3845,
+    "elapsed_ms": 4762
+  },
+  {
+    "case_id": "uk_dft_raw_traffic_counts_batch31",
+    "request_url": "https://roadtraffic.dft.gov.uk/api/raw-counts?filter%5Bcount_point_id%5D=51&page%5Bsize%5D=1",
+    "checked_at": "2026-12-05T15:56:19.391588+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/json",
+    "wire_bytes": 3526,
+    "response_sha256": "2d2e0b9403a7ed0a03e99db2eaf17a1cdc17cd666eeddbdcfe289543b7c7915f",
+    "bytes": 3526,
+    "elapsed_ms": 4076
+  },
+  {
+    "case_id": "swiss_stac_ev_charging_layer_batch31",
+    "request_url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.bfe.ladestellen-elektromobilitaet",
+    "checked_at": "2026-12-05T15:56:12.630311+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/json",
+    "wire_bytes": 2520,
+    "response_sha256": "08c5d2c1b898fcbd777ce0eb1d8695281f8dbff32efaa9fd2e17f1f57981ca61",
+    "bytes": 2520,
+    "elapsed_ms": 4815
   }
 ]
