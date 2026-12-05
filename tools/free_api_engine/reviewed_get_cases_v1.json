@@ -12843,6 +12843,131 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "ine_tempus_table_batch27",
+      "record_id": "sample:ine_tempus_table",
+      "category": "open_data",
+      "url": "https://servicios.ine.es/wstempus/js/es/DATOS_TABLA/67989?nult=1",
+      "docs": "https://www.ine.es/dyngs/DAB/index.htm?cid=1099",
+      "checks": [
+        [
+          "0.Nombre",
+          "present",
+          null
+        ],
+        [
+          "0.Data.0.Valor",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "latvia_catalog_batch27",
+      "record_id": "sample:latvia_catalog",
+      "category": "open_data",
+      "url": "https://data.gov.lv/dati/lv/api/3/action/package_search?rows=1",
+      "docs": "https://data.gov.lv/dati/lv/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "israel_catalog_batch27",
+      "record_id": "sample:israel_catalog",
+      "category": "open_data",
+      "url": "https://data.gov.il/api/3/action/package_search?rows=1",
+      "docs": "https://data.gov.il/",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "datitalia_demografia_batch27",
+      "record_id": "sample:datitalia_demografia",
+      "category": "open_data",
+      "url": "https://datitalia.eu/api/demografia/058091",
+      "docs": "https://datitalia.eu/en/api-docs",
+      "checks": [
+        [
+          "codice_istat",
+          "eq",
+          "058091"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "datitalia_redditi_batch27",
+      "record_id": "sample:datitalia_redditi",
+      "category": "economy",
+      "url": "https://datitalia.eu/api/redditi/015146",
+      "docs": "https://datitalia.eu/en/api-docs",
+      "checks": [
+        [
+          "codice_istat",
+          "eq",
+          "015146"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "euroref_catalog_batch27",
+      "record_id": "sample:euroref_catalog",
+      "category": "economy",
+      "url": "https://euroref.dev/catalog",
+      "docs": "https://euroref.dev/pricing",
+      "checks": [
+        [
+          "service",
+          "eq",
+          "euroref"
+        ],
+        [
+          "products.0.id",
+          "present",
+          null
+        ],
+        [
+          "countries.0.country",
+          "eq",
+          "AT"
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
