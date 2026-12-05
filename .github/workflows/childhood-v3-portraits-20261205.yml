@@ -1,0 +1,58 @@
+name: Childhood Cinema V3 - recover four selected portraits
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/childhood-v3-portraits-20261205.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow requests
+      - run: |
+          python -u - <<'PY'
+          import requests,pathlib,hashlib,json,io,time
+          from PIL import Image
+          root=pathlib.Path('portraits');root.mkdir()
+          s=requests.Session();s.headers['User-Agent']='ArtDiscoverySourceReview/1.0 (owner-requested artwork provenance research; github.com/GGIANLUCAA/Tra-le-pagine-)'
+          entries=[
+          (5,'893','Young Girl Fixing Her Hair','Sophie Gengembre Anderson','b/be/Anderson_Sophie_Young_Girl_Fixing_Her_Hair.jpg'),
+          (69,'164439615','Portrait of a Girl','John Everett Millais','a/aa/John_Everett_Millais_%281829-1896%29_-_Portrait_of_a_Girl_-_VIS.3151_-_Sheffield_Galleries_and_Museums_Trust.jpg'),
+          (78,'164830735','Portrait of a Young Girl','Attributed to John Everett Millais','1/11/John_Everett_Millais_%281829-1896%29_%28attributed_to%29_-_Portrait_of_a_young_Girl_-_WA1937.81_-_Ashmolean_Museum.jpg'),
+          (13,'91733913','La petite fille aux yeux bleus','William-Adolphe Bouguereau','6/64/William_Bouguereau-_Petite_fille_aux_yeux_bleus_-_Snite_Museum.jpg')]
+          rows=[]
+          for n,pid,title,artist,path in entries:
+              url='https://upload.wikimedia.org/wikipedia/commons/'+path
+              row=dict(id='commons:'+pid,number=n,title=title,artist=artist,source='https://commons.wikimedia.org/?curid='+pid,rights_status='PRIVATE_REVIEW_ONLY; gallery Commons public domain evidence; verify reproduction rights before publication',errors=[])
+              urls=[url]
+              try:
+                  meta=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','pageids':pid,'prop':'imageinfo','iiprop':'url|size|extmetadata','format':'json'},timeout=15);meta.raise_for_status()
+                  ii=meta.json()['query']['pages'][pid]['imageinfo'][0]
+                  row['license']=ii.get('extmetadata',{}).get('LicenseShortName',{}).get('value')
+                  urls.append(ii['url'])
+              except Exception as e:row['errors'].append(str(e)[:180])
+              for u in dict.fromkeys(urls):
+                  try:
+                      r=s.get(u,timeout=(10,30));r.raise_for_status();assert len(r.content)<30_000_000
+                      im=Image.open(io.BytesIO(r.content));im.verify()
+                      im=Image.open(io.BytesIO(r.content));im.load();w,h=im.size
+                      assert min(w,h)>=350
+                      ext={'JPEG':'jpg','PNG':'png','WEBP':'webp'}[im.format];p=root/f'portrait_{n}.{ext}';p.write_bytes(r.content)
+                      row.update(status='IMAGE_BYTES_VERIFIED',filename=p.name,width=w,height=h,bytes=len(r.content),sha256=hashlib.sha256(r.content).hexdigest(),download_url=r.url)
+                      break
+                  except Exception as e:row['errors'].append(str(e)[:200])
+              row.setdefault('status','HOLD_SOURCE');rows.append(row);print(n,row['status'],row.get('width'),row.get('height'),row['errors'],flush=True);time.sleep(2)
+          (root/'PORTRAIT_MANIFEST.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          assert all(r['status']=='IMAGE_BYTES_VERIFIED' for r in rows)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CHILDHOOD_V3_PORTRAITS_${{ github.run_id }}
+          path: portraits/
+          retention-days: 7
