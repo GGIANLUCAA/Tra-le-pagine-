@@ -11451,6 +11451,105 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "rdw_hobby_trailer_batch19",
+      "record_id": "sample:rdw_hobby_trailer",
+      "category": "vehicles",
+      "url": "https://opendata.rdw.nl/resource/m9d7-ebf2.json?%24select=merk%2Chandelsbenaming%2Cvoertuigsoort&%24where=merk%3D%27HOBBY%27%20AND%20voertuigsoort%3D%27Aanhangwagen%27&%24order=handelsbenaming&%24limit=1",
+      "docs": "https://opendata.rdw.nl/en/Voertuigen/Open-Data-RDW-Gekentekende_voertuigen/m9d7-ebf2",
+      "checks": [
+        [
+          "0.merk",
+          "eq",
+          "HOBBY"
+        ],
+        [
+          "0.voertuigsoort",
+          "eq",
+          "Aanhangwagen"
+        ],
+        [
+          "0.handelsbenaming",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rdw_fiat_camper_batch19",
+      "record_id": "sample:rdw_fiat_camper",
+      "category": "vehicles",
+      "url": "https://opendata.rdw.nl/resource/m9d7-ebf2.json?%24select=merk%2Chandelsbenaming%2Cinrichting&%24where=merk%3D%27FIAT%27%20AND%20inrichting%3D%27kampeerwagen%27&%24order=handelsbenaming&%24limit=1",
+      "docs": "https://opendata.rdw.nl/en/Voertuigen/Open-Data-RDW-Gekentekende_voertuigen/m9d7-ebf2",
+      "checks": [
+        [
+          "0.merk",
+          "eq",
+          "FIAT"
+        ],
+        [
+          "0.inrichting",
+          "eq",
+          "kampeerwagen"
+        ],
+        [
+          "0.handelsbenaming",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "pdok_amsterdam_batch19",
+      "record_id": "sample:pdok_amsterdam",
+      "category": "geo",
+      "url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Amsterdam&fq=type%3Awoonplaats&rows=1",
+      "docs": "https://www.pdok.nl/pdok-locatieserver",
+      "checks": [
+        [
+          "response.docs.0.woonplaatsnaam",
+          "eq",
+          "Amsterdam"
+        ],
+        [
+          "response.docs.0.type",
+          "eq",
+          "woonplaats"
+        ],
+        [
+          "response.docs.0.centroide_ll",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ingv_historical_catalog_batch19",
+      "record_id": "sample:ingv_historical_catalog",
+      "category": "science",
+      "url": "https://emidius.mi.ingv.it/fdsnws/event/1/query?starttime=1908-12-28&endtime=1908-12-29&minmagnitude=6&limit=1",
+      "docs": "https://data.ingv.it/dataset/675",
+      "checks": [
+        [
+          "./eventParameters/event/origin/time/value",
+          "contains",
+          "1908-12-28"
+        ],
+        [
+          "./eventParameters/event/magnitude/mag/value",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "quakeml"
+      ]
     }
   ]
 }
