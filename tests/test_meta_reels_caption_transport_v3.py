@@ -13,6 +13,11 @@ SHA=hashlib.sha256(RAW).hexdigest()
 class Reader:
     version="v27.0"
     published=False
+    def __init__(self):
+        self.rows=[]
+    def _pages(self,version,path,token,fields):
+        assert version==self.version and path=="123/captions" and fields=="locale,is_default"
+        return iter(self.rows)
     def get(self,vid,fields):
         return dict(id=vid,**{"from":{"id":PAGE}},published=self.published,status={})
 class Http:
@@ -39,7 +44,7 @@ class Tests(unittest.TestCase):
     def test_six_uploads_and_read_only_resume(self):
         self.assertEqual(self.send(),"UPLOAD_ACK_ONLY")
         self.assertEqual(len(self.http.calls),6)
-        for loc,(url,kw) in zip(LOCALES,self.http.calls):
+        for loc,(url,kw) in zip(tuple(x for x in LOCALES if x!="it_IT")+("it_IT",),self.http.calls):
             self.assertTrue(url.endswith("/123/captions"))
             self.assertEqual(kw["files"]["captions_file"][0],"reel."+loc+".srt")
             self.assertEqual(kw["files"]["captions_file"][2],"text/plain")
@@ -69,3 +74,24 @@ class Tests(unittest.TestCase):
         self.send()
         with self.assertRaisesRegex(Hold,"CAPTION_READBACK_MISSING"):self.send()
         self.assertEqual(len(self.http.calls),6)
+
+    def verify(self):
+        return CaptionTransport(self.reader,self.http,"test-not-a-token",self.j,True).verify_readback("123",self.m,self.receipt)
+    def test_native_readback_with_exact_ack(self):
+        self.send()
+        self.reader.rows=[dict(locale=x,is_default=x=="it_IT") for x in LOCALES]
+        proof=self.verify()
+        self.assertTrue(proof["complete"])
+        self.assertEqual(proof["default_locale"],"it_IT")
+        self.assertEqual(proof["verified_upload_sha256"],self.m["subtitle_sha256"])
+        self.assertEqual(len(self.http.calls),6)
+    def test_wrong_default_and_duplicate_hold(self):
+        self.send()
+        self.reader.rows=[dict(locale=x,is_default=x=="en_US") for x in LOCALES]
+        with self.assertRaisesRegex(Hold,"CAPTION_READBACK_INCOMPLETE"):self.verify()
+        self.reader.rows=[dict(locale=x,is_default=x=="it_IT") for x in LOCALES[:-1]]+[dict(locale="en_US",is_default=False)]
+        with self.assertRaisesRegex(Hold,"CAPTION_READBACK_INCOMPLETE"):self.verify()
+    def test_native_tracks_without_exact_ack_hold(self):
+        self.reader.rows=[dict(locale=x,is_default=x=="it_IT") for x in LOCALES]
+        with self.assertRaisesRegex(Hold,"CAPTION_ACK_MISSING"):self.verify()
+        self.assertFalse(self.http.calls)
