@@ -12,17 +12,20 @@ from tools.meta_reels_gate_v3 import timestamp
 
 # Probe exact provider names; unsupported or restricted metrics remain missing.
 VIDEO_METRICS=("fb_reels_total_plays","blue_reels_play_count","fb_reels_replay_count","post_video_avg_time_watched","post_video_followers","post_video_view_time")
-POST_METRICS=("post_total_media_view_unique",)
+POST_METRICS=("post_total_media_view_unique","post_media_view")
 def numeric(value):
     return value if type(value) in (int,float) and math.isfinite(value) and value>=0 else None
 
 def metric(version,token,obj,edge,name,get=_get):
-    try:reply=get(version,obj+"/"+edge,token,{"metric":name})
+    params={"metric":name}
+    if edge=="insights":params["period"]="lifetime"
+    try:reply=get(version,obj+"/"+edge,token,params)
     except MetaAuthError as exc:return {"status":"unavailable","reason":str(exc)}
     rows=reply.get("data")
     if not isinstance(rows,list):return {"status":"invalid"}
     exact=[x for x in rows if isinstance(x,dict) and x.get("name")==name]
     if len(exact)!=1:return {"status":"missing"}
+    if edge=="insights" and exact[0].get("period")!="lifetime":return {"status":"period_not_verified"}
     v=exact[0].get("values")
     if not isinstance(v,list) or len(v)!=1 or not isinstance(v[0],dict):return {"status":"not_single_lifetime_value"}
     n=numeric(v[0].get("value"))
