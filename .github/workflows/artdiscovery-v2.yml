@@ -297,7 +297,16 @@ jobs:
           from nga_asset_probe import probe, diverse_sample
           ledger=json.loads(Path('tools/artdiscovery/collections/nga-verified-receipts.json').read_text(encoding='utf-8'))
           prior=ledger['prior_sample_exclusions']+[x['id'] for x in ledger['records'] if x['status']=='PREVIEW_VERIFIED']
-          thematic=[row for row in result['records'] if row.get('thematic_candidates')]
+          # Reject obvious title-only false positives before the next image batch.
+          import re
+          thematic=[]
+          for row in result['records']:
+              tags=list(row.get('thematic_candidates',[]))
+              title=row.get('title','')
+              if re.search(r'\bgriffin\b',title,re.I) and re.search(r'\b(harbor|launching|bolt|mrs\.|samuel)\b',title,re.I):
+                  tags=[tag for tag in tags if tag!='mostri_creature_fantastiche']
+              if tags:
+                  thematic.append({**row,'thematic_candidates':tags})
           remaining=sum(row['id'] not in set(prior) for row in thematic)
           batch=diverse_sample(thematic,limit=24,exclude=prior)
           print('NGA_BATCH_PLAN',json.dumps({'prior_exclusions':len(set(prior)),'remaining_thematic_candidates':remaining,'selected':len(batch)}))
