@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Private editorial contact sheets; no changes to source photos or manifests."""
-import io, json
+import io, json, re
 from PIL import Image, ImageOps, ImageDraw
 from artvision_photo_extract_private_v1 import PRIVATE, PREFIX, meta, list_prefix, get, digest, write_verified
 
-TARGETS=("46a03f7179e3b2709e0ae0246df536a5484d4281844031e9e09d3865d120f61d","25e979519e54445a285aea9a19d27215ea0fe4f295067b77ea0f01543b99219a")
+PRIORITY=("274e6445e96b7bf83acf3ff27d3e59349a0227894a7fe96f13e1ed530aae2bcb","ec6743e06b3500a2c36ee9fa6b65ee1b0b30427da59c05cfe9d818867293ab9e","fffe087c5af105da5b41ad02c0844946e6542ddcbf1ae6fa6cffb45256cfc52c")
 def sheet(rows):
     canvas=Image.new("RGB",(480, 176*((len(rows)+2)//3)),(24,24,24))
     draw=ImageDraw.Draw(canvas)
@@ -45,6 +45,32 @@ def review_source(TARGET):
     b=json.dumps(manifest,sort_keys=True).encode()
     write_verified(base+"contact-index-"+digest(b)+".json",b)
     print(f"CONTACT_SHEETS={len(pages)} CANDIDATES={len(rows)}",flush=True)
+def main():
+    if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]:
+        raise RuntimeError("privacy not confirmed")
+    prefix=PREFIX+"editorial-v3/contact-sheets/"
+    completed=set()
+    for obj in list_prefix(PRIVATE,prefix):
+        m=re.fullmatch(re.escape(prefix)+r"([0-9a-f]{64})/contact-index-[0-9a-f]{64}\.json",obj["key"])
+        if m: completed.add(m.group(1))
+    candidates=[]
+    for obj in list_prefix(PRIVATE,PREFIX+"details-index/video-"):
+        m=re.fullmatch(re.escape(PREFIX)+r"details-index/video-([0-9a-f]{64})\.json",obj["key"])
+        if m and m.group(1) not in completed:
+            candidates.append((m.group(1),obj.get("last_modified","")))
+    candidates.sort(key=lambda x:(PRIORITY.index(x[0]) if x[0] in PRIORITY else len(PRIORITY),x[1],x[0]))
+    attempts=0; successes=0; failures=[]
+    for target,_ in candidates:
+        if attempts>=6 or successes>=3: break
+        attempts+=1
+        try:
+            # Empty manifests intentionally get an empty contact index: not an approval.
+            review_source(target)
+            successes+=1
+        except Exception as e:
+            failures.append({"source_sha256":target,"error":str(e)[:300]})
+            print("CONTACT_SOURCE_HOLD "+json.dumps(failures[-1]),flush=True)
+    print(json.dumps({"pending_before":len(candidates),"attempted":attempts,"completed_contact_indexes":successes,"failures":failures,"publication_enabled":False}),flush=True)
+    if failures: raise SystemExit(1)
 if __name__=="__main__":
-    for target in TARGETS:
-        review_source(target)
+    main()
