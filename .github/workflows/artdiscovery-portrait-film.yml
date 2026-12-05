@@ -1,0 +1,215 @@
+name: ArtDiscovery portrait film
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-portrait-film.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artdiscovery-portrait-film
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow numpy imageio-ffmpeg
+      - name: Produce coherent Sargent portrait film with per-work provenance
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p /tmp/directed-out /tmp/directed-work
+          python - <<'PY'
+          import hashlib, json, math, re, subprocess, time, urllib.request, urllib.parse, io, wave
+          from pathlib import Path
+          import numpy as np
+          import imageio_ffmpeg
+          from PIL import Image,ImageOps,ImageDraw,ImageFont,ImageStat
+          Image.MAX_IMAGE_PIXELS=80000000
+          root=Path('/tmp/directed-work'); out=Path('/tmp/directed-out')
+          ff=[imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y']
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          blocked=set()
+          hosts={'collectionapi.metmuseum.org','openaccess-api.clevelandart.org','openaccess-cdn.clevelandart.org','images.metmuseum.org'}
+          def get(url,cap):
+              u=urllib.parse.urlsplit(url)
+              if u.scheme!='https' or u.netloc not in hosts or u.netloc in blocked: raise ValueError('host')
+              try:
+                  with opener.open(urllib.request.Request(url,headers={'User-Agent':'ArtDiscoveryDirected/1.0'}),timeout=15) as res:
+                      raw=res.read(cap+1)
+              except urllib.error.HTTPError as e:
+                  if e.code in (403,429): blocked.add(u.netloc)
+                  raise
+              if not 0<len(raw)<=cap: raise ValueError('size')
+              return raw
+          def resolve(source,ident,expected,artist):
+              if source=='MET':
+                  d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(ident),5000000))
+                  if str(d.get('objectID'))!=str(ident) or (d.get('title','').strip().casefold()!=expected.casefold() and not (str(ident)=='12127' and d.get('title','').strip().casefold() in ('madame x (madame pierre gautreau)','madame x'))) or artist not in d.get('artistDisplayName','') or d.get('isPublicDomain') is not True or d.get('classification') not in ('Painting','Paintings') or 'oil' not in d.get('medium','').lower(): raise ValueError('identity or rights or medium')
+                  url=d['primaryImage']; link='https://www.metmuseum.org/art/collection/search/'+str(ident); rights='Met Open Access isPublicDomain=true'
+              else:
+                  d=json.loads(get('https://openaccess-api.clevelandart.org/api/artworks/'+ident,5000000))['data']
+                  if d.get('accession_number')!=ident or d.get('title','').strip().casefold()!=expected.casefold() or not any(artist in a.get('description','') for a in d.get('creators',[])) or d.get('share_license_status')!='CC0' or d.get('type')!='Painting': raise ValueError('identity or rights or medium')
+                  url=d['images']['print']['url']; link='https://www.clevelandart.org/art/'+ident; rights='CMA CC0'
+              raw=get(url,25000000)
+              with Image.open(io.BytesIO(raw)) as im:
+                  if im.format!='JPEG' or min(im.size)<850 or im.width*im.height>80000000: raise ValueError('image resolution')
+                  im.verify()
+              im=ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert('RGB')
+              receipt=dict(id=source+':'+str(ident),title=expected,artist=artist,source=link,image_url=url,rights=rights,pixels=list(im.size),sha256=hashlib.sha256(raw).hexdigest())
+              print('DIRECTED_IMAGE',json.dumps(receipt),flush=True)
+              return im,receipt
+          # Each scene is a member of a single original painted series. No unrelated fallbacks.
+          plans=[
+              dict(slug='Sguardi-senza-tempo',title='Sguardi senza tempo',category='giovani_donne_fanciulle',artist='John Singer Sargent',emotion='eleganza, presenza, incanto',minworks=3,source='MET',
+              works=[('12121','Lady with the Rose (Charlotte Louise Burckhardt)'),('16255','Mrs. Hugh Hammersley'),('12127','Madame X (Virginie Amélie Avegno Gautreau)')],
+              desc='Ci sono sguardi che attraversano il tempo. Tre ritratti di John Singer Sargent, tra la grazia di una rosa, la vivacità di un abito e il mistero di Madame X. Tre modi di raccontare la presenza e la bellezza, senza una sola parola.\n\nOpere: John Singer Sargent, Metropolitan Museum of Art — Open Access. Musica strumentale originale realizzata per il montaggio.\n\n#Arte #Pittura #Sargent #Bellezza #ArtHistory #VisioneVideo',
+              dark=False)]
+          W,H=1080,1920; SW,SH=1620,2880; fps=24; fade=.5
+          fontpath='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          def run(args): subprocess.run(ff+args,check=True)
+          def compose(im,dark,detail=False):
+              # Portraits only. Full portrait and an intimate, intentional upper-body detail.
+              iw,ih=im.size
+              if detail:
+                  # Exact portraits all have the head in the upper part of the canvas.
+                  # Frame approximately the upper 48% of the original, centered horizontally.
+                  ch=round(ih*.49);cw=min(iw,round(ch*9/16))
+                  cx=iw*.50
+                  x=max(0,min(iw-cw,round(cx-cw/2)))
+                  y=round(ih*.035)
+                  im=im.crop((x,y,x+cw,y+ch))
+                  return ImageOps.fit(im,(SW,SH),Image.Resampling.LANCZOS)
+              # Keep the whole painting on the portrait canvas; slim neutral surround.
+              bg=Image.new('RGB',(SW,SH),(23,19,17))
+              scale=min((SW-28)/iw,(SH-32)/ih)
+              fg=im.resize((round(iw*scale),round(ih*scale)),Image.Resampling.LANCZOS)
+              bg.paste(fg,((SW-fg.width)//2,(SH-fg.height)//2))
+              return bg
+          def score(path,total,dark,beats):
+              sr=44100;n=int(total*sr);audio=np.zeros(n)
+              # Newly composed instrumental motif, distinct harmony and tempo for each film.
+              chords=[(50,57,62,65),(46,53,58,62),(43,50,55,58),(45,52,57,60)] if dark else [(53,60,65,69),(50,57,62,65),(46,53,58,62),(48,55,60,64)]
+              def note(p,at,v,d=3.0,soft=False):
+                  start=int(at*sr);length=min(int(d*sr),n-start)
+                  if length<=0:return
+                  t=np.arange(length)/sr;f=440*2**((p-69)/12)
+                  env=(1-np.exp(-t*(6 if soft else 70)))*np.exp(-t*(.7 if soft else 1.65))
+                  wavef=np.sin(2*np.pi*f*t)+.18*np.sin(4*np.pi*f*t+.22)+.04*np.sin(6*np.pi*f*t+.4)
+                  audio[start:start+length]+=v*env*wavef
+              pulse=1.5 if dark else 1.8
+              for k,at in enumerate(np.arange(.05,total-1,pulse)):
+                  ch=chords[(k//2)%4]; arc=.75+.25*math.sin(math.pi*at/total)
+                  if k%2==0:
+                      note(ch[0]-12,at,.10*arc,3.8,True)
+                      note(ch[1],at,.08*arc,3.0,True)
+                  note(ch[2]+(12 if k%3==2 else 0),at+.06,.13*arc,2.4)
+                  note(ch[3],at+pulse*.5,.08*arc,2.8)
+              for at in beats[1:]:
+                  note(50 if dark else 65,at,.065,2.6,True)
+              # Short restrained stereo reverb.
+              wet=audio.copy()
+              for lag,gain in ((.09,.15),(.19,.09),(.31,.045)):
+                  shift=int(sr*lag);wet[shift:]+=audio[:-shift]*gain
+              wet*=np.minimum(1,np.arange(n)/(sr*.12))*np.minimum(1,np.arange(n)[::-1]/(sr*1.25))
+              wet=(wet/max(.01,np.max(np.abs(wet)))*.68*32767).astype('<i2')
+              with wave.open(str(path),'wb') as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(sr);w.writeframes(wet.tobytes())
+          errors=[]
+          for plan in plans:
+              try:
+                  slug=plan['slug']; work=root/slug; work.mkdir(); dest=out/slug; dest.mkdir()
+                  selected=[]; hashes=set()
+                  for ident,title in plan['works']:
+                      try:
+                          im,receipt=resolve(plan['source'],ident,title,plan['artist'])
+                          if receipt['sha256'] in hashes: raise ValueError('duplicate')
+                          hashes.add(receipt['sha256']);selected.append((im,receipt))
+                      except Exception as e:
+                          print('DIRECTED_SKIP',slug,ident,type(e).__name__,str(e)[:100],flush=True)
+                      time.sleep(.7)
+                  if len(selected)<plan['minworks']: raise ValueError('coherent series incomplete')
+                  if not plan['dark'] and len(selected)>7:
+                      selected=selected[:6]+selected[-1:]
+                  # Single series with explicit ordered emotional progression. Dark film uses
+                  # two complementary shots per work, moving from its composition to a detail.
+                  scenes=[]
+                  for i,(im,r) in enumerate(selected):
+                      if plan['dark']:
+                          scenes.append((im,r,False,4.7,'establish'))
+                          scenes.append((im,r,True,3.4,'detail'))
+                      else:
+                          if i==0:
+                              scenes.append((im,r,True,3.8,'intimate opening'))
+                              scenes.append((im,r,False,6.0,'whole portrait'))
+                          else:
+                              scenes.append((im,r,False,5.2,'whole portrait'))
+                              scenes.append((im,r,True,5.0 if i==len(selected)-1 else 4.1,'intimate detail'))
+                  clips=[]; durations=[]; stills=[]; scene_data=[]
+                  for i,(im,r,detail,sec,role) in enumerate(scenes):
+                      n=round(sec*fps);sec=n/fps;durations.append(sec)
+                      frame=compose(im,plan['dark'],detail)
+                      still=work/f's{i:02}.jpg'; frame.save(still,quality=95,subsampling=0);stills.append(still)
+                      # Vary camera trajectory without abrupt jump or excessive cropping.
+                      z=['1.012+0.048*on/('+str(n-1)+')','1.055-0.037*on/('+str(n-1)+')','1.018+0.035*on/('+str(n-1)+')'][i%3]
+                      x='iw/2-iw/zoom/2'
+                      y='ih/2-ih/zoom/2'
+                      if i%3==2: y='(ih-ih/zoom)*(0.35+0.25*on/'+str(n-1)+')'
+                      vf=f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={W}x{H}:fps={fps},setsar=1,format=yuv420p"
+                      dst=work/f'c{i:02}.mp4'
+                      run(['-threads','2','-i',str(still),'-vf',vf,'-frames:v',str(n),'-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',str(dst)])
+                      clips.append(dst); scene_data.append(dict(work=r['id'],role=role,seconds=sec,motion=('approach','release','vertical reveal')[i%3]))
+                  offsets=[0]
+                  for d in durations[:-1]:offsets.append(offsets[-1]+d-fade)
+                  total=sum(durations)-fade*(len(durations)-1)
+                  score(work/'music.wav',total,plan['dark'],offsets)
+                  cmd=[]
+                  for p in clips:cmd+=['-i',str(p)]
+                  cmd+=['-i',str(work/'music.wav')]
+                  filters=[];prev='0:v'
+                  for i in range(1,len(clips)):
+                      lab=f'v{i}';filters.append(f'[{prev}][{i}:v]xfade=transition=fade:duration={fade}:offset={offsets[i]:.5f}[{lab}]');prev=lab
+                  filters.append(f'[{prev}]fade=t=out:st={total-.65:.4f}:d=0.65,format=yuv420p[vout]')
+                  movie=dest/(slug+'.mp4')
+                  run(cmd+['-filter_complex_threads','1','-filter_complex',';'.join(filters),'-map','[vout]','-map',f'{len(clips)}:a','-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-c:a','aac','-b:a','160k','-movflags','+faststart','-shortest',str(movie)])
+                  # Full decode, actual streams, duration, and sample frames for review.
+                  probe=subprocess.run([ff[0],'-hide_banner','-i',str(movie),'-map','0:v:0','-map','0:a:0','-f','null','-'],capture_output=True,text=True,check=True).stderr
+                  assert '1080x1920' in probe and 'Audio: aac' in probe
+                  duration_match=re.search(r'Duration: (\d+):(\d+):(\d+\.\d+)',probe)
+                  assert duration_match
+                  actual=sum(float(v)*s for v,s in zip(duration_match.groups(),(3600,60,1)))
+                  assert 18<=actual<=60 and movie.stat().st_size>100000
+                  cover=Image.open(stills[0]).resize((W,H),Image.Resampling.LANCZOS).convert('RGBA')
+                  layer=Image.new('RGBA',(W,H),(0,0,0,0));draw=ImageDraw.Draw(layer)
+                  for y in range(1350,H):draw.line((0,y,W,y),fill=(14,11,10,int(215*(y-1350)/(H-1350))))
+                  cover=Image.alpha_composite(cover,layer);draw=ImageDraw.Draw(cover)
+                  lines=['SGUARDI','senza tempo']
+                  for y,line,size in ((1520,lines[0],62),(1605,lines[1],48)):
+                      font=ImageFont.truetype(fontpath,size);draw.text((W/2,y),line,font=font,anchor='mm',fill='#f5e8d0')
+                  cover.convert('RGB').save(dest/'copertina.jpg',quality=95)
+                  thumbs=Image.new('RGB',(270*4,510*math.ceil(len(scenes)/4)),(24,22,20));td=ImageDraw.Draw(thumbs)
+                  for i in range(len(scenes)):
+                      jpg=work/f'qc{i}.jpg'
+                      run(['-ss',str(offsets[i]+min(1.5,durations[i]/2)),'-i',str(movie),'-frames:v','1','-q:v','2',str(jpg)])
+                      x=(i%4)*270;y=(i//4)*510;thumbs.paste(Image.open(jpg).resize((270,480)),(x,y));td.text((x+8,y+483),str(i+1)+' · '+scene_data[i]['role'],fill='white')
+                  thumbs.save(dest/'controllo-visivo.jpg',quality=92)
+                  (dest/'descrizione-social.txt').write_text(plan['title']+'\n\n'+plan['desc'],encoding='utf-8')
+                  receipt=dict(title=plan['title'],category=plan['category'],emotion=plan['emotion'],duration=actual,bytes=movie.stat().st_size,sha256=hashlib.sha256(movie.read_bytes()).hexdigest(),works=[r for im,r in selected],scenes=scene_data,audio='original instrumental synthesized for this film',technical_decode='PASS',editorial_review='PENDING',published=False)
+                  (dest/'crediti.json').write_text(json.dumps(receipt,indent=2,ensure_ascii=False),encoding='utf-8')
+                  print('DIRECTED_VERIFIED',json.dumps(receipt,ensure_ascii=False),flush=True)
+              except Exception as e:
+                  errors.append({'film':plan['slug'],'error':type(e).__name__,'detail':str(e)[:180]});print('DIRECTED_HOLD',errors[-1],flush=True)
+          (out/'status.json').write_text(json.dumps({'errors':errors},indent=2))
+          if not list(out.glob('*/crediti.json')):raise SystemExit('No film passed')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artdiscovery-portrait-film
+          path: /tmp/directed-out/
+          if-no-files-found: warn
+          retention-days: 1
