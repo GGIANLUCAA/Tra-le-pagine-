@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import Counter
 import cv2
 import numpy as np
-from artvision_photo_extract_private_v1 import PRIVATE, PREFIX, meta, get, digest, get_frame, thumb, rank, border_fraction, dhash, near, prior_hashes, write_verified, list_prefix
+from artvision_photo_extract_private_v1 import PRIVATE, PREFIX, meta, get, digest, get_frame, thumb, rank, border_fraction, write_verified, list_prefix
 from artvision_photo_editorial_contact_v3 import sheet
 
 def main():
@@ -31,10 +31,9 @@ def main():
     if not candidates:
         print("EMPTY_DIAGNOSTIC_QUEUE_EMPTY",flush=True)
         return
-    hashes,isolated,total=prior_hashes()
-    if isolated:
-        print("DIAGNOSTIC_HOLD_INCOMPLETE_DEDUP",flush=True)
-        return
+    # Technical diagnosis only: do not repeat the extractor's full archive read.
+    # Semantic/perceptual deduplication remains pending and is mandatory before
+    # a crop candidate can enter any approved selection.
     with tempfile.TemporaryDirectory() as td:
         for row in candidates:
             sha=row["sha256"]
@@ -62,8 +61,6 @@ def main():
                     if border>.035: counts["border_reject"]+=1
                     if score>=0 and drift<=16 and border<=.035:
                         counts["technical_pass"]+=1
-                        if near(dhash(f),hashes): counts["global_near"]+=1
-                        else: counts["distinct_pass"]+=1
                 for i,t in enumerate(np.linspace(dur*.15,dur*.85,6),1):
                     f=get_frame(cap,float(t))
                     if f is None: continue
@@ -71,7 +68,7 @@ def main():
                     if ok: samples.append((f"{i:02d} / {t:.1f}s",j.tobytes()))
             finally: cap.release()
             base=PREFIX+"editorial-v3/empty-diagnostics/"+sha+"/"
-            report={"source_video":row["key"],"source_sha256":sha,"duration":dur,"counts":dict(counts),"sampling":"bounded diagnostic, at most approximately 120 timepoints","publish_enabled":False,"state":"HOLD_DIAGNOSTIC_ONLY"}
+            report={"source_video":row["key"],"source_sha256":sha,"duration":dur,"counts":dict(counts),"deduplication_state":"NOT_EVALUATED_TECHNICAL_DIAGNOSTIC_ONLY","sampling":"bounded diagnostic, at most approximately 120 timepoints","publish_enabled":False,"state":"HOLD_DIAGNOSTIC_ONLY"}
             if samples:
                 data=sheet(samples);key=base+"sheet-"+digest(data)+".jpg";write_verified(key,data);report["sheet_key"]=key
             data=json.dumps(report,sort_keys=True).encode();write_verified(base+"report-"+digest(data)+".json",data)
