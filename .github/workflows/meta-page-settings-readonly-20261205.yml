@@ -14,12 +14,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Collect native insights into existing private database
+      - name: Native insights, one-time encrypted diagnostic
         env:
           META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
           META_PAGE_ID: ${{ vars.META_PAGE_ID }}
           META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
-          REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
-          REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
-          REELS_D1_API_TOKEN: ${{ secrets.REELS_D1_API_TOKEN }}
-        run: python -m tools.meta_reels_insights_v3
+        run: |
+          python - <<'PY'
+          import json,zlib,base64,subprocess,tempfile
+          from pathlib import Path
+          from tools.meta_page_auth_v3 import resolve_page_token,MetaAuthError
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_insights_v3 import collect
+          try:
+              v,t,_=resolve_page_token()
+              raw=collect(NativeRead(v,t),v,t)
+              metrics=("fb_reels_total_plays","blue_reels_play_count","fb_reels_replay_count","post_video_avg_time_watched","post_video_followers","post_video_view_time")
+              report={"observed_at":raw["observed_at"],"inventory":raw["inventory_counts"],"metrics":metrics,"posts":[[p["video_id"],p["duration_seconds"],p["age_hours"],*[p["metrics"][m].get("value") for m in metrics]] for p in raw["posts"]]}
+          except MetaAuthError as e:
+              report={"error":str(e)}
+          except Exception:
+              report={"error":"LOCAL_COLLECTOR_ERROR"}
+          raw=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"public.pem"
+              p.write_text("-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvYWYX8WE6gvz1jWdD/vM\nUPxkHJlwgq2Uwnhve5LHVPi/JXkJId4ECQgH/aToqEI/3z6imsmOeUb5o9BSHTYg\nK0Udo5tBYKq2p8+C4FYIY1o544AdHuJ/Deert2/ABlBkmdL/Frw8a8up8YwmC2s9\nsnirDkEtpVbsyFCUjmn/eGVmV0cXVOA/uvWQYdEVDiXGQzNRuIQ2g1LVfnacvX5W\nMLFB4tcqFVTNb7DOJG8MgmARCqfIwuRo1BEBUkDzHOWjjv+2JXvrn+yMxB015jUC\nVvq8kBap8eUrLAAwGQPUWbwLIUej4Fh5pntqvGo725Pqz+oIBVnl20MrPwXmJW2G\n7QIDAQAB\n-----END PUBLIC KEY-----")
+              for i in range(0,len(raw),190):
+                  enc=subprocess.run(["openssl","pkeyutl","-encrypt","-pubin","-inkey",str(p),"-pkeyopt","rsa_padding_mode:oaep","-pkeyopt","rsa_oaep_md:sha256"],input=raw[i:i+190],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True).stdout
+                  print("SEALED_INSIGHTS_%04d:%s"%(i//190,base64.b64encode(enc).decode()))
+          print("SEALED_INSIGHTS_COMPLETE",flush=True)
+          PY
