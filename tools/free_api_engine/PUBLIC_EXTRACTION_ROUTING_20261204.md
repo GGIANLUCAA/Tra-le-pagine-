@@ -40,3 +40,13 @@ Legacy nested-table parser correction passed offline tests and one live sample (
 ## Consolidated commercial evidence and authorization review
 `evidence/commercial-evidence-snapshot-20261205.json`: 26 positive observations, 17 distinct listing URLs, 8 sites, 11 page-corroborated candidates, 2 template/URL-match candidates, 4 schema-only candidates; no price conflicts within this small historical sample. All remain review-required. Do not equate distinct URL with distinct physical vehicle. No current inventory claim.
 AutoScout24 IT: previous HTTP pilot partial; HOLD_AUTOMATED_ACCESS. The professional terms explicitly restrict automated queries: https://www.autoscout24.it/azienda/termini-e-condizioni-generali-per-i-professionisti/ . No additional automated requests without appropriate authorization. Official partner/dealer API access and purpose must be checked for the relevant market; the Swiss API does not establish Italian market permissions. All other sites need a provider-specific terms, retention, privacy and commercial-use review before recurring extraction.
+
+## Unified commercial batch adapter
+`commercial_batch.py` provides an offline historical report and an explicitly gated live-listing interface. Default mode reads the existing evidence snapshot and performs no network operations. Examples:
+
+```sh
+python tools/free_api_engine/commercial_batch.py --self-test
+python tools/free_api_engine/commercial_batch.py --max-eur 5000 --out commercial-review.json
+```
+
+Live mode is opt-in only after provider-specific access/terms review and a reviewed manifest of at most 10 listing URLs. Each row must carry `url`, `access_review: APPROVED`, and an actual `review_reference`. This is a declared review gate, not independent verification of rights. Exact supported hostname/path, no queries/fragments, no discovered-link following, sequential requests, local API only, 8 MB cap, 1s delay, provider stop on 401/403/429 or blocked status, reject missing/mismatched final URL and truncated HTML. Keep Octocrawl loopback-only with appropriate outbound redirect/DNS/private-address restrictions before live operation; the post-fetch final URL check alone cannot prevent outbound redirects. No live manifest supplied or new external extraction in the offline acceptance run. The previously recorded portal samples are not present-day offers or production approval. Existing access holds remain in force.
