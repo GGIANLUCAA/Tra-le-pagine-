@@ -5,15 +5,38 @@ from pathlib import Path
 from collections import Counter
 import cv2
 import numpy as np
-from artvision_photo_extract_private_v1 import PRIVATE, PREFIX, meta, get, digest, get_frame, thumb, rank, border_fraction, dhash, near, prior_hashes, write_verified
+from artvision_photo_extract_private_v1 import PRIVATE, PREFIX, meta, get, digest, get_frame, thumb, rank, border_fraction, dhash, near, prior_hashes, write_verified, list_prefix
 from artvision_photo_editorial_contact_v3 import sheet
 
 def main():
     if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]: raise RuntimeError("privacy not confirmed")
-    plan=json.loads(Path("queue/artvision-photo-extraction-batch-13-20261203.json").read_text())
-    hashes=prior_hashes()
+    # Only inspect verified queued sources with an existing empty canonical index.
+    # Completed diagnostic reports are immutable and are never regenerated.
+    prefix=PREFIX+"editorial-v3/empty-diagnostics/"
+    done={o["key"][len(prefix):].split("/")[0] for o in list_prefix(PRIVATE,prefix) if "/report-" in o["key"] and o["key"].endswith(".json")}
+    index_prefix=PREFIX+"details-index/video-"
+    indexed={o["key"][len(index_prefix):-5] for o in list_prefix(PRIVATE,index_prefix) if o["key"].endswith(".json")}
+    rows={}
+    for path in sorted(Path("queue").glob("artvision-photo-extraction-batch-*.json")):
+        for row in json.loads(path.read_text())["sources"]:
+            sha=row["sha256"]
+            if sha not in done and sha in indexed:
+                rows.setdefault(sha,row)
+    candidates=[]
+    for sha,row in sorted(rows.items(),key=lambda x:x[1]["bytes"]):
+        doc=json.loads(get(PRIVATE,index_prefix+sha+".json"))
+        if doc.get("source_sha256")!=sha: raise RuntimeError("index mismatch")
+        if not doc["items"]: candidates.append(row)
+        if len(candidates)>=2: break
+    if not candidates:
+        print("EMPTY_DIAGNOSTIC_QUEUE_EMPTY",flush=True)
+        return
+    hashes,isolated,total=prior_hashes()
+    if isolated:
+        print("DIAGNOSTIC_HOLD_INCOMPLETE_DEDUP",flush=True)
+        return
     with tempfile.TemporaryDirectory() as td:
-        for row in plan["sources"]:
+        for row in candidates:
             sha=row["sha256"]
             doc=json.loads(get(PRIVATE,PREFIX+"details-index/video-"+sha+".json"))
             if doc["source_sha256"]!=sha: raise RuntimeError("index mismatch")
@@ -27,7 +50,7 @@ def main():
             if fps<=0 or n<=0: raise RuntimeError("invalid duration")
             dur=n/fps; margin=min(7,max(2,dur*.13)); counts=Counter(); samples=[]
             try:
-                for t in np.arange(margin,max(margin,dur-margin),1.0):
+                for t in np.arange(margin,max(margin,dur-margin),max(1.0,(dur-2*margin)/120)):
                     counts["sampled"]+=1
                     f=get_frame(cap,float(t)); a=get_frame(cap,float(t)-.25); b=get_frame(cap,float(t)+.25)
                     if f is None or a is None or b is None: counts["decode_failure"]+=1; continue
@@ -48,7 +71,7 @@ def main():
                     if ok: samples.append((f"{i:02d} / {t:.1f}s",j.tobytes()))
             finally: cap.release()
             base=PREFIX+"editorial-v3/empty-diagnostics/"+sha+"/"
-            report={"source_video":row["key"],"source_sha256":sha,"duration":dur,"counts":dict(counts),"publish_enabled":False,"state":"HOLD_DIAGNOSTIC_ONLY"}
+            report={"source_video":row["key"],"source_sha256":sha,"duration":dur,"counts":dict(counts),"sampling":"bounded diagnostic, at most approximately 120 timepoints","publish_enabled":False,"state":"HOLD_DIAGNOSTIC_ONLY"}
             if samples:
                 data=sheet(samples);key=base+"sheet-"+digest(data)+".jpg";write_verified(key,data);report["sheet_key"]=key
             data=json.dumps(report,sort_keys=True).encode();write_verified(base+"report-"+digest(data)+".json",data)
