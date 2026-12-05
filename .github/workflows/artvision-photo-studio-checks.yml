@@ -1,0 +1,75 @@
+name: ArtVision Photo Studio checks
+on:
+  pull_request:
+    paths:
+      - 'integrations/video_library_laboratorio/photo-*.mjs'
+      - '.github/workflows/artvision-photo-studio-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check integrations/video_library_laboratorio/photo-gallery-v1.mjs
+      - run: node --check integrations/video_library_laboratorio/photo-editorial-v1.mjs
+      - run: node --test integrations/video_library_laboratorio/photo-studio-v1.test.mjs
+      - name: Photo Studio preview HTTPS, automatic scroll and anonymous privacy
+        if: github.event_name == 'pull_request' && github.head_ref == 'artvision/photo-studio-editorial-v1'
+        env:
+          PHOTO_PREVIEW: https://photo-studio-review-preview-video-library-studio.600led.workers.dev
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.error
+          root=os.environ['PHOTO_PREVIEW']
+          def get(path):
+              req=urllib.request.Request(root+path, headers={'User-Agent':'ArtVision-QA/1.0'})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      return r.status,r.read(100000),dict(r.headers)
+              except urllib.error.HTTPError as e:
+                  return e.code,e.read(10000),dict(e.headers)
+          status,body,headers=get('/foto')
+          assert status==200, f'gallery HTTP {status}'
+          assert b'ArtVision Photo Studio' in body, 'new gallery marker missing'
+          assert b'id="scrollSentinel"' in body and b'Mostra altre fotografie' not in body, 'automatic-scroll gallery not deployed'
+          status,body,headers=get('/assets/photo-gallery-v1.js')
+          assert status==200 and b'attribution_pending' in body and b'draftPanel' in body and b'page=1' in body and b'buildReviewQueue' in body, 'new client marker missing'
+          assert b'moreObserver' in body and b'visible+=48' in body and b'scrollSentinel' in body, 'automatic-scroll client not deployed'
+          link_access=b'const linkAccess=location.hostname' in body
+          assert link_access, 'V53 keyless preview client not served'
+          for path in ['/api/photos?page=1&kind=details','/api/photos/image?id='+'0'*64+'&manifest=image-studio/v1/details-index/video-fixture.json']:
+              status,body,headers=get(path)
+              expected=(404 if '/image?' in path else 200) if link_access else 401
+              assert status==expected, f'gallery endpoint HTTP {status}, expected {expected}'
+              if not link_access: assert b'Accesso riservato' in body, 'expected access denial'
+          # One bounded real-image sample. Do not log paths, titles, IDs or bytes.
+          import json,re,time,urllib.parse
+          def bounded(path,limit):
+              req=urllib.request.Request(root+path,headers={'User-Agent':'ArtVision-QA/1.0'})
+              start=time.monotonic()
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  data=r.read(limit+1)
+                  assert len(data)<=limit, 'sample exceeds bounded read'
+                  return r.status,data,r.headers,time.monotonic()-start
+          status,data,headers,catalog_seconds=bounded('/api/photos?page=1&kind=details',2*1024*1024)
+          assert status==200 and 'no-store' in headers.get('Cache-Control',''), 'catalog response invalid'
+          rows=json.loads(data)['items']
+          assert rows and all('key' not in row and row.get('publish_enabled') is False for row in rows), 'catalog identity or publication gate invalid'
+          sample=next((x for x in rows if re.fullmatch(r'[a-f0-9]{64}',x.get('id','')) and isinstance(x.get('manifest_ref'),str)),None)
+          assert sample is not None, 'no bounded exact image sample'
+          path='/api/photos/image?'+urllib.parse.urlencode({'id':sample['id'],'manifest':sample['manifest_ref']})
+          status,data,headers,image_seconds=bounded(path,8*1024*1024)
+          assert status==200 and headers.get_content_type()=='image/jpeg' and 'no-store' in headers.get('Cache-Control',''), 'image response invalid'
+          assert data.startswith(b'\xff\xd8') and data.endswith(b'\xff\xd9'), 'JPEG boundary markers invalid'
+          print(f'V53 one real JPG sample: PASS; catalog {catalog_seconds:.3f}s; image {image_seconds:.3f}s; not a throughput or visual-quality test')
+          root='https://video-library-studio.600led.workers.dev'
+          status,body,headers=get('/api/photos?page=1&kind=details')
+          assert status==401, 'production gallery privacy changed unexpectedly'
+          print('V53 HTTPS keyless preview and unchanged production gallery protection: PASS')
+          PY
