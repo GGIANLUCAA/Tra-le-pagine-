@@ -1,0 +1,56 @@
+name: Childhood Cinema V2 - recover three missing paintings
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/childhood-missing-sources-v2-20261205.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow requests
+      - run: |
+          python -u - <<'PY'
+          import requests, pathlib, hashlib, json, io, time
+          from PIL import Image
+          root=pathlib.Path('missing');root.mkdir()
+          s=requests.Session()
+          s.headers['User-Agent']='ArtDiscoverySourceReview/1.0 (owner-requested artwork provenance research; github.com/GGIANLUCAA/Tra-le-pagine-)'
+          entries=[
+           (5,'commons:60583289','Raspberry Girl','William-Adolphe Bouguereau','https://commons.wikimedia.org/wiki/File:Lesmures_W-A_Bouguereau.png', ['https://upload.wikimedia.org/wikipedia/commons/f/fe/Lesmures_W-A_Bouguereau.png','https://images.squarespace-cdn.com/content/v1/57169b767c65e42b6df2dd82/1465860053785-BIQBPFYVTIECJWMRN6OQ/image-asset.jpeg']),
+           (7,'commons:164201086','Charity for My Sister','Pierre Auguste Cot','https://commons.wikimedia.org/wiki/File:Pierre_Auguste_Cot_(1837-1883)_-_Charity_for_My_Sister_-_OP661_-_Wolverhampton_Art_Gallery.jpg',['https://d3d00swyhr67nd.cloudfront.net/w1200h1200/collection/STF/WAG/STF_WAG_OP661-001.jpg','https://upload.wikimedia.org/wikipedia/commons/b/b3/Pierre_Auguste_Cot_%281837-1883%29_-_Charity_for_My_Sister_-_OP661_-_Wolverhampton_Art_Gallery.jpg']),
+           (8,'commons:964118','The Little Knitters','Albert Anker','https://commons.wikimedia.org/wiki/File:Albert_Anker_Die_kleinen_Strickerinnen.jpg',['https://upload.wikimedia.org/wikipedia/commons/a/a0/Albert_Anker_Die_kleinen_Strickerinnen.jpg'])
+          ]
+          rows=[]
+          for n,uid,title,artist,source,urls in entries:
+              row=dict(id=uid,title=title,artist=artist,source=source,errors=[],rights_status='PRIVATE_REVIEW_ONLY; Commons metadata previously recorded Public domain; reproduction rights for actual source must be reviewed')
+              for u in urls:
+                  try:
+                      r=s.get(u,timeout=(10,30));r.raise_for_status()
+                      assert len(r.content)<25_000_000
+                      im=Image.open(io.BytesIO(r.content));im.verify()
+                      im=Image.open(io.BytesIO(r.content));im.load()
+                      w,h=im.size
+                      assert min(w,h)>=350
+                      ext={'PNG':'png','JPEG':'jpg','WEBP':'webp'}[im.format]
+                      p=root/f'{n:02d}_original.{ext}';p.write_bytes(r.content)
+                      row.update(status='IMAGE_BYTES_VERIFIED',filename=p.name,width=w,height=h,bytes=len(r.content),sha256=hashlib.sha256(r.content).hexdigest(),download_url=r.url)
+                      break
+                  except Exception as e:row['errors'].append(str(e)[:250])
+              row.setdefault('status','HOLD_SOURCE')
+              print(n,row['status'],row.get('width'),row.get('height'),row['errors'],flush=True)
+              rows.append(row);time.sleep(2)
+          (root/'MISSING_MANIFEST.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          assert all(r['status']=='IMAGE_BYTES_VERIFIED' for r in rows)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CHILDHOOD_MISSING_V2_${{ github.run_id }}
+          path: missing/
+          retention-days: 7
