@@ -12012,6 +12012,181 @@
       ],
       "comparison_group": null,
       "reason": "The official documentation specifies the /data/api/3/action prefix."
+    },
+    {
+      "case_id": "wiki_top_month_batch22",
+      "record_id": "sample:wiki_top_month",
+      "category": "research",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/it.wikipedia/all-access/2025/01/all-days",
+      "docs": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html",
+      "checks": [
+        [
+          "items.0.project",
+          "eq",
+          "it.wikipedia"
+        ],
+        [
+          "items.0.articles.0.article",
+          "present",
+          null
+        ],
+        [
+          "items.0.articles.0.views",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "wiki_aggregate_month_batch22",
+      "record_id": "sample:wiki_aggregate_month",
+      "category": "research",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/it.wikipedia/all-access/all-agents/monthly/2025010100/2025020100",
+      "docs": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/getting-started.html",
+      "checks": [
+        [
+          "items.0.project",
+          "eq",
+          "it.wikipedia"
+        ],
+        [
+          "items.0.granularity",
+          "eq",
+          "monthly"
+        ],
+        [
+          "items.0.views",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ia_partial_metadata_batch22",
+      "record_id": "sample:ia_partial_metadata",
+      "category": "archive",
+      "url": "https://archive.org/metadata/prideandprejudice00aust/metadata",
+      "docs": "https://archive.org/developers/md-read.html",
+      "checks": [
+        [
+          "result.identifier",
+          "eq",
+          "prideandprejudice00aust"
+        ],
+        [
+          "result.title",
+          "contains",
+          "Pride"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ia_file_metadata_batch22",
+      "record_id": "sample:ia_file_metadata",
+      "category": "archive",
+      "url": "https://archive.org/metadata/xfetch/files/0",
+      "docs": "https://doc-tools.readthedocs.io/en/ia-test-gsod/md-read.html",
+      "checks": [
+        [
+          "result.name",
+          "present",
+          null
+        ],
+        [
+          "result.format",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "openverse_audio_stats_batch22",
+      "record_id": "sample:openverse_audio_stats",
+      "category": "audio",
+      "url": "https://api.openverse.org/v1/audio/stats/",
+      "docs": "https://api.openverse.org/v1/",
+      "checks": [
+        [
+          "0.source_name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hf_spaces_semantic_tts_batch22",
+      "record_id": "sample:hf_spaces_semantic_tts",
+      "category": "software",
+      "url": "https://huggingface.co/api/spaces/semantic-search?q=text+to+speech&sdk=gradio",
+      "docs": "https://huggingface.co/docs/hub/spaces-api-endpoints",
+      "checks": [
+        [
+          "0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hf_spaces_stable_diffusion_batch22",
+      "record_id": "sample:hf_spaces_stable_diffusion",
+      "category": "software",
+      "url": "https://huggingface.co/api/spaces?search=stable-diffusion&limit=2",
+      "docs": "https://huggingface.co/docs/huggingface_hub/package_reference/hf_api",
+      "checks": [
+        [
+          "0.id",
+          "contains",
+          "stable-diffusion"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "peertube_public_config_batch22",
+      "record_id": "sample:peertube_public_config",
+      "category": "media",
+      "url": "https://framatube.org/api/v1/config",
+      "docs": "https://docs.joinpeertube.org/api-rest-reference.html",
+      "checks": [
+        [
+          "instance.name",
+          "present",
+          null
+        ],
+        [
+          "serverVersion",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "peertube_public_video_batch22",
+      "record_id": "sample:peertube_public_video",
+      "category": "media",
+      "url": "https://framatube.org/api/v1/videos?count=1",
+      "docs": "https://docs.joinpeertube.org/api-rest-reference/api/operations/getvideos.html",
+      "checks": [
+        [
+          "data.0.uuid",
+          "present",
+          null
+        ],
+        [
+          "data.0.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
