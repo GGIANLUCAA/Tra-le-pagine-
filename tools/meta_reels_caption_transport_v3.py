@@ -35,15 +35,24 @@ class CaptionTransport:
         validate_bundle(root,m,duration_ms)
         if not isinstance(observed_locales,list) or len(observed_locales)!=len(set(observed_locales)) or not set(observed_locales)<=set(LOCALES):
             raise Hold("CAPTION_INVENTORY_HOLD")
+        # Reconcile the entire inventory before a journal claim or Meta POST.
+        # In particular, a conflicting Italian track must block all translations.
+        self._private(vid,m,receipt)
+        observed=set(observed_locales)
+        for loc in LOCALES:
+            sha=m["subtitle_sha256"][loc]
+            acknowledged=self.journal.acknowledged(vid,loc,sha) is True
+            if loc in observed and not acknowledged:
+                raise Hold("CAPTION_EXISTING_UNRECONCILED")
+            if loc not in observed and acknowledged:
+                raise Hold("CAPTION_READBACK_MISSING")
         # Translations first; Italian last so later 'none' writes cannot
-        # reset the default. Existing tracks remain subject to journal checks.
+        # reset the default. Check that the draft is still private before writes.
         for loc in tuple(x for x in LOCALES if x!="it_IT")+("it_IT",):
+            if loc in observed:
+                continue
             self._private(vid,m,receipt)
             sha=m["subtitle_sha256"][loc]
-            if loc in observed_locales:
-                if self.journal.acknowledged(vid,loc,sha) is not True:raise Hold("CAPTION_EXISTING_UNRECONCILED")
-                continue
-            if self.journal.acknowledged(vid,loc,sha) is True:raise Hold("CAPTION_READBACK_MISSING")
             raw=(Path(root)/"subtitles"/("reel."+loc+".srt")).read_bytes()
             if hashlib.sha256(raw).hexdigest()!=sha:raise Hold("CAPTION_HASH_HOLD")
             if self.journal.claim(vid,loc,sha) is not True:raise Hold("CAPTION_INTENT_ALREADY_EXISTS")

@@ -77,6 +77,14 @@ class Tests(unittest.TestCase):
 
     def verify(self):
         return CaptionTransport(self.reader,self.http,"test-not-a-token",self.j,True).verify_readback("123",self.m,self.receipt)
+    def test_late_missing_ack_is_preflight_hold(self):
+        self.assertTrue(self.j.claim("123","it_IT",SHA))
+        self.assertTrue(self.j.ack("123","it_IT",SHA))
+        with self.assertRaisesRegex(Hold,"CAPTION_READBACK_MISSING"):
+            self.send([])
+        self.assertFalse(self.http.calls)
+        self.assertTrue(self.j.claim("123","en_US",SHA))
+
     def test_native_readback_with_exact_ack(self):
         self.send()
         self.reader.rows=[dict(locale=x,is_default=x=="it_IT") for x in LOCALES]
