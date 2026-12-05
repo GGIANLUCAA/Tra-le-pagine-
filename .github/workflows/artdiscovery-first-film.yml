@@ -1,0 +1,155 @@
+name: ArtDiscovery first art film
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-first-film.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artdiscovery-first-film
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow numpy
+      - name: Recover actual verified paintings and render original music film
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p /tmp/artfilm /tmp/artfilm-out
+          python - <<'PY'
+          import hashlib, json, math, os, subprocess, time, urllib.request, urllib.parse, io, wave
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageOps,ImageFilter,ImageEnhance,ImageDraw,ImageFont
+          root=Path('/tmp/artfilm'); out=Path('/tmp/artfilm-out')
+          # Exact work IDs from verified report of run 47522296502.
+          works=[
+            ('aic:94841','The Song of the Lark','Jules Breton','https://www.artic.edu/iiif/2/48b2de88-ba73-8e19-f448-d1cef4a1c847/full/843,/0/default.jpg','71583a8583f367d6d83f256a415bd563ebb3cf3055261b04cf5b0fb520c56fc2','https://www.artic.edu/iiif/2/48b2de88-ba73-8e19-f448-d1cef4a1c847/full/1800,/0/default.jpg'),
+            ('cma:173169','The Tired Gleaner','Jules Breton','https://openaccess-cdn.clevelandart.org/1915.721/1915.721_web.jpg','e0834302fbcfd82a95f02569d6d5c779247cc725087eeba891e2c59d9b5c1969','https://openaccess-cdn.clevelandart.org/1915.721/1915.721_print.jpg'),
+            ('met:435774','A Peasant Girl Knitting','Jules Breton','https://images.metmuseum.org/CRDImages/ep/web-large/DP-23347-001.jpg','f458f400910e15f5291bbbefb94f535b68a09b3f901455812190d7c0f10cd775','https://images.metmuseum.org/CRDImages/ep/original/DP-23347-001.jpg'),
+            ('aic:153799','Woman Bathing Her Feet in a Brook','Camille Pissarro','https://www.artic.edu/iiif/2/5ccaee46-a1a0-5035-821c-0547aa35c070/full/843,/0/default.jpg','c8151baeda6b05fb347791cffe0e5a7a02ecfe861d6919d6ee6c21db9880dda5','https://www.artic.edu/iiif/2/5ccaee46-a1a0-5035-821c-0547aa35c070/full/1800,/0/default.jpg'),
+            ('aic:26650','On a Balcony','Mary Cassatt','https://www.artic.edu/iiif/2/f0150d21-33ab-f6ea-0d4d-32d459f091fe/full/843,/0/default.jpg','b2f6ca5d82bd0379331bb9abd3af989bbdb40d1d76b4db44f85602ed612919a3','https://www.artic.edu/iiif/2/f0150d21-33ab-f6ea-0d4d-32d459f091fe/full/1800,/0/default.jpg'),
+            ('aic:138','Flower Girl in Holland','George Hitchcock','https://www.artic.edu/iiif/2/e72305c9-1a1c-8a36-7450-582619366338/full/843,/0/default.jpg','9420cf7d949783603450055caf3e776f0d83da2927bdbe2b7b3853f044378eaa','https://www.artic.edu/iiif/2/e72305c9-1a1c-8a36-7450-582619366338/full/1800,/0/default.jpg'),
+            ('cma:134072','Sunny Autumn Day','George Inness','https://openaccess-cdn.clevelandart.org/1956.578/1956.578_web.jpg',None,'https://openaccess-cdn.clevelandart.org/1956.578/1956.578_print.jpg'),
+          ]
+          hosts={'www.artic.edu','openaccess-cdn.clevelandart.org','images.metmuseum.org'}
+          blocked=set()
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def fetch(url):
+              u=urllib.parse.urlsplit(url)
+              if u.scheme!='https' or u.netloc not in hosts or u.netloc in blocked: raise ValueError('host')
+              try:
+                  with opener.open(urllib.request.Request(url,headers={'User-Agent':'ArtDiscoveryFilm/1.0'}),timeout=15) as res:
+                      if res.headers.get_content_type()!='image/jpeg': raise ValueError('mime')
+                      raw=res.read(25_000_001)
+              except urllib.error.HTTPError as e:
+                  if e.code in (403,429): blocked.add(u.netloc)
+                  raise
+              if not 0<len(raw)<=25_000_000: raise ValueError('size')
+              with Image.open(io.BytesIO(raw)) as im:
+                  if im.format!='JPEG' or min(im.size)<400 or max(im.size)>20000 or im.width*im.height>80_000_000: raise ValueError('pixels')
+                  im.verify()
+              return raw
+          Image.MAX_IMAGE_PIXELS=80_000_000
+          selected=[]
+          for ident,title,artist,preview,expected,master in works:
+              if len(selected)>=6: break
+              try:
+                  raw=fetch(master); uri=master; kind='higher_resolution_museum_reproduction'
+              except Exception:
+                  try:
+                      raw=fetch(preview); uri=preview; kind='verified_preview'
+                      if expected and hashlib.sha256(raw).hexdigest()!=expected: raise ValueError('preview changed')
+                  except Exception as e:
+                      print('SKIP',ident,type(e).__name__,flush=True); continue
+              im=ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert('RGB')
+              receipt={'id':ident,'title':title,'artist':artist,'url':uri,'kind':kind,'pixels':list(im.size),'sha256':hashlib.sha256(raw).hexdigest()}
+              selected.append((im,receipt))
+              print('FILM_IMAGE',json.dumps(receipt),flush=True)
+              time.sleep(.5)
+          if len(selected)<3: raise SystemExit('Not enough real source images to render')
+          # Quiet gallery aesthetic: preserve the entire painting, use its own blurred tones
+          # as extension; portrait paintings get a wider full-bleed treatment.
+          W,H=1080,1920; SW,SH=1620,2880; fps=24; seconds=5.5; frames=int(fps*seconds)
+          fontpath='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          for i,(im,receipt) in enumerate(selected):
+              bg=ImageOps.fit(im,(SW,SH),Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(65))
+              bg=ImageEnhance.Brightness(bg).enhance(.50)
+              fg=im.copy(); fg.thumbnail((SW-90,SH-250),Image.Resampling.LANCZOS)
+              if fg.width<SW-90 and fg.height<SH-250:
+                  scale=min((SW-90)/fg.width,(SH-250)/fg.height)
+                  fg=fg.resize((round(fg.width*scale),round(fg.height*scale)),Image.Resampling.LANCZOS)
+              x=(SW-fg.width)//2; y=(SH-fg.height)//2
+              bg.paste(fg,(x,y))
+              bg.save(root/f'frame{i}.jpg',quality=96,subsampling=0)
+          # Slowly animate each still with no generated faces/hands. Gentle dissolves.
+          ff=['ffmpeg','-hide_banner','-loglevel','error','-y']
+          clips=[]
+          for i in range(len(selected)):
+              dst=root/f'clip{i}.mp4'
+              z='1.025+0.075*on/'+str(frames-1) if i%2==0 else '1.10-0.075*on/'+str(frames-1)
+              vf=f"zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={W}x{H}:fps={fps},setsar=1,format=yuv420p"
+              subprocess.run(ff+['-threads','2','-i',str(root/f'frame{i}.jpg'),'-vf',vf,'-frames:v',str(frames),'-c:v','libx264','-preset','veryfast','-crf','19','-threads','2',str(dst)],check=True)
+              clips.append(dst)
+          # Original synthesized felt-piano score. No licensed recording or stock song.
+          fade=.65; total=len(clips)*seconds-(len(clips)-1)*fade
+          sr=44100; n=math.ceil(total*sr); audio=np.zeros(n,dtype=np.float64)
+          def note(midi,at,vel,dur=3.0):
+              start=int(at*sr); length=min(int(dur*sr),n-start)
+              if length<=0:return
+              t=np.arange(length)/sr; f=440*2**((midi-69)/12)
+              env=(1-np.exp(-t*75))*np.exp(-t*1.65)
+              tone=(np.sin(2*np.pi*f*t)+.23*np.sin(2*np.pi*f*2*t+.2)+.07*np.sin(2*np.pi*f*3*t+.4))*env
+              audio[start:start+length]+=vel*tone
+          chords=[(50,57,62,65),(46,53,58,62),(53,60,65,69),(48,55,60,64)]
+          for k,at in enumerate(np.arange(.12,total-1,2.4)):
+              ch=chords[k%4]
+              note(ch[0],at,.12,3.8)
+              for j,p in enumerate([ch[1],ch[2],ch[3],ch[2]]):note(p+12 if j==2 else p,at+.23+j*.5,.085 if j!=2 else .06)
+          audio*=np.minimum(1,np.arange(n)/(sr*.4))*np.minimum(1,np.arange(n)[::-1]/(sr*2))
+          audio=(audio/max(.01,np.max(np.abs(audio)))*.55*32767).astype('<i2')
+          with wave.open(str(root/'score.wav'),'wb') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(sr);w.writeframes(audio.tobytes())
+          cmd=ff.copy()
+          for p in clips:cmd+=['-i',str(p)]
+          cmd+=['-i',str(root/'score.wav')]
+          filters=[]; prev='0:v'
+          for i in range(1,len(clips)):
+              label=f'v{i}'; offset=i*(seconds-fade)
+              filters.append(f'[{prev}][{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.3f}[{label}]')
+              prev=label
+          filters.append(f'[{prev}]fade=t=in:st=0:d=0.25,fade=t=out:st={total-.8:.3f}:d=0.8,format=yuv420p[vout]')
+          movie=out/'La-poesia-delle-piccole-cose.mp4'
+          cmd+=['-filter_complex_threads','1','-filter_complex',';'.join(filters),'-map','[vout]','-map',f'{len(clips)}:a','-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-c:a','aac','-b:a','160k','-movflags','+faststart','-shortest',str(movie)]
+          subprocess.run(cmd,check=True)
+          # Cover with restrained title; film is clean and subtitle-free.
+          cover=Image.open(root/'frame0.jpg').resize((W,H),Image.Resampling.LANCZOS)
+          layer=Image.new('RGBA',(W,H),(0,0,0,0)); draw=ImageDraw.Draw(layer)
+          for y in range(1250,H):draw.line((0,y,W,y),fill=(11,15,12,int(195*(y-1250)/(H-1250))))
+          cover=Image.alpha_composite(cover.convert('RGBA'),layer)
+          draw=ImageDraw.Draw(cover); font=ImageFont.truetype(fontpath,64); small=ImageFont.truetype(fontpath,29)
+          draw.text((W/2,1530),'LA POESIA DELLE',font=small,anchor='mm',fill='#e8dfc7')
+          draw.text((W/2,1610),'piccole cose',font=font,anchor='mm',fill='#fff3db')
+          cover.convert('RGB').save(out/'copertina.jpg',quality=95)
+          probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(movie)]))
+          video=next(s for s in probe['streams'] if s['codec_type']=='video')
+          assert (video['width'],video['height'])==(W,H) and any(s['codec_type']=='audio' for s in probe['streams'])
+          assert float(probe['format']['duration'])>=14 and movie.stat().st_size>100_000
+          assert movie.stat().st_size<35_000_000
+          receipt={'source_report_run':47522296502,'title':'La poesia delle piccole cose','duration':float(probe['format']['duration']),'width':W,'height':H,'bytes':movie.stat().st_size,'sha256':hashlib.sha256(movie.read_bytes()).hexdigest(),'works':[r for im,r in selected],'audio':'original synthesized instrumental','editorial_status':'draft_pending_human_review','published':False}
+          (out/'credits.json').write_text(json.dumps(receipt,indent=2,ensure_ascii=False))
+          print('FILM_VERIFIED',json.dumps(receipt),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artdiscovery-first-film
+          path: /tmp/artfilm-out/
+          if-no-files-found: error
+          retention-days: 1
