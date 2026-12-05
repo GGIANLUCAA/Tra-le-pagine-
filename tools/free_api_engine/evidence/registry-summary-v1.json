@@ -9,16 +9,16 @@
     "positive": 4
   },
   "summary": {
-    "test_records": 702,
-    "positive_distinct_test_urls": 483,
-    "positive_distinct_test_hosts": 352,
+    "test_records": 708,
+    "positive_distinct_test_urls": 486,
+    "positive_distinct_test_hosts": 355,
     "positive_cases_by_category": {
       "software": 25,
       "research": 18,
       "media": 22,
       "food": 11,
       "geo": 29,
-      "books": 22,
+      "books": 23,
       "economy": 22,
       "design": 12,
       "business": 2,
@@ -26,12 +26,12 @@
       "music": 6,
       "science": 24,
       "calendar": 10,
-      "weather": 16,
+      "weather": 17,
       "space": 10,
       "news": 5,
       "development": 27,
       "network": 8,
-      "archive": 20,
+      "archive": 21,
       "art": 24,
       "language": 8,
       "environment": 16,
@@ -56,11 +56,11 @@
       "literature": 2
     },
     "states": {
-      "SAMPLE_OK": 541,
+      "SAMPLE_OK": 544,
       "ENDPOINT_REVIEW": 35,
-      "CONNECTIVITY_REVIEW": 45,
-      "ACCESS_HOLD": 12,
-      "RESPONSE_REVIEW": 43,
+      "CONNECTIVITY_REVIEW": 46,
+      "ACCESS_HOLD": 13,
+      "RESPONSE_REVIEW": 44,
       "PARAMETERIZED_OK": 21,
       "SUSPENDED_REMOTE": 1,
       "METADATA_ONLY": 1,
@@ -71,18 +71,25 @@
       "DISCOVERED_UNVERIFIED": 1441,
       "HAS_MATCHING_TEST_RECORD": 196
     },
-    "case_results": 628,
+    "case_results": 635,
     "pending_reviewed_cases": 0,
     "new_case_states": {
-      "DATA_OK": 483,
-      "HTTP_ERROR": 46,
-      "FORBIDDEN": 10,
+      "DATA_OK": 486,
+      "HTTP_ERROR": 47,
+      "FORBIDDEN": 11,
       "RATE_LIMITED": 3,
-      "NETWORK_ERROR": 35,
+      "NETWORK_ERROR": 36,
       "INVALID_RESPONSE": 5,
-      "SEMANTIC_MISMATCH": 40,
+      "SEMANTIC_MISMATCH": 41,
       "OVERSIZED": 6
     }
   },
-  "limitations": "Operation-level records overlap by provider. Distinct test hosts are not independent providers. Sample success does not prove reliability or unrestricted use."
+  "limitations": "Operation-level records overlap by provider. Distinct test hosts are not independent providers. Sample success does not prove reliability or unrestricted use.",
+  "latest_local_evidence": {
+    "batch": 20,
+    "execution": "local registry runner using persisted batch 19 evidence as resume",
+    "case_revisions": 7,
+    "operations": 6,
+    "positive": 3
+  }
 }
