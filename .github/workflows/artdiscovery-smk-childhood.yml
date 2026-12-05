@@ -1,0 +1,122 @@
+name: ArtDiscovery - Danish public domain childhood paintings
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-smk-childhood.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artdiscovery
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: artdiscovery-childhood-collection
+          run-id: 47557014025
+          github-token: ${{ github.token }}
+          path: /tmp/previous-childhood
+      - uses: actions/download-artifact@v4
+        with:
+          name: academic-museum-collection
+          run-id: 47558700912
+          github-token: ${{ github.token }}
+          path: /tmp/previous-museum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Filter authenticated oil paintings and retain actual JPEGs
+        run: |
+          mkdir -p /tmp/smk-childhood/images
+          python - <<'PY'
+          import sys,json,hashlib,time,re,html,unicodedata,io
+          from pathlib import Path
+          from urllib.error import HTTPError,URLError
+          from urllib.parse import urlencode
+          from PIL import Image,ImageDraw
+          sys.path.insert(0,'tools/artdiscovery')
+          import pilot
+          from smk_asset_probe import eligible,fetch,CAP,RIGHTS
+          from originals_verify import verify
+          out=Path('/tmp/smk-childhood');images=out/'images'
+          old=[r for p in ['/tmp/previous-childhood/report.json','/tmp/previous-museum/report.json'] for r in json.loads(Path(p).read_text())['records'] if r.get('preview_available')]
+          hashes={r.get('sha256') for r in old}|{r.get('preview_sha256') for r in old}
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))
+          child=re.compile(r'\b(barn(?:et|ene)?|born(?:ene)?|pige(?:n|r|rne)?|dreng(?:en|e|ene)?|son|datter|mod(er|eren)|child(?:ren)?|girl(?:s)?|boy(?:s)?|infant|mother|little|enfant(?:s)?)\b')
+          exclude=re.compile(r'\b(nude|naked|nogen|nogne|badende|bathing|bather|madonna|christ|kristus|jesus|venus|cupid|amor|psyche|dead|dod|dode)\b')
+          candidates={};reports=[]
+          for q in ['barn','børn','pige','dreng','datter','child','children','girl','boy','moder','Carl Bloch','Wilhelm Marstrand']:
+              blocked=False
+              for offset in (0,100,200):
+                  try:
+                      doc=pilot.api('https://api.smk.dk/api/v1/art/search/',{'keys':q,'rows':100,'offset':offset,'filters':'[has_image:true],[public_domain:true]'})
+                      rows=doc.get('items')
+                      if not isinstance(rows,list):raise ValueError('schema')
+                      n=0
+                      for r in rows:
+                          url=eligible(r)
+                          if not url:continue
+                          if not any(norm(x.get('name',''))=='maleri' for x in r.get('object_names',[]) if isinstance(x,dict)):continue
+                          if not any(norm(x).startswith(('olie ','oil ')) for x in r.get('techniques',[])):continue
+                          years=[]
+                          for d in r.get('production_date',[]):
+                              for k in ('start','end'):
+                                  y=str(d.get(k,'') or '')[:4]
+                                  if y.isdigit():years.append(int(y))
+                          if not years or min(years)<1780 or max(years)>1920:continue
+                          titles=[t for t in r.get('titles',[]) if isinstance(t,dict) and t.get('title')]
+                          all_titles=' '.join(t['title'] for t in titles)
+                          if not child.search(norm(all_titles)) or exclude.search(norm(all_titles)):continue
+                          artist='; '.join(r.get('artist') or [])
+                          if not artist:continue
+                          title=next((t['title'] for t in titles if norm(t.get('language','')).startswith(('eng','en'))),titles[0]['title'])
+                          ident=r['id'];candidates[ident]={'id':'smk:'+ident,'title':title,'artist':artist,'years':years,'medium':r['techniques'],'source_url':'https://api.smk.dk/api/v1/art?'+urlencode({'object_number':r['object_number']}),'image_url':url,'rights':RIGHTS,'style_review':'PENDING'}
+                          n+=1
+                      reports.append({'query':q,'offset':offset,'rows':len(rows),'eligible':n})
+                      if len(rows)<100:break
+                  except (HTTPError,URLError,ValueError,KeyError,TypeError) as e:
+                      reports.append({'query':q,'offset':offset,'error':str(e)[:120],'http':getattr(e,'code',None)})
+                      if getattr(e,'code',None) in (403,429) or isinstance(e,URLError):blocked=True
+                      break
+                  finally:time.sleep(1.1)
+              if blocked:break
+          print('SMK_CHILDHOOD_DISCOVERY',json.dumps({'queries':reports,'unique_candidates':len(candidates)}),flush=True)
+          done=[];errors=[];seen=set()
+          for ident,r in list(candidates.items())[:90]:
+              try:
+                  raw=fetch(r['image_url'],CAP);info=verify(raw);sha=hashlib.sha256(raw).hexdigest()
+                  if sha in hashes or sha in seen:continue
+                  with Image.open(io.BytesIO(raw)) as im:
+                      if min(im.size)<480:continue
+                  seen.add(sha);name=ident+'.jpg';(images/name).write_bytes(raw)
+                  done.append({**r,'sha256':sha,'pixels':info['pixels'],'bytes':len(raw),'preview_file':name})
+              except (OSError,ValueError) as e:
+                  errors.append({'id':ident,'error':str(e)[:120],'http':getattr(e,'code',None)})
+                  if getattr(e,'code',None) in (403,429):break
+              time.sleep(.8)
+          parts=['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infanzia — SMK</title><style>body{background:#181818;color:white;font:16px system-ui}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}img{width:100%;height:230px;object-fit:contain}a{color:#abd5f0}</style><h1>Infanzia — SMK</h1><p>Oli autentici, pubblico dominio; revisione visiva e stilistica ancora necessaria.</p><main>']
+          for r in done:
+              p=images/r['preview_file'];assert hashlib.sha256(p.read_bytes()).hexdigest()==r['sha256']
+              parts.append('<article><a href="images/'+p.name+'"><img loading="lazy" src="images/'+p.name+'"></a><b>'+html.escape(r['title'])+'</b><br>'+html.escape(r['artist'])+'<br><a href="'+html.escape(r['source_url'],quote=True)+'">Fonte</a></article>')
+          (out/'galleria.html').write_text(''.join(parts)+'</main>')
+          if done:
+              top=done[:48];sheet=Image.new('RGB',(960,210*((len(top)+5)//6)),(24,24,24));d=ImageDraw.Draw(sheet)
+              for i,r in enumerate(top):
+                  im=Image.open(images/r['preview_file']).convert('RGB');im.thumbnail((154,180));x=i%6*160;y=i//6*210;sheet.paste(im,(x+(160-im.width)//2,y));d.text((x+3,y+184),r['id'],fill='white')
+              sheet.save(out/'selezione.jpg',quality=92)
+          (out/'report.json').write_text(json.dumps({'queries':reports,'candidates':list(candidates.values()),'records':done,'errors':errors,'verified_images':len(done),'style_review':'PENDING','cloud_written':0},ensure_ascii=False,indent=2))
+          print('SMK_CHILDHOOD_FINAL',json.dumps({'verified_images':len(done),'metadata_candidates':len(candidates),'bytes':sum(r['bytes'] for r in done),'errors':errors}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smk-childhood-collection
+          path: /tmp/smk-childhood/
+          retention-days: 7
+          if-no-files-found: warn
