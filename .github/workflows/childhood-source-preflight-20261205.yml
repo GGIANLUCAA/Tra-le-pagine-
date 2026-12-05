@@ -1,0 +1,111 @@
+name: Childhood ArtMotion - one shot source preflight
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/childhood-source-preflight-20261205.yml']
+permissions:
+  contents: read
+concurrency:
+  group: childhood-source-preflight-20261205
+  cancel-in-progress: false
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow requests
+      - name: Recover eight exact source images and prepare review
+        run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, io, re, time, html
+          import requests
+          from PIL import Image, ImageOps, ImageDraw
+          root=pathlib.Path('childhood_sources')
+          root.mkdir(exist_ok=True)
+          plan=json.loads(pathlib.Path('tools/artdiscovery/collections/when-childhood-was-different-production-20261205.json').read_text())
+          known={
+            'commons:128298986':('https://upload.wikimedia.org/wikipedia/commons/5/5a/Bouguereau_La_petite_%C3%A9coli%C3%A8re_1879.jpg','15f5ab66306ff1453019b59c3899364018bc499277ff085fc39d8229709ee1e6','Commons Public domain'),
+            'smk:1170015495_object':('https://iip-thumb.smk.dk/iiif/jp2/dr26z1531_KMS3388.tif.reconstructed.tif.jp2/full/!1024,/0/default.jpg','fc85c9ef5ed53503684174e8c8e412aeacd3baf721c768e1ab452fc0832aa684','SMK Public Domain Mark'),
+            'commons:1134915':('https://upload.wikimedia.org/wikipedia/commons/5/53/M%C3%A4dchen_die_Haare_flechtend_1887.jpg','34896053613b78006f03b1e0a9b7e192fc2aeb7d95d97a868228b142eb9fd9ea','Commons Public domain'),
+            'walters:15465':('https://art.thewalters.org/images/raw/PL1_37.24_Fnt_TR_T87II.jpg','7aabfdfa13d680f21bc272bbe67f1473fd0e3c27e64e62dae1f257db4d00b193','Walters official CC0 dataset and primary media join'),
+            'commons:60583289':('https://upload.wikimedia.org/wikipedia/commons/f/fe/Lesmures_W-A_Bouguereau.png','c90cff0f08bb5492caeb98bcbe75a160aab85fe9dab91afa1ec95978b640bd62','Commons Public domain'),
+            'nga:52245':('https://api.nga.gov/iiif/160418dd-3a76-4a49-9240-f9570931f7e5/full/!1600,1600/0/default.jpg','df38f09a896c3ceb1a7870b4a6bbe949066b3f09f5ba90b25fa4a4aa1fa9b108','NGA published_images.csv openaccess=1'),
+            'commons:164201086':('https://upload.wikimedia.org/wikipedia/commons/b/b3/Pierre_Auguste_Cot_%281837-1883%29_-_Charity_for_My_Sister_-_OP661_-_Wolverhampton_Art_Gallery.jpg','d4d70a5ed98c6dea61b3e46cf22133542a62102cc3c70796afa18763adea8248','Commons Public domain'),
+            'commons:964118':('https://upload.wikimedia.org/wikipedia/commons/a/a0/Albert_Anker_Die_kleinen_Strickerinnen.jpg','433e29b9f34c66bebb6dbcec56d783cd53323c8e13b07b2d61ab57c7bf753122','Commons Public domain')
+          }
+          session=requests.Session()
+          session.headers['User-Agent']='ArtDiscoverySourceReview/1.0 (owner-requested artwork provenance research; github.com/GGIANLUCAA/Tra-le-pagine-)'
+          rows=[]; tiles=[]
+          def get_image(url):
+              with session.get(url,timeout=(12,45),stream=True) as resp:
+                  resp.raise_for_status()
+                  assert resp.headers.get('Content-Type','').split(';')[0].startswith('image/'),'NOT_IMAGE'
+                  data=bytearray()
+                  for chunk in resp.iter_content(65536):
+                      data.extend(chunk)
+                      if len(data)>40*1024*1024: raise ValueError('IMAGE_TOO_LARGE')
+                  final=resp.url
+              im=Image.open(io.BytesIO(data)); im.verify()
+              im=Image.open(io.BytesIO(data)); im.load()
+              return bytes(data),im,final
+          for n,shot in enumerate(plan['shots'],1):
+              uid=shot['id']; url,old_sha,old_rights=known[uid]
+              row={'id':uid,'title':shot['title'],'artist':shot['artist'],'source':shot['source'],'gallery_sha256':old_sha,'gallery_rights_evidence':old_rights,'rights_status':'REVIEW_REQUIRED','errors':[]}
+              candidates=[url]
+              if uid.startswith('commons:'):
+                  try:
+                      meta=session.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','pageids':uid.split(':')[1],'prop':'imageinfo','iiprop':'url|size|sha1|extmetadata','format':'json'},timeout=25)
+                      meta.raise_for_status()
+                      page=meta.json()['query']['pages'][uid.split(':')[1]]
+                      ii=page['imageinfo'][0]
+                      (root/f'{n:02d}_commons_metadata.json').write_text(json.dumps(page,ensure_ascii=False,indent=2))
+                      row['license']=ii.get('extmetadata',{}).get('LicenseShortName',{}).get('value')
+                      row['license_url']=ii.get('extmetadata',{}).get('LicenseUrl',{}).get('value')
+                      row['artist_metadata']=ii.get('extmetadata',{}).get('Artist',{}).get('value')
+                      row['rights_status']='COMMONS_METADATA_RETRIEVED_REVIEW_REQUIRED'
+                      candidates=[ii['url'],url]
+                  except Exception as e:row['errors'].append('metadata:'+str(e)[:250])
+              elif uid.startswith(('smk:','nga:')):
+                  candidates=[url.replace('/!1024,/','/full/').replace('/!1600,1600/','/full/'),url]
+              for candidate in dict.fromkeys(candidates):
+                  try:
+                      b,im,final=get_image(candidate)
+                      w,h=im.size
+                      if min(w,h)<600: raise ValueError(f'LOW_RES_{w}x{h}')
+                      ext={'JPEG':'jpg','PNG':'png','TIFF':'tif','WEBP':'webp'}.get(im.format)
+                      if not ext:raise ValueError('UNSUPPORTED_FORMAT')
+                      filename=f'{n:02d}_original.{ext}'
+                      (root/filename).write_bytes(b)
+                      sha=hashlib.sha256(b).hexdigest()
+                      row.update(status='IMAGE_BYTES_VERIFIED',filename=filename,width=w,height=h,bytes=len(b),sha256=sha,exact_gallery_hash_match=sha==old_sha,download_url=final)
+                      if sha==old_sha:row['rights_status']='GALLERY_HASH_AND_RECORDED_RIGHTS_MATCH_REVIEW_REQUIRED'
+                      tile=ImageOps.contain(im.convert('RGB'),(290,360))
+                      tiles.append((n,shot['title'],tile))
+                      break
+                  except Exception as e:row['errors'].append(str(e)[:250])
+              if 'status' not in row:row['status']='HOLD_SOURCE'
+              rows.append(row)
+              print(n,uid,row['status'],row.get('width'),row.get('height'),row.get('exact_gallery_hash_match'),flush=True)
+              time.sleep(1.0)
+          if tiles:
+              sheet=Image.new('RGB',(4*320,2*410),(25,23,20));d=ImageDraw.Draw(sheet)
+              for n,title,im in tiles:
+                  x=((n-1)%4)*320;y=((n-1)//4)*410
+                  sheet.paste(im,(x+(320-im.width)//2,y+(370-im.height)//2))
+                  d.text((x+10,y+375),f'{n}. {title[:33]}',fill='white')
+              sheet.save(root/'CONTACT.jpg',quality=92)
+          report={'status':'SOURCE_BYTES_ONLY_REVIEW_REQUIRED','sources_verified':sum(r['status']=='IMAGE_BYTES_VERIFIED' for r in rows),'requested':8,'paid_provider_posts':0,'published':False,'rows':rows}
+          (root/'MANIFEST.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('VERIFIED_SOURCE_COUNT',report['sources_verified'])
+          assert report['sources_verified']==8,'HOLD_INCOMPLETE_SOURCE_PACK'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CHILDHOOD_SOURCE_PREFLIGHT_${{ github.run_id }}
+          path: childhood_sources/
+          retention-days: 7
