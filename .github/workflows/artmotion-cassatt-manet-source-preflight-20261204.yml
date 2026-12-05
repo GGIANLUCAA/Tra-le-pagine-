@@ -1,4 +1,4 @@
-name: ArtMotion - Millet Homer and Morisot exact source preflight
+name: ArtMotion - dynamic museum source preflight
 on:
   push:
     branches: [main]
@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -20,13 +21,32 @@ jobs:
           import json, pathlib, hashlib, urllib.request, io
           from PIL import Image,ImageOps,ImageDraw
           root=pathlib.Path('sources');root.mkdir()
-          targets=[[437095,"Jean-François Millet","Calling the Cows Home"],[437096,"Jean-François Millet","Garden Scene"],[437098,"Jean-François Millet","Shepherdess Seated on a Rock"],[11141,"Winslow Homer","The Studio"],[11134,"Winslow Homer","Rainy Day in Camp"],[11112,"Winslow Homer","Camp Fire"],[11127,"Winslow Homer","Moonlight, Wood Island Light"],[11130,"Winslow Homer","Northeaster"],[11143,"Winslow Homer","Taking on Wet Provisions (Schooner Marked Newport, K. W.)"],[337864,"Berthe Morisot","A Woman Seated at a Bench on the Avenue du Bois"]]
+          targets=[]
           records=[]
           def get(url,limit):
               req=urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum source verification'})
               with urllib.request.urlopen(req,timeout=45) as f:b=f.read(limit+1)
               if len(b)>limit:raise ValueError('SIZE_LIMIT')
               return b
+          from urllib.parse import urlencode
+          excluded={int(e['object_id']) for e in json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())['entries'] if str(e.get('object_id','')).isdigit()}
+          seen=set(excluded)
+          for artist in ['Mary Cassatt','Edgar Degas','Pierre-Auguste Renoir','Camille Pissarro','Berthe Morisot','William Merritt Chase']:
+              try:
+                  query=urlencode({'q':artist,'artistOrCulture':'true','hasImages':'true','isPublicDomain':'true','medium':'Paintings'})
+                  ids=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/search?'+query,2000000)).get('objectIDs') or []
+                  count=0
+                  for oid in ids[:35]:
+                      if oid in seen:continue
+                      seen.add(oid)
+                      try:
+                          d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),2000000))
+                          if d.get('artistDisplayName')!=artist or not d.get('isPublicDomain') or not d.get('primaryImage'):continue
+                          if not any(k in d.get('medium','').lower() for k in ('oil','watercolor','gouache','pastel')):continue
+                          targets.append((oid,artist,d['title']));count+=1
+                          if count>=3:break
+                      except Exception:continue
+              except Exception as e:print('SEARCH_HOLD',artist,type(e).__name__)
           for oid,artist,title in targets:
               try:
                   d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),2000000))
@@ -56,6 +76,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ARTMOTION_MILLET_HOMER_MORISOT_SOURCE_PREFLIGHT
+          name: ARTMOTION_DYNAMIC_MUSEUM_SOURCE_PREFLIGHT
           path: sources/
           retention-days: 90

@@ -87,6 +87,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision-audio-prepublication-editorial-kit-20261201.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-editorial-kit-20261201.json) | supporto | n.d. |
 | [queue/artvision-audio-prepublication-extension-13-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-extension-13-20261202.json) | supporto | n.d. |
 | [queue/artvision-audio-prepublication-nine-review-handoff-20261201.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-audio-prepublication-nine-review-handoff-20261201.json) | supporto | n.d. |
+| [queue/artvision-malczewski-multilingual-draft-20261205.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-malczewski-multilingual-draft-20261205.json) | supporto | n.d. |
 | [queue/artvision-nine-editorial-release-proposal-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-nine-editorial-release-proposal-20261202.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-03-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-03-20261202.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-04-20261202.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-04-20261202.json) | supporto | n.d. |
@@ -110,6 +111,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision-photo-extraction-batch-21-20261203.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-21-20261203.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-22-20261205.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-22-20261205.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-23-20261205.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-23-20261205.json) | supporto | n.d. |
+| [queue/artvision-photo-extraction-batch-24-20261205.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-24-20261205.json) | supporto | n.d. |
 | [queue/artvision-priority-multilingual-draft-20261204.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-priority-multilingual-draft-20261204.json) | supporto | n.d. |
 | [queue/artvision-priority-social-final-draft-20261204.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-priority-social-final-draft-20261204.json) | supporto | n.d. |
 | [queue/artvision_19_delville_kikirpa_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_delville_kikirpa_launch.json) | supporto | n.d. |

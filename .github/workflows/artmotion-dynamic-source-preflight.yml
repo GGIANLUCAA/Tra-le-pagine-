@@ -1,0 +1,129 @@
+name: ArtMotion - dynamic museum source reserve
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-dynamic-source-preflight.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artmotion-source-scout
+  cancel-in-progress: false
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, urllib.request, urllib.parse, io, time
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('sources');root.mkdir()
+          q=json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())
+          seen={e.get('object_id') for e in q['entries']}
+          hashes={e.get('original_sha256') for e in q['entries']}
+          artists=['Joaquín Sorolla','John Singer Sargent','Mary Cassatt','John William Waterhouse','Edouard Manet','Berthe Morisot','Camille Pissarro','Claude Monet']
+          base='https://collectionapi.metmuseum.org/public/collection/v1/'
+          records=[]; errors=[]; checked=0; deadline=time.monotonic()+720
+          def get(url,limit):
+              req=urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum source verification'})
+              with urllib.request.urlopen(req,timeout=45) as f:b=f.read(limit+1)
+              if len(b)>limit:raise ValueError('SIZE_LIMIT')
+              return b
+          # Local museum open-data catalogue is an independent discovery route.
+          import csv, gzip
+          catalog={}
+          try:
+              raw=get('https://raw.githubusercontent.com/metmuseum/openaccess/master/MetObjects.csv',350000000)
+              import sys
+              csv.field_size_limit(10000000)
+              for row in csv.DictReader(io.TextIOWrapper(io.BytesIO(raw),encoding='utf-8-sig',errors='replace')):
+                  artist=row.get('Artist Display Name','')
+                  if artist not in artists or row.get('Is Public Domain','').lower()!='true':continue
+                  if row.get('Classification','').lower()!='paintings' and not any(k in row.get('Medium','').lower() for k in ('oil on','watercolor','gouache','pastel')):continue
+                  try:oid=int(row['Object ID'])
+                  except (ValueError,KeyError):continue
+                  if oid not in seen:catalog.setdefault(artist,[]).append(oid)
+          except Exception as e:
+              errors.append({'stage':'catalogue','error':type(e).__name__,'http':getattr(e,'code',None)})
+          for artist in artists:
+              if len(records)>=12 or checked>=96 or time.monotonic()>deadline:break
+              try:
+                  ids=json.loads(get(base+'search?'+urllib.parse.urlencode({'q':artist,'artistOrCulture':'true','hasImages':'true'}),2000000)).get('objectIDs') or []
+              except Exception as e:
+                  errors.append({'artist':artist,'error':type(e).__name__,'http':getattr(e,'code',None)});ids=[]
+              ids=list(dict.fromkeys(ids+catalog.get(artist,[])))
+              accepted=0
+              for oid in ids[:60]:
+                  if len(records)>=12 or accepted>=3 or checked>=96 or time.monotonic()>deadline:break
+                  if oid in seen:continue
+                  seen.add(oid);checked+=1
+                  try:
+                      d=json.loads(get(base+'objects/'+str(oid),2000000))
+                      assert d['objectID']==oid and d['isPublicDomain'] is True
+                      assert d['artistDisplayName'].casefold()==artist.casefold()
+                      assert d.get('classification','').lower()=='paintings' or any(k in d['medium'].lower() for k in ('oil on','watercolor','gouache','pastel'))
+                      url=d['primaryImage'];assert url.startswith('https://images.metmuseum.org/')
+                      b=get(url,30000000); digest=hashlib.sha256(b).hexdigest()
+                      if digest in hashes:continue
+                      im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
+                      hashes.add(digest);(root/(str(oid)+'.jpg')).write_bytes(b)
+                      records.append({'id':oid,'title':d['title'],'artist':d['artistDisplayName'],'source_url':d['objectURL'],'image_url':url,'medium':d['medium'],'rights':'Met Open Access public domain','sha256':digest,'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING'})
+                      accepted+=1
+                  except Exception as e:
+                      errors.append({'id':oid,'error':type(e).__name__,'http':getattr(e,'code',None)})
+          # Independent museum fallback. Namespace identities; do not promote to production here.
+          if len(records)<8:
+              known_titles={(str(e.get('title','')).casefold().strip()) for e in q['entries']}
+              chicago_seen=set()
+              for artist in ['John Singer Sargent','Mary Cassatt','Claude Monet','Camille Pissarro','Joaquin Sorolla','Berthe Morisot','Edouard Manet','Winslow Homer']:
+                  if len(records)>=12:break
+                  try:
+                      query=urllib.parse.urlencode({'q':artist,'limit':35,'fields':'id,title,artist_title,image_id,is_public_domain,artwork_type_title,medium_display'})
+                      hits=json.loads(get('https://api.artic.edu/api/v1/artworks/search?'+query,4000000)).get('data',[])
+                  except Exception as e:
+                      errors.append({'stage':'chicago_search','artist':artist,'error':type(e).__name__,'http':getattr(e,'code',None),'detail':str(e)[:160]});continue
+                  accepted=0
+                  for d in hits:
+                      if len(records)>=12 or accepted>=3:break
+                      try:
+                          oid=int(d['id']); title=d['title']
+                          if oid in chicago_seen or title.casefold().strip() in known_titles:continue
+                          chicago_seen.add(oid)
+                          if d.get('is_public_domain') is not True or d.get('artist_title','').casefold()!=artist.casefold():continue
+                          if d.get('artwork_type_title')!='Painting' or not d.get('image_id'):continue
+                          image_id=d['image_id']
+                          assert all(x in '0123456789abcdef-' for x in image_id.lower())
+                          url='https://www.artic.edu/iiif/2/'+image_id+'/full/!2400,2400/0/default.jpg'
+                          b=get(url,30000000); digest=hashlib.sha256(b).hexdigest()
+                          if digest in hashes:continue
+                          im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
+                          hashes.add(digest);known_titles.add(title.casefold().strip())
+                          filename='aic-'+str(oid)+'.jpg';(root/filename).write_bytes(b)
+                          records.append({'id':'aic-'+str(oid),'museum':'Art Institute of Chicago','filename':filename,'title':title,'artist':d['artist_title'],'source_url':'https://www.artic.edu/artworks/'+str(oid),'image_url':url,'medium':d.get('medium_display'),'rights':'AIC public domain / CC0','sha256':digest,'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING'})
+                          accepted+=1
+                      except Exception as e:
+                          errors.append({'stage':'chicago_image','id':d.get('id'),'error':type(e).__name__,'http':getattr(e,'code',None),'detail':str(e)[:160]})
+          (root/'INDEX.json').write_text(json.dumps(records,indent=2))
+          (root/'REPORT.json').write_text(json.dumps({'checked':checked,'accepted':len(records),'errors':errors,'paid_posts':0},indent=2))
+          if records:
+              sheet=Image.new('RGB',(1440,470*((len(records)+2)//3)),(26,26,26)); draw=ImageDraw.Draw(sheet)
+              for i,r in enumerate(records):
+                  x=i%3*480;y=i//3*470;im=ImageOps.contain(Image.open(root/(r.get('filename',str(r['id'])+'.jpg'))).convert('RGB'),(460,415));sheet.paste(im,(x+(480-im.width)//2,y+(420-im.height)//2));draw.text((x+8,y+430),str(r['id'])+' '+r['title'][:45],fill='white')
+              sheet.save(root/'CONTACT.jpg',quality=92)
+          print('VERIFIED_CANDIDATES',len(records),'PAID_POSTS',0)
+          if not records:raise SystemExit('HOLD_NO_NEW_SOURCES')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_DYNAMIC_SOURCE_PREFLIGHT
+          path: sources/
+          retention-days: 90

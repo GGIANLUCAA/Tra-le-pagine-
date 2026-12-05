@@ -1,0 +1,83 @@
+name: Meta | verify published Critico and remaining calendar (read only)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-gijsbrechts-critico-public-readback-20261205.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - work: gijsbrechts-critico
+            sha: 1e4204be6d3adf453972ebf255d0cafd1b1467c8ff6683f2a8901868f9d25c78
+            video: '2355498695303454'
+            post: '1510949542095441_122110084095557976'
+    env:
+      WORK: ${{ matrix.work }}
+      EXPORT_SHA: ${{ matrix.sha }}
+      VIDEO_ID: ${{ matrix.video }}
+      POST_ID: ${{ matrix.post }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests pillow
+          python3 -u - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import post_audit
+          from tools.meta_reels_gate_v3 import post_gate
+          work=os.environ['WORK'];h=os.environ['EXPORT_SHA'];vid=os.environ['VIDEO_ID'];pid=os.environ['POST_ID']
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          prefix='facebook-staging/kits/20261205/'+work+'-repaired/'+h+'/'
+          def get(name,limit):
+              st,raw=api.request('objects/'+prefix+name,limit=limit)
+              require(st==200,'PRIVATE_RECORD_READ');return raw
+          m=json.loads(get('publication-manifest.json',131072))
+          c=get('cover-final.jpg',5000000);require(hashlib.sha256(c).hexdigest()==m['cover_sha256'] and m['export_sha256']==h,'MANIFEST_COVER_IDENTITY')
+          cover=Path('review/cover-reference.jpg');cover.write_bytes(c)
+          reader=NativeRead.connect()
+          result=dict(work=work,export_sha256=h,video_id=vid,post_id=pid,meta_writes=0,ledger_writes=0)
+          try:
+              obs=reader.published_identity(vid,pid)
+              obs.update(post_audit(reader,vid,pid,m,cover))
+              rows=list(reader._pages(reader.version,vid+'/captions',reader._token,'locale,is_default'))
+              result['native_captions']=[{'locale':x.get('locale'),'is_default':x.get('is_default')} for x in rows]
+              result['all_six_native_captions_verified']=len(rows)==6 and {x.get('locale') for x in rows}=={'it_IT','en_US','es_ES','fr_FR','de_DE','pt_BR'} and any(x.get('locale')=='it_IT' and x.get('is_default') is True for x in rows)
+              inv=reader.inventory()
+              result['native_calendar_count']=len(inv['scheduled_posts'])
+              result['scheduled_priority_matches']=[{'id':x['id'],'scheduled_publish_time':x.get('scheduled_publish_time')} for x in inv['scheduled_posts'] if any(w in str(x.get('message','')).lower() for w in ('gijsbrechts','malczewski','gabriel von max'))]
+              result['exact_caption_public_count']=sum(x.get('message')==m['caption'] for x in inv['published_posts'])
+              result['authorized_other_variant_present']=any(str(x.get('id'))=='1510949542095441_122109724215557976' for x in inv['published_posts'])
+              expected=dict(m,video_id=vid,post_id=pid)
+              result['gate']=post_gate(expected,obs)
+              result['observed']={k:v for k,v in obs.items() if k not in ('caption','title')}
+          except Exception as e:
+              code=str(e);result['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+          finally:
+              (Path('review')/'receipt.json').write_text(json.dumps(result,indent=2))
+              print('NATIVE_POST_AUDIT',json.dumps(result),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CRITICO_PUBLIC_READBACK_${{ matrix.work }}
+          path: review/receipt.json
+          retention-days: 30
