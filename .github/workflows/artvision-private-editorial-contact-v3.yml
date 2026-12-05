@@ -1,10 +1,13 @@
-name: ArtVision | Private editorial contact sheet pilot V3
+name: ArtVision | Private editorial contact sheets V3
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '25 * * * *'
   push:
     branches: [main]
     paths:
       - '.github/workflows/artvision-private-editorial-contact-v3.yml'
+      - 'tools/artvision_photo_editorial_contact_v3.py'
 permissions:
   contents: read
 concurrency:
