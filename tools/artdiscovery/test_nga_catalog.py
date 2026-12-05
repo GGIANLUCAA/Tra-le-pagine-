@@ -49,3 +49,17 @@ class NgaCatalogTests(unittest.TestCase):
             self.assertEqual(len(records),305)
             self.assertEqual(len({r["id"] for r in records}),305)
             self.assertTrue(all(r["download_allowed"] for r in records))
+
+    def test_title_theme_hints_remain_separate_from_visual_decisions(self):
+        from nga_catalog import title_tags, THEMATIC_TERMS
+        self.assertEqual(len(THEMATIC_TERMS),25)
+        _, tags = title_tags("Old Woman with a Cat")
+        self.assertIn("donne_anziane",tags)
+        self.assertIn("gatti_animali_misteriosi",tags)
+        self.assertNotIn("donne_piedi_scalzi",tags)
+        self.assertNotIn("giovani_donne_fanciulle",tags)
+        _, tags = title_tags("Circe and Her Lovers in a Landscape")
+        self.assertIn("figure_mitologiche",tags)
+        self.assertIn("baci_amori_abbracci",tags)
+        self.assertIn("streghe_donne_misteriose",tags)
+        self.assertEqual(title_tags("An Allegorical Portrait")[1],[])
