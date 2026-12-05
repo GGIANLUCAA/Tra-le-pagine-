@@ -11705,6 +11705,56 @@
       "comparison_group": null,
       "format": "csv",
       "reason": "The official SPARQL form lists CSV. Request text/csv in both the URL and Accept after the JSON case returned HTTP 406."
+    },
+    {
+      "case_id": "mia_object_batch21",
+      "record_id": "sample:mia_object",
+      "category": "art",
+      "url": "https://search.artsmia.org/id/1218",
+      "docs": "https://github.com/artsmia/collection-elasticsearch",
+      "checks": [
+        [
+          "id",
+          "eq",
+          1218
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "llm7_model_catalog_batch21",
+      "record_id": "sample:llm7_model_catalog",
+      "category": "software",
+      "url": "https://api.llm7.io/v1/models",
+      "docs": "https://github.com/chigwell/llm7.io/blob/main/README.md",
+      "checks": [
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "hf_spaces_art_batch21",
+      "record_id": "sample:hf_spaces_art",
+      "category": "software",
+      "url": "https://huggingface.co/api/spaces?search=artbench&limit=2",
+      "docs": "https://huggingface.co/docs/hub/api",
+      "checks": [
+        [
+          "0.id",
+          "contains",
+          "artbench"
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
