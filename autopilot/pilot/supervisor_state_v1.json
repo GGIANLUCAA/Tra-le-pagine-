@@ -239,7 +239,7 @@
       "r2_writes": 0
     },
     "vibert_release": {
-      "state": "HOLD_NEW_OWNER_SLOT_AND_RELEASE_PATH",
+      "state": "HOLD_NEW_OWNER_SLOT_AND_RELEASE_GATE",
       "run": 47431721758,
       "job": 145386586401,
       "artifact": 15893003635,
@@ -247,10 +247,20 @@
       "owner_visual_approval": true,
       "independent_visual_review": false,
       "owner_handoff": "Owner handoff 05 Dec: 09:00 slot closed; Social Elegante private dossier validated; no confirmed launch",
-      "next": "Await new explicit slot and official owner release path; do not repeat scan or old slot checks",
+      "next": "Use validated Social Elegante dossier per owner handoff; old 09:00 slot closed; no implicit retry",
       "release_eligible": false,
       "meta_writes": 0,
       "r2_writes": 0
+    },
+    "post_slot_gijsbrechts_critico": {
+      "state": "NATIVE_PUBLICATION_OBSERVED_POST_AUDIT_PENDING",
+      "video_id": "2355498695303454",
+      "post_id": "1510949542095441_122110084095557976",
+      "published_at": "2026-12-05T12:15:01Z",
+      "permalink": "https://www.facebook.com/reel/2355498695303454/",
+      "evidence": "Live platform inventory via connected Zernio, exact permalink and caption",
+      "next": "Reconcile existing exact post-audit run before any new GET-only audit; verify served media, cover, copyright and subtitles",
+      "meta_writes": 0
     }
   },
   "policy": {
@@ -1943,5 +1953,28 @@
       "video_id": "40294672840175876",
       "post_id": "1510949542095441_122109724215557976"
     }
+  },
+  "supervisor_pr_reconciliation_20261205": {
+    "photo": {
+      "pr": 407,
+      "head": "e6920b5e92b65511e3a9d078e5f76a531d34152e",
+      "runs": [
+        47276716497,
+        47276716516,
+        47276716550
+      ],
+      "state": "DRAFT_CI_SUCCESS_NOT_DEPLOYED"
+    },
+    "insights": {
+      "pr": 430,
+      "head": "2080a2c783516b9a1d2e5eb93afcbbe92abe53e5",
+      "runs": [
+        47512968982,
+        47512969046
+      ],
+      "state": "DRAFT_GENERAL_CI_SUCCESS_TARGETED_TEST_ON_DIAGNOSTIC_BRANCH_ONLY",
+      "next": "Verify targeted regression on exact PR head; dedicated D1 token remains prerequisite"
+    },
+    "meta_writes": 0
   }
 }
