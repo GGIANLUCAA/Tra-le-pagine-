@@ -1,0 +1,145 @@
+name: ArtDiscovery - Rijksmuseum childhood paintings
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-rijks-childhood.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: artdiscovery-childhood-collection
+          run-id: 47557014025
+          github-token: ${{ github.token }}
+          path: /tmp/previous-childhood
+      - uses: actions/download-artifact@v4
+        with:
+          name: academic-museum-collection
+          run-id: 47558700912
+          github-token: ${{ github.token }}
+          path: /tmp/previous-museum
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Acquire public domain 19th-century oils from keyless museum API
+        shell: bash
+        run: |
+          mkdir -p /tmp/rijks-childhood/images
+          python - <<'PY'
+          import json,urllib.request,urllib.parse,hashlib,re,time,io,html,unicodedata
+          from pathlib import Path
+          from urllib.error import HTTPError,URLError
+          from PIL import Image,ImageDraw
+          root=Path('/tmp/rijks-childhood');out=root/'images'
+          old=[r for p in ['/tmp/previous-childhood/report.json','/tmp/previous-museum/report.json'] for r in json.loads(Path(p).read_text())['records'] if r.get('preview_available')]
+          hashes={r.get('sha256') for r in old}|{r.get('preview_sha256') for r in old}
+          class SafeRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl):
+                  u=urllib.parse.urlsplit(newurl)
+                  if u.scheme!='https' or u.netloc not in ('data.rijksmuseum.nl','id.rijksmuseum.nl','iiif.micr.io'):raise ValueError('redirect host')
+                  return super().redirect_request(req,fp,code,msg,headers,newurl)
+          opener=urllib.request.build_opener(SafeRedirect())
+          def get(url,cap):
+              u=urllib.parse.urlsplit(url)
+              if u.scheme!='https' or u.netloc not in ('data.rijksmuseum.nl','iiif.micr.io'):raise ValueError('host')
+              with opener.open(urllib.request.Request(url,headers={'User-Agent':'ArtDiscoveryAcademic/1.0 (bounded museum research)'}),timeout=15) as res:raw=res.read(cap+1)
+              if not 0<len(raw)<=cap:raise ValueError('response cap')
+              return raw
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))
+          ids={};queries=[];errors=[];blocked=False
+          terms=['meisje','jongen','kind','kinderen','dochter','zoon','kinderportret','moeder','school','girl','boy','child','children']
+          for term in terms:
+              try:
+                  q=urllib.parse.urlencode({'title':term,'type':'painting','material':'oil paint','creationDate':'18??','imageAvailable':'true'})
+                  doc=json.loads(get('https://data.rijksmuseum.nl/search/collection?'+q,3000000))
+                  rows=doc['orderedItems'];assert isinstance(rows,list)
+                  for row in rows:
+                      u=row['id']
+                      if re.fullmatch(r'https://id\.rijksmuseum\.nl/\d+',u) and row.get('type')=='HumanMadeObject':ids.setdefault(u,[]).append(term)
+                  queries.append({'term':term,'total':doc.get('partOf',{}).get('totalItems'),'returned':len(rows),'next_page':bool(doc.get('next'))})
+              except (OSError,ValueError,KeyError,AssertionError) as e:
+                  errors.append({'term':term,'error':str(e)[:150],'http':getattr(e,'code',None)})
+                  if getattr(e,'code',None) in (403,429):blocked=True;break
+              time.sleep(1)
+          print('RIJKS_CHILDHOOD_DISCOVERY',json.dumps({'queries':queries,'unique_ids':len(ids),'errors':errors}),flush=True)
+          done=[];candidates=[];seen=set();image_blocked=False
+          exclude=re.compile(r'\b(naakt|nude|naked|badend|bathing|bather|venus|cupid|amor|madonna|christus|christ|jesus|jezus|dood|dead)\b')
+          def equiv(x,id):return x.get('id')==id or any(v.get('id')==id for v in x.get('equivalent',[]) if isinstance(v,dict))
+          if not blocked:
+              for uri,terms_for in list(ids.items())[:65]:
+                  ident=uri.rsplit('/',1)[1]
+                  try:
+                      x=json.loads(get('https://data.rijksmuseum.nl/'+ident+'?_profile=la-framed',4000000))
+                      if x.get('id')!=uri or x.get('type')!='HumanMadeObject':continue
+                      if not any(equiv(v,'http://vocab.getty.edu/aat/300033618') for v in x.get('classified_as',[])):continue
+                      if not any(equiv(v,'http://vocab.getty.edu/aat/300015050') for v in x.get('made_of',[])):continue
+                      prod=x.get('produced_by',{});ts=prod.get('timespan',{})
+                      years=[str(ts.get(k,''))[:4] for k in ('begin_of_the_begin','end_of_the_end')]
+                      if not all(y.isdigit() and 1800<=int(y)<=1899 for y in years):continue
+                      names=[v for v in x.get('identified_by',[]) if v.get('type')=='Name' and any(c.get('id')=='http://vocab.getty.edu/aat/300417200' for c in v.get('classified_as',[])) and v.get('content')]
+                      if not names or exclude.search(norm(' '.join(v['content'] for v in names))):continue
+                      title=next((v['content'] for v in names if any(t.get('id')=='http://vocab.getty.edu/aat/300388277' for t in v.get('language',[]))),names[0]['content'])
+                      artists=[]
+                      for part in prod.get('part',[]):
+                          for a in part.get('carried_out_by',[]):
+                              artists.extend(n['@value'] for n in a.get('notation',[]) if n.get('@language')=='en' and n.get('@value'))
+                          for t in part.get('referred_to_by',[]):
+                              if any(c.get('id')=='http://vocab.getty.edu/aat/300435417' for c in t.get('classified_as',[])) and any(l.get('id')=='http://vocab.getty.edu/aat/300388277' for l in t.get('language',[])):
+                                  artists.append(t.get('content',''))
+                      artist='; '.join(dict.fromkeys(v for v in artists if v))
+                      if not artist or re.search(r'\b(attributed to|after|style of|unknown|anonymous)\b',norm(artist)):continue
+                      links=[]
+                      for so in x.get('subject_of',[]):
+                          for obj in so.get('digitally_carried_by',[]):
+                              if not any(v.get('content') in ('https://creativecommons.org/publicdomain/mark/1.0/','http://creativecommons.org/publicdomain/mark/1.0/','https://creativecommons.org/publicdomain/zero/1.0/') for v in obj.get('referred_to_by',[])):continue
+                              for ap in obj.get('access_point',[]):
+                                  u=ap.get('id','')
+                                  if re.fullmatch(r'https://iiif\.micr\.io/[A-Za-z0-9_-]+/full/max/0/default\.jpg',u):links.append(u)
+                      if not links:continue
+                      src=links[0];image_url=src.replace('/full/max/','/full/!1600,1600/')
+                      rec={'id':'rijks:'+ident,'title':title,'artist':artist,'years':years,'rights':'Public Domain per image-specific Linked Art record','source_url':uri,'image_url':image_url,'original_url':src,'queries':terms_for,'style_review':'PENDING','subject_review':'PENDING'}
+                      candidates.append(rec)
+                      if image_blocked:continue
+                      try:
+                          raw=get(image_url,12000000);sha=hashlib.sha256(raw).hexdigest()
+                          if sha in hashes or sha in seen:continue
+                          with Image.open(io.BytesIO(raw)) as im:
+                              if im.format!='JPEG' or min(im.size)<480:raise ValueError('invalid JPEG dimensions')
+                              size=list(im.size);im.verify()
+                          seen.add(sha);name=ident+'.jpg';(out/name).write_bytes(raw)
+                          done.append({**rec,'sha256':sha,'preview_file':name,'pixels':size,'bytes':len(raw)})
+                          print('RIJKS_IMAGE',ident,title,flush=True)
+                      except (OSError,ValueError) as e:
+                          errors.append({'id':ident,'stage':'image','error':str(e)[:150],'http':getattr(e,'code',None)})
+                          if getattr(e,'code',None) in (403,429):image_blocked=True
+                      time.sleep(.8)
+                  except (OSError,ValueError,KeyError,TypeError) as e:
+                      errors.append({'id':ident,'stage':'record','error':str(e)[:150],'http':getattr(e,'code',None)})
+                      if getattr(e,'code',None) in (403,429):break
+                  finally:time.sleep(.8)
+          parts=['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infanzia — Rijksmuseum</title><style>body{background:#181818;color:white;font:16px system-ui}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}img{width:100%;height:230px;object-fit:contain}a{color:#abd5f0}</style><h1>Infanzia — Rijksmuseum</h1><p>Dipinti a olio del XIX secolo, pubblico dominio; selezione artistica da verificare.</p><main>']
+          for r in done:
+              p=out/r['preview_file'];assert hashlib.sha256(p.read_bytes()).hexdigest()==r['sha256']
+              parts.append('<article><a href="images/'+p.name+'"><img loading="lazy" src="images/'+p.name+'"></a><b>'+html.escape(r['title'])+'</b><br>'+html.escape(r['artist'])+'<br><a href="'+r['source_url']+'">Fonte</a></article>')
+          (root/'galleria.html').write_text(''.join(parts)+'</main>')
+          if done:
+              top=done[:48];sheet=Image.new('RGB',(960,210*((len(top)+5)//6)),(24,24,24));d=ImageDraw.Draw(sheet)
+              for i,r in enumerate(top):
+                  im=Image.open(out/r['preview_file']).convert('RGB');im.thumbnail((154,180));x=i%6*160;y=i//6*210;sheet.paste(im,(x+(160-im.width)//2,y));d.text((x+3,y+184),r['id'],fill='white')
+              sheet.save(root/'selezione.jpg',quality=92)
+          (root/'report.json').write_text(json.dumps({'queries':queries,'candidates':candidates,'records':done,'errors':errors,'verified_images':len(done),'style_review':'PENDING','cloud_written':0},ensure_ascii=False,indent=2))
+          print('RIJKS_CHILDHOOD_FINAL',json.dumps({'verified_images':len(done),'metadata_candidates':len(candidates),'bytes':sum(r['bytes'] for r in done),'errors':errors}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rijks-childhood-collection
+          path: /tmp/rijks-childhood/
+          retention-days: 7
+          if-no-files-found: warn
