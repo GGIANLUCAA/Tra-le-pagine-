@@ -12387,6 +12387,127 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_beni_culturali_batch24_v2",
+      "record_id": "sample:cruscotto_beni_culturali",
+      "category": "art",
+      "url": "https://cruscotto-italia.dati.gov.it/data/beni_culturali/075035.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "_source",
+          "contains",
+          "MiC"
+        ],
+        [
+          "_snapshot_date",
+          "present",
+          null
+        ],
+        [
+          "kpi.n_totale",
+          "present",
+          null
+        ],
+        [
+          "luoghi.0.id",
+          "present",
+          null
+        ],
+        [
+          "luoghi.0.indirizzo",
+          "contains",
+          "Lecce"
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "The observed cultural-assets schema identifies the municipal sample in the item address and exposes source and snapshot at root; the earlier schema was for a different dataset."
+    },
+    {
+      "case_id": "met_image_rights_batch24",
+      "record_id": "sample:met_image_rights",
+      "category": "art",
+      "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/436535",
+      "docs": "https://metmuseum.github.io/",
+      "checks": [
+        [
+          "objectID",
+          "eq",
+          436535
+        ],
+        [
+          "isPublicDomain",
+          "eq",
+          true
+        ],
+        [
+          "primaryImage",
+          "contains",
+          "https://"
+        ],
+        [
+          "title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cleveland_image_rights_batch24",
+      "record_id": "sample:cleveland_image_rights",
+      "category": "art",
+      "url": "https://openaccess-api.clevelandart.org/api/artworks/?q=monet&has_image=1&limit=1",
+      "docs": "https://www.clevelandart.org/open-access-api",
+      "checks": [
+        [
+          "data.0.creators.0.description",
+          "contains",
+          "Monet"
+        ],
+        [
+          "data.0.share_license_status",
+          "eq",
+          "CC0"
+        ],
+        [
+          "data.0.images.web.url",
+          "contains",
+          "https://"
+        ],
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "commons_image_rights_batch24",
+      "record_id": "sample:commons_image_rights",
+      "category": "art",
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AMona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg&prop=imageinfo&iiprop=url%7Cextmetadata&format=json&formatversion=2",
+      "docs": "https://www.mediawiki.org/wiki/API:Imageinfo",
+      "checks": [
+        [
+          "query.pages.0.title",
+          "contains",
+          "Mona Lisa"
+        ],
+        [
+          "query.pages.0.imageinfo.0.url",
+          "contains",
+          "https://"
+        ],
+        [
+          "query.pages.0.imageinfo.0.extmetadata.LicenseShortName.value",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
