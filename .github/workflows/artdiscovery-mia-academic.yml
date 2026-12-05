@@ -50,7 +50,7 @@ jobs:
                   raw=res.read(cap+1)
               if not 0<len(raw)<=cap:raise ValueError('size')
               return raw
-          terms=['Bouguereau','Munier','Hugues Merle','Sophie Anderson','Millais','Jules Breton','child classification:Paintings','girl classification:Paintings','boy classification:Paintings']
+          terms=['Bouguereau','Munier','Hugues Merle','Sophie Anderson','Millais','Jules Breton','child classification:Paintings','girl classification:Paintings','boy classification:Paintings','children classification:Paintings','mother classification:Paintings','Sargent classification:Paintings','Thomas Sully classification:Paintings','Cecilia Beaux classification:Paintings']
           child=re.compile(r'\b(child(?:ren)?|girl|boy|little|infant|enfant(?:s)?|fillette|fille|garcon|jeune|petit(?:e)?|kind(?:er)?|madchen|school|mother|maternite|sisters?|brothers?)\b')
           exclude=re.compile(r'\b(nude|naked|nu|nue|bather|bathing|baigneuse|bath|bain|venus|cupid|psyche|nymph|nymphe|madonna|virgin|christ|sketch|drawing|dessin|engraving|etching|gravure|lithograph|study|etude|photograph)\b')
           candidates={};reports=[]
@@ -62,13 +62,15 @@ jobs:
                   n=0
                   for h in rows:
                       x=h.get('_source',h);ident=str(h.get('_id') or x.get('id','')).rsplit('/',1)[-1]
-                      if not ident.isdigit() or x.get('rights_type')!='Public Domain' or x.get('image')!='valid' or x.get('restricted') not in (0,'0') or x.get('public_access') not in (1,'1'):continue
+                      if not ident.isdigit() or x.get('rights_type')!='Public Domain' or x.get('image')!='valid' or x.get('restricted',0) not in (0,'0') or x.get('public_access') not in (1,'1') or x.get('Rights_Image_Display')!='Full':continue
                       title=str(x.get('title',''));artist=str(x.get('artist',''));medium=norm(x.get('medium',''));classification=norm(x.get('classification',''))
                       if 'paintings' not in classification and classification.strip()!='painting':continue
-                      if 'oil' not in medium or not child.search(norm(title)) or exclude.search(norm(title)):continue
+                      if 'oil' not in medium or exclude.search(norm(title)) or re.search(r'\b(attributed to|after|circle of|style of|school of)\b',norm(artist)):continue
+                      subject=norm(' '.join(str(x.get(k,'') or '') for k in ('title','TitleAlt','text')))
+                      if not child.search(subject):continue
                       dated=norm(x.get('dated',''));years=[int(y) for y in re.findall(r'\b(?:17|18|19)\d{2}\b',dated)]
                       if not ('19th century' in dated or any(1780<=y<=1920 for y in years)):continue
-                      candidates[ident]={'id':'mia:'+ident,'title':title,'artist':artist,'date':x.get('dated'),'medium':x.get('medium'),'rights':'Public Domain','source_url':'https://collections.artsmia.org/art/'+ident,'image_url':'https://api.artsmia.org/images/'+ident+'/large.jpg','style_review':'PENDING'}
+                      candidates[ident]={'id':'mia:'+ident,'title':title,'artist':artist,'date':x.get('dated'),'medium':x.get('medium'),'rights':'Public Domain','source_url':'https://collections.artsmia.org/art/'+ident,'image_url':'https://api.artsmia.org/images/'+ident+'/large.jpg','style_review':'PENDING','subject_review':'PENDING'}
                       n+=1
                   reports.append({'query':q,'returned':len(rows),'eligible':n})
               except (OSError,ValueError,TypeError,KeyError) as e:
