@@ -1,0 +1,53 @@
+name: Free API rare pilot
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-rare-pilot-v1.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Anonymous documented endpoint probes
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request as u, urllib.error as e, json, time, concurrent.futures
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          tests=[
+            ("context_search","https://api.contextfetch.dev/v1/search",{"query":"public open data APIs","numResults":3,"contents":{"highlights":True}}),
+            ("context_contents","https://api.contextfetch.dev/v1/contents",{"urls":["https://example.com"],"text":True}),
+            ("octocrawl_scrape","https://api.octocrawl.dev/v1/scrape",{"url":"https://example.com","formats":["markdown"]}),
+            ("kaiju_formats","https://kaijuconverter.com/api/v1/formats",None)
+          ]
+          def probe(t):
+              name,url,body=t
+              start=time.monotonic()
+              rec={"name":name}
+              try:
+                  req=u.Request(url,data=json.dumps(body).encode() if body is not None else None,headers={"Accept":"application/json","Content-Type":"application/json","User-Agent":"FreeAPI-pilot/1.0"})
+                  with u.build_opener(NoRedirect()).open(req,timeout=22) as r:
+                      raw=r.read(1000001)
+                      rec.update(status=r.status,remaining=r.headers.get("X-Credits-Remaining"),content_type=r.headers.get("Content-Type"),size=len(raw))
+                      if len(raw)>1000000: raise ValueError("response cap")
+                      obj=json.loads(raw)
+                      rec["keys"]=list(obj)[:25] if isinstance(obj,dict) else ["array"]
+                      if name.startswith("context"):
+                          items=obj.get("results",[]) if isinstance(obj,dict) else []
+                          rec["count"]=len(items)
+                          rec["samples"]=[{k:str(x.get(k,""))[:160] for k in ("url","title","text","highlights")} for x in items[:3] if isinstance(x,dict)]
+                      else:
+                          rec["sample"]=json.dumps(obj,ensure_ascii=True)[:1600]
+              except e.HTTPError as ex:
+                  rec.update(status=ex.code,error=ex.read(400).decode(errors="replace"),retry_after=ex.headers.get("Retry-After"))
+              except Exception as ex:
+                  rec["error"]=type(ex).__name__+": "+str(ex)[:250]
+              rec["ms"]=round((time.monotonic()-start)*1000)
+              return rec
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              out=list(pool.map(probe,tests))
+          print("RARE_PILOT_SUMMARY "+json.dumps(out,ensure_ascii=True))
+          PY

@@ -1,0 +1,151 @@
+{
+  "run_id": 47334883885,
+  "results": {
+    "tokyo": {
+      "status": "RECEIVED",
+      "kind": "official_endpoint_catalogue",
+      "count": 71451,
+      "csv_rows": 71451,
+      "unique_endpoint_urls": 142902,
+      "columns": [
+        "apiName",
+        "responseFormat",
+        "method",
+        "requestUrlForJsonResponse",
+        "requestUrlForXMLResponse",
+        "itemList",
+        "version",
+        "deprecated",
+        "datasetId",
+        "datasetTitle",
+        "datasetDesc",
+        "tagList",
+        "tagReading",
+        "license",
+        "organization",
+        "businessDescUrl",
+        "datasetHolder",
+        "datasetCreatedDate",
+        "datasetUpdatedDate",
+        "updateFrequency",
+        "categoryList",
+        "dataTitle",
+        "dataUrl",
+        "dataDesc",
+        "size",
+        "dataCreatedDate",
+        "dataUpdatedDate"
+      ],
+      "source": "https://data.storage.data.metro.tokyo.lg.jp/digitalservice/130001_tokyo_opendata_api_list.csv",
+      "attribution": "Tokyo Metropolitan Government Open Data Catalogue, CC BY 4.0; selected endpoint and metadata fields",
+      "not_runtime_tested": true
+    },
+    "uapi_china": {
+      "status": "RECEIVED",
+      "kind": "openapi_operations",
+      "count": 115,
+      "auth_counts": {
+        "DECLARED_OPTIONAL_AUTH": 115
+      },
+      "source": "https://uapis.cn/openapi.json",
+      "note": "Provider pricing documents anonymous quota; check operation individually."
+    },
+    "singapore": {
+      "status": "RECEIVED",
+      "kind": "dataset_index_partial",
+      "count": 200,
+      "pages_retrieved": 20,
+      "advertised_total": 5602,
+      "complete": false
+    },
+    "new_zealand": {
+      "status": "UNAVAILABLE",
+      "error": "JSONDecodeError",
+      "http": null
+    },
+    "argentina": {
+      "status": "RECEIVED",
+      "kind": "dataset_identifiers",
+      "count": 1237,
+      "source": "https://datos.gob.ar/api/3/action/package_list"
+    },
+    "japan_bodik": {
+      "status": "UNAVAILABLE",
+      "error": "TimeoutError",
+      "http": null
+    },
+    "south_africa": {
+      "status": "UNAVAILABLE",
+      "error": "HTTPError",
+      "http": 404
+    },
+    "humanitarian": {
+      "status": "RECEIVED",
+      "kind": "dataset_identifiers",
+      "count": 41532,
+      "source": "https://data.humdata.org/api/3/action/package_list"
+    },
+    "canada": {
+      "status": "RECEIVED",
+      "kind": "dataset_identifiers",
+      "count": 48500,
+      "source": "https://open.canada.ca/data/en/api/3/action/package_list"
+    },
+    "switzerland": {
+      "status": "UNAVAILABLE",
+      "error": "HTTPError",
+      "http": 302
+    },
+    "italy": {
+      "status": "RECEIVED",
+      "kind": "dataset_identifiers",
+      "count": 77459,
+      "source": "https://www.dati.gov.it/opendata/api/3/action/package_list"
+    },
+    "ndl_japan": {
+      "status": "DATA_OK",
+      "kind": "media_metadata_sample",
+      "count": 2,
+      "source": "https://ndlsearch.ndl.go.jp/api/opensearch?title=%E6%97%A5%E6%9C%AC&cnt=2"
+    },
+    "gallica": {
+      "status": "UNAVAILABLE",
+      "error": "HTTPError",
+      "http": 403
+    },
+    "doaj": {
+      "status": "DATA_OK",
+      "kind": "media_metadata_sample",
+      "count": 2,
+      "source": "https://doaj.org/api/search/journals/medicine?pageSize=2"
+    },
+    "library_congress": {
+      "status": "UNAVAILABLE",
+      "error": "TimeoutError",
+      "http": null
+    },
+    "archive_audio": {
+      "status": "DATA_OK",
+      "kind": "media_metadata_sample",
+      "count": 2,
+      "source": "https://archive.org/advancedsearch.php?q=mediatype%3Aaudio+AND+licenseurl%3A%2Apublicdomain%2A&fl%5B%5D=identifier&rows=2&output=json"
+    },
+    "gutenberg_catalog": {
+      "status": "UNAVAILABLE",
+      "error": "HTTPError",
+      "http": 503
+    },
+    "pubmed": {
+      "status": "DATA_OK",
+      "kind": "media_metadata_sample",
+      "count": 2,
+      "source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=history&retmode=json&retmax=2"
+    },
+    "japan_search": {
+      "status": "DATA_OK",
+      "kind": "media_metadata_sample",
+      "count": 2,
+      "source": "https://jpsearch.go.jp/api/item/search/jps-cross?keyword=%E6%B5%AE%E4%B8%96%E7%B5%B5&size=2"
+    }
+  }
+}

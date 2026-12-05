@@ -1,0 +1,24 @@
+name: Universal API Engine - OpenAPI discovery pilot
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-openapi-discovery-v1.yml']
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    # Per-document URL normalization and isolated failures; bounded final pilot.
+    if: github.run_attempt == 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/free_api_engine/openapi_discovery.py --self-test
+      - run: python tools/free_api_engine/openapi_discovery.py --out openapi-discovery.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OPENAPI_DISCOVERY_REPORT
+          path: openapi-discovery.json
+          retention-days: 7
