@@ -421,6 +421,8 @@ def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None):
     consecutive_failures = defaultdict(int)
     blocked = set()
     collect_priority_works(catalog, sources, blocked, errors)
+    from thematic_web_seeds import collect as collect_web_seeds
+    collect_web_seeds(catalog, genres, sources, blocked, errors)
     if "commons" in sources:
         for genre, category in COMMONS_PAINTING_COLLECTIONS.items():
             if genre not in genres:
@@ -474,7 +476,7 @@ def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None):
 def balanced(rows):
     groups=defaultdict(deque)
     for row in rows:
-        if row.get("owner_priority") is True:
+        if row.get("owner_priority") is True or row.get("web_seed") is True:
             yield row
             continue
         queries=row.get("discovery_queries") or [{"genre":"unknown"}]
