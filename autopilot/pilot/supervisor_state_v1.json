@@ -253,14 +253,30 @@
       "r2_writes": 0
     },
     "post_slot_gijsbrechts_critico": {
-      "state": "NATIVE_PUBLICATION_OBSERVED_POST_AUDIT_PENDING",
+      "state": "PUBLIC_TECHNICAL_AUDIT_COMPLETE_GATE_HOLD",
       "video_id": "2355498695303454",
       "post_id": "1510949542095441_122110084095557976",
       "published_at": "2026-12-05T12:15:01Z",
       "permalink": "https://www.facebook.com/reel/2355498695303454/",
       "evidence": "Live platform inventory via connected Zernio, exact permalink and caption",
-      "next": "Reconcile existing exact post-audit run before any new GET-only audit; verify served media, cover, copyright and subtitles",
-      "meta_writes": 0
+      "next": "Review variant-aware duplicate identity offline; preserve fail-closed for unknown matches; actual served playback and audio review pending",
+      "meta_writes": 0,
+      "run": 47527717540,
+      "job": 145697865402,
+      "all_six_native_captions_verified": true,
+      "default_locale": "it_IT",
+      "copyright_no_match": true,
+      "cover_visual_match": true,
+      "served_full_decode": true,
+      "served_audio_present": true,
+      "exact_caption_public_count": 1,
+      "authorized_other_variant_present": true,
+      "matching_public_posts": 2,
+      "gate_error": "POST_DUPLICATE_OR_UNKNOWN",
+      "served_lufs": -14.16,
+      "served_true_peak": -0.68,
+      "native_calendar_count": 0,
+      "human_playback_verified": false
     }
   },
   "policy": {
