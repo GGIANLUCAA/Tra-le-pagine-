@@ -1,0 +1,133 @@
+name: ArtDiscovery - Childhood collection 500
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-childhood-500.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artdiscovery-childhood-500
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artdiscovery
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install pillow 'transformers>=4.48,<5'
+      - name: Discover and retain actual childhood painting previews
+        env:
+          OMP_NUM_THREADS: '2'
+        run: |
+          mkdir -p /tmp/childhood /tmp/childhood-out
+          python - <<'PY'
+          import sys,json,hashlib,time,html,re,urllib.request
+          from pathlib import Path
+          from functools import partial
+          from PIL import Image,ImageOps,ImageDraw
+          sys.path.insert(0,'tools/artdiscovery')
+          import archive_v2 as a
+          import pilot,editorial
+          from nga_catalog import catalog_rows
+          from parallel_discovery import collect
+          root=Path('/tmp/childhood');out=Path('/tmp/childhood-out');previews=out/'images';previews.mkdir()
+          genres=['bambini_infanzia','fanciulli_ragazzi','madri_figli']
+          terms={genres[0]:['child portrait','children','little girl','little boy','enfant','child playing','girl portrait','boy portrait','child sleeping'],
+                 genres[1]:['young boy','portrait of a boy','schoolboy','boy playing'],
+                 genres[2]:['mother and child','children with mother','family children']}
+          # Isolated new collection, no modifications to existing category taxonomy.
+          cat=a.Catalog(root/'catalog.db')
+          errors=[]
+          # Efficient official NGA bulk data, exact painting type, per-asset access.
+          try:
+              base='https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/7d9e089e23856a7dbf187174b4a37e043ef0eade/data/'
+              for f in ('objects.csv','published_images.csv'):
+                  with urllib.request.urlopen(base+f,timeout=45) as res: raw=res.read(100000001)
+                  if not 0<len(raw)<=100000000: raise ValueError('NGA dataset size')
+                  (root/f).write_bytes(raw)
+              rr=[r for r in catalog_rows(root/'objects.csv',root/'published_images.csv') if set(r['thematic_candidates'])&set(genres)]
+              for r in rr:r['discovery_queries']=[q for q in r['discovery_queries'] if q['genre'] in genres]
+              cat.ingest(rr)
+              print('NGA_CHILDHOOD_CANDIDATES',len(rr),flush=True)
+          except (OSError,ValueError,KeyError) as e:
+              errors.append({'source':'nga','error':type(e).__name__})
+          adapters={s:partial(a.SOURCES[s],paintings_only=True) for s in ('cma','aic','met')}
+          # One independent request chain per institution. Honor 403/429 for rest of run.
+          blocked=set()
+          vision=a.AestheticVision()
+          total_attempts=0
+          blocked_hosts=set()
+          start=time.monotonic()
+          def checkpoint():
+              report=a.report(cat,errors,previews)
+              report['collection_target']=500
+              report['target_definition']='distinct verified childhood painting previews; manual subject and artistic review pending'
+              report['cycle']={'image_attempts':total_attempts,'seconds':round(time.monotonic()-start,1)}
+              good=[r for r in report['records'] if r.get('preview_available') and set(r.get('corroborated_genres',[]))&set(genres)]
+              report['childhood_visual_candidates']=len(good)
+              report['quality_approved']=None
+              (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+              print('CHILDHOOD_PROGRESS',json.dumps({'catalog':report['counts']['catalog'],'verified':report['counts']['previews'],'visual_matches':len(good),'attempts':total_attempts}),flush=True)
+              return report,good
+          # Actual download cap, not 500 claimed successes. Retain all verified bytes for review.
+          for roundno in range(4):
+              if total_attempts>=600 or time.monotonic()-start>1250:break
+              active=[s for s in adapters if s not in blocked]
+              if active:
+                  found,timing=collect(cat,genres,active,20,adapters,terms,blocked=blocked,workers=min(3,len(active)))
+                  errors.extend(found)
+                  blocked.update(e['source'] for e in found if e.get('stage')=='cooldown' and e.get('source') in adapters)
+              # Do not retry access-denied image hosts in subsequent batches.
+              for row in cat.all():
+                  if row.get('image_url') and __import__('urllib.parse',fromlist=['urlsplit']).urlsplit(row['image_url']).hostname in blocked_hosts:
+                      if row.get('analysis_status')!='VISUAL_V2_UNCALIBRATED':
+                          row['retry_at']=time.time()+86400;cat.put(row)
+              stats=a.run_analysis(cat,vision,min(150,600-total_attempts),previews)
+              total_attempts+=stats['image_attempts'];blocked_hosts.update(stats['image_hosts_on_cooldown'])
+              report,good=checkpoint()
+              if len(good)>=500:break
+              if sum(p.stat().st_size for p in previews.glob('*.jpg'))>100000000:break
+          report,good=checkpoint()
+          # Review gallery uses local actual files, not remote links. Stronger provisional matches first.
+          good_ids={r['id'] for r in good}
+          rows=[r for r in report['records'] if r.get('preview_available')]
+          rank=editorial.artwork_score(good)
+          rows.sort(key=lambda r:(r['id'] not in good_ids,-rank.get(r['id'],0),-r.get('aesthetic_raw',0)))
+          parts=['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ArtDiscovery Infanzia</title><style>body{background:#161616;color:#eee;font:16px system-ui;margin:16px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}article{background:#252525;padding:8px;border-radius:8px}img{width:100%;height:230px;object-fit:contain;background:#101010}small{color:#bbb}a{color:#acd5ee}</style>',f'<h1>Infanzia — {len(rows)} riproduzioni verificate</h1><p>{len(good)} corrispondenze visive preliminari. Non ancora approvate artisticamente. Immagini locali incluse nel pacchetto.</p><main>']
+          for r in rows:
+              name=r['preview_file'];title=html.escape(str(r.get('title') or ''));artist=html.escape(str(r.get('artist') or ''))
+              url=html.escape(str(r.get('source_url') or ''),quote=True)
+              parts.append(f'<article><a href="images/{name}"><img loading="lazy" src="images/{name}"></a><b>{title}</b><br><small>{artist}<br>{html.escape(r["id"])} · '+('Candidato infanzia' if r['id'] in good_ids else 'Da rivedere')+f'</small><br><a href="{url}">Fonte</a></article>')
+          parts.append('</main>')
+          (out/'galleria.html').write_text(''.join(parts))
+          # Verify every retained file and create an actual contact sheet of top candidates.
+          for r in rows:
+              p=previews/r['preview_file']
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==r['preview_sha256']
+              with Image.open(p) as im:im.verify()
+          top=[r for r in rows if r['id'] in good_ids][:48]
+          if top:
+              sheet=Image.new('RGB',(960,200*((len(top)+5)//6)),(20,20,20));d=ImageDraw.Draw(sheet)
+              for i,r in enumerate(top):
+                  im=Image.open(previews/r['preview_file']).convert('RGB');im.thumbnail((154,176))
+                  x=i%6*160;y=i//6*200;sheet.paste(im,(x+(160-im.width)//2,y));d.text((x+3,y+180),r['id'],fill='white')
+              sheet.save(out/'selezione.jpg',quality=92)
+          print('CHILDHOOD_FINAL',json.dumps({'verified_files':len(rows),'visual_candidates':len(good),'target':500,'bytes':sum(p.stat().st_size for p in previews.glob('*.jpg')),'artistically_approved':None,'permanent_storage':False}),flush=True)
+          cat.close()
+          assert rows,'No verified images'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artdiscovery-childhood-collection
+          path: /tmp/childhood-out/
+          retention-days: 7
+          if-no-files-found: warn
