@@ -65,6 +65,8 @@ COMMONS_PAINTING_COLLECTIONS = {
     "fanciulli_ragazzi": "Category:Portrait paintings of boys",
     "baci_amori_abbracci": "Category:Kisses in paintings",
     "demoni_inferi": "Category:Paintings of demons",
+    "streghe_donne_misteriose": "Category:Witches in paintings",
+    "foreste_incantate_natura_spirituale": "Category:Paintings of fairies",
 }
 
 
