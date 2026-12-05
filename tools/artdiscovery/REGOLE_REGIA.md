@@ -17,6 +17,23 @@ Direttiva del proprietario, 5 dicembre 2026. Si applica ai nuovi filmati ArtDisc
 6. Inquadrare con intenzione: primo piano, dettaglio, ritorno all'insieme, ritmo coerente con musica. Evitare la ripetizione meccanica dello stesso zoom e transizioni decorative. Preservare l'opera; no generazione di elementi che ne cambiano il contenuto.
 7. Niente sottotitoli incorporati per impostazione predefinita; eventuali titoli in copertina o all'inizio solo se servono. Valutare musica originale o con licenza verificata, senza pubblicare automaticamente.
 
+## Obiettivo primario: emozionare attraverso la bellezza
+
+Direttiva del proprietario: lo spettatore deve essere colpito dalla bellezza delle opere, provare un'emozione intensa e desiderare spontaneamente di vedere altri filmati. Mi piace, salvataggi, condivisioni e ritorno al profilo sono conseguenze desiderate, non risultati garantiti né sostituti del valore artistico.
+
+- Scegliere prima l'emozione precisa da evocare: incanto, tenerezza, nostalgia, meraviglia, mistero, inquietudine o altra emozione coerente con il tema. Non mescolarle casualmente.
+- Aprire nei primi 1–3 secondi con una composizione o un dettaglio di eccezionale forza visiva, senza preamboli lenti, titoli invasivi o richieste di interazione.
+- Ogni scena deve aggiungere qualcosa: uno sguardo, una luce, un gesto, una tensione, un dettaglio significativo. Bellezza, originalità, intensità emotiva e armonia prevalgono sulla quantità di immagini.
+- Disegnare una curva emotiva: catturare, coinvolgere, approfondire, raggiungere un culmine e lasciare una sensazione memorabile. Un filmato contemplativo può crescere con delicatezza senza forzare dramma o accelerazioni.
+- Scegliere inquadrature, raccordi, durata e musica in funzione del sentimento: sincronizzare i cambi importanti con il fraseggio musicale; lasciare respirare le opere. Evitare slideshow uniforme, effetti gratuiti, sfocature ornamentali invadenti e ritagli che distruggono la composizione.
+- Preferire pochi quadri straordinari, realmente coerenti e nitidi, a una sequenza lunga di quadri mediocri. Se non si trova un culmine emotivo convincente, rivedere la selezione o non consegnare.
+- Valutare il filmato come esperienza completa, non sommando voti delle singole immagini. Verificare che ogni passaggio abbia senso anche senza testo o spiegazioni.
+
+### Rubrica editoriale di revisione (proposta operativa)
+Valutare separatamente da 1 a 5: bellezza delle opere e delle inquadrature (30%), intensità emotiva (30%), continuità tematica e stilistica (20%), regia/ritmo/musica (15%), forza dell'apertura e memoria del finale (5%). Soglia proposta: media ponderata almeno 4,2/5 e almeno 4/5 in bellezza, emozione e coerenza. Un soggetto fuori tema o una grave carenza tecnica blocca comunque la promozione. I punteggi non sostituiscono una visione reale del filmato; non inventare valutazioni non eseguite, e non chiamare "approvato dal proprietario" un giudizio AI.
+
+Misurare, quando esistono pubblicazioni autorizzate e dati reali comparabili, ritenzione nei primi secondi, completamento, riproduzioni ripetute, salvataggi, condivisioni, interazioni e nuovi follower. Separare ipotesi editoriali da metriche osservate; non promettere viralità o like, non alterare i contenuti per inseguire metriche sacrificando qualità artistica. Nessuna pubblicazione automatica da questa direttiva.
+
 ## Gate prima della consegna
 - Ogni scena deve avere evidenza di pertinenza alla categoria dominante e contribuire alla frase narrativa.
 - Storyboard, raccordi e coerenza estetica devono essere esaminati insieme, non come immagini isolate.
