@@ -34,7 +34,7 @@ jobs:
         github.event.workflow_run.head_branch == 'main' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
-    timeout-minutes: 160
+    timeout-minutes: 330
     env:
       GH_TOKEN: ${{ github.token }}
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
@@ -43,8 +43,8 @@ jobs:
       RECOVERY_COMMIT_MESSAGE: ${{ github.event.head_commit.message || '' }}
       PRODUCER: artmotion-half-hour-bank-20261202.yml
     steps:
-      # Bounded recovery of four consecutive clips; the existing producer owns all paid gates.
-      - name: Wake existing producer at most four times, with verified collection between dispatches
+      # Bounded recovery of up to eight consecutive clips; the existing producer owns all paid gates.
+      - name: Wake existing producer at most eight times, with verified collection between dispatches
         run: |
           set -euo pipefail
           python3 -u - <<'PY'
@@ -120,7 +120,7 @@ jobs:
               if start[0][1]!=previous or start[1][0]!=expected:
                   print('RECOVERY_NOT_NEEDED_OR_QUEUE_CHANGED');raise SystemExit(0)
               source=start[0][2]
-          for cycle in range(4):
+          for cycle in range(min(8,len(start[1]))):
               assert re.fullmatch(r'[0-9]+',source)
               run=api('actions/runs/'+source)
               assert run['name']=='ArtMotion - half-hour clip bank' and run['path']=='.github/workflows/'+producer and run['head_branch']=='main' and run['head_repository']['full_name'].lower()==repo.lower(),'HOLD_SOURCE_IDENTITY'
@@ -181,5 +181,5 @@ jobs:
               print('RECOVERY_VERIFIED_SUCCESSOR',start[0][1],source)
               if not start[1]:
                   print('RECOVERY_STOP_QUEUE_EMPTY');raise SystemExit(0)
-          print('RECOVERY_BOUNDED_FOUR_COMPLETE')
+          print('RECOVERY_BOUNDED_BATCH_COMPLETE')
           PY
