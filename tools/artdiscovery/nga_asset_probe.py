@@ -35,18 +35,52 @@ def download(url,cap):
             raise ValueError("size cap")
         return data
 
-def probe(records,fetch=download,delay=time.sleep):
+def diverse_sample(records, *, limit=12, exclude=()):
+    """Round-robin candidate themes; one work may match several themes."""
+    if type(limit) is not int or not 1<=limit<=24:
+        raise ValueError("invalid batch size")
+    excluded=set(exclude)
+    groups={}
+    for row in records:
+        if not permitted(row) or row["id"] in excluded:
+            continue
+        tags=row.get("thematic_candidates") or row.get("tags") or ["unclassified"]
+        for tag in dict.fromkeys(tags):
+            groups.setdefault(tag,[]).append(row)
+    result=[]
+    seen=set(excluded)
+    # Rare themes first, then rotate to diversify rather than fill one category.
+    groups=dict(sorted(groups.items(),key=lambda item:(len(item[1]),item[0])))
+    while len(result)<limit:
+        changed=False
+        for group in groups.values():
+            while group and group[0]["id"] in seen:
+                group.pop(0)
+            if group:
+                row=group.pop(0)
+                seen.add(row["id"])
+                result.append(row)
+                changed=True
+                if len(result)>=limit:
+                    break
+        if not changed:
+            break
+    return result
+
+def probe(records,fetch=download,delay=time.sleep,*,max_items=3,max_bytes=15_000_000):
+    if type(max_items) is not int or not 1<=max_items<=24 or type(max_bytes) is not int or not 1<=max_bytes<=60_000_000:
+        raise ValueError("invalid acquisition budget")
     receipts=[]
     seen=set()
     total=0
     for row in records:
-        if len(receipts)>=3 or total>=15_000_000:
+        if len(receipts)>=max_items or total>=max_bytes:
             break
         if not permitted(row) or row["id"] in seen:
             continue
         seen.add(row["id"])
         try:
-            cap=min(CAP,15_000_000-total)
+            cap=min(CAP,max_bytes-total)
             data=fetch(row["image_url"],cap)
             if len(data)>cap:
                 raise ValueError("size cap")
@@ -56,6 +90,7 @@ def probe(records,fetch=download,delay=time.sleep):
                 raise ValueError("unexpected derivative dimensions")
             receipts.append({"id":row["id"],"title":row["title"],"artist":row.get("artist"),
                 "image_url":row["image_url"],"source_url":row["source_url"],
+                "thematic_candidates":row.get("thematic_candidates",[]),
                 "rights_evidence":"NGA official published_images.csv openaccess=1",
                 "asset_kind":"iiif_derivative","status":"PREVIEW_VERIFIED",**meta})
         except (HTTPError,URLError,ValueError,OSError) as exc:
