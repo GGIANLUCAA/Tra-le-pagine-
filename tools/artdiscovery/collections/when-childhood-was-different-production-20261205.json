@@ -4,7 +4,7 @@
   "date": "2026-12-05",
   "owner_production_requested": false,
   "publication_authorized": false,
-  "status": "CINEMA_V4_TECH_PASS_META_AUDIO_PENDING",
+  "status": "CINEMA_V5_TECH_PASS_META_AUDIO_PENDING",
   "duration_seconds": 48,
   "format": {
     "aspect_ratio": "9:16",
@@ -117,10 +117,10 @@
   "animation_authorized_now": false,
   "superseded_for_current_version": true,
   "current_version": {
-    "version": "V4",
+    "version": "V5",
     "format": "Cinema / Solo Visione social",
-    "duration_seconds": 24,
-    "scene_count": 10,
+    "duration_seconds": 22,
+    "scene_count": 9,
     "sequence": [
       {
         "number": 5,
@@ -133,69 +133,65 @@
         "end": 4.5
       },
       {
-        "number": 69,
+        "number": 78,
         "start": 4.5,
         "end": 6.5
       },
       {
-        "number": 78,
-        "start": 6.5,
-        "end": 8.5
-      },
-      {
         "number": 24,
-        "start": 8.5,
-        "end": 11
+        "start": 6.5,
+        "end": 9
       },
       {
         "number": 15,
+        "start": 9,
+        "end": 11
+      },
+      {
+        "number": 33,
         "start": 11,
         "end": 13
       },
       {
-        "number": 33,
+        "number": 52,
         "start": 13,
         "end": 15
       },
       {
-        "number": 52,
-        "start": 15,
-        "end": 17
-      },
-      {
         "number": 32,
-        "start": 17,
-        "end": 20
+        "start": 15,
+        "end": 18
       },
       {
         "number": 2,
-        "start": 20,
-        "end": 24
+        "start": 18,
+        "end": 22
       }
     ],
     "excluded_from_this_edit": [
       "commons:164201086",
-      "commons:91733913"
+      "commons:91733913",
+      "commons:164439615"
     ],
     "resolution": "720x1280",
     "fps": 24,
-    "frames": 576,
+    "frames": 528,
     "motion": "none; static authentic paintings, no zoom",
     "technical_decode": "PASS both files",
-    "visual_review": "Storyboard inspected, full listening not certified",
+    "visual_review": "Nine-scene storyboard inspected; full listening not certified",
     "files": [
       {
-        "file": "Childhood_V4_Reel_24s_Meta_ready.mp4",
-        "sha256": "d8e9626de80126a1b60f9280b86daff213a3786d0b2a7b5625ea5f683b672d0f",
+        "file": "Childhood_V5_Reel_22s_Meta_ready.mp4",
+        "sha256": "b7b8e886b93123cec431f35e80fae8a2020da0bd8f160a8781e0c2e6d8ed0be6",
         "audio": "none"
       },
       {
-        "file": "Childhood_V4_Reel_24s_Prova_Ritmo.mp4",
-        "sha256": "536ca367216deb98a00fcccac2376938989cbc1b975ce1e3c50867b35363e28a",
-        "audio": "temporary original instrumental timing guide 120 BPM; NOT Meta Sound Collection"
+        "file": "Childhood_V5_Reel_22s_Prova_Ritmo.mp4",
+        "sha256": "96def410177e2384368239eebd00a1842c4489bde67705ec35af2d01f1c608a3",
+        "audio": "V4 temporary original instrumental guide edited on beat, NOT Meta Sound Collection"
       }
     ],
-    "meta_audio_status": "HOLD; official catalog redirects to login; no authorized track bytes or track license verified",
+    "meta_audio_status": "HOLD; no authorized track bytes or track license verified",
     "storage": "ChatGPT delivery only",
     "publication": "HOLD, no publication authorized"
   },
@@ -438,6 +434,91 @@
       "publication": "HOLD; reproduction rights and full listening review pending",
       "future_animation": "Only on new owner request",
       "owner_feedback": "Too slow and boring, music must be Meta Sound Collection, exclude portrait 13 from this edit.",
+      "preserve": true
+    },
+    {
+      "version": "V4",
+      "format": "Cinema / Solo Visione social",
+      "duration_seconds": 24,
+      "scene_count": 10,
+      "sequence": [
+        {
+          "number": 5,
+          "start": 0,
+          "end": 2.5
+        },
+        {
+          "number": 3,
+          "start": 2.5,
+          "end": 4.5
+        },
+        {
+          "number": 69,
+          "start": 4.5,
+          "end": 6.5
+        },
+        {
+          "number": 78,
+          "start": 6.5,
+          "end": 8.5
+        },
+        {
+          "number": 24,
+          "start": 8.5,
+          "end": 11
+        },
+        {
+          "number": 15,
+          "start": 11,
+          "end": 13
+        },
+        {
+          "number": 33,
+          "start": 13,
+          "end": 15
+        },
+        {
+          "number": 52,
+          "start": 15,
+          "end": 17
+        },
+        {
+          "number": 32,
+          "start": 17,
+          "end": 20
+        },
+        {
+          "number": 2,
+          "start": 20,
+          "end": 24
+        }
+      ],
+      "excluded_from_this_edit": [
+        "commons:164201086",
+        "commons:91733913"
+      ],
+      "resolution": "720x1280",
+      "fps": 24,
+      "frames": 576,
+      "motion": "none; static authentic paintings, no zoom",
+      "technical_decode": "PASS both files",
+      "visual_review": "Storyboard inspected, full listening not certified",
+      "files": [
+        {
+          "file": "Childhood_V4_Reel_24s_Meta_ready.mp4",
+          "sha256": "d8e9626de80126a1b60f9280b86daff213a3786d0b2a7b5625ea5f683b672d0f",
+          "audio": "none"
+        },
+        {
+          "file": "Childhood_V4_Reel_24s_Prova_Ritmo.mp4",
+          "sha256": "536ca367216deb98a00fcccac2376938989cbc1b975ce1e3c50867b35363e28a",
+          "audio": "temporary original instrumental timing guide 120 BPM; NOT Meta Sound Collection"
+        }
+      ],
+      "meta_audio_status": "HOLD; official catalog redirects to login; no authorized track bytes or track license verified",
+      "storage": "ChatGPT delivery only",
+      "publication": "HOLD, no publication authorized",
+      "owner_feedback": "Owner does not want work 69 in this edit; keep V4 archived.",
       "preserve": true
     }
   ]
