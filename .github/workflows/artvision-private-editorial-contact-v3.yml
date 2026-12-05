@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/artvision-private-editorial-contact-v3.yml'
       - 'tools/artvision_photo_editorial_contact_v3.py'
+      - 'tools/artvision_photo_empty_diagnostic_v3.py'
 permissions:
   contents: read
 concurrency:
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   contact:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
     steps:
@@ -27,6 +28,11 @@ jobs:
       - run: pip install --disable-pip-version-check 'opencv-python-headless==4.11.0.86' 'numpy==2.2.6' 'Pillow==11.3.0'
       - run: python -m py_compile tools/artvision_photo_editorial_contact_v3.py
       - run: python tools/artvision_photo_editorial_contact_v3.py
+      - name: Diagnose two empty sources without changing canonical indexes
+        if: ${{ !cancelled() }}
+        run: |
+          python -m py_compile tools/artvision_photo_empty_diagnostic_v3.py
+          python tools/artvision_photo_empty_diagnostic_v3.py
 
 # Editorial batch: Rembrandt and Klimt
 
