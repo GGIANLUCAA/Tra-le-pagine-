@@ -17,7 +17,7 @@ import pilot
 from expansion_candidates import wellcome, princeton, internet_archive, smk
 from international_candidates import japan_search
 
-def met(term, page, limit):
+def met(term, page, limit, *, paintings_only=False):
     root="https://collectionapi.metmuseum.org/public/collection"
     data=pilot.api(root+"/v1.1/search", {"q":term,"hasImages":"true",
                    "medium":"Paintings","offset":(page-1)*limit,"limit":limit})
@@ -35,10 +35,11 @@ def met(term, page, limit):
             # Individual malformed or unavailable objects do not drop the page.
             print("MET_OBJECT_ERROR",key,type(e).__name__)
             continue
+        if paintings_only and str(x.get("classification") or "").casefold()!="paintings": continue
         url=x.get("primaryImageSmall") or x.get("primaryImage")
         allowed=x.get("isPublicDomain") is True
         yield {"id":"met:"+str(key),"title":x.get("title"),"artist":x.get("artistDisplayName"),
-               "date":x.get("objectDate"),"source":"MET","source_url":x.get("objectURL"),
+               "date":x.get("objectDate"),"source":"MET","source_url":x.get("objectURL"),"reported_medium":x.get("classification"),
                "image_url":url,"download_allowed":allowed and bool(url),
                "rights_evidence":"MET Open Access isPublicDomain=true" if allowed else None,
                "original_url":x.get("primaryImage")}
@@ -415,12 +416,19 @@ def collect_priority_works(catalog, sources, blocked, errors):
         finally:
             time.sleep(1)
 
-def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None, web_seeds=False):
+def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None, web_seeds=False, paintings_only=False):
     """Checkpoint only after records are committed. A failed query never blocks other queries."""
     errors=[]
     consecutive_failures = defaultdict(int)
     blocked = set()
-    collect_priority_works(catalog, sources, blocked, errors)
+    adapters=SOURCES
+    if paintings_only:
+        from functools import partial
+        adapters={name:partial(SOURCES[name],paintings_only=True) for name in sources}
+        if set(sources)-{"cma","aic","met"}:
+            raise ValueError("Strict painting mode requires museum adapters with verified medium fields")
+    else:
+        collect_priority_works(catalog, sources, blocked, errors)
     if web_seeds:
         from thematic_web_seeds import collect as collect_web_seeds
         collect_web_seeds(catalog, genres, sources, blocked, errors)
@@ -440,7 +448,7 @@ def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None, 
                 time.sleep(1)
     if workers > 1:
         from parallel_discovery import collect
-        found, timing = collect(catalog, genres, sources, limit, SOURCES, pilot.GENRES,
+        found, timing = collect(catalog, genres, sources, limit, adapters, pilot.GENRES,
                                 blocked=blocked, workers=workers)
         if metrics is not None:
             for key, value in timing.items():
@@ -455,7 +463,7 @@ def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None, 
                 if page>100:
                     continue
                 try:
-                    rows=list(SOURCES[name](term,page,limit))
+                    rows=list(adapters[name](term,page,limit))
                     for row in rows:
                         row.update(discovery_queries=[{"genre":genre,"term":term}],analysis_status="NOT_RUN",publication_status="HOLD")
                     catalog.ingest(rows)
@@ -660,6 +668,7 @@ def main():
     p.add_argument("--rounds",type=int,default=1,choices=range(1,9))
     p.add_argument("--metadata-workers",type=int,default=1,choices=range(1,5),help="Independent metadata providers; image checks unchanged")
     p.add_argument("--web-seeds",action="store_true",help="Include exact museum works discovered on the web")
+    p.add_argument("--paintings-only",action="store_true",help="Require explicit museum painting classification; use a fresh catalog")
     p.add_argument("--resume",action="store_true",help="Resume each source/genre/query from a persistent page cursor")
     a=p.parse_args()
     # Do not place image bytes or catalog in a tracked project folder.
@@ -670,13 +679,15 @@ def main():
     stats = {}
     if a.rounds > 1 and not a.resume:
         p.error("--rounds requires --resume")
+    if a.paintings_only and (not a.resume or a.db.exists() or a.nga_cache or set(a.sources)-{"cma","aic","met"}):
+        p.error("--paintings-only requires --resume, a fresh catalog and CMA/AIC/MET only")
     cat=Catalog(a.db)
     funcs=[(lambda term,page,limit,fn=SOURCES[name]:fn(term,a.page,limit)) for name in a.sources]
     for name,fn in zip(a.sources,funcs): fn.__name__=name
     if a.resume:
         errors = []
         for _ in range(a.rounds):
-            errors.extend(collect_resume(cat,a.genres,a.sources,a.limit,workers=a.metadata_workers,metrics=stats,web_seeds=a.web_seeds))
+            errors.extend(collect_resume(cat,a.genres,a.sources,a.limit,workers=a.metadata_workers,metrics=stats,web_seeds=a.web_seeds,paintings_only=a.paintings_only))
     else:
         rows,errors=pilot.collect(a.genres,a.limit,1,funcs)
         cat.ingest(rows)
