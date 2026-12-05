@@ -13,6 +13,8 @@ VIDEO="video-library-studio"
 PREFIX="image-studio/v1/"
 TOKEN=os.environ.get("ARTVISION_CLOUDFLARE_API_TOKEN","").strip()
 MAX=120*1024*1024
+MAX_MASTER=640*1024*1024
+MASTER_CHUNK=1024*1024
 def digest(b): return hashlib.sha256(b).hexdigest()
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**k): return None
@@ -49,6 +51,72 @@ def get(bucket,k,limit=MAX):
     status,b=req(bucket,keypath(k),limit=limit)
     if status!=200: raise RuntimeError("read HTTP "+str(status))
     return b
+class MasterIntegrityError(RuntimeError):
+    pass
+
+def download_large_master(row, path):
+    """Bounded disk streaming, full SHA and exact bytes before decoding."""
+    expected=row["sha256"]
+    size=row["bytes"]
+    if not isinstance(size,int) or isinstance(size,bool) or not 0<size<=MAX_MASTER:
+        raise MasterIntegrityError("master size outside permitted bound")
+    if not re.fullmatch(r"[0-9a-f]{64}",expected or ""):
+        raise MasterIntegrityError("verified source hash required")
+    if row["bucket"] not in (VIDEO,PRIVATE):
+        raise MasterIntegrityError("unexpected source bucket")
+    url=ROOT+row["bucket"]+"/"+keypath(row["key"])
+    part=path.with_suffix(".part")
+    path.unlink(missing_ok=True)
+    for attempt in range(3):
+        part.unlink(missing_ok=True)
+        try:
+            request=urllib.request.Request(url,method="GET",headers={"Authorization":"Bearer "+TOKEN,"User-Agent":"ArtVision-Private-Stills/1.0"})
+            deadline=time.monotonic()+180
+            count=0
+            with urllib.request.build_opener(NoRedirect()).open(request,timeout=30) as f:
+                if f.status!=200: raise RuntimeError("master HTTP "+str(f.status))
+                h=hashlib.sha256()
+                count=0
+                with part.open("wb") as out:
+                    while True:
+                        if time.monotonic()>deadline: raise TimeoutError("master transfer deadline")
+                        b=f.read(min(MASTER_CHUNK,size-count+1))
+                        if not b: break
+                        count+=len(b)
+                        if count>size: raise MasterIntegrityError("master exceeds expected bytes")
+                        h.update(b)
+                        out.write(b)
+                if count!=size or h.hexdigest()!=expected:
+                    raise MasterIntegrityError("master source integrity mismatch")
+            part.replace(path)
+            print(f"MASTER_STREAM_VERIFIED bytes={count}",flush=True)
+            return expected
+        except urllib.error.HTTPError as e:
+            if e.code not in TRANSIENT_HTTP or attempt==2:
+                raise MasterIntegrityError("master HTTP "+str(e.code)) from e
+        except (urllib.error.URLError,TimeoutError,ConnectionError,http.client.IncompleteRead,http.client.RemoteDisconnected):
+            if attempt==2: raise
+        except MasterIntegrityError:
+            if attempt==2: raise
+            # A local size/hash mismatch can be a transient incomplete transfer.
+            # Oversize is never retried; unexpected response is never accepted.
+            if count>size: raise
+        finally:
+            part.unlink(missing_ok=True)
+        print(f"MASTER_STREAM_RETRY {attempt+1}/2",flush=True)
+        time.sleep(attempt+1)
+    raise RuntimeError("master download failed")
+
+def download_verified_master(row,path):
+    if row["bytes"]>MAX:
+        return download_large_master(row,path)
+    raw=get(row["bucket"],row["key"])
+    source_sha=digest(raw)
+    if len(raw)!=row["bytes"] or row["sha256"]!=source_sha:
+        raise MasterIntegrityError("source integrity")
+    path.write_bytes(raw)
+    return source_sha
+
 def write_verified(k,b):
     s,old=req(PRIVATE,keypath(k),limit=max(len(b),1024))
     if s==200:
@@ -282,9 +350,8 @@ def main():
         for row in pending[:5]:
             receipt={"video":row["key"],"status":"pending","frames":0}
             try:
-                raw=get(row["bucket"],row["key"])
-                source_sha=digest(raw)
-                if len(raw)!=row["bytes"] or (row.get("sha256") and row["sha256"]!=source_sha): raise RuntimeError("source integrity")
+                path=Path(td)/"input.mp4"
+                source_sha=download_verified_master(row,path)
                 slug=re.sub(r"[^a-z0-9-]+","-",row["id"].lower()).strip("-")
                 if not slug: raise RuntimeError("source ID")
                 index=PREFIX+"details-index/video-"+source_sha+".json"
@@ -294,7 +361,6 @@ def main():
                     if manifest.get("source_sha256")!=source_sha: raise RuntimeError("existing index conflict")
                     receipt.update(status="already_indexed" if manifest["items"] else "no_candidate_review_required",frames=len(manifest["items"]));receipts.append(receipt);continue
                 if st!=404: raise RuntimeError("index HTTP "+str(st))
-                path=Path(td)/"input.mp4";path.write_bytes(raw);del raw
                 trial_hashes=list(hashes)
                 # All qualifying distinct candidates from new sources, no quota.
                 # The legacy selection is reproduced solely to recover its catalog.
@@ -324,6 +390,8 @@ def main():
                 receipt.update(status="indexed" if items else "no_candidate_review_required",frames=len(items),recovered_frames=len(recovered),new_frames=sum(x["key"] not in existing for x in items),index=index,source_sha256=source_sha)
             except Exception as e:
                 receipt.update(status="blocked",error=str(e)[:180])
+            finally:
+                (Path(td)/"input.mp4").unlink(missing_ok=True)
             receipts.append(receipt)
             print(json.dumps(receipt,ensure_ascii=False),flush=True)
     (out/"report.json").write_text(json.dumps(receipts,indent=2,ensure_ascii=False))

@@ -54,5 +54,73 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual(record["reason"],"object not found")
         self.assertEqual(reader.call_count,3)
 
+class MasterStreamingTests(unittest.TestCase):
+    def setUp(self):
+        self.payload=b"fixture-master-bytes"*8
+        self.row={"bucket":m.VIDEO,"key":"fixture.mp4","bytes":len(self.payload),"sha256":m.digest(self.payload)}
+
+    def response(self,data):
+        r=m.io.BytesIO(data)
+        r.status=200
+        return r
+
+    def test_large_master_exact_bytes_and_sha(self):
+        with m.tempfile.TemporaryDirectory() as td:
+            p=m.Path(td)/"input.mp4"
+            with patch.object(m,"MAX",1),patch.object(m,"MASTER_CHUNK",7),patch.object(m.urllib.request,"build_opener") as opener:
+                opener.return_value.open.return_value=self.response(self.payload)
+                self.assertEqual(m.download_verified_master(self.row,p),self.row["sha256"])
+            self.assertEqual(p.read_bytes(),self.payload)
+            self.assertFalse(p.with_suffix(".part").exists())
+
+    def test_truncated_transfer_recovers(self):
+        with m.tempfile.TemporaryDirectory() as td:
+            p=m.Path(td)/"input.mp4"
+            with patch.object(m.urllib.request,"build_opener") as opener,patch.object(m.time,"sleep"):
+                opener.return_value.open.side_effect=[self.response(self.payload[:-1]),self.response(self.payload)]
+                self.assertEqual(m.download_large_master(self.row,p),self.row["sha256"])
+                self.assertEqual(opener.return_value.open.call_count,2)
+            self.assertEqual(p.read_bytes(),self.payload)
+
+    def test_wrong_hash_never_leaves_master_or_partial(self):
+        with m.tempfile.TemporaryDirectory() as td:
+            p=m.Path(td)/"input.mp4"
+            p.write_bytes(b"old")
+            with patch.object(m.urllib.request,"build_opener") as opener,patch.object(m.time,"sleep"):
+                opener.return_value.open.side_effect=[self.response(b"x"*len(self.payload)) for _ in range(3)]
+                with self.assertRaisesRegex(m.MasterIntegrityError,"integrity mismatch"):
+                    m.download_large_master(self.row,p)
+                self.assertEqual(opener.return_value.open.call_count,3)
+            self.assertFalse(p.exists())
+            self.assertFalse(p.with_suffix(".part").exists())
+
+    def test_oversize_stops_without_retry(self):
+        with m.tempfile.TemporaryDirectory() as td:
+            p=m.Path(td)/"input.mp4"
+            with patch.object(m.urllib.request,"build_opener") as opener,patch.object(m.time,"sleep"):
+                opener.return_value.open.return_value=self.response(self.payload+b"x")
+                with self.assertRaisesRegex(m.MasterIntegrityError,"exceeds expected bytes"):
+                    m.download_large_master(self.row,p)
+                self.assertEqual(opener.return_value.open.call_count,1)
+            self.assertFalse(p.exists())
+            self.assertFalse(p.with_suffix(".part").exists())
+
+    def test_outside_bound_never_opens_network(self):
+        with m.tempfile.TemporaryDirectory() as td:
+            p=m.Path(td)/"input.mp4"
+            row=dict(self.row,bytes=m.MAX_MASTER+1)
+            with patch.object(m.urllib.request,"build_opener") as opener:
+                with self.assertRaisesRegex(m.MasterIntegrityError,"outside permitted bound"):
+                    m.download_large_master(row,p)
+                opener.assert_not_called()
+
+    def test_small_master_path_retained(self):
+        with m.tempfile.TemporaryDirectory() as td:
+            p=m.Path(td)/"input.mp4"
+            with patch.object(m,"get",return_value=self.payload) as reader:
+                self.assertEqual(m.download_verified_master(self.row,p),self.row["sha256"])
+                reader.assert_called_once_with(m.VIDEO,self.row["key"])
+            self.assertEqual(p.read_bytes(),self.payload)
+
 if __name__=="__main__":
     unittest.main()
