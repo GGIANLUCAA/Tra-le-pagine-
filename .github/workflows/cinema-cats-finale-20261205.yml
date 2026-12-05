@@ -1,0 +1,35 @@
+name: Cinema Cats - alternative finale
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/cinema-cats-finale-20261205.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow requests
+      - run: |
+          python - <<'PY'
+          import requests,pathlib,io,hashlib,json
+          from PIL import Image
+          root=pathlib.Path('finale');root.mkdir()
+          u='https://offenes-kunstarchiv.de/bilder009/WD-Q22330063.jpg'
+          r=requests.get(u,timeout=25);r.raise_for_status()
+          im=Image.open(io.BytesIO(r.content));im.load();assert im.width>=700 and im.height>=450
+          p=root/'46.jpg';p.write_bytes(r.content)
+          row=dict(number=46,title="My Wife's Lovers",artist='Carl Kahler',source='https://openartarchive.com/werke/d/die-liebhaber-meiner-frau-karl-kahler.html',rights_status='Public domain as stated by Open Art Archive; final publication review pending',status='VERIFIED_BYTES',filename=p.name,width=im.width,height=im.height,sha256=hashlib.sha256(r.content).hexdigest(),download_url=u)
+          (root/'FINALE.json').write_text(json.dumps(row,indent=2))
+          print(im.size)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CATS_FINALE_${{ github.run_id }}
+          path: finale/
+          retention-days: 7
