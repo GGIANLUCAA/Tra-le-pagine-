@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install pillow numpy imageio-ffmpeg
-      - name: Produce coherent Sargent portrait film with per-work provenance
+      - name: Produce coherent French rococo portrait film with per-work provenance
         shell: bash
         run: |
           set -eu
@@ -66,10 +66,11 @@ jobs:
               return im,receipt
           # Each scene is a member of a single original painted series. No unrelated fallbacks.
           plans=[
-              dict(slug='Sguardi-senza-tempo',title='Sguardi senza tempo',category='giovani_donne_fanciulle',artist='John Singer Sargent',emotion='eleganza, presenza, incanto',minworks=3,source='MET',
-              works=[('12121','Lady with the Rose (Charlotte Louise Burckhardt)'),('16255','Mrs. Hugh Hammersley'),('12127','Madame X (Virginie Amélie Avegno Gautreau)')],
-              desc='Ci sono sguardi che attraversano il tempo. Tre ritratti di John Singer Sargent, tra la grazia di una rosa, la vivacità di un abito e il mistero di Madame X. Tre modi di raccontare la presenza e la bellezza, senza una sola parola.\n\nOpere: John Singer Sargent, Metropolitan Museum of Art — Open Access. Musica strumentale originale realizzata per il montaggio.\n\n#Arte #Pittura #Sargent #Bellezza #ArtHistory #VisioneVideo',
+              dict(slug='Sguardi-senza-tempo',title='Sguardi senza tempo',category='giovani_donne_fanciulle',artist='Rococo',emotion='grazia, intimità, incanto',minworks=3,source='CMA',
+              works=[('2012.95','Head of a Young Woman'),('1948.183','Portrait of a Woman'),('1942.643','Portrait of a Woman as Diana')],
+              desc='Un volto, uno sguardo, una grazia che il tempo non ha cancellato. Nella pittura rococò francese, François Boucher e Jean-Marc Nattier raccontano l’eleganza con luce, seta e delicatezza. Tre dipinti, un’unica emozione.\n\nOpere: François Boucher e Jean-Marc Nattier, Cleveland Museum of Art — Open Access CC0. Musica strumentale originale realizzata per il montaggio.\n\n#Arte #Pittura #Rococo #Bellezza #ArtHistory #VisioneVideo',
               dark=False)]
+          exact_artists={'2012.95':'François Boucher','1948.183':'Jean-Marc Nattier','1942.643':'Jean-Marc Nattier'}
           W,H=1080,1920; SW,SH=1620,2880; fps=24; fade=.5
           fontpath='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           def run(args): subprocess.run(ff+args,check=True)
@@ -79,10 +80,10 @@ jobs:
               if detail:
                   # Exact portraits all have the head in the upper part of the canvas.
                   # Frame approximately the upper 48% of the original, centered horizontally.
-                  ch=round(ih*.49);cw=min(iw,round(ch*9/16))
+                  ch=round(ih*.72);cw=min(iw,round(ch*9/16))
                   cx=iw*.50
                   x=max(0,min(iw-cw,round(cx-cw/2)))
-                  y=round(ih*.035)
+                  y=round(ih*.025)
                   im=im.crop((x,y,x+cw,y+ch))
                   return ImageOps.fit(im,(SW,SH),Image.Resampling.LANCZOS)
               # Keep the whole painting on the portrait canvas; slim neutral surround.
@@ -126,7 +127,7 @@ jobs:
                   selected=[]; hashes=set()
                   for ident,title in plan['works']:
                       try:
-                          im,receipt=resolve(plan['source'],ident,title,plan['artist'])
+                          im,receipt=resolve(plan['source'],ident,title,exact_artists[ident])
                           if receipt['sha256'] in hashes: raise ValueError('duplicate')
                           hashes.add(receipt['sha256']);selected.append((im,receipt))
                       except Exception as e:
