@@ -33,25 +33,50 @@ jobs:
           try:
               v,t,_=resolve_page_token()
               report["auth"]="verified"
-              report["copyright"]={}
-              for vid in ("1191047173568561","1850845856193875","2388479181922076","1533063841989751"):
-                  def check(vid=vid):
-                      s=_get(v,vid,t,{"fields":"status"}).get("status") or {}
-                      c=s.get("copyright_check_status")
-                      return {"video_status":s.get("video_status"),"copyright_field_present":"copyright_check_status" in s,"status":c.get("status") if isinstance(c,dict) else None,"matches_found":c.get("matches_found") if isinstance(c,dict) else None}
-                  report["copyright"][vid]=safe(check)
-              report["captions"]={}
-              for vid in ("2355498695303454","1850845856193875","2388479181922076"):
-                  def caps(vid=vid):
-                      rows=list(_pages(v,vid+"/captions",t,"locale"))
-                      return {"count":len(rows),"locales":[x.get("locale") for x in rows]}
-                  report["captions"][vid]=safe(caps)
+              report["page"]={}
+              for field in ("name","username","is_published","category","category_list","fan_count","followers_count","website","about","link"):
+                  def read_field(field=field):
+                      r=_get(v,PAGE_ID,t,{"fields":field})
+                      return {"present":field in r,"value":r.get(field)}
+                  report["page"][field]=safe(read_field)
+              allowed={"AGE_RESTRICTIONS","COUNTRY_RESTRICTIONS","APPEARS_IN_RELATED_PAGES","IS_PUBLISHED","USERS_CAN_MESSAGE","USERS_CAN_POST","PROFANITY_FILTER","REVIEW_POSTS_BY_OTHER","AUTO_PUBLISH_PAGE_INFO_UPDATES"}
+              def settings():
+                  rows=list(_pages(v,PAGE_ID+"/settings",t,"setting,value"))
+                  return {"available_setting_names":[x.get("setting") for x in rows if isinstance(x.get("setting"),str)],"selected":{x["setting"]:x.get("value") for x in rows if x.get("setting") in allowed}}
+              report["settings"]=safe(settings)
+              report["country_explicit"]=safe(lambda:_get(v,PAGE_ID+"/settings",t,{"fields":"setting,value","option":"COUNTRY_RESTRICTIONS"}))
+              report["username_lookup"]=safe(lambda:{"exists":bool(_get(v,"visionevideo",t,{"fields":"id"}).get("id"))})
+              reader=NativeRead(v,t)
+              inv=safe(reader.inventory)
+              if inv["status"]=="observed":
+                  data=inv["data"]
+                  report["inventory"]={k:len(x) for k,x in data.items()}
+                  import re
+                  vids={str(x["id"]) for x in data["video_reels"]}
+                  report["reels"]=[]
+                  for p in data["published_posts"][:50]:
+                      pid=str(p["id"])
+                      def review():
+                          a=reader.get(pid,"id,permalink_url,privacy,is_hidden,is_expired,is_published")
+                          match=re.search(r"/reel/(\d+)(?:/|$)",a.get("permalink_url",""))
+                          if not match or match[1] not in vids:return {"kind":"unmatched"}
+                          vid=match[1]
+                          info=reader.published_identity(vid,pid)
+                          out={k:info.get(k) for k in ("video_id","native_published","processing_complete","publishing_complete","copyright_no_match","privacy","hidden","expired","duration")}
+                          for field in ("targeting","feed_targeting"):
+                              def read_target(field=field):
+                                  r=reader.get(pid,field)
+                                  return {"present":field in r,"nonempty":bool(r.get(field))}
+                              out[field]=safe(read_target)
+                          return out
+                      report["reels"].append(safe(review))
+              else:report["inventory"]=inv
           except MetaAuthError as e:
               report["auth"]={"status":"unavailable","reason":str(e)}
           except Exception:
               report["auth"]={"status":"unavailable","reason":"LOCAL_AUDIT_ERROR"}
           # The repository is public; emit only RSA-OAEP encrypted audit data, never raw values.
-          key="-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx3RWI+ahREKwp0hUqwgS\nXfwOimTEXdcwGVM283FjbHbZbnk5w3cXhrNGiRePofQZFYR7BXucVwu33fr7EOU2\n90CqRVSQjZPEuVXJnDAU4ci7LT20UEKVsKf7l1I+rYIu7RAn3BBOehONPNkWNB35\njwlx9FE/tS0zww9XLB0HH36e4Y7RP8gDGZH0+/FyY6X6sQP6CdQXwu2rU/u2dr/J\nd2aTNB1iiV15zn675WByP6TRCz1vSwqJJkjZyNqC01C5vOwjUyyvD1RTCzCwk0/6\nDV9OCFRHSXs1onHqU4JnEQA6DZmKjBqND4n8XkrCgKTkrE7dwR0EGPgbgB2LoSEB\nKQIDAQAB\n-----END PUBLIC KEY-----"
+          key="-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA083NtvC/YTZwJz16LSku\nSQUaLK9IjGVkq2kUiHGlqjbaLl8LGFC8gPHiukOT7BB2sfS2lJzAYhUqke55OICm\nsfGBLEN2oiKGhW/+dx4jLCX2RZ5w3UUX2Wz1M9mtyX0QH9AgBgj9pWBBPnRKPa5Y\nRmfsUQWPRDAx6V4l+pUG6vzdGnYakLyecz62fLmXdKQuZGnx1gcyDTMc19+mrHGs\nyO5ZDrRrxhPFMfyLOirS/SqySqtTVnaaxtNf5p9AhALUV0psuHf0EU8/ICxuJeZf\nCm8pppsb33wfe4O8MpU1BHVXiiNb6hOk27jqX9OzRQwwcoGsIFv0zslxj6ExjZBp\n8wIDAQAB\n-----END PUBLIC KEY-----"
           import zlib
           raw=zlib.compress(json.dumps(report,ensure_ascii=True,separators=(",",":")).encode(),9)
           with tempfile.TemporaryDirectory() as d:
