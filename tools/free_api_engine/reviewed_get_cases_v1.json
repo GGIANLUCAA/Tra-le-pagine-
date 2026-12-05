@@ -12508,6 +12508,196 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "rijks_rembrandt_painting_batch25",
+      "record_id": "sample:rijks_rembrandt_painting",
+      "category": "art",
+      "url": "https://data.rijksmuseum.nl/search/collection?type=painting&creator=Rembrandt",
+      "docs": "https://data.rijksmuseum.nl/tutorials/search/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "OrderedCollectionPage"
+        ],
+        [
+          "orderedItems.0.type",
+          "eq",
+          "HumanMadeObject"
+        ],
+        [
+          "orderedItems.0.id",
+          "contains",
+          "rijksmuseum"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "rijks_oil_image_batch25",
+      "record_id": "sample:rijks_oil_image",
+      "category": "art",
+      "url": "https://data.rijksmuseum.nl/search/collection?type=painting&material=oil+paint&imageAvailable=true",
+      "docs": "https://data.rijksmuseum.nl/tutorials/search/",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "OrderedCollectionPage"
+        ],
+        [
+          "partOf.totalItems",
+          "present",
+          null
+        ],
+        [
+          "orderedItems.0.id",
+          "contains",
+          "rijksmuseum"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "museumdata_uk_batch25",
+      "record_id": "sample:museumdata_uk",
+      "category": "art",
+      "url": "https://museumdata.uk/wp-json/wp/v2/museums?per_page=1",
+      "docs": "https://museumdata.uk/using-data/our-apis/",
+      "checks": [
+        [
+          "0.title.rendered",
+          "present",
+          null
+        ],
+        [
+          "0.link",
+          "contains",
+          "museumdata.uk"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "debian_src_ffmpeg_batch25",
+      "record_id": "sample:debian_src_ffmpeg",
+      "category": "software",
+      "url": "https://sources.debian.org/api/src/ffmpeg/",
+      "docs": "https://sources.debian.org/doc/api/",
+      "checks": [
+        [
+          "package",
+          "eq",
+          "ffmpeg"
+        ],
+        [
+          "versions.0.version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "debian_src_pillow_batch25",
+      "record_id": "sample:debian_src_pillow",
+      "category": "software",
+      "url": "https://sources.debian.org/api/src/pillow/",
+      "docs": "https://sources.debian.org/doc/api/",
+      "checks": [
+        [
+          "package",
+          "eq",
+          "pillow"
+        ],
+        [
+          "versions.0.version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ctan_tex_metadata_batch25",
+      "record_id": "sample:ctan_tex_metadata",
+      "category": "software",
+      "url": "https://www.ctan.org/json/2.0/pkg/tex",
+      "docs": "https://ctan.org/help/json/2.0/pkg?lang=en",
+      "checks": [
+        [
+          "name",
+          "present",
+          null
+        ],
+        [
+          "caption",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ctan_pgf_metadata_batch25",
+      "record_id": "sample:ctan_pgf_metadata",
+      "category": "software",
+      "url": "https://www.ctan.org/json/2.0/pkg/pgf",
+      "docs": "https://ctan.org/help/json/2.0/pkg?lang=en",
+      "checks": [
+        [
+          "name",
+          "present",
+          null
+        ],
+        [
+          "caption",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ecosystems_numpy_batch25",
+      "record_id": "sample:ecosystems_numpy",
+      "category": "software",
+      "url": "https://packages.ecosyste.ms/api/v1/packages/lookup?name=numpy",
+      "docs": "https://docs.ecosyste.ms/docs/guides/first-api-call/",
+      "checks": [
+        [
+          "0.name",
+          "eq",
+          "numpy"
+        ],
+        [
+          "0.ecosystem",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ecosystems_lodash_batch25",
+      "record_id": "sample:ecosystems_lodash",
+      "category": "software",
+      "url": "https://packages.ecosyste.ms/api/v1/registries/npmjs.org/packages/lodash",
+      "docs": "https://packages.ecosyste.ms/docs/index.html",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "lodash"
+        ],
+        [
+          "ecosystem",
+          "eq",
+          "npm"
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
