@@ -74,13 +74,14 @@ jobs:
           except Exception:
               report["auth"]={"status":"unavailable","reason":"LOCAL_AUDIT_ERROR"}
           # The repository is public; emit only RSA-OAEP encrypted audit data, never raw values.
-          key="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAnZMGgUoOhu7sVzl5O6Ku\n2m3vd0shbdALo+lR16Us2dGfOFiVKkIhm77bTzQGGLvh/uia497CNWx+EFab7pw0\nqfK72bNjE7YuPN00dXoryKuEtMMJb+xKqSMKoqNEL6VxX6zSJT413YiQLnzIvbUR\nVrBGBDEMfOQPvZb4jR0Gp4l3smEpxGKL6j/t+nJnTf5sjbOa4zijoGC2k5lfcJrX\nnONWnNZYpyxggLnASgWcjHzbMclSGlNzLEHp4cTVgtzXKrPbkTCRbPuwEgmxBX58\nCZ930hdhyeDQWcjvqGYQOTyfEtlUpCKf4tov2+U/STxW9iuX+sD7Ds4lj1NKrZ2a\n/Jt/3JHinJCSyeItMCCACrkw4zrG8FZjMBK8o4pZlpVgr0yvCWsUs6bNzH6iOij9\nTc7X/lc6xP10cNxe6oKw4sl5Pm/oHfSQnrMANjX3XEP192shIYlXU493H9VIONm7\nogWe78VfE05i/ACtAs99OpdISPW9DCP3sXB9JyosaNkzAgMBAAE=\n-----END PUBLIC KEY-----"
-          raw=json.dumps(report,ensure_ascii=True,separators=(",",":")).encode()
+          key="-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx3RWI+ahREKwp0hUqwgS\nXfwOimTEXdcwGVM283FjbHbZbnk5w3cXhrNGiRePofQZFYR7BXucVwu33fr7EOU2\n90CqRVSQjZPEuVXJnDAU4ci7LT20UEKVsKf7l1I+rYIu7RAn3BBOehONPNkWNB35\njwlx9FE/tS0zww9XLB0HH36e4Y7RP8gDGZH0+/FyY6X6sQP6CdQXwu2rU/u2dr/J\nd2aTNB1iiV15zn675WByP6TRCz1vSwqJJkjZyNqC01C5vOwjUyyvD1RTCzCwk0/6\nDV9OCFRHSXs1onHqU4JnEQA6DZmKjBqND4n8XkrCgKTkrE7dwR0EGPgbgB2LoSEB\nKQIDAQAB\n-----END PUBLIC KEY-----"
+          import zlib
+          raw=zlib.compress(json.dumps(report,ensure_ascii=True,separators=(",",":")).encode(),9)
           with tempfile.TemporaryDirectory() as d:
               p=Path(d)/"public.pem"
               p.write_text(key)
-              for i in range(0,len(raw),290):
-                  enc=subprocess.run(["openssl","pkeyutl","-encrypt","-pubin","-inkey",str(p),"-pkeyopt","rsa_padding_mode:oaep","-pkeyopt","rsa_oaep_md:sha256"],input=raw[i:i+290],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True).stdout
-                  print("SEALED_AUDIT_%04d:%s"%(i//290,base64.b64encode(enc).decode()))
+              for i in range(0,len(raw),190):
+                  enc=subprocess.run(["openssl","pkeyutl","-encrypt","-pubin","-inkey",str(p),"-pkeyopt","rsa_padding_mode:oaep","-pkeyopt","rsa_oaep_md:sha256"],input=raw[i:i+190],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True).stdout
+                  print("SEALED_AUDIT_%04d:%s"%(i//190,base64.b64encode(enc).decode()))
           print("SEALED_AUDIT_COMPLETE",flush=True)
           PY
