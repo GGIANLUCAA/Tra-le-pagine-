@@ -1,7 +1,7 @@
 {
-  "run_id": 47450970537,
-  "job_id": 145452342525,
-  "artifact_id": 15902027449,
+  "run_id": 47453139623,
+  "job_id": 145459764894,
+  "artifact_id": 15903577103,
   "additional_evidence": {
     "batch": 19,
     "execution": "local registry runner using checksum-verified batch 18 artifact as resume",
@@ -9,15 +9,15 @@
     "positive": 4
   },
   "summary": {
-    "test_records": 708,
-    "positive_distinct_test_urls": 486,
-    "positive_distinct_test_hosts": 355,
+    "test_records": 718,
+    "positive_distinct_test_urls": 494,
+    "positive_distinct_test_hosts": 363,
     "positive_cases_by_category": {
-      "software": 25,
+      "software": 26,
       "research": 18,
       "media": 22,
       "food": 11,
-      "geo": 29,
+      "geo": 30,
       "books": 23,
       "economy": 22,
       "design": 12,
@@ -32,7 +32,7 @@
       "development": 27,
       "network": 8,
       "archive": 21,
-      "art": 24,
+      "art": 25,
       "language": 8,
       "environment": 16,
       "nature": 6,
@@ -40,7 +40,7 @@
       "games": 18,
       "test": 6,
       "finance": 12,
-      "open_data": 27,
+      "open_data": 29,
       "transport": 16,
       "vehicles": 5,
       "jobs": 1,
@@ -50,17 +50,17 @@
       "web": 2,
       "utility": 3,
       "legal_data": 3,
-      "government": 4,
+      "government": 7,
       "generate": 7,
       "education": 2,
       "literature": 2
     },
     "states": {
-      "SAMPLE_OK": 544,
+      "SAMPLE_OK": 552,
       "ENDPOINT_REVIEW": 35,
-      "CONNECTIVITY_REVIEW": 46,
+      "CONNECTIVITY_REVIEW": 47,
       "ACCESS_HOLD": 13,
-      "RESPONSE_REVIEW": 44,
+      "RESPONSE_REVIEW": 45,
       "PARAMETERIZED_OK": 21,
       "SUSPENDED_REMOTE": 1,
       "METADATA_ONLY": 1,
@@ -71,25 +71,25 @@
       "DISCOVERED_UNVERIFIED": 1441,
       "HAS_MATCHING_TEST_RECORD": 196
     },
-    "case_results": 635,
+    "case_results": 647,
     "pending_reviewed_cases": 0,
     "new_case_states": {
-      "DATA_OK": 486,
-      "HTTP_ERROR": 47,
+      "DATA_OK": 494,
+      "HTTP_ERROR": 49,
       "FORBIDDEN": 11,
       "RATE_LIMITED": 3,
       "NETWORK_ERROR": 36,
       "INVALID_RESPONSE": 5,
-      "SEMANTIC_MISMATCH": 41,
+      "SEMANTIC_MISMATCH": 43,
       "OVERSIZED": 6
     }
   },
   "limitations": "Operation-level records overlap by provider. Distinct test hosts are not independent providers. Sample success does not prove reliability or unrestricted use.",
   "latest_local_evidence": {
-    "batch": 20,
-    "execution": "local registry runner using persisted batch 19 evidence as resume",
-    "case_revisions": 7,
-    "operations": 6,
-    "positive": 3
+    "batch": 21,
+    "execution": "local registry runner using persisted batch 20 evidence as resume, consolidated with completed CI artifact",
+    "case_revisions": 9,
+    "operations": 7,
+    "positive": 6
   }
 }

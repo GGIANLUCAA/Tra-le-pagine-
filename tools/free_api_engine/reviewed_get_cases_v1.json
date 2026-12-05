@@ -11755,6 +11755,263 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "riksdag_motions_batch21",
+      "record_id": "sample:riksdag_motions",
+      "category": "government",
+      "url": "https://data.riksdagen.se/dokumentlista/?doktyp=mot&rm=2024%2F25&utformat=json&sz=1",
+      "docs": "https://data.riksdagen.se/dokumentlista/",
+      "checks": [
+        [
+          "dokumentlista.dokument.0.rm",
+          "eq",
+          "2024/25"
+        ],
+        [
+          "dokumentlista.dokument.0.doktyp",
+          "eq",
+          "mot"
+        ],
+        [
+          "dokumentlista.dokument.0.dok_id",
+          "present",
+          null
+        ],
+        [
+          "dokumentlista.dokument.0.titel",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "storting_periods_batch21",
+      "record_id": "sample:storting_periods",
+      "category": "government",
+      "url": "https://data.stortinget.no/eksport/stortingsperioder",
+      "docs": "https://data.stortinget.no/dokumentasjon-og-hjelp/stortingsperioder/",
+      "checks": [
+        [
+          "./stortingsperioder_liste/stortingsperiode/id",
+          "eq",
+          "2021-2025"
+        ],
+        [
+          "./innevaerende_stortingsperiode/fra",
+          "nonempty",
+          null
+        ],
+        [
+          "./innevaerende_stortingsperiode/til",
+          "nonempty",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "format": "xml",
+      "roots": [
+        "stortingsperioder_oversikt"
+      ]
+    },
+    {
+      "case_id": "folketing_cases_batch21",
+      "record_id": "sample:folketing_cases",
+      "category": "government",
+      "url": "https://oda.ft.dk/api/Sag?%24select=id%2Ctitel%2Ctypeid&%24filter=id%20eq%201&%24top=1",
+      "docs": "https://www.ft.dk/dokumenter/aabne_data",
+      "checks": [
+        [
+          "value.0.id",
+          "eq",
+          1
+        ],
+        [
+          "value.0.titel",
+          "present",
+          null
+        ],
+        [
+          "value.0.typeid",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "oireachtas_bill_batch21",
+      "record_id": "sample:oireachtas_bill",
+      "category": "government",
+      "url": "https://api.oireachtas.ie/v1/legislation?bill_year=2020&bill_no=1&limit=1",
+      "docs": "https://api.oireachtas.ie/",
+      "checks": [
+        [
+          "results.0.bill.billType",
+          "contains",
+          "bill"
+        ],
+        [
+          "results.0.bill.uri",
+          "contains",
+          "/bill/2020/1"
+        ],
+        [
+          "results.0.bill.shortTitleEn",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "overheid_datasets_batch21",
+      "record_id": "sample:overheid_datasets",
+      "category": "open_data",
+      "url": "https://data.overheid.nl/ckan/api/3/action/package_search?q=verkeer&rows=1",
+      "docs": "https://data.overheid.nl/ondersteuning/data-publiceren/api",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "swisstopo_stac_aerial_batch21",
+      "record_id": "sample:swisstopo_stac_aerial",
+      "category": "geo",
+      "url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissimage-dop10",
+      "docs": "https://docs.geo.admin.ch/download-data/stac-api/overview.html",
+      "checks": [
+        [
+          "id",
+          "eq",
+          "ch.swisstopo.swissimage-dop10"
+        ],
+        [
+          "type",
+          "eq",
+          "Collection"
+        ],
+        [
+          "extent.spatial.bbox.0.0",
+          "present",
+          null
+        ],
+        [
+          "stac_version",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "singapore_datasets_v2_batch21",
+      "record_id": "sample:singapore_datasets_v2",
+      "category": "open_data",
+      "url": "https://api-production.data.gov.sg/v2/public/api/datasets?page=1",
+      "docs": "https://guide.data.gov.sg/developer-guide/dataset-apis/list-all-datasets",
+      "checks": [
+        [
+          "code",
+          "eq",
+          0
+        ],
+        [
+          "data.datasets.0.datasetId",
+          "present",
+          null
+        ],
+        [
+          "data.datasets.0.name",
+          "present",
+          null
+        ],
+        [
+          "data.pages",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "Official v2 endpoint and production hostname supersede the unsuccessful v1 listing sample."
+    },
+    {
+      "case_id": "oireachtas_bill_batch21_v2",
+      "record_id": "sample:oireachtas_bill",
+      "category": "government",
+      "url": "https://api.oireachtas.ie/v1/legislation?bill_year=2020&bill_no=1&limit=1",
+      "docs": "https://api.oireachtas.ie/",
+      "checks": [
+        [
+          "results.0.bill.billType",
+          "eq",
+          "Public"
+        ],
+        [
+          "results.0.bill.billYear",
+          "eq",
+          "2020"
+        ],
+        [
+          "results.0.bill.billNo",
+          "eq",
+          "1"
+        ],
+        [
+          "results.0.bill.uri",
+          "eq",
+          "https://data.oireachtas.ie/ie/oireachtas/bill/2020/1"
+        ],
+        [
+          "results.0.bill.shortTitleEn",
+          "contains",
+          "Theft and Fraud"
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "The observed schema uses Public as the bill type. Validate the specific bill number, year, URI and title."
+    },
+    {
+      "case_id": "overheid_datasets_batch21_v2",
+      "record_id": "sample:overheid_datasets",
+      "category": "open_data",
+      "url": "https://data.overheid.nl/data/api/3/action/package_search?q=verkeer&rows=1",
+      "docs": "https://data.overheid.nl/opvragen-van-dataset-informatie-de-api-van-dataoverheidnl",
+      "checks": [
+        [
+          "success",
+          "eq",
+          true
+        ],
+        [
+          "result.results.0.id",
+          "present",
+          null
+        ],
+        [
+          "result.results.0.title",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null,
+      "reason": "The official documentation specifies the /data/api/3/action prefix."
     }
   ]
 }
