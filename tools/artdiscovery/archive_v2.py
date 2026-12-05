@@ -415,14 +415,15 @@ def collect_priority_works(catalog, sources, blocked, errors):
         finally:
             time.sleep(1)
 
-def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None):
+def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None, web_seeds=False):
     """Checkpoint only after records are committed. A failed query never blocks other queries."""
     errors=[]
     consecutive_failures = defaultdict(int)
     blocked = set()
     collect_priority_works(catalog, sources, blocked, errors)
-    from thematic_web_seeds import collect as collect_web_seeds
-    collect_web_seeds(catalog, genres, sources, blocked, errors)
+    if web_seeds:
+        from thematic_web_seeds import collect as collect_web_seeds
+        collect_web_seeds(catalog, genres, sources, blocked, errors)
     if "commons" in sources:
         for genre, category in COMMONS_PAINTING_COLLECTIONS.items():
             if genre not in genres:
@@ -658,6 +659,7 @@ def main():
     p.add_argument("--nga-cache",type=Path,help="Local official NGA objects.csv and published_images.csv")
     p.add_argument("--rounds",type=int,default=1,choices=range(1,9))
     p.add_argument("--metadata-workers",type=int,default=1,choices=range(1,5),help="Independent metadata providers; image checks unchanged")
+    p.add_argument("--web-seeds",action="store_true",help="Include exact museum works discovered on the web")
     p.add_argument("--resume",action="store_true",help="Resume each source/genre/query from a persistent page cursor")
     a=p.parse_args()
     # Do not place image bytes or catalog in a tracked project folder.
@@ -674,7 +676,7 @@ def main():
     if a.resume:
         errors = []
         for _ in range(a.rounds):
-            errors.extend(collect_resume(cat,a.genres,a.sources,a.limit,workers=a.metadata_workers,metrics=stats))
+            errors.extend(collect_resume(cat,a.genres,a.sources,a.limit,workers=a.metadata_workers,metrics=stats,web_seeds=a.web_seeds))
     else:
         rows,errors=pilot.collect(a.genres,a.limit,1,funcs)
         cat.ingest(rows)
