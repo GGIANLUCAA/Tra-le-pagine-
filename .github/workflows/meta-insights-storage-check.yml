@@ -1,7 +1,7 @@
 name: Meta Insights storage offline regression
 on:
   push:
-    branches: [fix/meta-insights-storage-20261202]
+    branches: [fix/meta-insights-storage-20261202, diagnostics/visionevideo-post-distribution-20261205]
     paths:
       - '.github/workflows/meta-insights-storage-check.yml'
       - 'tools/meta_reels_insights_v3.py'
