@@ -288,12 +288,15 @@ jobs:
                   if r.get('openaccess')=='1' and r.get('viewtype','').lower()=='primary':
                       stats[(urlsplit(r.get('iiifurl','')).netloc,r.get('maxpixels',''))]+=1
               print("NGA_OPEN_PRIMARY_SCHEMA",json.dumps([{'host':h,'maxpixels':m,'count':n} for (h,m),n in stats.most_common(10)]))
-          result=discover(root/'objects.csv',root/'images.csv')
-          print('NGA_REAL_CATALOG',json.dumps(result,ensure_ascii=False))
+          result=discover(root/'objects.csv',root/'images.csv',limit=None)
+          print('NGA_REAL_CATALOG',json.dumps({k:v for k,v in result.items() if k!='records'},ensure_ascii=False))
+          counts=Counter(tag for row in result['records'] for tag in row.get('thematic_candidates',[]))
+          print('NGA_THEME_COUNTS',json.dumps(counts,ensure_ascii=False))
           assert result['selected']>=10, 'Not enough verified metadata matches'
           assert all(not x['download_allowed'] and x['rights_evidence'] is None for x in result['records'])
-          from nga_asset_probe import probe
-          assets=probe(result['records'])
+          from nga_asset_probe import probe, diverse_sample
+          batch=diverse_sample(result['records'],limit=12,exclude=['nga:12147','nga:46474','nga:177670'])
+          assets=probe(batch,max_items=12,max_bytes=60_000_000)
           print('NGA_ASSET_PROBE',json.dumps(assets,ensure_ascii=False))
           assert assets['distinct']>0, 'No verified NGA image bytes'
           PY
