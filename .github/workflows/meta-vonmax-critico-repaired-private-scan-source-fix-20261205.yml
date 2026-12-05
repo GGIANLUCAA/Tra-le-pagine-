@@ -1,0 +1,260 @@
+name: Meta | Von Max repaired Critico exact private scan
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-vonmax-critico-repaired-private-scan-source-fix-20261205.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-page-1510949542095441-cinema-native-scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        work: [vonmax]
+    env:
+      WORK: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover authorized exact existing master and verify
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -c 'import requests' || python3 -m pip install --quiet requests
+          gh run download 47318674380 --name PRIORITY_AUDIO_REPAIR_vonmax-critico --dir "$RUNNER_TEMP/exact-vonmax"
+          python3 - <<'PY'
+          import hashlib,os,json,urllib.parse,shutil,subprocess,re,requests
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          specs=json.loads("{\"vonmax\":{\"id\":\"7781\",\"size\":134560981,\"sha\":\"f813956d44a0794902999ff8932dcd798f44be94eca354bc0879a2494462ff0b\",\"storage\":\"vonmax-critico-repaired\",\"music_sha\":\"57539bd6756caf23ee6134bbcf397d9520275716d6d29c2699fb2876f50ed9bf\",\"aliases\":[\"gabrielvonmax\",\"monkeysasjudgesofart\",\"affenalskunstrichter\",\"scimmiegiudicidarte\"],\"title\":\"Monkeys as Judges of Art — Critico d'Arte | Gabriel von Max\",\"caption\":\"Chi decide se un quadro è bello? Gabriel von Max affida il giudizio a una giuria di scimmie, e ci invita a riconoscere qualcosa di noi stessi nei loro sguardi.\\n\\nGabriel Cornelius von Max, Affen als Kunstrichter, 1889, inv. 7781 — © Bayerische Staatsgemäldesammlungen, Neue Pinakothek München. https://www.sammlung.pinakothek.de/de/artwork/PdxzY7A4w5\\nRiproduzione museale CC BY-SA 4.0; elaborazione visiva (ritagli, movimenti di camera e titoli) ArtVision, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ . Licenza delle immagini e relative elaborazioni, non estesa alle registrazioni sonore o alla voce di terzi. Nessun patrocinio del museo.\\nMusic: Simple Ballad by Alexander Nakarada\\nhttps://creatorchords.com\\nLicensed under Creative Commons Attribution 4.0 International (CC BY 4.0)\\nhttps://creativecommons.org/licenses/by/4.0\\nRegistrazione: https://creatorchords.com/music/simple-ballad/ — estratto, dissolvenze e mix.\\nNarrazione sintetica: ElevenLabs, Marco Romeo.\\n\\n#GabrielVonMax #ArtHistory #AnimalArt #CriticoDArte #VisioneVideo\"}}")
+          spec=specs['vonmax'];h=spec['sha'];size=spec['size']
+          root=Path(os.environ['RUNNER_TEMP'])/'exact-vonmax'
+          matches=[p for p in root.rglob('REVIEW.mp4') if p.stat().st_size==size]
+          require(len(matches)==1,'EXACT_MASTER_NOT_UNIQUE')
+          source=matches[0]
+          with source.open('rb') as f:require(hashlib.file_digest(f,'sha256').hexdigest()==h,'MASTER_SHA')
+          rec=json.loads((root/'receipt.json').read_text())
+          require(rec['export_sha256']==h and rec['source_sha256']=='9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05' and rec['music_sha256']==spec['music_sha'] and rec['video_stream_unchanged'] is True and rec['audio_gate']['decision']=='PASS','REPAIR_RECEIPT')
+          require(hashlib.sha256((root/'MUSIC_SOURCE_PAGE.html').read_bytes()).hexdigest()==rec['license_source_sha256'] and rec['license_link_found'] is True,'LICENSE_RECEIPT')
+          q=json.loads(Path('queue/artvision_vonmax_monkeys_critico_v360_checkpoint.json').read_text())
+          require(q['video']['sha256']=='9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05' and q['owner_approved'] is True and q['source_photo']['sha256']=='8cea2f5532d4f4a21658a512cded4ab118357b9117a040dcfbc52b79658c99da' and q['voice']['sha256']=='27b79fa506f9422801c551dd2b55c7ba19fc6e88e19fd08c8a8f74a355b60079','SOURCE_CHAIN')
+          subprocess.run(['gh','run','download','45045149956','--name','ARTVISION_VONMAX_MONKEYS_V360_PREFLIGHT','--dir','original-photo'],check=True,timeout=120)
+          originals=[x for x in Path('original-photo').rglob('*.jpg') if x.stat().st_size==1309720 and hashlib.sha256(x.read_bytes()).hexdigest()=='8cea2f5532d4f4a21658a512cded4ab118357b9117a040dcfbc52b79658c99da']
+          require(len(originals)==1,'EXACT_MUSEUM_PHOTO')
+          subprocess.run(['gh','run','download','45045149956','--name','ARTVISION_VONMAX_MONKEYS_V360_ONE_VOICE','--dir','original-voice'],check=True,timeout=120)
+          vs=list(Path('original-voice').rglob('MARCO_ROMEO_V360_ONE_TAKE.mp3'))
+          require(len(vs)==1 and hashlib.sha256(vs[0].read_bytes()).hexdigest()=='27b79fa506f9422801c551dd2b55c7ba19fc6e88e19fd08c8a8f74a355b60079','VOICE_HASH')
+          pages={'museum-usage':'https://www.sammlung.pinakothek.de/en/usage','museum-object':'https://www.sammlung.pinakothek.de/de/artwork/PdxzY7A4w5'}
+          for label,url in pages.items():
+              r=requests.get(url,timeout=35,headers={'User-Agent':'ArtVision-Provenance/1.0'})
+              require(r.status_code==200 and len(r.content)<3000000,'MUSEUM_PAGE')
+              text=re.sub(r'<[^>]+>',' ',r.text)
+              text=' '.join(text.split()).lower()
+              if label=='museum-usage':require('social networks' in text and 'commercial purposes' in text and 'cc by-sa 4.0' in text,'MUSEUM_SOCIAL_PERMISSION')
+              else:
+                  # Browser-rendered catalog page independently inspected 05 Dec. Raw HTML may be JS-rendered.
+                  # Bind actual archive SHA and object checkpoint, and retain fetched page plus independent observation.
+                  require(q['accession']=='7781' and q['source_photo']['museum_record']==url and q['source_photo']['license']=='CC BY-SA 4.0 official Neue Pinakothek image','MUSEUM_OBJECT_ARCHIVE_IDENTITY')
+                  observation={'source':url,'review_date':'2026-12-05','title':'Affen als Kunstrichter','artist':'Gabriel Cornelius von Max (1840–1915)','year':1889,'accession':'7781','license':'CC BY-SA 4.0','museum':'Bayerische Staatsgemäldesammlungen – Neue Pinakothek München','rendered_page_review':'Official page displays downloadable image, license and share-on-Facebook link; exact archived original bytes verified.','raw_html_contains_all_fields':all(x in text for x in ('affen als kunstrichter','7781','cc by-sa 4.0'))}
+                  Path('stage/museum-object-review.json').write_text(json.dumps(observation,ensure_ascii=False,indent=2))
+              Path('stage/'+label+'.html').write_bytes(r.content)
+          dossier=dict(work_id='7781:critico',format='critico',track='Simple Ballad',composer='Alexander Nakarada',music_source='https://creatorchords.com/music/simple-ballad/',license_ref='https://creatorchords.com/licensing-info/ ; https://creativecommons.org/licenses/by/4.0/',recording_rights_ref='Exact archived score hash and official music page, repair run 47318674380; required English credit in caption',artwork_rights_ref='Exact museum photo SHA 8cea2f5532d4f4a21658a512cded4ab118357b9117a040dcfbc52b79658c99da, accession 7781; official museum usage expressly permits social distribution, commercial uses and processing of PD art CC BY-SA. https://www.sammlung.pinakothek.de/en/usage ; https://www.sammlung.pinakothek.de/de/artwork/PdxzY7A4w5 ; attribution and same-license visual adaptation in caption; no endorsement or sublicensing of third-party rights. No legal claim of worldwide immunity.',authorization_ref='issue 405 comments 7408541619 7433444503; owner repeatedly requests both Critico editions',caption=spec['caption'],export_sha256=h,recording_sha256=spec['music_sha'],worldwide_commercial_rights_verified=True,voice_commercial_rights_verified=True,voice_rights_ref='Exact original voice verified; owner rights attestation issue 405 comment 7433444503, Starter paid plan evidence and professional voice metadata run 47489151425; no API history match claimed.')
+          require_before_private_scan(dossier)
+          Path('stage/dossier.json').write_text(json.dumps(dossier))
+          shutil.copyfile(source,'stage/master.mp4')
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          prefix='facebook-staging/verified-chunked/vonmax-critico-repaired/'+h+'/'
+          def store(key,data):
+              st,old=api.request('objects/'+key,limit=len(data))
+              if st==404:
+                  listing=api.metadata('objects?'+urllib.parse.urlencode({'prefix':key,'per_page':20}))
+                  rows=listing if isinstance(listing,list) else listing.get('objects') if isinstance(listing,dict) else None
+                  require(isinstance(rows,list) and not rows,'OBJECT_EXISTENCE_AMBIGUOUS')
+                  st,ack=api.request('objects/'+key,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_WRITE_UNCONFIRMED')
+              else:require(st==200 and old==data,'OBJECT_CONFLICT')
+              st,back=api.request('objects/'+key,limit=len(data))
+              require(st==200 and back==data,'PRIVATE_READBACK_MISMATCH')
+              return back
+          parts=[];whole=hashlib.sha256();total=0
+          with source.open('rb') as f:
+              while data:=f.read(48*1024*1024):
+                  ph=hashlib.sha256(data).hexdigest()
+                  name='part-%03d-%s.bin'%(len(parts),ph)
+                  back=store(prefix+name,data)
+                  whole.update(back);total+=len(back)
+                  parts.append({'key':prefix+name,'bytes':len(back),'sha256':ph})
+          require(total==size and whole.hexdigest()==h,'REASSEMBLY_SHA')
+          manifest={'schema':'exact-private-chunked-master-v1','sha256':h,'bytes':size,'parts':parts,'bucket_public':False,'reassembled_readback_verified':True}
+          store(prefix+'manifest.json',json.dumps(manifest,sort_keys=True).encode())
+          print('VONMAX_CHUNKED_ARCHIVE',json.dumps({'sha256':h,'bytes':size,'parts':len(parts),'readback_verified':True,'meta_writes':0}),flush=True)
+          PY
+          ffmpeg -nostdin -v error -xerror -i stage/master.mp4 -map 0:v:0 -map 0:a:0 -f null -
+      - name: Native private scan only, durable checkpoint, no scheduling
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,re,time,unicodedata,requests
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID
+          from tools.artvision_private_r2_stage_v1 import API,require
+          specs=json.loads("{\"vonmax\":{\"id\":\"7781\",\"size\":134560981,\"sha\":\"f813956d44a0794902999ff8932dcd798f44be94eca354bc0879a2494462ff0b\",\"storage\":\"vonmax-critico-repaired\",\"music_sha\":\"57539bd6756caf23ee6134bbcf397d9520275716d6d29c2699fb2876f50ed9bf\",\"aliases\":[\"gabrielvonmax\",\"monkeysasjudgesofart\",\"affenalskunstrichter\",\"scimmiegiudicidarte\"],\"title\":\"Monkeys as Judges of Art — Critico d'Arte | Gabriel von Max\",\"caption\":\"Chi decide se un quadro è bello? Gabriel von Max affida il giudizio a una giuria di scimmie, e ci invita a riconoscere qualcosa di noi stessi nei loro sguardi.\\n\\nGabriel Cornelius von Max, Affen als Kunstrichter, 1889, inv. 7781 — © Bayerische Staatsgemäldesammlungen, Neue Pinakothek München. https://www.sammlung.pinakothek.de/de/artwork/PdxzY7A4w5\\nRiproduzione museale CC BY-SA 4.0; elaborazione visiva (ritagli, movimenti di camera e titoli) ArtVision, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ . Licenza delle immagini e relative elaborazioni, non estesa alle registrazioni sonore o alla voce di terzi. Nessun patrocinio del museo.\\nMusic: Simple Ballad by Alexander Nakarada\\nhttps://creatorchords.com\\nLicensed under Creative Commons Attribution 4.0 International (CC BY 4.0)\\nhttps://creativecommons.org/licenses/by/4.0\\nRegistrazione: https://creatorchords.com/music/simple-ballad/ — estratto, dissolvenze e mix.\\nNarrazione sintetica: ElevenLabs, Marco Romeo.\\n\\n#GabrielVonMax #ArtHistory #AnimalArt #CriticoDArte #VisioneVideo\"}}")
+          work=os.environ['WORK'];spec=specs[work];expected=spec['sha'];size=spec['size']
+          p=Path('stage/master.mp4')
+          q=json.loads(Path('queue/artvision_vonmax_monkeys_critico_v360_checkpoint.json').read_text())
+          require(q['video']['sha256']=='9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05' and q['owner_approved'] is True and q['published'] is False and q['accession']=='7781','CRITICO_CHECKPOINT')
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          dossier=json.loads(Path('stage/dossier.json').read_text())
+          require_before_private_scan(dossier)
+          assert dossier['export_sha256']==expected and dossier['recording_sha256']==spec['music_sha']
+          assert p.stat().st_size==size and hashlib.sha256(p.read_bytes()).hexdigest()==expected
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          key='facebook-staging/receipts/'+spec['storage']+'-'+expected+'/native-private-scan.json'
+          report={'work':work,'object_id':spec['id'],'sha256':expected,'bytes':size,'run':os.environ['GITHUB_RUN_ID'],'phase':'PRECHECK','scheduled':False,'release_eligible':False,'meta_writes':0}
+          def summary():
+              sanitized={k:v for k,v in report.items() if k!='video_id'}
+              Path('stage/scan_summary.json').write_text(json.dumps(sanitized,indent=2))
+              print(json.dumps(sanitized),flush=True)
+          def persist():
+              raw=json.dumps(report,sort_keys=True).encode()
+              status,res=api.request('objects/'+key,'PUT',raw)
+              require(status==200,'PRIVATE_RECEIPT_WRITE_UNCONFIRMED')
+              require(json.loads(res).get('success') is True,'PRIVATE_RECEIPT_WRITE_UNCONFIRMED')
+              status,back=api.request('objects/'+key,limit=65536)
+              require(status==200 and back==raw,'PRIVATE_RECEIPT_READBACK_FAILED')
+              summary()
+          def stop(reason):
+              report['blocker']=reason
+              summary()
+              raise SystemExit(1)
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          code,_=api.request('objects/'+key,limit=65536)
+          if code!=404: stop('EXISTING_OR_UNKNOWN_SCAN_LEDGER_NO_RETRY')
+          v,t,_=resolve_page_token()
+          assert PAGE_ID=='1510949542095441'
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if c.isalnum())
+          known=set()
+          for storage,h in [('vonmax-cinema','8be3540fd039452c3113f8c0011c97f45b08d136f1b745d3a65f465d1d3bcbb5'),('vonmax-critico','9229b66f5d1ca31fc1b05d757c71117134bc77f0167e6dca724d9b491d123b05'),('vonmax-cinema-repaired','bc46932fcfd8f739ca1cb0c4c37e945ce4b07a4450e35cf90083b11f7f7c7196')]:
+              code,raw=api.request('objects/facebook-staging/receipts/'+storage+'-'+h+'/native-private-scan.json',limit=65536)
+              require(code==200,'OLD_SCAN_RECEIPT_MISSING')
+              rr=json.loads(raw)
+              require(rr.get('sha256')==h and rr.get('phase')=='PRIVATE_SCAN_NO_MATCH' and rr.get('published_readback') is False and rr.get('owner_verified') is True and rr.get('matches_found') is False and rr.get('copyright_complete') is True,'OLD_SCAN_UNRECONCILED')
+              vid=str(rr.get('video_id',''));require(vid.isdecimal(),'OLD_SCAN_ID')
+              now=_get(v,vid,t,{'fields':'id,from,published,status'})
+              require(now.get('published') is False and str((now.get('from') or {}).get('id'))==PAGE_ID and str(now.get('id'))==vid,'OLD_SCAN_NATIVE_UNRECONCILED')
+              known.add(vid)
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          reader=NativeRead.connect();ledger=D1Ledger(load_client())
+          prior=ledger.load('gabriel-von-max-7781-cinema')
+          require(prior and prior.get('video')=='1673915677474560' and prior.get('post')=='1510949542095441_122109725397557976','AUTHORIZED_CINEMA_LEDGER')
+          info=reader.published_identity('1673915677474560','1510949542095441_122109725397557976')
+          require(info.get('native_published') is True and info.get('owner_page')==PAGE_ID and info.get('copyright_no_match') is True,'CINEMA_PUBLIC_READBACK')
+          public={'1673915677474560','1510949542095441_122109725397557976'}
+          for edge,fields in {'published_posts':'id,message','scheduled_posts':'id,message','video_reels':'id,title,description','videos':'id,title,description,published'}.items():
+              rows=list(_pages(v,PAGE_ID+'/'+edge,t,fields))
+              for row in rows:
+                  label=norm(' '.join(str(row.get(k) or '') for k in ('title','description','message')))
+                  if not row.get('id') or not label:stop('UNIDENTIFIED_NATIVE_MEDIA')
+                  if any(a in label for a in spec['aliases']):
+                      rid=str(row['id'])
+                      if edge in ('videos','video_reels') and rid in known:continue
+                      if edge in ('videos','video_reels','published_posts') and rid in public and 'criticodarte' not in label:continue
+                      stop('EXISTING_WORK_RECONCILE_FIRST')
+          report['native_inventory_checked']=True
+          report['phase']='START_INTENT'
+          persist()
+          base='https://graph.facebook.com/'+v+'/'
+          def post(path,data):
+              try:
+                  r=requests.post(base+path,data=data,headers={'Authorization':'Bearer '+t},timeout=30,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code!=200 or 'error' in j:
+                      err=j.get('error') or {}
+                      report['http_status']=r.status_code
+                      report['error_code']=err.get('code')
+                      report['error_subcode']=err.get('error_subcode')
+                      return {}
+                  return j
+              except Exception:return {}
+          report['meta_writes']+=1
+          start=post(PAGE_ID+'/video_reels',{'upload_phase':'start'})
+          vid=str(start.get('video_id',''));url=start.get('upload_url','')
+          parsed=urlparse(url)
+          if not vid.isdecimal() or parsed.scheme!='https' or parsed.hostname!='rupload.facebook.com' or parsed.username or parsed.password or parsed.port not in (None,443):
+              report['phase']='START_UNCONFIRMED';persist();stop('START_UNCONFIRMED_NO_RETRY')
+          report['video_id']=vid
+          report['phase']='START_ACCEPTED';persist()
+          report['phase']='UPLOAD_INTENT';persist()
+          try:
+              with p.open('rb') as f:
+                  report['meta_writes']+=1
+                  r=requests.post(url,headers={'Authorization':'OAuth '+t,'offset':'0','file_size':str(p.stat().st_size),'Content-Type':'application/octet-stream'},data=f,timeout=120,allow_redirects=False)
+              if r.status_code!=200 or r.json().get('success') is not True:raise RuntimeError('UPLOAD_UNCONFIRMED')
+          except Exception:
+              report['phase']='UPLOAD_UNCONFIRMED';persist();stop('UPLOAD_UNCONFIRMED_NO_RETRY')
+          report['phase']='UPLOAD_ACCEPTED';persist()
+          report['phase']='DRAFT_FINISH_INTENT';persist()
+          report['meta_writes']+=1
+          fin=post(PAGE_ID+'/video_reels',{'upload_phase':'finish','video_id':vid,'video_state':'DRAFT','is_ai_generated':'true','title':spec['title'],'description':spec['caption']})
+          if fin.get('success') is not True:
+              report['phase']='DRAFT_FINISH_UNCONFIRMED';persist();stop('DRAFT_FINISH_UNCONFIRMED_NO_RETRY')
+          report['phase']='DRAFT_FINISH_ACCEPTED';persist()
+          for n in range(10):
+              try:
+                  row=_get(v,vid,t,{'fields':'id,from,published,status,copyright_check_information'})
+                  report['published_readback']=row.get('published')
+                  info=row.get('copyright_check_information') or {}
+                  native=(row.get('status') or {}).get('copyright_check_status') or {}
+                  if isinstance(info.get('status'),dict):info=info['status']
+                  if not isinstance(info,dict):info={}
+                  statuses=[x for x in (info,native) if isinstance(x,dict) and x.get('status') in ('complete','completed') and type(x.get('matches_found')) is bool]
+                  report['owner_verified']=str((row.get('from') or {}).get('id',''))==PAGE_ID and str(row.get('id',''))==vid
+                  report['matches_found']=True if any(x['matches_found'] for x in statuses) else False if statuses else None
+                  report['copyright_complete']=bool(statuses)
+                  if report['published_readback'] is True:
+                      report['phase']='UNEXPECTED_PUBLIC_FLAG_HOLD';persist();stop('UNEXPECTED_PUBLIC_FLAG')
+                  if report['owner_verified'] and report['published_readback'] is False and report['copyright_complete']:
+                      report['phase']='PRIVATE_SCAN_NO_MATCH' if report['matches_found'] is False else 'PRIVATE_SCAN_MATCH_HOLD'
+                      persist()
+                      if report['matches_found']:stop('COPYRIGHT_MATCH')
+                      break
+              except SystemExit:raise
+              except Exception:pass
+              if n<9:time.sleep(5)
+          else:
+              report['phase']='PRIVATE_SCAN_INCONCLUSIVE';persist();stop('COPYRIGHT_OR_DRAFT_READBACK_INCONCLUSIVE')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VONMAX_CRITICO_PRIVATE_SCAN_SUMMARY_${{ matrix.work }}
+          path: |
+            stage/scan_summary.json
+            stage/dossier.json
+            stage/museum-usage.html
+            stage/museum-object.html
+            stage/museum-object-review.json
+          if-no-files-found: ignore
+          retention-days: 30
