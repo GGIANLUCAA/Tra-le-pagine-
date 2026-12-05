@@ -1,0 +1,108 @@
+name: ArtVision | verify archived voices with LABAPERTO (read only)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-priority-critico-history-labaperto-20261205.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ELEVENLABS_API_KEY: ${{ secrets.LABAPERTO }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          python3 -m pip install --quiet requests
+          gh run download 45037341013 --name ARTVISION_GIJSBRECHTS_REVERSE_V359_ONE_VOICE --dir voice/gijs
+          gh run download 45045149956 --name ARTVISION_VONMAX_MONKEYS_V360_ONE_VOICE --dir voice/von
+          python3 -u - <<'PY'
+          import hashlib,json,os,datetime,unicodedata
+          from pathlib import Path
+          import requests
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',s).casefold() if c.isalnum())
+          def unique(root,name):
+              ps=list(Path(root).rglob(name));assert len(ps)==1,'VOICE_ARCHIVE_LAYOUT';return ps[0]
+          expected={'gijs':('MARCO_ROMEO_V359_ONE_TAKE.mp3','b502ce57d2978f8476718a78518f0c1c5f42c60cff0520c9b93c7c70caf27976'), 'von':('MARCO_ROMEO_V360_ONE_TAKE.mp3','27b79fa506f9422801c551dd2b55c7ba19fc6e88e19fd08c8a8f74a355b60079')}
+          receipt={}
+          for k,(name,h) in expected.items():
+              root='voice/'+k
+              p=unique(root,name);assert hashlib.sha256(p.read_bytes()).hexdigest()==h,'VOICE_HASH'
+              b=json.loads(unique(root,'BEFORE.json').read_text())
+              assert b['limit']==40000 and b['expected_voice']=='Marco Romeo','ARCHIVE_ACCOUNT_LIMIT'
+              receipt[k]={'voice_sha256':h,'historical_limit':b['limit'],'historical_used':b['used'],'history_audio_sha_match':False,'generation_date_verified':False}
+          base='https://api.elevenlabs.io'
+          assert os.environ.get('ELEVENLABS_API_KEY','').strip(),'LABAPERTO_SECRET_MISSING'
+          headers={'xi-api-key':os.environ['ELEVENLABS_API_KEY'],'Accept':'application/json'}
+          def get(path,params=None):
+              r=requests.get(base+path,headers=headers,params=params,timeout=35,allow_redirects=False)
+              if r.status_code!=200:
+                  try: detail=r.json().get('detail',{})
+                  except Exception:detail={}
+                  status=detail.get('status') if isinstance(detail,dict) else None
+                  safe=status if status in ('missing_permissions','invalid_api_key','unauthorized','voice_not_found','permission_denied') else 'unspecified'
+                  raise RuntimeError('READ_HTTP_'+str(r.status_code)+'_'+safe)
+              return r
+          result={'mode':'READ_ONLY','tts_posts':0,'meta_writes':0,'voice':receipt,'paid_tier_current':None,'history_complete_for_target_date':False,'voice_metadata_category':None,'voice_rights_final':False}
+          try:
+              sub=get('/v1/user/subscription').json()
+              result['current_tier']=sub.get('tier');result['current_character_limit']=sub.get('character_limit')
+              result['paid_tier_current']=sub.get('tier') not in (None,'','free')
+              try:
+                  v=get('/v1/voices/tkjyl8Joo8r3RALgNJDV').json()
+                  result['voice_metadata_category']=v.get('category')
+                  result['voice_is_owner']=v.get('is_owner')
+                  result['voice_id_matches']=v.get('voice_id')=='tkjyl8Joo8r3RALgNJDV'
+                  result['voice_name_matches']='marco' in str(v.get('name','')).casefold() and 'romeo' in str(v.get('name','')).casefold()
+                  result['voice_metadata_present']=bool(v.get('voice_id'))
+              except Exception as e:
+                  result['voice_metadata_blocker']=str(e) if str(e).startswith('READ_HTTP_') else type(e).__name__
+              lower=int(datetime.datetime(2026,11,22,tzinfo=datetime.timezone.utc).timestamp())
+              upper=lower+86400
+              cursor=None
+              for page in range(12):
+                  params={'page_size':100,'voice_id':'tkjyl8Joo8r3RALgNJDV','date_after_unix':lower-1,'date_before_unix':upper,'source':'TTS'}
+                  if cursor:params['start_after_history_item_id']=cursor
+                  obj=get('/v1/history',params).json()
+                  items=obj.get('history',[])
+                  for item in items:
+                      ts=item.get('date_unix')
+                      if type(ts) is not int or not lower<=ts<upper:continue
+                      # Compare exact returned bytes; never retain history text, IDs or PII.
+                      if item.get('voice_id')!='tkjyl8Joo8r3RALgNJDV':continue
+                      if item.get('model_id') not in (None,'eleven_v4'):continue
+                      iid=item.get('history_item_id')
+                      if not isinstance(iid,str) or not iid.isalnum():continue
+                      raw=get('/v1/history/'+iid+'/audio').content
+                      h=hashlib.sha256(raw).hexdigest()
+                      for k,(_,want) in expected.items():
+                          if h==want:
+                              receipt[k]['history_audio_sha_match']=True
+                              receipt[k]['generation_date_verified']=True
+                  dates=[x.get('date_unix') for x in items if type(x.get('date_unix')) is int]
+                  if not obj.get('has_more') or (dates and min(dates)<lower):
+                      result['history_complete_for_target_date']=True;break
+                  if all(x['history_audio_sha_match'] for x in receipt.values()):break
+                  new=obj.get('last_history_item_id')
+                  if not new or new==cursor:break
+                  cursor=new
+          except Exception as e:
+              code=str(e);result['blocker']=code if code.startswith('READ_HTTP_') else type(e).__name__
+          finally:
+              Path('review/receipt.json').write_text(json.dumps(result,indent=2))
+              print('VOICE_RIGHTS_READBACK',json.dumps(result),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PRIORITY_CRITICO_VOICE_RIGHTS_LABAPERTO_RECEIPT
+          path: review/receipt.json
+          retention-days: 30
