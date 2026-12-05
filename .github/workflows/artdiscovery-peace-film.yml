@@ -1,0 +1,164 @@
+name: ArtDiscovery - Il bacio della pace
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-peace-film.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artdiscovery-peace-film
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow numpy imageio-ffmpeg
+      - name: Single-painting emotional short with intentional camera and original score
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p /tmp/peace-work /tmp/peace-out
+          python - <<'PY'
+          import hashlib, json, math, re, subprocess, urllib.request, urllib.parse, io, wave
+          from pathlib import Path
+          import numpy as np
+          import imageio_ffmpeg
+          from PIL import Image,ImageOps,ImageDraw,ImageFont
+          root=Path('/tmp/peace-work');out=Path('/tmp/peace-out')
+          ff=[imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y']
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def fetch(url,host,cap):
+              u=urllib.parse.urlsplit(url)
+              if u.scheme!='https' or u.netloc!=host or u.fragment or u.query: raise ValueError('host')
+              with opener.open(urllib.request.Request(url,headers={'User-Agent':'ArtDiscoveryCinema/1.0'}),timeout=20) as res:
+                  raw=res.read(cap+1)
+              if not 0<len(raw)<=cap: raise ValueError('size')
+              return raw
+          d=json.loads(fetch('https://openaccess-api.clevelandart.org/api/artworks/1971.102','openaccess-api.clevelandart.org',5000000))['data']
+          assert d['accession_number']=='1971.102' and d['title']=='The Kiss of Peace and Justice' and d['type']=='Painting' and d['share_license_status']=='CC0'
+          assert any('Laurent de La Hyre' in a.get('description','') for a in d['creators'])
+          url=d['images']['print']['url'];raw=fetch(url,'openaccess-cdn.clevelandart.org',25000000)
+          Image.MAX_IMAGE_PIXELS=80000000
+          with Image.open(io.BytesIO(raw)) as im:
+              assert im.format=='JPEG' and min(im.size)>=1800 and im.width*im.height<80000000
+              im.verify()
+          im=ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert('RGB');iw,ih=im.size
+          assert 1.25<iw/ih<1.6
+          W,H=1080,1920;fps=24
+          # Each focal region is different, based on the visible composition:
+          # two figures are in the lower left, discarded armor below, sword/scales to their right.
+          # (center x, center y, fraction of original height); smooth one-way motion, no padding.
+          shots=[
+            ('The embrace: immediate intimacy',3.6,(.295,.59,.48),(.295,.60,.48)),
+            ('Weapons at their feet: the cost of conflict',3.2,(.25,.84,.42),(.27,.83,.44)),
+            ('The scales and sword: justice',3.6,(.414,.69,.50),(.405,.65,.53)),
+            ('Return to the human gesture: resolution',5.0,(.31,.68,.69),(.31,.68,.69)),
+            ('Peace beyond the two figures: open the composition',5.0,(.32,.66,.72),(.37,.50,1.0)),
+          ]
+          def rect(pos):
+              cx,cy,hf=pos;h=ih*hf;w=h*9/16
+              x=max(0,min(iw-w,cx*iw-w/2));y=max(0,min(ih-h,cy*ih-h/2))
+              return x,y,x+w,y+h
+          def frame(pos):
+              return im.transform((W,H),Image.Transform.EXTENT,rect(pos),Image.Resampling.BICUBIC)
+          def render(path,shot):
+              role,sec,start,end=shot;n=round(sec*fps)
+              args=ff+['-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-an','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-threads','2',str(path)]
+              p=subprocess.Popen(args,stdin=subprocess.PIPE)
+              try:
+                  hold=frame(start).tobytes() if start==end else None
+                  for i in range(n):
+                      t=i/max(1,n-1);t=t*t*(3-2*t)
+                      pos=tuple(a+(b-a)*t for a,b in zip(start,end))
+                      p.stdin.write(hold if hold else frame(pos).tobytes())
+              finally:
+                  p.stdin.close()
+              if p.wait()!=0: raise RuntimeError('clip render')
+              return n/fps
+          clips=[];dur=[];meta=[]
+          for i,shot in enumerate(shots):
+              p=root/f'clip{i}.mp4';dur.append(render(p,shot));clips.append(p)
+              meta.append(dict(role=shot[0],seconds=dur[-1],start=shot[2],end=shot[3]))
+          # Hard cuts for discovery, gentle dissolve for reconciliation, no repeated transition pattern.
+          fades=[.125,.125,.42,.50];offsets=[0.]
+          for i,dur_i in enumerate(dur[:-1]):offsets.append(offsets[-1]+dur_i-fades[i])
+          total=sum(dur)-sum(fades)
+          # Original non-looping chamber-like score, voiced as a single emotional arc.
+          # Individual note timing/velocity, a short tension passage and a warm resolution.
+          sr=44100;n=int(total*sr);a=np.zeros((n,2),dtype=np.float64)
+          def tone(p,at,vel,duration,pan=0,kind='piano'):
+              start=int(at*sr);N=min(int(duration*sr),n-start)
+              if N<=0:return
+              t=np.arange(N)/sr;f=440*2**((p-69)/12)
+              if kind=='piano':
+                  env=(1-np.exp(-t*95))*np.exp(-t*(1.15+f/3000))
+                  y=(np.sin(2*np.pi*f*t)+.21*np.sin(4*np.pi*f*1.0008*t+.2)+.09*np.sin(6*np.pi*f*1.001*t+.3))*env
+              else:
+                  env=np.minimum(1,t/.65)*np.minimum(1,(duration-t)/.8)
+                  phase=2*np.pi*f*t+.22*np.sin(2*np.pi*4.6*t)
+                  y=(np.sin(phase)+.19*np.sin(2*phase)+.08*np.sin(3*phase))*env
+              a[start:start+N,0]+=vel*y*math.sqrt((1-pan)/2)
+              a[start:start+N,1]+=vel*y*math.sqrt((1+pan)/2)
+          notes=[(67,.06,.17,3.8),(69,.62,.10,3.3),(72,1.55,.14,3.7),(71,2.63,.085,2.8),
+                 (65,3.65,.14,3.6),(64,4.52,.11,3.2),(62,5.48,.10,3.2),
+                 (65,6.83,.13,3.7),(67,7.7,.12,3.2),(69,8.69,.13,3.5),
+                 (72,10.15,.18,4.5),(74,11.3,.13,4.0),(76,12.42,.19,4.8),
+                 (74,14.18,.11,3.8),(72,15.46,.13,4.0),(69,16.9,.09,3.8),(67,18.05,.08,4.0)]
+          for p,t,v,l in notes:tone(p,t,v,l,.13)
+          chords=[(.10,(48,55,60,64),3.7,.058),(3.48,(45,52,57,60),3.4,.064),
+                  (6.6,(43,50,59,62),3.65,.057),(9.9,(48,55,64,67),4.6,.083),
+                  (14.2,(53,60,65,69),3.5,.07),(17.2,(48,55,60,64),4.0,.049)]
+          for at,ch,ds,v in chords:
+              tone(ch[0],at,v*1.4,ds,-.3)
+              for j,p in enumerate(ch[1:]):tone(p,at+.08+j*.12,v,ds,(-.25,.16,.28)[j],'strings' if j==2 else 'piano')
+          wet=a.copy()
+          for delay,g in ((.071,.13),(.143,.10),(.231,.05)):
+              k=int(sr*delay);wet[k:,0]+=a[:-k,1]*g;wet[k:,1]+=a[:-k,0]*g
+          wet*=np.minimum(1,np.arange(n)/(sr*.035))[:,None]*np.minimum(1,np.arange(n)[::-1]/(sr*1.6))[:,None]
+          wet=(wet/max(.01,np.max(np.abs(wet)))*.80*32767).astype('<i2')
+          with wave.open(str(root/'score.wav'),'wb') as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr);w.writeframes(wet.tobytes())
+          cmd=[]
+          for p in clips:cmd+=['-i',str(p)]
+          cmd+=['-i',str(root/'score.wav')]
+          filters=[];prev='0:v'
+          for i in range(1,len(clips)):
+              lab=f'v{i}';filters.append(f'[{prev}][{i}:v]xfade=transition=fade:duration={fades[i-1]}:offset={offsets[i]:.5f}[{lab}]');prev=lab
+          filters.append(f'[{prev}]format=yuv420p[vout]')
+          movie=out/'Il-bacio-della-pace.mp4'
+          subprocess.run(ff+cmd+['-filter_complex_threads','1','-filter_complex',';'.join(filters),'-map','[vout]','-map',f'{len(clips)}:a','-c:v','libx264','-preset','veryfast','-crf','19','-threads','2','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',str(movie)],check=True)
+          # Full decode, technical QC and actual video frames rather than storyboard alone.
+          qc=subprocess.run([ff[0],'-hide_banner','-i',str(movie),'-map','0:v:0','-map','0:a:0','-f','null','-'],capture_output=True,text=True,check=True)
+          m=re.search(r'Duration: (\d+):(\d+):(\d+(?:\.\d+)?)',qc.stderr)
+          assert m and '1080x1920' in qc.stderr and 'Audio: aac' in qc.stderr
+          duration=int(m[1])*3600+int(m[2])*60+float(m[3]);assert 18<=duration<=23 and movie.stat().st_size>100000
+          sheet=Image.new('RGB',(5*216,384),(0,0,0))
+          for i,at in enumerate(offsets):
+              p=root/f'qc{i}.jpg'
+              subprocess.run(ff+['-ss',str(at+min(1.3,dur[i]*.5)),'-i',str(movie),'-frames:v','1','-vf','scale=216:384',str(p)],check=True)
+              sheet.paste(Image.open(p),(i*216,0))
+          sheet.save(out/'controllo-visivo.jpg',quality=95)
+          cover=frame((.31,.68,.69)).convert('RGBA')
+          layer=Image.new('RGBA',cover.size);draw=ImageDraw.Draw(layer)
+          for y in range(1360,H):draw.line((0,y,W,y),fill=(14,16,14,int(200*(y-1360)/(H-1360))))
+          cover=Image.alpha_composite(cover,layer);draw=ImageDraw.Draw(cover)
+          fp='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          draw.text((540,1575),'IL BACIO',font=ImageFont.truetype(fp,72),anchor='mm',fill='#f8eedc')
+          draw.text((540,1665),'della pace',font=ImageFont.truetype(fp,72),anchor='mm',fill='#f8eedc')
+          cover.convert('RGB').save(out/'copertina.jpg',quality=96)
+          (out/'descrizione-social.txt').write_text('Quando la pace incontra la giustizia. Un abbraccio, le armi della guerra abbandonate e la speranza di un mondo riconciliato. Laurent de La Hyre ha racchiuso tutto questo in un dipinto del 1654.\n\nThe Kiss of Peace and Justice — Cleveland Museum of Art, 1971.102, Open Access CC0. Regia e musica strumentale originale.\n\n#Arte #Pittura #Bellezza #Pace #ArtHistory #VisioneVideo',encoding='utf-8')
+          receipt=dict(title='Il bacio della pace',source='https://www.clevelandart.org/art/1971.102',work='The Kiss of Peace and Justice',artist='Laurent de La Hyre',year=1654,rights='CMA CC0',image_url=url,image_pixels=[iw,ih],image_sha256=hashlib.sha256(raw).hexdigest(),duration=duration,bytes=movie.stat().st_size,sha256=hashlib.sha256(movie.read_bytes()).hexdigest(),scenes=meta,technical_decode='PASS',editorial_review='PENDING',audio='original instrumental stereo, not an auditioned performance',published=False)
+          (out/'credits.json').write_text(json.dumps(receipt,indent=2,ensure_ascii=False))
+          print('PEACE_FILM_VERIFIED',json.dumps(receipt),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artdiscovery-peace-film
+          path: /tmp/peace-out/
+          retention-days: 1
+          if-no-files-found: error
