@@ -1,0 +1,241 @@
+name: ArtDiscovery - verified 510 image gallery preview
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-childhood-gallery-preview.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artdiscovery-gallery-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: artdiscovery-childhood-collection
+          run-id: 47557014025
+          github-token: ${{ github.token }}
+          path: /tmp/gallery-input/general
+      - uses: actions/download-artifact@v4
+        with:
+          name: academic-museum-collection
+          run-id: 47558700912
+          github-token: ${{ github.token }}
+          path: /tmp/gallery-input/museum
+      - uses: actions/download-artifact@v4
+        with:
+          name: smk-childhood-collection
+          run-id: 47560644307
+          github-token: ${{ github.token }}
+          path: /tmp/gallery-input/smk
+      - uses: actions/download-artifact@v4
+        with:
+          name: rijks-childhood-collection
+          run-id: 47561006505
+          github-token: ${{ github.token }}
+          path: /tmp/gallery-input/rijks
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki-childhood-collection
+          run-id: 47561754586
+          github-token: ${{ github.token }}
+          path: /tmp/gallery-input/wiki
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki-childhood-expansion
+          run-id: 47562307233
+          github-token: ${{ github.token }}
+          path: /tmp/gallery-input/wiki2
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki-childhood-expansion-32
+          run-id: 47562843634
+          github-token: ${{ github.token }}
+          path: /tmp/gallery-input/wiki3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow requests
+      - name: Verify retained JPEGs and stage only the approved gallery preview
+        env:
+          CF_PREVIEW_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: 'f2d42f60b79600cec7a84a2238ddc509'
+        run: |
+          mkdir -p /tmp/gallery-receipt
+          python - <<'PY'
+          import json,hashlib,base64,io,re,html,gzip,os,subprocess
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from email.parser import BytesParser
+          from email.policy import default
+          from PIL import Image,ImageOps
+          import requests
+          root=Path('/tmp/gallery-input')
+          receipt=Path('/tmp/gallery-receipt')
+          sources={'general':292,'museum':8,'smk':90,'rijks':14,'wiki':44,'wiki2':29,'wiki3':34}
+          allowed_hosts={'api.nga.gov','www.artic.edu','images.metmuseum.org','openaccess-cdn.clevelandart.org','art.thewalters.org','api.smk.dk','iip-thumb.smk.dk','iiif.micr.io','upload.wikimedia.org'}
+          rows=[];seen=set();ids=set();counts={}
+          Image.MAX_IMAGE_PIXELS=25000000
+          for batch,count in sources.items():
+              d=root/batch
+              records=json.loads((d/'report.json').read_text())['records']
+              n=0
+              for r in records:
+                  name=r.get('preview_file')
+                  if not name:continue
+                  assert Path(name).name==name
+                  p=d/'images'/name
+                  if not p.is_file():continue
+                  raw=p.read_bytes()
+                  sha=hashlib.sha256(raw).hexdigest()
+                  assert sha==(r.get('preview_sha256') or r['sha256'])
+                  with Image.open(io.BytesIO(raw)) as im:
+                      assert im.format=='JPEG';im.verify()
+                  n+=1
+                  if r['id']=='commons:18762969':continue
+                  assert sha not in seen and r['id'] not in ids
+                  assert urlsplit(r['image_url']).scheme=='https' and urlsplit(r['image_url']).netloc in allowed_hosts
+                  assert urlsplit(r['source_url']).scheme=='https' and not urlsplit(r['source_url']).username
+                  rights=r.get('rights_evidence') or r.get('rights')
+                  assert rights
+                  seen.add(sha);ids.add(r['id'])
+                  rows.append(dict(id=r['id'],sha=sha,title=r['title'],artist=r.get('artist') or '',source=r.get('source') or r['id'].split(':')[0].upper(),source_url=r['source_url'],image_url=r['image_url'],rights=str(rights),file=str(p),batch=batch))
+              assert n==count,(batch,n,count)
+              counts[batch]=n
+          assert len(rows)==510 and len(seen)==510 and 'walters:13895' in ids
+          print('GALLERY_INPUT_VERIFIED',json.dumps({'images':len(rows),'batches':counts,'excluded_work_duplicates':1,'unique_file_sha256':len(seen)}),flush=True)
+          (receipt/'manifest.json').write_text(json.dumps([{k:v for k,v in r.items() if k!='file'} for r in rows],ensure_ascii=False,indent=2))
+          token=os.environ.get('CF_PREVIEW_TOKEN','').strip()
+          assert token,'Existing Cloudflare token not available; no upload attempted'
+          account=os.environ['CF_ACCOUNT_ID']
+          assert re.fullmatch(r'[a-f0-9]{32}',account)
+          api='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/video-library-studio'
+          session=requests.Session()
+          session.headers.update({'Authorization':'Bearer '+token,'User-Agent':'ArtDiscoveryGalleryPreview/1.0'})
+          def call(path):
+              res=session.get(api+path,timeout=35,allow_redirects=False)
+              if res.status_code!=200:raise RuntimeError('Cloudflare read '+path+' HTTP '+str(res.status_code))
+              return res
+          def result(path):
+              d=call(path).json();assert d['success'];return d['result']
+          base='4fe255c2-ea7c-4cd0-be59-616f1a46d823'
+          expected_deploy='e2f780ba-1e29-49f7-aea4-1f6ad5471621'
+          versions=result('/versions')['items']
+          assert versions[0]['id']==base,'Preview changed concurrently; no upload'
+          old=result('/versions/'+base)
+          current=result('/deployments')['deployments'][0]
+          assert current['id']==expected_deploy and current['versions']==[{'version_id':'b783a75d-bf65-45ad-9a5a-0f05abe3eda7','percentage':100}]
+          resources=old['resources'];bind=resources['bindings']
+          assert {b['name']:b['type'] for b in bind}=={'ADMIN_KEY_SHA256':'secret_text','PHOTOS':'r2_bucket','VIDEOS':'r2_bucket'}
+          assert {b['name']:b['bucket_name'] for b in bind if b['type']=='r2_bucket'}=={'PHOTOS':'artvision-studio-private','VIDEOS':'video-library-studio'}
+          response=call('/content/v2')
+          ctype=response.headers.get('Content-Type','')
+          if 'boundary=' not in ctype:
+              first=response.content.split(b'\r\n',1)[0].decode('ascii')
+              assert first.startswith('--')
+              ctype='multipart/form-data; boundary='+first[2:]
+          parts=BytesParser(policy=default).parsebytes(b'Content-Type: '+ctype.encode()+b'\r\nMIME-Version: 1.0\r\n\r\n'+response.content)
+          mods={part.get_filename():part.get_payload(decode=True) for part in parts.iter_parts() if part.get_filename()}
+          modname='artdiscovery-gallery-preview.mjs'
+          assert set(mods)=={'worker.js','studio-api.mjs','workspace-api.mjs','photo-gallery-v1.mjs','photo-editorial-v1.mjs',modname}
+          original=mods[modname].decode()
+          assert original.startswith('const HTML=')
+          prefix='const HTML='
+          split=original.index(';\nconst CLIENT=')
+          oldhtml=json.loads(original[len(prefix):split])
+          clientstart=split+len(';\nconst CLIENT=')
+          clientend=original.index(';\nconst HOST=',clientstart)
+          oldclient=json.loads(original[clientstart:clientend])
+          tail=original[clientend+2:]
+          assert oldhtml.count('<article ')==206
+          assert 'photo-studio-review-preview-video-library-studio.600led.workers.dev' in tail
+          assert 'if(u.hostname!==HOST)' in tail
+          template=oldhtml[oldhtml.index('<article '):oldhtml.index('</article>')+len('</article>')]
+          controls=re.search(r'<div class="controls">.*?</div>',template,re.S).group()
+          def esc(s):return html.escape(str(s),quote=True)
+          header,rest=oldhtml.split('<main>',1)
+          footer=rest[rest.rindex('</main>'):]
+          header=header.replace('<body>','<body data-collection="infanzia-510">').replace('<h1>Foto da Internet</h1>','<h1>Infanzia · 510 opere da valutare</h1>')
+          nav='<a href="/foto-internet?raccolta=precedente">Archivio precedente · 206</a>'
+          header=header.replace('</nav>',nav+'</nav>',1)
+          header=re.sub(r'<p class="notice">.*?</p>','<p class="notice">510 JPEG verificati, un doppione di opera escluso. Miniature reali incorporate nella galleria; ingrandimento dalla fonte originale, con miniatura di riserva. Raccolta preliminare: non tutte le opere sono ancora approvate per soggetto o stile. Valutazioni locali, esportabili in JSON.</p>',header,count=1,flags=re.S)
+          options='<option value="">Tutte</option>'+''.join('<option value="'+esc(s)+'">'+esc(s)+'</option>' for s in sorted({r['source'] for r in rows}))
+          header=re.sub(r'(<select id="source">).*?(</select>)',lambda m:m[1]+options+m[2],header,count=1,flags=re.S)
+          header=re.sub(r'(<select id="tag">).*?(</select>)',lambda m:m[1]+'<option value="">Tutti</option><option value="infanzia-candidati">Infanzia — candidati</option>'+m[2],header,count=1,flags=re.S)
+          header=header.replace('206 opere</p>','510 opere</p>')
+          # Keep the older review page and local storage key; make the new collection default.
+          oldhtml=oldhtml.replace('</nav>','<a href="/foto-internet">Nuova raccolta · 510</a></nav>',1)
+          # Fullscreen loads original URL, with local preview as fallback; original museum page link remains.
+          client=oldclient.replace("key='artdiscovery-review-47214018231'","key=document.body.dataset.collection?'artdiscovery-review-infanzia-510':'artdiscovery-review-47214018231'")
+          target="$('large').src=im.src;$('large').alt=im.alt;$('caption').textContent=im.alt;$('origin').href=im.src;"
+          assert target in client
+          client=client.replace(target,"const large=$('large');large.onerror=()=>{large.onerror=null;large.src=im.src};large.src=c.dataset.full||im.src;large.alt=im.alt;$('caption').textContent=im.alt;$('origin').href=c.querySelector('.body a')?.href||im.src;")
+          client=client.replace('run:47214018231,publication_authorized:false','collection:document.body.dataset.collection||"precedente",run:47214018231,publication_authorized:false')
+          assert 'if(u.pathname==="/foto-internet")return new Response(HTML,' in tail
+          tail=tail.replace('if(u.pathname==="/foto-internet")return new Response(HTML,','if(u.pathname==="/foto-internet")return new Response(u.searchParams.get("raccolta")==="precedente"?HTML:CHILDHOOD,')
+          tail=tail.replace('img-src https://images.metmuseum.org https://upload.wikimedia.org https://openaccess-cdn.clevelandart.org https://iip-thumb.smk.dk https://api.smk.dk;', 'img-src data: '+' '.join('https://'+s for s in sorted(allowed_hosts))+';')
+          assert 'img-src data:' in tail
+          # Actual retained JPEG thumbnails; cap whole Worker compressed bundle without using R2.
+          def make_gallery(size,quality):
+              cards=[]
+              for r in rows:
+                  with Image.open(r['file']) as im:
+                      im=ImageOps.exif_transpose(im).convert('RGB');im.thumbnail((size,size),Image.Resampling.LANCZOS)
+                      buf=io.BytesIO();im.save(buf,format='JPEG',quality=quality,optimize=True)
+                  thumb='data:image/jpeg;base64,'+base64.b64encode(buf.getvalue()).decode()
+                  cards.append('<article data-id="'+esc(r['id'])+'" data-sha="'+r['sha']+'" data-source="'+esc(r['source'])+'" data-tags="infanzia-candidati" data-full="'+esc(r['image_url'])+'"><button class="photo" type="button" aria-label="Ingrandisci: '+esc(r['title'])+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+thumb+'" alt="'+esc(r['title'])+'"><span class="fallback" hidden>Miniatura non disponibile. Apri la fonte.</span></button><div class="body"><h2>'+esc(r['title'])+'</h2><p>'+esc(r['artist'])+'</p><small>'+esc(r['source'])+' · '+esc(r['rights'])+'</small><div class="tags">Da valutare</div>'+controls+'<a href="'+esc(r['source_url'])+'" target="_blank" rel="noopener noreferrer">Fonte originale ↗</a></div></article>')
+              return header+'<main>'+''.join(cards)+footer
+          for size,quality in [(220,72),(192,66),(160,62),(128,58)]:
+              gallery=make_gallery(size,quality)
+              assert gallery.count('<article ')==510 and gallery.count('data:image/jpeg;base64,')==510
+              code='const HTML='+json.dumps(oldhtml,ensure_ascii=False)+';\nconst CHILDHOOD='+json.dumps(gallery,ensure_ascii=False)+';\nconst CLIENT='+json.dumps(client,ensure_ascii=False)+';\n'+tail
+              mods[modname]=code.encode()
+              compressed=len(gzip.compress(b''.join(mods.values())))
+              if compressed<=2600000:break
+          assert compressed<=2600000
+          (receipt/'gallery-preview.mjs').write_bytes(mods[modname])
+          (receipt/'preview-info.json').write_text(json.dumps({'images':510,'thumbnail_max_px':size,'compressed_bundle_bytes':compressed,'base':base,'deployment':expected_deploy},indent=2))
+          subprocess.run(['node','--check',str(receipt/'gallery-preview.mjs')],check=True)
+          print('GALLERY_BUILD_OK',json.dumps({'images':510,'thumbnail_px':size,'compressed_bundle_bytes':compressed,'module_count':len(mods)}),flush=True)
+          # Recheck concurrent edits immediately before the single version upload. No production deployment call.
+          assert result('/versions')['items'][0]['id']==base
+          assert result('/deployments')['deployments'][0]['id']==expected_deploy
+          runtime=resources['script_runtime']
+          metadata={'main_module':'worker.js','bindings':[{'type':'inherit','name':b['name']} for b in bind],'compatibility_date':runtime['compatibility_date'],'compatibility_flags':runtime.get('compatibility_flags',[]),'usage_model':runtime.get('usage_model','standard'),'annotations':{'workers/alias':'photo-studio-review-preview','workers/message':'Owner requested 510 verified childhood gallery thumbnails; preview only; production and storage untouched'}}
+          files={'metadata':(None,json.dumps(metadata),'application/json')}
+          files.update({name:(name,data,'application/javascript+module') for name,data in mods.items()})
+          response=session.post(api+'/versions',files=files,timeout=90,allow_redirects=False)
+          if response.status_code not in (200,201):
+              print('GALLERY_VERSION_UPLOAD_HOLD',response.status_code,flush=True)
+              raise RuntimeError('Version upload HTTP '+str(response.status_code))
+          result_new=response.json();assert result_new['success']
+          vid=result_new['result']['id']
+          detail=result('/versions/'+vid)
+          assert detail['annotations']['workers/alias']=='photo-studio-review-preview'
+          assert {b['name']:b['type'] for b in detail['resources']['bindings']}=={b['name']:b['type'] for b in bind}
+          assert result('/deployments')['deployments'][0]['id']==expected_deploy
+          print('GALLERY_PREVIEW_VERSION',json.dumps({'id':vid,'number':detail['number'],'production_unchanged':True}),flush=True)
+          (receipt/'version.json').write_text(json.dumps({'id':vid,'number':detail['number'],'production_unchanged':True}))
+          url='https://photo-studio-review-preview-video-library-studio.600led.workers.dev/foto-internet'
+          res=requests.get(url,timeout=35,allow_redirects=False)
+          assert res.status_code==200 and res.text.count('<article ')==510 and res.text.count('data:image/jpeg;base64,')==510
+          assert 'img-src data:' in res.headers.get('Content-Security-Policy','')
+          oldpage=requests.get(url+'?raccolta=precedente',timeout=25,allow_redirects=False)
+          assert oldpage.status_code==200 and oldpage.text.count('<article ')==206
+          js=requests.get('https://photo-studio-review-preview-video-library-studio.600led.workers.dev/assets/artdiscovery-gallery-preview.js',timeout=25)
+          assert js.status_code==200 and 'artdiscovery-review-infanzia-510' in js.text
+          (receipt/'browser-client.js').write_text(js.text)
+          subprocess.run(['node','--check',str(receipt/'browser-client.js')],check=True)
+          print('GALLERY_HTTP_VERIFIED',json.dumps({'url':url,'actual_thumbnails':510,'previous_references':206,'production_unchanged':True}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artdiscovery-gallery-510-receipt
+          path: /tmp/gallery-receipt/
+          retention-days: 7
+          if-no-files-found: warn
