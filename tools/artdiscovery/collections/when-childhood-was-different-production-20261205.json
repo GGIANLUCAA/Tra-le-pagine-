@@ -1,0 +1,119 @@
+{
+  "schema": "artmotion_montage_editorial_plan_v1",
+  "title": "When Childhood Was Different",
+  "date": "2026-12-05",
+  "owner_production_requested": true,
+  "publication_authorized": false,
+  "status": "HOLD_ORIGINAL_SOURCE_PACK_AND_PROVIDER_PREFLIGHT",
+  "duration_seconds": 48,
+  "format": {
+    "aspect_ratio": "9:16",
+    "native_preferred": "720x1280",
+    "fps": 24,
+    "voice": false
+  },
+  "source_queue": "tools/artdiscovery/collections/owner-approved-infanzia-20261205.json",
+  "notes": "Owner approved harmonious composition, no heavy zoom or extreme closeups, stable backgrounds and visually coherent cuts. No claim of rendered footage. Do not mix with other productions or start new recurring runner.",
+  "shots": [
+    {
+      "start": 0,
+      "end": 5,
+      "id": "commons:128298986",
+      "title": "The Little Schoolgirl",
+      "artist": "William-Adolphe Bouguereau",
+      "source": "https://commons.wikimedia.org/wiki/File:Bouguereau_La_petite_%C3%A9coli%C3%A8re_1879.jpg",
+      "prompt": "A quiet, lifelike awakening in the original seated composition. The girl gently raises her eyes with a subtle natural breath; her hands rest unchanged on the book. Stable stone interior, authentic oil painting texture and soft light. Still camera.",
+      "transition": "Cut on eye line and stable posture, match facial scale."
+    },
+    {
+      "start": 5,
+      "end": 10,
+      "id": "smk:1170015495_object",
+      "title": "Elise Købke",
+      "artist": "Constantin Hansen",
+      "source": "https://api.smk.dk/api/v1/art?object_number=KMS3388",
+      "prompt": "The seated girl breathes quietly, blinks naturally and shifts her gaze a little. The cup and saucer remain exactly in place, her grip stays unchanged. Quiet original background and painterly texture. Stable camera.",
+      "transition": "Match neutral background and soft light; avoid morph."
+    },
+    {
+      "start": 10,
+      "end": 16,
+      "id": "commons:1134915",
+      "title": "Girl Braiding Her Hair",
+      "artist": "Albert Anker",
+      "source": "https://commons.wikimedia.org/wiki/File:M%C3%A4dchen_die_Haare_flechtend_1887.jpg",
+      "prompt": "Gentle natural concentration, a slight tilt of the head, the long braid settling softly. Hands retain their original believable grip, subtle cloth motion. Preserve the warm interior and composition, stable camera.",
+      "transition": "Cut on similar downward glance; match light direction without flipping."
+    },
+    {
+      "start": 16,
+      "end": 21,
+      "id": "walters:15465",
+      "title": "The Little Dressmaker",
+      "artist": "Pierre-Édouard Frère",
+      "source": "https://purl.thewalters.org/art/37.24",
+      "prompt": "A quiet focused girl at her sewing, a subtle shift of shoulders and head as she looks down. The fabric rests naturally and the hands keep their grip. Warm original room, unchanged chair and objects, painterly lighting.",
+      "transition": "Cut on downward gaze; quiet cadence before outdoor release."
+    },
+    {
+      "start": 21,
+      "end": 27,
+      "id": "commons:60583289",
+      "title": "Raspberry Girl",
+      "artist": "William-Adolphe Bouguereau",
+      "source": "https://commons.wikimedia.org/wiki/File:Lesmures_W-A_Bouguereau.png",
+      "prompt": "A girl in a peaceful outdoor setting glances toward the light, foliage and skirt respond gently to a light breeze. Her basket and fruit remain stable. Faithful original painting, warm light and stable camera.",
+      "transition": "Match warm earth palette, open atmosphere with music."
+    },
+    {
+      "start": 27,
+      "end": 33,
+      "id": "nga:52245",
+      "title": "Children Playing in a Park",
+      "artist": "Hugues Merle",
+      "source": "https://www.nga.gov/artworks/52245",
+      "prompt": "Children share a small joyful coordinated sway in their original circle, a gentle step and responsive glances. Their positions and joined hands remain coherent, dresses follow natural movement. Preserve the original park and all figures, wide stable composition.",
+      "transition": "Cut at completion of a gesture, music crest; do not generate full rotating circle."
+    },
+    {
+      "start": 33,
+      "end": 39,
+      "id": "commons:164201086",
+      "title": "Charity for My Sister",
+      "artist": "Pierre Auguste Cot",
+      "source": "https://commons.wikimedia.org/wiki/File:Pierre_Auguste_Cot_(1837-1883)_-_Charity_for_My_Sister_-_OP661_-_Wolverhampton_Art_Gallery.jpg",
+      "prompt": "Two figures share a quiet moment of protective affection. A small natural head inclination and attentive glance, stable hands and fabric, no new gestures or objects. Original architecture and painterly lighting remain stable.",
+      "transition": "Reduce energy and musical intensity, match intimate grouping."
+    },
+    {
+      "start": 39,
+      "end": 48,
+      "id": "commons:964118",
+      "title": "The Little Knitters",
+      "artist": "Albert Anker",
+      "source": "https://commons.wikimedia.org/wiki/File:Albert_Anker_Die_kleinen_Strickerinnen.jpg",
+      "prompt": "Two children share a tender quiet moment. The older child gently tilts her head toward the younger child, who responds with a small glance. The knitting and hands remain coherent and held naturally. Preserve the original interior and painterly warmth. Stable medium composition.",
+      "transition": "Close on coherent full composition; hold naturally for musical resolution, no reverse playback."
+    }
+  ],
+  "editing": {
+    "framing": "No aggressive zoom, preferably fixed; only optional subtle <=3% camera motion, no crop of faces/hands, preserve full original in dossier. For horizontal paintings preserve all figures; use consistent restrained matte or verified painterly extension outside original only when needed; no fabricated subjects.",
+    "color": "Match perceived brightness and warm neutral atmosphere with mild exposure/white balance, no recoloring originals, no mirrored paintings.",
+    "transitions": "Motivated cuts on gesture and musical phrase, very short dissolves only when they do not create double faces, no black gaps, no flashy effects.",
+    "titles": "English opening question 0.8–4.2s What did childhood look like 150 years ago? only if unobstructed; middle text optional; final 44–48s Some memories never fade. preserve 12% margins and safe lower text region when unoccupied; no forced overlap.",
+    "music": "Single instrumental piano/string piece with gentle crescendo and resolved tail; license and actual audio must be checked before release.",
+    "budget": "Existing prepaid Vidu API only, verify actual balance and quote first, nominal 8x16=128 credits for eight 5s first takes only if pricing still applies. No topup, duplicate POST or new spend. Extend timing with stable authentic holds when needed, no fabricated motion or reverse."
+  },
+  "gates": [
+    "Acquire full authentic source bytes from recorded sources; verify dimensions SHA256 provenance and reproduction rights. Gallery thumbnails not production input.",
+    "Check existing video/clip ledger for duplicate or unresolved jobs, use existing single-producer lock and cadence.",
+    "Generate one representative scene first, review full playback and close temporal details before scaling. No automatic retries of failed paid scenes.",
+    "Frame 0/1/3/5/7 and every cut, no drifting background, disappearing objects or fused fingers. All faces and subjects retained.",
+    "Verify final H264/AAC MP4 decode, duration, audio, mobile safe zones, cover, source credits, SHA256 and real playback/download. No public post."
+  ],
+  "blockers": [
+    "Container network DNS failure; originals not recovered here.",
+    "Existing bank requires source pack manifest, verified original hash and crop, not yet available for these eight works.",
+    "No provider task submitted in this turn. No render or cost claimed."
+  ]
+}
