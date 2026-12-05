@@ -35,6 +35,16 @@ class CaptionTransport:
         validate_bundle(root,m,duration_ms)
         if not isinstance(observed_locales,list) or len(observed_locales)!=len(set(observed_locales)) or not set(observed_locales)<=set(LOCALES):
             raise Hold("CAPTION_INVENTORY_HOLD")
+        # Reconcile the entire inventory before the first write. Italian is
+        # deliberately uploaded last, but a pre-existing unowned Italian
+        # track must stop the batch before any translation is uploaded.
+        self._private(vid,m,receipt)
+        for loc in LOCALES:
+            acknowledged=self.journal.acknowledged(vid,loc,m["subtitle_sha256"][loc])
+            if loc in observed_locales and acknowledged is not True:
+                raise Hold("CAPTION_EXISTING_UNRECONCILED")
+            if loc not in observed_locales and acknowledged is True:
+                raise Hold("CAPTION_READBACK_MISSING")
         # Translations first; Italian last so later 'none' writes cannot
         # reset the default. Existing tracks remain subject to journal checks.
         for loc in tuple(x for x in LOCALES if x!="it_IT")+("it_IT",):
