@@ -4,7 +4,7 @@
   "date": "2026-12-05",
   "owner_production_requested": false,
   "publication_authorized": false,
-  "status": "CINEMA_V1_LOCAL_RENDER_TECH_PASS_PRIVATE_REVIEW",
+  "status": "CINEMA_V2_LOCAL_RENDER_TECH_PASS_PRIVATE_REVIEW",
   "duration_seconds": 48,
   "format": {
     "aspect_ratio": "9:16",
@@ -112,54 +112,133 @@
     "Verify final H264/AAC MP4 decode, duration, audio, mobile safe zones, cover, source credits, SHA256 and real playback/download. No public post."
   ],
   "blockers": [
-    "Container network DNS failure; originals not recovered here.",
-    "Existing bank requires source pack manifest, verified original hash and crop, not yet available for these eight works.",
-    "No provider task submitted in this turn. No render or cost claimed."
+    "Full playback listening and publication rights review pending; no publication authorized"
   ],
   "animation_authorized_now": false,
   "superseded_for_current_version": true,
   "current_version": {
     "format": "Cinema / Solo Visione",
-    "motion": "none; static authentic paintings, cuts on music; no Vidu, no animation, no zoom",
-    "duration_seconds": 36,
-    "source_run": 47571548860,
-    "source_artifact": 15954557131,
-    "verified_source_count": 5,
+    "version": "V2",
+    "duration_seconds": 48,
+    "scene_count": 8,
+    "motion": "none; static authentic paintings, no animation, no zoom",
+    "source_runs": [
+      47571548860,
+      47573249532
+    ],
+    "source_artifacts": [
+      15954557131,
+      15955610069
+    ],
     "sequence": [
       {
         "id": "commons:128298986",
-        "seconds": 6
+        "title": "The Little Schoolgirl",
+        "start": 0,
+        "end": 5
       },
       {
         "id": "smk:1170015495_object",
-        "seconds": 6
-      },
-      {
-        "id": "walters:15465",
-        "seconds": 6
-      },
-      {
-        "id": "nga:52245",
-        "seconds": 9
+        "title": "Elise Købke",
+        "start": 5,
+        "end": 10
       },
       {
         "id": "commons:1134915",
-        "seconds": 9
+        "title": "Girl Braiding Her Hair",
+        "start": 10,
+        "end": 16
+      },
+      {
+        "id": "walters:15465",
+        "title": "The Little Dressmaker",
+        "start": 16,
+        "end": 21
+      },
+      {
+        "id": "commons:60583289",
+        "title": "Raspberry Girl",
+        "start": 21,
+        "end": 27
+      },
+      {
+        "id": "nga:52245",
+        "title": "Children Playing in a Park",
+        "start": 27,
+        "end": 33
+      },
+      {
+        "id": "commons:164201086",
+        "title": "Charity for My Sister",
+        "start": 33,
+        "end": 39
+      },
+      {
+        "id": "commons:964118",
+        "title": "The Little Knitters",
+        "start": 39,
+        "end": 48
       }
     ],
-    "omitted_for_source_failure": [
-      "commons:60583289",
-      "commons:164201086",
-      "commons:964118"
-    ],
-    "audio": "original instrumental arrangement rendered locally",
-    "loudness_lufs": -16.5,
-    "true_peak_db": -1.5,
-    "sha256": "587800c49d6754f8102eee4ce9efc6c7251be17f6fca8419f2d69c45612677ef",
+    "resolution": "720x1280",
+    "fps": 24,
+    "frames": 1152,
     "technical_decode": "PASS",
-    "file": "When_Childhood_Was_Different_Cinema_V1.mp4",
-    "storage": "ChatGPT local delivery only; not uploaded to site or repository",
-    "publication": "HOLD; no publication; final rights and playback review pending",
-    "future_animation": "Only on a new explicit owner request"
-  }
+    "cut_boundary_qa": "PASS, first and last frame of each interval compared to prepared images",
+    "visual_review": "Eight-frame storyboard inspected; full listening not certified",
+    "audio": "Original instrumental score; -16.6 LUFS, -1.9 dBFS true peak",
+    "sha256": "8a74dfb18f95fefec5290b6a4a4a684acbf3c31c132774f623fb0cbde8ce7a30",
+    "file": "When_Childhood_Was_Different_Cinema_V2_48s.mp4",
+    "storage": "ChatGPT delivery only, not site or repository",
+    "publication": "HOLD; reproduction rights and final listening review pending",
+    "future_animation": "Only on new owner request"
+  },
+  "previous_versions": [
+    {
+      "format": "Cinema / Solo Visione",
+      "motion": "none; static authentic paintings, cuts on music; no Vidu, no animation, no zoom",
+      "duration_seconds": 36,
+      "source_run": 47571548860,
+      "source_artifact": 15954557131,
+      "verified_source_count": 5,
+      "sequence": [
+        {
+          "id": "commons:128298986",
+          "seconds": 6
+        },
+        {
+          "id": "smk:1170015495_object",
+          "seconds": 6
+        },
+        {
+          "id": "walters:15465",
+          "seconds": 6
+        },
+        {
+          "id": "nga:52245",
+          "seconds": 9
+        },
+        {
+          "id": "commons:1134915",
+          "seconds": 9
+        }
+      ],
+      "omitted_for_source_failure": [
+        "commons:60583289",
+        "commons:164201086",
+        "commons:964118"
+      ],
+      "audio": "original instrumental arrangement rendered locally",
+      "loudness_lufs": -16.5,
+      "true_peak_db": -1.5,
+      "sha256": "587800c49d6754f8102eee4ce9efc6c7251be17f6fca8419f2d69c45612677ef",
+      "technical_decode": "PASS",
+      "file": "When_Childhood_Was_Different_Cinema_V1.mp4",
+      "storage": "ChatGPT local delivery only; not uploaded to site or repository",
+      "publication": "HOLD; no publication; final rights and playback review pending",
+      "future_animation": "Only on a new explicit owner request",
+      "owner_feedback": "Bella, non scartiamola. Owner explicitly requested separate 48-second version.",
+      "preserve": true
+    }
+  ]
 }
