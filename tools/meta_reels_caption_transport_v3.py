@@ -48,8 +48,10 @@ class CaptionTransport:
             try:
                 response=self.http.post(self.base+vid+"/captions",
                     headers={"Authorization":"Bearer "+self._token},
-                    data={"default_locale":"it_IT"},
-                    files={"captions_file":("reel."+loc+".srt",raw,"application/x-subrip")},
+                    # Native Meta success 47506916881 and 47513448866: plain SRT
+                    # multipart with explicit locale; x-subrip failed HTTP 400.
+                    data={"default_locale":"it_IT" if loc=="it_IT" else "none"},
+                    files={"captions_file":("reel."+loc+".srt",raw,"text/plain")},
                     timeout=40,allow_redirects=False)
                 result=response.json()
             except Exception:raise Hold("CAPTION_WRITE_UNCERTAIN") from None
