@@ -295,8 +295,8 @@ jobs:
           assert result['selected']>=10, 'Not enough verified metadata matches'
           assert all(not x['download_allowed'] and x['rights_evidence'] is None for x in result['records'])
           from nga_asset_probe import probe, diverse_sample
-          batch=diverse_sample(result['records'],limit=12,exclude=['nga:12147','nga:46474','nga:177670'])
-          assets=probe(batch,max_items=12,max_bytes=60_000_000)
+          batch=diverse_sample(result['records'],limit=24,exclude=["nga:12147","nga:46474","nga:177670","nga:161648","nga:52622","nga:53130","nga:526","nga:61395","nga:41674","nga:364","nga:52445","nga:43446","nga:45859","nga:43445","nga:50627"])
+          assets=probe(batch,max_items=24,max_bytes=60_000_000)
           print('NGA_ASSET_PROBE',json.dumps(assets,ensure_ascii=False))
           assert assets['distinct']>0, 'No verified NGA image bytes'
           PY
