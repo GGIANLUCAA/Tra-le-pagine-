@@ -523,18 +523,23 @@ def write_preview(row, image, directory, source_digest):
                preview_bytes=path.stat().st_size)
 
 
-def run_analysis(catalog,vision,budget,preview_dir=None):
+def run_analysis(catalog,vision,budget,preview_dir=None,*,exclude_sampled=()):
     from PIL import Image,ImageOps
     Image.MAX_IMAGE_PIXELS=25_000_000
     rows=catalog.all()
     seen=[(r["id"],int(r["ahash"],16),r["ratio"]) for r in rows
           if r.get("analysis_status")=="VISUAL_V2_UNCALIBRATED" and "ahash" in r]
     stats = {"image_attempts": 0, "bytes_downloaded": 0, "new_visual": 0, "previews_recovered": 0}
+    excluded=set(exclude_sampled)
+    stats["historical_samples_skipped"]=0
     exact = {r["sha256"]: r["id"] for r in rows
              if r.get("analysis_status") == "VISUAL_V2_UNCALIBRATED" and "sha256" in r}
     blocked_hosts = set()
     host_failures = defaultdict(int)
     for row in balanced(sorted(rows,key=lambda r:(r.get("analysis_attempts",0),r["id"]))):
+        if row["id"] in excluded and row.get("analysis_status") != "VISUAL_V2_UNCALIBRATED":
+            stats["historical_samples_skipped"] += 1
+            continue
         if not row.get("download_allowed"):
             if row.get("analysis_status")!="REFERENCE_ONLY":
                 row["analysis_status"]="REFERENCE_ONLY"; catalog.put(row)
@@ -669,6 +674,7 @@ def main():
     p.add_argument("--metadata-workers",type=int,default=1,choices=range(1,5),help="Independent metadata providers; image checks unchanged")
     p.add_argument("--web-seeds",action="store_true",help="Include exact museum works discovered on the web")
     p.add_argument("--paintings-only",action="store_true",help="Require explicit museum painting classification; use a fresh catalog")
+    p.add_argument("--exclude-sampled",type=Path,help="Exploration only: skip historical verified IDs, not an archive exclusion")
     p.add_argument("--resume",action="store_true",help="Resume each source/genre/query from a persistent page cursor")
     a=p.parse_args()
     # Do not place image bytes or catalog in a tracked project folder.
@@ -700,8 +706,16 @@ def main():
             cat.ingest(rows)
         except (OSError,ValueError,KeyError) as exc:
             errors.append({"source":"nga","stage":"local_catalog","error":type(exc).__name__})
+    excluded=[]
+    if a.exclude_sampled:
+        if not a.paintings_only:
+            p.error("--exclude-sampled is only for fresh strict-painting exploration")
+        ledger=json.loads(a.exclude_sampled.read_text(encoding="utf-8"))
+        excluded=ledger.get("sampled_ids",[])
+        if ledger.get("schema")!=1 or not isinstance(excluded,list) or len(excluded)>100000 or any(not isinstance(i,str) or not re.fullmatch(r"(aic|cma|met):[0-9]+",i) for i in excluded) or len(set(excluded))!=len(excluded):
+            raise ValueError("Invalid sampled ID ledger")
     if a.vision:
-        try: stats.update(run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir))
+        try: stats.update(run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir,exclude_sampled=excluded))
         except Exception as e: errors.append({"stage":"vision","error":str(e)})
     data=report(cat,errors,a.preview_dir)
     data["cycle"] = {**stats, "elapsed_seconds": round(time.monotonic() - started, 2)}
