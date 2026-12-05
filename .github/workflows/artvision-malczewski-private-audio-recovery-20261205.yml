@@ -1,0 +1,69 @@
+name: ArtVision | Malczewski existing master private audio recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-malczewski-private-audio-recovery-20261205.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests
+          gh run download 46854584913 --name MALCZEWSKI_EXISTING_V111_RECOVERY_ONLY --dir source
+          python3 -u - <<'PY'
+          import hashlib,json,os,subprocess,re,shutil
+          from pathlib import Path
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          from tools.artvision_private_r2_stage_v1 import API,require,stage
+          out=Path('review')
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def run(args):return subprocess.run(args,capture_output=True,check=True,timeout=240)
+          def picture_hash(p):
+              return run(['ffmpeg','-nostdin','-v','error','-i',str(p),'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-']).stdout.decode().strip()
+          h='be5fca2d01fdb7e8584ebf1319a16f35b04420412d0ea9de6a38114bc997412b'
+          items=[p for p in Path('source').rglob('*.mp4') if p.stat().st_size==9292892 and sha(p)==h]
+          require(len(items)==1,'EXACT_ORIGINAL_MISSING')
+          src=items[0];before=analyze_media(src);require(before['full_decode'] and before['audio_present'],'SOURCE_DECODE')
+          p=out/'REVIEW.mp4'
+          # Prefer pure gain when it can meet target peak; otherwise two-pass EBU normalization.
+          gain=min(-17-before['lufs'],-2.0-before['peak'])
+          if before['lufs']+gain>=-17.5:
+              af='volume=%.4fdB'%gain;mode='GAIN_ONLY'
+          else:
+              log=run(['ffmpeg','-nostdin','-hide_banner','-i',str(src),'-vn','-af','loudnorm=I=-17:TP=-2.0:LRA=11:print_format=json','-f','null','-']).stderr.decode()
+              obj=json.loads(re.findall(r'\{[^{}]*"input_i"[^{}]*\}',log,re.S)[-1])
+              af='loudnorm=I=-17:TP=-2.0:LRA=11:measured_I={input_i}:measured_TP={input_tp}:measured_LRA={input_lra}:measured_thresh={input_thresh}:offset={target_offset}:linear=true:print_format=json'.format(**obj)
+              mode='TWO_PASS_LOUDNESS'
+          run(['ffmpeg','-nostdin','-v','error','-i',str(src),'-map','0:v:0','-map','0:a:0','-c:v','copy','-af',af,'-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(p)])
+          after=analyze_media(p);gate=media_audio_gate(after,'critico')
+          vh=picture_hash(src)
+          require(picture_hash(p)==vh and abs(before['duration']-after['duration'])<.1,'PICTURE_OR_DURATION_CHANGED')
+          require(after['full_decode'] and after['audio_present'] and gate['decision']=='PASS','AUDIO_GATE')
+          new=sha(p);size=p.stat().st_size
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          stage(api,p.read_bytes(),'malczewski-critico-audio-recovery',new,size,allow_create=True)
+          rec=dict(state='PRIVATE_AUDIO_RECOVERY_TECH_PASS',work='MNP FR 56:critico-standard',source_sha256=h,local_previous_revision_sha256='8317d13bd99b2f5463a0bf666db59b87733cc2941119ca27e7e3b22e263ffd51',export_sha256=new,export_bytes=size,identical_to_previous_local_revision=new=='8317d13bd99b2f5463a0bf666db59b87733cc2941119ca27e7e3b22e263ffd51',video_stream_hash=vh,video_stream_unchanged=True,voice_and_music_content_unchanged=True,audio_processing=mode,original_tech=before,tech=after,audio_gate=gate,private_archive_readback_verified=True,tts_calls=0,meta_writes=0,full_listening=False,voice_rights_final=False,subtitles_final=False,release_eligible=False)
+          (out/'receipt.json').write_text(json.dumps(rec,indent=2))
+          print('MALCZEWSKI_RECOVERY',json.dumps(rec),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MALCZEWSKI_PRIVATE_AUDIO_RECOVERY_20261205
+          path: review/
+          retention-days: 30
