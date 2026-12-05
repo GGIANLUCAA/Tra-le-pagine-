@@ -1,0 +1,79 @@
+name: ArtMotion - ArtDiscovery read-only source bridge
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artmotion-artdiscovery-bridge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artmotion-source-scout
+  cancel-in-progress: false
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: artdiscovery/v2-archive-20261203
+          path: discovery
+          persist-credentials: false
+          sparse-checkout: tools/artdiscovery/collections/nga-verified-receipts.json
+          sparse-checkout-cone-mode: false
+      - run: pip install pillow
+      - run: |
+          python -u - <<'PY'
+          import json, pathlib, hashlib, urllib.request, urllib.parse, urllib.error, io, re, time
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('sources');root.mkdir()
+          q=json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())
+          seen={e.get('original_sha256') for e in q['entries']}
+          titles={str(e.get('title','')).casefold().strip() for e in q['entries']}
+          ledger=json.loads(pathlib.Path('discovery/tools/artdiscovery/collections/nga-verified-receipts.json').read_text())
+          records=[];errors=[];attempts=0;total=0
+          rows=ledger['records']
+          # First favour portrait-format imagery; this is only a technical shortlist.
+          rows=sorted(rows,key=lambda r: (r.get('pixels',[0,0])[0]>r.get('pixels',[0,0])[1],str(r.get('id'))))
+          for r in rows:
+              if len(records)>=12 or attempts>=24 or total>=30000000:break
+              if r.get('status')!='PREVIEW_VERIFIED' or r.get('rights_evidence')!='NGA official published_images.csv openaccess=1':continue
+              if r.get('sha256') in seen or r['title'].casefold().strip() in titles:continue
+              if not re.fullmatch(r'nga:[0-9]+',r['id']):continue
+              u=urllib.parse.urlsplit(r['image_url'])
+              if u.scheme!='https' or u.netloc!='api.nga.gov' or not u.path.startswith('/iiif/') or u.query or u.fragment:continue
+              attempts+=1
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(r['image_url'],headers={'User-Agent':'ArtMotion source verification','Accept':'image/jpeg'}),timeout=25) as f:
+                      assert f.geturl()==r['image_url']
+                      b=f.read(8000001)
+                  total+=len(b)
+                  assert len(b)==r['bytes'] and hashlib.sha256(b).hexdigest()==r['sha256']
+                  im=Image.open(io.BytesIO(b));assert im.format=='JPEG';im.load();assert list(im.size)==r['pixels']
+                  assert min(im.size)>=720
+                  name=r['id'].replace(':','-')+'.jpg';(root/name).write_bytes(b)
+                  records.append({**r,'filename':name,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING','production_eligible':False})
+                  seen.add(r['sha256']);titles.add(r['title'].casefold().strip())
+              except Exception as e:
+                  errors.append({'id':r['id'],'type':type(e).__name__,'http':getattr(e,'code',None)})
+                  if getattr(e,'code',None) in (403,429):break
+              time.sleep(1)
+          (root/'INDEX.json').write_text(json.dumps(records,indent=2))
+          (root/'REPORT.json').write_text(json.dumps({'historical_receipts':len(rows),'attempts':attempts,'verified':len(records),'bytes':total,'errors':errors,'paid_posts':0},indent=2))
+          if records:
+              sheet=Image.new('RGB',(1440,480*((len(records)+2)//3)),(24,24,24));draw=ImageDraw.Draw(sheet)
+              for i,r in enumerate(records):
+                  x=i%3*480;y=i//3*480;im=ImageOps.contain(Image.open(root/r['filename']).convert('RGB'),(460,425));sheet.paste(im,(x+(480-im.width)//2,y+(425-im.height)//2));draw.text((x+8,y+435),r['id']+' '+r['title'][:45],fill='white')
+              sheet.save(root/'CONTACT.jpg',quality=92)
+          print('BRIDGE_VERIFIED',len(records),'PAID_POSTS',0)
+          if not records:raise SystemExit('HOLD_NO_VERIFIED_BYTES')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_ARTDISCOVERY_SOURCE_REVIEW
+          path: sources/
+          retention-days: 30
