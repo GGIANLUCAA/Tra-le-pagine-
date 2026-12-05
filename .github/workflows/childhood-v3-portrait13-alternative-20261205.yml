@@ -19,14 +19,14 @@ jobs:
           import requests,pathlib,io,hashlib,json
           from PIL import Image
           root=pathlib.Path('portrait13');root.mkdir()
-          url='https://sniteartmuseum.nd.edu/assets/140400/800x/1980_028_v0002.jpg'
-          for u in [url, 'https://raclinmurphymuseum.nd.edu/assets/140400/800x/1980_028_v0002.jpg']:
+          url='https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/William_Bouguereau-_Petite_fille_aux_yeux_bleus_-_Snite_Museum.jpg/500px-William_Bouguereau-_Petite_fille_aux_yeux_bleus_-_Snite_Museum.jpg'
+          for u in [url]:
               try:
-                  r=requests.get(u,timeout=30);r.raise_for_status()
+                  r=requests.get(u,timeout=30,headers={'User-Agent':'ArtDiscoverySourceReview/1.0 (owner-requested artwork provenance research; github.com/GGIANLUCAA/Tra-le-pagine-)'});r.raise_for_status()
                   im=Image.open(io.BytesIO(r.content));im.load();w,h=im.size
-                  assert min(w,h)>=320
+                  assert min(w,h)>=500
                   p=root/'portrait_13.jpg';p.write_bytes(r.content)
-                  row=dict(id='commons:91733913',number=13,title='La petite fille aux yeux bleus',artist='William-Adolphe Bouguereau',source='https://commons.wikimedia.org/wiki/File:William_Bouguereau-_Petite_fille_aux_yeux_bleus_-_Snite_Museum.jpg',rights_status='Museum reproduction source recorded by Commons as public domain; final reproduction review pending',status='IMAGE_BYTES_VERIFIED',filename=p.name,width=w,height=h,bytes=len(r.content),sha256=hashlib.sha256(r.content).hexdigest(),download_url=r.url)
+                  row=dict(id='commons:91733913',number=13,title='La petite fille aux yeux bleus',artist='William-Adolphe Bouguereau',source='https://commons.wikimedia.org/wiki/File:William_Bouguereau-_Petite_fille_aux_yeux_bleus_-_Snite_Museum.jpg',rights_status='Official Commons published 500px reproduction; public-domain mark; final reproduction review pending',status='IMAGE_BYTES_VERIFIED',filename=p.name,width=w,height=h,bytes=len(r.content),sha256=hashlib.sha256(r.content).hexdigest(),download_url=r.url)
                   (root/'PORTRAIT13_MANIFEST.json').write_text(json.dumps(row,indent=2));print(w,h);break
               except Exception as e:print(str(e)[:200])
           else:raise SystemExit('HOLD')
