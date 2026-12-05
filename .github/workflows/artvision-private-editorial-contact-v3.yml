@@ -9,6 +9,7 @@ on:
       - '.github/workflows/artvision-private-editorial-contact-v3.yml'
       - 'tools/artvision_photo_editorial_contact_v3.py'
       - 'tools/artvision_photo_empty_diagnostic_v3.py'
+      - 'tools/artvision_photo_native_crop_recovery_v3.py'
 permissions:
   contents: read
 concurrency:
@@ -37,3 +38,9 @@ jobs:
 # Editorial batch: Rembrandt and Klimt
 
 # Editorial batch: Turner and Piranesi
+
+      - name: Recover reviewed native crops only
+        if: ${{ !cancelled() }}
+        run: |
+          python -m py_compile tools/artvision_photo_native_crop_recovery_v3.py
+          python tools/artvision_photo_native_crop_recovery_v3.py
