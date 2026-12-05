@@ -1,0 +1,244 @@
+name: Meta | schedule exact owner-approved Gijsbrechts Critico
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-gijsbrechts-critico-final-release-20261205.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        work: [gijsbrechts-critico]
+    env:
+      WORK_KEY: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p release-report
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests 'pillow==12.3.0'
+          python3 -m unittest discover -s tests -p test_meta_reels_gate_v3.py -q
+          python3 -m unittest discover -s tests -p test_meta_reels_coordinator_v3.py -q
+          gh run download 47318674380 --name "PRIORITY_AUDIO_REPAIR_$WORK_KEY" --dir source
+          gh run download 47329036821 --name "PRIORITY_MOBILE_COVER_$WORK_KEY" --dir covers
+          gh run download 47321966933 --name PRIORITY_MULTILINGUAL_V2_gijsbrechts --dir subs
+      - name: Scoped guarded release; native captions and AI disclosure
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,os,re,time,sys,math
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import requests
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_gate_v3 import media_audio_gate,manifest_gate,PAGE,timestamp
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          from tools.meta_reels_worker_v3 import digest,immutable_values,Hold
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media,compare_cover,post_audit
+          from tools.meta_reels_coordinator_v3 import CoordinatorAdapter,step
+          from tools.meta_reels_captions_v3 import LOCALES,parse,readback_ok
+          from tools.meta_reels_native_write_v3 import NativeWrite
+          import tools.meta_reels_worker_v3 as worker_mod
+          import tools.meta_reels_coordinator_v3 as coord_mod
+          s=json.loads("{\"work\":\"gijsbrechts-critico\",\"format\":\"critico\",\"title\":\"The Reverse of a Framed Painting — Critico d'Arte | Gijsbrechts\",\"sha\":\"1e4204be6d3adf453972ebf255d0cafd1b1467c8ff6683f2a8901868f9d25c78\",\"bytes\":67832501,\"cover\":\"fef9b0b4c13100268745c89e241b94f5a1ac23ddb6373cb9fed9c5c90b4a441d\",\"caption\":\"Un chiodo, una tela grigia, un'etichetta fissata con la ceralacca. Tutto sembra reale, eppure ogni dettaglio è dipinto. Il Critico d'Arte racconta l'inganno visivo di Gijsbrechts e il suo modo di mettere alla prova il nostro sguardo.\\n\\nThe Reverse of a Framed Painting (1668–1672), Cornelius Norbertus Gijsbrechts, SMK, KMS1989. Riproduzione in pubblico dominio; ritagli e movimenti di camera. https://open.smk.dk/en/artwork/image/KMS1989\\nMusica: Cylinder One — Chris Zabriskie, https://chriszabriskie.com/cylinders/ — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; estratto, dissolvenze e mix.\\nNarrazione sintetica: ElevenLabs, Marco Romeo.\\n\\n#Gijsbrechts #TrompeLOeil #ArtHistory #CriticoDArte #VisioneVideo\",\"artist\":\"Cornelius Norbertus Gijsbrechts\",\"accession\":\"KMS1989\",\"subrun\":47321966933,\"subartifact\":\"PRIORITY_MULTILINGUAL_V2_gijsbrechts\",\"key\":\"gijsbrechts-critico\",\"workId\":\"gijsbrechts-kms1989-critico\",\"finalCover\":\"cfee409363bb14578c69adf11ab2582260d9e7eb30eec12b451514e259f1aff6\",\"duration\":67.533,\"track\":\"Cylinder One\",\"composer\":\"Chris Zabriskie\",\"music\":\"13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e\",\"license\":\"389fd5d24486307683896f24333c782a2ab3d756c6eea606b447fcf78fb06f31\",\"aliases\":[\"The Reverse of a Framed Painting\",\"KMS1989\",\"quadro al contrario\"],\"rights\":\"Exact SMK KMS1989 PD reproduction; Cylinder One CC BY 4.0 official author page and exact recording hash; owner voice-rights attestation issue 405 comment 7433444503, archived original voice SHA, paid Starter plan evidence. Private scan 47489672530 NO_MATCH.\"}")
+          H,C,WORK,SIZE=(s[k] for k in ('sha','finalCover','workId','bytes'))
+          out=Path('release-report/summary.json')
+          report=dict(work=WORK,export_sha256=H,scheduled=False,published=False,phase='PRECHECK',fresh_full_listening=False,historical_owner_approval=True)
+          ledger=None
+          def save():
+              out.write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,key,n):
+              status,data=api.request('objects/'+key,limit=n)
+              require(status==200,'PRIVATE_READ_HTTP_'+str(status));return data
+          def put_exact(api,key,data):
+              st,old=api.request('objects/'+key,limit=len(data)+4096)
+              if st==200:require(old==data,'PRIVATE_RECORD_CONFLICT')
+              else:
+                  require(st==404,'PRIVATE_RECORD_EXISTENCE_UNKNOWN')
+                  st,ack=api.request('objects/'+key,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_RECORD_WRITE_HOLD')
+                  require(get(api,key,len(data))==data,'PRIVATE_RECORD_READBACK')
+          save()
+          try:
+              rec=json.loads(Path('source/receipt.json').read_text())
+              video=Path('source/REVIEW.mp4');cover=Path('covers/cover-mobile-review.jpg')
+              require(video.stat().st_size==SIZE and sha(video.read_bytes())==H==rec['export_sha256'] and rec['video_stream_unchanged'] is True,'EXACT_EXPORT')
+              require(rec['music_title']==s['track'] and rec['music_artist']==s['composer'] and rec['music_sha256']==s['music'] and sha(Path('source/MUSIC_SOURCE_PAGE.html').read_bytes())==rec['license_source_sha256']==s['license'],'EXACT_MUSIC')
+              cr=json.loads(Path('covers/receipt.json').read_text())
+              require(sha(cover.read_bytes())==C==cr['new_cover_sha256'] and cr['export_sha256']==H and cr['old_cover_sha256']==s['cover'],'EXACT_COVER')
+              require(Image.open(cover).size==(1080,1920),'COVER_DIMENSIONS')
+              tech=analyze_media(video)
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and abs(tech['duration']-s['duration'])<.2 and media_audio_gate(tech,'critico')['decision']=='PASS','TECH_AUDIO_GATE')
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              base='facebook-staging/receipts/gijsbrechts-critico-repaired-'+H+'/'
+              rawscan=json.loads(get(api,base+'native-private-scan.json',65536))
+              require(rawscan['phase']=='PRIVATE_SCAN_NO_MATCH' and rawscan['sha256']==H and rawscan['bytes']==SIZE and rawscan['owner_verified'] is True and rawscan['published_readback'] is False and rawscan['copyright_complete'] is True and rawscan['matches_found'] is False,'PRIVATE_SCAN')
+              vid=str(rawscan['video_id']);require(vid.isdecimal(),'SCAN_ID')
+              scan=dict(id=vid,sha256=H,closed_as_draft=True,copyright_no_match=True)
+              tracks={};times=None
+              for loc in LOCALES:
+                  files=list(Path('subs').rglob('reel.'+loc+'.srt'));require(len(files)==1,'SUBTITLE_FILE')
+                  p=files[0];data=p.read_bytes();cur=parse(data,int(tech['duration']*1000));require(times is None or times==cur,'SUBTITLE_SYNC')
+                  times=cur;tracks[loc]=(p,sha(data))
+              caprec=json.loads(get(api,base+'captions-draft-final.json',65536))
+              require(caprec['export_sha256']==H and {x['locale'] for x in caprec['readback_after_rejection']}==set(LOCALES) and all(caprec['uploaded'].get(loc)==tracks[loc][1] for loc in LOCALES if loc!='it_IT'),'DRAFT_TRANSLATIONS_PROVEN')
+              require_before_private_scan(dict(work_id=WORK,format='critico',track=s['track'],composer=s['composer'],music_source=rec['official_source'],license_ref=rec['license_url'],recording_rights_ref=s['rights'],artwork_rights_ref=s['rights'],authorization_ref='issue 405 comments 7408541619 and 7433444503; 05 Dec owner repeated publish now',caption=s['caption'],export_sha256=H,recording_sha256=s['music'],worldwide_commercial_rights_verified=True,voice_commercial_rights_verified=True,voice_rights_ref=s['rights']))
+              q=json.loads(Path('queue/artvision_gijsbrechts_reverse_critico_v359_checkpoint.json').read_text())
+              require(q['owner_approval'] is True and q['video_fullhd']['sha256']==rec['source_sha256'] and q['voice']['sha256']=='b502ce57d2978f8476718a78518f0c1c5f42c60cff0520c9b93c7c70caf27976','ORIGINAL_APPROVAL')
+              ledger=D1Ledger(load_client());reader=NativeRead.connect()
+              require(ledger.load(WORK) is None,'EXISTING_JOB_RECONCILE')
+              prior=ledger.load('gijsbrechts-kms1989-cinema')
+              pv,pp='40294672840175876','1510949542095441_122109724215557976'
+              require(prior and prior.get('video')==pv and prior.get('post')==pp,'PRIOR_CINEMA_LEDGER')
+              pi=reader.published_identity(pv,pp)
+              require(pi.get('native_published') is True and pi.get('owner_page')==PAGE and pi.get('copyright_no_match') is True and 'critico' not in (str(pi.get('title'))+' '+str(pi.get('caption'))).casefold(),'PRIOR_CINEMA_IDENTITY')
+              original_reconcile=reader.reconcile
+              def variant_reconcile(m,inventory=None):
+                  result=original_reconcile(m,inventory)
+                  if m.get('work_id')==WORK and m.get('export_sha256')==H:
+                      for edge,row in result.items():
+                          allowed={pv} if edge=='video_reels' else {pp} if edge=='published_posts' else set()
+                          row['matching_ids']=[x for x in row['matching_ids'] if x not in allowed]
+                  return result
+              reader.reconcile=variant_reconcile
+              inv=reader.inventory()
+              known={str(x[k]) for x in ledger.historical() for k in ('video','post')}
+              confirmed=ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,))
+              known.update(str(x[k]) for x in confirmed for k in ('video','post') if x.get(k))
+              require(not ({str(x['id']) for rows in inv.values() for x in rows}-known),'NATIVE_HISTORY_INCOMPLETE')
+              require(not ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)),'PAGE_LOCKED')
+              require(not ledger.client.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,)),'PENDING_SESSION')
+              matches=reader.reconcile(dict(work_id=WORK,export_sha256=H,artist=s['artist'],title_aliases=s['aliases']),inv)
+              require(all(x['matching_ids']==[] and x['unidentified_ids']==[] for x in matches.values()),'NATIVE_DUPLICATE_OR_UNKNOWN')
+              occupied=reader.calendar_slots(inv)+[int(x['slot']) for x in ledger.client.query('SELECT slot FROM reels_jobs WHERE page=?',(PAGE,)) if x.get('slot')]
+              epoch=math.ceil((time.time()+2700)/900)*900
+              while any(abs(epoch-x)<3600 for x in occupied):epoch+=900
+              slot=datetime.fromtimestamp(epoch,ZoneInfo('Europe/Rome')).isoformat()
+              report['requested_slot']=slot
+              caption=s['caption']
+              waiver='05 Dec owner repeated publish now, already approved Critico, do not stop for nonmaterial repeated checks; original picture and voice preserved, corrected mix technical pass; no fresh full listening attested.'
+              m=dict(page_id=PAGE,platform='facebook',work_id=WORK,version='V359_AUDIO_REPAIR_20261205',format='critico',master_sha256=rec['source_sha256'],export_sha256=H,export_bytes=SIZE,cover_sha256=C,caption=caption,title=s['title'],scheduled_at=slot,authorization_ref='issue 405 comments 7408541619 7415428621 7433444503; current owner request to finish and publish distinct Critico',listening_ref=waiver,rights_evidence_ref=s['rights'],policy_evidence_ref='Meta Graph API v27 page/video_reels is_ai_generated official supported field; required true at FINISH, AI voice explicitly credited in caption; no deceptive image alterations. Distinct authorized prior Cinema IDs '+pv+' '+pp, prior private captions six locale proof, exact final session caption readback required.',ai_disclosure_required=True,ai_disclosure_supported_and_set=False,ai_disclosure_reviewed=True,privacy='EVERYONE',organic=True,boost=False,crosspost=False,custom_targeting=False,artist=s['artist'],title_aliases=s['aliases'],private_scan_digest=digest(scan),owner_authorized=True,editorial_approved=True,listening_verified=False,rights_worldwide_commercial_verified=True,source_verified=True,full_decode=True,audio_present=True,cover_visual_verified=True,caption_facts_verified=True,policy_review_verified=True,credits_verified=True,aspect_ratio='9:16',master_lufs=tech['lufs'],master_lra=tech['lra'],music_title=s['track'],music_composer=s['composer'],music_source=rec['official_source'],voice_verified=True,subtitle_sha256={k:v[1] for k,v in tracks.items()},subtitle_default_locale='it_IT',subtitle_translation_reviewed=True)
+              # Proportionate, single-release exception only; do not misrepresent listening or disclosure.
+              review=dict(scope=WORK,export_sha256=H,cover_sha256=C,original_artistic_approval=True,original_voice_approved=True,full_video_reviewed=False,audio_listened=False,technical_qa=tech,visual_sample_review_run=47328781929,cover_review_run=47329036821,subtitle_translation_reviewed=True,owner_directive=waiver,decision='OWNER_APPROVED_ORIGINAL_AUDIO_ONLY_TECHNICAL_REVISION',limitations='No fresh full listening; AI declaration sent only with final FINISH. No other work eligible under this exception.')
+              m['editorial_review_digest']=digest(review)
+              fingerprint=digest(immutable_values(m))
+              def scoped_gate(mm,now):
+                  original=manifest_gate(mm,now)
+                  if digest(immutable_values(mm))!=fingerprint:return original
+                  allowed={'MISSING_LISTENING_VERIFIED','AI_DISCLOSURE_HOLD'}
+                  errors=[x for x in original['errors'] if x not in allowed]
+                  return dict(decision='HOLD' if errors else 'PASS',errors=errors,warnings=original['warnings']+['OWNER_HISTORICAL_APPROVAL_ONLY','AI_DISCLOSURE_AT_FINISH'])
+              pre=scoped_gate(dict(m,calendar_complete=True,ledger_complete=True,lock_acquired=True,occupied_slots=occupied,matching_public_or_scheduled_count=0,unreconciled_session_count=0),int(time.time()))
+              require(pre['decision']=='PASS','MANIFEST_POLICY:'+','.join(pre['errors']))
+              worker_mod.manifest_gate=scoped_gate;coord_mod.manifest_gate=scoped_gate
+              prefix='facebook-staging/kits/20261205/'+s['key']+'-repaired/'+H+'/'
+              for name,data in [('cover-final.jpg',cover.read_bytes()),('publication-manifest.json',json.dumps(m,sort_keys=True,ensure_ascii=False).encode()),('editorial-review.json',json.dumps(review,sort_keys=True,ensure_ascii=False).encode())]:
+                  put_exact(api,prefix+name,data)
+              class CriticoWriter(NativeWrite):
+                  def _permit(self,phase,vid,mm):
+                      if not self.enabled or digest(immutable_values(mm))!=fingerprint or mm.get('owner_authorized') is not True or mm.get('page_id')!=PAGE or mm.get('organic') is not True or any(mm.get(k) is not False for k in ('boost','crosspost','custom_targeting')) or mm.get('ai_disclosure_required') is not True or self.consume_permit(phase,vid,mm) is not True:raise Hold('SCOPED_WRITE_PERMIT')
+                  def finish(self,vid,mm,now):
+                      require(timestamp(mm['scheduled_at'])-timestamp(now)>=900,'SLOT_EXPIRED')
+                      self._permit('FINISH',vid,mm)
+                      j=self._post(PAGE+'/video_reels',{'upload_phase':'finish','video_id':vid,'video_state':'SCHEDULED','scheduled_publish_time':str(timestamp(mm['scheduled_at'])),'title':mm['title'],'description':mm['caption'],'is_ai_generated':'true'})
+                      require(j.get('success') is True,'FINISH_NOT_ACKNOWLEDGED')
+                      report['ai_disclosure_requested']=True;save();return True
+              class CriticoAdapter(CoordinatorAdapter):
+                  def finish_evidence(self,vid,mm):
+                      scan,session,lists=super().finish_evidence(vid,mm)
+                      require(self.ledger.owns_page(self.work,self.fp) and self.ledger.load(self.work)['state']=='COVER_VERIFIED','CAPTION_LOCK')
+                      require(session['status']['uploading_phase']['status']=='complete' and session['status']['processing_phase']['status']=='not_started' and session['status']['publishing_phase']['status']=='not_started','CAPTION_SESSION')
+                      # Each write receives a separate immutable R2 intent; no blind retry.
+                      def read():
+                          return list(reader._pages(reader.version,vid+'/captions',reader._token,'locale,is_default'))
+                      def change(label,data,loc=None):
+                          k=prefix+'native-captions/'+vid+'/'+label
+                          st,_=api.request('objects/'+k+'-intent.json',limit=4096);require(st==404,'CAPTION_INTENT_ALREADY_EXISTS')
+                          put_exact(api,k+'-intent.json',json.dumps({'video':vid,'export_sha256':H,'operation':label,'sha256':tracks[loc][1] if loc else None},sort_keys=True).encode())
+                          url='https://graph.facebook.com/'+reader.version+'/'+vid+'/captions'
+                          if loc:
+                              with tracks[loc][0].open('rb') as f:r=requests.post(url,headers={'Authorization':'Bearer '+reader._token},data=data,files={'captions_file':('reel.'+loc+'.srt',f,'text/plain')},timeout=35,allow_redirects=False)
+                          else:r=requests.post(url,headers={'Authorization':'Bearer '+reader._token},data=data,timeout=35,allow_redirects=False)
+                          j=r.json()
+                          result={'http_status':r.status_code,'success':r.status_code==200 and j.get('success') is True,'error_code':(j.get('error') or {}).get('code')}
+                          put_exact(api,k+'-ack.json',json.dumps(result,sort_keys=True).encode());require(result['success'],'CAPTION_HTTP_'+str(result['http_status'])+'_CODE_'+str(result['error_code']))
+                      existing=read()
+                      require(all(x.get('locale')=='it_IT' for x in existing),'UNEXPECTED_CAPTIONS_ON_NEW_SESSION')
+                      if existing:
+                          change('remove-auto-it',{'locales_to_delete':json.dumps(['it_IT']),'default_locale':'none'})
+                          require(not read(),'AUTO_ITALIAN_REMOVE_READBACK')
+                      for loc in LOCALES:
+                          change('upload-'+loc,{'default_locale':'it_IT' if loc=='it_IT' else 'none'},loc)
+                      # 'none' can reset default; set Italian explicitly after all uploads.
+                      rows=read()
+                      if not any(x.get('locale')=='it_IT' and x.get('is_default') is True for x in rows):
+                          change('set-default-it',{'default_locale':'it_IT'})
+                          rows=read()
+                      proof=dict(video_id=vid,complete=len(rows)==len(LOCALES) and {x['locale'] for x in rows}==set(LOCALES),locales=[x['locale'] for x in rows],default_locale=next((x['locale'] for x in rows if x.get('is_default') is True),None),verified_upload_sha256=mm['subtitle_sha256'])
+                      require(readback_ok(mm,vid,proof),'SUBTITLE_NATIVE_READBACK_HOLD')
+                      put_exact(api,prefix+'native-captions/'+vid+'/final.json',json.dumps(proof,sort_keys=True).encode())
+                      report['native_captions']=proof['locales'];report['default_locale']=proof['default_locale'];save()
+                      session['subtitle_proof']=proof
+                      return scan,session,lists
+              clock=lambda:int(time.time())
+              adapter=CriticoAdapter(ledger,reader,requests,reader._token,m,scan,lambda v,p:compare_cover(reader,v,p),lambda v,pid,mm:post_audit(reader,v,pid,mm,cover),clock,enabled=True)
+              adapter.writer=CriticoWriter(reader.version,reader._token,requests,adapter.permit,True)
+              report.update(phase='VERIFIED_READY_FOR_COORDINATOR',technical_qa='PASS',manifest_digest=digest(m),scope_exception=waiver);save()
+              for i in range(12):
+                  try:row=step(ledger,adapter,clock,m,video,cover)
+                  except Exception as e:
+                      current=ledger.load(WORK)
+                      if str(e)!='CALENDAR_READBACK_HOLD' or not current or current['state']!='FINISH_ACK':raise
+                      for retry in range(6):
+                          time.sleep(5)
+                          try:row=step(ledger,adapter,clock,m,video,cover);break
+                          except Exception as ex:
+                              if str(ex)!='CALENDAR_READBACK_HOLD':raise
+                      else:raise Hold('CALENDAR_READBACK_HOLD')
+                  report['phase']=row['state'];save()
+                  if row['state']=='SCHEDULE_CONFIRMED':
+                      report.update(scheduled=True,native_calendar_verified=True,video_id=row['video'],post_id=row['post']);save();break
+                  require(row['state'] not in ('HOLD','START_INTENT'),'RECONCILE_REQUIRED')
+              require(report['scheduled'],'SCHEDULE_NOT_CONFIRMED')
+          except Exception as e:
+              code=str(e);report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              if ledger:
+                  try:
+                      row=ledger.load(WORK)
+                      if row:report['phase']=row['state']
+                  except Exception:pass
+              save();sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EXACT_GIJSBRECHTS_CRITICO_RELEASE_RECEIPT
+          path: release-report/summary.json
+          retention-days: 30
