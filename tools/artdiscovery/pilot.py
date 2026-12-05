@@ -101,30 +101,32 @@ def fetch(url, cap=20_000_000, *, timeout=20):
 def api(base, params):
     return json.loads(fetch(base+"?"+urlencode(params), 5_000_000))
 
-def chicago(term, page, limit):
+def chicago(term, page, limit, *, paintings_only=False):
     doc=api("https://api.artic.edu/api/v1/artworks/search",
             {"q":term,"page":page,"limit":limit,"fields":FIELDS})
     for x in doc.get("data",[]):
+        if paintings_only and str(x.get("artwork_type_title") or "").casefold()!="painting": continue
         image=x.get("image_id")
         if not image: continue
         yield {"id":"aic:"+str(x["id"]), "title":x.get("title"), "artist":x.get("artist_display"),
-               "date":x.get("date_display"), "source":"AIC",
+               "date":x.get("date_display"), "source":"AIC", "reported_medium":x.get("artwork_type_title"),
                "source_url":"https://www.artic.edu/artworks/"+str(x["id"]),
                "image_url":"https://www.artic.edu/iiif/2/"+image+"/full/843,/0/default.jpg",
                "rights_evidence":"AIC is_public_domain=true" if x.get("is_public_domain") is True else None,
                "download_allowed":x.get("is_public_domain") is True}
 
-def cleveland(term, page, limit):
+def cleveland(term, page, limit, *, paintings_only=False):
     doc=api("https://openaccess-api.clevelandart.org/api/artworks/",
-            {"q":term,"skip":(page-1)*limit,"limit":limit,"has_image":1})
+            {"q":term,"skip":(page-1)*limit,"limit":limit,"has_image":1, **({"type":"Painting"} if paintings_only else {})})
     for x in doc.get("data",[]):
+        if paintings_only and str(x.get("type") or "").casefold()!="painting": continue
         image=(x.get("images") or {}).get("web") or {}
         if not image.get("url"): continue
         creators=x.get("creators") or []
         allowed=x.get("share_license_status")=="CC0"
         yield {"id":"cma:"+str(x["id"]), "title":x.get("title"),
                "artist":"; ".join(c.get("description","") for c in creators),
-               "date":x.get("creation_date"),"source":"CMA",
+               "date":x.get("creation_date"),"source":"CMA","reported_medium":x.get("type"),
                "source_url":"https://www.clevelandart.org/art/"+x["accession_number"],
                "image_url":image["url"], "rights_evidence":"CMA CC0" if allowed else None,
                "download_allowed":allowed,
