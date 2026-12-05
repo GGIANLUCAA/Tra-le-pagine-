@@ -295,7 +295,10 @@ jobs:
           assert result['selected']>=10, 'Not enough verified metadata matches'
           assert all(not x['download_allowed'] and x['rights_evidence'] is None for x in result['records'])
           from nga_asset_probe import probe, diverse_sample
-          batch=diverse_sample(result['records'],limit=24,exclude=["nga:12147","nga:46474","nga:177670","nga:161648","nga:52622","nga:53130","nga:526","nga:61395","nga:41674","nga:364","nga:52445","nga:43446","nga:45859","nga:43445","nga:50627"])
+          ledger=json.loads(Path('tools/artdiscovery/collections/nga-verified-receipts.json').read_text(encoding='utf-8'))
+          prior=ledger['prior_sample_exclusions']+[x['id'] for x in ledger['records'] if x['status']=='PREVIEW_VERIFIED']
+          batch=diverse_sample(result['records'],limit=24,exclude=prior)
+          assert not set(prior).intersection(x['id'] for x in batch), 'Previously verified work selected'
           assets=probe(batch,max_items=24,max_bytes=60_000_000)
           print('NGA_ASSET_PROBE',json.dumps(assets,ensure_ascii=False))
           assert assets['distinct']>0, 'No verified NGA image bytes'
