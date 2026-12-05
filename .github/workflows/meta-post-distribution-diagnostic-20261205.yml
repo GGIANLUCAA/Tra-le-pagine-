@@ -1,0 +1,56 @@
+name: Meta | post viewer breakdown availability (read only)
+on:
+  push:
+    branches: ['diagnostics/visionevideo-post-distribution-20261205']
+    paths: ['.github/workflows/meta-post-distribution-diagnostic-20261205.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-reels-v3-insights
+  cancel-in-progress: false
+jobs:
+  diagnose:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      REELS_D1_API_TOKEN: ${{ secrets.REELS_D1_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check post insights schema only
+        run: |
+          python - <<'PY'
+          import os,json
+          from collections import Counter
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError
+          from tools.meta_reels_native_read_v3 import NativeRead
+          v,t,_=resolve_page_token()
+          reader=NativeRead(v,t)
+          pairs=[('2388479181922076','1510949542095441_122105602215557976'),('1370651658392983','1510949542095441_122108964369557976'),('1764132698010453','1510949542095441_122108801619557976'),('1673915677474560','1510949542095441_122109725397557976')]
+          ids=[pid for vid,pid in pairs if reader.published_identity(vid,pid).get('native_published') is True]
+          def probe(pid,metric,breakdown=None):
+              params={'metric':metric,'period':'lifetime'}
+              if breakdown:params['breakdown']=breakdown
+              try:
+                  r=_get(v,pid+'/insights',t,params)
+              except MetaAuthError:return 'UNAVAILABLE'
+              rows=[x for x in r.get('data',[]) if isinstance(x,dict) and x.get('name')==metric]
+              if len(rows)!=1:return 'MISSING'
+              vals=rows[0].get('values',[])
+              if not vals:return 'MISSING'
+              if breakdown:
+                  if any(isinstance(x.get('value'),dict) and x['value'] for x in vals if isinstance(x,dict)):return 'BREAKDOWN_OBJECT'
+                  if rows[0].get('total_value',{}).get('breakdowns'):return 'BREAKDOWN_OBJECT'
+                  return 'BREAKDOWN_NOT_ESTABLISHED'
+              return 'PRESENT' if any(x.get('value') is not None for x in vals if isinstance(x,dict)) else 'MISSING'
+          print('VERIFIED_POST_COUNT',len(ids))
+          for metric,breakdown in [('post_total_media_view_unique',None),('post_media_view',None),('post_media_view','is_from_followers'),('post_media_view','is_from_ads')]:
+              print('METRIC_SCHEMA',metric,breakdown or 'total',json.dumps(dict(Counter(probe(p,metric,breakdown) for p in ids))))
+          print('DEDICATED_D1_CONFIGURED',bool(os.environ.get('REELS_D1_API_TOKEN')))
+          print('META_WRITES=0 PRIVATE_METRIC_VALUES_LOGGED=0')
+          PY
