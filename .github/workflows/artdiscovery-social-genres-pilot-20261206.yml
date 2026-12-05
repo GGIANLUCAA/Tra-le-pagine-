@@ -1,0 +1,81 @@
+name: ArtDiscovery - 13 social genres museum pilot
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/artdiscovery-social-genres-pilot-20261206.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pillow
+      - run: |
+          python -u - <<'PY'
+          import requests, pathlib, hashlib, io, json, concurrent.futures, re
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('genres_pilot');root.mkdir()
+          seed=[('arte-inquietante',436702,'Temptation of Saint Anthony'),('morte-aldila',435683,'Island of the Dead'),('vita-contadina',435809,'Harvesters'),('poverta-dignita',436095,'Third-Class Carriage'),('inferno',436794,'Last Judgment'),('inferno',436282,'Last Judgment'),('creature-mitologiche',437153,'Oedipus and the Sphinx'),('antiche-civilta',441350,'Egyptian in a Doorway'),('antiche-civilta',436105,'Death of Socrates'),('antiche-civilta',437329,'Abduction of the Sabine Women')]
+          terms={'arte-inquietante':['nightmare','ghost'],'cani':['dog'],'cavalli-selvaggi':['wild horses'],'quadri-strani':['grotesque','fantastic'],'streghe':['witch'],'morte-aldila':['death','afterlife'],'vita-contadina':['harvest','peasant'],'poverta-dignita':['beggar','poor'],'inferno':['hell','last judgment'],'alchimia-magia':['alchemist','alchemy'],'creature-mitologiche':['centaur','sphinx'],'quadri-divertenti':['merry','comic'],'antiche-civilta':['ancient rome','ancient egypt']}
+          def get(url,params=None):
+              return requests.get(url,params=params,timeout=(8,20),headers={'User-Agent':'ArtDiscoveryResearch/1.0 (public museum collections; github.com/GGIANLUCAA/Tra-le-pagine-)'})
+          def save(row,url):
+              try:
+                  r=get(url);r.raise_for_status()
+                  if len(r.content)>20000000:raise ValueError('image exceeds pilot cap')
+                  im=Image.open(io.BytesIO(r.content));im.verify()
+                  im=Image.open(io.BytesIO(r.content));im.load()
+                  if min(im.size)<400:raise ValueError('small source')
+                  p=root/(row['id'].replace(':','_')+'.jpg')
+                  ImageOps.contain(im.convert('RGB'),(1600,1600)).save(p,quality=92)
+                  row.update(status='IMAGE_BYTES_PASS',filename=p.name,width=im.width,height=im.height,source_sha256=hashlib.sha256(r.content).hexdigest(),preview_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),image_url=url)
+              except Exception as e:row.update(status='IMAGE_HOLD',error=str(e)[:200])
+              return row
+          def met(x):
+              g,id,title=x;row=dict(genre=g,id='met:'+str(id),title=title,status='HOLD')
+              try:
+                  r=get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(id));r.raise_for_status();m=r.json()
+                  assert title.lower() in m['title'].lower()
+                  assert m['isPublicDomain'] and m['primaryImage'] and m['objectName']=='Painting'
+                  row.update(title=m['title'],artist=m['artistDisplayName'],source=m['objectURL'],rights='Met public domain flag',editorial_status='source matched; visual QA pending')
+                  return save(row,m['primaryImage'])
+              except Exception as e:row['error']=str(e)[:200]
+              return row
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex: rows=list(ex.map(met,seed))
+          discovered=[];errors=[];known=set()
+          for genre,qs in terms.items():
+              count=0
+              for q in qs:
+                  try:
+                      r=get('https://openaccess-api.clevelandart.org/api/artworks/',{'q':q,'type':'Painting','cc0':1,'has_image':1,'limit':20});r.raise_for_status()
+                      for m in r.json().get('data',[]):
+                          if m.get('type')!='Painting' or m.get('share_license_status')!='CC0':continue
+                          id='cleveland:'+str(m['id']);url=(m.get('images') or {}).get('web',{}).get('url')
+                          if not url:continue
+                          row=dict(genre=genre,id=id,title=m.get('title'),artist='; '.join(c.get('description','') for c in m.get('creators',[])),source=m.get('url'),rights='Cleveland CC0',status='METADATA_CANDIDATE',image_url=url,editorial_status='search match only; relevance, exact artwork and visual quality pending')
+                          if id in known:continue
+                          known.add(id);discovered.append(row)
+                          if count<2:
+                              rows.append(save(dict(row),url));count+=1
+                  except Exception as e:errors.append(dict(genre=genre,query=q,error=str(e)[:200]))
+          (root/'MANIFEST.json').write_text(json.dumps({'images':rows,'metadata':discovered,'errors':errors},ensure_ascii=False,indent=2))
+          passed=[r for r in rows if r['status']=='IMAGE_BYTES_PASS']
+          if passed:
+              w=4*300;h=((len(passed)+3)//4)*250
+              sheet=Image.new('RGB',(w,h),(27,27,27));d=ImageDraw.Draw(sheet)
+              for i,r in enumerate(passed):
+                  x=i%4*300;y=i//4*250;im=ImageOps.contain(Image.open(root/r['filename']),(280,202));sheet.paste(im,(x+(300-im.width)//2,y+(205-im.height)//2));d.text((x+8,y+207),r['id']+' '+r['genre'][:21],fill='white');d.text((x+8,y+223),(r['title'] or '')[:43],fill='white')
+              sheet.save(root/'CONTACT.jpg',quality=90)
+          print(json.dumps({'verified_image_bytes':len(passed),'metadata_candidates':len(discovered),'errors':errors,'images_by_genre':{g:sum(r['genre']==g for r in passed) for g in terms}},ensure_ascii=False))
+          assert passed
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SOCIAL_GENRES_PILOT_${{ github.run_id }}
+          path: genres_pilot/
+          retention-days: 7
