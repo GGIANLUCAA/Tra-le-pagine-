@@ -1,0 +1,157 @@
+name: ArtDiscovery - Academic museum acquisition
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-academic-museums.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artdiscovery-academic-museums
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artdiscovery
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: artdiscovery-childhood-collection
+          run-id: 47557014025
+          github-token: ${{ github.token }}
+          path: /tmp/previous-childhood
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install pillow 'transformers>=4.48,<5'
+      - name: Independent museum CSV catalogs and targeted artist discovery
+        env:
+          OMP_NUM_THREADS: '2'
+        run: |
+          mkdir -p /tmp/academic-museum-out/images /tmp/academic-museum
+          python - <<'PY'
+          import sys,json,csv,io,re,hashlib,time,unicodedata,html,urllib.request
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from functools import partial
+          from PIL import Image,ImageDraw
+          sys.path.insert(0,'tools/artdiscovery')
+          import pilot,archive_v2 as a,editorial
+          from nga_catalog import catalog_rows
+          from parallel_discovery import collect
+          root=Path('/tmp/academic-museum');out=Path('/tmp/academic-museum-out');previews=out/'images'
+          cat=a.Catalog(root/'catalog.db')
+          prior=json.loads(Path('/tmp/previous-childhood/report.json').read_text())
+          previous={r['id'] for r in prior['records'] if r.get('preview_available')}
+          previous_hash={r.get('sha256') for r in prior['records'] if r.get('preview_available')}
+          previous_preview={r.get('preview_sha256') for r in prior['records'] if r.get('preview_available')}
+          assert len(previous)==292
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))
+          names=['Bouguereau','Émile Munier','Sophie Anderson','Sophie Gengembre Anderson','Hugues Merle','Léon Perrault','Charles Joshua Chaplin','Ludwig Knaus','John Everett Millais','Frederic Leighton','Elizabeth Gardner','Jules Breton','Jules Bastien-Lepage','Cecilia Beaux','John Singer Sargent','George Clausen','Thomas Eakins','Franz von Defregger','Fritz von Uhde','William Merritt Chase','Winslow Homer','Gari Melchers','William Powell Frith','James Tissot','Jean Geoffroy','Thomas Couture','Charles Edward Perugini','Albert Anker','Carl Larsson','Jozef Israels','Jean-Baptiste Greuze','Thomas Sully','Lambert Sachs','Edouard Frère','Pierre Edouard Frere','Auguste Toulmouche','Vittorio Matteo Corcos','Giovanni Boldini','Charles Amable Lenoir','Eugene de Blaas','Daniel Ridgway Knight','Ludwig Deutsch','Pascal Dagnan-Bouveret']
+          tokens=[norm(s) for s in names]+['frere','bouguereau','munier','perrault','knaus','merle','millais','leighton','bastien-lepage','sargent','beaux','melchers']
+          child=re.compile(r'\b(child(?:ren)?|girl|boy|little|infant|enfant(?:s)?|fillette|fille|garcon|jeune|petit(?:e)?|kind(?:er)?|madchen|bambin[oa]|nino|nina|school|mother|maternite|sisters?|brothers?|cherry picker)\b')
+          exclude=re.compile(r'\b(nude|naked|nu|nue|bather|bathing|baigneuse|bath|bain|venus|cupid|psyche|nymph|nymphe|madonna|virgin|christ|sketch|drawing|dessin|engraving|etching|gravure|lithograph|study|etude|photograph)\b')
+          def eligible(title,artist):return any(t in norm(artist) for t in tokens) and bool(child.search(norm(title))) and not exclude.search(norm(title))
+          def fetch_csv(base,name):
+              url=base+name
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtDiscoveryAcademic/1.0'}),timeout=45) as res:raw=res.read(100000001)
+              if not 0<len(raw)<=100000000:raise ValueError('CSV size')
+              return raw
+          errors=[]
+          def ingest(r):
+              if r['id'] in previous or not r.get('download_allowed') or not eligible(r.get('title'),r.get('artist')):return
+              r.update(discovery_queries=[{'genre':'bambini_infanzia','term':'academic artist and childhood title'}],analysis_status='NOT_RUN',publication_status='HOLD',style_candidate='academic_realism_review')
+              cat.ingest([r])
+          # Walters official CC0 bulk data; exact creator/object/media joins.
+          try:
+              base='https://raw.githubusercontent.com/WaltersArtMuseum/api-thewalters-org/f7531ed751ac2c138eeb6f923a3b4fd325d78adf/'
+              def rows(name):return csv.DictReader(io.StringIO(fetch_csv(base,name).decode('utf-8-sig')))
+              creators={r['id']:r['name'] for r in rows('creators.csv')}
+              works={}
+              for x in rows('art.csv'):
+                  who='; '.join(creators.get(k,'') for k in x['Creators'].split('|'))
+                  title=x['Title'];medium=norm(x['Medium'])
+                  try:year=int(x['DateBeginYear'])
+                  except (ValueError,TypeError):continue
+                  if not (1750<=year<=1930 and 'oil' in medium and 'painting' in norm(x['ObjectName']) and eligible(title,who)):continue
+                  works[x['ObjectID']]=(x,who)
+              count=0
+              for m in rows('media.csv'):
+                  if m['ObjectID'] not in works or m['IsPrimary']!='1' or m['MediaType'].lower()!='image':continue
+                  x,who=works[m['ObjectID']]
+                  if m['AccessionNumber']!=x['AccessionNumber']:continue
+                  u=urlsplit(m['ImageURL'])
+                  if u.scheme!='https' or u.netloc!='art.thewalters.org' or not u.path.startswith('/images/raw/') or u.query or u.fragment or not u.path.lower().endswith(('.jpg','.jpeg')):continue
+                  ingest(dict(id='walters:'+x['ObjectID'],source='Walters',title=x['Title'],artist=who,date=x['DateText'],reported_medium=x['Medium'],source_url=x['ResourceURL'],image_url=m['ImageURL'],download_allowed=True,rights_evidence='Walters official CC0 dataset and primary media join'))
+                  count+=1
+              print('ACADEMIC_WALTERS',json.dumps({'oil_child_artist_matches':len(works),'primary_media_matches':count,'catalog_total':len(cat.all())}),flush=True)
+          except (OSError,ValueError,KeyError) as e:errors.append({'source':'Walters','error':str(e)[:150]})
+          try:
+              base='https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/7d9e089e23856a7dbf187174b4a37e043ef0eade/data/'
+              for f in ('objects.csv','published_images.csv'):(root/f).write_bytes(fetch_csv(base,f))
+              for r in catalog_rows(root/'objects.csv',root/'published_images.csv'):ingest(r)
+              print('ACADEMIC_NGA_TOTAL',len(cat.all()),flush=True)
+          except (OSError,ValueError,KeyError) as e:errors.append({'source':'NGA','error':str(e)[:150]})
+          # Reuse verified museum adapters, precise artist terms instead of generic religious matches.
+          terms={'bambini_infanzia':[s+' child' for s in names[:24]]}
+          def adapter(fn):
+              def query(term,page,limit):
+                  for r in fn(term,page,limit,paintings_only=True):
+                      if r['id'] not in previous and r.get('download_allowed') and eligible(r.get('title'),r.get('artist')):
+                          yield {**r,'style_candidate':'academic_realism_review'}
+              return query
+          adapters={s:adapter(a.SOURCES[s]) for s in ('cma','aic','met')}
+          found,metrics=collect(cat,['bambini_infanzia'],list(adapters),12,adapters,terms,workers=3)
+          errors.extend(found)
+          print('ACADEMIC_MUSEUM_DISCOVERY',json.dumps({'eligible_candidates':len(cat.all()),'previous_ids_excluded':len(previous),'metrics':metrics,'errors':errors}),flush=True)
+          if cat.all():
+              vision=a.AestheticVision()
+              stats=a.run_analysis(cat,vision,150,previews)
+          else:stats={'image_attempts':0}
+          report=a.report(cat,errors,previews);report['cycle']=stats
+          verified=[r for r in report['records'] if r.get('preview_available')]
+          fresh=[];duplicates=[]
+          for r in verified:
+              p=previews/r['preview_file']
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==r['preview_sha256']
+              with Image.open(p) as im:im.verify()
+              if r.get('sha256') in previous_hash or r.get('preview_sha256') in previous_preview:
+                  duplicates.append(r['id'])
+              else:fresh.append(r)
+          good=[r for r in fresh if 'bambini_infanzia' in r.get('corroborated_genres',[])]
+          ranks=editorial.artwork_score(good)
+          good.sort(key=lambda r:(-ranks.get(r['id'],0),-r.get('aesthetic_raw',0)))
+          report['fresh_exact_candidates']=[r['id'] for r in fresh]
+          report['previous_exact_duplicates']=duplicates
+          report['childhood_visual_candidates']=[r['id'] for r in good]
+          report['manual_style_review']='PENDING'
+          (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          parts=['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infanzia accademica — musei</title><style>body{background:#181818;color:#eee;font:16px system-ui;margin:16px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}article{background:#252525;padding:8px}img{width:100%;height:230px;object-fit:contain}a{color:#abd5f0}</style>',f'<h1>Infanzia accademica — musei</h1><p>{len(fresh)} nuovi JPEG senza duplicati esatti rispetto al lotto precedente; {len(good)} corrispondenze visive preliminari. Revisione artistica e stilistica ancora necessaria.</p><main>']
+          good_ids={r['id'] for r in good}
+          fresh.sort(key=lambda r:(r['id'] not in good_ids,-ranks.get(r['id'],0),-r.get('aesthetic_raw',0)))
+          for r in fresh:
+              parts.append('<article><a href="images/'+r['preview_file']+'"><img loading="lazy" src="images/'+r['preview_file']+'"></a><b>'+html.escape(r.get('title') or '')+'</b><br>'+html.escape(r.get('artist') or '')+'<br><a href="'+html.escape(r.get('source_url') or '',quote=True)+'">Fonte</a></article>')
+          (out/'galleria.html').write_text(''.join(parts)+'</main>')
+          top=fresh[:48]
+          if top:
+              sheet=Image.new('RGB',(960,200*((len(top)+5)//6)),(24,24,24));d=ImageDraw.Draw(sheet)
+              for i,r in enumerate(top):
+                  im=Image.open(previews/r['preview_file']).convert('RGB');im.thumbnail((154,176))
+                  x=i%6*160;y=i//6*200;sheet.paste(im,(x+(160-im.width)//2,y));d.text((x+3,y+180),r['id'],fill='white')
+              sheet.save(out/'selezione.jpg',quality=92)
+          print('ACADEMIC_MUSEUM_FINAL',json.dumps({'verified':len(verified),'fresh_exact':len(fresh),'visual_candidates':len(good),'previous_exact_duplicates':duplicates,'sources':report['source_counts'],'artistic_approval':None,'permanent_storage':False}),flush=True)
+          cat.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: academic-museum-collection
+          path: /tmp/academic-museum-out/
+          retention-days: 7
+          if-no-files-found: warn
