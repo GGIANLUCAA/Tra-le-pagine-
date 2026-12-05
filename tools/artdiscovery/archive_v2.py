@@ -413,7 +413,7 @@ def collect_priority_works(catalog, sources, blocked, errors):
         finally:
             time.sleep(1)
 
-def collect_resume(catalog, genres, sources, limit):
+def collect_resume(catalog, genres, sources, limit, *, workers=1, metrics=None):
     """Checkpoint only after records are committed. A failed query never blocks other queries."""
     errors=[]
     consecutive_failures = defaultdict(int)
@@ -433,6 +433,14 @@ def collect_resume(catalog, genres, sources, limit):
                 break
             finally:
                 time.sleep(1)
+    if workers > 1:
+        from parallel_discovery import collect
+        found, timing = collect(catalog, genres, sources, limit, SOURCES, pilot.GENRES,
+                                blocked=blocked, workers=workers)
+        if metrics is not None:
+            for key, value in timing.items():
+                metrics[key] = value if key == "metadata_workers" else metrics.get(key, 0) + value
+        return errors + found
     for genre in genres:
         for term in pilot.GENRES[genre]:
             for name in sources:
@@ -645,6 +653,7 @@ def main():
     p.add_argument("--vision",action="store_true")
     p.add_argument("--nga-cache",type=Path,help="Local official NGA objects.csv and published_images.csv")
     p.add_argument("--rounds",type=int,default=1,choices=range(1,9))
+    p.add_argument("--metadata-workers",type=int,default=1,choices=range(1,5),help="Independent metadata providers; image checks unchanged")
     p.add_argument("--resume",action="store_true",help="Resume each source/genre/query from a persistent page cursor")
     a=p.parse_args()
     # Do not place image bytes or catalog in a tracked project folder.
@@ -661,7 +670,7 @@ def main():
     if a.resume:
         errors = []
         for _ in range(a.rounds):
-            errors.extend(collect_resume(cat,a.genres,a.sources,a.limit))
+            errors.extend(collect_resume(cat,a.genres,a.sources,a.limit,workers=a.metadata_workers,metrics=stats))
     else:
         rows,errors=pilot.collect(a.genres,a.limit,1,funcs)
         cat.ingest(rows)
@@ -675,7 +684,7 @@ def main():
         except (OSError,ValueError,KeyError) as exc:
             errors.append({"source":"nga","stage":"local_catalog","error":type(exc).__name__})
     if a.vision:
-        try: stats = run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir)
+        try: stats.update(run_analysis(cat,AestheticVision(),a.max_images,a.preview_dir))
         except Exception as e: errors.append({"stage":"vision","error":str(e)})
     data=report(cat,errors,a.preview_dir)
     data["cycle"] = {**stats, "elapsed_seconds": round(time.monotonic() - started, 2)}
