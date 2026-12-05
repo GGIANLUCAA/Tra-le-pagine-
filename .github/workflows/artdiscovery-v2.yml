@@ -310,12 +310,16 @@ jobs:
           remaining=sum(row['id'] not in set(prior) for row in thematic)
           from collections import Counter
           acquired=Counter(tag for item in ledger['records'] for tag in set(item.get('thematic_candidates',[])))
+          # Rotate the next cohort by artist as well as subject to avoid monotonous series.
+          authors=Counter(item.get('artist') for item in ledger['records'])
+          thematic.sort(key=lambda row:(authors[row.get('artist')], row['id']))
           # Prefer themes with fewer prior verified candidates; title tags remain unreviewed hints.
           sparse=[row for row in thematic if any(acquired[tag]<5 for tag in row['thematic_candidates']) and row['id'] not in prior]
           first=diverse_sample(sparse,limit=24,exclude=prior)
           batch=first
           if len(first)<24:
               batch+=diverse_sample(thematic,limit=24-len(first),exclude=prior+[x['id'] for x in first])
+          print('NGA_ARTIST_DIVERSITY',json.dumps({'distinct_candidate_artists':len({row.get('artist') for row in batch})}))
           print('NGA_PRIORITY_PLAN',json.dumps({'less_represented_selected':len(first) if len(first)==24 else sum(any(acquired[tag]<5 for tag in row['thematic_candidates']) for row in batch),'prior_theme_hints':dict(acquired)},ensure_ascii=False))
           print('NGA_BATCH_PLAN',json.dumps({'prior_exclusions':len(set(prior)),'remaining_thematic_candidates':remaining,'selected':len(batch)}))
           assert not set(prior).intersection(x['id'] for x in batch), 'Previously verified work selected'
