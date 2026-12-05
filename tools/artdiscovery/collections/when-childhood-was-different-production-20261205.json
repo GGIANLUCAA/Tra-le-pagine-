@@ -2,9 +2,9 @@
   "schema": "artmotion_montage_editorial_plan_v1",
   "title": "When Childhood Was Different",
   "date": "2026-12-05",
-  "owner_production_requested": true,
+  "owner_production_requested": false,
   "publication_authorized": false,
-  "status": "HOLD_ORIGINAL_SOURCE_PACK_AND_PROVIDER_PREFLIGHT",
+  "status": "CINEMA_V1_LOCAL_RENDER_TECH_PASS_PRIVATE_REVIEW",
   "duration_seconds": 48,
   "format": {
     "aspect_ratio": "9:16",
@@ -13,7 +13,7 @@
     "voice": false
   },
   "source_queue": "tools/artdiscovery/collections/owner-approved-infanzia-20261205.json",
-  "notes": "Owner approved harmonious composition, no heavy zoom or extreme closeups, stable backgrounds and visually coherent cuts. No claim of rendered footage. Do not mix with other productions or start new recurring runner.",
+  "notes": "Owner correction 2026-12-05: this production is explicitly WITHOUT animations. Previous eight-shot animation plan is archived as a future concept only; do not dispatch it or spend Vidu credits. Cinema V1 uses five verified source images and static shots, no heavy zoom, no new purchases, no publication.",
   "shots": [
     {
       "start": 0,
@@ -115,5 +115,51 @@
     "Container network DNS failure; originals not recovered here.",
     "Existing bank requires source pack manifest, verified original hash and crop, not yet available for these eight works.",
     "No provider task submitted in this turn. No render or cost claimed."
-  ]
+  ],
+  "animation_authorized_now": false,
+  "superseded_for_current_version": true,
+  "current_version": {
+    "format": "Cinema / Solo Visione",
+    "motion": "none; static authentic paintings, cuts on music; no Vidu, no animation, no zoom",
+    "duration_seconds": 36,
+    "source_run": 47571548860,
+    "source_artifact": 15954557131,
+    "verified_source_count": 5,
+    "sequence": [
+      {
+        "id": "commons:128298986",
+        "seconds": 6
+      },
+      {
+        "id": "smk:1170015495_object",
+        "seconds": 6
+      },
+      {
+        "id": "walters:15465",
+        "seconds": 6
+      },
+      {
+        "id": "nga:52245",
+        "seconds": 9
+      },
+      {
+        "id": "commons:1134915",
+        "seconds": 9
+      }
+    ],
+    "omitted_for_source_failure": [
+      "commons:60583289",
+      "commons:164201086",
+      "commons:964118"
+    ],
+    "audio": "original instrumental arrangement rendered locally",
+    "loudness_lufs": -16.5,
+    "true_peak_db": -1.5,
+    "sha256": "587800c49d6754f8102eee4ce9efc6c7251be17f6fca8419f2d69c45612677ef",
+    "technical_decode": "PASS",
+    "file": "When_Childhood_Was_Different_Cinema_V1.mp4",
+    "storage": "ChatGPT local delivery only; not uploaded to site or repository",
+    "publication": "HOLD; no publication; final rights and playback review pending",
+    "future_animation": "Only on a new explicit owner request"
+  }
 }
