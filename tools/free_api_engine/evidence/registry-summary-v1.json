@@ -1,28 +1,22 @@
 {
-  "run_id": 47453139623,
-  "job_id": 145459764894,
-  "artifact_id": 15903577103,
-  "additional_evidence": {
-    "batch": 19,
-    "execution": "local registry runner using checksum-verified batch 18 artifact as resume",
-    "cases": 4,
-    "positive": 4
-  },
+  "run_id": 47483796211,
+  "job_id": 145560619308,
+  "artifact_id": 15916594437,
   "summary": {
-    "test_records": 718,
-    "positive_distinct_test_urls": 494,
-    "positive_distinct_test_hosts": 363,
+    "test_records": 727,
+    "positive_distinct_test_urls": 503,
+    "positive_distinct_test_hosts": 364,
     "positive_cases_by_category": {
-      "software": 26,
-      "research": 18,
-      "media": 22,
+      "software": 28,
+      "research": 20,
+      "media": 24,
       "food": 11,
       "geo": 30,
       "books": 23,
       "economy": 22,
       "design": 12,
       "business": 2,
-      "audio": 6,
+      "audio": 7,
       "music": 6,
       "science": 24,
       "calendar": 10,
@@ -31,7 +25,7 @@
       "news": 5,
       "development": 27,
       "network": 8,
-      "archive": 21,
+      "archive": 23,
       "art": 25,
       "language": 8,
       "environment": 16,
@@ -56,7 +50,7 @@
       "literature": 2
     },
     "states": {
-      "SAMPLE_OK": 552,
+      "SAMPLE_OK": 561,
       "ENDPOINT_REVIEW": 35,
       "CONNECTIVITY_REVIEW": 47,
       "ACCESS_HOLD": 13,
@@ -68,13 +62,13 @@
     },
     "directory_pointers": 1637,
     "directory_pointer_states": {
-      "DISCOVERED_UNVERIFIED": 1441,
-      "HAS_MATCHING_TEST_RECORD": 196
+      "DISCOVERED_UNVERIFIED": 1440,
+      "HAS_MATCHING_TEST_RECORD": 197
     },
-    "case_results": 647,
+    "case_results": 656,
     "pending_reviewed_cases": 0,
     "new_case_states": {
-      "DATA_OK": 494,
+      "DATA_OK": 503,
       "HTTP_ERROR": 49,
       "FORBIDDEN": 11,
       "RATE_LIMITED": 3,
@@ -84,12 +78,5 @@
       "OVERSIZED": 6
     }
   },
-  "limitations": "Operation-level records overlap by provider. Distinct test hosts are not independent providers. Sample success does not prove reliability or unrestricted use.",
-  "latest_local_evidence": {
-    "batch": 21,
-    "execution": "local registry runner using persisted batch 20 evidence as resume, consolidated with completed CI artifact",
-    "case_revisions": 9,
-    "operations": 7,
-    "positive": 6
-  }
+  "limitations": "Operation-level records overlap by provider. Distinct test hosts are not independent providers. Sample success does not prove reliability or unrestricted use."
 }
