@@ -96,6 +96,26 @@ def rank(f):
     contrast=float(np.percentile(mobile,90)-np.percentile(mobile,10))
     edge=cv2.Laplacian(mobile,cv2.CV_32F).var()
     return float(np.log1p(cv2.Laplacian(small,cv2.CV_32F).var())+.012*contrast+.18*np.log1p(edge)-12*border_fraction(f))
+def same_composition_v4(a,b):
+    """Conservative near-composition filter, NOT semantic subject recognition.
+    Compare modest zoom/pan of the same view. Leave ambiguous and substantially
+    different details for editorial review. Input: 96x96 BGR thumbnails.
+    """
+    a=np.asarray(a,dtype=np.uint8); b=np.asarray(b,dtype=np.uint8)
+    for small,large in ((a,b),(b,a)):
+        g=cv2.cvtColor(large,cv2.COLOR_BGR2GRAY)
+        for size in (96,92,88,84,80):
+            template=cv2.resize(small,(size,size),interpolation=cv2.INTER_AREA)
+            gray=cv2.cvtColor(template,cv2.COLOR_BGR2GRAY)
+            if gray.std()<12: continue
+            match=cv2.matchTemplate(g,gray,cv2.TM_CCOEFF_NORMED)
+            _,corr,_,(x,y)=cv2.minMaxLoc(match)
+            if corr<.96: continue
+            patch=large[y:y+size,x:x+size]
+            if np.mean(np.abs(patch.astype(np.float32)-template.astype(np.float32)))<=11:
+                return True
+    return False
+
 def extract(video,hashes,max_stills=None):
     # No numeric quota for new sources. The optional legacy limit exists only
     # to reconstruct the exact interrupted historical selection.
@@ -109,21 +129,31 @@ def extract(video,hashes,max_stills=None):
     step=max(1.0,dur/64) if max_stills is not None else 1.0
     try:
         for t in np.arange(margin,max(margin,dur-margin),step):
-            f=get_frame(cap,float(t)); a=get_frame(cap,float(t)-.25); b=get_frame(cap,float(t)+.25)
-            if f is None or a is None or b is None or min(f.shape[:2])<540: continue
-            drift=max(np.mean(abs(thumb(f)-thumb(a))),np.mean(abs(thumb(f)-thumb(b))))
+            f=get_frame(cap,float(t))
+            if f is None or min(f.shape[:2])<540: continue
+            # Cheap rejection before two additional seeks; preserve score/drift
+            # thresholds and the original time grid for immutable recovery.
             score=rank(f)
-            if score<0 or drift>16 or border_fraction(f)>.035: continue
-            candidates.append((score-drift*.035,float(t),dhash(f)))
-        chosen=[]
-        for score,t,h in sorted(candidates,reverse=True):
+            if score<0 or border_fraction(f)>.035: continue
+            center=thumb(f)
+            a=get_frame(cap,float(t)-.25); b=get_frame(cap,float(t)+.25)
+            if a is None or b is None: continue
+            drift=max(np.mean(abs(center-thumb(a))),np.mean(abs(center-thumb(b))))
+            if drift>16: continue
+            candidates.append((score-drift*.035,float(t),dhash(f),center.astype(np.uint8)))
+        chosen=[]; compositions=[]
+        # Unique timestamp tie-breaker avoids comparing numpy arrays.
+        for score,t,h,center in sorted(candidates,key=lambda x:(x[0],x[1],x[2]),reverse=True):
             if near(h,hashes) or any(abs(t-z[0])<2 for z in chosen): continue
+            # The legacy quota/recovery selection is intentionally unchanged.
+            if max_stills is None and any(same_composition_v4(center,p) for p in compositions): continue
             f=get_frame(cap,t)
             if f is None: continue
             # Encode native pixels; never add AI detail or upscale.
             ok,j=cv2.imencode(".jpg",f,[cv2.IMWRITE_JPEG_QUALITY,94])
             if not ok: continue
             chosen.append((t,h,j.tobytes(),[int(f.shape[1]),int(f.shape[0])],score));hashes.append(h)
+            compositions.append(center)
             if max_stills is not None and len(chosen)>=max_stills: break
         return sorted(chosen)
     finally: cap.release()
