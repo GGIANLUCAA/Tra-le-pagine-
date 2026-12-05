@@ -1,0 +1,73 @@
+name: ArtDiscovery - stable thumbnails for dark art
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/artdiscovery-dark-gallery-20261206.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pillow
+      - run: |
+          python -u - <<'PY'
+          import requests,pathlib,json,io,hashlib,time,unicodedata,re,concurrent.futures,html
+          from PIL import Image,ImageOps
+          root=pathlib.Path('dark');root.mkdir()
+          entries=json.loads("[{\"number\":1,\"artist\":\"Henry Fuseli\",\"title\":\"The Nightmare\"},{\"number\":2,\"artist\":\"Henry Fuseli\",\"title\":\"The Night-Hag Visiting Lapland Witches\"},{\"number\":3,\"artist\":\"Henry Fuseli\",\"title\":\"The Shepherd's Dream\"},{\"number\":4,\"artist\":\"Henry Fuseli\",\"title\":\"Lady Macbeth\"},{\"number\":5,\"artist\":\"Henry Fuseli\",\"title\":\"Lady Macbeth Seizing the Daggers\"},{\"number\":6,\"artist\":\"Henry Fuseli\",\"title\":\"Theodore Meets the Spectre of His Ancestor\"},{\"number\":7,\"artist\":\"Henry Fuseli\",\"title\":\"Teiresias Foretells the Future to Odysseus\"},{\"number\":8,\"artist\":\"Henry Fuseli\",\"title\":\"Thor Battering the Midgard Serpent\"},{\"number\":9,\"artist\":\"Arnold Böcklin\",\"title\":\"Island of the Dead\"},{\"number\":10,\"artist\":\"Arnold Böcklin\",\"title\":\"Self-Portrait with Death Playing the Fiddle\"},{\"number\":11,\"artist\":\"Arnold Böcklin\",\"title\":\"The Plague\"},{\"number\":12,\"artist\":\"Arnold Böcklin\",\"title\":\"Medusa\"},{\"number\":13,\"artist\":\"Arnold Böcklin\",\"title\":\"Villa by the Sea\"},{\"number\":14,\"artist\":\"Arnold Böcklin\",\"title\":\"Silence of the Forest\"},{\"number\":15,\"artist\":\"Arnold Böcklin\",\"title\":\"The Sacred Grove\"},{\"number\":16,\"artist\":\"Arnold Böcklin\",\"title\":\"Ruin by the Sea\"},{\"number\":17,\"artist\":\"Francisco Goya\",\"title\":\"The Dog\"},{\"number\":18,\"artist\":\"Francisco Goya\",\"title\":\"Two Old Men\"},{\"number\":19,\"artist\":\"Francisco Goya\",\"title\":\"Two Old Men Eating Soup\"},{\"number\":20,\"artist\":\"Francisco Goya\",\"title\":\"Asmodea\"},{\"number\":21,\"artist\":\"Francisco Goya\",\"title\":\"A Pilgrimage to San Isidro\"},{\"number\":22,\"artist\":\"Francisco Goya\",\"title\":\"Atropos\"},{\"number\":23,\"artist\":\"Francisco Goya\",\"title\":\"Witches' Sabbath — Black Paintings\"},{\"number\":24,\"artist\":\"Francisco Goya\",\"title\":\"Procession of the Holy Office\"},{\"number\":25,\"artist\":\"Edvard Munch\",\"title\":\"The Scream\"},{\"number\":26,\"artist\":\"Edvard Munch\",\"title\":\"Anxiety\"},{\"number\":27,\"artist\":\"Edvard Munch\",\"title\":\"Evening on Karl Johan\"},{\"number\":28,\"artist\":\"Edvard Munch\",\"title\":\"Vampire\"},{\"number\":29,\"artist\":\"Edvard Munch\",\"title\":\"Death in the Sickroom\"},{\"number\":30,\"artist\":\"Edvard Munch\",\"title\":\"Jealousy\"},{\"number\":31,\"artist\":\"James Ensor\",\"title\":\"Masks\"},{\"number\":32,\"artist\":\"James Ensor\",\"title\":\"The Scandalized Masks\"},{\"number\":33,\"artist\":\"James Ensor\",\"title\":\"Self-Portrait with Masks\"},{\"number\":34,\"artist\":\"James Ensor\",\"title\":\"Death and the Masks\"},{\"number\":35,\"artist\":\"James Ensor\",\"title\":\"Old Woman with Masks\"},{\"number\":36,\"artist\":\"Franz von Stuck\",\"title\":\"Lucifer\"},{\"number\":37,\"artist\":\"Franz von Stuck\",\"title\":\"The Wild Hunt\"},{\"number\":38,\"artist\":\"Franz von Stuck\",\"title\":\"The Sin\"},{\"number\":39,\"artist\":\"Franz von Stuck\",\"title\":\"Enemies All Around\"},{\"number\":40,\"artist\":\"Odilon Redon\",\"title\":\"The Cyclops\"},{\"number\":41,\"artist\":\"Odilon Redon\",\"title\":\"Closed Eyes\"},{\"number\":42,\"artist\":\"Fernand Khnopff\",\"title\":\"I Lock My Door Upon Myself\"},{\"number\":43,\"artist\":\"William Blake\",\"title\":\"The Ghost of a Flea\"},{\"number\":44,\"artist\":\"Hugo Simberg\",\"title\":\"The Wounded Angel\"},{\"number\":45,\"artist\":\"Hugo Simberg\",\"title\":\"The Garden of Death\"},{\"number\":46,\"artist\":\"Caspar David Friedrich\",\"title\":\"The Abbey in the Oakwood\"},{\"number\":47,\"artist\":\"Caspar David Friedrich\",\"title\":\"The Monk by the Sea\"},{\"number\":48,\"artist\":\"Gustave Moreau\",\"title\":\"Oedipus and the Sphinx\"},{\"number\":49,\"artist\":\"John Martin\",\"title\":\"The Great Day of His Wrath\"},{\"number\":50,\"artist\":\"Salvator Rosa\",\"title\":\"Scenes of Witchcraft: Night\"}]")
+          aliases=json.loads("{\"1\":[\"The Nightmare\",\"Nachtmahr\"],\"2\":[\"Night-Hag\",\"Night Hag\"],\"3\":[\"Shepherd's Dream\",\"Shepherds Dream\"],\"4\":[\"Lady Macbeth\",\"sleepwalking\"],\"5\":[\"Lady Macbeth Seizing the Daggers\"],\"6\":[\"Theodore\",\"spectre\"],\"7\":[\"Teiresias\",\"Tiresias\"],\"8\":[\"Thor\",\"Midgard\"],\"9\":[\"Island of the Dead\",\"Toteninsel\"],\"10\":[\"Self-Portrait with Death\",\"Selbstbildnis mit fiedelndem Tod\"],\"11\":[\"The Plague\",\"Pest\"],\"12\":[\"Medusa\"],\"13\":[\"Villa by the Sea\",\"Villa am Meer\"],\"14\":[\"Silence of the Forest\",\"Schweigen des Waldes\"],\"15\":[\"Sacred Grove\",\"Heiliger Hain\"],\"16\":[\"Ruin by the Sea\",\"Ruine am Meer\"],\"17\":[\"The Dog\",\"Perro semihundido\"],\"18\":[\"Two Old Men\",\"Dos viejos\"],\"19\":[\"Two Old Men Eating Soup\",\"Dos viejos comiendo sopa\"],\"20\":[\"Asmodea\",\"Asmodeo\",\"Fantastic Vision\"],\"21\":[\"Pilgrimage to San Isidro\",\"Romería de San Isidro\"],\"22\":[\"Atropos\",\"Las Parcas\"],\"23\":[\"Great He-Goat\",\"Aquelarre\",\"Witches Sabbath\"],\"24\":[\"Procession of the Holy Office\",\"Peregrinación a la fuente de San Isidro\",\"Santo Oficio\"],\"25\":[\"The Scream\",\"Skrik\"],\"26\":[\"Anxiety\",\"Angst\"],\"27\":[\"Evening on Karl Johan\",\"Aften på Karl Johan\"],\"28\":[\"Vampire\",\"Vampyr\",\"Love and Pain\"],\"29\":[\"Death in the Sickroom\",\"Døden i sykeværelset\"],\"30\":[\"Jealousy\",\"Sjalusi\"],\"31\":[\"Masks\",\"Masques\"],\"32\":[\"Scandalized Masks\",\"Masques scandalisés\"],\"33\":[\"Self-Portrait with Masks\",\"Autoportrait aux masques\"],\"34\":[\"Death and the Masks\",\"La mort et les masques\"],\"35\":[\"Old Woman with Masks\",\"Vieille femme\"],\"36\":[\"Lucifer\",\"Luzifer\"],\"37\":[\"Wild Hunt\",\"Wilde Jagd\"],\"38\":[\"The Sin\",\"Die Sünde\"],\"39\":[\"Enemies All Around\",\"Feinde ringsum\"],\"40\":[\"Cyclops\",\"Cyclope\"],\"41\":[\"Closed Eyes\",\"Les yeux clos\"],\"42\":[\"I Lock My Door Upon Myself\"],\"43\":[\"Ghost of a Flea\"],\"44\":[\"Wounded Angel\",\"Haavoittunut enkeli\"],\"45\":[\"Garden of Death\",\"Kuoleman puutarha\"],\"46\":[\"Abbey in the Oakwood\",\"Abtei im Eichwald\"],\"47\":[\"Monk by the Sea\",\"Mönch am Meer\"],\"48\":[\"Oedipus and the Sphinx\",\"Œdipe et le Sphinx\"],\"49\":[\"Great Day of His Wrath\"],\"50\":[\"Scenes of Witchcraft\",\"Witchcraft Night\"]}")
+          def norm(s):return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()).strip()
+          def clean(s):return html.unescape(re.sub('<[^>]+>',' ',str(s)))
+          def fetch(row):
+              n=row['number'];artist=row['artist'];title=row['title'];alts=aliases[str(n)];row=dict(row,status='HOLD',errors=[])
+              s=requests.Session();s.headers['User-Agent']='ArtDiscoveryResearch/1.0 (public artwork research; github.com/GGIANLUCAA/Tra-le-pagine-)'
+              # Wikimedia file search; never accept an unrelated image just because it is returned.
+              surname=norm(artist).split()[-1]; queryartist=artist.replace('Fuseli','Fuseli')
+              for alt in alts[:2]:
+                try:
+                  r=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','generator':'search','gsrnamespace':6,'gsrlimit':6,'gsrsearch':queryartist+' '+alt,'prop':'imageinfo','iiprop':'url|size|extmetadata','iiurlwidth':640,'format':'json','maxlag':5},timeout=(7,15))
+                  if r.status_code==429:raise RuntimeError('429 rate limited; stop this item')
+                  r.raise_for_status();m=r.json()
+                  if 'error' in m:raise RuntimeError(str(m['error'])[:160])
+                  candidates=[]
+                  for p in m.get('query',{}).get('pages',{}).values():
+                    ii=(p.get('imageinfo') or [{}])[0];md=ii.get('extmetadata',{})
+                    if not ii.get('thumburl'):continue
+                    filename=norm(p['title']);description=norm(clean(md.get('ImageDescription',{}).get('value','')));creator=norm(clean(md.get('Artist',{}).get('value','')))
+                    license=clean(md.get('LicenseShortName',{}).get('value',''))
+                    if not (surname in filename or surname in creator or surname in description):continue
+                    match=max((len(norm(a)) for a in alts if norm(a) in filename or norm(a) in description[:1200]),default=0)
+                    if not match:continue
+                    if re.search(r'\b(detail|crop|stamp|poster|sketch|engraving|lithograph|photograph|installation|exhibition)\b',filename):continue
+                    if not any(k in license.lower() for k in ['public domain','cc0','pdm','cc by']):continue
+                    candidates.append((match+ (40 if surname in creator else 0)+ (20 if norm(alt) in filename else 0),p,ii,license))
+                  for _,p,ii,license in sorted(candidates,key=lambda x:x[0],reverse=True)[:1]:
+                    rr=s.get(ii['thumburl'],timeout=(7,20))
+                    if rr.status_code==429:raise RuntimeError('429 image rate limited; stop this item')
+                    rr.raise_for_status()
+                    im=Image.open(io.BytesIO(rr.content));im.load();assert min(im.size)>=240
+                    f=root/f'{n:02d}.jpg';ImageOps.contain(im.convert('RGB'),(750,750)).save(f,quality=88)
+                    row.update(status='IMAGE_BYTES_PASS_REVIEW_REQUIRED',filename=f.name,source='https://commons.wikimedia.org/?curid='+str(p['pageid']),source_title=p['title'],source_url=ii.get('url'),license=license,width=im.width,height=im.height,sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+                    return row
+                except Exception as e:
+                  row['errors'].append(str(e)[:160])
+                  if '429' in str(e) or 'maxlag' in str(e):break
+                time.sleep(0.7)
+              return row
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:rows=list(ex.map(fetch,entries))
+          (root/'MANIFEST.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          for r in rows:print(r['number'],r['status'],r.get('source_title',''),r['errors'][:1],flush=True)
+          print('SUCCESS',sum(r['status'].startswith('IMAGE') for r in rows),flush=True)
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DARK_GALLERY_${{ github.run_id }}
+          path: dark/
+          retention-days: 7
