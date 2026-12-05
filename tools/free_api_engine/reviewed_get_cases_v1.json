@@ -12187,6 +12187,206 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_openapi_batch23",
+      "record_id": "sample:cruscotto_openapi",
+      "category": "open_data",
+      "url": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "info.title",
+          "contains",
+          "Cruscotto Italia"
+        ],
+        [
+          "openapi",
+          "eq",
+          "3.1.0"
+        ],
+        [
+          "paths",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_coords_batch23",
+      "record_id": "sample:cruscotto_coords",
+      "category": "geo",
+      "url": "https://cruscotto-italia.dati.gov.it/data/istat-coords.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "075035.0",
+          "present",
+          null
+        ],
+        [
+          "075035.1",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_veicoli_batch23",
+      "record_id": "sample:cruscotto_veicoli",
+      "category": "vehicles",
+      "url": "https://cruscotto-italia.dati.gov.it/data/veicoli/075035.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "istat_code",
+          "eq",
+          "075035"
+        ],
+        [
+          "comune",
+          "contains",
+          "Lecce"
+        ],
+        [
+          "_source",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_turismo_batch23",
+      "record_id": "sample:cruscotto_turismo",
+      "category": "open_data",
+      "url": "https://cruscotto-italia.dati.gov.it/data/turismo/075035.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "istat_code",
+          "eq",
+          "075035"
+        ],
+        [
+          "comune",
+          "contains",
+          "Lecce"
+        ],
+        [
+          "_source",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_beni_culturali_batch23",
+      "record_id": "sample:cruscotto_beni_culturali",
+      "category": "art",
+      "url": "https://cruscotto-italia.dati.gov.it/data/beni_culturali/075035.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "istat_code",
+          "eq",
+          "075035"
+        ],
+        [
+          "comune",
+          "contains",
+          "Lecce"
+        ],
+        [
+          "_source",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_omi_batch23",
+      "record_id": "sample:cruscotto_omi",
+      "category": "economy",
+      "url": "https://cruscotto-italia.dati.gov.it/data/omi/075035.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "istat_code",
+          "eq",
+          "075035"
+        ],
+        [
+          "comune",
+          "contains",
+          "Lecce"
+        ],
+        [
+          "_source",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_redditi_batch23",
+      "record_id": "sample:cruscotto_redditi",
+      "category": "economy",
+      "url": "https://cruscotto-italia.dati.gov.it/data/redditi/075035.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "istat_code",
+          "eq",
+          "075035"
+        ],
+        [
+          "comune",
+          "contains",
+          "Lecce"
+        ],
+        [
+          "_source",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "artic_image_rights_batch23",
+      "record_id": "sample:artic_image_rights",
+      "category": "art",
+      "url": "https://api.artic.edu/api/v1/artworks/129884?fields=id,title,is_public_domain,image_id",
+      "docs": "https://api.artic.edu/docs/",
+      "checks": [
+        [
+          "data.id",
+          "eq",
+          129884
+        ],
+        [
+          "data.title",
+          "present",
+          null
+        ],
+        [
+          "data.is_public_domain",
+          "present",
+          null
+        ],
+        [
+          "data.image_id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
