@@ -1,0 +1,79 @@
+name: ArtDiscovery - Octocrawl and Jina public catalog test
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-octocrawl-reader.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test local CLI without hosted service and compare public Jina Reader
+        shell: bash
+        run: |
+          mkdir -p /tmp/art-reader
+          npm install --prefix /tmp/art-reader --no-audit --no-fund octocrawl@0.8.13 || true
+          python - <<'PY'
+          import json,re,subprocess,time,urllib.request,urllib.parse,urllib.robotparser
+          from pathlib import Path
+          from urllib.error import HTTPError,URLError
+          out=Path('/tmp/art-reader/results');out.mkdir()
+          targets=['https://emilemunier.org/exhibitions/','https://www.artrenewal.org/artists/hugues-merle/768']
+          results=[]
+          cli=Path('/tmp/art-reader/node_modules/.bin/octocrawl')
+          for i,url in enumerate(targets):
+              if not cli.exists():
+                  results.append(dict(engine='octocrawl',url=url,status='CLI_NOT_INSTALLED'))
+                  continue
+              start=time.monotonic()
+              try:
+                  p=subprocess.run([str(cli),'scrape',url,'--formats','markdown,links,images','--timeout','20000'],capture_output=True,text=True,timeout=45,env={**__import__('os').environ,'CI':'true','OCTOCRAWL_NO_MOTION':'1'})
+                  try:d=json.loads(p.stdout)
+                  except ValueError:d={}
+                  data=d.get('data',d) if isinstance(d,dict) else {}
+                  md=data.get('markdown') or ''
+                  links=data.get('links') or [];images=data.get('images') or []
+                  status=data.get('status') or d.get('status') or 'UNKNOWN'
+                  result=dict(engine='octocrawl',url=url,status=status,exit=p.returncode,markdown_chars=len(md),links=len(links),images=len(images),seconds=round(time.monotonic()-start,2))
+                  # Retain links and counts only; no copyrighted page text.
+                  (out/f'octocrawl-{i}.json').write_text(json.dumps({'summary':result,'links':links,'image_references':images},ensure_ascii=False))
+                  results.append(result)
+              except (OSError,subprocess.TimeoutExpired) as e:results.append(dict(engine='octocrawl',url=url,status=type(e).__name__))
+          # Independently test Jina on public sites only if their robots policy permits access.
+          for i,url in enumerate(targets):
+              u=urllib.parse.urlsplit(url);base='https://'+u.netloc
+              start=time.monotonic()
+              try:
+                  req=urllib.request.Request(base+'/robots.txt',headers={'User-Agent':'ArtDiscoveryCatalog/1.0'})
+                  rp=urllib.robotparser.RobotFileParser()
+                  try:
+                      with urllib.request.urlopen(req,timeout=10) as res:rp.parse(res.read(250000).decode('utf-8','replace').splitlines())
+                  except HTTPError as e:
+                      if e.code!=404:raise
+                      rp.parse([])
+                  if not rp.can_fetch('ArtDiscoveryCatalog',url):raise ValueError('robots denied')
+                  req=urllib.request.Request('https://r.jina.ai/'+url,headers={'Accept':'application/json','X-With-Links-Summary':'true','X-With-Images-Summary':'true'})
+                  with urllib.request.urlopen(req,timeout=30) as res:raw=res.read(3000001)
+                  if len(raw)>3000000:raise ValueError('response cap')
+                  d=json.loads(raw);data=d.get('data',d);md=data.get('content') or ''
+                  links=sorted(set(re.findall(r'https?://[^\s<>()\]"]+',md)))
+                  status='CONTENT' if len(md)>200 and ('Munier' in md or 'Merle' in md) else 'HOLD'
+                  result=dict(engine='jina',url=url,status=status,markdown_chars=len(md),reference_urls=len(links),seconds=round(time.monotonic()-start,2))
+                  (out/f'jina-{i}.json').write_text(json.dumps({'summary':result,'reference_urls':links},ensure_ascii=False))
+                  results.append(result)
+              except (OSError,ValueError,KeyError) as e:results.append(dict(engine='jina',url=url,status=type(e).__name__,http=getattr(e,'code',None)))
+              time.sleep(2)
+          (out/'report.json').write_text(json.dumps(results,indent=2))
+          print('READER_AUDIT',json.dumps(results),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artdiscovery-reader-audit
+          path: /tmp/art-reader/results/
+          retention-days: 7
