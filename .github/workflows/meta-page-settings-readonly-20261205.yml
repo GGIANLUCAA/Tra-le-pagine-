@@ -68,7 +68,7 @@ jobs:
           raw=zlib.compress(json.dumps(report,separators=(",",":"),allow_nan=False).encode(),9)
           with tempfile.TemporaryDirectory() as d:
               p=Path(d)/"public.pem"
-              p.write_text("-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1QThvDCocV6yOoKM8xoP\n37LsMbeLylteDKTfv//rvkXt2opaTb9ZRB8c6LxY/rYJWHLqiULiTVkcr7QyLqSQ\neyfab/pXZ403+tHbjCdI0DdlBI5b/DI+5AOXcT696NO11U4WCvXxhShqPstR6E6D\na0q9zolruMhiQGI+WX44QM29hEFNNIR7w6sI7lC9Ngm4IzeSiGQEI9fEzL/fh1yc\nMoI8hmJfi0ZgoK5Sfc9erZrHSKLEIovj1SfDmpPNwBaJKpCSOlsN4PBKs6c9t7z5\nnT8AI5oNNUJ89dc4N7FA/ms7swEGrcD3CT+gstxmDOajk133oIZTAtQO5rJI/yGj\nPwIDAQAB\n-----END PUBLIC KEY-----")
+              p.write_text("-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu34npyICF9Bs+JMnlIar\n8xUWLup0pwN3+q+ekpyCfxMMsUplzu8pozEIQf5G3qraixZ2Xq11VykEyxQyv5e6\n0Rkw++MuSdNk9QxKpBBo91AZdDN7P+kWkGF87CSTV5zWuf5vY3rvodJVO3K4hhn7\nAxVjlRulajM428HeQWvOWTou2MWO2M//48ublukxXalhWdig1XckIGdIE1P+P9Zv\nOz1vCikIFPmDCLCBm7JSZ4qJpzYqVBATo7ngKD5VWe8Ti8xcphKriW4EmnVk8nOD\nLI53GkyvpCsktU+Ls/pK5nqfMPk8TmFXHaRfvPPmjx4TGjf+QyCTiIoOapj8oEwr\n3QIDAQAB\n-----END PUBLIC KEY-----")
               for i in range(0,len(raw),190):
                   enc=subprocess.run(["openssl","pkeyutl","-encrypt","-pubin","-inkey",str(p),"-pkeyopt","rsa_padding_mode:oaep","-pkeyopt","rsa_oaep_md:sha256"],input=raw[i:i+190],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True).stdout
                   print("SEALED_VERIFIED_%04d:%s"%(i//190,base64.b64encode(enc).decode()))
