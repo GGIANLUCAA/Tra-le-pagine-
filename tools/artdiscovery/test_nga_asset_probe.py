@@ -29,3 +29,25 @@ class NgaAssetTests(unittest.TestCase):
             raise HTTPError(url,429,"rate",{},None)
         result=probe([record()],fetch=fetch,delay=lambda _:None)
         self.assertEqual(result["receipts"][0]["status"],"HOLD")
+
+    def test_diverse_sample_excludes_prior_works(self):
+        from nga_asset_probe import diverse_sample
+        def row(n,tags):
+            return record(id="nga:"+str(n),source_url="https://www.nga.gov/artworks/"+str(n),
+                          thematic_candidates=tags)
+        rows=[row(1,["women"]),row(2,["women"]),row(3,["women"]),row(4,["myth"]),row(5,["myth","animals"])]
+        selected=diverse_sample(rows,limit=3,exclude=["nga:1"])
+        self.assertEqual(len(selected),3)
+        self.assertEqual(len({r["id"] for r in selected}),3)
+        self.assertNotIn("nga:1",[r["id"] for r in selected])
+        self.assertEqual(selected[0]["id"],"nga:5")
+    def test_custom_batch_budget(self):
+        buf=io.BytesIO()
+        Image.new("RGB",(32,24),"blue").save(buf,"JPEG")
+        rows=[record(id="nga:"+str(i),source_url="https://www.nga.gov/artworks/"+str(i)) for i in range(1,6)]
+        result=probe(rows,fetch=lambda *a:buf.getvalue(),delay=lambda _:None,max_items=4)
+        self.assertEqual(result["attempted"],4)
+        self.assertEqual(result["verified"],4)
+        self.assertEqual(result["distinct"],1)
+        with self.assertRaises(ValueError):
+            probe(rows,max_items=25)
