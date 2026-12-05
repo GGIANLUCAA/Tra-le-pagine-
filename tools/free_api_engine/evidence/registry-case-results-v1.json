@@ -8317,5 +8317,47 @@
     "response_sha256": "7cc8beb8c0efb724db536f3b397ff7b4498934a8fd9758ca5c68607d69221f9d",
     "bytes": 19483,
     "elapsed_ms": 8054
+  },
+  {
+    "case_id": "lombardia_rail_passenger_counts_batch30",
+    "request_url": "https://hub.dati.lombardia.it/resource/m2u2-frtq.json?%24limit=1&%24order=anno%20DESC%2Ccodstaz",
+    "checked_at": "2026-12-05T15:38:25.014177+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/json;charset=utf-8",
+    "wire_bytes": 539,
+    "response_sha256": "c95ba1affd5152485765638655ce8a0510021e83cfcbd20bb78e4277c1f0138c",
+    "bytes": 539,
+    "elapsed_ms": 6019
+  },
+  {
+    "case_id": "uk_dft_road_count_points_batch30",
+    "request_url": "https://roadtraffic.dft.gov.uk/api/count-points?page%5Bsize%5D=1",
+    "checked_at": "2026-12-05T15:38:25.015054+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/json",
+    "wire_bytes": 2751,
+    "response_sha256": "100ef5b0bcc002ff0003be26cde751d266cd18b01ae96c1cd9a86daba1c9c590",
+    "bytes": 2751,
+    "elapsed_ms": 3597
+  },
+  {
+    "case_id": "gisco_nuts2_geometry_batch30",
+    "request_url": "https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_60M_2024_4326_LEVL_2.geojson",
+    "checked_at": "2026-12-05T15:38:25.015607+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/geo+json",
+    "wire_bytes": 422932,
+    "response_sha256": "33124a7520d3e5a0049e4805272459d1f54811a3341ae8d8ecff98a8364a04d5",
+    "bytes": 422932,
+    "elapsed_ms": 4910
   }
 ]

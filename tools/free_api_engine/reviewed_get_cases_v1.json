@@ -13157,6 +13157,106 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "lombardia_rail_passenger_counts_batch30",
+      "record_id": "sample:lombardia_rail_passenger_counts",
+      "category": "transport",
+      "url": "https://hub.dati.lombardia.it/resource/m2u2-frtq.json?%24limit=1&%24order=anno%20DESC%2Ccodstaz",
+      "docs": "https://hub.dati.lombardia.it/Mobilit-e-trasporti/Flussi-Stazioni-Ferroviarie/m2u2-frtq",
+      "checks": [
+        [
+          "0.stazione",
+          "present",
+          null
+        ],
+        [
+          "0.codstaz",
+          "present",
+          null
+        ],
+        [
+          "0.anno",
+          "present",
+          null
+        ],
+        [
+          "0.saliti24h",
+          "present",
+          null
+        ],
+        [
+          "0.corse24h",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "uk_dft_road_count_points_batch30",
+      "record_id": "sample:uk_dft_road_count_points",
+      "category": "transport",
+      "url": "https://roadtraffic.dft.gov.uk/api/count-points?page%5Bsize%5D=1",
+      "docs": "https://roadtraffic.dft.gov.uk/api-documentation",
+      "checks": [
+        [
+          "data.0.count_point_id",
+          "present",
+          null
+        ],
+        [
+          "data.0.road_name",
+          "present",
+          null
+        ],
+        [
+          "data.0.latitude",
+          "present",
+          null
+        ],
+        [
+          "data.0.longitude",
+          "present",
+          null
+        ],
+        [
+          "data.0.aadf_year",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gisco_nuts2_geometry_batch30",
+      "record_id": "sample:gisco_nuts2_geometry",
+      "category": "geo",
+      "url": "https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_60M_2024_4326_LEVL_2.geojson",
+      "docs": "https://gisco-services.ec.europa.eu/distribution/v1/nuts-2024.html",
+      "checks": [
+        [
+          "type",
+          "eq",
+          "FeatureCollection"
+        ],
+        [
+          "features.0.type",
+          "eq",
+          "Feature"
+        ],
+        [
+          "features.0.properties.NUTS_ID",
+          "present",
+          null
+        ],
+        [
+          "features.0.geometry.coordinates",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
