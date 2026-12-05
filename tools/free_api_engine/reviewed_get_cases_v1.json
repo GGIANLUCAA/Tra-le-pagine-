@@ -12698,6 +12698,151 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "gleif_record_batch26",
+      "record_id": "sample:gleif_record",
+      "category": "business",
+      "url": "https://api.gleif.org/api/v1/lei-records/2138006AOPRVN2HX7829",
+      "docs": "https://www.gleif.org/en/lei-data/gleif-api/",
+      "checks": [
+        [
+          "data.id",
+          "eq",
+          "2138006AOPRVN2HX7829"
+        ],
+        [
+          "data.attributes.entity.legalName.name",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "gleif_name_batch26",
+      "record_id": "sample:gleif_name",
+      "category": "business",
+      "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Ferrari%20N.V.&page%5Bsize%5D=1",
+      "docs": "https://www.gleif.org/en/lei-data/gleif-api/",
+      "checks": [
+        [
+          "data.0.attributes.entity.legalName.name",
+          "contains",
+          "Ferrari"
+        ],
+        [
+          "data.0.id",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "truespar_lei_spec_batch26",
+      "record_id": "sample:truespar_lei_spec",
+      "category": "business",
+      "url": "https://lei.truespar.com/openapi.json",
+      "docs": "https://lei.truespar.com/",
+      "checks": [
+        [
+          "openapi",
+          "present",
+          null
+        ],
+        [
+          "info.title",
+          "contains",
+          "LEI"
+        ],
+        [
+          "paths",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "datitalia_milano_batch26",
+      "record_id": "sample:datitalia_milano",
+      "category": "open_data",
+      "url": "https://datitalia.eu/api/comuni/015146",
+      "docs": "https://datitalia.eu/en/api-docs",
+      "checks": [
+        [
+          "codice_istat",
+          "eq",
+          "015146"
+        ],
+        [
+          "nome",
+          "contains",
+          "Milano"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "datitalia_search_roma_batch26",
+      "record_id": "sample:datitalia_search_roma",
+      "category": "open_data",
+      "url": "https://datitalia.eu/api/comuni/cerca?q=Roma",
+      "docs": "https://datitalia.eu/en/api-docs",
+      "checks": [
+        [
+          "0.nome",
+          "contains",
+          "Roma"
+        ],
+        [
+          "0.codice_istat",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ecosystems_numpy_direct_batch26",
+      "record_id": "sample:ecosystems_numpy_direct",
+      "category": "software",
+      "url": "https://packages.ecosyste.ms/api/v1/registries/pypi.org/packages/numpy",
+      "docs": "https://packages.ecosyste.ms/docs/index.html",
+      "checks": [
+        [
+          "name",
+          "eq",
+          "numpy"
+        ],
+        [
+          "ecosystem",
+          "eq",
+          "pypi"
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "ecosystems_software_repo_batch26",
+      "record_id": "sample:ecosystems_software_repo",
+      "category": "software",
+      "url": "https://repos.ecosyste.ms/api/v1/hosts/GitHub/repositories/numpy%2Fnumpy",
+      "docs": "https://repos.ecosyste.ms/docs/index.html",
+      "checks": [
+        [
+          "full_name",
+          "eq",
+          "numpy/numpy"
+        ],
+        [
+          "html_url",
+          "contains",
+          "github.com/numpy/numpy"
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }
