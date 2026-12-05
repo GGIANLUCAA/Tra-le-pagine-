@@ -1,0 +1,34 @@
+name: Commercial batch offline acceptance
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-commercial-batch.yml','tools/free_api_engine/commercial_batch.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify reusable adapters without external queries
+        run: |
+          set -euo pipefail
+          python tools/free_api_engine/product_schema.py
+          python tools/free_api_engine/product_page.py
+          python tools/free_api_engine/commercial_batch.py --self-test
+          python tools/free_api_engine/commercial_batch.py --out "$RUNNER_TEMP/full.json"
+          python tools/free_api_engine/commercial_batch.py --max-eur 5000 --out "$RUNNER_TEMP/filtered.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          t=Path(os.environ["RUNNER_TEMP"])
+          a=json.loads((t/"full.json").read_text())
+          b=json.loads((t/"filtered.json").read_text())
+          assert a["count"]==17 and len(a["sites"])==8
+          assert all(x["historical"] and x["review_required"] and not x["sale_conditions_verified"] for x in a["records"])
+          assert all(x["currency"]=="EUR" and float(x["price"])<=5000 for x in b["records"])
+          print("COMMERCIAL_REPORT "+json.dumps({"count":a["count"],"sites":a["sites"],"max_5000_eur":b["count"],"examples":[{k:r[k] for k in ("site","title","price","currency","url")} for r in b["records"]]}))
+          PY
