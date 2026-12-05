@@ -54,5 +54,34 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual(record["reason"],"object not found")
         self.assertEqual(reader.call_count,3)
 
+
+class DiversityV4Tests(unittest.TestCase):
+    def setUp(self):
+        # Synthetic textured composition: deterministic and independent of R2.
+        rng=np.random.default_rng(42)
+        self.image=cv2.resize(rng.integers(10,245,(24,24,3),dtype=np.uint8),(96,96),interpolation=cv2.INTER_CUBIC)
+        cv2.circle(self.image,(40,35),14,(210,40,30),-1)
+        cv2.rectangle(self.image,(60,60),(85,85),(25,200,70),-1)
+    def test_same_view(self):
+        self.assertTrue(m.same_composition_v4(self.image,self.image))
+    def test_modest_zoom_and_pan(self):
+        crop=self.image[5:89,8:92]
+        zoom=cv2.resize(crop,(96,96),interpolation=cv2.INTER_CUBIC)
+        self.assertTrue(m.same_composition_v4(self.image,zoom))
+        self.assertTrue(m.same_composition_v4(zoom,self.image))
+    def test_distinct_details_retained(self):
+        crop=self.image[10:58,10:58]
+        detail=cv2.resize(crop,(96,96),interpolation=cv2.INTER_CUBIC)
+        self.assertFalse(m.same_composition_v4(self.image,detail))
+    def test_different_composition_same_palette_retained(self):
+        other=np.flip(self.image,axis=1).copy()
+        self.assertFalse(m.same_composition_v4(self.image,other))
+    def test_flat_ambiguous_never_grouped(self):
+        flat=np.full((96,96,3),80,dtype=np.uint8)
+        self.assertFalse(m.same_composition_v4(flat,flat))
+    def test_changed_color_not_suppressed(self):
+        changed=255-self.image
+        self.assertFalse(m.same_composition_v4(self.image,changed))
+
 if __name__=="__main__":
     unittest.main()
