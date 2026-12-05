@@ -13047,6 +13047,116 @@
         ]
       ],
       "comparison_group": null
+    },
+    {
+      "case_id": "cruscotto_brescia_fuel_batch29",
+      "record_id": "sample:cruscotto_brescia_fuel",
+      "category": "economy",
+      "url": "https://cruscotto-italia.dati.gov.it/data/carburanti/017029.json",
+      "docs": "https://cruscotto-italia.dati.gov.it/openapi.json",
+      "checks": [
+        [
+          "_source",
+          "contains",
+          "MIMIT"
+        ],
+        [
+          "_data_last_modified",
+          "present",
+          null
+        ],
+        [
+          "punti.0.id",
+          "present",
+          null
+        ],
+        [
+          "punti.0.indirizzo",
+          "present",
+          null
+        ],
+        [
+          "punti.0.prezzi.gasolio_self",
+          "present",
+          null
+        ],
+        [
+          "punti.0.ultimo_aggiornamento",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "fr_decp_awards_batch29",
+      "record_id": "sample:fr_decp_awards",
+      "category": "government",
+      "url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/decp-v3-marches-valides/records?limit=1",
+      "docs": "https://data.economie.gouv.fr/explore/dataset/decp-v3-marches-valides/api/",
+      "checks": [
+        [
+          "results.0.id",
+          "present",
+          null
+        ],
+        [
+          "results.0.objet",
+          "present",
+          null
+        ],
+        [
+          "results.0.montant",
+          "present",
+          null
+        ],
+        [
+          "results.0.acheteur_nom",
+          "present",
+          null
+        ],
+        [
+          "results.0.datenotification",
+          "present",
+          null
+        ],
+        [
+          "results.0.codecpv",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
+    },
+    {
+      "case_id": "sp_bdns_grants_batch29",
+      "record_id": "sample:sp_bdns_grants",
+      "category": "government",
+      "url": "https://www.infosubvenciones.es/bdnstrans/api/convocatorias/busqueda?page=0&size=1",
+      "docs": "https://www.subvenciones.gob.es/bdnstrans/A13/es/doc",
+      "checks": [
+        [
+          "content.0.numeroConvocatoria",
+          "present",
+          null
+        ],
+        [
+          "content.0.descripcion",
+          "present",
+          null
+        ],
+        [
+          "content.0.fechaRecepcion",
+          "present",
+          null
+        ],
+        [
+          "content.0.nivel3",
+          "present",
+          null
+        ]
+      ],
+      "comparison_group": null
     }
   ]
 }

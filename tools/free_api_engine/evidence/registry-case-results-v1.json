@@ -8275,5 +8275,47 @@
     "response_sha256": "23567cf672540369f1a062e07511469654900c974418e13d90e8716e5f9aa455",
     "bytes": 16680,
     "elapsed_ms": 4681
+  },
+  {
+    "case_id": "cruscotto_brescia_fuel_batch29",
+    "request_url": "https://cruscotto-italia.dati.gov.it/data/carburanti/017029.json",
+    "checked_at": "2026-12-05T15:35:48.196144+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/json",
+    "wire_bytes": 26519,
+    "response_sha256": "6785784685bd22cd6ef849701110c3d649e872668c8557353014959fc6fcf325",
+    "bytes": 26519,
+    "elapsed_ms": 5007
+  },
+  {
+    "case_id": "fr_decp_awards_batch29",
+    "request_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/decp-v3-marches-valides/records?limit=1",
+    "checked_at": "2026-12-05T15:35:48.197057+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/json; charset=utf-8",
+    "wire_bytes": 1784,
+    "response_sha256": "126a9f2efd4e6f861839489064f4085774a5b503a7170231b7a53e7b919908e9",
+    "bytes": 1784,
+    "elapsed_ms": 5808
+  },
+  {
+    "case_id": "sp_bdns_grants_batch29",
+    "request_url": "https://www.infosubvenciones.es/bdnstrans/api/convocatorias/busqueda?page=0&size=1",
+    "checked_at": "2026-12-05T15:35:48.197679+00:00",
+    "status": "DATA_OK",
+    "http_status": 200,
+    "validation": "EXPECTED_VALUE_OK",
+    "response_format": "json",
+    "content_type": "application/json",
+    "wire_bytes": 19483,
+    "response_sha256": "7cc8beb8c0efb724db536f3b397ff7b4498934a8fd9758ca5c68607d69221f9d",
+    "bytes": 19483,
+    "elapsed_ms": 8054
   }
 ]
