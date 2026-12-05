@@ -39,7 +39,7 @@ jobs:
       - name: Collect and analyze
         env:
           OMP_NUM_THREADS: '2'
-        run: python tools/artdiscovery/archive_v2.py --db /tmp/artdiscovery/catalog.db --out /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --genres donne_anziane donne_piedi_scalzi uomini_anziani morte_aldila_trapasso fanciulli_ragazzi baci_amori_abbracci demoni_inferi --sources met cma smk commons --limit 8 --rounds 2 --max-images 150 --vision --resume
+        run: python tools/artdiscovery/archive_v2.py --db /tmp/artdiscovery/catalog.db --out /tmp/artdiscovery/report.json --preview-dir /tmp/artdiscovery/previews --genres donne_piedi_scalzi paura_terrore_inquietudine streghe_donne_misteriose pachamama_madre_terra foreste_incantate_natura_spirituale baci_amori_abbracci alchimia_magia_esoterismo demoni_inferi inquietanti_enigmatici --sources met cma aic smk commons --limit 6 --rounds 1 --max-images 90 --vision --resume
       - name: Verify actual previews and restart catalog
         run: |
           python - <<'PY'
