@@ -1,0 +1,58 @@
+name: Cinema Elegance - one shot museum image extraction
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/cinema-elegance-source-20261205.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow requests
+      - run: |
+          python -u - <<'PY'
+          import requests,pathlib,hashlib,json,io,time
+          from PIL import Image,ImageOps,ImageDraw
+          root=pathlib.Path('elegance');root.mkdir()
+          ids=[437756,437754,437755,435991,14981,440729,437880,437881,435714,437193]
+          s=requests.Session();s.headers['User-Agent']='ArtDiscoverySourceReview/1.0 (owner-requested artwork provenance research; github.com/GGIANLUCAA/Tra-le-pagine-)'
+          rows=[];tiles=[]
+          for oid in ids:
+              try:
+                  r=s.get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),timeout=20);r.raise_for_status();m=r.json()
+                  assert m['isPublicDomain'] and m['primaryImage'],'HOLD_RIGHTS_OR_NO_IMAGE'
+                  assert m['objectID']==oid
+                  with s.get(m['primaryImage'],stream=True,timeout=(10,40)) as rr:
+                      rr.raise_for_status();b=bytearray()
+                      for ch in rr.iter_content(65536):
+                          b.extend(ch)
+                          if len(b)>40_000_000:raise ValueError('IMAGE_TOO_LARGE')
+                  im=Image.open(io.BytesIO(b));im.verify()
+                  im=Image.open(io.BytesIO(b));im.load();w,h=im.size
+                  assert min(w,h)>=600
+                  ext={'JPEG':'jpg','PNG':'png'}[im.format];p=root/f'{oid}.{ext}';p.write_bytes(b)
+                  rows.append(dict(id=oid,title=m['title'],artist=m['artistDisplayName'],date=m['objectDate'],source=m['objectURL'],download_url=m['primaryImage'],rights='Met API isPublicDomain=true; Open Access',sha256=hashlib.sha256(b).hexdigest(),width=w,height=h,filename=p.name,status='VERIFIED_BYTES'))
+                  tiles.append((m['title'],ImageOps.contain(im.convert('RGB'),(280,340))))
+                  print(oid,m['title'],w,h,flush=True)
+              except Exception as e:rows.append(dict(id=oid,status='HOLD',error=str(e)[:250]));print(oid,str(e)[:250],flush=True)
+              time.sleep(1)
+          (root/'MANIFEST.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          if tiles:
+              sheet=Image.new('RGB',(300*4,380*((len(tiles)+3)//4)),(28,26,22));d=ImageDraw.Draw(sheet)
+              for i,(title,im) in enumerate(tiles):
+                  x=i%4*300;y=i//4*380;sheet.paste(im,(x+(300-im.width)//2,y+(345-im.height)//2));d.text((x+8,y+350),title[:40],fill='white')
+              sheet.save(root/'CONTACT.jpg',quality=91)
+          print('VERIFIED',len(tiles))
+          assert len(tiles)>=1
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CINEMA_ELEGANCE_${{ github.run_id }}
+          path: elegance/
+          retention-days: 7
