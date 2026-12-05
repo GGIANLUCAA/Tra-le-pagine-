@@ -200,6 +200,43 @@
       "attempts": "Existing push-triggered audit retrieved; no rerun",
       "evidence": "commit f1707b64a4cb9fccc998db0fe5bd8aae3499d5f3; run 47383688587; job 145218237914; artifact 15867020259; public identity, title, caption, cover, unique post and copyright NO_MATCH verified; served full decode and audio present; audio_review_needed=true",
       "next": "Actual served audio listening only; no reupload or repeat audit."
+    },
+    "post_slot_vonmax": {
+      "state": "NATIVE_TECHNICAL_AUDIT_COMPLETE_AUDIO_REVIEW_PENDING",
+      "run": 47431675221,
+      "job": 145386277300,
+      "artifact": 15893548344,
+      "video_id": "1673915677474560",
+      "native_published": true,
+      "copyright_no_match": true,
+      "cover_visual_match": true,
+      "caption_matches": true,
+      "duplicate": false,
+      "full_decode": true,
+      "audio_present": true,
+      "lufs": -14.13,
+      "peak": -1.29,
+      "duration": 47.124042,
+      "human_playback_verified": false,
+      "territory_verified": false,
+      "monetization_verified": false,
+      "next": "Actual served audio listening only; no rerun or reupload",
+      "meta_writes": 0,
+      "r2_writes": 0
+    },
+    "vibert_release": {
+      "state": "HOLD_FINAL_MANIFEST_AND_OWNER_RELEASE_GATE",
+      "run": 47431721758,
+      "job": 145386586401,
+      "artifact": 15893003635,
+      "prior_mobile_preflight_verified": true,
+      "owner_visual_approval": true,
+      "independent_visual_review": false,
+      "owner_handoff": "Social Elegante supersedes Mobile; prior slot manifest historical",
+      "next": "Reconcile exact new cover manifest and official owner release gate; verify native state after slot; no implicit retry or reschedule",
+      "release_eligible": false,
+      "meta_writes": 0,
+      "r2_writes": 0
     }
   },
   "policy": {
