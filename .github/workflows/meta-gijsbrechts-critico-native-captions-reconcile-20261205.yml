@@ -1,0 +1,98 @@
+name: Meta | reconcile existing Italian caption and add missing translations
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-gijsbrechts-critico-native-captions-reconcile-20261205.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-page-1510949542095441-cinema-native-scan
+  cancel-in-progress: false
+jobs:
+  captions:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p review
+          python3 -m pip install --quiet requests
+          gh run download 47321966933 --name PRIORITY_MULTILINGUAL_V2_gijsbrechts --dir subs
+          python3 -u - <<'PY'
+          import hashlib,json,os,re,requests,time
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_captions_v3 import LOCALES,parse
+          from tools.meta_reels_gate_v3 import PAGE
+          h='1e4204be6d3adf453972ebf255d0cafd1b1467c8ff6683f2a8901868f9d25c78'
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          key='facebook-staging/receipts/gijsbrechts-critico-repaired-'+h+'/native-private-scan.json'
+          st,raw=api.request('objects/'+key,limit=65536);require(st==200,'SCAN_RECEIPT')
+          scan=json.loads(raw);require(scan['phase']=='PRIVATE_SCAN_NO_MATCH' and scan['sha256']==h and scan['published_readback'] is False,'SCAN_IDENTITY')
+          vid=str(scan['video_id']);require(vid.isdecimal(),'VIDEO_ID')
+          reader=NativeRead.connect()
+          row=reader.get(vid,'id,from,published,status');require(str(row['id'])==vid and row['published'] is False and str(row['from']['id'])==PAGE,'PRIVATE_DRAFT_OWNER')
+          result=dict(work='gijsbrechts-critico',export_sha256=h,private_draft=True,meta_writes=0,uploaded={},complete=False,default_locale=None)
+          tracks={};times=None
+          for loc in LOCALES:
+              files=list(Path('subs').rglob('reel.'+loc+'.srt'))
+              require(len(files)==1,'SUBTITLE_FILE_'+loc.upper())
+              p=files[0];data=p.read_bytes();cur=parse(data,67533)
+              require(times is None or times==cur,'SUBTITLE_SYNC')
+              times=cur;tracks[loc]=(p,hashlib.sha256(data).hexdigest())
+          receipt_key='facebook-staging/receipts/gijsbrechts-critico-repaired-'+h+'/captions-draft-reconcile.json'
+          st,_=api.request('objects/'+receipt_key,limit=65536);require(st==404,'EXISTING_CAPTION_INTENT_NO_RETRY')
+          def persist():
+              raw=json.dumps(result,sort_keys=True).encode()
+              st,ack=api.request('objects/'+receipt_key,'PUT',raw)
+              require(st==200 and json.loads(ack).get('success') is True,'RECEIPT_WRITE')
+              st,back=api.request('objects/'+receipt_key,limit=65536);require(st==200 and back==raw,'RECEIPT_READBACK')
+              Path('review/receipt.json').write_text(json.dumps(result,indent=2));print('CAPTION_TEST',json.dumps(result),flush=True)
+          def read():
+              rows=list(reader._pages(reader.version,vid+'/captions',reader._token,'locale,is_default'))
+              require(all(isinstance(x.get('locale'),str) for x in rows),'CAPTION_READBACK_FIELDS')
+              return [{'locale':x['locale'],'is_default':x.get('is_default')} for x in rows]
+          try:
+              existing=read();result['existing']=existing
+              require(len(existing)==1 and existing[0]['locale']=='it_IT','UNEXPECTED_EXISTING_CAPTIONS')
+              # Existing automatically generated Italian caption is not evidence of our exact file.
+              # Add missing translations first; then explicitly upload the reviewed Italian file.
+              # No deletion and no retry on uncertain acknowledgement.
+              for loc in (*[x for x in LOCALES if x!='it_IT'],'it_IT'):
+                  p,sha=tracks[loc]
+                  result['intent']=loc;persist()
+                  with p.open('rb') as f:
+                      result['meta_writes']+=1
+                      r=requests.post('https://graph.facebook.com/'+reader.version+'/'+vid+'/captions',headers={'Authorization':'Bearer '+reader._token},files={'captions_file':('reel.'+loc+'.srt',f,'application/x-subrip')},data={'default_locale':'it_IT'} if loc=='it_IT' else {},timeout=35,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code!=200 or j.get('success') is not True:
+                      e=j.get('error') or {};result['http_status']=r.status_code;result['error_code']=e.get('code');result['error_subcode']=e.get('error_subcode');raise RuntimeError('CAPTION_UPLOAD_UNCONFIRMED')
+                  result['uploaded'][loc]=sha;result['intent']=None;persist()
+              rows=read()
+              result['native_readback']=rows
+              result['default_locale']=next((x['locale'] for x in rows if x['is_default'] is True),None)
+              result['complete']=len(rows)==len(LOCALES) and {x['locale'] for x in rows}==set(LOCALES) and result['default_locale']=='it_IT'
+              require(reader.get(vid,'id,published').get('published') is False,'DRAFT_FLAG')
+              require(result['complete'],'CAPTION_READBACK_INCOMPLETE')
+          except Exception as e:
+              code=str(e);result['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+          finally:persist()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GIJSBRECHTS_CRITICO_NATIVE_CAPTIONS_RECONCILE_RECEIPT
+          path: review/receipt.json
+          retention-days: 30
