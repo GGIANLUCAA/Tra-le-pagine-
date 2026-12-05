@@ -42,6 +42,8 @@ class Tests(unittest.TestCase):
         for loc,(url,kw) in zip(LOCALES,self.http.calls):
             self.assertTrue(url.endswith("/123/captions"))
             self.assertEqual(kw["files"]["captions_file"][0],"reel."+loc+".srt")
+            self.assertEqual(kw["files"]["captions_file"][2],"text/plain")
+            self.assertEqual(kw["data"],{"default_locale":"it_IT" if loc=="it_IT" else "none"})
             self.assertFalse(kw["allow_redirects"])
         self.assertEqual(self.send(list(LOCALES)),"UPLOAD_ACK_ONLY")
         self.assertEqual(len(self.http.calls),6)
