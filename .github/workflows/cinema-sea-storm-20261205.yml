@@ -1,0 +1,68 @@
+name: Cinema sea storm - original public artworks
+on:
+  push:
+    branches: ['artdiscovery/thematic-collections-20261204']
+    paths: ['.github/workflows/cinema-sea-storm-20261205.yml']
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pillow
+      - run: |
+          python -u - <<'PY'
+          import requests, pathlib, hashlib, io, json, concurrent.futures, urllib.parse
+          from PIL import Image, ImageOps
+          root=pathlib.Path('sea');root.mkdir()
+          entries=[
+            ('met',437979,'Ship by Moonlight','Ivan Aivazovsky'),
+            ('met',435570,'A Ship in a Stormy Sea','Ivan Aivazovsky'),
+            ('met',11122,'The Gulf Stream','Winslow Homer'),
+            ('aic',25865,'The Herring Net','Winslow Homer'),
+            ('commons','Ivan_Konstantinovich_Aivazovsky_-_Among_the_Waves,_1898.jpg','Among the Waves','Ivan Aivazovsky'),
+            ('commons','Ayvaz_sredy_voln.jpg','Among the Waves','Ivan Aivazovsky'),
+            ('commons','Aivazovsky,_Rainbow.JPG','Rainbow','Ivan Aivazovsky'),
+            ('commons','Ivan_Aivazovsky_-_The_Shipwreck.jpg','The Shipwreck','Ivan Aivazovsky'),
+            ('commons','Aivazovsky,_Ivan_-_The_Ninth_Wave.jpg','The Ninth Wave','Ivan Aivazovsky')]
+          def fetch(item):
+              n,(kind,id,title,artist)=item
+              s=requests.Session();s.headers['User-Agent']='ArtDiscoverySourceReview/1.0 (public artwork research; github.com/GGIANLUCAA/Tra-le-pagine-)'
+              row=dict(number=n,kind=kind,id=id,title=title,artist=artist,status='HOLD',errors=[])
+              try:
+                  if kind=='met':
+                      m=s.get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(id),timeout=15).json()
+                      assert m['isPublicDomain'] and m['primaryImage']
+                      row.update(title=m['title'],artist=m['artistDisplayName'],date=m['objectDate'],source=m['objectURL'],rights='Met Open Access')
+                      urls=[m['primaryImageSmall'],m['primaryImage']]
+                  elif kind=='aic':
+                      m=s.get('https://api.artic.edu/api/v1/artworks/'+str(id),timeout=15).json()['data'];assert m['is_public_domain'] and m['image_id']
+                      row.update(title=m['title'],artist=m['artist_title'],date=m['date_display'],source='https://www.artic.edu/artworks/'+str(id),rights='AIC public domain')
+                      urls=['https://www.artic.edu/iiif/2/'+m['image_id']+'/full/1686,/0/default.jpg']
+                  else:
+                      h=hashlib.md5(id.encode()).hexdigest();q=urllib.parse.quote(id,safe='');base=h[0]+'/'+h[:2]+'/'+q
+                      row.update(source='https://commons.wikimedia.org/wiki/File:'+q,rights='Commons public domain artwork; final reproduction review pending')
+                      urls=['https://upload.wikimedia.org/wikipedia/commons/thumb/'+base+'/1280px-'+q,'https://upload.wikimedia.org/wikipedia/commons/'+base,'https://thumb.wikimedia.org/wikipedia/commons/thumb/'+base+'/960px-'+q]
+                  for u in urls:
+                      try:
+                          r=s.get(u,timeout=(8,20));r.raise_for_status();assert len(r.content)<60_000_000
+                          im=Image.open(io.BytesIO(r.content));im.load();assert im.width>=700 and im.height>=400
+                          p=root/f'{n:02d}.jpg';ImageOps.contain(im.convert('RGB'),(2400,2400)).save(p,quality=95)
+                          row.update(status='PASS',filename=p.name,source_width=im.width,source_height=im.height,download_url=r.url,sha256=hashlib.sha256(p.read_bytes()).hexdigest());break
+                      except Exception as e:row['errors'].append(str(e)[:180])
+              except Exception as e:row['errors'].append(str(e)[:180])
+              print(n,row['status'],row['title'],flush=True)
+              return row
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex: rows=list(ex.map(fetch,enumerate(entries,1)))
+          (root/'MANIFEST.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SEA_CINEMA_${{ github.run_id }}
+          path: sea/
+          retention-days: 7
