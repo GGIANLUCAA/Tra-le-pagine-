@@ -38,3 +38,12 @@ Synthetic fixtures are only technical tests, never social content. Full integrat
 - CI includes a synthetic title OCR check; never interpret synthetic test output as an approved artwork or a social performance metric.
 - V1 base verified on run 47586544938 (4 seconds, one cut, median shot 2 seconds, audio RMS 0.08785); no ASR inference in that run.
 - Docs: https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html ; https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker?tab=Python
+
+## Selected ready-made tools — 2026-12-06
+Keep Android as controller; GitHub CPU runners execute isolated checks. No extra platform, new schedule, paid API, production changes, or deletion.
+- CLIP is already implemented in ArtDiscovery V2 (tools/artdiscovery/archive_v2.py on artdiscovery/v2-archive-20261203), with existing hash dedup and tested ranking. Reuse it instead of copying another classifier. See ArtDiscovery HANDOFF and run 47143053820.
+- ImageDedup is an optional comparison against existing hash results: `python tools/video_intelligence/optional_tools.py duplicates IMAGES --out candidates.json`. Read-only. Install imagededup in a dedicated environment.
+- Silero VAD: `python tools/video_intelligence/analyze.py input.mp4 --vad --out report.json`. Optional standalone speech segmentation; Faster Whisper already offers VAD during transcription. Install silero-vad and onnxruntime in a separate CPU environment.
+- MediaPipe and PaddleOCR adapters already exist in advanced.py; independent CPU pilot checks actual hand detection and title recognition with official public model downloads. Paddle pilot verifies the upstream library by model name; the local-directory wrapper still requires a separate production test. No real private asset sent to providers.
+- Keep Tesseract fallback: verified synthetic title test run 47618786396.
+- Optional pilot jobs run only for this branch. Failure of one does not block the rest. No production use until individual output and licenses are verified.

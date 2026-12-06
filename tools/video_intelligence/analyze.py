@@ -122,6 +122,7 @@ def main():
     parser.add_argument("--paddle-det",type=Path)
     parser.add_argument("--paddle-rec",type=Path)
     parser.add_argument("--hand-model",type=Path)
+    parser.add_argument("--vad",action="store_true")
     args=parser.parse_args()
     if args.out.resolve()==args.video.resolve():
         parser.error("Output must not overwrite input")
@@ -139,6 +140,9 @@ def main():
             report["ocr"]={"status":"UNAVAILABLE","error":"Both local model directories required"}
     if args.hand_model:
         report["hands"]=stage(advanced.hands,args.video,duration,args.hand_model)
+    if args.vad:
+        from optional_tools import speech
+        report["vad"]=stage(speech,args.video) if report["metadata"]["audio_present"] else {"status":"NO_AUDIO"}
     with args.out.open("x",encoding="utf-8") as f:
         json.dump(report,f,ensure_ascii=False,indent=2,allow_nan=False)
     print(args.out)

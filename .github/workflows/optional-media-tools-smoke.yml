@@ -1,0 +1,62 @@
+name: Optional tools isolated CPU pilots
+on:
+  push:
+    branches: [feature/video-intelligence-v1-20261206]
+    paths:
+      - 'tools/video_intelligence/optional_tools.py'
+      - '.github/workflows/optional-media-tools-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [imagededup, silero, mediapipe, paddleocr]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install only selected tool
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng fonts-dejavu-core
+          case "$TOOL" in
+            imagededup)
+              pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+              pip install 'imagededup>=0.3,<0.4'
+              ;;
+            silero)
+              pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+              pip install 'silero-vad>=5,<7' onnxruntime
+              ;;
+            mediapipe)
+              pip install 'mediapipe>=0.10,<0.11' 'opencv-python>=4.8,<5'
+              curl -fL --retry 1 --max-time 90 https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task -o /tmp/hand_landmarker.task
+              curl -fL --retry 1 --max-time 90 https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_hands.jpg -o /tmp/hand_fixture.jpg
+              ;;
+            paddleocr)
+              pip install 'paddlepaddle>=3.0,<3.3' 'paddleocr>=3.0,<3.5' 'opencv-python>=4.8,<5'
+              ;;
+          esac
+      - name: Measure real upstream tool output on public test fixtures
+        env:
+          TOOL: ${{ matrix.tool }}
+          PADDLE_PDX_MODEL_SOURCE: BOS
+          PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: "True"
+        run: |
+          mkdir -p /tmp/optional-media-report
+          PYTHONPATH=tools/video_intelligence python tools/video_intelligence/pilot_optional.py "$TOOL" /tmp/optional-media-report/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optional-tool-${{ matrix.tool }}
+          path: /tmp/optional-media-report/report.json
+          if-no-files-found: warn
+          retention-days: 7
