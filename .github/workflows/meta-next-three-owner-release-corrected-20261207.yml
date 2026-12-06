@@ -1,0 +1,212 @@
+name: Meta | corrected exact authorized Daumier Eakins Tanner Cinema
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-next-three-owner-release-corrected-20261207.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - work: daumier
+            run: '46642672002'
+            artifact: ARTVISION_AUDIO_PREPUBLICATION_BATCH_5_PRIVATE_REVIEW
+          - work: eakins
+            run: '46642672002'
+            artifact: ARTVISION_AUDIO_PREPUBLICATION_BATCH_5_PRIVATE_REVIEW
+          - work: tanner
+            run: '45697119772'
+            artifact: ARTVISION_TANNER_MUSEUM_V1_COMPLETE
+    env:
+      WORK_KEY: ${{ matrix.work }}
+      SOURCE_RUN: ${{ matrix.run }}
+      SOURCE_ARTIFACT: ${{ matrix.artifact }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover original evidence and test existing gates
+        run: |
+          set -euo pipefail
+          mkdir -p release-report
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests pillow
+          python3 -m unittest discover -s tests -p test_meta_reels_gate_v3.py -q
+          python3 -m unittest discover -s tests -p test_meta_reels_coordinator_v3.py -q
+          gh run download "$SOURCE_RUN" --name "$SOURCE_ARTIFACT" --dir "$RUNNER_TEMP/release-source"
+      - name: Execute only explicitly authorized exact release
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,os,re,time,sys,io,zipfile,subprocess
+          from pathlib import Path
+          import requests
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_gate_v3 import media_audio_gate,manifest_gate,PAGE,timestamp
+          from tools.meta_reels_worker_v3 import digest,Hold
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media,compare_cover,post_audit
+          from tools.meta_reels_coordinator_v3 import CoordinatorAdapter,step
+          from tools.meta_reels_editorial_v3 import check
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          key=os.environ['WORK_KEY']
+          specs={
+          'daumier':dict(h='35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676',c='4370da4acdb89e9e92b75fd062a47445410455eb16e8a84e1dab57072fb6102f',caption='d6d27298756ecce027d9bff32674dc0ea47c82f56cbfc0167ae89737ea5a46fe',size=18420050,duration=46,width=1080,work='honore-daumier-the-nightmare-1929-874',slot='09:00',accession='1929.874',year='1832',aliases=['The Nightmare','Le cauchemar','1929.874'],opening='Monochrome lithograph, full composition initially; detail by seven seconds. Pale in-video title has reduced contrast; no claim that this is a strong retention hook.',progression='Prior exact-frame review documents the full view and reveal of the sleeping man and oversized pear; satirical meaning supplied in the caption.',cover='Reviewed exact original cover: recognizable giant pear and reclining figure, high contrast title on dark background; substantial spacing and low title position remain limitations.',promise='Discover the strange visual joke of the oversized pear and its historical political meaning.',payoff='The original image and museum-verified caption identify Lafayette and the symbol of Louis Philippe.'),
+          'eakins':dict(h='4a4a005e24e59ba0208e95b672535ff357c81741609eddfae7323ca64577df1c',c='eb84fadb9c87591a101261d2e8c8b6f65c08e34971d0d8e228e9065bba43e1ea',caption='7014f40b4dc8e888cd80bb600e723fa2651c71f20beaef9ae0e634cc9470e23a',size=15673880,duration=45,width=1080,work='thomas-eakins-biglin-brothers-1927-1984',slot='14:00',accession='1927.1984',year='1873',aliases=['The Biglin Brothers Turning the Stake','Biglin Brothers','1927.1984'],opening='Previous exact samples show a wide landscape composition with dark margins and limited movement over seven seconds. Preserve this accepted composition; do not claim a new dynamic hook.',progression='The original painting presents two rowers, synchronized gestures and the turning stake; prior sampled opening and closing show the wide composition.',cover='Reviewed exact original cover: two rowers, blue flag, readable two-line title, wide source composition retained; large dark spacing remains.',promise='Observe the precision and teamwork in a painting of an actual rowing competition.',payoff='The caption grounds the painting in the Philadelphia race in May 1872 and directs attention to the oars and gestures.'),
+          'tanner':dict(h='bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2',c='ebfdfe5d664f5219e44540ccede7d6867e2f41f59137488d1eb8c3bd311395e4',caption='c3f9e9c8507c39400af8da7151742458fab825855d918e3fc126a9f44fd57a42',size=18733079,duration=57.504,width=720,work='henry-ossawa-tanner-between-light-and-silence',slot='20:30',accession='tanner-four-smithsonian-works',year='',aliases=['Between Light and Silence','Tra luce e silenzio','1983.95.195','1983.95.198','1983.95.214','1983.95.200'],opening='Previous exact samples show a wide opening and detail of an angel at seven seconds; contemplative pacing rather than rapid cuts.',progression='Four documented Smithsonian artworks explore light; previous sample review shows opening detail and closing return, not an independent continuous review.',cover='Reviewed exact original cover: luminous angels in blue landscape, legible two-line title on dark background; generous negative space retained.',promise='Explore how four paintings by Henry Ossawa Tanner use light and silence.',payoff='Four named Smithsonian works are credited separately in the caption and offer a coherent thematic sequence.')
+          }
+          s=specs[key];H,C,WORK,SIZE=(s[k] for k in ('h','c','work','size'))
+          slot='2026-12-07T'+s['slot']+':00+01:00'
+          out=Path('release-report/summary.json')
+          report=dict(work=WORK,scheduled=False,published=False,phase='PRECHECK',requested_slot=slot,export_sha256=H)
+          ledger=None
+          def save():
+              out.write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,k,n):
+              st,data=api.request('objects/'+k,limit=n)
+              require(st==200 and len(data)<=n,'PRIVATE_READ_HTTP_'+str(st));return data
+          def put_exact(api,k,data):
+              st,old=api.request('objects/'+k,limit=len(data)+4096)
+              if st==200:require(old==data,'PRIVATE_RECORD_CONFLICT')
+              else:
+                  require(st==404,'PRIVATE_RECORD_EXISTENCE_UNKNOWN')
+                  st,ack=api.request('objects/'+k,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_RECORD_WRITE_HOLD')
+              require(get(api,k,len(data))==data,'PRIVATE_RECORD_READBACK')
+          save()
+          try:
+              require(timestamp(slot)-time.time()>=900,'SLOT_EXPIRED')
+              q=json.loads(Path('queue/artvision-nine-editorial-release-proposal-20261202.json').read_text())
+              item=next(x for x in q['items'] if x['work']==key)
+              require(item['exact_review_sha256']==H and item['cover_sha256']==C and item['owner_editorial_response']=='ACCEPTED_GROUP' and item['full_listening']=='OWNER_CONFIRMED_IN_CHAT' and item['native_copyright']=='PRIVATE_SCAN_NO_MATCH','EXACT_PRIOR_REVIEW')
+              handoff=json.loads(Path('queue/artvision-audio-prepublication-nine-review-handoff-20261201.json').read_text())
+              require(handoff['owner_playback_confirmation']['date']=='2026-12-02' and handoff['owner_playback_confirmation']['reply']=='Ok','OWNER_PLAYBACK_REFERENCE')
+              recfile='queue/artvision-audio-prepublication-batch2-20261201-receipts.json' if key=='tanner' else 'queue/artvision-audio-prepublication-batch-20261201-receipts.json'
+              rec=next(x for x in json.loads(Path(recfile).read_text())['items'] if x['work']==key)
+              music=item['music'];rights=item['artwork_rights']
+              require(rec['export_sha256']==H and rec['bytes']==SIZE and rec['cover_sha256']==C and rec['video_stream_unchanged'] is True and rec['full_decode'] is True and rec['music_sha256']==music['source_sha256'] and rec['music_title']==music['title'] and rec['music_artist']==music['artist'],'EXACT_AUDIO_RECEIPT')
+              require(rec['official_music_license_review']['status']=='OFFICIAL_CC_BY_4_0_TERMS_RECHECKED' and music['license_url']=='https://creativecommons.org/licenses/by/4.0/','MUSIC_LICENSE')
+              source=Path(os.environ['RUNNER_TEMP'])/'release-source'
+              if key!='tanner':
+                  folder=source/key
+                  orig=json.loads((folder/'receipt.json').read_text())
+                  require(orig['export_sha256']==H and orig['music_sha256']==music['source_sha256'] and orig['video_stream_unchanged'] is True and sha((folder/'REVIEW.mp4').read_bytes())==H,'ARTIFACT_IDENTITY')
+                  require(sha((folder/'MUSIC_SOURCE_PAGE.html').read_bytes())==orig['license_source_sha256']==rec['license_source_sha256'],'LICENSE_PAGE_HASH')
+                  qa=json.loads((folder/'QA.json').read_text())
+                  require(qa.get('complete_ffmpeg_decode') is True and qa.get('sources_count')==1 and rec['old_master_sha256'] in (qa.get('android_sha256'),qa.get('fullhd_sha256')),'ORIGINAL_MASTER_QA_IDENTITY')
+                  proofs=json.loads((folder/'VERIFIED_MUSEUM_SOURCES.json').read_text())
+                  require(any(x.get('object_id')==s['accession'] and x.get('license')=='CC0' and x.get('source_gate')=='PASS' and re.fullmatch(r'[0-9a-f]{64}',str(x.get('sha256',''))) for x in proofs.values()),'EXACT_MUSEUM_SOURCE_PROOF')
+                  require(orig['old_master_sha256']==rec['old_master_sha256'] and orig['video_stream_hash']==rec['video_stream_hash'],'UNCHANGED_VIDEO_RECEIPT')
+                  require(rights['status']=='OFFICIAL_OBJECT_OPEN_ACCESS_RECHECKED' and rights['object_id']==s['accession'],'MUSEUM_RIGHTS')
+              else:
+                  require(rights['status']=='OFFICIAL_FOUR_OBJECT_CC0_RECHECKED' and {x['object_id'] for x in rights['records']}=={'1983.95.195','1983.95.198','1983.95.214','1983.95.200'},'FOUR_MUSEUM_RIGHTS')
+                  proofs=[]
+                  for p in source.rglob('VERIFIED_MUSEUM_SOURCES.json'):proofs.append(p.read_bytes())
+                  for p in source.rglob('*.zip'):
+                      with zipfile.ZipFile(p) as z:
+                          for x in z.infolist():
+                              if x.filename.rsplit('/',1)[-1]=='VERIFIED_MUSEUM_SOURCES.json' and 0<x.file_size<500000:proofs.append(z.read(x))
+                  require(any({x.get('object_id') for x in json.loads(b).values()}=={'1983.95.195','1983.95.198','1983.95.214','1983.95.200'} and all(x.get('sha256') and x.get('artist')=='Henry Ossawa Tanner' for x in json.loads(b).values()) for b in proofs),'TANNER_PROVENANCE')
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              base='facebook-staging/kits/20261206/next-three/'+key+'/'+H+'/'
+              raw=get(api,'facebook-staging/verified/audio-'+key+'/'+H+'.mp4',SIZE)
+              require(len(raw)==SIZE and sha(raw)==H,'MASTER_IDENTITY')
+              video=Path(os.environ['RUNNER_TEMP'])/'master.mp4';video.write_bytes(raw);del raw
+              cover=Path(os.environ['RUNNER_TEMP'])/'cover.jpg';cv=get(api,base+'cover.jpg',5000000)
+              require(sha(cv)==C and Image.open(io.BytesIO(cv)).size==(1080,1920),'EXACT_REVIEWED_COVER');cover.write_bytes(cv)
+              cap=get(api,base+'caption.txt',65536);require(sha(cap)==s['caption'],'CAPTION_IDENTITY');caption=cap.decode()
+              require('Music: '+music['title']+' by Alexander Nakarada' in caption and music['source_url'] in caption and re.search(r'https://creativecommons\.org/licenses/by/4\.0/?(?=\s|$)',caption) is not None,'CAPTION_CREDITS')
+              tech=analyze_media(video)
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==s['width'] and tech['height']*9==tech['width']*16 and abs(tech['duration']-s['duration'])<.2 and media_audio_gate(tech,'cinema')['decision']=='PASS','TECH_AUDIO_GATE')
+              rawscan=json.loads(get(api,'facebook-staging/receipts/audio-'+key+'-'+H+'/native-private-scan.json',65536))
+              require(rawscan['phase']=='PRIVATE_SCAN_NO_MATCH' and rawscan['sha256']==H and rawscan['bytes']==SIZE and rawscan['owner_verified'] is True and rawscan['published_readback'] is False and rawscan['copyright_complete'] is True and rawscan['matches_found'] is False,'PRIVATE_SCAN')
+              old=str(rawscan['video_id']);require(old.isdecimal(),'SCAN_ID')
+              scan=dict(id=old,sha256=H,closed_as_draft=True,copyright_no_match=True)
+              auth='06 December 2026 explicit owner request: Autorizzo la programmazione Facebook dei tre video Daumier, Eakins e Tanner per il 7 dicembre, agli orari concordati, completando i controlli editoriali mancanti. Exact existing version only.'
+              rref='Archived exact recording SHA, source artifact and CC BY 4.0 track-specific terms; original museum object and CC0 source records bound to existing master. Official museum and CreatorChords rights evidence archived 01–02 Dec and verified against exact source receipts. Required public credits present. No guarantee against future claims.'
+              require_before_private_scan(dict(work_id=WORK,format='cinema',track=music['title'],composer=music['artist'],music_source=music['source_url'],license_ref=music['license_url'],recording_rights_ref=rref,artwork_rights_ref=rref,authorization_ref=auth,caption=caption,export_sha256=H,recording_sha256=music['source_sha256'],worldwide_commercial_rights_verified=True))
+              reader=NativeRead.connect();ledger=D1Ledger(load_client())
+              require(ledger.load(WORK) is None,'EXISTING_JOB_RECONCILE')
+              inv=reader.inventory()
+              known={str(x[k]) for x in ledger.historical() for k in ('video','post')}
+              confirmed=ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,))
+              known.update(str(x[k]) for x in confirmed for k in ('video','post') if x.get(k))
+              require(not ({str(x['id']) for rows in inv.values() for x in rows}-known),'NATIVE_HISTORY_INCOMPLETE')
+              require(not ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)),'PAGE_LOCKED')
+              require(not ledger.client.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,)),'PENDING_SESSION')
+              m=dict(page_id=PAGE,platform='facebook',work_id=WORK,version='EXACT_AUDIO_REVISION_20261207',format='cinema',master_sha256=rec['old_master_sha256'],export_sha256=H,export_bytes=SIZE,cover_sha256=C,caption=caption,title=item['title']+' — '+item['artist']+(' ('+s['year']+')' if s['year'] else ''),scheduled_at=slot,authorization_ref=auth,listening_ref='02 Dec owner confirmation of viewing and listening to all nine exact private candidates, documented in review handoff; no fresh independent continuous playback or listening claimed.',rights_evidence_ref=rref,policy_evidence_ref='Original historic museum art, deterministic crop/montage and titles, human-authored instrumental music, no generated realistic imagery or voice. No political advocacy in historical Daumier art context. Recommendation eligibility unverified.',ai_disclosure_required=False,ai_disclosure_reviewed=True,privacy='EVERYONE',organic=True,boost=False,crosspost=False,custom_targeting=False,artist=item['artist'],title_aliases=s['aliases'],private_scan_digest=digest(scan),owner_authorized=True,editorial_approved=True,listening_verified=True,rights_worldwide_commercial_verified=True,source_verified=True,full_decode=True,audio_present=True,cover_visual_verified=True,caption_facts_verified=True,policy_review_verified=True,credits_verified=True,aspect_ratio='9:16',master_lufs=tech['lufs'],master_lra=tech['lra'],music_title=music['title'],music_composer=music['artist'],music_source=music['source_url'])
+              bench=json.loads(Path('research/visionevideo-apify-historical-evidence-20261127.json').read_text())
+              obs=dict(opening=s['opening'],subject=item['title']+' — '+item['artist']+'; authenticated museum objects and preserved source stream.',progression=s['progression'],camera='Deterministic original artwork crops; previous exact sampled review and unchanged encoded picture. No new camera motion or visual generation.',rhythm=str(s['duration'])+' seconds, original accepted Cinema pace; sampled opening limitations retained, owner previously reviewed complete playback.',music=music['title']+' by Alexander Nakarada; verified exact recording, owner listening record, measured '+str(tech['lufs'])+' LUFS and '+str(tech['peak'])+' dBTP; existing audio retained.',text='Existing artwork and artist titles, previous sample review; contrast limitations in Daumier remain noted. No new text burned into master.',cover=s['cover'],caption='Museum source identity and existing factual description, verified credit format and license; exact private caption digest confirmed.',hashtags='Four relevant existing artist and art-theme hashtags, no added generic tags.',ending='Earlier exact sample review includes the closing frame; owner complete viewing attestation, no independent continuous playback claim.')
+              dims={k:dict(choice=v,reason='Preserve the accepted exact master and document actual limitations; no reach prediction or invented review.',status='verified',observation=v) for k,v in obs.items()}
+              for k in ('voice','subtitles'):dims[k]=dict(choice='Instrumental Cinema format, no spoken narration or dialogue.',reason='No spoken text to subtitle; do not create new voice or burn in translations.',status='not_applicable')
+              review=dict(schema=1,stage='release',format='cinema',work_id=WORK,version=m['version'],export_sha256=H,cover_sha256=C,caption_digest=digest(caption),benchmark_digest=digest(bench),benchmark_claim='HISTORICAL_HYPOTHESIS_ONLY',audience='Organic art viewers with interest in unusual imagery, human stories and atmospheric paintings.',promise=s['promise'],payoff=s['payoff'],subject_choice='Previously accepted exact Cinema master, current explicit approval, museum and music provenance and copyright receipt verified.',benchmark_application='Alternate unusual satire, sport and contemplative art on this day; existing opening and title limitations are known, no additional render warranted by owner-authorized release.',benchmark_limit='Historical competitor comparison is descriptive only and does not establish optimal duration or reach.',alternatives=[{'work':'Ahinora by Ivan Milev','why_not':'Existing archived candidate still has unresolved underlying artwork territory rights; keep private.'}],dimensions=dims,asset_class='final',full_video_reviewed=True,audio_listened=True,mobile_cover_reviewed=True,source_fidelity_reviewed=True,review_outcome='KEEP',review_ref='02 Dec owner attestation to complete playback and listening of nine exact previews; assistant reviewed original recovered cover on 06 Dec and previous six-frame visual observations, current technical readback and factual/rights checks. No independent full playback or listening claimed. Explicit 06 Dec release authorization. No master change.')
+              m['editorial_review_digest']=digest(review)
+              require(check(review,bench,m,tech)['decision']=='REVIEW_DOCUMENTED','EDITORIAL_GATE')
+              matches=reader.reconcile(m,inv);require(all(x['matching_ids']==[] and x['unidentified_ids']==[] for x in matches.values()),'NATIVE_DUPLICATE_OR_UNKNOWN')
+              slots=reader.calendar_slots(inv)+[int(x['slot']) for x in ledger.client.query('SELECT slot FROM reels_jobs WHERE page=?',(PAGE,)) if x.get('slot')]
+              require(manifest_gate(dict(m,calendar_complete=True,ledger_complete=True,lock_acquired=True,occupied_slots=slots,matching_public_or_scheduled_count=0,unreconciled_session_count=0),int(time.time()))['decision']=='PASS','MANIFEST_POLICY')
+              prefix='facebook-staging/kits/20261207/'+key+'/'+H+'/'
+              for name,data in [('publication-manifest.json',json.dumps(m,sort_keys=True,ensure_ascii=False).encode()),('editorial-review.json',json.dumps(review,sort_keys=True,ensure_ascii=False).encode())]:
+                  put_exact(api,prefix+name,data)
+              report.update(phase='VERIFIED_READY_FOR_COORDINATOR',technical_qa='PASS',editorial_review='DOCUMENTED_OWNER_PRIOR_PLAYBACK',audio_warnings=media_audio_gate(tech,'cinema')['warnings'],manifest_digest=digest(m));save()
+              class CalendarAdapter(CoordinatorAdapter):
+                  def calendar(self,vid,mm):
+                      rows=self.reader.edge('scheduled_posts','id,message,scheduled_publish_time,attachments{target}')
+                      norm=lambda x:str(x or '').replace('\r\n','\n').rstrip('\n')
+                      return [dict(work_id=self.work,video_id=vid,post_id=p['id'],scheduled_at=p['scheduled_publish_time']) for p in rows if vid in [str(a.get('target',{}).get('id','')) for a in p.get('attachments',{}).get('data',[])] and norm(p.get('message'))==norm(mm['caption'])],True
+              clock=lambda:int(time.time())
+              adapter=CalendarAdapter(ledger,reader,requests,reader._token,m,scan,lambda v,p:compare_cover(reader,v,p),lambda v,pid,mm:post_audit(reader,v,pid,mm,cover),clock,enabled=True)
+              for i in range(12):
+                  try:row=step(ledger,adapter,clock,m,video,cover)
+                  except Exception as e:
+                      current=ledger.load(WORK)
+                      if str(e)!='CALENDAR_READBACK_HOLD' or not current or current['state']!='FINISH_ACK':raise
+                      for retry in range(6):
+                          time.sleep(5)
+                          try:row=step(ledger,adapter,clock,m,video,cover);break
+                          except Exception as ex:
+                              if str(ex)!='CALENDAR_READBACK_HOLD':raise
+                      else:raise Hold('CALENDAR_READBACK_HOLD')
+                  report['phase']=row['state'];save()
+                  if row['state']=='SCHEDULE_CONFIRMED':
+                      report.update(scheduled=True,native_calendar_verified=True,video_id=row['video'],post_id=row['post']);save();break
+                  require(row['state'] not in ('HOLD','START_INTENT'),'RECONCILE_REQUIRED')
+              require(report['scheduled'],'SCHEDULE_NOT_CONFIRMED')
+          except Exception as e:
+              code=str(e);report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              if ledger:
+                  try:
+                      row=ledger.load(WORK)
+                      if row:report['phase']=row['state']
+                  except Exception:pass
+              save();sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NEXT_THREE_OWNER_RELEASE_${{ matrix.work }}
+          path: release-report/summary.json
+          retention-days: 30
