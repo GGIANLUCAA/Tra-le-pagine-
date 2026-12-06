@@ -1,0 +1,69 @@
+name: SocialGrowth | Meta page visibility restrictions read-only
+on:
+  push:
+    branches: ['research/socialgrowth-20261206']
+    paths: ['.github/workflows/socialgrowth-meta-restrictions-readonly-20261206.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,re
+          from collections import Counter
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError,PAGE_ID
+          v,t,_=resolve_page_token()
+          print('AUTH=PASS',flush=True)
+          def safe(path,params):
+              try:return _get(v,path,t,params),None
+              except MetaAuthError as e:return {},str(e) if re.fullmatch(r'HTTP_\d+_CODE_\d+_SUB_\d+|GRAPH_READ_UNAVAILABLE|INVALID_GRAPH_RESPONSE',str(e)) else 'UNAVAILABLE'
+          def classify(x,f):
+              if f not in x:return 'NOT_RETURNED'
+              val=x[f]
+              if type(val) is bool:return str(val).upper()
+              if isinstance(val,(dict,list)):return 'NONEMPTY' if val else 'EMPTY'
+              if val is None:return 'NULL'
+              return 'OTHER'
+          for f in ('is_published','is_unclaimed'):
+              d,e=safe(PAGE_ID,{'fields':f})
+              print('PAGE_FIELD',f,e or classify(d,f),flush=True)
+          d,e=safe(PAGE_ID+'/settings',{})
+          print('SETTINGS_ACCESS',e or 'OK',flush=True)
+          rows=d.get('data',[])
+          if not isinstance(rows,list):rows=[]
+          for key in ('AGE_RESTRICTIONS','COUNTRY_RESTRICTIONS','PAGE_PUBLISHED'):
+              matches=[x for x in rows if isinstance(x,dict) and x.get('setting')==key]
+              if len(matches)!=1:state='NOT_RETURNED'
+              else:
+                  val=matches[0].get('value')
+                  if key=='AGE_RESTRICTIONS':
+                      state='PUBLIC' if str(val).lower()=='public' else 'VALUE_PRESENT_REVIEW'
+                  elif key=='COUNTRY_RESTRICTIONS':
+                      state='EMPTY' if val in ({},[],None,'') else 'VALUE_PRESENT_REVIEW'
+                  else:state=str(val).upper() if type(val) is bool else 'VALUE_PRESENT_REVIEW'
+              print('PAGE_SETTING',key,state,flush=True)
+          data,e=safe(PAGE_ID+'/published_posts',{'fields':'id','limit':30})
+          posts=data.get('data',[])
+          if e or not isinstance(posts,list):raise SystemExit('PUBLISHED_READ_UNAVAILABLE')
+          ids=[str(p['id']) for p in posts if isinstance(p,dict) and re.fullmatch(r'\d+(_\d+)?',str(p.get('id','')))]
+          print('POST_COUNT',len(ids),'HAS_MORE',bool((data.get('paging') or {}).get('next')),flush=True)
+          for f in ('is_hidden','is_published','targeting','feed_targeting','is_eligible_for_promotion'):
+              tally=Counter()
+              for pid in ids:
+                  x,err=safe(pid,{'fields':f})
+                  tally[err or classify(x,f)]+=1
+              print('POST_FIELD',f,json.dumps(dict(tally),sort_keys=True),flush=True)
+          print('ORGANIC_RECOMMENDATION_ELIGIBILITY=NOT_VERIFIED_BY_THESE_ENDPOINTS')
+          print('META_WRITES=0 PAID_EXTERNAL_CALLS=0')
+          PY
