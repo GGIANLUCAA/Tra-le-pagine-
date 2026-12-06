@@ -71,3 +71,6 @@ E — Condivisione: aggiornare gli handoff esistenti con link all'inventario con
 - branch research/socialgrowth-20261206: research/visionevideo-social-research-index-v1.json
 - run 47644372643 (SerpAPI), 47643886121 (Virev), 47708361697 (HasData/LurkAPI)
 Non dichiarare che tutte le API siano valide: i risultati sono storici e selettivi.
+
+## Direttiva trasversale ChatGPT (owner, 06/12/2026)
+Riferimento unico: [Uso API in tutte le conversazioni](../../docs/GPT_API_GLOBAL_ACCESS.md). Applicabile anche a incarichi estranei ai progetti artistici, quando pertinente e autorizzato. Nessuna estensione implicita di permessi, spesa o attivazione.
