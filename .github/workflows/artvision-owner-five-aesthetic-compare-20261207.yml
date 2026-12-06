@@ -1,0 +1,74 @@
+name: ArtVision | ArtDiscovery aesthetic comparison of five covers
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-owner-five-aesthetic-compare-20261207.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-owner-five-aesthetic-compare
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      OMP_NUM_THREADS: 2
+      HF_HUB_DISABLE_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: artdiscovery/v2-archive-20261203
+          path: artdiscovery-reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run existing model locally on private R2 covers
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --quiet 'transformers==4.51.3' pillow
+          python -u - <<'PY'
+          import hashlib,io,json,os,sys,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageOps
+          from tools.artvision_private_r2_stage_v1 import API,require
+          sys.path.insert(0,str(Path('artdiscovery-reference/tools/artdiscovery').resolve()))
+          from archive_v2 import AestheticVision
+          S={
+            'boecklin':('b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26','c3812d6542f2eae3ecadaae22aaf64e2f282d9e2c42e986ecab3c1d6f44f982d','df7c4b4a91cce39f1d69a3ebb85ef8510f54bf4cbc340d5f8e754ee3e6b1f454'),
+            'wright':('bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c','776d7243dbb96c7dc58ec39cc0d203519f2aa1d2d66aaffb6b1d292946aca0de','754be3acd478bdf7e286cc5df29b5db97e241fefabdc82d67e709aed376f9a35'),
+            'storm':('40539763710ee313ae79b476f8e87933d3728cd2599ac69172d53d8eb7f54e71','6545aa85f8db6e4976b028f8a7cc7f742832c0614fca08d39295000d57a2d704','3c5b8ac466eb22e6a52d630f4c5828b4429cd296ae98b74a458fdae941add11f'),
+            'sleeping':('edf4e1ca8b81b2c9cc2354ed4339cb5f3a0ebcf83ee7cf7fcc2cebd7fa3e3dac','c48c042c62b0e1f066818334c5713c013dd8cad598a51a54ed997f1c46212253','d98de5fca674954b99ec021f4105f9fcc86434a88bfa083b2121221cfe7710fb'),
+            'pompei':('c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7','fab4dd20b10f5220f6a76510b9659add723994469c0258ceedea9ffadbc4155b','ac60f2e1e83dd49559309d0b70b792947b54e7cbf85fcd9041d0cd3beae5f0c8')}
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          model=AestheticVision()
+          model.torch.set_num_threads(2)
+          ref=subprocess.check_output(['git','-C','artdiscovery-reference','rev-parse','HEAD'],text=True).strip()
+          rows=[]
+          for k,(orig,old,new) in S.items():
+              prefix='facebook-staging/kits/20261206/owner-five/'+k+'/'+orig+'/'
+              for version,name,h in [('v1','cover.jpg',old),('v2','cover-candidate-v2.jpg',new)]:
+                  status,b=api.request('objects/'+prefix+name,limit=5000000)
+                  require(status==200 and hashlib.sha256(b).hexdigest()==h,'COVER_HASH')
+                  with Image.open(io.BytesIO(b)) as im:
+                      im=ImageOps.exif_transpose(im).convert('RGB')
+                      result=model.analyze(im)
+                  row=dict(work=k,version=version,cover_sha256=h,model=result['aesthetic_model'],weights_sha256=result['aesthetic_weights_sha256'],aesthetic_raw=result['aesthetic_raw'],visual_proxy_margins=result['visual_proxy_margins'],model_code_ref=ref)
+                  rows.append(row);print('AESTHETIC_RESULT '+json.dumps(row,sort_keys=True),flush=True)
+          report=dict(schema='artvision-cover-aesthetic-comparison-v1',rows=rows,source='exact private cover pairs',limitations=['CLIP preprocessing crops/resizes and may miss text or layout; portrait-cover domain uncalibrated','Raw values and prompt margins are model outputs, not probabilities or human judgments','No assessment of full video, music, retention, rights or publishability'],release_eligible=False,meta_writes=0,paid_inference_calls=0)
+          raw=json.dumps(report,sort_keys=True).encode();key='facebook-staging/kits/20261206/owner-five/aesthetic-cover-compare-v1.json'
+          status,b=api.request('objects/'+key,limit=65536)
+          if status==200:require(b==raw,'EXISTING_CONFLICT')
+          else:
+              require(status==404,'EXISTENCE_UNKNOWN');status,b=api.request('objects/'+key,'PUT',raw);require(status==200 and json.loads(b).get('success') is True,'WRITE_HOLD')
+          status,b=api.request('objects/'+key,limit=len(raw));require(status==200 and b==raw,'READBACK_HOLD')
+          print('AESTHETIC_COMPLETE '+json.dumps(dict(covers=len(rows),code_ref=ref,report_sha256=hashlib.sha256(raw).hexdigest(),paid_inference_calls=0)),flush=True)
+          PY
