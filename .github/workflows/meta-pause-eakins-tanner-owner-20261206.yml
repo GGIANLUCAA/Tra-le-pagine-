@@ -1,0 +1,26 @@
+name: Meta | owner pause remaining Eakins and Tanner jobs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-pause-eakins-tanner-owner-20261206.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  stop:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Stop exact remaining publication workflow
+        run: |
+          set -euo pipefail
+          run=47641377746
+          repo="$GITHUB_REPOSITORY"
+          status="$(gh api "repos/$repo/actions/runs/$run" --jq .status)"
+          echo "Target workflow status: $status"
+          if [ "$status" = completed ]; then echo "Already completed; no further writes"; exit 0; fi
+          gh api --method POST "repos/$repo/actions/runs/$run/cancel" --silent
+          echo "Cancellation requested; native Meta readback still required. No Meta writes or deletions."
