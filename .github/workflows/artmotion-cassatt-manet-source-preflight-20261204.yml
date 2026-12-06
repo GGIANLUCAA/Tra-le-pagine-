@@ -47,6 +47,27 @@ jobs:
                           if count>=3:break
                       except Exception:continue
               except Exception as e:print('SEARCH_HOLD',artist,type(e).__name__)
+          # CSV_FALLBACK: independent discovery when the Met search endpoint fails.
+          if len(targets)<8:
+              import csv,sys
+              csv.field_size_limit(10000000)
+              artists={'Mary Cassatt','Edgar Degas','Pierre-Auguste Renoir','Camille Pissarro','Berthe Morisot','William Merritt Chase'}
+              counts={a:sum(t[1]==a for t in targets) for a in artists}
+              chosen={t[0] for t in targets}|excluded
+              try:
+                  req=urllib.request.Request('https://raw.githubusercontent.com/metmuseum/openaccess/master/MetObjects.csv',headers={'User-Agent':'ArtMotion source verification'})
+                  with urllib.request.urlopen(req,timeout=60) as stream:
+                      for row in csv.DictReader(io.TextIOWrapper(stream,encoding='utf-8-sig',errors='replace')):
+                          a=row.get('Artist Display Name','')
+                          if a not in artists or counts[a]>=4 or row.get('Is Public Domain','').upper()!='TRUE':continue
+                          if not any(k in row.get('Medium','').lower() for k in ('oil','watercolor','gouache','pastel')):continue
+                          if 'painting' not in row.get('Classification','').lower():continue
+                          oid=int(row['Object ID'])
+                          if oid in chosen:continue
+                          targets.append((oid,a,row['Title']));chosen.add(oid);counts[a]+=1
+                          if len(targets)>=24:break
+                  print('CSV_FALLBACK_TARGETS',len(targets))
+              except Exception as e:print('CSV_FALLBACK_HOLD',type(e).__name__)
           for oid,artist,title in targets:
               try:
                   d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),2000000))
