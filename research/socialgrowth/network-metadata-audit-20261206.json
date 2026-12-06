@@ -1,0 +1,86 @@
+{
+  "schema": "socialgrowth-network-metadata-audit-v1",
+  "date": "2026-12-06",
+  "status": "RESEARCH_ONLY_NO_NETWORK_ATTRIBUTION",
+  "sources": [
+    {
+      "path": "research/visionevideo-apify-log-recovery-20261130.json",
+      "sha": "8667df9760284c8614a9d904303cd511224524dd"
+    },
+    {
+      "path": "research/visionevideo-apify-music-young-creators-recovery-20261130.json",
+      "sha": "8b11b2e22b0cf3d262785f471b41492caeb8e92b"
+    },
+    {
+      "path": "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+      "sha": "3ae9d5950e787888cce911044cdcacd7f408dac6"
+    },
+    {
+      "path": "research/visionevideo-apify-historical-evidence-20261127.json",
+      "sha": "44aab7a86297565725c33766ec55a4c4f9e9febd"
+    },
+    {
+      "path": "research/visionevideo-bright-data-cohort-01-20261201.json",
+      "sha": "652a3ba08034863456a920ac89499f519cec0239"
+    }
+  ],
+  "counts": {
+    "ExplicandoPinturas": 158,
+    "Hidden ART Explained": 16,
+    "Más Allá del Lienzo": 11,
+    "Stories Through Paintings": 11,
+    "Art Explained Arabic": 16,
+    "Art Beyond Time": 24,
+    "Old History01": 8,
+    "Antiche Leggende": 5,
+    "Tell me Everything": 8,
+    "Don Filósofo": 5,
+    "Mas Alla del Lienzo": 6,
+    "History of Art Washington": 16,
+    "Art History Explained": 10,
+    "History of Art": 3,
+    "The Art Explained": 1,
+    "Art Explained": 2,
+    "Art history cinematic": 2,
+    "Hidden Stories of Paintings": 1,
+    "Masseria Saccente": 5
+  },
+  "records": 308,
+  "cross_page_comparisons": 33912,
+  "comparisons_with_two_named_tracks": 1062,
+  "shared_ids": [],
+  "near_duration_within_week": [
+    {
+      "a": {
+        "name": "ExplicandoPinturas",
+        "id": "2583485568813608",
+        "date": "2026-11-23T16:01:01.000Z",
+        "duration": 57.8,
+        "track": null,
+        "source": "research/visionevideo-apify-historical-evidence-20261127.json"
+      },
+      "b": {
+        "name": "Más Allá del Lienzo",
+        "id": "2166182097361854",
+        "date": "2026-11-28T04:58:09.000Z",
+        "duration": 57.733,
+        "track": "AVAILABLE",
+        "source": "research/visionevideo-bright-data-cohort-01-20261201.json"
+      },
+      "duration_delta": 0.067,
+      "time_delta_hours": 108.95,
+      "same_named_track": false,
+      "within_hour": false
+    }
+  ],
+  "near_duration_same_track": [],
+  "near_duration_within_hour": [],
+  "limitations": [
+    "Durations and publication timestamps alone cannot establish duplicate content or ownership. Need exact transcript, frame fingerprint, source media or public links.",
+    "Selected archived samples incomplete and uneven; negative matches do not establish absence of network.",
+    "No new media downloaded or paid API calls.",
+    "Search for public website and YouTube about page returned inaccessible; no launch-period audience evidence."
+  ],
+  "new_paid_calls": 0,
+  "private_site_changed": false
+}
