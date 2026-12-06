@@ -1,0 +1,23 @@
+name: HasData and LurkAPI bounded free pilot
+on:
+  push:
+    branches: [research/agent-reach-pilot-20261206]
+    paths:
+      - '.github/workflows/social-provider-free-pilot-20261206.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/research/agent-reach-pilot-20261206'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check balances and at most one public page request per provider
+        env:
+          HASDATA_API_KEY: ${{ secrets.HASDATA_API_KEY }}
+          LURKAPI_API_KEY: ${{ secrets.LURKAPI_API_KEY }}
+        run: python3 -I research/agent-reach-pilot/provider_probe.py
