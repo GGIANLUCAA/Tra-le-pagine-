@@ -34,3 +34,15 @@ Run https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/47713767054 comple
 - Storm: 31.7s, 13,221,632 bytes, SHA256 ef57612d54641a93ec392fd740fb229e21cce4ab352e81fb81a0402e32ca5384, alias reviewownerfivestormrecutvone. -13.97 LUFS, -1.74 dBTP (0.03 LU above target; review only). New contact sheet inspected: gold figure in opening, red-winged figure 3–5s, thunderclouds 9s, central lightning detail, complete painting at 17.44s and final ~31s. Stronger opening, some repeated crops, small overview. No final listening.
 - Both full decode passed; neither is final release-eligible. No change to music provenance, no automatic rights clearance, no Meta writes. Reconcile audio against intended phrasing by actual playback; no automatic remake for marginal numerical warnings.
 - LAION/CLIP exact old/new cover comparison dispatched in run https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/47713878682 with existing ArtDiscovery branch code, local CPU inference, exact cover hashes, no private media sent to model providers. Results pending; no invented aesthetic scores.
+
+
+### Exact LAION/CLIP comparison completed
+Run 47713878682 job 146285561260 SUCCESS; 10 private covers scored using existing ArtDiscovery model code dc548f4bc6fb5e124e5749881dcf6af1b868f362, LAION linear V1 / CLIP B32 weights SHA256 c7b14cead230694acc7b9447974d3cad78003c72da032e402a303b6c2429e85f. Private report SHA256 cecf72c4bf0fdf9be9b9f5a93830e8ead1db446959f64b928c77c55d7a249966. No paid inference calls.
+| Work | Aesthetic raw V1→V2 | Composition margin V1→V2 | Emotion margin V1→V2 | Social margin V1→V2 |
+|---|---|---|---|---|
+| Böcklin | 4.3778→6.1375 | -1.184→-0.603 | 2.292→1.241 | -2.365→-2.186 |
+| Wright | 4.9197→4.6638 | -0.958→0.449 | 1.304→2.183 | -1.807→-1.459 |
+| Storm | 4.9682→3.7661 | -0.532→0.551 | 1.802→2.588 | 0.215→-0.275 |
+| Sleeping | 6.7506→4.0474 | -1.654→-0.384 | 2.814→0.940 | -1.043→-1.604 |
+| Pompeii | 5.7334→5.9361 | -1.778→-1.770 | -0.708→0.679 | -3.024→-0.491 |
+Raw aesthetic improves on 2/5, composition margins improve on 5/5, emotion and social proxies mixed. CLIP center-crop preprocessing and text overlays can affect predictions; no causal conclusions, no score calibration for covers/reels, no guarantee of performance. Do not select solely by LAION: Sleeping V1 excludes both protagonists despite higher score, V2 corrects substantive semantic defect. Next meaningful comparison: isolate candidate image without text and same image with mobile-safe title to distinguish visual crop from typography, then inspect directly. Böcklin and Pompeii V2 promising, Wright adjust typography; Storm and Sleeping compare clean alternative to V2. No release authorization or final selection from scores. New recuts still require listening, source rights reconciliation, final copyright and native publishing checks.
