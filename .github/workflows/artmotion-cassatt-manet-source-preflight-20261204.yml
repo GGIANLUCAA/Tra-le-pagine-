@@ -84,6 +84,28 @@ jobs:
               except Exception as e:
                   records.append({'id':oid,'title':title,'status':'HOLD','error_type':type(e).__name__})
                   print('SOURCE_HOLD',oid,type(e).__name__,getattr(e,'code',None),str(e) if isinstance(e,AssertionError) else '')
+          # Independent Art Institute of Chicago source-only fallback.
+          if sum(r['status'].startswith('SOURCE_BYTES_VERIFIED') for r in records)<8:
+              existing_titles={str(e.get('title','')).casefold() for e in json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())['entries']}
+              for artist in ['Mary Cassatt','Edgar Degas','Pierre-Auguste Renoir','Camille Pissarro','Berthe Morisot','William Merritt Chase']:
+                  try:
+                      query=urlencode({'q':artist,'limit':30,'fields':'id,title,artist_title,is_public_domain,image_id,medium_display,artwork_type_title'})
+                      data=json.loads(get('https://api.artic.edu/api/v1/artworks/search?'+query,4000000))['data']
+                      count=0
+                      for d in data:
+                          try:
+                              if d.get('artist_title')!=artist or d.get('is_public_domain') is not True or d.get('artwork_type_title')!='Painting' or not d.get('image_id'):continue
+                              title=d['title']; oid='aic-'+str(d['id'])
+                              if title.casefold() in existing_titles:continue
+                              url='https://www.artic.edu/iiif/2/'+d['image_id']+'/full/2000,/0/default.jpg'
+                              b=get(url,30000000);im=Image.open(io.BytesIO(b)).convert('RGB');assert min(im.size)>=1000
+                              (root/(oid+'.jpg')).write_bytes(b)
+                              records.append({'id':oid,'title':title,'artist':artist,'source_url':'https://www.artic.edu/artworks/'+str(d['id']),'image_url':url,'medium':d.get('medium_display'),'rights':'Art Institute of Chicago public domain CC0','sha256':hashlib.sha256(b).hexdigest(),'pixels':im.size,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING'})
+                              existing_titles.add(title.casefold());count+=1
+                              print('AIC_SOURCE_BYTES_VERIFIED',oid)
+                              if count>=3:break
+                          except Exception as e:print('AIC_OBJECT_HOLD',type(e).__name__)
+                  except Exception as e:print('AIC_SEARCH_HOLD',artist,type(e).__name__)
           (root/'INDEX.json').write_text(json.dumps(records,indent=2))
           good=[r for r in records if r['status'].startswith('SOURCE_BYTES_VERIFIED')]
           if good:
