@@ -1,0 +1,230 @@
+{
+  "schema": "socialgrowth-external-project-audit-v1",
+  "date": "2026-12-06",
+  "status": "RESEARCH_ONLY",
+  "scope": "24 public repositories inspected through GitHub files. Four isolated source-logic reproductions, not full package execution. No external code imported into production.",
+  "projects": [
+    {
+      "repo": "social-media-skills/skills",
+      "url": "https://github.com/social-media-skills/skills",
+      "license": "MIT",
+      "decision": "ADVISORY_USE",
+      "notes": "Facebook REACH framework; claims of numerical lift not independently validated"
+    },
+    {
+      "repo": "disit-tech/viral-scout",
+      "url": "https://github.com/disit-tech/viral-scout",
+      "license": "MIT",
+      "decision": "PATCH_REQUIRED",
+      "notes": "Creative score calculation reproduced locally; one criterion yields 100/100, compliance=10 yields 200/100"
+    },
+    {
+      "repo": "sergebulaev/facebook-skills",
+      "url": "https://github.com/sergebulaev/facebook-skills",
+      "license": "MIT",
+      "decision": "PATCH_REQUIRED",
+      "notes": "URL parser logic reproduced: 6/9 cases pass, direct reel and slugged video URLs fail"
+    },
+    {
+      "repo": "Rag-hubk/codex-reels-viral",
+      "url": "https://github.com/Rag-hubk/codex-reels-viral",
+      "license": "MIT",
+      "decision": "PATCH_REQUIRED",
+      "notes": "Numeric parser handles K/M and missing number; engagement missing becomes zero, nonfinite accepted, reversed timestamps clamped; audit only EN/RU"
+    },
+    {
+      "repo": "IAMYanele/jacky-viral-playbook",
+      "url": "https://github.com/IAMYanele/jacky-viral-playbook",
+      "license": "LICENSE_NOT_FOUND",
+      "decision": "METHOD_ONLY",
+      "notes": "Retrospective winner/flop method tested on 158 existing records; no source code redistribution"
+    },
+    {
+      "repo": "coreyhaines31/marketingskills",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "license": "MIT",
+      "decision": "ADVISORY_USE",
+      "notes": "Social skill accessible; no end-to-end execution"
+    },
+    {
+      "repo": "JaredYin/growth-skills",
+      "url": "https://github.com/JaredYin/growth-skills",
+      "license": "MIT",
+      "decision": "ADVISORY_USE",
+      "notes": "README and license inspected; individual skills not executed"
+    },
+    {
+      "repo": "simonseifert/social-corpus",
+      "url": "https://github.com/simonseifert/social-corpus",
+      "license": "MIT",
+      "decision": "DEFER_ARCHIVED",
+      "notes": "Archived Nov 2 2026; existing internal archive preferred"
+    },
+    {
+      "repo": "TYKAIRO-AI/ViralScout-MCP",
+      "url": "https://github.com/TYKAIRO-AI/ViralScout-MCP",
+      "license": "SOURCE_AVAILABLE_RESTRICTIVE",
+      "decision": "DEFER_RUNTIME",
+      "notes": "No external API key documented, Node 20 and dependencies required; no runtime test"
+    },
+    {
+      "repo": "lukejbyrne/viral-reels-scout",
+      "url": "https://github.com/lukejbyrne/viral-reels-scout",
+      "license": "NOT_VERIFIED",
+      "decision": "PATCH_REQUIRED",
+      "notes": "Numeric normalization reproduced locally; absent and abbreviated counters become zero"
+    },
+    {
+      "repo": "ericosiu/ai-marketing-skills",
+      "url": "https://github.com/ericosiu/ai-marketing-skills",
+      "license": "MIT",
+      "decision": "ADVISORY_USE",
+      "notes": "Broad growth marketing skills, no full execution"
+    },
+    {
+      "repo": "giulioco/skills",
+      "url": "https://github.com/giulioco/skills",
+      "license": "NOT_VERIFIED",
+      "decision": "REFERENCE_ONLY",
+      "notes": "App growth advice, not direct Facebook art evidence"
+    },
+    {
+      "repo": "pavelhov/social-media-skills",
+      "url": "https://github.com/pavelhov/social-media-skills",
+      "license": "NOT_VERIFIED",
+      "decision": "ADVISORY_USE",
+      "notes": "Evidence-based reverse engineering instructions accessible"
+    },
+    {
+      "repo": "melvynx/video-agent-skills",
+      "url": "https://github.com/melvynx/video-agent-skills",
+      "license": "NOT_VERIFIED",
+      "decision": "DEFER_RUNTIME",
+      "notes": "Local rendering engine described; overlaps internal video production"
+    },
+    {
+      "repo": "ScrapeCreators/social-media-research-skills",
+      "url": "https://github.com/ScrapeCreators/social-media-research-skills",
+      "license": "NOT_VERIFIED",
+      "decision": "KEY_REQUIRED",
+      "notes": "API key required, no paid extraction"
+    },
+    {
+      "repo": "maxxyart/viral-tiktok-skills",
+      "url": "https://github.com/maxxyart/viral-tiktok-skills",
+      "license": "NOT_VERIFIED",
+      "decision": "KEY_REQUIRED",
+      "notes": "ScrapeCreators dependency; no paid extraction"
+    },
+    {
+      "repo": "TheMattBerman/winning-creative-tracker",
+      "url": "https://github.com/TheMattBerman/winning-creative-tracker",
+      "license": "MIT_DECLARED",
+      "decision": "PRIORITY_OFFLINE_TEST",
+      "notes": "Offline fixture documented; live requires providers; not executed"
+    },
+    {
+      "repo": "chanl-ai/marketing-os",
+      "url": "https://github.com/chanl-ai/marketing-os",
+      "license": "MIT",
+      "decision": "ADVISORY_USE",
+      "notes": "Experiment tracking and growth process"
+    },
+    {
+      "repo": "Trierner/social-content-analysis-skill",
+      "url": "https://github.com/Trierner/social-content-analysis-skill",
+      "license": "MIT_DECLARED",
+      "decision": "ADVISORY_USE",
+      "notes": "Codex-compatible analysis, no full execution"
+    },
+    {
+      "repo": "kristinasophy-design/facebook-page-analysis",
+      "url": "https://github.com/kristinasophy-design/facebook-page-analysis",
+      "license": "NOT_VERIFIED",
+      "decision": "REFERENCE_ONLY",
+      "notes": "Historical 28-day case study, not reusable service verified"
+    },
+    {
+      "repo": "thatrebeccarae/claude-marketing",
+      "url": "https://github.com/thatrebeccarae/claude-marketing",
+      "license": "NOT_VERIFIED",
+      "decision": "REFERENCE_ONLY",
+      "notes": "Broad marketing skills, no full execution"
+    },
+    {
+      "repo": "mikiarlo3/awesome-growth-hacking-skills",
+      "url": "https://github.com/mikiarlo3/awesome-growth-hacking-skills",
+      "license": "NOT_VERIFIED",
+      "decision": "DIRECTORY_ONLY",
+      "notes": "Discovery directory, not executable analysis"
+    },
+    {
+      "repo": "kokasexton/awesome-marketing-repos",
+      "url": "https://github.com/kokasexton/awesome-marketing-repos",
+      "license": "NOT_VERIFIED",
+      "decision": "DIRECTORY_ONLY",
+      "notes": "Discovery directory, not executable analysis"
+    },
+    {
+      "repo": "gitroomhq/postiz-app",
+      "url": "https://github.com/gitroomhq/postiz-app",
+      "license": "AGPL_3_DECLARED",
+      "decision": "DEFER_REDUNDANT",
+      "notes": "Publishing overlaps existing Zernio/Meta, deployment not tested"
+    }
+  ],
+  "retrospective": {
+    "n": 158,
+    "source": "research/visionevideo-apify-historical-evidence-20261127.json",
+    "global_median": 106500,
+    "jacky_global": {
+      "winner_ge_3x": 46,
+      "flop_lt_half": 67
+    },
+    "age_stratified": {
+      "winner_ge_3x": 35,
+      "flop_lt_half": 39,
+      "low_le_third": 21
+    },
+    "cohorts": [
+      [
+        "0-6",
+        7,
+        5100,
+        0,
+        1
+      ],
+      [
+        "7-29",
+        25,
+        12000,
+        2,
+        3
+      ],
+      [
+        "30-89",
+        55,
+        41000,
+        20,
+        12
+      ],
+      [
+        "90+",
+        71,
+        395000,
+        13,
+        23
+      ]
+    ],
+    "note": "Descriptive, cumulative public counters; broad age cohorts not causal. Ranking simulations not upstream CLI execution."
+  },
+  "blockers": [
+    "Container DNS could not resolve github.com, clone failed. API file reads succeeded. No complete installation or upstream suite executed.",
+    "No paid provider calls; no production/publication changes."
+  ],
+  "next": [
+    "Reuse internal Meta benchmark and evidence gates.",
+    "Test dependency-free ranker after adapting finite checks and missing data; never treat score as actual retention.",
+    "Prefer Winning Creative Tracker offline fixture if a network-capable approved isolated runner is available."
+  ]
+}
