@@ -45,12 +45,25 @@
         "page_follows_by_source"
       ],
       "note": "No private metric values in repo. Rejected by connector, not proof unavailable natively."
+    },
+    "native_growth": {
+      "status": "READ_ONLY_CHECKED",
+      "follower_history": "available",
+      "inbox_comment_listing": "available",
+      "comment_automation_listing": "available",
+      "timeline": "available using known Zernio post ID; direct Reel ID probe failed",
+      "privacy": "No raw private metrics or account IDs in public repo. Existing native learning and private storage remain authoritative.",
+      "rules": [
+        "Do not treat daily timeline cumulative totals as daily increments.",
+        "Do not equate missing audienceTypes or impressionSources with zero.",
+        "Do not learn from legacy Reel; diagnostic only."
+      ]
     }
   },
   "stages": [
     {
       "days": "1-3",
-      "goal": "Verify public visibility, page/account status, recommendation eligibility, restrictions, professional dashboard, exact published ID inventory; draft page promise and featured intro; no silent updates."
+      "goal": "Verify Facebook recommendations/status; prepare page positioning and native progression/challenges eligibility check; do not touch private laboratory."
     },
     {
       "days": "4-10",
@@ -62,7 +75,7 @@
     },
     {
       "days": "18-24",
-      "goal": "Evaluate distribution and follow signals; optionally test native cross-platform distribution if linked accounts and approval verified; keep attribution separate."
+      "goal": "Evaluate Facebook-only distribution, local/international audience and page-follow conversion; external channels only as a route to public Facebook content, not a second growth target."
     },
     {
       "days": "25-30",
@@ -99,5 +112,52 @@
   "limitations": [
     "No current recommendation eligibility verified; no group rules verified, no collaboration contacted; no live workflow enabled.",
     "No growth promise; internal sample thresholds only; no private owner statistics stored."
+  ],
+  "scope": {
+    "owner_instruction_date": "2026-12-06",
+    "public_growth_target": "VisioneVideo Facebook only",
+    "private_laboratory": "Video Library Studio",
+    "prohibit": [
+      "SEO or search-engine indexing of the laboratory",
+      "promoting or sharing laboratory URLs externally",
+      "making private assets public",
+      "using all catalog contents as public marketing material"
+    ],
+    "preserve": "No deployed permissions or URLs changed in this research cycle; existing laboratory access configuration must not be interpreted as confirmed private. Use only separately approved Facebook public assets and links."
+  },
+  "native_action_queue": [
+    {
+      "id": "recommendation_status",
+      "priority": 1,
+      "route": "https://business.facebook.com/business-support-home",
+      "availability": "OWNER_UI_REQUIRED",
+      "state": "UNVERIFIED"
+    },
+    {
+      "id": "progression",
+      "priority": 2,
+      "route": "Facebook app > VisioneVideo > Professional dashboard > Achievements / Progression if available",
+      "source": "https://about.fb.com/news/2023/11/helping-creators-test-content-and-earn-rewards/",
+      "state": "ACCOUNT_ELIGIBILITY_UNVERIFIED"
+    },
+    {
+      "id": "invite_reactors",
+      "priority": 3,
+      "route": "Facebook native post reactions / Meta Business Suite Grow your audience if available",
+      "state": "WAIT_FOR_REAL_INTERACTIONS",
+      "automation": false
+    },
+    {
+      "id": "creator_fast_track",
+      "priority": 4,
+      "source": "https://about.fb.com/news/2026/03/creator-fast-track-grow-your-audience-earn-money-on-facebook/amp/",
+      "state": "LOW_PRIORITY_NO_ESTABLISHED_EXTERNAL_AUDIENCE_EVIDENCE"
+    },
+    {
+      "id": "page_identity",
+      "priority": 2,
+      "proposal": "Ogni dipinto nasconde una storia. Scopri i dettagli, le emozioni e i segreti dei grandi maestri della pittura.",
+      "state": "DRAFT_ONLY_NO_PROFILE_WRITE"
+    }
   ]
 }
