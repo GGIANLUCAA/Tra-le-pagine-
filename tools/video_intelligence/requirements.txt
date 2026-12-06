@@ -1,0 +1,7 @@
+# Same headless stack as ArtVision Enigma; optional model is local only.
+opencv-python-headless>=4.8,<5
+numpy>=1.26,<3
+scenedetect-headless>=0.7,<0.8
+librosa>=0.11,<0.13
+soundfile>=0.12,<1
+# Install faster-whisper==1.2.1 separately only for local ASR.
