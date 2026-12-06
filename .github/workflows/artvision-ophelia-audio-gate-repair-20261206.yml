@@ -1,0 +1,192 @@
+name: ArtVision | Ofelia targeted audio gate repair
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-ophelia-audio-gate-repair-20261206.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-fuseli-ophelia-private-mix
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        work: [millais-ophelia]
+    env:
+      WORK: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      OMP_NUM_THREADS: '2'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Recover already archived music candidates
+        run: |
+          set -euo pipefail
+          gh run download 46087016150 --name visionvideo-audio-review-originals-and-report --dir "$RUNNER_TEMP/music-archive"
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet requests numpy scipy faster-whisper==1.1.1 pillow
+      - name: Produce private exact-picture review copies and verify all local tracks
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,os,subprocess,re,sys,math,io,unicodedata,difflib
+          from pathlib import Path
+          import requests,numpy as np
+          from scipy.signal import correlate
+          from faster_whisper import WhisperModel
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          from tools.meta_reels_captions_v3 import parse,LOCALES
+          
+          specs={
+           'fuseli-nightmare':dict(h='191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2',n=10164829,d=86,v='9c460265a3d9abe619933a30a963afec7a8d7c2a387556074af356feb8921c35',vn=3948622,track=1,title='The Long Dark',music='fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da',url='https://www.scottbuckley.com.au/library/the-long-dark/',reason='Dark ambient piano, strings and synth: restrained tension under the narrator; not a new dramatic sound effect.',cues=21),
+           'millais-ophelia':dict(h='5551de1442f22e4f8e33cfcab44563957f21d32aa7ddef5d76a2e45549786442',n=43639660,d=69.05,v='3a8668c588e07e6aee0f05611d66cf85018c0a2cfefa1e29380637eb1ffdb8d0',vn=3268686,track=26,title='A Kind Of Hope',music='d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1',url='https://www.scottbuckley.com.au/library/a-kind-of-hope/',reason='Bittersweet piano and strings: contrast the living natural world with the tragedy, leave room for the original narrator.',cues=19)
+          }
+          key=os.environ['WORK'];s=specs[key]
+          report=dict(work=key,master_sha256=s['h'],stage='PRECHECK',meta_writes=0,tts_calls=0,release_eligible=False,scheduled=False)
+          def save():print('SOCIAL_MIX',json.dumps(report,ensure_ascii=False),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,k,n):
+              st,b=api.request('objects/'+k,limit=n);require(st==200 and len(b)<=n,'PRIVATE_READ_HOLD');return b
+          def put_exact(api,k,b):
+              st,old=api.request('objects/'+k,limit=len(b)+4096)
+              if st==200:require(old==b,'EXISTING_REVIEW_CONFLICT')
+              else:
+                  require(st==404,'EXISTENCE_UNKNOWN');st,ack=api.request('objects/'+k,'PUT',b)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_WRITE_HOLD')
+              require(get(api,k,len(b))==b,'PRIVATE_READBACK_HOLD')
+          def run(args,t=120):subprocess.run(args,check=True,timeout=t,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          def stream_hash(p):return subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-'],timeout=120).decode().strip()
+          def loud(p):
+              x=subprocess.run(['ffmpeg','-hide_banner','-nostdin','-i',str(p),'-af','loudnorm=I=-16:TP=-2:LRA=11:print_format=json','-f','null','-'],capture_output=True,text=True,timeout=120,check=True)
+              m=re.findall(r'\{\s*"input_i".*?\}',x.stderr,re.S);require(bool(m),'LOUDNESS_MEASURE')
+              a=json.loads(m[-1]);return {k:float(a[k]) for k in ('input_i','input_tp','input_lra')}
+          def pcm(p,rate=2000):
+              b=subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-map','0:a:0','-ac','1','-ar',str(rate),'-f','f32le','-'],timeout=60)
+              return np.frombuffer(b,dtype=np.float32).astype(np.float64)
+          def norm(t):return re.findall(r'\w+',unicodedata.normalize('NFKC',t).casefold())
+          def spoken(a):return ' '.join(x['text'] for x in a['segments'])
+          try:
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip());require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              root=Path(os.environ['RUNNER_TEMP'])/'social-mix';root.mkdir()
+              prefix='facebook-staging/recovery/20261206/'+key+'/'+s['h']+'/'
+              master=root/'master.mp4';raw=get(api,'facebook-staging/verified/'+key+'/'+s['h']+'.mp4',s['n'])
+              require(len(raw)==s['n'] and sha(raw)==s['h'],'MASTER_IDENTITY');master.write_bytes(raw);del raw
+              voice=root/'voice.wav';raw=get(api,prefix+'voice-candidate-'+s['v']+'.wav',s['vn']);require(len(raw)==s['vn'] and sha(raw)==s['v'],'VOICE_IDENTITY');voice.write_bytes(raw);del raw
+              rec=json.loads(get(api,prefix+'recovery-receipt.json',65536));require(rec['master_sha256']==s['h'] and rec['voice_candidate_sha256']==s['v'] and rec['asr_similarity']>=.95,'VOICE_RECOVERY_RECEIPT')
+              old_asr=json.loads(get(api,prefix+'original-asr.json',500000));iso=json.loads(get(api,prefix+'isolated-asr.json',500000))
+              require(old_asr['master_sha256']==s['h'] and iso['voice_sha256']==s['v'],'ASR_IDENTITY')
+              caproot=prefix+'captions-draft-v1/'
+              caps=json.loads(get(api,caproot+'subtitles-manifest.json',65536))
+              require(caps['master_sha256']==s['h'] and caps['runtime_ms']==round(s['d']*1000) and set(caps['subtitle_sha256'])==set(LOCALES),'CAPTIONS_SOURCE')
+              timings=None
+              for loc in LOCALES:
+                  b=get(api,caproot+'subtitles/reel.'+loc+'.srt',200000)
+                  require(sha(b)==caps['subtitle_sha256'][loc],'CAPTION_HASH')
+                  ts=parse(b,caps['runtime_ms']);require(len(ts)==s['cues'] and (timings is None or timings==ts),'CAPTION_SYNC');timings=ts
+              # Compare actual voice timing against all Italian cue intervals.
+              words=[w for seg in iso['segments'] for w in seg['words']]
+              covered=sum(any(a-180<=round((w['start']+w['end'])*500)<=b+180 for a,b in timings) for w in words)
+              report.update(captions_local_parse='PASS',caption_tracks=6,caption_cues=len(timings),isolated_word_coverage=round(covered/max(1,len(words)),4))
+              # Three exact archive recordings are compared by official description and measured audio; listening remains pending.
+              ar=Path(os.environ['RUNNER_TEMP'])/'music-archive'
+              manifest=json.loads((ar/'report.json').read_text())
+              refs={1:('The Long Dark','Scott Buckley','fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da','https://www.scottbuckley.com.au/library/the-long-dark/'),26:('A Kind Of Hope','Scott Buckley','d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1','https://www.scottbuckley.com.au/library/a-kind-of-hope/'),4:('Cylinder One','Chris Zabriskie','13ff79d392fb763722fc4b18a45a5af1c43b7a781248ca99f537adbf6e8ccb9e','https://chriszabriskie.com/cylinders/')}
+              comparisons=[];paths={}
+              for id,(title,artist,digest,url) in refs.items():
+                  matches=[x for x in manifest['tracks'] if x.get('id')==id and x.get('downloaded') and not x.get('errors') and x.get('sha256')==digest and x.get('title')==title and x.get('artist')==artist and x.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+                  require(len(matches)==1,'MUSIC_ARCHIVE_RECORD')
+                  t=matches[0];p=(ar/t['file']).resolve();require(p.is_relative_to(ar.resolve()) and p.is_file() and sha(p.read_bytes())==digest and float(t['duration_s'])>=s['d'],'MUSIC_RECORDING_IDENTITY')
+                  paths[id]=p
+                  clip=root/('comparison-'+str(id)+'.wav')
+                  run(['ffmpeg','-v','error','-i',str(p),'-t',str(s['d']),'-ac','2','-ar','24000',str(clip)])
+                  comparisons.append(dict(id=id,title=title,artist=artist,sha256=digest,measurement=loud(clip),fit_hypothesis={1:'dark, restrained atmosphere',26:'bittersweet piano and strings',4:'ambient alternative, less specific emotional arc'}[id],selected=id==s['track'],listened=False))
+              # Public author pages were independently inspected on 06 Dec 2026.
+              # Private review only: preserve fetched proof, but never confuse a failed
+              # archive request with rights clearance or authorization for a Meta upload.
+              proof=dict(track=s['title'],source_url=s['url'],license='CC BY 4.0',license_url='https://creativecommons.org/licenses/by/4.0/',source_inspection='06 Dec 2026: author track page expressly permits commercial use with attribution; archive recording hash independently checked above.',terms_url='https://www.scottbuckley.com.au/library/using-this-music/',release_clearance=False,fetches=[])
+              pages={}
+              for label,url in [('track',s['url']),('terms',proof['terms_url']),('licensing','https://www.scottbuckley.com.au/library/licensing/')]:
+                  try:
+                      r=requests.get(url,timeout=18,headers={'User-Agent':'ArtVision rights evidence retrieval/1.0'})
+                      raw=r.content
+                      proof['fetches'].append(dict(label=label,status=r.status_code,bytes=len(raw)))
+                      if r.status_code==200 and 0<len(raw)<4000000:
+                          txt=r.text.casefold()
+                          if ('creativecommons.org/licenses/by/4.0' in txt or 'cc-by 4.0' in txt or 'cc by 4.0' in txt) and ('attribution' in txt or 'credited' in txt):
+                              pages[label]=raw
+                  except requests.RequestException as e:
+                      proof['fetches'].append(dict(label=label,error=type(e).__name__))
+              report['license_archive_pages']=sorted(pages)
+              report['license_archive_complete']='track' in pages and any(k in pages for k in ('terms','licensing'))
+              report['license_release_clearance']=False
+              save()
+              # Measure remaining energy outside speech. A low value cannot prove music absence.
+              v=pcm(voice);sr=2000
+              intervals=[(max(0,int((w['start']-.15)*sr)),min(len(v),int((w['end']+.15)*sr))) for w in words]
+              mask=np.zeros(len(v),dtype=bool)
+              for a,b in intervals:mask[a:b]=True
+              def rmsdb(z):return round(float(20*np.log10(max(1e-10,np.sqrt(np.mean(z*z))))),2) if len(z) else None
+              original=pcm(master);m=min(len(v),len(original),len(mask));gaps=~mask[:m]
+              diag=dict(voice_speech_rms_dbfs=rmsdb(v[:m][mask[:m]]),voice_nonspeech_rms_dbfs=rmsdb(v[:m][gaps]),original_nonspeech_rms_dbfs=rmsdb(original[:m][gaps]),nonspeech_seconds=round(float(gaps.sum()/sr),2),residual_music_cleared=False,scope='Energy diagnostic only, residual music may persist under words; no rights clearance.')
+              # Construct one private candidate using original separated voice, conservative gain and a quiet replacement bed.
+              vg=loud(voice);require(all(math.isfinite(x) for x in vg.values()),'VOICE_MEASUREMENT')
+              gain=min(-16-vg['input_i'],-3.0-vg['input_tp'])
+              bed0=root/'music-cut.wav';run(['ffmpeg','-v','error','-i',str(paths[s['track']]),'-t',str(s['d']),'-ac','2','-ar','48000',str(bed0)])
+              mg=loud(bed0);require(all(math.isfinite(x) for x in mg.values()),'MUSIC_MEASUREMENT')
+              mgain=-35-mg['input_i']
+              mix=root/'review.mp4';d=s['d'];filt=f'[1:a]volume={gain:.5f}dB,aresample=48000,aformat=channel_layouts=stereo,apad,atrim=duration={d}[v];[2:a]volume={mgain:.5f}dB,afade=t=in:st=0:d=0.6,afade=t=out:st={d-2.6}:d=2.6,apad,atrim=duration={d}[m];[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.7943:level=false:latency=true[a]'
+              run(['ffmpeg','-v','error','-i',str(master),'-i',str(voice),'-i',str(bed0),'-filter_complex',filt,'-map','0:v:0','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(mix)],180)
+              a=stream_hash(master);b=stream_hash(mix);require(a==b,'VIDEO_STREAM_CHANGED')
+              tech=analyze_media(mix)
+              initial=media_audio_gate(tech,'critico')
+              report.update(initial_technical={k:tech[k] for k in ('duration','full_decode','audio_present','lufs','peak','width','height')},initial_audio_gate=initial)
+              save()
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and abs(tech['duration']-d)<.15,'PICTURE_OR_DURATION_HOLD')
+              if initial['decision']!='PASS':
+                  require(set(initial['errors'])<=set(['EXPORT_AUDIO_TOO_QUIET_HOLD','EXPORT_AUDIO_PEAK_HOLD']),'UNEXPECTED_AUDIO_HOLD')
+                  # A single measured normalization on the actual mix, preserving every video packet.
+                  measurement=subprocess.run(['ffmpeg','-hide_banner','-nostdin','-i',str(mix),'-vn','-af','loudnorm=I=-16:TP=-2.5:LRA=11:print_format=json','-f','null','-'],capture_output=True,text=True,timeout=120,check=True)
+                  blocks=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',measurement.stderr,re.S)
+                  require(bool(blocks),'NORMALIZE_MEASURE_MISSING')
+                  j=json.loads(blocks[-1])
+                  require(all(math.isfinite(float(j[k])) for k in ('input_i','input_tp','input_lra','input_thresh','target_offset')),'NORMALIZE_MEASURE_INVALID')
+                  af='loudnorm=I=-16:TP=-2.5:LRA=11:measured_I='+j['input_i']+':measured_TP='+j['input_tp']+':measured_LRA='+j['input_lra']+':measured_thresh='+j['input_thresh']+':offset='+j['target_offset']+':linear=true,aresample=48000,apad,atrim=duration='+str(d)
+                  revised=root/'review-normalized.mp4'
+                  run(['ffmpeg','-v','error','-i',str(mix),'-map','0:v:0','-map','0:a:0','-c:v','copy','-af',af,'-c:a','aac','-b:a','192k','-movflags','+faststart',str(revised)],180)
+                  require(stream_hash(revised)==a,'NORMALIZE_VIDEO_CHANGED')
+                  mix=revised;tech=analyze_media(mix)
+                  report['normalization_applied']=True
+              report['final_audio_gate']=media_audio_gate(tech,'critico')
+              report['final_technical']={k:tech[k] for k in ('duration','full_decode','audio_present','lufs','peak','width','height')}
+              save()
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and abs(tech['duration']-d)<.15 and report['final_audio_gate']['decision']=='PASS','TECH_AUDIO_HOLD')
+              model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=2,num_workers=1)
+              seg,info=model.transcribe(str(mix),language='it',beam_size=5,word_timestamps=True,condition_on_previous_text=False)
+              actual=[dict(start=round(x.start,3),end=round(x.end,3),text=x.text.strip()) for x in seg]
+              agreement=round(difflib.SequenceMatcher(None,norm(spoken(old_asr)),norm(' '.join(x['text'] for x in actual)),autojunk=False).ratio(),4)
+              require(agreement>=.9,'FINAL_SPEECH_DIFFERENCE')
+              report.update(stage='PRIVATE_SOCIAL_REVIEW_CANDIDATE',video_stream_unchanged=True,video_stream_hash=a,voice_gain_db=round(gain,3),music_gain_db=round(mgain,3),selected_track=s['title'],source_music_sha256=s['music'],final_asr_agreement=agreement,technical={k:tech[k] for k in ('duration','full_decode','audio_present','lufs','peak','lra','width','height')},residual_diagnostic=diag,full_listening=False,voice_provider_rights_verified=False,artwork_rights_final_verified=False,release_eligible=False)
+              out=mix.read_bytes();oh=sha(out);report.update(review_sha256=oh,bytes=len(out))
+              dest=prefix+'social-review-v2/'+oh+'/'
+              put_exact(api,dest+'REVIEW.mp4',out)
+              for label,raw in pages.items():put_exact(api,dest+'music-'+label+'-page.html',raw)
+              put_exact(api,dest+'music-license-evidence.json',json.dumps(dict(proof,archived_page_hashes={k:sha(v) for k,v in pages.items()}),sort_keys=True,ensure_ascii=False).encode())
+              put_exact(api,dest+'mix-receipt.json',json.dumps(dict(report,music_comparisons=comparisons,music_reason=s['reason'],music_credit="'"+s['title']+"' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au\n"+s['url']+"\nhttps://creativecommons.org/licenses/by/4.0/; excerpt, gain and fades.",license_evidence=proof,archived_page_hashes={k:sha(v) for k,v in pages.items()},final_transcript=actual),sort_keys=True,ensure_ascii=False).encode())
+              save()
+          except Exception as e:
+              code=str(e);report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              save();raise SystemExit(1)
+          PY
