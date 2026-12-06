@@ -1,0 +1,100 @@
+name: ArtVision | targeted private Cinema recuts
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-owner-five-targeted-recut-20261207.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-owner-five-targeted-recut
+  cancel-in-progress: false
+jobs:
+  recut:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        work: [sleeping, storm]
+    env:
+      WORK: ${{ matrix.work }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recut exact private video without altering paintings
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet pillow
+          python3 -u - <<'PY'
+          import hashlib,io,json,os,subprocess,tempfile,math,re
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageFont
+          from tools.artvision_private_r2_stage_v1 import API,require
+          S={
+            'sleeping':dict(orig='edf4e1ca8b81b2c9cc2354ed4339cb5f3a0ebcf83ee7cf7fcc2cebd7fa3e3dac',h='fec34126ed89a581a86e44fafd5442f2fd765629e579ed72c7781e3aa786f8f1',n=20373328,segments=[(4.5,7.5),(11.7,16.3),(17.3,21.5),(22.0,24.5),(32.5,37.5),(40.1,46.6),(47.5,51.7)]),
+            'storm':dict(orig='40539763710ee313ae79b476f8e87933d3728cd2599ac69172d53d8eb7f54e71',h='ae7881101206e91850fa9822a756705f60a4ed92896767735a3c828f0fd9b15e',n=11559201,segments=[(4.3,6.8),(8.2,12.0),(13.0,16.4),(17.0,21.5),(22.0,25.0),(33.0,37.6),(39.0,43.0),(45.0,48.5),(48.8,51.2)])}
+          k=os.environ['WORK'];s=S[k]
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(key,n):
+              status,b=api.request('objects/'+key,limit=n);require(status==200 and len(b)<=n,'R2_READ_HOLD');return b
+          def put(key,b):
+              status,old=api.request('objects/'+key,limit=len(b)+4096)
+              if status==200:require(old==b,'EXISTING_CONFLICT')
+              else:
+                  require(status==404,'EXISTENCE_UNKNOWN');status,r=api.request('objects/'+key,'PUT',b);require(status==200 and json.loads(r).get('success') is True,'WRITE_HOLD')
+              require(get(key,len(b))==b,'READBACK_HOLD')
+          prefix='facebook-staging/kits/20261206/owner-five/'+k+'/'+s['orig']+'/'
+          rec=json.loads(get(prefix+'receipt.json',65536))
+          require(rec['review_sha256']==s['h'] and rec['review_bytes']==s['n'],'REVIEW_RECEIPT')
+          require(rec['source_asr_words']==0 and rec['source_asr_segments']==0 and rec['audio_replaced'] is True and rec['music_license_archive_complete'] is True,'CINEMA_AUDIO_PROVENANCE')
+          raw=get('private-studio/v2/templates/reviewownerfive'+k+'vone/video.bin',s['n'])
+          require(len(raw)==s['n'] and sha(raw)==s['h'],'MASTER_IDENTITY')
+          with tempfile.TemporaryDirectory() as td:
+              root=Path(td);src=root/'source.mp4';src.write_bytes(raw);del raw
+              target=root/'candidate.mp4';segments=s['segments'];duration=sum(b-a for a,b in segments)
+              def run(cmd):return subprocess.check_output(cmd,stderr=subprocess.STDOUT,timeout=240)
+              probe=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(src)]))
+              v=next(x for x in probe['streams'] if x['codec_type']=='video')
+              require(v['width']*16==v['height']*9,'ASPECT_HOLD')
+              fps=v['avg_frame_rate'];require(fps!='0/0','FPS_HOLD')
+              # No synthetic frames, speed ramp, painting alteration, or added subtitles.
+              filters=[f'[0:v]trim=start={a}:end={b},setpts=PTS-STARTPTS[v{i}]' for i,(a,b) in enumerate(segments)]
+              filters.append(''.join(f'[v{i}]' for i in range(len(segments)))+f'concat=n={len(segments)}:v=1:a=0[v]')
+              # Use a continuous excerpt of the already prepared soundtrack, not spliced musical fragments.
+              filters.append(f'[0:a]atrim=start=0:end={duration:.4f},asetpts=PTS-STARTPTS,afade=t=out:st={duration-2.0:.4f}:d=2[a]')
+              cmd=['ffmpeg','-nostdin','-v','error','-i',str(src),'-filter_complex_threads','2','-filter_complex',';'.join(filters),'-map','[v]','-map','[a]','-c:v','libx264','-threads','2','-preset','fast','-crf','18','-pix_fmt','yuv420p','-r',fps,'-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(target)]
+              run(cmd)
+              run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(target),'-map','0:v:0','-map','0:a:0','-f','null','-'])
+              p=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(target)]))
+              d=float(p['format']['duration']);require(abs(d-duration)<.35,'DURATION_HOLD')
+              pv=next(x for x in p['streams'] if x['codec_type']=='video')
+              require((pv['width'],pv['height'])==(v['width'],v['height']),'GEOMETRY_HOLD')
+              # Inspect integrated loudness and true peak without changing the mix automatically.
+              diag=subprocess.run(['ffmpeg','-hide_banner','-nostdin','-i',str(target),'-af','loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json','-vn','-f','null','-'],capture_output=True,text=True,timeout=120)
+              require(diag.returncode==0,'AUDIO_MEASURE_HOLD')
+              matches=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',diag.stderr);require(len(matches)==1,'AUDIO_JSON_HOLD')
+              audio=json.loads(matches[0]);lufs=float(audio['input_i']);peak=float(audio['input_tp']);require(math.isfinite(lufs) and math.isfinite(peak),'AUDIO_FINITE')
+              output=target.read_bytes();h=sha(output);require(0<len(output)<40000000,'SIZE_HOLD')
+              dest=prefix+'editorial-recut-v1/'+h+'/'
+              put(dest+'REVIEW.mp4',output)
+              font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',20)
+              times=[0,.5,1,2,3,5,7,9,d*.35,d*.45,d*.55,d*.65,d*.75,d*.85,d-1,d-.1]
+              sheet=Image.new('RGB',(960,1740),(22,22,22));draw=ImageDraw.Draw(sheet);draw.text((10,7),k+' | exact recut '+h[:12],font=font,fill='white')
+              for i,t in enumerate(times):
+                  frame=run(['ffmpeg','-nostdin','-v','error','-ss',str(t),'-i',str(target),'-frames:v','1','-vf','scale=216:384','-f','image2pipe','-vcodec','png','-'])
+                  im=Image.open(io.BytesIO(frame)).convert('RGB');x=12+(i%4)*237;y=40+(i//4)*425
+                  sheet.paste(im,(x,y));draw.text((x,y+388),f'{t:.2f}s',font=font,fill='white')
+              b=io.BytesIO();sheet.save(b,format='JPEG',quality=86);contact=b.getvalue();put(dest+'contact.jpg',contact)
+              alias='reviewownerfive'+k+'recutvone'
+              put('private-studio/v2/templates/'+alias+'/video.bin',output)
+              cover=get(prefix+'cover-candidate-v2.jpg',1000000);put('private-studio/v2/templates/'+alias+'/cover.bin',cover)
+              report=dict(work=k,source_sha256=s['h'],sha256=h,bytes=len(output),duration=d,source_intervals=segments,source_resolution=[v['width'],v['height']],review_alias=alias,full_decode=True,cover_sha256=sha(cover),contact_sha256=sha(contact),audio_lufs=lufs,audio_peak=peak,audio_target_pass=(-16<=lufs<=-14 and peak<=-1.5),continuous_music_excerpt=True,source_music_sha256=rec['source_music_sha256'],artistic_listening=False,release_eligible=False,meta_writes=0,original_unchanged=True)
+              put(dest+'receipt.json',json.dumps(report,sort_keys=True).encode())
+              print('RECUT_RESULT '+json.dumps(report),flush=True)
+          PY
