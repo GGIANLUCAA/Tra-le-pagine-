@@ -1,0 +1,343 @@
+{
+  "source_run": 47697571855,
+  "source_job": 146233957146,
+  "source_artifact": 16007243924,
+  "upstream_commit": "8d9ecc1f5521fe7d223cde782aaa4005695e2671",
+  "public_only": true,
+  "paid_api_calls": 0,
+  "distinct_urls": 25,
+  "facebook_unique": 10,
+  "facebook_format_hints": {
+    "page_or_other": 1,
+    "post": 7,
+    "photo": 1,
+    "video": 1
+  },
+  "facebook_native_metrics": 0,
+  "decision": "KEEP_OPTIONAL_DISCOVERY_ONLY",
+  "production_integration": false,
+  "limitations": [
+    "Facebook indexed URLs only, not verified media or complete feed",
+    "YouTube search metadata available; direct video verification challenge, no retry",
+    "Bilibili hot list works; detail HTTP 412, no retry",
+    "Jina positive control not validated; no retry",
+    "No credentials, browser setup, paid services or schedule"
+  ],
+  "results": [
+    {
+      "case": "github",
+      "usable": true,
+      "items": 3,
+      "elapsed_seconds": 0.95,
+      "backend": "github-api",
+      "sample": [
+        {
+          "title": "metmuseum/openaccess",
+          "url": "https://github.com/metmuseum/openaccess",
+          "published_at": "2016-09-09T18:46:43Z",
+          "public_metrics": {},
+          "content_scope": null
+        },
+        {
+          "title": "whitneymuseum/open-access",
+          "url": "https://github.com/whitneymuseum/open-access",
+          "published_at": "2021-02-20T20:13:36Z",
+          "public_metrics": {},
+          "content_scope": null
+        },
+        {
+          "title": "georgeblck/art-datasets",
+          "url": "https://github.com/georgeblck/art-datasets",
+          "published_at": "2020-01-17T07:26:46Z",
+          "public_metrics": {},
+          "content_scope": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "case": "web_control",
+      "usable": false,
+      "items": 0,
+      "elapsed_seconds": 0.55,
+      "backend": "jina",
+      "sample": [],
+      "error": null
+    },
+    {
+      "case": "web_search",
+      "usable": true,
+      "items": 3,
+      "elapsed_seconds": 0.47,
+      "backend": "exa",
+      "sample": [
+        {
+          "title": "Prado Museum’s Social Media Storytelling and Daily Films",
+          "url": "https://www.museumnext.com/article/how-the-prado-museum-builds-global-connections-through-social-media/",
+          "published_at": "2023-10-15T12:40:23.000Z",
+          "public_metrics": {},
+          "content_scope": null
+        },
+        {
+          "title": "Embodying the Museum: The Metropolitan Museum of Art’s Connections and 82nd & Fifth | MWA2013: Museums and the Web ASIA 2013",
+          "url": "https://mwa2013.museumsandtheweb.com/paper/embodying-the-museum-the-metropolitan-museum-of-arts-connections-and-82nd-fifth/index.html",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": null
+        },
+        {
+          "title": "Florence Academy Gallery, University of Florence students narrate the museum's paintings",
+          "url": "https://www.finestresullarte.info/en/museums/florence-academy-gallery-university-of-florence-students-narrate-the-museum-s-paintings",
+          "published_at": "2023-04-03T10:52:04.000Z",
+          "public_metrics": {},
+          "content_scope": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "case": "youtube",
+      "usable": true,
+      "items": 3,
+      "elapsed_seconds": 1.6,
+      "backend": "yt-dlp",
+      "sample": [
+        {
+          "title": "Ivan the Terrible and his Son Ivan by Ilya Repin: Great Art Explained",
+          "url": "https://www.youtube.com/watch?v=YXOlTjObWTw",
+          "published_at": null,
+          "public_metrics": {
+            "view_count": 198926,
+            "duration": 1509
+          },
+          "content_scope": null
+        },
+        {
+          "title": "The Death of Socrates: How To Read A Painting",
+          "url": "https://www.youtube.com/watch?v=rKhfFBbVtFg",
+          "published_at": null,
+          "public_metrics": {
+            "view_count": 4540112,
+            "duration": 454
+          },
+          "content_scope": null
+        },
+        {
+          "title": "The 25 Most Famous Paintings in the History of the World (2025)",
+          "url": "https://www.youtube.com/watch?v=1510S3SS7Vo",
+          "published_at": null,
+          "public_metrics": {
+            "view_count": 873108,
+            "duration": 3082
+          },
+          "content_scope": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "case": "bilibili",
+      "usable": true,
+      "items": 3,
+      "elapsed_seconds": 0.52,
+      "backend": "bilibili-api",
+      "sample": [
+        {
+          "title": "白墙的反光有 20000 尼特，而最亮的屏幕只有……",
+          "url": "https://www.bilibili.com/video/BV1rpCAzTECz",
+          "published_at": "2026-12-06T03:00:00Z",
+          "public_metrics": {
+            "duration": 838
+          },
+          "content_scope": null
+        },
+        {
+          "title": "男人减速带之深度清洁解压专场",
+          "url": "https://www.bilibili.com/video/BV1CkknzpE4t",
+          "published_at": "2026-12-04T10:00:00Z",
+          "public_metrics": {
+            "duration": 227
+          },
+          "content_scope": null
+        },
+        {
+          "title": "网络热传生物鉴定 第66期",
+          "url": "https://www.bilibili.com/video/BV1sF1rzWERJ",
+          "published_at": "2026-12-06T08:00:00Z",
+          "public_metrics": {
+            "duration": 810
+          },
+          "content_scope": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "case": "v2ex",
+      "usable": true,
+      "items": 3,
+      "elapsed_seconds": 0.29,
+      "backend": "v2ex-api",
+      "sample": [
+        {
+          "title": "前端想学后端，但是看完这段代码就已经力竭了",
+          "url": "https://www.v2ex.com/t/1250533",
+          "published_at": "2026-10-21T02:40:39Z",
+          "public_metrics": {},
+          "content_scope": null
+        },
+        {
+          "title": "Python 3.15 正式发布, 添加不少新东西",
+          "url": "https://www.v2ex.com/t/1248327",
+          "published_at": "2026-10-13T03:24:35Z",
+          "public_metrics": {},
+          "content_scope": null
+        },
+        {
+          "title": "fastapi-gql-mcp, 将 fastapi 应用转变成 agent 友好的 mcp 服务",
+          "url": "https://www.v2ex.com/t/1246683",
+          "published_at": "2026-10-06T13:26:28Z",
+          "public_metrics": {},
+          "content_scope": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "case": "facebook_posts",
+      "usable": true,
+      "items": 5,
+      "elapsed_seconds": 0.44,
+      "backend": "public-web",
+      "sample": [
+        {
+          "title": "The Metropolitan Museum of Art, New York | New York NY | Facebook",
+          "url": "https://www.facebook.com/metmuseum/",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "page_or_other"
+        },
+        {
+          "title": "Opening October... - The Metropolitan Museum of Art, New York | Facebook",
+          "url": "https://www.facebook.com/metmuseum/posts/opening-october-4-2026-at-the-met-krasner-and-pollock-past-continuous-the-first-/1347183140787670/",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "post"
+        },
+        {
+          "title": "How many... - The Metropolitan Museum of Art, New York | Facebook",
+          "url": "https://www.facebook.com/metmuseum/posts/how-many-versions-of-one-person-are-there-for-vincent-van-gogh-the-answer-was-36/1375716914600959/",
+          "published_at": "2026-03-30T00:00:00.000Z",
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "post"
+        },
+        {
+          "title": "One of the most... - The Metropolitan Museum of Art, New York | Facebook",
+          "url": "https://www.facebook.com/metmuseum/posts/one-of-the-most-widely-read-love-poems-of-the-middle-ages-the-romance-of-the-ros/1330554992450485/",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "post"
+        },
+        {
+          "title": "Before it... - The Metropolitan Museum of Art, New York | Facebook",
+          "url": "https://www.facebook.com/metmuseum/posts/before-it-became-an-icon-of-new-york-city-the-brooklyn-bridge-was-an-ambitious-i/1303786848460633/",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "post"
+        }
+      ],
+      "error": null
+    },
+    {
+      "case": "facebook_photos",
+      "usable": true,
+      "items": 5,
+      "elapsed_seconds": 0.43,
+      "backend": "public-web",
+      "sample": [
+        {
+          "title": "Facebook",
+          "url": "https://www.facebook.com/metmuseum/photos/10159754000197635/",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "photo"
+        },
+        {
+          "title": "The Metropolitan Museum of Art, New York | New York NY | Facebook",
+          "url": "https://www.facebook.com/metmuseum/",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "page_or_other"
+        },
+        {
+          "title": "With five... - The Metropolitan Museum of Art, New York | Facebook",
+          "url": "https://www.facebook.com/metmuseum/posts/with-five-paintings-the-met-holds-more-vermeers-than-any-other-museum-in-the-wor/1177875484385104/",
+          "published_at": "2025-08-05T00:00:00.000Z",
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "post"
+        },
+        {
+          "title": "The autumn... - The Metropolitan Museum of Art, New York",
+          "url": "https://www.facebook.com/metmuseum/posts/the-autumn-light-hits-differently-at-the-met-did-you-know-the-red-and-white-wall/977816827724305/",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "post"
+        },
+        {
+          "title": "Seated at her... - The Metropolitan Museum of Art, New York | Facebook",
+          "url": "https://www.facebook.com/metmuseum/posts/seated-at-her-writing-desk-with-quill-in-hand-poet-phillis-wheatley-embodies-a-q/1048897117282942/",
+          "published_at": "2025-02-23T00:00:00.000Z",
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "post"
+        }
+      ],
+      "error": null
+    },
+    {
+      "case": "facebook_videos",
+      "usable": true,
+      "items": 1,
+      "elapsed_seconds": 0.45,
+      "backend": "public-web",
+      "sample": [
+        {
+          "title": "ASMR—Isamu Noguchi's \"Water Stone\" | Need a relaxation break? Take a deep breath and enjoy a calming ASMR moment on your feed, courtesy of Isamu Noguchi's 1986 \"Water Stone\" on view at the... | By The Metropolitan Museum of Art, New York",
+          "url": "https://www.facebook.com/metmuseum/videos/asmrisamu-noguchis-water-stone/733930638277415/",
+          "published_at": null,
+          "public_metrics": {},
+          "content_scope": "search_results",
+          "format_hint": "video"
+        }
+      ],
+      "error": null
+    },
+    {
+      "case": "youtube_details",
+      "usable": false,
+      "items": 0,
+      "elapsed_seconds": 1.36,
+      "backend": null,
+      "sample": [],
+      "error": "PLATFORM_BLOCKED"
+    },
+    {
+      "case": "bilibili_details",
+      "usable": false,
+      "items": 0,
+      "elapsed_seconds": 0.51,
+      "backend": null,
+      "sample": [],
+      "error": "UPSTREAM_BROKEN"
+    }
+  ]
+}
