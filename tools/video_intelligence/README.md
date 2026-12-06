@@ -47,3 +47,6 @@ Keep Android as controller; GitHub CPU runners execute isolated checks. No extra
 - MediaPipe and PaddleOCR adapters already exist in advanced.py; independent CPU pilot checks actual hand detection and title recognition with official public model downloads. Paddle pilot verifies the upstream library by model name; the local-directory wrapper still requires a separate production test. No real private asset sent to providers.
 - Keep Tesseract fallback: verified synthetic title test run 47618786396.
 - Optional pilot jobs run only for this branch. Failure of one does not block the rest. No production use until individual output and licenses are verified.
+
+## Pilot findings 2026-12-06
+Run 47621675302: ImageDedup PHash identified the exact copy among 3 fixture images; PaddleOCR upstream CPU inference recognized ART VISION. MediaPipe failed loading libGLESv2.so.2; Silero failed in torchaudio audio decoding (torchcodec required). The fix installs runtime graphics libraries and decodes normalized PCM with Python wave/NumPy/Torch instead of torchaudio. Push CI retries only failed tools; manual dispatch retains all four. Pending retest, no production or artwork-specific accuracy claims.

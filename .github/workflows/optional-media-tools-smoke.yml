@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tool: [imagededup, silero, mediapipe, paddleocr]
+        tool: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["imagededup","silero","mediapipe","paddleocr"]' || '["silero","mediapipe"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +37,7 @@ jobs:
               pip install 'silero-vad>=5,<7' onnxruntime
               ;;
             mediapipe)
+              sudo apt-get install -y --no-install-recommends libgles2 libegl1 libgl1
               pip install 'mediapipe>=0.10,<0.11' 'opencv-python>=4.8,<5'
               curl -fL --retry 1 --max-time 90 https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task -o /tmp/hand_landmarker.task
               curl -fL --retry 1 --max-time 90 https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_hands.jpg -o /tmp/hand_fixture.jpg
