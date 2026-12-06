@@ -1,0 +1,217 @@
+name: Meta | Fuseli clean master rights and private scan
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-fuseli-clean-private-scan-20261206.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-page-1510949542095441-cinema-native-scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        work: [fuseli-nightmare]
+    env:
+      WORK: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover exact repaired export; mandatory pre-upload policy and private staging
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests opencv-python-headless
+          python3 - <<'PY'
+          import hashlib,os,json,subprocess,requests
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require,stage
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          specs=json.loads("{\"fuseli-nightmare\":{\"id\":\"55.5.A\",\"size\":11213431,\"sha\":\"50d4e22158cf8c5c5b149478be6ed1b326fbd86a8cbbe33b41e7163b7bfb11bd\",\"storage\":\"fuseli-clean-critico\",\"aliases\":[\"henryfuseli\",\"johannheinrichfussli\",\"johannheinrichfuseli\",\"555a\",\"lincubo\",\"thenightmarehenryfuseli\"],\"title\":\"L’incubo (1781) — Critico d’Arte | Henry Fuseli\",\"caption\":\"Una donna dorme. Sul petto, qualcosa che non dovrebbe essere lì. Henry Fuseli trasforma il sonno in una domanda: da dove vengono i nostri mostri?\\n\\nHenry Fuseli, The Nightmare (1781), Detroit Institute of Arts, 55.5.A. https://dia.org/collection/nightmare/45573\\nRiproduzione in pubblico dominio; ritagli e movimenti di camera. https://commons.wikimedia.org/wiki/File:Johann_Heinrich_F%C3%BCssli_-_The_Nightmare_55.5.A-d1-2019-04-15.jpg\\nMusic: The Long Dark by Scott Buckley — released under CC-BY 4.0. https://www.scottbuckley.com.au/library/the-long-dark/ https://creativecommons.org/licenses/by/4.0/ — estratto, dissolvenze e mix.\\nNarrazione sintetica ElevenLabs, Marco Romeo.\\n\\n#HenryFuseli #TheNightmare #StoriaDellArte #VisioneVideo\"}}")
+          spec=specs[os.environ['WORK']]
+          import cv2, numpy as np, urllib.parse
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          H=spec['sha'];orig='191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2'
+          prefix='facebook-staging/recovery/20261206/fuseli-nightmare/'+orig+'/'
+          root=prefix+'clean-social-v1/'+H+'/'
+          def get(k,n):
+              status,b=api.request('objects/'+k,limit=n);require(status==200 and len(b)<=n,'R2_READ_HOLD');return b
+          data=get(root+'REVIEW.mp4',spec['size']);require(len(data)==spec['size'] and hashlib.sha256(data).hexdigest()==H,'EXACT_EXPORT')
+          rec=json.loads(get(root+'RECEIPT.json',100000))
+          voice=json.loads(get(prefix+'clean-narration-marco-v1/RECEIPT.json',65536))
+          require(rec['review_sha256']==H and rec['master_sha256']==orig and rec['original_audio_mapped'] is False and rec['old_soundtrack_used'] is False and rec['new_audio_sources_only'] is True and rec['video_stream_unchanged'] is True and rec['audio_gate']['decision']=='PASS','CLEAN_MASTER_RECEIPT')
+          require(voice['voice_sha256']==rec['voice_sha256'] and voice['paid_plan'] is True and voice['exact_voice_verified'] is True and voice['voice_category']=='professional' and voice['tts_http']==200 and voice['billing_cap_explicitly_zero'] is True,'VOICE_PROVENANCE')
+          require(hashlib.sha256(get(prefix+'clean-narration-marco-v1/voice-'+voice['voice_sha256']+'.mp3',voice['voice_bytes'])).hexdigest()==voice['voice_sha256'],'VOICE_BYTES')
+          music=json.loads(get(root+'music-license-evidence.json',65536))
+          require(rec['source_music_sha256']=='fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da' and rec['license_archive_complete'] is True,'MUSIC_RECEIPT')
+          for suffix in ('music-track-page.html','music-terms-page.html'):
+              page=get(root+suffix,1000000).decode('utf-8','replace').lower()
+              require('creativecommons.org/licenses/by/4.0' in page or 'cc-by 4.0' in page or 'cc by 4.0' in page,'LICENSE_ARCHIVE')
+          Path('stage/master.mp4').write_bytes(data)
+          cap=cv2.VideoCapture('stage/master.mp4')
+          require(cap.isOpened(),'FRAME_READ')
+          # Verify sampled actual master frames against the identified PD reproduction, not title alone.
+          filename='Johann_Heinrich_Füssli_-_The_Nightmare_55.5.A-d1-2019-04-15.jpg'
+          md=hashlib.md5(filename.encode()).hexdigest()
+          url='https://upload.wikimedia.org/wikipedia/commons/'+md[0]+'/'+md[:2]+'/'+urllib.parse.quote(filename)
+          response=requests.get(url,timeout=60,headers={'User-Agent':'ArtVisionSourceVerification/1.0 (artwork rights research)'})
+          require(response.status_code==200 and hashlib.sha1(response.content).hexdigest()=='2d9eed7c72d48790e356d7978355350c613c8e82','SOURCE_IMAGE_DOWNLOAD_OR_HASH')
+          source=cv2.imdecode(np.frombuffer(response.content,np.uint8),cv2.IMREAD_GRAYSCALE);require(source is not None,'SOURCE_IMAGE')
+          source=cv2.resize(source,(1800,round(source.shape[0]*1800/source.shape[1])))
+          sift=cv2.SIFT_create(nfeatures=3500);sk,sd=sift.detectAndCompute(source,None)
+          matches=[]
+          for sec in (1,9,20,31,43,54,67,78,84):
+              cap.set(cv2.CAP_PROP_POS_MSEC,sec*1000);ok,frame=cap.read();require(ok,'FRAME_MISSING')
+              gray=cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY);gray=cv2.resize(gray,(720,1280))
+              fk,fd=sift.detectAndCompute(gray,None);count=0
+              if fd is not None and len(fd)>10:
+                  pairs=cv2.BFMatcher().knnMatch(fd,sd,k=2)
+                  good=[a for a,b in pairs if a.distance<.75*b.distance]
+                  if len(good)>=12:
+                      _,mask=cv2.findHomography(np.float32([fk[m.queryIdx].pt for m in good]),np.float32([sk[m.trainIdx].pt for m in good]),cv2.RANSAC,5)
+                      if mask is not None:count=int(mask.sum())
+              matches.append(count)
+          print('FUSELI_ARTWORK_SAMPLE_MATCHES',matches,flush=True)
+          require(min(matches)>=12,'VISUAL_SOURCE_SAMPLE_HOLD')
+          dossier=dict(work_id='henry-fuseli-nightmare-55-5-a-critico',format='critico',track='The Long Dark',composer='Scott Buckley',music_source='https://www.scottbuckley.com.au/library/the-long-dark/',license_ref='https://creativecommons.org/licenses/by/4.0/',recording_rights_ref='Private clean social receipt: exact source recording SHA256, archived author commercial-use CC BY4.0 terms and source page, new recording only; attribution in caption',artwork_rights_ref='https://commons.wikimedia.org/wiki/File:Johann_Heinrich_F%C3%BCssli_-_The_Nightmare_55.5.A-d1-2019-04-15.jpg ; PD-Mark; DIA source 55.5.A, exact Commons SHA1 verified and nine actual sample frames matched; https://dia.org/collection/rights-reproduction ; public-domain faithful reproduction',authorization_ref='Owner explicitly requested scheduling Fuseli and Ofelia for 7 December and reiterated complete publication 6 December; private scan prerequisite only',caption=spec['caption'],export_sha256=H,recording_sha256=rec['source_music_sha256'],worldwide_commercial_rights_verified=True,voice_commercial_rights_verified=True,voice_rights_ref='Exact newly generated professional Marco Romeo on verified paid plan, single HTTP 200, exact voice SHA and receipt; https://elevenlabs.io/terms-of-use-eu paid users commercial use; owner voice authorization')
+          require_before_private_scan(dossier)
+          Path('stage/dossier.json').write_text(json.dumps(dossier))
+          stage(api,data,spec['storage'],H,spec['size'],True)
+          PY
+          ffmpeg -nostdin -v error -xerror -i stage/master.mp4 -map 0:v:0 -map 0:a:0 -f null -
+      - name: Native private scan only, durable checkpoint, no scheduling
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,re,time,unicodedata,requests
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID
+          from tools.artvision_private_r2_stage_v1 import API,require
+          specs=json.loads("{\"fuseli-nightmare\":{\"id\":\"55.5.A\",\"size\":11213431,\"sha\":\"50d4e22158cf8c5c5b149478be6ed1b326fbd86a8cbbe33b41e7163b7bfb11bd\",\"storage\":\"fuseli-clean-critico\",\"aliases\":[\"henryfuseli\",\"johannheinrichfussli\",\"johannheinrichfuseli\",\"555a\",\"lincubo\",\"thenightmarehenryfuseli\"],\"title\":\"L’incubo (1781) — Critico d’Arte | Henry Fuseli\",\"caption\":\"Una donna dorme. Sul petto, qualcosa che non dovrebbe essere lì. Henry Fuseli trasforma il sonno in una domanda: da dove vengono i nostri mostri?\\n\\nHenry Fuseli, The Nightmare (1781), Detroit Institute of Arts, 55.5.A. https://dia.org/collection/nightmare/45573\\nRiproduzione in pubblico dominio; ritagli e movimenti di camera. https://commons.wikimedia.org/wiki/File:Johann_Heinrich_F%C3%BCssli_-_The_Nightmare_55.5.A-d1-2019-04-15.jpg\\nMusic: The Long Dark by Scott Buckley — released under CC-BY 4.0. https://www.scottbuckley.com.au/library/the-long-dark/ https://creativecommons.org/licenses/by/4.0/ — estratto, dissolvenze e mix.\\nNarrazione sintetica ElevenLabs, Marco Romeo.\\n\\n#HenryFuseli #TheNightmare #StoriaDellArte #VisioneVideo\"}}")
+          work=os.environ['WORK'];spec=specs[work];expected=spec['sha'];size=spec['size']
+          p=Path('stage/master.mp4')
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          dossier=json.loads(Path('stage/dossier.json').read_text())
+          require_before_private_scan(dossier)
+          assert dossier['export_sha256']==expected and dossier['recording_sha256']=='fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da'
+          assert p.stat().st_size==size and hashlib.sha256(p.read_bytes()).hexdigest()==expected
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          key='facebook-staging/receipts/'+spec['storage']+'-'+expected+'/native-private-scan.json'
+          report={'work':work,'object_id':spec['id'],'sha256':expected,'bytes':size,'run':os.environ['GITHUB_RUN_ID'],'phase':'PRECHECK','scheduled':False,'release_eligible':False,'meta_writes':0}
+          def summary():
+              sanitized={k:v for k,v in report.items() if k!='video_id'}
+              Path('stage/scan_summary.json').write_text(json.dumps(sanitized,indent=2))
+              print(json.dumps(sanitized),flush=True)
+          def persist():
+              raw=json.dumps(report,sort_keys=True).encode()
+              status,res=api.request('objects/'+key,'PUT',raw)
+              require(status==200,'PRIVATE_RECEIPT_WRITE_UNCONFIRMED')
+              require(json.loads(res).get('success') is True,'PRIVATE_RECEIPT_WRITE_UNCONFIRMED')
+              status,back=api.request('objects/'+key,limit=65536)
+              require(status==200 and back==raw,'PRIVATE_RECEIPT_READBACK_FAILED')
+              summary()
+          def stop(reason):
+              report['blocker']=reason
+              summary()
+              raise SystemExit(1)
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          code,_=api.request('objects/'+key,limit=65536)
+          if code!=404: stop('EXISTING_OR_UNKNOWN_SCAN_LEDGER_NO_RETRY')
+          v,t,_=resolve_page_token()
+          assert PAGE_ID=='1510949542095441'
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if c.isalnum())
+          known=set() # No previous Malczewski scan receipt; any native matching work is a hold.
+          for edge,fields in {'published_posts':'id,message','scheduled_posts':'id,message','video_reels':'id,title,description','videos':'id,title,description,published'}.items():
+              rows=list(_pages(v,PAGE_ID+'/'+edge,t,fields))
+              for row in rows:
+                  label=norm(' '.join(str(row.get(k) or '') for k in ('title','description','message')))
+                  if not row.get('id') or not label:stop('UNIDENTIFIED_NATIVE_MEDIA')
+                  if any(a in label for a in spec['aliases']):
+                      if edge in ('videos','video_reels') and str(row.get('id')) in known:continue
+                      stop('EXISTING_WORK_RECONCILE_FIRST')
+          report['native_inventory_checked']=True
+          report['phase']='START_INTENT'
+          persist()
+          base='https://graph.facebook.com/'+v+'/'
+          def post(path,data):
+              try:
+                  r=requests.post(base+path,data=data,headers={'Authorization':'Bearer '+t},timeout=30,allow_redirects=False)
+                  j=r.json()
+                  if r.status_code!=200 or 'error' in j:
+                      err=j.get('error') or {}
+                      report['http_status']=r.status_code
+                      report['error_code']=err.get('code')
+                      report['error_subcode']=err.get('error_subcode')
+                      return {}
+                  return j
+              except Exception:return {}
+          report['meta_writes']+=1
+          start=post(PAGE_ID+'/video_reels',{'upload_phase':'start'})
+          vid=str(start.get('video_id',''));url=start.get('upload_url','')
+          parsed=urlparse(url)
+          if not vid.isdecimal() or parsed.scheme!='https' or parsed.hostname!='rupload.facebook.com' or parsed.username or parsed.password or parsed.port not in (None,443):
+              report['phase']='START_UNCONFIRMED';persist();stop('START_UNCONFIRMED_NO_RETRY')
+          report['video_id']=vid
+          report['phase']='START_ACCEPTED';persist()
+          report['phase']='UPLOAD_INTENT';persist()
+          try:
+              with p.open('rb') as f:
+                  report['meta_writes']+=1
+                  r=requests.post(url,headers={'Authorization':'OAuth '+t,'offset':'0','file_size':str(p.stat().st_size),'Content-Type':'application/octet-stream'},data=f,timeout=120,allow_redirects=False)
+              if r.status_code!=200 or r.json().get('success') is not True:raise RuntimeError('UPLOAD_UNCONFIRMED')
+          except Exception:
+              report['phase']='UPLOAD_UNCONFIRMED';persist();stop('UPLOAD_UNCONFIRMED_NO_RETRY')
+          report['phase']='UPLOAD_ACCEPTED';persist()
+          report['phase']='DRAFT_FINISH_INTENT';persist()
+          report['meta_writes']+=1
+          fin=post(PAGE_ID+'/video_reels',{'upload_phase':'finish','video_id':vid,'video_state':'DRAFT','is_ai_generated':'true','title':spec['title'],'description':spec['caption']})
+          if fin.get('success') is not True:
+              report['phase']='DRAFT_FINISH_UNCONFIRMED';persist();stop('DRAFT_FINISH_UNCONFIRMED_NO_RETRY')
+          report['phase']='DRAFT_FINISH_ACCEPTED';persist()
+          for n in range(10):
+              try:
+                  row=_get(v,vid,t,{'fields':'id,from,published,status,copyright_check_information'})
+                  report['published_readback']=row.get('published')
+                  info=row.get('copyright_check_information') or {}
+                  native=(row.get('status') or {}).get('copyright_check_status') or {}
+                  if isinstance(info.get('status'),dict):info=info['status']
+                  if not isinstance(info,dict):info={}
+                  statuses=[x for x in (info,native) if isinstance(x,dict) and x.get('status') in ('complete','completed') and type(x.get('matches_found')) is bool]
+                  report['owner_verified']=str((row.get('from') or {}).get('id',''))==PAGE_ID and str(row.get('id',''))==vid
+                  report['matches_found']=True if any(x['matches_found'] for x in statuses) else False if statuses else None
+                  report['copyright_complete']=bool(statuses)
+                  if report['published_readback'] is True:
+                      report['phase']='UNEXPECTED_PUBLIC_FLAG_HOLD';persist();stop('UNEXPECTED_PUBLIC_FLAG')
+                  if report['owner_verified'] and report['published_readback'] is False and report['copyright_complete']:
+                      report['phase']='PRIVATE_SCAN_NO_MATCH' if report['matches_found'] is False else 'PRIVATE_SCAN_MATCH_HOLD'
+                      persist()
+                      if report['matches_found']:stop('COPYRIGHT_MATCH')
+                      break
+              except SystemExit:raise
+              except Exception:pass
+              if n<9:time.sleep(5)
+          else:
+              report['phase']='PRIVATE_SCAN_INCONCLUSIVE';persist();stop('COPYRIGHT_OR_DRAFT_READBACK_INCONCLUSIVE')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FUSELI_CLEAN_PRIVATE_SCAN_SUMMARY_${{ matrix.work }}
+          path: stage/scan_summary.json
+          if-no-files-found: ignore
+          retention-days: 30
