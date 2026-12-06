@@ -12,20 +12,16 @@ cli,out=sys.argv[1:]
 # Explicit minimal environment; no secrets, tokens, cookies, or provider keys.
 env={k:os.environ[k] for k in ("PATH","HOME","LANG","LC_ALL","SSL_CERT_FILE","SSL_CERT_DIR","SYSTEMROOT") if k in os.environ}
 env["PATH"]=str(Path(cli).parent)+os.pathsep+env.get("PATH","")
+# Target known comparators, not an arbitrary major museum.
 cases={
     "version":["version"],
     "channels":["channels"],
-    "github":["github","search","museum open access art","--limit","3","--backend","github-api","--timeout","25"],
-    "web_control":["web","read","https://example.com","--backend","jina","--timeout","25"],
-    "web_search":["web","search","museum art history social media storytelling","--limit","3","--timeout","25"],
-    "youtube":["youtube","search","art history paintings","--limit","3","--timeout","35"],
-    "bilibili":["bilibili","hot","--limit","3","--backend","bilibili-api","--timeout","25"],
-    "v2ex":["v2ex","node","python","--limit","3","--backend","v2ex-api","--timeout","25"],
-    "facebook_posts":["facebook","search","The Metropolitan Museum of Art metmuseum posts","--limit","5","--backend","public-web","--timeout","30"],
-    "facebook_photos":["facebook","search","The Metropolitan Museum of Art metmuseum photos","--limit","5","--backend","public-web","--timeout","30"],
-    "facebook_videos":["facebook","search","The Metropolitan Museum of Art metmuseum videos reels","--limit","5","--backend","public-web","--timeout","30"],
-    "youtube_details":["youtube","read","https://www.youtube.com/watch?v=cH0PuQMZh9k","--timeout","30"],
-    "bilibili_details":["bilibili","read","BV1sF1rzWERJ","--backend","bilibili-api","--timeout","25"],
+    "facebook_art_beyond":["facebook","search",'"Art Beyond Time" "61596135027215" posts photos reels',"--limit","5","--backend","public-web","--timeout","25"],
+    "facebook_explicando":["facebook","search",'"ExplicandoPinturas" posts photos reels',"--limit","5","--backend","public-web","--timeout","25"],
+    "web_crossplatform":["web","search",'"ExplicandoPinturas" Instagram YouTube Facebook links',"--limit","5","--timeout","25"],
+    "web_distribution":["web","search",'"Art Beyond Time" Facebook art history page Instagram YouTube',"--limit","5","--timeout","25"],
+    "youtube_spanish":["youtube","search","Explicando Pinturas historias cuadros detalles arte","--limit","5","--timeout","25"],
+    "youtube_english":["youtube","search","hidden stories paintings art explained shorts","--limit","5","--timeout","25"],
 }
 BLOCKED_TITLE=re.compile(r"vercel security checkpoint|just a moment|access denied|attention required|security verification|^log in(?:[ |:-].*)?$|^sign in(?:[ |:-].*)?$",re.I)
 def usable(item,key):
@@ -33,11 +29,13 @@ def usable(item,key):
         return False
     if BLOCKED_TITLE.search(str(item["title"])):
         return False
-    if key=="web_control" and "example domain" not in str(item.get("text") or "").lower():
-        return False
     if key.startswith("facebook"):
         u=urlsplit(str(item["url"]))
-        return (u.hostname or "").lower() in {"facebook.com","www.facebook.com","m.facebook.com"} and u.path.lower().startswith("/metmuseum/")
+        # A generic reel URL cannot prove page ownership. Preserve candidates
+        # only if the page name or known page ID is visible in the URL/title.
+        target=("art beyond time","artbeyondtime","61596135027215") if key=="facebook_art_beyond" else ("explicandopinturas","explicando pinturas","61590894236437")
+        identity=(u.path+" "+str(item["title"])).lower()
+        return (u.hostname or "").lower() in {"facebook.com","www.facebook.com","m.facebook.com"} and any(t in identity for t in target)
     return True
 
 def summarize(item):
@@ -77,7 +75,7 @@ def run(pair):
     return record
 with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
     records=list(executor.map(run,cases.items()))
-report={"upstream_commit":"8d9ecc1f5521fe7d223cde782aaa4005695e2671","public_only":True,"paid_api_calls":0,"authenticated_sessions":False,"results":records}
+report={"pilot":"targeted-competitor-discovery","upstream_commit":"8d9ecc1f5521fe7d223cde782aaa4005695e2671","public_only":True,"paid_api_calls":0,"authenticated_sessions":False,"results":records}
 Path(out).write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding="utf-8")
 print(json.dumps(report,indent=2,ensure_ascii=False))
 if not all(r["ok"] for r in records[:2]):sys.exit(1)

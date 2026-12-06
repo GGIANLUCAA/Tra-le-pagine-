@@ -3,7 +3,7 @@ on:
   push:
     branches: [research/agent-reach-pilot-20261206]
     paths:
-      - 'research/agent-reach-pilot/**'
+      - 'research/agent-reach-pilot/probe.py'
       - '.github/workflows/agent-reach-public-pilot.yml'
   workflow_dispatch:
 permissions:
