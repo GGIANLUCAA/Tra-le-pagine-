@@ -29,3 +29,12 @@ Synthetic fixtures are only technical tests, never social content. Full integrat
 - https://github.com/PaddlePaddle/PaddleOCR
 - https://github.com/google-ai-edge/mediapipe
 - https://github.com/QwenLM/Qwen3-VL
+
+## V1.1 — optional OCR and hand diagnostics
+- `--ocr tesseract --ocr-language eng`: CPU offline, install tesseract and the needed language packs. Outputs text, confidence and normalized boxes.
+- `--ocr paddle --paddle-det DIR --paddle-rec DIR`: optional PaddleOCR 3.x and matching PaddlePaddle runtime. Preinstall both models and run with networking disabled. No model retrieval in the wrapper. Adapter pending real inference validation.
+- `--hand-model FILE.task`: optional MediaPipe Tasks local hand model, samples only. Adapter pending real inference validation. Not an anatomy or finger-count QA gate.
+- Qwen3-VL remains pending (hardware, model license and end-to-end inference).
+- CI includes a synthetic title OCR check; never interpret synthetic test output as an approved artwork or a social performance metric.
+- V1 base verified on run 47586544938 (4 seconds, one cut, median shot 2 seconds, audio RMS 0.08785); no ASR inference in that run.
+- Docs: https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html ; https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker?tab=Python

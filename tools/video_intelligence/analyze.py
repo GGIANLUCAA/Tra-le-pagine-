@@ -117,10 +117,28 @@ def main():
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--audio",action="store_true")
     parser.add_argument("--whisper-model",type=Path)
+    parser.add_argument("--ocr",choices=("tesseract","paddle"))
+    parser.add_argument("--ocr-language",default="eng")
+    parser.add_argument("--paddle-det",type=Path)
+    parser.add_argument("--paddle-rec",type=Path)
+    parser.add_argument("--hand-model",type=Path)
     args=parser.parse_args()
     if args.out.resolve()==args.video.resolve():
         parser.error("Output must not overwrite input")
     report=analyze(args.video,args.whisper_model,args.audio)
+    import advanced
+    duration=report["metadata"]["duration_seconds"]
+    report["ocr"]={"status":"NOT_REQUESTED"}
+    report["hands"]={"status":"NOT_REQUESTED"}
+    if args.ocr=="tesseract":
+        report["ocr"]=stage(advanced.tesseract,args.video,duration,args.ocr_language)
+    elif args.ocr=="paddle":
+        if args.paddle_det and args.paddle_rec:
+            report["ocr"]=stage(advanced.paddle,args.video,duration,args.paddle_det,args.paddle_rec)
+        else:
+            report["ocr"]={"status":"UNAVAILABLE","error":"Both local model directories required"}
+    if args.hand_model:
+        report["hands"]=stage(advanced.hands,args.video,duration,args.hand_model)
     with args.out.open("x",encoding="utf-8") as f:
         json.dump(report,f,ensure_ascii=False,indent=2,allow_nan=False)
     print(args.out)
