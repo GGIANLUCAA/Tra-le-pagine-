@@ -1,0 +1,134 @@
+{
+  "schema": "socialgrowth-breakout-mechanisms-v1",
+  "date": "2026-12-06",
+  "status": "REVIEW_ONLY_EXPLORATORY_NOT_CAUSAL",
+  "source": {
+    "archived_original_job": 140685256701,
+    "run": 46051974796,
+    "observed": "2026-11-27",
+    "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/46051974796/job/140685256701",
+    "young_page_report": "research/socialgrowth/young-page-investigation-20261206.json"
+  },
+  "findings": [
+    {
+      "page": "Art Beyond Time",
+      "high": {
+        "id": "2620158768433604",
+        "views": 873000,
+        "duration": 10.51,
+        "topic": "Queen Victoria: contrast between physical stature and political power, broad historical curiosity",
+        "caption_hook_only": true,
+        "paid_partnership": false
+      },
+      "low": {
+        "id": "4498782107103899",
+        "views": 6400,
+        "duration": 12.6,
+        "topic": null
+      },
+      "ratio": 136.40625,
+      "same_audio_label": true,
+      "limitations": "Low caption unavailable; actual audiovisual openings not inspected; no traffic attribution. Paid partnership label is not ad-spend evidence."
+    },
+    {
+      "page": "Mas Alla del Lienzo",
+      "high": {
+        "id": "1485372150145111",
+        "views": 580000,
+        "duration": 91.167,
+        "topic": "Louis Wain cats and personal relationship, human interest",
+        "caption_hook_only": true
+      },
+      "low": {
+        "id": "1503583894990932",
+        "views": 5200,
+        "duration": 86.967,
+        "topic": null
+      },
+      "ratio": 111.53846153846153,
+      "same_audio_label": true
+    },
+    {
+      "page": "ExplicandoPinturas",
+      "high": {
+        "id": "1504188668242479",
+        "views": 142000,
+        "duration": 50.968,
+        "topic": "Poor family and emotional importance of their baby",
+        "caption_hook_only": true
+      },
+      "low": {
+        "id": "1140605122165465",
+        "views": 5100,
+        "duration": 50.866,
+        "topic": null
+      },
+      "ratio": 27.84313725490196,
+      "same_audio_label": true
+    },
+    {
+      "page": "History of Art Washington",
+      "high": {
+        "id": "1391396042413139",
+        "views": 125,
+        "duration": 123.509
+      },
+      "low": {
+        "id": "991614553955186",
+        "views": 35,
+        "duration": 123.433
+      },
+      "same_opening_excerpt": true,
+      "ratio": 3.5714285714285716,
+      "limitations": "Similar caption excerpts alone do not ensure distribution; possible duplicate content not verified."
+    }
+  ],
+  "hypotheses": [
+    "Broad human-interest question may increase addressable audience beyond art specialists; not proved by selected winners.",
+    "Same labeled music and comparable durations are insufficient for a guarantee.",
+    "Cross-platform launch and paid traffic remain unverified. No evidence of bot use or lack thereof."
+  ],
+  "external_cases": [
+    {
+      "url": "https://www.reddit.com/r/facebook/comments/1xouh0m/my_page_got_suspended_from_recommendations_for/",
+      "date": "2026-11-05",
+      "claim": "Author reports 0 to 10k followers, 3m views in 30 days, one daily reel, crossposting, groups unsuccessful, later recommendation suspension.",
+      "quality": "SELF_REPORT_NOT_VERIFIED"
+    },
+    {
+      "url": "https://www.wattconsulting.net/case-study-matts-fish-basket",
+      "claim": "Agency reports 19.4m FB views, 5609 net follows over 15 days without ads, pre-existing page ~420 followers.",
+      "quality": "SEARCH_EXCERPT_ONLY_NOT_INDEPENDENTLY_VERIFIED_NOT_ZERO_FOLLOWERS"
+    }
+  ],
+  "experiment": {
+    "scope": "New distinct authentic artworks only; exploratory plan, not render or publish authorization.",
+    "variable": "Human-interest curiosity framing versus traditional art-history framing, while preserving actual facts, format, approved style, rights and sources.",
+    "arms": [
+      {
+        "name": "A",
+        "framing": "One surprising documented human story or visual paradox understandable outside art niche."
+      },
+      {
+        "name": "B",
+        "framing": "Strong artwork-led opening emphasizing artist, work and artistic interpretation, still compliant with Viral First."
+      }
+    ],
+    "minimum_per_arm": 5,
+    "minimum_plays_each": 100,
+    "global_new_compliant_target": 30,
+    "windows_hours": [
+      24,
+      72,
+      168
+    ],
+    "control": "Same format, comparable duration, balanced slots, comparable subject families, distinct works; no reposts or premature rule changes. Monitor organic nonfollower exposure and attributed follows/1000 plays; missing != zero; not causal without randomization and sufficient evidence.",
+    "next": "Select eligible unseen works from existing ArtDiscovery via dedup and rights checks, then prepare review candidates; no email outreach, group shares, public actions, new spend or cron. Do not copy competitors' captions, audio, footage or unverified claims."
+  },
+  "guardrails": {
+    "public_site_changed": false,
+    "paid_calls": 0,
+    "public_actions": 0,
+    "private_metrics_stored": false
+  }
+}
