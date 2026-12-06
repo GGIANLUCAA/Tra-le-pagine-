@@ -1,0 +1,62 @@
+name: ArtVision V4 real-video comparison
+on:
+  push:
+    branches: [artvision/photo-v4-diversity-20261205]
+    paths:
+      - '.github/workflows/artvision-v4-readonly-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-v4-readonly-comparison
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/artvision/photo-v4-diversity-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 3717b1a6413d0a01fca59eddc34f4479d8910385
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check 'opencv-python-headless==4.11.0.86' 'numpy==2.2.6' 'Pillow==11.3.0'
+      - name: Compare exact same masters, no R2 writes
+        run: |
+          python - <<'PY'
+          import hashlib, importlib.util, json, tempfile, time
+          from pathlib import Path
+          from tools import artvision_photo_extract_private_v1 as v4
+          spec=importlib.util.spec_from_file_location("baseline_photo", "baseline/tools/artvision_photo_extract_private_v1.py")
+          base=importlib.util.module_from_spec(spec); spec.loader.exec_module(base)
+          sources=[
+              ("BRUEGEL_THE_FALL_OF_THE_REBEL_ANGELS_CRITICO_STANDARD_V331_REVIEW.mp4",22763516,"8010e97455cd5adb693074e16db9b1aecd9c9d0096ea6d8f8b959ad3cede59f9"),
+              ("ARTVISION_INNESS_ALBAN_HILLS_V361_ANDROID.mp4",4199563,"2f1a04377071437943567bd0f304f777aeede9fb2f9f0e64351cee3524b1d5b9"),
+          ]
+          if not v4.TOKEN: raise RuntimeError("existing secret missing")
+          if base.meta(base.PRIVATE,"domains/managed").get("enabled") is not False or base.meta(base.PRIVATE,"domains/custom").get("domains")!=[]:
+              raise RuntimeError("privacy not confirmed")
+          for key,size,sha in sources:
+              with tempfile.TemporaryDirectory() as td:
+                  path=Path(td)/"source.mp4"
+                  base.download_verified_master(dict(bucket=base.VIDEO,key=key,bytes=size,sha256=sha),path)
+                  rows=[]
+                  for label,mod in [("baseline",base),("V4",v4)]:
+                      start=time.perf_counter()
+                      selected=mod.extract(path,[],max_stills=None)
+                      elapsed=time.perf_counter()-start
+                      rows.append((label,selected,elapsed))
+                  old,new=rows[0][1],rows[1][1]
+                  old_ts={round(x[0],3) for x in old}; new_ts={round(x[0],3) for x in new}
+                  for _,_,b,dims,_ in new:
+                      assert b[:2]==b"\xff\xd8" and min(dims)>=540
+                  print("V4_REAL_COMPARE "+json.dumps(dict(video=key,baseline=len(old),v4=len(new),baseline_seconds=round(rows[0][2],2),v4_seconds=round(rows[1][2],2),removed_timestamps=sorted(old_ts-new_ts),added_timestamps=sorted(new_ts-old_ts),new_timestamps=sorted(new_ts))))
+          print("V4_PILOT_COMPLETE technical counts only; no semantic approval; no R2 writes")
+          PY
