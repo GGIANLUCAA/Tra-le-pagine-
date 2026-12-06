@@ -1,0 +1,66 @@
+name: SocialGrowth | Meta promotion details read-only
+on:
+  push:
+    branches: ['research/socialgrowth-20261206']
+    paths: ['.github/workflows/socialgrowth-meta-promotion-details-20261206.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,re
+          from collections import Counter
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError,PAGE_ID
+          v,t,_=resolve_page_token()
+          def get(path,params):
+              try:return _get(v,path,t,params),None
+              except MetaAuthError as e:return {},str(e) if re.fullmatch(r'HTTP_\d+_CODE_\d+_SUB_\d+|GRAPH_READ_UNAVAILABLE|INVALID_GRAPH_RESPONSE',str(e)) else 'UNAVAILABLE'
+          def safe_enum(x):
+              if isinstance(x,str) and re.fullmatch(r'[A-Za-z0-9 _-]{1,100}',x):return x
+              if type(x) in (bool,int):return x
+              if isinstance(x,dict):return {k:safe_enum(y) for k,y in x.items() if k in ('age','age_min','age_max','restriction','value','type','status','video_status','copyright_check_status','processing_phase','publishing_phase','uploading_phase')}
+              return 'UNRECOGNIZED_OR_MISSING'
+          for f in ('promotion_eligible','promotion_ineligible_reason'):
+              a,e=get(PAGE_ID,{'fields':f})
+              print('PAGE_PROMOTION',f,json.dumps(e or safe_enum(a.get(f))),flush=True)
+          a,e=get(PAGE_ID+'/settings',{})
+          for r in a.get('data',[]):
+              if r.get('setting') in ('AGE_RESTRICTIONS','COUNTRY_RESTRICTIONS'):
+                  print('RESTRICTION_SETTING',r['setting'],json.dumps(safe_enum(r.get('value'))),flush=True)
+          a,e=get(PAGE_ID+'/published_posts',{'fields':'id,created_time,is_eligible_for_promotion,permalink_url','limit':30})
+          if e:raise SystemExit('POST_LIST_'+e)
+          rows=a.get('data',[])
+          print('ELIGIBILITY_COUNTS',json.dumps(dict(Counter(str(r.get('is_eligible_for_promotion','MISSING')) for r in rows))),flush=True)
+          print('POSTS_MORE',bool((a.get('paging') or {}).get('next')),flush=True)
+          for r in rows:
+              if r.get('is_eligible_for_promotion') is not False:continue
+              pid=str(r.get('id',''))
+              if not re.fullmatch(r'\d+_\d+',pid):continue
+              print('INELIGIBLE',json.dumps({'id':pid,'created_time':r.get('created_time'),'url':str(r.get('permalink_url','')).split('?')[0] if str(r.get('permalink_url','')).startswith('https://www.facebook.com/') else None}),flush=True)
+              for f in ('promotion_status','promotion_ineligible_reason','promotable_id','attachments{target,type}'):
+                  x,err=get(pid,{'fields':f})
+                  if f.startswith('attachments'):
+                      for att in (x.get('attachments') or {}).get('data',[])[:3]:
+                          vid=str((att.get('target') or {}).get('id',''))
+                          print('ATTACHMENT_TYPE',safe_enum(att.get('type')),flush=True)
+                          if re.fullmatch(r'\d+',vid):
+                              print('VIDEO_ID',vid,flush=True)
+                              for vf in ('status','length'):
+                                  q,qe=get(vid,{'fields':vf})
+                                  print('VIDEO_FIELD',vf,json.dumps(qe or (q.get(vf) if vf=='length' and type(q.get(vf)) in (int,float) else safe_enum(q.get(vf)))),flush=True)
+                  else:
+                      print('POST_DETAIL',f,json.dumps(err or safe_enum(x.get(f))),flush=True)
+          print('ORGANIC_RECOMMENDATIONS_NOT_INFERRED META_WRITES=0 PAID_CALLS=0')
+          PY
