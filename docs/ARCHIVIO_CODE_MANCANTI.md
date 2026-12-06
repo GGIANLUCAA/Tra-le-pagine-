@@ -119,6 +119,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision-photo-extraction-batch-29-20261205.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-29-20261205.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-30-20261206.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-30-20261206.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-31-20261206.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-31-20261206.json) | supporto | n.d. |
+| [queue/artvision-pompei-six-language-asr-draft-20261206.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-pompei-six-language-asr-draft-20261206.json) | supporto | n.d. |
 | [queue/artvision-priority-multilingual-draft-20261204.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-priority-multilingual-draft-20261204.json) | supporto | n.d. |
 | [queue/artvision-priority-social-final-draft-20261204.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-priority-social-final-draft-20261204.json) | supporto | n.d. |
 | [queue/artvision_19_delville_kikirpa_launch.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision_19_delville_kikirpa_launch.json) | supporto | n.d. |
