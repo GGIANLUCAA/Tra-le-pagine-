@@ -1,0 +1,52 @@
+name: SocialGrowth | Full native distribution encrypted receipt
+on:
+  push:
+    branches: ['research/socialgrowth-20261206']
+    paths: ['.github/workflows/socialgrowth-native-distribution-full-private-20261206.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,re,datetime,base64,zlib,tempfile,subprocess,pathlib
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError,PAGE_ID
+          v,t,_=resolve_page_token()
+          d=_get(v,PAGE_ID+'/published_posts',t,{'fields':'id,permalink_url,created_time','limit':30})
+          rows=[]
+          for p in d.get('data',[]):
+              m=re.search(r'/reel/(\d+)',str(p.get('permalink_url','')))
+              pid=str(p.get('id',''))
+              if not m or not re.fullmatch(r'\d+_\d+',pid):continue
+              row={'id':m[1],'published':p.get('created_time'),'nonfollowers':None,'followers':None}
+              try:
+                  a=_get(v,pid+'/insights',t,{'metric':'post_media_view','period':'lifetime','breakdown':'is_from_followers'})
+                  vals=[x for q in a.get('data',[]) if q.get('name')=='post_media_view' for x in q.get('values',[])]
+                  for k,label in [('0','nonfollowers'),('1','followers')]:
+                      matches=[x.get('value') for x in vals if str(x.get('is_from_followers'))==k]
+                      if len(matches)==1 and type(matches[0]) is int and matches[0]>=0:row[label]=matches[0]
+              except MetaAuthError:row['status']='UNAVAILABLE'
+              rows.append(row)
+          payload={'observed':datetime.datetime.now(datetime.timezone.utc).isoformat(),'has_more':bool((d.get('paging') or {}).get('next')),'posts_returned':len(d.get('data',[])),'rows':rows}
+          raw=zlib.compress(json.dumps(payload,separators=(',',':')).encode())
+          pubkey="-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2cpEOJTau2xyy3VyCV2V\nob1oO8C1MvnH53FfhfHdze2fQzmHCeDV2I+Rm6n/z4heCYxora0RYyYsYPzzGeJJ\nBB2PQXgg6e2rEniXyyTs6P6h8cokszAfW8QBJjhMzz4a/6MBFPAvEofvR+2C+iCW\nUH8XtKGumTvS768uzX4Hd9ilVuZBebNyVId625GDq83q2kaRpe7/v4+LLg3NsJxk\npsDnTbVFNLGtfJwksjR8GiYBYsuY0XV3numhOMpAWWeyX+zBx3nvUxM8TDx9Synd\n0ANe8OKwV0J2rYrwJd7BCIWORzLY736g8ucuZQgR6E6ldi+tHb2c2TAvXorb0DvU\nTQIDAQAB\n-----END PUBLIC KEY-----"
+          with tempfile.TemporaryDirectory() as td:
+              key=pathlib.Path(td)/'public.pem'
+              key.write_text(pubkey)
+              blocks=[]
+              for i in range(0,len(raw),180):
+                  blocks.append(subprocess.run(['openssl','pkeyutl','-encrypt','-pubin','-inkey',str(key),'-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256'],input=raw[i:i+180],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True).stdout)
+              print('ENCRYPTED_RECEIPT='+base64.b64encode(b''.join(blocks)).decode(),flush=True)
+          print('COMPLETE_READ_ONLY META_WRITES=0 PAID_CALLS=0')
+          PY
