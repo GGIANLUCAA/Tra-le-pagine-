@@ -1,0 +1,90 @@
+{
+  "schema": "socialgrowth-distribution-recovery-v1",
+  "date": "2026-12-06",
+  "status": "READ_ONLY_RECOVERY_AND_QUALIFICATION",
+  "recovered_jobs": [
+    {
+      "run": 46577553304,
+      "job": 142403732435,
+      "observed_date": "2026-12-01",
+      "workflow_conclusion": "success",
+      "semantic_result": "NO_USABLE_COMMENTS",
+      "requested": 69,
+      "usable": 0,
+      "per_reel": [
+        {
+          "id": "2620158768433604",
+          "requested": 20,
+          "usable": 0
+        },
+        {
+          "id": "4530535800545205",
+          "requested": 9,
+          "usable": 0
+        },
+        {
+          "id": "4139706886335893",
+          "requested": 20,
+          "usable": 0
+        },
+        {
+          "id": "1850307236307639",
+          "requested": 20,
+          "usable": 0
+        }
+      ],
+      "decision": "No authenticity or growth source claim; review input/output mapping without new actor submission",
+      "billing": "actual debit unverified"
+    },
+    {
+      "run": 47135052442,
+      "job": 144354768425,
+      "observed_date": "2026-12-03",
+      "workflow_conclusion": "success",
+      "publications": "13 native published, not hidden; targeting fields unavailable",
+      "apify_limits_access": "OK",
+      "apify_monthly_limit_reached": true,
+      "apify_free_balance": "unverified",
+      "decision": "HOLD new paid or credit-consuming runs until current plan and usable zero-money budget verified"
+    }
+  ],
+  "community_policy_checks": [
+    {
+      "name": "Life to Legend",
+      "source": "https://www.lifetolegend.com/life-to-legend/life-to-legend-facebook-guide-and-rules/",
+      "topic": "mythological creatures, surrealism and wildlife",
+      "policy": "Relevant discussion may include social page link; no bare promotion or website link; credit artists; no standalone documentary links",
+      "decision": "CONDITIONAL_TOPIC_MATCH_AND_MODERATOR_REVIEW"
+    },
+    {
+      "name": "The Art Sherpa",
+      "source": "https://theartsherpa.com/facebookgroup",
+      "policy": "Some art videos allowed, but marketing and directing users to own art page forbidden",
+      "decision": "EXCLUDE_DIRECT_GROWTH_ROUTE"
+    },
+    {
+      "name": "Jackson's Art groups",
+      "source": "https://www.jacksonsart.com/blog/2024/06/25/jacksons-facebook-groups/",
+      "policy": "Own artwork only; unauthorized advertising and irrelevant links prohibited",
+      "decision": "EXCLUDE_MASTER_PAINTING_PROMOTION"
+    },
+    {
+      "name": "History Buffs",
+      "source": "https://fontes.project.uj.edu.pl/online-community",
+      "policy": "University directory describes public group accepting historical articles and documentaries; actual rules not inspected",
+      "decision": "HOLD_RULES_AND_CURRENT_ACTIVITY"
+    },
+    {
+      "name": "Medieval Art History Resources",
+      "source": "https://fontes.project.uj.edu.pl/online-community",
+      "policy": "Private group for specialists and exchange of resources",
+      "decision": "HOLD_ACCESS_AND_RULES"
+    }
+  ],
+  "provider_policy": {
+    "url": "https://apify.com/pricing",
+    "free_monthly_credit_usd": 5,
+    "account_specific_balance_verified": false
+  },
+  "next": "Use native dashboard for recommendation eligibility, confirm current account credit before any actor run, shortlist topic-specific contributions using current rules rather than member count. No external outreach, post, spend, cron or production change."
+}
