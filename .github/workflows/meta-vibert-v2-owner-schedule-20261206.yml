@@ -1,0 +1,150 @@
+name: Meta | owner-authorized Vibert V2 schedule 6 December
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-vibert-v2-owner-schedule-20261206.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Schedule one exact approved Vibert V2; native readback and no retry
+        run: |
+          set -euo pipefail
+          mkdir -p preflight
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests 'pillow==12.3.0'
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate,PAGE
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          h='dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62'
+          c='3ee96ab1824629ce824687a35e3023191960cc714514b26c2b8611bd50ea2a7e'
+          work='jehan-georges-vibert-a-night-class-1980-292'
+          caption="Un uomo in costume d’epoca posa sotto le luci elettriche. Intorno a lui, gli allievi disegnano con ambizione: Vibert osserva con ironia la formazione accademica del suo tempo.\n\nA Night Class (c. 1881) — Jehan-Georges Vibert. Cleveland Museum of Art, 1980.292, CC0: https://www.clevelandart.org/art/1980.292.\nMusica: Cylinder Six — Chris Zabriskie, dall’album Cylinders (2014), CC BY 4.0: https://chriszabriskie.com/cylinders/ ; https://chriszabriskie.com/use/ ; https://creativecommons.org/licenses/by/4.0/ . Estratto, dissolvenze e normalizzazione.\n\n#Vibert #ANightClass #StoriaDellArte #VisioneVideo\n"
+          import time,requests
+          from tools.meta_reels_gate_v3 import manifest_gate,timestamp
+          from tools.meta_reels_worker_v3 import digest,Hold
+          from tools.meta_reels_coordinator_v3 import CoordinatorAdapter,step
+          from tools.meta_reels_live_quality_v3 import compare_cover,post_audit
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          slot='2026-12-06T20:30:00+01:00'
+          report={'work':work,'sha256':h,'requested_slot':slot,'scheduled':False,'phase':'PRECHECK'}
+          ledger=None
+          def save():
+              Path('preflight/report.json').write_text(json.dumps(report,indent=2))
+              print('VIBERT_RELEASE',json.dumps(report),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(key,n):
+              status,data=api.request('objects/'+key,limit=n)
+              require(status==200 and len(data)<=n,'PRIVATE_READ_HOLD')
+              return data
+          def put_exact(key,data):
+              status,old=api.request('objects/'+key,limit=len(data))
+              if status==200:require(old==data,'PRIVATE_RECORD_CONFLICT')
+              else:
+                  require(status==404,'PRIVATE_RECORD_EXISTENCE_UNKNOWN')
+                  status,ack=api.request('objects/'+key,'PUT',data)
+                  require(status==200 and json.loads(ack).get('success') is True,'PRIVATE_RECORD_WRITE_HOLD')
+              require(get(key,len(data))==data,'PRIVATE_RECORD_READBACK')
+          try:
+              require(timestamp(slot)-time.time()>=900,'SLOT_EXPIRED')
+              q=json.loads(Path('queue/artvision_vibert_night_class_20261201_checkpoint.json').read_text())
+              w=q['v2'];music=w['music']
+              require(q['publication_authorized_conditionally'] is True and w['export_sha256']==h and w['cover_sha256']==c and w['native_scan_receipt']['phase']=='PRIVATE_SCAN_NO_MATCH','CHECKPOINT_IDENTITY')
+              require(w['recovery_20261203']['owner_listening_reference']=='Issue #401 records owner approval of V2; independent listening not claimed.','OWNER_APPROVAL_REFERENCE')
+              require(sha(caption.encode())==w['caption_sha256'],'CAPTION_IDENTITY')
+              require(q['source_preflight']['status']=='PASS_EXACT_MUSEUM_IDENTITY_CC0' and music['exact_recording_identity_documented'] is True and music['license']=='CC BY 4.0','RIGHTS_EVIDENCE')
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              raw=get('facebook-staging/verified/vibert-v2/'+h+'.mp4',13511784)
+              require(len(raw)==13511784 and sha(raw)==h,'MASTER_IDENTITY')
+              video=Path('preflight/master.mp4');video.write_bytes(raw)
+              cv=get('facebook-staging/kits/20261203/vibert/'+h+'/cover.jpg',322981)
+              require(len(cv)==322981 and sha(cv)==c,'COVER_IDENTITY')
+              cover=Path('preflight/cover.jpg');cover.write_bytes(cv)
+              require(Image.open(cover).size==(1080,1920) and w['cover_visual_sample_verified'] is True,'COVER_DIMENSIONS')
+              tech=analyze_media(video)
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and abs(tech['duration']-42)<.2 and media_audio_gate(tech,'cinema')['decision']=='PASS','TECH_GATE')
+              rawscan=json.loads(get('facebook-staging/receipts/vibert-v2-'+h+'/native-private-scan.json',65536))
+              require(rawscan['phase']=='PRIVATE_SCAN_NO_MATCH' and rawscan['sha256']==h and rawscan['bytes']==13511784 and rawscan['owner_verified'] is True and rawscan['published_readback'] is False and rawscan['copyright_complete'] is True and rawscan['matches_found'] is False,'SCAN_RECEIPT')
+              scanid=str(rawscan['video_id']);require(scanid.isdecimal(),'SCAN_ID')
+              scan=dict(id=scanid,sha256=h,closed_as_draft=True,copyright_no_match=True)
+              auth='Issue 401 exact approved V2 and explicit owner confirmation 06 December: schedule the three remaining videos, Vibert at 20:30 Europe/Rome.'
+              rights='Exact Cleveland Museum object 1980.292 CC0 source verified in checkpoint; exact Cylinder Six recording archive and SHA in V2 checkpoint, official album and author CC BY 4.0 terms; private scan receipt verified. No guarantee of future claims.'
+              require_before_private_scan(dict(work_id=work,format='cinema',track=music['title'],composer=music['artist'],music_source=music['official_album'],license_ref=music['license_url'],recording_rights_ref=rights,artwork_rights_ref=rights,authorization_ref=auth,caption=caption,export_sha256=h,recording_sha256=music['source_sha256'],worldwide_commercial_rights_verified=True))
+              reader=NativeRead.connect();ledger=D1Ledger(load_client())
+              require(ledger.load(work) is None,'EXISTING_JOB_RECONCILE')
+              inv=reader.inventory()
+              known={str(x[k]) for x in ledger.historical() for k in ('video','post')}
+              confirmed=ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,))
+              known.update(str(x[k]) for x in confirmed for k in ('video','post') if x.get(k))
+              require(not ({str(x['id']) for rows in inv.values() for x in rows}-known),'NATIVE_HISTORY_INCOMPLETE')
+              require(not ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)),'PAGE_LOCKED')
+              require(not ledger.client.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,)),'PENDING_SESSION')
+              review=dict(scope=work,export_sha256=h,cover_sha256=c,owner_approved_exact_v2=True,owner_listening_reference=w['recovery_20261203']['owner_listening_reference'],full_video_reviewed_independently=False,full_audio_listened_independently=False,sampled_visual_review=w['recovery_20261203']['sampled_visual_review'],technical_qa=tech,decision='OWNER_APPROVED_EXACT_EXISTING_V2',limitations='Owner has approved the exact V2 and explicitly requests scheduling now. Prior real visual sample review of 14 frames, full decode and exact cover verification; no fresh independent continuous playback or listening claimed. No material new changes. Preserve approved version.')
+              m=dict(page_id=PAGE,platform='facebook',work_id=work,version='V2_PRIVATE_REVIEW',format='cinema',master_sha256=w['source_master_sha256'],export_sha256=h,export_bytes=13511784,cover_sha256=c,caption=caption,title='A Night Class — Jehan-Georges Vibert (c. 1881)',scheduled_at=slot,authorization_ref=auth,listening_ref=w['recovery_20261203']['owner_listening_reference'],rights_evidence_ref=rights,policy_evidence_ref='Authentic historic painting, deterministic crops and title animation, instrumental human-authored music, no synthetic realistic imagery or voice. No deceptive alterations; recommendation eligibility unverified.',ai_disclosure_required=False,ai_disclosure_reviewed=True,privacy='EVERYONE',organic=True,boost=False,crosspost=False,custom_targeting=False,artist='Jehan-Georges Vibert',title_aliases=['A Night Class','1980.292'],private_scan_digest=digest(scan),owner_authorized=True,editorial_approved=True,listening_verified=True,rights_worldwide_commercial_verified=True,source_verified=True,full_decode=True,audio_present=True,cover_visual_verified=True,caption_facts_verified=True,policy_review_verified=True,credits_verified=True,aspect_ratio='9:16',master_lufs=tech['lufs'],master_lra=tech['lra'],music_title=music['title'],music_composer=music['artist'],music_source=music['official_album'],editorial_review_digest=digest(review))
+              matches=reader.reconcile(m,inv)
+              require(all(x['matching_ids']==[] and x['unidentified_ids']==[] for x in matches.values()),'NATIVE_DUPLICATE_OR_UNKNOWN')
+              result=manifest_gate(dict(m,calendar_complete=True,ledger_complete=True,lock_acquired=True,occupied_slots=reader.calendar_slots(inv),matching_public_or_scheduled_count=0,unreconciled_session_count=0),int(time.time()))
+              require(result['decision']=='PASS','MANIFEST_POLICY:'+','.join(result['errors']))
+              prefix='facebook-staging/kits/20261206/vibert-v2/'+h+'/'
+              put_exact(prefix+'publication-manifest.json',json.dumps(m,sort_keys=True,ensure_ascii=False).encode())
+              put_exact(prefix+'editorial-review.json',json.dumps(review,sort_keys=True,ensure_ascii=False).encode())
+              report.update(phase='VERIFIED_READY_FOR_COORDINATOR',technical_qa='PASS',editorial_review='OWNER_APPROVED_EXACT_V2',fresh_independent_playback=False);save()
+              clock=lambda:int(time.time())
+              adapter=CoordinatorAdapter(ledger,reader,requests,reader._token,m,scan,lambda v,path:compare_cover(reader,v,path),lambda v,pid,mm:post_audit(reader,v,pid,mm,cover),clock,enabled=True)
+              for i in range(12):
+                  try:row=step(ledger,adapter,clock,m,video,cover)
+                  except Exception as e:
+                      current=ledger.load(work)
+                      if str(e)!='CALENDAR_READBACK_HOLD' or not current or current['state']!='FINISH_ACK':raise
+                      for retry in range(6):
+                          time.sleep(5)
+                          try:row=step(ledger,adapter,clock,m,video,cover);break
+                          except Exception as ex:
+                              if str(ex)!='CALENDAR_READBACK_HOLD':raise
+                      else:raise Hold('CALENDAR_READBACK_HOLD')
+                  report['phase']=row['state'];save()
+                  if row['state']=='SCHEDULE_CONFIRMED':
+                      report.update(scheduled=True,native_calendar_verified=True,video_id=row['video'],post_id=row['post']);save();break
+                  require(row['state'] not in ('HOLD','START_INTENT'),'RECONCILE_REQUIRED')
+              require(report['scheduled'],'SCHEDULE_NOT_CONFIRMED')
+          except Exception as e:
+              code=str(e);report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              if ledger:
+                  try:
+                      row=ledger.load(work)
+                      if row:report['phase']=row['state']
+                  except Exception:pass
+              save();raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VIBERT_EXACT_SCHEDULE_RECEIPT
+          path: preflight/report.json
+          retention-days: 30
