@@ -1,0 +1,149 @@
+name: ArtVision | exact narrator with official billing schema guard
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-fuseli-ophelia-clean-narration-billing-schema-20261206.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-fuseli-ophelia-clean-narration-once
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        work: [fuseli-nightmare, millais-ophelia]
+    env:
+      WORK: ${{ matrix.work }}
+      ELEVENLABS_API_KEY: ${{ secrets.LABAPERTO }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the exact previously approved narrator and included credits; save private audio only if verified
+        run: |
+          python3 -u - <<'PY'
+          import os,json,hashlib,time,base64,re,urllib.parse,urllib.request,urllib.error,unicodedata,math
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_captions_v3 import parse
+          specs={'fuseli-nightmare':('191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2',86000),'millais-ophelia':('5551de1442f22e4f8e33cfcab44563957f21d32aa7ddef5d76a2e45549786442',69050)}
+          work=os.environ['WORK'];h,ms=specs[work];vid='tkjyl8Joo8r3RALgNJDV'
+          out=dict(work=work,master_sha256=h,stage='PRECHECK',meta_writes=0,tts_attempts=0,topups=0,release_eligible=False)
+          def log():print('CLEAN_NARRATION '+json.dumps(out,ensure_ascii=False),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,k,n):
+              st,b=api.request('objects/'+k,limit=n);require(st==200 and len(b)<=n,'PRIVATE_READ_HOLD');return b
+          def create(api,k,b):
+              st,old=api.request('objects/'+k,limit=len(b)+4096)
+              require(st==404,'EXISTING_OR_UNKNOWN_NO_RETRY')
+              st,ack=api.request('objects/'+k,'PUT',b)
+              require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_WRITE_UNCONFIRMED')
+              require(get(api,k,len(b))==b,'PRIVATE_READBACK_HOLD')
+          def js(x):return json.dumps(x,sort_keys=True,ensure_ascii=False).encode()
+          def call(path,body=None):
+              req=urllib.request.Request('https://api.elevenlabs.io/'+path,headers={'xi-api-key':key,'Accept':'application/json','Content-Type':'application/json'},data=js(body) if body is not None else None,method='POST' if body is not None else 'GET')
+              try:
+                  with urllib.request.urlopen(req,timeout=100) as r:return r.status,json.load(r)
+              except urllib.error.HTTPError as e:return e.code,{}
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKC',s).casefold() if c.isalnum())
+          try:
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip());require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              prefix='facebook-staging/recovery/20261206/'+work+'/'+h+'/'
+              caps=json.loads(get(api,prefix+'captions-draft-v1/subtitles-manifest.json',65536))
+              srt=get(api,prefix+'captions-draft-v1/subtitles/reel.it_IT.srt',200000)
+              require(caps['master_sha256']==h and sha(srt)==caps['subtitle_sha256']['it_IT'],'CAPTION_IDENTITY')
+              timings=parse(srt,ms)
+              texts=[' '.join(b.splitlines()[2:]) for b in re.split(r'\n\s*\n',srt.decode('utf-8-sig').strip())]
+              require(len(texts)==len(timings) and len(texts) in (19,21),'TEXT_CUES')
+              script=' '.join(texts)
+              require(500<=len(script)<=2000,'SCRIPT_LENGTH')
+              key=os.environ.get('ELEVENLABS_API_KEY','').strip();require(bool(key),'NO_EXISTING_API_KEY')
+              status,sub=call('v1/user/subscription');require(status==200,'SUBSCRIPTION_HTTP_'+str(status))
+              tier=str(sub.get('tier','')).lower();require(tier in ('starter','creator','pro','scale','business','enterprise'),'PAID_TIER_NOT_VERIFIED')
+              remaining=int(sub.get('character_limit',0))-int(sub.get('character_count',0))
+              require(remaining>=max(4000,4*len(script)),'INCLUDED_CREDITS_INSUFFICIENT')
+              out.update(paid_plan=True,included_credits_sufficient=True)
+              st,v=call('v1/voices/'+vid)
+              out['direct_voice_http']=st
+              if st!=200:
+                  st,ls=call('v2/voices?'+urllib.parse.urlencode({'search':'Marco Romeo','page_size':100}))
+                  out['voice_list_http']=st
+                  matches=[x for x in ls.get('voices',[]) if x.get('voice_id')==vid] if st==200 else []
+                  require(len(matches)==1,'EXACT_VOICE_METADATA_UNAVAILABLE')
+                  v=matches[0]
+              require(v.get('voice_id')==vid and 'marco' in str(v.get('name','')).casefold() and 'romeo' in str(v.get('name','')).casefold(),'VOICE_IDENTITY_MISMATCH')
+              require(v.get('category') in ('professional','premade'),'VOICE_CATEGORY_HOLD')
+              sh=v.get('sharing') or {}
+              available=v.get('available_for_tiers') or []
+              require(not available or tier in available,'VOICE_TIER_HOLD')
+              require(sh.get('status') not in ('disabled','banned','revoked') and sh.get('review_status') not in ('rejected','blocked','denied'),'VOICE_SHARING_HOLD')
+              disabled=sh.get('disable_at_unix') or v.get('disable_at_unix')
+              require(not disabled or float(disabled)>time.time(),'VOICE_DISABLED')
+              # Voice sharing rate is a credit multiplier, not a monetary purchase.
+              # Standard rates can be 1.0. Only bounded multipliers are allowed.
+              rate=sh.get('rate',None)
+              require(type(rate) in (int,float) and math.isfinite(rate) and 0<=rate<=3,'VOICE_MULTIPLIER_UNKNOWN_OR_ABOVE_CAP')
+              multiplier=max(1,float(rate))
+              cap=math.ceil(len(script)*multiplier)+256
+              require(cap<=6000 and remaining>=cap+4000,'INCLUDED_CREDITS_CAP_HOLD')
+              # No postpaid overage or top-up operations are authorized.
+              # Official GET /v1/user/subscription schema:
+              # max_credit_limit_extension=0 means usage-based billing disabled;
+              # the legacy field is allowed only if explicitly returned as zero.
+              ext=sub.get('max_credit_limit_extension')
+              legacy=sub.get('max_character_limit_extension')
+              entitlement=sub.get('can_extend_character_limit')
+              disabled=(type(ext) is int and ext==0) or (ext is None and type(legacy) is int and legacy==0 and entitlement is False)
+              out.update(billing_cap_explicitly_zero=disabled,overage_entitlement=entitlement if type(entitlement) is bool else None,credit_extension_field_present=ext is not None,legacy_extension_field_present=legacy is not None)
+              require(disabled,'OVERAGE_STATE_HOLD')
+              require(sub.get('status')=='active','SUBSCRIPTION_STATUS_HOLD')
+              out.update(voice_credit_multiplier=multiplier,max_estimated_credits=cap,included_credit_guard=True)
+              st,models=call('v1/models');require(st==200 and isinstance(models,list),'MODELS_HTTP_HOLD')
+              model='eleven_multilingual_v2'
+              require(any(x.get('model_id')==model and x.get('can_do_text_to_speech') for x in models),'SUPPORTED_MODEL_NOT_VERIFIED')
+              out.update(exact_voice_verified=True,included_credit_cap_verified=True,model=model,stage='PRECHECK_PASSED')
+              log()
+              root=prefix+'clean-narration-marco-v1/'
+              # A durable, private one-shot intent is written BEFORE the single external generation.
+              # An existing or uncertain marker prohibits further POSTs.
+              proof=dict(master_sha256=h,source_caption_sha256=sha(srt),script_sha256=sha(script.encode()),provider='ElevenLabs',voice='Marco Romeo',voice_id=vid,voice_category=v.get('category'),paid_plan=True,included_credit_preflight=True,voice_credit_multiplier=multiplier,max_estimated_credits=cap,commercial_terms='https://elevenlabs.io/terms-of-use-eu',billing_terms='https://elevenlabs.io/docs/overview/administration/billing',model=model,full_listening=False,release_eligible=False)
+              create(api,root+'SYNTHESIS_INTENT.json',js(proof))
+              out['tts_attempts']=1
+              st,resp=call('v1/text-to-speech/'+vid+'/with-timestamps?output_format=mp3_44100_128',dict(text=script,model_id=model,language_code='it',voice_settings=dict(stability=.50,similarity_boost=.75)))
+              out['tts_http']=st
+              require(st==200,'TTS_HTTP_'+str(st)+'_NO_RETRY')
+              audio=base64.b64decode(resp['audio_base64'],validate=True);require(10000<len(audio)<10000000,'TTS_AUDIO_SIZE')
+              ah=sha(audio)
+              create(api,root+'voice-'+ah+'.mp3',audio)
+              out.update(stage='CLEAN_AUDIO_ARCHIVED',voice_sha256=ah,voice_bytes=len(audio))
+              log()
+              align=resp.get('alignment') or resp.get('normalized_alignment')
+              require(isinstance(align,dict),'TTS_ALIGNMENT_MISSING_NO_RETRY')
+              chars=align['characters'];starts=align['character_start_times_seconds'];ends=align['character_end_times_seconds']
+              require(len(chars)==len(starts)==len(ends) and len(chars)>0,'ALIGNMENT_SIZE')
+              flat=[];indices=[]
+              for i,c in enumerate(chars):
+                  for v in norm(c):flat.append(v);indices.append(i)
+              flat=''.join(flat);cursor=0;cues=[]
+              for txt,(a,b) in zip(texts,timings):
+                  n=norm(txt);pos=flat.find(n,cursor)
+                  require(pos>=0,'ALIGNMENT_TEXT_HOLD_NO_RETRY')
+                  cursor=pos+len(n);start=float(starts[indices[pos]]);end=float(ends[indices[cursor-1]])
+                  require(end>start>=0,'ALIGNMENT_TIME_HOLD')
+                  cues.append(dict(text=txt,source_start_ms=a,source_end_ms=b,voice_start=start,voice_end=end,tempo_ratio=round((end-start)/((b-a)/1000),4)))
+              require(all(cues[i]['voice_end']<=cues[i+1]['voice_start']+.03 for i in range(len(cues)-1)),'ALIGNMENT_ORDER')
+              create(api,root+'alignment.json',js(dict(voice_sha256=ah,master_sha256=h,cues=cues,raw_alignment=align)))
+              out.update(stage='CLEAN_VOICE_AND_TIMING_VERIFIED',cue_count=len(cues),voice_seconds=round(cues[-1]['voice_end'],3),tempo_ratio_min=min(x['tempo_ratio'] for x in cues),tempo_ratio_max=max(x['tempo_ratio'] for x in cues),voice_commercial_source='paid plan and exact voice metadata; final dossier and listening pending')
+              create(api,root+'RECEIPT.json',js(dict(proof,**out)))
+              log()
+          except Exception as e:
+              code=str(e);out['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              log();raise SystemExit(1)
+          PY
