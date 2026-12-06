@@ -35,3 +35,6 @@ Considera in tutte le mie conversazioni, anche fuori dai progetti, le API e gli 
 - Groq: docs/WEBACTION_GROQ_VERIFIED_20261204.md
 - OpenRouter: docs/G0DM0D3_FREE_MULTIAI_PILOT_20261112.md
 Questa direttiva non garantisce memoria globale, accesso alle credenziali o disponibilità dei connettori in tutte le conversazioni. L'owner può inserire il testo breve nelle istruzioni personalizzate o aggiornare la sintesi della memoria dalle impostazioni. Nessun nuovo workflow, cron, costo o modifica a main è effettuato da questo salvataggio.
+
+## Inventario verificato (06/12/2026)
+Run 47715827844: 33/33 voci rilevate, 59 alias controllati, 6 test offline superati, zero chiamate ai provider. Evidenza: research/agent-reach-pilot/secret-presence-evidence-20261206.json. È una prova di presenza, non validità/quota. Per SerpAPI il nome effettivo è SERPAPI; avviato un test isolato con controllo piano free e riserva, massimo una ricerca pubblica, nessuna ricarica. Non modifica il workflow socialgrowth attivo.

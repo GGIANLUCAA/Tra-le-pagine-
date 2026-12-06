@@ -1,0 +1,68 @@
+name: Shared API | SerpAPI single free-plan verification
+on:
+  push:
+    branches: [research/agent-reach-pilot-20261206]
+    paths: ['.github/workflows/shared-serpapi-free-probe.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/research/agent-reach-pilot-20261206'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm account is free and test one public search
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI }}
+        run: |
+          python3 -I - <<'PY'
+          import os, json, decimal, urllib.parse, http.client, ssl
+          key=os.environ.get("SERPAPI_KEY","")
+          out={"provider":"SerpAPI","secret_present":bool(key),"purchases":0,"search_attempts":0,"status":"HOLD"}
+          def get(path,args):
+              conn=http.client.HTTPSConnection("serpapi.com",timeout=25,context=ssl.create_default_context())
+              try:
+                  q=urllib.parse.urlencode(dict(args,api_key=key))
+                  conn.request("GET",path+"?"+q,headers={"Accept":"application/json"})
+                  r=conn.getresponse()
+                  body=r.read(3_000_001)
+                  if r.status!=200 or len(body)>3_000_000:return r.status,{}
+                  d=json.loads(body)
+                  return r.status,d if isinstance(d,dict) and not d.get("error") else {}
+              except Exception:
+                  return None,{}
+              finally:
+                  conn.close()
+          def quota():
+              code,d=get("/account.json",{})
+              try:
+                  plan=str(d["plan_id"]).lower()
+                  price=decimal.Decimal(str(d["plan_monthly_price"]))
+                  left=int(d["plan_searches_left"])
+                  hourly=int(d["account_rate_limit_per_hour"])-int(d["this_hour_searches"])
+                  return code,plan=="free" and price==0,left,hourly
+              except (KeyError,TypeError,ValueError,decimal.InvalidOperation):
+                  return code,False,None,None
+          if key:
+              code,free,left,hour=quota()
+              out.update(account_http=code,free_plan_verified=free,quota_reserve_sufficient=left is not None and left>=15)
+              if code==200 and free and left is not None and left>=15 and hour is not None and hour>=2:
+                  out["search_attempts"]=1
+                  code,d=get("/search.json",{"engine":"google","q":"site:artic.edu open access art institute chicago public domain","num":5,"hl":"en"})
+                  rows=d.get("organic_results")
+                  rows=rows if isinstance(rows,list) else []
+                  valid=[]
+                  for row in rows[:5]:
+                      if not isinstance(row,dict):continue
+                      u=row.get("link")
+                      if not isinstance(u,str):continue
+                      parts=urllib.parse.urlsplit(u)
+                      if parts.scheme=="https" and parts.hostname in ("artic.edu","www.artic.edu","api.artic.edu"):
+                          valid.append({"title":str(row.get("title",""))[:160],"url":urllib.parse.urlunsplit(("https",parts.hostname,parts.path,"",""))})
+                  out.update(search_http=code,results=len(valid),sample=valid)
+                  code2,free2,after,hour2=quota()
+                  out.update(postflight_http=code2,quota_debit=left-after if after is not None else None,free_plan_after=free2)
+                  out["status"]="PASS" if code==200 and valid and code2==200 and free2 and after is not None and left-after in (0,1) else "HOLD_VERIFY_RESPONSE_OR_DEBIT"
+              else:out["status"]="HOLD_FREE_PLAN_OR_QUOTA_UNVERIFIED"
+          else:out["status"]="HOLD_SECRET_MISSING"
+          print("SERPAPI_FREE_REPORT="+json.dumps(out,ensure_ascii=True))
+          PY
