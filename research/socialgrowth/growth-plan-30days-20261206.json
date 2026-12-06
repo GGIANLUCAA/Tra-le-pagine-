@@ -1,0 +1,103 @@
+{
+  "schema": "socialgrowth-30day-plan-v1",
+  "date": "2026-12-06",
+  "status": "PREPARATION_ONLY_NO_ACTIVATION",
+  "duration_days": 30,
+  "owner_rules": {
+    "max_video_per_day": 3,
+    "slots_rome": [
+      "08:30",
+      "13:00",
+      "20:30"
+    ],
+    "publish_only_explicit_owner_authorization": true,
+    "legacy_excluded": true,
+    "no_new_cron": true,
+    "new_spend_eur": 0,
+    "keep_quality_rights_dedup": true
+  },
+  "integration": {
+    "research_adapter": "research/socialgrowth/adapter-v1.mjs",
+    "diagnostic_module": "research/socialgrowth/growth-diagnostic-v1.mjs",
+    "diagnostic_commit": "8690f96148afdab220837d340e4a5d28e34c7849",
+    "tests": {
+      "passed": 10,
+      "total": 10
+    },
+    "source_native": "tools/meta_reels_insights_v3.py",
+    "learning": "tools/meta_reels_learning_v3.py",
+    "editorial": "tools/meta_reels_editorial_v3.py",
+    "distribution": "research/socialgrowth/distribution-growth-research-20261206.json",
+    "live_zernio_probe": {
+      "accepted": [
+        "page_views_total",
+        "page_follows",
+        "followers_gained",
+        "followers_lost",
+        "page_media_view",
+        "page_total_media_view_unique",
+        "page_video_views",
+        "page_video_view_time"
+      ],
+      "rejected": [
+        "page_media_view_by_follow_status",
+        "page_media_view_by_paid_non_paid",
+        "page_follows_by_source"
+      ],
+      "note": "No private metric values in repo. Rejected by connector, not proof unavailable natively."
+    }
+  },
+  "stages": [
+    {
+      "days": "1-3",
+      "goal": "Verify public visibility, page/account status, recommendation eligibility, restrictions, professional dashboard, exact published ID inventory; draft page promise and featured intro; no silent updates."
+    },
+    {
+      "days": "4-10",
+      "goal": "Prepare one permitted community distribution experiment with matched distinct Reel controls; shortlist 10 relevant groups, verify actual rules; human review and consent before any posting. Existing schedule unchanged."
+    },
+    {
+      "days": "11-17",
+      "goal": "If enough comparable data, test page-follow promise in captions OR direct relevant collaborations, one variable. Prepare five individualized collaboration candidates, no unsolicited bulk contact."
+    },
+    {
+      "days": "18-24",
+      "goal": "Evaluate distribution and follow signals; optionally test native cross-platform distribution if linked accounts and approval verified; keep attribution separate."
+    },
+    {
+      "days": "25-30",
+      "goal": "Review cohort results, scale only evidence-supported approach after owner review; if sample insufficient extend observation rather than declare winner."
+    }
+  ],
+  "experiments": {
+    "comparison": "Distinct works, same format/duration/age, balance posting slots, one distribution treatment, no repost; record channel and timing.",
+    "windows_hours": [
+      24,
+      72,
+      168
+    ],
+    "minimum_group": 5,
+    "minimum_plays_per_reel": 100,
+    "global_new_compliant_reel_target": 30,
+    "primary": "native post_video_followers per 1000 fb_reels_total_plays when both observed and eligible",
+    "secondary": [
+      "reach",
+      "shares per 1000 plays",
+      "watch-duration ratio (not completion)",
+      "page visits"
+    ],
+    "aggregate_proxy": "page visits per 1000 page_media_view, not attributed conversion",
+    "unavailable": "null, never zero",
+    "no_automatic_winner": true
+  },
+  "references": [
+    "https://about.fb.com/news/2023/11/helping-creators-test-content-and-earn-rewards/",
+    "https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/",
+    "https://about.fb.com/news/2026/03/creator-fast-track-grow-your-audience-earn-money-on-facebook/",
+    "https://about.fb.com/news/2023/06/helping-creators-get-discovered-and-earn-money-on-facebook/"
+  ],
+  "limitations": [
+    "No current recommendation eligibility verified; no group rules verified, no collaboration contacted; no live workflow enabled.",
+    "No growth promise; internal sample thresholds only; no private owner statistics stored."
+  ]
+}
