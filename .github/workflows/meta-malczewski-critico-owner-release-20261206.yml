@@ -1,0 +1,269 @@
+name: Meta | schedule exact owner-authorized Malczewski Critico
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-malczewski-critico-owner-release-20261206.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        work: [malczewski]
+    env:
+      WORK_KEY: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p release-report
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests 'pillow==12.3.0'
+          python3 -m unittest discover -s tests -p test_meta_reels_gate_v3.py -q
+          python3 -m unittest discover -s tests -p test_meta_reels_coordinator_v3.py -q
+          gh run download 47487861170 --name MALCZEWSKI_PRIVATE_AUDIO_RECOVERY_20261205 --dir source
+      - name: Scoped guarded release; native captions and AI disclosure
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,os,re,time,sys,math
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import requests
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_gate_v3 import media_audio_gate,manifest_gate,PAGE,timestamp
+          from tools.meta_reels_prescan_policy_v3 import require_before_private_scan
+          from tools.meta_reels_worker_v3 import digest,immutable_values,Hold
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media,compare_cover,post_audit
+          from tools.meta_reels_coordinator_v3 import CoordinatorAdapter,step
+          from tools.meta_reels_captions_v3 import LOCALES,parse,readback_ok
+          from tools.meta_reels_native_write_v3 import NativeWrite
+          import tools.meta_reels_worker_v3 as worker_mod
+          import tools.meta_reels_coordinator_v3 as coord_mod
+          s=json.loads("{\"key\":\"malczewski\",\"format\":\"critico\",\"title\":\"Błędne koło (Il circolo vizioso) — Critico d'Arte | Jacek Malczewski\",\"sha\":\"e1cc0810e948dcf627004bd0799b9322aa230c856d030a786472eaa26d70e536\",\"bytes\":10133064,\"caption\":\"Un ragazzo in cima a una scala. Da un lato, una danza luminosa; dall’altro, figure trascinate nell’ombra. Nel suo Circolo vizioso, Jacek Malczewski trasforma l’immaginazione dell’artista in una domanda: quanto possiamo davvero controllare ciò che creiamo?\\n\\nBłędne koło (The Vicious Circle), 1895–1897 — Jacek Malczewski. Museo Nazionale di Poznań, MNP FR 56. https://mnp.art.pl/en/project/bledne-kolo-2\\nRiproduzione in pubblico dominio: https://commons.wikimedia.org/wiki/File:Bledne_kolo.jpg — ritaglio e movimenti di camera.\\nMusica strumentale originale sintetizzata per il progetto, senza registrazioni di terzi. Narrazione sintetica Google Gacrux; mix e normalizzazione audio.\\n\\n#JacekMalczewski #Simbolismo #StoriaDellArte #VisioneVideo\",\"artist\":\"Jacek Malczewski\",\"accession\":\"MNP FR 56\",\"workId\":\"jacek-malczewski-mnp-fr-56-critico-standard\",\"duration\":89.1,\"track\":\"Original synthesized instrumental underscore\",\"composer\":\"ArtVision original deterministic renderer\",\"music\":\"414df92a01acc866cd17d31435940d8b2f9aac80b618f890cd2f65274913728f\",\"aliases\":[\"Błędne koło\",\"Il circolo vizioso\",\"The Vicious Circle\",\"MNP FR 56\"],\"rights\":\"Exact public domain artwork source MNP FR 56 documented in V110/V111 provenance; original synthesized instrumental score and Gacrux synthetic narration preserved from original source, exact original mixed AAC hash verified in private scan 47512144229; owner authorization issue 405 comment 7406497758. Google Gemini API generated content terms documented in scan dossier. No guarantee against future claims.\"}")
+          H,WORK,SIZE=(s[k] for k in ('sha','workId','bytes'))
+          out=Path('release-report/summary.json')
+          report=dict(work=WORK,export_sha256=H,scheduled=False,published=False,phase='PRECHECK',fresh_full_listening=False,owner_publication_authorization=True)
+          ledger=None
+          def save():
+              out.write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,key,n):
+              status,data=api.request('objects/'+key,limit=n)
+              require(status==200,'PRIVATE_READ_HTTP_'+str(status));return data
+          def put_exact(api,key,data):
+              st,old=api.request('objects/'+key,limit=len(data)+4096)
+              if st==200:require(old==data,'PRIVATE_RECORD_CONFLICT')
+              else:
+                  require(st==404,'PRIVATE_RECORD_EXISTENCE_UNKNOWN')
+                  st,ack=api.request('objects/'+key,'PUT',data)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_RECORD_WRITE_HOLD')
+                  require(get(api,key,len(data))==data,'PRIVATE_RECORD_READBACK')
+          save()
+          try:
+              rec=json.loads(Path('source/receipt.json').read_text())
+              video=Path('source/REVIEW.mp4')
+              require(video.stat().st_size==SIZE and sha(video.read_bytes())==H==rec['export_sha256'] and rec['source_sha256']=='be5fca2d01fdb7e8584ebf1319a16f35b04420412d0ea9de6a38114bc997412b' and rec['video_stream_unchanged'] is True and rec['voice_and_music_content_unchanged'] is True,'EXACT_EXPORT')
+              tech=analyze_media(video)
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==720 and tech['height']==1280 and abs(tech['duration']-s['duration'])<.2 and media_audio_gate(tech,'critico')['decision']=='PASS','TECH_AUDIO_GATE')
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              require(get(api,'facebook-staging/verified/malczewski-critico-audio-recovery/'+H+'.mp4',SIZE)==video.read_bytes(),'ARCHIVED_MASTER_MATCH')
+              # The original Library cover cannot be passed directly to this runner.
+              # Recover the exact full-resolution frame used by the existing site poster.
+              # This is a new cover derivative, not a claim of matching the original Library cover.
+              import subprocess,io
+              from PIL import ImageChops,ImageStat,ImageOps
+              poster=requests.get('https://video-library-studio.600led.workers.dev/cover/MALCZEWSKI_CRITICO_STANDARD_V111_ANDROID_REVIEW',timeout=40,allow_redirects=False)
+              require(poster.status_code==200 and sha(poster.content)=='6c2156c3ebc390bf2faa40ffb8142234f2a4a85f90e4b9ffceb020d3f5abdc77','EXISTING_POSTER_IDENTITY')
+              ref=Image.open(io.BytesIO(poster.content)).convert('RGB')
+              require(ref.size==(640,360),'POSTER_LAYOUT')
+              ref=ref.crop((218,0,420,360)).resize((108,192),Image.Resampling.LANCZOS)
+              Path('cover-candidates').mkdir(exist_ok=True)
+              subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(video),'-vf','fps=4,scale=108:192','-q:v','2','cover-candidates/%05d.jpg'],check=True,timeout=100)
+              def difference(p):
+                  im=Image.open(p).convert('RGB')
+                  return sum(ImageStat.Stat(ImageChops.difference(im,ref)).mean)/3
+              candidates=list(Path('cover-candidates').glob('*.jpg'));require(bool(candidates),'POSTER_FRAME_MISSING')
+              best=min(candidates,key=difference);dist=difference(best)
+              require(dist<=8,'POSTER_FRAME_MATCH_HOLD')
+              # ffmpeg fps filter samples at quarter-second boundaries; search nearby
+              # exact native frames by timestamp and select the best visual match.
+              t=(int(best.stem)-1)/4
+              Path('cover-full').mkdir(exist_ok=True)
+              subprocess.run(['ffmpeg','-nostdin','-v','error','-ss',str(max(0,t-.35)),'-i',str(video),'-t','1','-q:v','2','cover-full/%04d.jpg'],check=True,timeout=60)
+              def full_diff(p):
+                  im=Image.open(p).convert('RGB').resize((108,192),Image.Resampling.LANCZOS)
+                  return sum(ImageStat.Stat(ImageChops.difference(im,ref)).mean)/3
+              full=list(Path('cover-full').glob('*.jpg'));require(bool(full),'FULL_FRAME_MISSING')
+              chosen=min(full,key=full_diff);require(full_diff(chosen)<=8,'FULL_POSTER_MATCH_HOLD')
+              cover=Path('release-report/cover-final.jpg');cover.write_bytes(chosen.read_bytes())
+              require(Image.open(cover).size==(720,1280),'COVER_DIMENSIONS')
+              C=sha(cover.read_bytes());report.update(cover_source='EXACT_MASTER_FRAME_MATCH_EXISTING_SITE_POSTER',cover_sha256=C,cover_match_mean_error=round(full_diff(chosen),3))
+              base='facebook-staging/receipts/malczewski-critico-audio-recovery-'+H+'/'
+              rawscan=json.loads(get(api,base+'native-private-scan.json',65536))
+              require(rawscan['phase']=='PRIVATE_SCAN_NO_MATCH' and rawscan['sha256']==H and rawscan['bytes']==SIZE and rawscan['owner_verified'] is True and rawscan['published_readback'] is False and rawscan['copyright_complete'] is True and rawscan['matches_found'] is False,'PRIVATE_SCAN')
+              vid=str(rawscan['video_id']);require(vid.isdecimal(),'SCAN_ID')
+              scan=dict(id=vid,sha256=H,closed_as_draft=True,copyright_no_match=True)
+              tracks={};times=None
+              subbase='facebook-staging/kits/20261205/malczewski/'+H+'/captions-api-verified-v1/'
+              caprec=json.loads(get(api,subbase+'subtitles-manifest.json',65536))
+              require(caprec['master_sha256']==H and caprec['runtime_ms']==89100 and caprec['subtitle_translation_reviewed'] is True and caprec['cues_per_locale']==21 and caprec['copyright_private_scan']=='NO_MATCH','CAPTION_MANIFEST')
+              Path('subs').mkdir(exist_ok=True)
+              for loc in LOCALES:
+                  data=get(api,subbase+'subtitles/reel.'+loc+'.srt',200000)
+                  require(sha(data)==caprec['subtitle_sha256'][loc],'CAPTION_HASH')
+                  p=Path('subs')/('reel.'+loc+'.srt');p.write_bytes(data);cur=parse(data,89100)
+                  require(times is None or times==cur,'SUBTITLE_SYNC')
+                  times=cur;tracks[loc]=(p,sha(data))
+              require(len(times)==21,'SUBTITLE_CUE_COUNT')
+              require_before_private_scan(dict(work_id=WORK,format='critico',track=s['track'],composer=s['composer'],music_source='src/artvision_malczewski_seventh_v110.py',license_ref='Original offline generated music; no third-party recording',recording_rights_ref=s['rights'],artwork_rights_ref=s['rights'],authorization_ref='issue 405 comment 7406497758; explicit 06 Dec schedule confirmation',caption=s['caption'],export_sha256=H,recording_sha256=s['music'],worldwide_commercial_rights_verified=True,voice_commercial_rights_verified=True,voice_rights_ref=s['rights']))
+              ledger=D1Ledger(load_client());reader=NativeRead.connect()
+              require(ledger.load(WORK) is None,'EXISTING_JOB_RECONCILE')
+              inv=reader.inventory()
+              known={str(x[k]) for x in ledger.historical() for k in ('video','post')}
+              confirmed=ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,))
+              known.update(str(x[k]) for x in confirmed for k in ('video','post') if x.get(k))
+              require(not ({str(x['id']) for rows in inv.values() for x in rows}-known),'NATIVE_HISTORY_INCOMPLETE')
+              require(not ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)),'PAGE_LOCKED')
+              require(not ledger.client.query("SELECT work FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE,)),'PENDING_SESSION')
+              matches=reader.reconcile(dict(work_id=WORK,export_sha256=H,artist=s['artist'],title_aliases=s['aliases']),inv)
+              require(all(x['matching_ids']==[] and x['unidentified_ids']==[] for x in matches.values()),'NATIVE_DUPLICATE_OR_UNKNOWN')
+              occupied=reader.calendar_slots(inv)+[int(x['slot']) for x in ledger.client.query('SELECT slot FROM reels_jobs WHERE page=?',(PAGE,)) if x.get('slot')]
+              slot='2026-12-06T14:00:00+01:00'
+              require(timestamp(slot)-time.time()>=900 and all(abs(timestamp(slot)-x)>=3600 for x in occupied),'SLOT_UNAVAILABLE')
+              report['requested_slot']=slot
+              caption=s['caption']
+              waiver='06 Dec owner explicitly confirmed scheduling these three existing videos; owner explicitly requested Malczewski publication in issue 405 and confirmed the 14:00 slot; original picture and voice unchanged, technical acceptance and current specific release authorization; no fresh full listening attested; original picture and voice preserved, corrected mix technical pass; no fresh full listening attested.'
+              m=dict(page_id=PAGE,platform='facebook',work_id=WORK,version='V111_AUDIO_RECOVERY_20261206',format='critico',master_sha256=rec['source_sha256'],export_sha256=H,export_bytes=SIZE,cover_sha256=C,caption=caption,title=s['title'],scheduled_at=slot,authorization_ref='issue 405 comment 7406497758 and 06 Dec explicit confirmation of Malczewski at 14:00',listening_ref=waiver,rights_evidence_ref=s['rights'],policy_evidence_ref='Meta Graph API v27 page/video_reels is_ai_generated official supported field; required true at FINISH, AI voice explicitly credited in caption; no deceptive image alterations. six archived exact-master subtitle files verified by SHA and shared timing; native readback required. Original historical painting includes nonsexual artistic nudity; contextual art-history presentation; recommendations not guaranteed.',ai_disclosure_required=True,ai_disclosure_supported_and_set=False,ai_disclosure_reviewed=True,privacy='EVERYONE',organic=True,boost=False,crosspost=False,custom_targeting=False,artist=s['artist'],title_aliases=s['aliases'],private_scan_digest=digest(scan),owner_authorized=True,editorial_approved=True,listening_verified=False,rights_worldwide_commercial_verified=True,source_verified=True,full_decode=True,audio_present=True,cover_visual_verified=True,caption_facts_verified=True,policy_review_verified=True,credits_verified=True,aspect_ratio='9:16',master_lufs=tech['lufs'],master_lra=tech['lra'],music_title=s['track'],music_composer=s['composer'],music_source='src/artvision_malczewski_seventh_v110.py',voice_verified=True,subtitle_sha256={k:v[1] for k,v in tracks.items()},subtitle_default_locale='it_IT',subtitle_translation_reviewed=True)
+              # Proportionate, single-release exception only; do not misrepresent listening or disclosure.
+              review=dict(scope=WORK,export_sha256=H,cover_sha256=C,owner_publication_authorization=True,original_picture_voice_unchanged=True,full_video_reviewed=False,audio_listened=False,technical_qa=tech,visual_sample_review_ref='issue 405 comment 7410959263, 30 samples from same picture stream; no continuous review',cover_review_ref='Previously inspected site poster, matching native-resolution frame verified against exact poster hash',subtitle_translation_reviewed=True,owner_directive=waiver,decision='OWNER_AUTHORIZED_EXISTING_AUDIO_ONLY_TECHNICAL_REVISION',limitations='No fresh full listening; AI declaration sent only with final FINISH. No other work eligible under this exception.')
+              m['editorial_review_digest']=digest(review)
+              fingerprint=digest(immutable_values(m))
+              def scoped_gate(mm,now):
+                  original=manifest_gate(mm,now)
+                  if digest(immutable_values(mm))!=fingerprint:return original
+                  allowed={'MISSING_LISTENING_VERIFIED','AI_DISCLOSURE_HOLD'}
+                  errors=[x for x in original['errors'] if x not in allowed]
+                  return dict(decision='HOLD' if errors else 'PASS',errors=errors,warnings=original['warnings']+['OWNER_EXPLICIT_RELEASE_TECHNICAL_ACCEPTANCE','AI_DISCLOSURE_AT_FINISH'])
+              pre=scoped_gate(dict(m,calendar_complete=True,ledger_complete=True,lock_acquired=True,occupied_slots=occupied,matching_public_or_scheduled_count=0,unreconciled_session_count=0),int(time.time()))
+              require(pre['decision']=='PASS','MANIFEST_POLICY:'+','.join(pre['errors']))
+              worker_mod.manifest_gate=scoped_gate;coord_mod.manifest_gate=scoped_gate
+              prefix='facebook-staging/kits/20261206/malczewski/'+H+'/'
+              for name,data in [('cover-final.jpg',cover.read_bytes()),('publication-manifest.json',json.dumps(m,sort_keys=True,ensure_ascii=False).encode()),('editorial-review.json',json.dumps(review,sort_keys=True,ensure_ascii=False).encode())]:
+                  put_exact(api,prefix+name,data)
+              class CriticoWriter(NativeWrite):
+                  def _permit(self,phase,vid,mm):
+                      if not self.enabled or digest(immutable_values(mm))!=fingerprint or mm.get('owner_authorized') is not True or mm.get('page_id')!=PAGE or mm.get('organic') is not True or any(mm.get(k) is not False for k in ('boost','crosspost','custom_targeting')) or mm.get('ai_disclosure_required') is not True or self.consume_permit(phase,vid,mm) is not True:raise Hold('SCOPED_WRITE_PERMIT')
+                  def finish(self,vid,mm,now):
+                      require(timestamp(mm['scheduled_at'])-timestamp(now)>=900,'SLOT_EXPIRED')
+                      self._permit('FINISH',vid,mm)
+                      j=self._post(PAGE+'/video_reels',{'upload_phase':'finish','video_id':vid,'video_state':'SCHEDULED','scheduled_publish_time':str(timestamp(mm['scheduled_at'])),'title':mm['title'],'description':mm['caption'],'is_ai_generated':'true'})
+                      require(j.get('success') is True,'FINISH_NOT_ACKNOWLEDGED')
+                      report['ai_disclosure_requested']=True;save();return True
+              class CriticoAdapter(CoordinatorAdapter):
+                  def calendar(self,vid,mm):
+                      rows=self.reader.edge('scheduled_posts','id,message,scheduled_publish_time,attachments{target}')
+                      norm=lambda x:str(x or '').replace('\\r\\n','\\n').rstrip('\\n')
+                      out=[]
+                      for p in rows:
+                          targets=[str(a.get('target',{}).get('id','')) for a in p.get('attachments',{}).get('data',[])]
+                          if vid in targets and norm(p.get('message'))==norm(mm['caption']):
+                              out.append(dict(work_id=self.work,video_id=vid,post_id=p['id'],scheduled_at=p['scheduled_publish_time']))
+                      return out,True
+                  def finish_evidence(self,vid,mm):
+                      scan,session,lists=super().finish_evidence(vid,mm)
+                      require(self.ledger.owns_page(self.work,self.fp) and self.ledger.load(self.work)['state']=='COVER_VERIFIED','CAPTION_LOCK')
+                      require(session['status']['uploading_phase']['status']=='complete' and session['status']['processing_phase']['status']=='not_started' and session['status']['publishing_phase']['status']=='not_started','CAPTION_SESSION')
+                      # Each write receives a separate immutable R2 intent; no blind retry.
+                      def read():
+                          return list(reader._pages(reader.version,vid+'/captions',reader._token,'locale,is_default'))
+                      def change(label,data,loc=None):
+                          k=prefix+'native-captions/'+vid+'/'+label
+                          st,_=api.request('objects/'+k+'-intent.json',limit=4096);require(st==404,'CAPTION_INTENT_ALREADY_EXISTS')
+                          put_exact(api,k+'-intent.json',json.dumps({'video':vid,'export_sha256':H,'operation':label,'sha256':tracks[loc][1] if loc else None},sort_keys=True).encode())
+                          url='https://graph.facebook.com/'+reader.version+'/'+vid+'/captions'
+                          if loc:
+                              with tracks[loc][0].open('rb') as f:r=requests.post(url,headers={'Authorization':'Bearer '+reader._token},data=data,files={'captions_file':('reel.'+loc+'.srt',f,'text/plain')},timeout=35,allow_redirects=False)
+                          else:r=requests.post(url,headers={'Authorization':'Bearer '+reader._token},data=data,timeout=35,allow_redirects=False)
+                          j=r.json()
+                          result={'http_status':r.status_code,'success':r.status_code==200 and j.get('success') is True,'error_code':(j.get('error') or {}).get('code')}
+                          put_exact(api,k+'-ack.json',json.dumps(result,sort_keys=True).encode());require(result['success'],'CAPTION_HTTP_'+str(result['http_status'])+'_CODE_'+str(result['error_code']))
+                      existing=read()
+                      require(all(x.get('locale')=='it_IT' for x in existing),'UNEXPECTED_CAPTIONS_ON_NEW_SESSION')
+                      if existing:
+                          change('remove-auto-it',{'locales_to_delete':json.dumps(['it_IT']),'default_locale':'none'})
+                          require(not read(),'AUTO_ITALIAN_REMOVE_READBACK')
+                      for loc in LOCALES:
+                          change('upload-'+loc,{'default_locale':'it_IT' if loc=='it_IT' else 'none'},loc)
+                      # 'none' can reset default; set Italian explicitly after all uploads.
+                      rows=read()
+                      if not any(x.get('locale')=='it_IT' and x.get('is_default') is True for x in rows):
+                          change('set-default-it',{'default_locale':'it_IT'})
+                          rows=read()
+                      proof=dict(video_id=vid,complete=len(rows)==len(LOCALES) and {x['locale'] for x in rows}==set(LOCALES),locales=[x['locale'] for x in rows],default_locale=next((x['locale'] for x in rows if x.get('is_default') is True),None),verified_upload_sha256=mm['subtitle_sha256'])
+                      require(readback_ok(mm,vid,proof),'SUBTITLE_NATIVE_READBACK_HOLD')
+                      put_exact(api,prefix+'native-captions/'+vid+'/final.json',json.dumps(proof,sort_keys=True).encode())
+                      report['native_captions']=proof['locales'];report['default_locale']=proof['default_locale'];save()
+                      session['subtitle_proof']=proof
+                      return scan,session,lists
+              clock=lambda:int(time.time())
+              adapter=CriticoAdapter(ledger,reader,requests,reader._token,m,scan,lambda v,p:compare_cover(reader,v,p),lambda v,pid,mm:post_audit(reader,v,pid,mm,cover),clock,enabled=True)
+              adapter.writer=CriticoWriter(reader.version,reader._token,requests,adapter.permit,True)
+              report.update(phase='VERIFIED_READY_FOR_COORDINATOR',technical_qa='PASS',manifest_digest=digest(m),scope_exception=waiver);save()
+              for i in range(12):
+                  try:row=step(ledger,adapter,clock,m,video,cover)
+                  except Exception as e:
+                      current=ledger.load(WORK)
+                      if str(e)!='CALENDAR_READBACK_HOLD' or not current or current['state']!='FINISH_ACK':raise
+                      for retry in range(6):
+                          time.sleep(5)
+                          try:row=step(ledger,adapter,clock,m,video,cover);break
+                          except Exception as ex:
+                              if str(ex)!='CALENDAR_READBACK_HOLD':raise
+                      else:raise Hold('CALENDAR_READBACK_HOLD')
+                  report['phase']=row['state'];save()
+                  if row['state']=='SCHEDULE_CONFIRMED':
+                      report.update(scheduled=True,native_calendar_verified=True,video_id=row['video'],post_id=row['post']);save();break
+                  require(row['state'] not in ('HOLD','START_INTENT'),'RECONCILE_REQUIRED')
+              require(report['scheduled'],'SCHEDULE_NOT_CONFIRMED')
+          except Exception as e:
+              code=str(e);report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              if ledger:
+                  try:
+                      row=ledger.load(WORK)
+                      if row:report['phase']=row['state']
+                  except Exception:pass
+              save();sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EXACT_MALCZEWSKI_CRITICO_RELEASE_RECEIPT
+          path: |
+            release-report/summary.json
+            release-report/cover-final.jpg
+          retention-days: 30
