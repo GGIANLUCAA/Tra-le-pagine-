@@ -1,0 +1,42 @@
+{
+  "schema": "socialgrowth-facebook-timeline-v1",
+  "date": "2026-12-06",
+  "status": "READ_ONLY_RESEARCH_NO_ACTIVATION",
+  "module": "research/socialgrowth/facebook-timeline-adapter-v1.mjs",
+  "commit": "89813e4e0df909dad5d2827460657643c5c0ee7e",
+  "tests": {
+    "passed": 21,
+    "total": 21
+  },
+  "coverage": {
+    "dashboard_and_timeline": "verified connected account, 18 timeline calls succeeded; date-window excludes newest same-day public post; native inventory cross-match by unique publication timestamp only, not canonical ID verification",
+    "per_post_fields": [
+      "views",
+      "reach",
+      "follows",
+      "shares",
+      "replays",
+      "retentionCurve"
+    ],
+    "unavailable_breakdowns": [
+      "audienceTypes",
+      "impressionSources"
+    ],
+    "private_values_committed": false
+  },
+  "limits": [
+    "Source reports per-post follows but page-level counts can disagree; reconcile with native Meta.",
+    "Cumulative views are not daily increments; differences only diagnostic.",
+    "Retention curves may rise at later points; not completion rates or unique viewer counts.",
+    "Historical and not-yet-certified new releases cannot enter V3 editorial learning; min sample rules preserved."
+  ],
+  "scope": "Facebook VisioneVideo only; private laboratory not promoted, indexed or changed.",
+  "reference": "https://about.fb.com/news/2023/06/helping-creators-get-discovered-and-earn-money-on-facebook/amp/",
+  "actions": {
+    "publication": false,
+    "profile_changes": false,
+    "paid_calls": 0,
+    "cron": false,
+    "deploy": false
+  }
+}
