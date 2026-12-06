@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check balances and at most one public page request per provider
+      - name: Verify secret presence and run bounded quota-gated pilot
         env:
           HASDATA_API_KEY: ${{ secrets.HASDATA_API_KEY }}
           LURKAPI_API_KEY: ${{ secrets.LURKAPI_API_KEY }}
