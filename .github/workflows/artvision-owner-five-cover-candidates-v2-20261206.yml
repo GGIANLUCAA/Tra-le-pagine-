@@ -1,0 +1,87 @@
+name: ArtVision | five private cover candidates V2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-owner-five-cover-candidates-v2-20261206.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-owner-five-cover-v2
+  cancel-in-progress: false
+jobs:
+  cover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Produce private exact-frame cover alternatives only
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet pillow
+          python3 -u - <<'PY'
+          import hashlib,io,json,os,subprocess,tempfile
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageFont
+          from tools.artvision_private_r2_stage_v1 import API,require
+          S={
+            'boecklin':('b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26','b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26',5169480,1.0,220,'L’isola dei morti','Arnold Böcklin · 1883'),
+            'wright':('bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c','bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c',10678864,19.11,210,'Esperimento nella\npompa pneumatica','Joseph Wright of Derby · 1768'),
+            'storm':('40539763710ee313ae79b476f8e87933d3728cd2599ac69172d53d8eb7f54e71','ae7881101206e91850fa9822a756705f60a4ed92896767735a3c828f0fd9b15e',11559201,5.0,1300,'Gli spiriti della tempesta','Evelyn De Morgan · 1900'),
+            'sleeping':('edf4e1ca8b81b2c9cc2354ed4339cb5f3a0ebcf83ee7cf7fcc2cebd7fa3e3dac','fec34126ed89a581a86e44fafd5442f2fd765629e579ed72c7781e3aa786f8f1',20373328,5.0,1300,'La bella addormentata','Henry Meynell Rheam · 1899'),
+            'pompei':('c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7','c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7',42928639,50.88,200,'L’ultimo giorno di Pompei','Karl Bryullov · 1833')}
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(k,n):
+              s,b=api.request('objects/'+k,limit=n);require(s==200 and len(b)<=n,'R2_READ_HOLD');return b
+          def put(k,b):
+              s,old=api.request('objects/'+k,limit=len(b)+4096)
+              if s==200:require(old==b,'EXISTING_CONFLICT')
+              else:
+                  require(s==404,'EXISTENCE_UNKNOWN');s,r=api.request('objects/'+k,'PUT',b);require(s==200 and json.loads(r).get('success') is True,'WRITE_HOLD')
+              require(get(k,len(b))==b,'READBACK_HOLD')
+          serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          def fontfit(draw,lines,maxpx,start,path):
+              for size in range(start,29,-1):
+                  f=ImageFont.truetype(path,size)
+                  if max(draw.textlength(line,font=f) for line in lines)<=maxpx:return f
+              raise ValueError('TITLE_FIT')
+          for k,(orig,h,n,t,y,title,credit) in S.items():
+              prefix='facebook-staging/kits/20261206/owner-five/'+k+'/'+orig+'/'
+              rec=json.loads(get(prefix+'receipt.json',65536))
+              require(rec['review_sha256']==h and rec['review_bytes']==n,'REVIEW_RECEIPT')
+              raw=get('private-studio/v2/templates/reviewownerfive'+k+'vone/video.bin',n)
+              require(len(raw)==n and sha(raw)==h,'MASTER_IDENTITY')
+              with tempfile.TemporaryDirectory() as td:
+                  v=Path(td)/'source.mp4';v.write_bytes(raw)
+                  b=subprocess.check_output(['ffmpeg','-nostdin','-v','error','-ss',str(t),'-i',str(v),'-frames:v','1','-f','image2pipe','-vcodec','png','-'],timeout=60)
+              del raw
+              im=Image.open(io.BytesIO(b)).convert('RGB')
+              require(im.width*16==im.height*9,'ASPECT_HOLD')
+              im=im.resize((1080,1920),Image.Resampling.LANCZOS).convert('RGBA')
+              layer=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(layer)
+              lines=title.splitlines();f=fontfit(d,lines,900,77,serif);g=fontfit(d,[credit],900,43,sans)
+              leading=f.size+12;boxh=len(lines)*leading+g.size+52
+              # Soft localized gradient, not a crop or alteration of underlying artwork.
+              top=max(0,y-54);bottom=min(1920,y+boxh+55)
+              for yy in range(top,bottom):
+                  fade=min(1,(yy-top)/54,(bottom-yy)/54)
+                  d.line((0,yy,1080,yy),fill=(14,12,17,round(max(0,fade)*155)))
+              im=Image.alpha_composite(im,layer);d=ImageDraw.Draw(im)
+              for i,line in enumerate(lines):
+                  d.text((540,y+i*leading),line,font=f,anchor='mt',fill=(255,244,221,255),stroke_width=1,stroke_fill=(25,20,20,255))
+              d.text((540,y+len(lines)*leading+20),credit,font=g,anchor='mt',fill=(245,235,216,255))
+              out=io.BytesIO();im.convert('RGB').save(out,format='JPEG',quality=91,optimize=True)
+              cover=out.getvalue();require(len(cover)<1000000,'COVER_SIZE')
+              key=prefix+'cover-candidate-v2.jpg';put(key,cover)
+              report=dict(work=k,exact_export_sha256=h,frame_seconds=t,cover_sha256=sha(cover),width=1080,height=1920,source_frame_only=True,private=True,master_unchanged=True,release_eligible=False,visual_approval=False,meta_writes=0)
+              put(prefix+'cover-candidate-v2.json',json.dumps(report,sort_keys=True).encode())
+              print('COVER_CANDIDATE '+json.dumps(report),flush=True)
+          PY
