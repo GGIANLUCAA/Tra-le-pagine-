@@ -1,0 +1,460 @@
+{
+  "schema": "socialgrowth-reuse-review-queue-v1",
+  "date": "2026-12-06",
+  "status": "RESEARCH_ONLY_NO_RELEASE",
+  "sources": [
+    {
+      "path": "research/socialgrowth-retrospective-technique-tests-20261206.json",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/747b9e73f4d5672e23384f8c5e7cc44ad547c540/research/socialgrowth-retrospective-technique-tests-20261206.json",
+      "blob_sha": "61bb122231bc8d8b916758dd9fba2b0fbbdf9e45"
+    },
+    {
+      "path": "research/visionevideo-research-03-vidiq-outliers-20261201.json",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/research/visionevideo-research-03-vidiq-outliers-20261201.json",
+      "blob_sha": "8d302e1a81b23e7cfaccc17134961ecd613afd94"
+    },
+    {
+      "path": "research/visionevideo-research-04-vidiq-format-targeted-20261201.json",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/research/visionevideo-research-04-vidiq-format-targeted-20261201.json",
+      "blob_sha": "42f56e5c1d7723339360faaa4b02aa4fc2ac433c"
+    },
+    {
+      "path": "research/visionevideo-editorial-experiment-01-20261201.json",
+      "url": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/research/visionevideo-editorial-experiment-01-20261201.json",
+      "blob_sha": "4905d776a8613a43c5930f24898c6419d1543a18"
+    }
+  ],
+  "reuse": [
+    {
+      "capability": "retrospective benchmark",
+      "module": "tools/meta_reels_external_benchmark_v3.py",
+      "verified": "historical offline CI 46332335047 success",
+      "action": "Reuse as baseline; age-cohort outlier evidence remains separate."
+    },
+    {
+      "capability": "native learning",
+      "module": "tools/meta_reels_learning_v3.py",
+      "verified": "historical offline CI 46331266844 and 46583640188 success",
+      "action": "Retain native format, duration and age windows; do not infer completion. Generic hook-treatment labels not currently supported."
+    },
+    {
+      "capability": "editorial evidence",
+      "module": "tools/meta_reels_editorial_v3.py",
+      "action": "Use existing 13-dimension plan/release dossier. No numeric viral score."
+    },
+    {
+      "capability": "visual mystery and reveal",
+      "module": "modules/artvision_enigma",
+      "action": "Reuse semantic shot and beat/scene analysis capabilities; existing prototype documentation is not proof of readiness for a specific work."
+    },
+    {
+      "capability": "native analytics",
+      "module": "tools/meta_reels_insights_v3.py",
+      "action": "Reuse read-only path and private storage; current scheduled sync and private label count not verified in this cycle."
+    }
+  ],
+  "review_queue": {
+    "pair_order": "descending historical play ratio, selected nonrepresentative examples; not a new random sample",
+    "facebook_pairs": [
+      {
+        "page": "Art Beyond Time",
+        "high_id": "1078315595239784",
+        "low_id": "1157382556978404",
+        "high_plays": 62000,
+        "low_plays": 439,
+        "ratio": 141.23006833712984,
+        "same_audio_label": false,
+        "gap_days": 1.01,
+        "duration_delta_s": 0,
+        "priority": 1,
+        "high_url": "https://www.facebook.com/reel/1078315595239784",
+        "low_url": "https://www.facebook.com/reel/1157382556978404",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      },
+      {
+        "page": "Art Beyond Time",
+        "high_id": "2620158768433604",
+        "low_id": "4498782107103899",
+        "high_plays": 873000,
+        "low_plays": 6400,
+        "ratio": 136.40625,
+        "same_audio_label": true,
+        "gap_days": 6.68,
+        "duration_delta_s": 2.09,
+        "priority": 2,
+        "high_url": "https://www.facebook.com/reel/2620158768433604",
+        "low_url": "https://www.facebook.com/reel/4498782107103899",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      },
+      {
+        "page": "Mas Alla del Lienzo",
+        "high_id": "1485372150145111",
+        "low_id": "1503583894990932",
+        "high_plays": 580000,
+        "low_plays": 5200,
+        "ratio": 111.53846153846153,
+        "same_audio_label": true,
+        "gap_days": 1.06,
+        "duration_delta_s": 4.2,
+        "priority": 3,
+        "high_url": "https://www.facebook.com/reel/1485372150145111",
+        "low_url": "https://www.facebook.com/reel/1503583894990932",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      },
+      {
+        "page": "ExplicandoPinturas",
+        "high_id": "1038931015870136",
+        "low_id": "1733969867901978",
+        "high_plays": 761000,
+        "low_plays": 9600,
+        "ratio": 79.27083333333333,
+        "same_audio_label": true,
+        "gap_days": 7,
+        "duration_delta_s": 1.905,
+        "priority": 4,
+        "high_url": "https://www.facebook.com/reel/1038931015870136",
+        "low_url": "https://www.facebook.com/reel/1733969867901978",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      },
+      {
+        "page": "Mas Alla del Lienzo",
+        "high_id": "1644046310363739",
+        "low_id": "1097433553111177",
+        "high_plays": 101000,
+        "low_plays": 3300,
+        "ratio": 30.606060606060606,
+        "same_audio_label": true,
+        "gap_days": 0.85,
+        "duration_delta_s": 3.6,
+        "priority": 5,
+        "high_url": "https://www.facebook.com/reel/1644046310363739",
+        "low_url": "https://www.facebook.com/reel/1097433553111177",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      },
+      {
+        "page": "ExplicandoPinturas",
+        "high_id": "1504188668242479",
+        "low_id": "1140605122165465",
+        "high_plays": 142000,
+        "low_plays": 5100,
+        "ratio": 27.84313725490196,
+        "same_audio_label": true,
+        "gap_days": 7,
+        "duration_delta_s": 0.102,
+        "priority": 6,
+        "high_url": "https://www.facebook.com/reel/1504188668242479",
+        "low_url": "https://www.facebook.com/reel/1140605122165465",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      },
+      {
+        "page": "Art Explained Arabic",
+        "high_id": "1957878381834971",
+        "low_id": "2091761758099791",
+        "high_plays": 1000000,
+        "low_plays": 52000,
+        "ratio": 19.23076923076923,
+        "same_audio_label": false,
+        "gap_days": 0.8,
+        "duration_delta_s": 12.006,
+        "priority": 7,
+        "high_url": "https://www.facebook.com/reel/1957878381834971",
+        "low_url": "https://www.facebook.com/reel/2091761758099791",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      },
+      {
+        "page": "Art Explained Arabic",
+        "high_id": "947915957905038",
+        "low_id": "1745879793167137",
+        "high_plays": 660000,
+        "low_plays": 80000,
+        "ratio": 8.25,
+        "same_audio_label": false,
+        "gap_days": 12.38,
+        "duration_delta_s": 2.997,
+        "priority": 8,
+        "high_url": "https://www.facebook.com/reel/947915957905038",
+        "low_url": "https://www.facebook.com/reel/1745879793167137",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      },
+      {
+        "page": "History of Art Washington",
+        "high_id": "1391396042413139",
+        "low_id": "991614553955186",
+        "high_plays": 125,
+        "low_plays": 35,
+        "ratio": 3.5714285714285716,
+        "same_audio_label": false,
+        "gap_days": 0,
+        "duration_delta_s": 0.076,
+        "priority": 9,
+        "high_url": "https://www.facebook.com/reel/1391396042413139",
+        "low_url": "https://www.facebook.com/reel/991614553955186",
+        "actual_av_review": "PENDING",
+        "fields": [
+          "opening_0_1s",
+          "opening_1_3s",
+          "opening_3_7s",
+          "subject",
+          "voice",
+          "camera",
+          "text",
+          "music",
+          "ending"
+        ],
+        "no_private_retention": true
+      }
+    ],
+    "cross_platform_direct": [
+      {
+        "platform": "instagram",
+        "id": "DgA9HnlNzot",
+        "url": "https://www.instagram.com/reel/DgA9HnlNzot",
+        "creator": "blakefinucane",
+        "views_rounded": 75300,
+        "duration_seconds": 116,
+        "annotation": "Turner e Constable: dettaglio rosso come conflitto narrativo, voce immediata, immagini sincronizzate",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      },
+      {
+        "platform": "instagram",
+        "id": "DfmqejfIpiS",
+        "url": "https://www.instagram.com/reel/DfmqejfIpiS",
+        "creator": "artrelit",
+        "views_rounded": 2000000,
+        "duration_seconds": 18,
+        "annotation": "Remington notturni, ritratto iniziale, promessa testuale, opere a sostegno, musica senza voce",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      },
+      {
+        "platform": "tiktok",
+        "id": "7706930923522002198",
+        "url": "https://www.tiktok.com/@artrelit/video/7706930923522002198",
+        "creator": "artrelit",
+        "views_rounded": 139000,
+        "duration_seconds": 104,
+        "annotation": "Dama con ermellino, close-up subito, zoom lento, voce immediata e sottotitoli",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      },
+      {
+        "platform": "tiktok",
+        "id": "7708894812094745878",
+        "url": "https://www.tiktok.com/@artrelit/video/7708894812094745878",
+        "creator": "artrelit",
+        "views_rounded": 36200,
+        "duration_seconds": 91,
+        "annotation": "Repin, zoom su dipinto, voce immediata, testo guida",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      },
+      {
+        "platform": "tiktok",
+        "id": "7704833553900621076",
+        "url": "https://www.tiktok.com/@paintspeak/video/7704833553900621076",
+        "creator": "paintspeak",
+        "views_rounded": 239900,
+        "duration_seconds": 86,
+        "annotation": "Rockwell/Ruby Bridges, quadro subito, lieve zoom, voce calma, testo dinamico",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      },
+      {
+        "platform": "tiktok",
+        "id": "7688892676690808072",
+        "url": "https://www.tiktok.com/@bymuseum/video/7688892676690808072",
+        "creator": "bymuseum",
+        "views_rounded": 713500,
+        "duration_seconds": 136,
+        "annotation": "Circe Invidiosa; slow zoom on central figure, immediate thoughtful narration, dynamic captions, voice only, moderate pace",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      },
+      {
+        "platform": "tiktok",
+        "id": "7692147344405581078",
+        "url": "https://www.tiktok.com/@doom.lore/video/7692147344405581078",
+        "creator": "doom.lore",
+        "views_rounded": 2300000,
+        "duration_seconds": 79,
+        "annotation": "Stanczyk, slow zoom, somber music then narration, dynamic captions, moderate pace",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      },
+      {
+        "platform": "tiktok",
+        "id": "7707039580062567702",
+        "url": "https://www.tiktok.com/@artrelit/video/7707039580062567702",
+        "creator": "artrelit",
+        "views_rounded": 364700,
+        "duration_seconds": 98,
+        "annotation": "Girl with a Pearl Earring; extreme close-up then reveal, calm immediate voice, guiding text, voice only",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      },
+      {
+        "platform": "tiktok",
+        "id": "7707440996954508577",
+        "url": "https://www.tiktok.com/@abyssnulo/video/7707440996954508577",
+        "creator": "abyssnulo",
+        "views_rounded": 683800,
+        "duration_seconds": 61,
+        "annotation": "Tartini dream, painting immediately, voice, dynamic captions, classical violin, moderate pace",
+        "annotation_source": "vidIQ historical provider annotation, not independent review",
+        "status": "REFERENCE_ONLY"
+      }
+    ],
+    "cross_platform_counts": {
+      "occurrences": 64,
+      "distinct": 63,
+      "direct": 9
+    }
+  },
+  "first_reuse_candidate": {
+    "rank": 26,
+    "key": "ARTVISION_WOW_HOKUSAI_ONDA_11S.mp4",
+    "sha256": "c1c431c3f6892bf4c3d49176234c8765fe8419a2079f8c327ab5a2ea716e68d3",
+    "duration": 11,
+    "open": [
+      "identity/source and music rights",
+      "actual visual review and listening",
+      "caption and cover"
+    ],
+    "experiment": "cinema_flash_v1",
+    "status": "HOLD_REVIEW_EXISTING_EXACT_ASSET",
+    "action": "Recover existing exact MP4, verify SHA, perform actual AV review, rights and cover/caption checks. No rerender, no publication."
+  },
+  "experiment_guardrails": {
+    "existing_windows_hours": [
+      24,
+      72,
+      168
+    ],
+    "minimum_comparable_group": 5,
+    "minimum_plays_per_reel": 100,
+    "exploratory_target_new_compliant_reels": 30,
+    "automatic_rule_changes": false,
+    "legacy_excluded": true,
+    "publication_requires_explicit_owner_request": true,
+    "paid_extraction": false,
+    "external_code_import": false
+  },
+  "hypotheses": [
+    {
+      "id": "VISUAL_DETAIL",
+      "format": "critico",
+      "treatment": "Immediate meaningful close-up tied to a documented story",
+      "comparison": "Existing compliant opening style on other distinct works of comparable complexity; do not repost identical works",
+      "status": "candidate not causal"
+    },
+    {
+      "id": "CINEMA_FLASH",
+      "format": "cinema",
+      "treatment": "Existing 10–20s experimental label",
+      "status": "supported by existing learning code; exact asset approval pending"
+    },
+    {
+      "id": "SEMANTIC_REVEAL",
+      "format": "cinema",
+      "treatment": "Enigma visual question and authentic reveal",
+      "status": "candidate; avoid changing existing Gold Master"
+    }
+  ]
+}
