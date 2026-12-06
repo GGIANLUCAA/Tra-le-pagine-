@@ -1,0 +1,67 @@
+{
+  "schema": "socialgrowth-adapter-test-v1",
+  "date": "2026-12-06",
+  "code_commit": "63a6d1dfd1c2937ba1d1a6342b27ca95ff2247e1",
+  "scope": "Exact function bodies executed in JS sandbox before serialization; no Node CLI or upstream package run.",
+  "tests": {
+    "passed": 24,
+    "total": 24,
+    "failed": []
+  },
+  "real_data": {
+    "historical": 158,
+    "high": 35,
+    "low": 39,
+    "cohorts": [
+      {
+        "age": "0-6",
+        "n": 7,
+        "median": 5100,
+        "high": 0,
+        "low": 1
+      },
+      {
+        "age": "7-29",
+        "n": 25,
+        "median": 12000,
+        "high": 2,
+        "low": 3
+      },
+      {
+        "age": "30-89",
+        "n": 55,
+        "median": 41000,
+        "high": 20,
+        "low": 12
+      },
+      {
+        "age": "90+",
+        "n": 71,
+        "median": 395000,
+        "high": 13,
+        "low": 23
+      }
+    ],
+    "candidate_urls": 16,
+    "matching_candidate_ids": 16,
+    "typed_identity_counts": {
+      "reel": 10,
+      "video": 5,
+      "post": 1
+    },
+    "missing_views": 1,
+    "missing_reactions": 3,
+    "review_pairs": 9,
+    "independent_av_verified": 0
+  },
+  "source_blobs": [
+    "44aab7a86297565725c33766ec55a4c4f9e9febd",
+    "00dce2b12fe4e497bad60035bd0508064fe434fa",
+    "c67bc521980f9ad5adb117c5d6f5dca8dae9fdd2"
+  ],
+  "limitations": [
+    "Identity is URL-derived, not verified canonical Meta media identity; do not merge post and video IDs.",
+    "No media bytes inspected; frame refs not independent proof.",
+    "No production integration, new API billing, publishing or automatic changes."
+  ]
+}
