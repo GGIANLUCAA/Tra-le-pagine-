@@ -1,0 +1,66 @@
+name: Meta | Vibert exact calendar and caption normalization readback
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-vibert-caption-reconcile-20261206.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconcile existing session without any Meta write
+        run: |
+          python3 -m pip install --quiet requests
+          python3 - <<'PY'
+          import json
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_gate_v3 import PAGE,timestamp
+          from tools.meta_reels_worker_v3 import digest,immutable_values
+          from tools.artvision_private_r2_stage_v1 import API,require
+          import os
+          work='jehan-georges-vibert-a-night-class-1980-292'
+          h='dac03a4d9a748d37fe18e334ec0306655c2abf5273089ab9dead77cac9804d62'
+          ledger=D1Ledger(load_client());row=ledger.load(work)
+          require(row and row['state'] in ('FINISH_ACK','SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED'),'LEDGER_STATE')
+          vid=row['video'];reader=NativeRead.connect()
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          st,raw=api.request('objects/facebook-staging/kits/20261206/vibert-v2/'+h+'/publication-manifest.json',limit=65536)
+          require(st==200,'MANIFEST_MISSING')
+          m=json.loads(raw);require(digest(immutable_values(m))==row['fingerprint'],'MANIFEST_IDENTITY')
+          v=reader.get(vid,'id,from,published,status,title,description,privacy')
+          require(str(v.get('id'))==vid and str((v.get('from') or {}).get('id'))==PAGE,'VIDEO_IDENTITY')
+          rows=reader.edge('scheduled_posts','id,message,scheduled_publish_time,attachments{target},is_published')
+          def normalized(s):return str(s or '').replace('\r\n','\n').rstrip('\n')
+          matches=[]
+          for p in rows:
+              targets=[str(a.get('target',{}).get('id','')) for a in p.get('attachments',{}).get('data',[])]
+              exact=normalized(p.get('message'))==normalized(m['caption'])
+              if exact or vid in targets:
+                  matches.append(dict(id=p['id'],caption_exact=exact,attachment_exact=vid in targets,targets_present=bool(targets),raw_caption_exact=p.get('message')==m['caption'],caption_length=len(p.get('message') or ''),expected_length=len(m['caption']),slot_exact=timestamp(p['scheduled_publish_time'])==row['slot'],is_published=p.get('is_published')))
+          report=dict(state=row['state'],video_id=vid,video_status=v.get('status'),title_exact=v.get('title')==m['title'],caption_exact=normalized(v.get('description'))==normalized(m['caption']),scheduled_count=len(rows),matching=matches,meta_writes=0)
+          print('VIBERT_RECONCILE',json.dumps(report),flush=True)
+          if row['state']=='FINISH_ACK' and len(matches)==1 and matches[0]['caption_exact'] and matches[0]['attachment_exact'] and matches[0]['slot_exact'] and report['caption_exact'] and report['title_exact'] and v.get('status',{}).get('publishing_phase',{}).get('publish_status')=='scheduled':
+              p=matches[0]
+              ledger.advance(work,'FINISH_ACK','SCHEDULE_CONFIRMED',post=p['id'])
+              if ledger.owns_page(work,row['fingerprint']):require(ledger.release_page(work,row['fingerprint']),'LOCK_RELEASE_HOLD')
+              print('VIBERT_CALENDAR_CONFIRMED',json.dumps(dict(video_id=vid,post_id=p['id'],slot=m['scheduled_at'])),flush=True)
+          PY
