@@ -1,0 +1,31 @@
+{
+  "run": 47718327521,
+  "job": 146299789878,
+  "report": {
+    "provider": "OpenRouter",
+    "secret_present": true,
+    "inference_calls": 0,
+    "purchases": 0,
+    "status": "PASS_READ_ONLY",
+    "auth_http": 200,
+    "free_tier": true,
+    "free_requests_available": true,
+    "catalog_http": 200,
+    "zero_price_text_models": 12,
+    "sample": [
+      "baidu/ernie-5.5-flash-preview:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "google/gemma-4-31b-it:free",
+      "liquid/lfm-3-1.7b:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "particle-ai/particle-1:free",
+      "recursive/flint-v1.1:free",
+      "scaledown/toolcall:free",
+      "~recursive/flint-latest:free"
+    ]
+  },
+  "limitations": "GET key and catalog only. No inference, no claim of model availability or quality, no route activation, no purchase. Recheck before use."
+}
