@@ -1,0 +1,49 @@
+{
+  "schema": "socialgrowth-video-seo-v1",
+  "date": "2026-12-06",
+  "status": "RESEARCH_ONLY_NO_DEPLOY",
+  "source": "integrations/video_library_laboratorio/workspace-base.mjs lines 177-193",
+  "source_blob": "88af716929ed04f49c52afa982f9bb9abc56719c",
+  "module": "research/socialgrowth/video-seo-v1.mjs",
+  "code_commit": "5b1f6c8e6b2b77f079bad4831122e11d51392a8d",
+  "tests": {
+    "passed": 26,
+    "total": 26
+  },
+  "tests_scope": "Exact serialized function bodies tested with synthetic fixtures in JS runtime; no Worker live or upstream Google test.",
+  "observations": [
+    "Existing watch HTML uses title, partial Open Graph, video player, cover and guestCanView. No canonical, meta description or VideoObject in inspected route.",
+    "robots.txt and sitemap.xml live requests inaccessible; do not conclude absent.",
+    "Repository base is not full deployed multi-module worker."
+  ],
+  "allowlist": {
+    "approved_real_videos": 0,
+    "default": "no indexing eligibility without explicit evidence",
+    "required": [
+      "guestCanView true at request time",
+      "owner explicit indexing approval",
+      "rights and release verified",
+      "not hidden/deleted/review-only",
+      "verified public poster and media",
+      "complete accurate title description publication date and duration"
+    ],
+    "privacy": "Use existing native authorization before SEO rendering; do not expose private dossier or raw R2 listing; no change to deployed guest permissions."
+  },
+  "integration": [
+    "Read deployed Worker version and preserve all modules and bindings, no replacement of base file alone.",
+    "Map allowlist to owner-approved public video metadata; do not infer publication dates from archive upload.",
+    "Render head only on guest-authorized watch page, sitemap only from independently approved currently guest-accessible entries. Remove stale entries when hidden.",
+    "Use Google Search Console URL-prefix property; owner verification required; submit only approved sitemap. No indexing guarantee."
+  ],
+  "references": [
+    "https://developers.google.com/search/docs/appearance/video",
+    "https://developers.google.com/search/docs/appearance/structured-data/video",
+    "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps"
+  ],
+  "actions": {
+    "deployment": false,
+    "indexing_request": false,
+    "public_permissions_changed": false,
+    "paid_calls": 0
+  }
+}
