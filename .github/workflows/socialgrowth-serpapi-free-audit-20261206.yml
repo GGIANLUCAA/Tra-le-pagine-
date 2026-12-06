@@ -1,0 +1,81 @@
+name: SocialGrowth | SerpApi bounded free advertiser audit
+on:
+  push:
+    branches: ['research/socialgrowth-20261206']
+    paths: ['.github/workflows/socialgrowth-serpapi-free-audit-20261206.yml']
+permissions: {}
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      SERP_API_KEY: ${{ secrets.SERP_API_KEY }}
+      SERPAPI_TOKEN: ${{ secrets.SERPAPI_TOKEN }}
+    steps:
+      - name: Confirm free account then bounded public research
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,urllib.error,decimal
+          key=next((os.environ.get(k) for k in ('SERPAPI_API_KEY','SERPAPI_KEY','SERP_API_KEY','SERPAPI_TOKEN') if os.environ.get(k)),None)
+          if not key: raise SystemExit('HOLD_SECRET_MISSING')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(path,args):
+              try:
+                  q=urllib.parse.urlencode(dict(args,api_key=key))
+                  with opener.open(urllib.request.Request('https://serpapi.com'+path+'?'+q,headers={'Accept':'application/json'}),timeout=30) as r:
+                      d=json.loads(r.read(6000000))
+                  return d if isinstance(d,dict) and not d.get('error') else None
+              except urllib.error.HTTPError as e:
+                  print('HTTP_STATUS',e.code,flush=True)
+              except Exception:
+                  print('RESPONSE_UNAVAILABLE',flush=True)
+              return None
+          def quota():
+              d=get('/account.json',{})
+              if not d: return None
+              try:
+                  return (str(d.get('plan_id','')).lower(),decimal.Decimal(str(d.get('plan_monthly_price'))),int(d['plan_searches_left']),int(d.get('account_rate_limit_per_hour',0))-int(d.get('this_hour_searches',0)))
+              except Exception: return None
+          q=quota()
+          if q is None: raise SystemExit('HOLD_QUOTA_UNAVAILABLE')
+          plan,price,left,hour=q
+          print('AUTH_OK',flush=True)
+          print('FREE_PLAN_CONFIRMED',plan=='free' and price==0,flush=True)
+          if plan!='free' or price!=0 or left<15 or hour<8: raise SystemExit('HOLD_FREE_PLAN_OR_RESERVE')
+          print('FREE_SEARCHES_BEFORE',left,flush=True)
+          targets=[('Art Beyond Time','61596135027215'),('ExplicandoPinturas','61590894236437'),('Art Explained Arabic','61591033370091'),('Mas Alla del Lienzo','61591640980450'),('Old History01','61563712632575')]
+          attempts=0
+          for name,pid in targets:
+              attempts+=1
+              d=get('/search.json',{'engine':'meta_ad_library','page_id':pid,'country':'ALL','active_status':'all','ad_type':'all'})
+              if d is None:
+                  print('AD_AUDIT',json.dumps({'name':name,'page_id':pid,'state':'UNAVAILABLE'}),flush=True)
+                  continue
+              info=d.get('search_information') or {}
+              ads=d.get('ads')
+              total=info.get('total_results')
+              ads=ads if isinstance(ads,list) else []
+              matched=[x for x in ads if isinstance(x,dict) and str(x.get('page_id'))==pid]
+              print('AD_AUDIT',json.dumps({'name':name,'page_id':pid,'state':'RESULT','total_reported':total,'matched_ads':len(matched),'other_ads':len(ads)-len(matched),'active_matched':sum(x.get('is_active') is True for x in matched),'inactive_matched':sum(x.get('is_active') is False for x in matched),'dates':sorted({x['start_date'] for x in matched if isinstance(x.get('start_date'),str)})[:10],'ad_ids':[str(x['ad_archive_id']) for x in matched if str(x.get('ad_archive_id','')).isdigit()][:10],'has_next':bool((d.get('serpapi_pagination') or {}).get('next_page_token'))}),flush=True)
+          for query in ['site:facebook.com/reel/ paintings art history "views" after:2026-10-06','"explicandopinturas_" before:2026-06-14']:
+              attempts+=1
+              d=get('/search.json',{'engine':'google','q':query,'num':10,'hl':'en'})
+              if d is None:
+                  print('DISCOVERY_UNAVAILABLE',flush=True)
+                  continue
+              rows=[]
+              for x in (d.get('organic_results') or [])[:10]:
+                  url=x.get('link','')
+                  if not isinstance(url,str) or not url.startswith('https://'): continue
+                  rows.append({'url':url.split('?')[0],'title':str(x.get('title',''))[:180],'snippet':str(x.get('snippet',''))[:240]})
+              print('DISCOVERY',json.dumps({'query':query,'rows':rows},ensure_ascii=True),flush=True)
+          after=quota()
+          print('SEARCH_ATTEMPTS',attempts,flush=True)
+          print('FREE_SEARCHES_AFTER',after[2] if after else 'UNAVAILABLE',flush=True)
+          print('NO_PAID_PLAN_OR_TOPUP_AUTHORIZED',flush=True)
+          PY
