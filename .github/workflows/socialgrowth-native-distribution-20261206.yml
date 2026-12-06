@@ -1,0 +1,61 @@
+name: SocialGrowth | Native distribution attribution
+on:
+  push:
+    branches: ['research/socialgrowth-20261206']
+    paths: ['.github/workflows/socialgrowth-native-distribution-20261206.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,re,datetime
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,MetaAuthError,PAGE_ID
+          v,t,_=resolve_page_token()
+          def get(path,p):
+              try:return _get(v,path,t,p),None
+              except MetaAuthError as e:return {},str(e) if re.fullmatch(r'HTTP_\d+_CODE_\d+_SUB_\d+|GRAPH_READ_UNAVAILABLE|INVALID_GRAPH_RESPONSE',str(e)) else 'UNAVAILABLE'
+          def clean(x,depth=0):
+              if depth>8:return None
+              if type(x) in (int,float,bool) or x is None:return x
+              if isinstance(x,str):return x if re.fullmatch(r'[A-Za-z0-9_:. +\-]{1,100}',x) else 'OTHER'
+              if isinstance(x,list):return [clean(y,depth+1) for y in x[:30]]
+              if isinstance(x,dict):return {k:clean(y,depth+1) for k,y in x.items() if re.fullmatch(r'[A-Za-z0-9_ .\-]{1,100}',str(k))}
+              return None
+          def measure(label,path,params):
+              d,e=get(path,params)
+              if e:print('METRIC',json.dumps({'label':label,'error':e}),flush=True);return
+              rows=[{k:clean(x[k]) for k in ('name','period','values','total_value') if k in x} for x in d.get('data',[]) if isinstance(x,dict)]
+              print('METRIC',json.dumps({'label':label,'rows':rows}),flush=True)
+          start='2026-11-29';end='2026-12-06'
+          for b in (None,'is_from_followers','is_from_ads'):
+              p={'metric':'page_media_view','period':'day','since':start,'until':end}
+              if b:p['breakdown']=b
+              measure('page_'+str(b),PAGE_ID+'/insights',p)
+          posts,err=get(PAGE_ID+'/published_posts',{'fields':'id,permalink_url,created_time','limit':30})
+          if err:raise SystemExit('POST_LIST_'+err)
+          targets={'2388479181922076','1191047173568561','2355498695303454','1147694450975765','1863353438423768'}
+          matched=[]
+          for p in posts.get('data',[]):
+              url=str(p.get('permalink_url',''))
+              m=re.search(r'/reel/(\d+)',url)
+              pid=str(p.get('id',''))
+              if not m or m[1] not in targets or not re.fullmatch(r'\d+_\d+',pid):continue
+              vid=m[1];matched.append(vid)
+              for b in ('is_from_followers','is_from_ads'):
+                  measure(vid+'_'+b,pid+'/insights',{'metric':'post_media_view','period':'lifetime','breakdown':b})
+              measure(vid+'_shared',vid+'/video_insights',{'metric':'total_video_views_by_distribution_type','period':'lifetime'})
+          print('MATCHED_SAMPLE',json.dumps(matched),flush=True)
+          print('META_WRITES=0 PAID_CALLS=0')
+          PY
