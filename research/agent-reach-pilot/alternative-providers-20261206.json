@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-06",
+  "status": "DOCUMENTATION_VERIFIED_LIVE_TEST_PENDING",
+  "purpose": "Public business page editorial analysis, no private personal data, no bypass of restrictions, no spending",
+  "candidates": [
+    {
+      "name": "HasData",
+      "url": "https://github.com/HasData/facebook-mcp",
+      "docs": "https://docs.hasdata.com/apis/facebook/profile",
+      "pricing": "https://hasdata.com/prices",
+      "free_monthly_credits": 1000,
+      "profile_request_credits": 10,
+      "estimated_monthly_calls": 100,
+      "first_post_count": 1,
+      "later_posts_per_call": 3,
+      "estimated_calls_100_posts": 34,
+      "required": "free account and API key; verify balance and terms",
+      "fields": "public page identity, cover, photos, posts, reaction counts, comments count, shares; missing fields remain null",
+      "decision": "priority recurring quota; pending credentials"
+    },
+    {
+      "name": "LurkAPI",
+      "url": "https://lurkapi.com/pricing",
+      "source": "https://lurkapi.com/blog/best-facebook-scrapers-2026",
+      "free_initial_credits_claim": 100,
+      "daily_balance_topup_claim": 20,
+      "posts_per_call_claim": 5,
+      "decision": "priority alternative; vendor claims not tested, verify free balance and terms"
+    },
+    {
+      "name": "ScrapeCreators",
+      "url": "https://scrapecreators.com/facebook-api",
+      "free_initial_credits": 100,
+      "decision": "secondary one-time trial"
+    },
+    {
+      "name": "Social Corpus",
+      "url": "https://github.com/simonseifert/social-corpus",
+      "decision": "do not deploy: Facebook adapter depends on ScrapeCreators; reuse concepts only"
+    },
+    {
+      "name": "Sociality MCP",
+      "url": "https://sociality.io/pricing",
+      "decision": "one-time starter credits reported, paid continuation; no subscription"
+    },
+    {
+      "name": "Meta PPCA",
+      "url": "https://developers.facebook.com/docs/resp-plat-initiatives/appreview/tutorial/rejection-guide/",
+      "decision": "official preferred route, requires feature approval; check existing app permissions before any new application"
+    },
+    {
+      "name": "Meta Content Library",
+      "url": "https://developers.facebook.com/documentation/meta-content-library/get-access",
+      "decision": "not suitable for ordinary commercial competitor study due to research eligibility"
+    }
+  ],
+  "pilot": "One known public art business page, first response then at most one next page only if balance and terms verified; compare against saved Apify snapshots, identity, dates, types, metrics, duplicate IDs and missing fields; stop on error or block. No keys in chat, no personal profiles, no account signup performed, no calls, no workflows, no production changes."
+}
