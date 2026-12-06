@@ -1,0 +1,135 @@
+{
+  "schema": "socialgrowth-partnership-distribution-v1",
+  "date": "2026-12-06",
+  "status": "DRAFT_ONLY_NO_OUTREACH",
+  "previous_community_file": "https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/research/socialgrowth-20261206/research/socialgrowth/community-candidates-20261206.json",
+  "previous_community_count": 12,
+  "leads": [
+    {
+      "key": "paese-cultura",
+      "name": "Paese Cultura",
+      "url": "https://www.paesecultura.it/partecipa-a-paese-cultura/",
+      "kind": "cultural_project",
+      "policy": "invites cultural project proposals through contact forms",
+      "fit": "direct",
+      "route": "official contact page",
+      "status": "PREPARE_PROPOSAL",
+      "conditions": "Check form works and agree credit, editorial approval and permission before sharing. No promise of publication.",
+      "proposal": "Buongiorno, vi scrivo per presentarvi VisioneVideo, un progetto di divulgazione artistica che racconta i dipinti attraverso brevi video e approfondimenti, valorizzando le opere e indicandone autore e fonti. Ho letto il vostro invito a condividere progetti dedicati ai beni culturali. Vi interesserebbe valutare un breve contributo video su un'opera della tradizione pittorica italiana, accompagnato da una scheda con riferimenti museali? Possiamo concordare il tema e le modalità di attribuzione prima di qualsiasi pubblicazione. Grazie per l'attenzione.",
+      "decision": "DRAFT_ONLY"
+    },
+    {
+      "key": "slow-art-day",
+      "name": "Slow Art Day",
+      "url": "https://www.slowartday.com/how-to-submit-a-guest-post/",
+      "kind": "event_network",
+      "policy": "guest contributions are welcomed from event hosts, educators, curators and artists; maximum 400 words",
+      "fit": "conditional",
+      "route": "official host/contact route",
+      "status": "HOLD_HOST_ELIGIBILITY",
+      "conditions": "Ask if online slow-looking event qualifies; no claim to host status. Event April 3, 2027, not immediate growth.",
+      "decision": "HOLD"
+    },
+    {
+      "key": "ahtr",
+      "name": "Art History Teaching Resources",
+      "url": "https://arthistoryteacher.wordpress.com/participate/contribute/",
+      "kind": "educational_resources",
+      "policy": "invites teaching resources from peers; teaching audience",
+      "fit": "conditional",
+      "route": "official contribute page",
+      "status": "HOLD_EDUCATIONAL_REVIEW",
+      "conditions": "Prepare actual reviewed resource for teachers, not promotional post; verify current acceptance.",
+      "decision": "HOLD"
+    },
+    {
+      "key": "dailyart",
+      "name": "DailyArt Magazine",
+      "url": "https://www.dailyartmagazine.com/send-an-article/",
+      "kind": "magazine",
+      "policy": "guest article without AI tools; at least 500 words and 5 images",
+      "fit": "no",
+      "status": "EXCLUDE_AI_ARTICLE_ROUTE",
+      "decision": "EXCLUDE"
+    },
+    {
+      "key": "finestre",
+      "name": "Finestre sull'Arte",
+      "url": "https://www.finestresullarte.info/collaborazioni.php",
+      "kind": "magazine",
+      "policy": "criticism assignments; CV and original sample in specified format, no images",
+      "fit": "no",
+      "status": "EXCLUDE_PROMOTION_ROUTE",
+      "decision": "EXCLUDE"
+    },
+    {
+      "key": "didatticarte",
+      "name": "Didatticarte",
+      "url": "https://www.didatticarte.it/Blog/?page_id=1142",
+      "kind": "blog",
+      "policy": "does not publish guest articles",
+      "fit": "no",
+      "status": "EXCLUDE_GUEST_ARTICLES",
+      "decision": "EXCLUDE"
+    }
+  ],
+  "provider_comparison": [
+    {
+      "actor": "apimy/facebook-groups-search-scraper",
+      "url": "https://apify.com/apimy/facebook-groups-search-scraper",
+      "advertised_min_usd_per_1000": 2,
+      "fields": [
+        "members",
+        "activity",
+        "rules",
+        "created_at"
+      ],
+      "status": "HOLD_BUDGET_AND_ACCESS_UNVERIFIED"
+    },
+    {
+      "actor": "parseforge/facebook-groups-search-scraper",
+      "url": "https://apify.com/parseforge/facebook-groups-search-scraper",
+      "advertised_min_usd_per_1000": 2.54,
+      "fields": [
+        "members",
+        "activity",
+        "rules",
+        "created_at"
+      ],
+      "status": "HOLD_BUDGET_AND_ACCESS_UNVERIFIED"
+    }
+  ],
+  "proposed_pilot": {
+    "keywords": [
+      "storia dell'arte",
+      "art history paintings",
+      "old masters paintings"
+    ],
+    "max_results": 30,
+    "min_members": 1000,
+    "public_only": true,
+    "retain": [
+      "group_id",
+      "url",
+      "name",
+      "members",
+      "posts_last_month",
+      "rules",
+      "created_at",
+      "observed_at"
+    ],
+    "discard": [
+      "admin names",
+      "private contact data",
+      "member lists"
+    ],
+    "status": "NOT_EXECUTED",
+    "requirement": "confirm plan-specific all-in maximum cost within available free credit and no monetary spend before submitting"
+  },
+  "tests": {
+    "passed": 8,
+    "total": 8,
+    "scope": "isolated qualification checks; no live contact or actor run"
+  },
+  "actions_sent": 0
+}
