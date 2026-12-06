@@ -1,0 +1,83 @@
+name: ArtVision | five exact social editorial visual audits
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-owner-five-editorial-frame-audit-20261206.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-owner-five-editorial-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        work: [boecklin, wright, storm, sleeping, pompei]
+    env:
+      WORK: ${{ matrix.work }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect exact opening, progression, ending and continuous decode
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet pillow
+          python3 -u - <<'PY'
+          import hashlib,json,os,subprocess,io,math,re
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageFont,ImageOps,ImageChops,ImageStat
+          from tools.artvision_private_r2_stage_v1 import API,require
+          S={'boecklin':('b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26','b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26',5169480,44),
+          'wright':('bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c','bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c',10678864,53.083333),
+          'storm':('40539763710ee313ae79b476f8e87933d3728cd2599ac69172d53d8eb7f54e71','ae7881101206e91850fa9822a756705f60a4ed92896767735a3c828f0fd9b15e',11559201,54.3),
+          'sleeping':('edf4e1ca8b81b2c9cc2354ed4339cb5f3a0ebcf83ee7cf7fcc2cebd7fa3e3dac','fec34126ed89a581a86e44fafd5442f2fd765629e579ed72c7781e3aa786f8f1',20373328,53.5),
+          'pompei':('c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7','c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7',42928639,106)}
+          k=os.environ['WORK'];orig,h,n,d=S[k]
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip());require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(key,lim):
+              s,b=api.request('objects/'+key,limit=lim);require(s==200 and len(b)<=lim,'PRIVATE_READ_HOLD');return b
+          def put(key,b):
+              s,old=api.request('objects/'+key,limit=len(b)+4096)
+              if s==200:require(old==b,'EXISTING_CONFLICT')
+              else:
+                  require(s==404,'EXISTENCE_UNKNOWN');s,r=api.request('objects/'+key,'PUT',b);require(s==200 and json.loads(r).get('success') is True,'PRIVATE_WRITE_HOLD')
+              require(get(key,len(b))==b,'READBACK_HOLD')
+          prefix='facebook-staging/kits/20261206/owner-five/'+k+'/'+orig+'/'
+          rec=json.loads(get(prefix+'receipt.json',65536))
+          require(rec['review_sha256']==h and rec['review_bytes']==n,'REVIEW_RECEIPT')
+          raw=get('private-studio/v2/templates/reviewownerfive'+k+'vone/video.bin',n);require(len(raw)==n and sha(raw)==h,'MASTER_IDENTITY')
+          root=Path(os.environ['RUNNER_TEMP'])/'editorial-frames';root.mkdir();v=root/'master.mp4';v.write_bytes(raw);del raw
+          # Timestamped true-frame contact sheets, not generative imagery.
+          sets={'opening':[0,.5,1,2,3,5,7,9],'progression':[d*.12,d*.24,d*.36,d*.48,d*.60,d*.72,d*.84,d*.9],'ending':[max(0,d-7),d-5,d-3,d-2,d-1,d-.6,d-.3,d-.1]}
+          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',20)
+          metrics={};sha_sheets={}
+          for label,times in sets.items():
+              sheet=Image.new('RGB',(960,920),(20,20,20));draw=ImageDraw.Draw(sheet);draw.text((12,8),k+' | '+label+' | exact MP4 '+h[:12],font=font,fill='white')
+              previous=None;changes=[];black=[]
+              for i,t in enumerate(times):
+                  cmd=['ffmpeg','-nostdin','-v','error','-ss',f'{t:.3f}','-i',str(v),'-frames:v','1','-vf','scale=216:384:flags=lanczos','-f','image2pipe','-vcodec','png','-']
+                  b=subprocess.check_output(cmd,timeout=60);require(bool(b),'FRAME_MISSING')
+                  im=Image.open(io.BytesIO(b)).convert('RGB');g=im.convert('L')
+                  if previous is not None:changes.append(round(ImageStat.Stat(ImageChops.difference(g,previous)).mean[0],3))
+                  previous=g;black.append(round(sum(g.histogram()[:16])/(g.width*g.height),3))
+                  x=12+(i%4)*237;y=44+(i//4)*435
+                  sheet.paste(im,(x,y));draw.text((x,y+390),f'{t:.2f} s',font=font,fill='white')
+              b=io.BytesIO();sheet.save(b,format='JPEG',quality=86);data=b.getvalue()
+              put(prefix+'editorial-v1/'+label+'.jpg',data);sha_sheets[label]=sha(data)
+              metrics[label]=dict(times=times,mean_adjacent_gray_differences=changes,near_black_pixel_fractions=black)
+          # Full-duration automated motion/black/silence diagnostic, not human real-time review.
+          p=subprocess.run(['ffmpeg','-hide_banner','-nostdin','-i',str(v),'-vf','scale=360:-2,blackdetect=d=0.15:pix_th=0.10,freezedetect=n=-50dB:d=1.5','-af','silencedetect=n=-45dB:d=0.5','-f','null','-'],capture_output=True,text=True,timeout=240)
+          require(p.returncode==0,'CONTINUOUS_DECODE')
+          events=[x.strip() for x in p.stderr.splitlines() if re.search(r'black_start:|freeze_start:|freeze_end:|freeze_duration:|silence_start:|silence_end:',x)]
+          report=dict(work=k,exact_export_sha256=h,private_sheets=sha_sheets,metrics=metrics,diagnostics=events[:100],full_duration_decode=True,full_video_reviewed=False,audio_listened=False,release_eligible=False,meta_writes=0)
+          put(prefix+'editorial-v1/diagnostics.json',json.dumps(report,sort_keys=True).encode())
+          print('EDITORIAL_FRAME_AUDIT '+json.dumps(dict(work=k,export_sha256=h,sheets=3,diagnostic_events=len(events),full_duration_decode=True,release_eligible=False)),flush=True)
+          PY
