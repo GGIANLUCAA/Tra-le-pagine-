@@ -38,3 +38,6 @@ Questa direttiva non garantisce memoria globale, accesso alle credenziali o disp
 
 ## Inventario verificato (06/12/2026)
 Run 47715827844: 33/33 voci rilevate, 59 alias controllati, 6 test offline superati, zero chiamate ai provider. Evidenza: research/agent-reach-pilot/secret-presence-evidence-20261206.json. È una prova di presenza, non validità/quota. Per SerpAPI il nome effettivo è SERPAPI; avviato un test isolato con controllo piano free e riserva, massimo una ricerca pubblica, nessuna ricarica. Non modifica il workflow socialgrowth attivo.
+
+## SerpAPI e prossimo controllo (07/12/2026, Europe/Rome)
+SerpAPI: run 47715926602 PASS, piano gratuito confermato, 5 risultati pertinenti, debito osservato 0 (possibile cache), nessun acquisto. Evidenza: research/agent-reach-pilot/serpapi-free-evidence-20261206.json. Brave Search: HOLD piano/credito non verificati; la documentazione richiede una chiave admin separata per la lettura delle statistiche di consumo (https://api-dashboard.search.brave.com/documentation/guides/admin-api). Non chiamare la ricerca con la sola presenza del token. Verifica dashboard e tetto di spesa prima dell'uso. OpenRouter: controllo GET chiave esistente e catalogo modelli gratuiti; nessuna inferenza né modifica di config. Riferimento: https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key .

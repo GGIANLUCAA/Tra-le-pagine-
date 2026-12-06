@@ -1,0 +1,59 @@
+name: Shared API | OpenRouter free quota read-only check
+on:
+  push:
+    branches: [research/agent-reach-pilot-20261206]
+    paths: ['.github/workflows/shared-openrouter-quota-check.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check existing key and free text models, no inference
+        env:
+          ROUTER_KEY: ${{ secrets.OPENRUTER3 }}
+        run: |
+          python3 -I - <<'PY'
+          import os,json,decimal,http.client,ssl
+          key=os.environ.get("ROUTER_KEY","")
+          result={"provider":"OpenRouter","secret_present":bool(key),"inference_calls":0,"purchases":0,"status":"HOLD"}
+          def get(path,auth=False):
+              c=http.client.HTTPSConnection("openrouter.ai",timeout=25,context=ssl.create_default_context())
+              try:
+                  headers={"Accept":"application/json"}
+                  if auth:headers["Authorization"]="Bearer "+key
+                  c.request("GET",path,headers=headers)
+                  r=c.getresponse()
+                  body=r.read(8_000_001)
+                  return r.status,json.loads(body) if r.status==200 and len(body)<=8_000_000 else {}
+              except Exception:
+                  return None,{}
+              finally:c.close()
+          def zero(x):
+              try:return decimal.Decimal(str(x))==0
+              except (ValueError,TypeError,decimal.InvalidOperation):return False
+          if key:
+              code,d=get("/api/v1/key",True)
+              d=d.get("data",{}) if isinstance(d,dict) else {}
+              q=d.get("free_model_daily_requests",{})
+              q=q if isinstance(q,dict) else {}
+              remaining=q.get("remaining")
+              result.update(auth_http=code,free_tier=d.get("is_free_tier") is True,free_requests_available=type(remaining) is int and remaining>=1)
+              if code==200 and type(remaining) is int and remaining>=1:
+                  code,models=get("/api/v1/models")
+                  eligible=[]
+                  for m in models.get("data",[]) if isinstance(models,dict) else []:
+                      if not isinstance(m,dict):continue
+                      i=m.get("id","")
+                      p=m.get("pricing",{})
+                      a=m.get("architecture",{})
+                      if not isinstance(i,str) or not i.endswith(":free") or not isinstance(p,dict) or not isinstance(a,dict):continue
+                      if "text" not in a.get("output_modalities",[]) or not zero(p.get("prompt")) or not zero(p.get("completion")):continue
+                      if any(not zero(v) for k,v in p.items() if k not in ("discount",)):continue
+                      eligible.append(i)
+                  result.update(catalog_http=code,zero_price_text_models=len(eligible),sample=sorted(eligible)[:12])
+                  result["status"]="PASS_READ_ONLY" if code==200 and eligible else "HOLD_NO_VERIFIED_MODELS"
+              else:result["status"]="HOLD_AUTH_OR_QUOTA"
+          print("OPENROUTER_QUOTA_REPORT="+json.dumps(result,ensure_ascii=True))
+          PY
