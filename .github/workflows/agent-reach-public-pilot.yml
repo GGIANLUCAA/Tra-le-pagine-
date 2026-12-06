@@ -1,0 +1,37 @@
+name: Agent Reach public read-only pilot
+on:
+  push:
+    branches: [research/agent-reach-pilot-20261206]
+    paths:
+      - 'research/agent-reach-pilot/**'
+      - '.github/workflows/agent-reach-public-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-probe:
+    if: github.ref == 'refs/heads/research/agent-reach-pilot-20261206'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned upstream from GitHub, not PyPI namesake
+        run: |
+          python -m venv "$RUNNER_TEMP/reach"
+          "$RUNNER_TEMP/reach/bin/pip" install --disable-pip-version-check "git+https://github.com/Panniantong/Agent-Reach.git@8d9ecc1f5521fe7d223cde782aaa4005695e2671"
+      - name: Probe public channels without accounts or API keys
+        run: |
+          mkdir -p "$RUNNER_TEMP/reach-report" "$RUNNER_TEMP/reach-home"
+          HOME="$RUNNER_TEMP/reach-home" python research/agent-reach-pilot/probe.py "$RUNNER_TEMP/reach/bin/agent-reach" "$RUNNER_TEMP/reach-report/report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-reach-public-report
+          path: ${{ runner.temp }}/reach-report/report.json
+          retention-days: 7
+          if-no-files-found: warn
