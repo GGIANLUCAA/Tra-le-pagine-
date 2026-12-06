@@ -18,6 +18,6 @@ jobs:
           persist-credentials: false
       - name: Verify secret presence and run bounded quota-gated pilot
         env:
-          HASDATA_API_KEY: ${{ secrets.HASDATA_API_KEY }}
-          LURKAPI_API_KEY: ${{ secrets.LURKAPI_API_KEY }}
+          HASDATA_API_KEY: ${{ secrets.APIKEYHASDATA }}
+          LURKAPI_API_KEY: ${{ secrets.LUKYAPI }}
         run: python3 -I research/agent-reach-pilot/provider_probe.py
