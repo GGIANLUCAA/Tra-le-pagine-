@@ -1,0 +1,168 @@
+name: Meta | exact Daumier Eakins Tanner private release kits
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-next-three-exact-kits-20261206.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-reels-v3-owner-page
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - work: daumier
+            run: '46642672002'
+            artifact: ARTVISION_AUDIO_PREPUBLICATION_BATCH_5_PRIVATE_REVIEW
+          - work: eakins
+            run: '46642672002'
+            artifact: ARTVISION_AUDIO_PREPUBLICATION_BATCH_5_PRIVATE_REVIEW
+          - work: tanner
+            run: '45697119772'
+            artifact: ARTVISION_TANNER_MUSEUM_V1_COMPLETE
+    env:
+      WORK: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: ${{ matrix.run }}
+      SOURCE_ARTIFACT: ${{ matrix.artifact }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+      REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+      REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover exact cover and private kit; Meta GET only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p preflight
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 -m pip install --quiet requests pillow
+          python3 - <<'PY'
+          import hashlib,json,os,re,subprocess,zipfile,io
+          from pathlib import Path
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require,Hold
+          from tools.meta_page_auth_v3 import PAGE_ID
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          from tools.meta_reels_run_v3 import load_client
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          w=os.environ['WORK']
+          out=Path('preflight/summary.json')
+          report={'work':w,'new_meta_writes':0,'r2_writes':0,'scheduled':False,'release_ready':False}
+          def save():
+              out.write_text(json.dumps(report,indent=2))
+              print(json.dumps(report),flush=True)
+          def safe(e):
+              return str(e) if isinstance(e,Hold) and re.fullmatch(r'[A-Z0-9_:,]+',str(e)) else type(e).__name__
+          def get(api,key,n):
+              status,data=api.request('objects/'+key,limit=n)
+              require(status==200 and len(data)<=n,'PRIVATE_READ_HTTP_'+str(status))
+              return data
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          try:
+              pins={'daumier':('35d7ec789956cf664b768dcb2f41b8339d1aa9648a55483e4a8c235c5c4f2676',18420050,'4370da4acdb89e9e92b75fd062a47445410455eb16e8a84e1dab57072fb6102f','1929.874'),
+                    'eakins':('4a4a005e24e59ba0208e95b672535ff357c81741609eddfae7323ca64577df1c',15673880,'eb84fadb9c87591a101261d2e8c8b6f65c08e34971d0d8e228e9065bba43e1ea','1927.1984'),
+                    'tanner':('bab1d4671bf764477d40a46fefe856c65fdf6135237091e6eb212c633c2789d2',18733079,'ebfdfe5d664f5219e44540ccede7d6867e2f41f59137488d1eb8c3bd311395e4','tanner-four-smithsonian-works')}
+              h,n,ch,accession=pins[w]
+              q=json.loads(Path('queue/artvision-nine-editorial-release-proposal-20261202.json').read_text())
+              item=next(x for x in q['items'] if x['work']==w)
+              require(item['exact_review_sha256']==h and item['cover_sha256']==ch and item['native_scan_receipt']['object_id']==accession,'PIN_MISMATCH')
+              report.update(export_sha256=h,cover_sha256=ch,editorial_state=item['schedule_state'],owner_listening_record=item['full_listening'])
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              raw=get(api,'facebook-staging/verified/audio-'+w+'/'+h+'.mp4',n)
+              require(len(raw)==n and sha(raw)==h,'MASTER_HASH')
+              p=Path(os.environ['RUNNER_TEMP'])/'reel.mp4';p.write_bytes(raw)
+              del raw
+              report['exact_master_verified']=True;save()
+              tech=analyze_media(p)
+              report['media']={k:tech.get(k) for k in ('full_decode','audio_present','duration','width','height','video_codec','audio_codec','lufs','peak','opening_quiet_seconds','longest_quiet_seconds')}
+              report['audio_gate']=media_audio_gate(tech,'cinema')
+              save()
+              scan=json.loads(get(api,'facebook-staging/receipts/audio-'+w+'-'+h+'/native-private-scan.json',65536))
+              require(scan['phase']=='PRIVATE_SCAN_NO_MATCH' and scan['sha256']==h and scan['bytes']==n and scan['owner_verified'] is True and scan['published_readback'] is False and scan['copyright_complete'] is True and scan['matches_found'] is False,'SCAN_RECEIPT')
+              vid=str(scan['video_id']);require(vid.isdecimal(),'SCAN_ID')
+              report['stored_scan_verified']=True;save()
+              reader=NativeRead.connect();require(PAGE_ID=='1510949542095441','PAGE_MISMATCH')
+              row=reader.get(vid,'id,from,published,status')
+              require(str(row.get('id'))==vid and str((row.get('from') or {}).get('id'))==PAGE_ID and row.get('published') is False,'DRAFT_IDENTITY')
+              info=row.get('copyright_check_information') or {}
+              if isinstance(info.get('status'),dict):info=info['status']
+              native=(row.get('status') or {}).get('copyright_check_status') or {}
+              statuses=[x for x in (info,native) if isinstance(x,dict) and x.get('status') in ('complete','completed') and type(x.get('matches_found')) is bool]
+              report['native_scan_current_no_match']=bool(statuses) and not any(x['matches_found'] for x in statuses)
+              inv=reader.inventory()
+              matches=reader.reconcile({'artist':item['artist'],'title_aliases':[item['title'],accession]},inv)
+              report['native_inventory']={k:{'count':v['count'],'matches':len(v['matching_ids']),'unidentified':len(v['unidentified_ids'])} for k,v in matches.items()}
+              report['scheduled_slots_count']=len(reader.calendar_slots(inv));report['requested_slot_free']=all(abs(x-__import__('datetime').datetime.fromisoformat('2026-12-07T'+{'daumier':'09:00','eakins':'14:00','tanner':'20:30'}[w]+':00+01:00').timestamp())>=3600 for x in reader.calendar_slots(inv));save()
+              ledger=D1Ledger(load_client())
+              locks=ledger.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE_ID,))
+              pending=ledger.client.query("SELECT work,state FROM reels_jobs WHERE page=? AND state NOT IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(PAGE_ID,))
+              report['ledger']={'locks':len(locks),'pending':len(pending)};save()
+          except Exception as e:
+              report['blocking_read']=safe(e);save()
+          try:
+              root=Path(os.environ['RUNNER_TEMP'])/'cover-source';root.mkdir(exist_ok=True)
+              subprocess.run(['gh','run','download',os.environ['SOURCE_RUN'],'--name',os.environ['SOURCE_ARTIFACT'],'--dir',str(root)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=180)
+              matches=[]
+              for x in root.rglob('COVER_9x16.jpg'):
+                  if x.is_file() and sha(x.read_bytes())==pins[w][2]:matches.append(x.read_bytes())
+              for zpath in root.rglob('*.zip'):
+                  with zipfile.ZipFile(zpath) as z:
+                      for member in z.infolist():
+                          if member.filename.rsplit('/',1)[-1]=='COVER_9x16.jpg' and 0<member.file_size<5000000:
+                              data=z.read(member)
+                              if sha(data)==pins[w][2]:matches.append(data)
+              require(bool(matches) and all(x==matches[0] for x in matches),'EXACT_COVER_MISSING')
+              cover=matches[0]
+              im=Image.open(io.BytesIO(cover));require(im.size==(1080,1920),'COVER_DIMENSIONS');im.verify()
+              report['cover_dimensions']=[1080,1920];report['exact_cover_verified']=True
+              require(report.get('exact_master_verified') is True and report.get('stored_scan_verified') is True,'MASTER_SCAN_NOT_VERIFIED')
+              # Archive exact recovered cover and credited caption privately, never upload to Meta.
+              caption=item['caption']
+              old='Musica: '+item['music']['title']+' — Alexander Nakarada (https://creatorchords.com). Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/.'
+              require(old in caption,'CREDIT_SOURCE_MISMATCH')
+              caption=caption.replace(old,'Music: '+item['music']['title']+' by Alexander Nakarada\\nhttps://creatorchords.com\\nLicensed under Creative Commons Attribution 4.0 International (CC BY 4.0)\\nhttps://creativecommons.org/licenses/by/4.0')
+              # All changes limited to source attribution; original narrative retained.
+              prefix='facebook-staging/kits/20261206/next-three/'+w+'/'+h+'/'
+              def exact_put(key,data):
+                  st,old=api.request('objects/'+key,limit=len(data)+4096)
+                  if st==200:require(old==data,'EXISTING_KIT_CONFLICT')
+                  else:
+                      require(st==404,'EXISTENCE_UNKNOWN')
+                      st,ack=api.request('objects/'+key,'PUT',data)
+                      require(st==200 and json.loads(ack).get('success') is True,'KIT_WRITE_HOLD');report['r2_writes']+=1
+                  require(get(api,key,len(data))==data,'KIT_READBACK')
+              exact_put(prefix+'cover.jpg',cover)
+              exact_put(prefix+'caption.txt',caption.encode())
+              report['private_kit_verified']=True;report['caption_sha256']=sha(caption.encode())
+              Path('preflight/cover.jpg').write_bytes(cover)
+          except Exception as e:
+              report['cover_blocker']=safe(e)
+          report['release_ready']=False
+          report['remaining_release_gate']='EXACT_OWNER_RELEASE_AUTHORIZATION_AND_EDITORIAL_HOLD_REVIEW_REQUIRED'
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NEXT_THREE_EXACT_KIT_${{ matrix.work }}
+          path: preflight/
+          retention-days: 14
+          if-no-files-found: error
