@@ -1,0 +1,553 @@
+{
+  "schema": "socialgrowth-momentum-replay-v1",
+  "date": "2026-12-06",
+  "status": "HISTORICAL_CROSS_PROVIDER_SCREEN_ONLY",
+  "source": {
+    "path": "research/visionevideo-bright-data-cohort-01-20261201.json",
+    "sha": "652a3ba08034863456a920ac89499f519cec0239",
+    "earlier_observations": "Apify historical logs Nov27–29; exact observation time not established for each joined row",
+    "later": "Bright Data Dec1"
+  },
+  "method": "Use canonical IDs and unique agreed previous count; missing/discordant prior observations excluded. No daily velocity unless timestamps and definitions verified. Counts rounded, source differences possible.",
+  "sample": {
+    "matched": 37,
+    "excluded": 13,
+    "increased": 10,
+    "unchanged": 27,
+    "decreased": 0,
+    "net_difference": 136102,
+    "top1_fraction": 0.7347430603517949
+  },
+  "groups": {
+    "Hidden ART Explained": {
+      "n": 10,
+      "up": 0,
+      "flat": 10,
+      "down": 0,
+      "delta": 0
+    },
+    "Más Allá del Lienzo": {
+      "n": 4,
+      "up": 4,
+      "flat": 0,
+      "down": 0,
+      "delta": 3100
+    },
+    "Stories Through Paintings": {
+      "n": 9,
+      "up": 1,
+      "flat": 8,
+      "down": 0,
+      "delta": 2
+    },
+    "Art Explained Arabic": {
+      "n": 10,
+      "up": 2,
+      "flat": 8,
+      "down": 0,
+      "delta": 27000
+    },
+    "Art Beyond Time": {
+      "n": 4,
+      "up": 3,
+      "flat": 1,
+      "down": 0,
+      "delta": 106000
+    }
+  },
+  "rows": [
+    {
+      "page": "Art Beyond Time",
+      "id": "2620158768433604",
+      "before": 873000,
+      "after": 973000,
+      "delta": 100000,
+      "published": "2026-11-13T18:35:05.000Z",
+      "observed": "2026-12-01T04:32:55.555930+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "1745879793167137",
+      "before": 80000,
+      "after": 99000,
+      "delta": 19000,
+      "published": "2026-10-18T23:02:00.000Z",
+      "observed": "2026-12-01T04:32:55.555550+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "952855363913265",
+      "before": 255000,
+      "after": 263000,
+      "delta": 8000,
+      "published": "2026-09-23T11:07:51.000Z",
+      "observed": "2026-12-01T04:32:55.555752+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Beyond Time",
+      "id": "4139706886335893",
+      "before": 70000,
+      "after": 74000,
+      "delta": 4000,
+      "published": "2026-11-24T06:26:30.000Z",
+      "observed": "2026-12-01T04:32:55.555999+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Más Allá del Lienzo",
+      "id": "1391669486191439",
+      "before": 109000,
+      "after": 111000,
+      "delta": 2000,
+      "published": "2026-11-24T18:23:10.000Z",
+      "observed": "2026-12-01T04:32:55.555080+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-discovery-av-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Beyond Time",
+      "id": "4137133186424175",
+      "before": 15000,
+      "after": 17000,
+      "delta": 2000,
+      "published": "2026-11-22T17:50:51.000Z",
+      "observed": "2026-12-01T04:32:55.556067+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Más Allá del Lienzo",
+      "id": "1084424054644021",
+      "before": 1600,
+      "after": 2000,
+      "delta": 400,
+      "published": "2026-11-25T08:51:22.000Z",
+      "observed": "2026-12-01T04:32:55.555049+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-discovery-av-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Más Allá del Lienzo",
+      "id": "1561317462685865",
+      "before": 2800,
+      "after": 3200,
+      "delta": 400,
+      "published": "2026-11-24T08:37:02.000Z",
+      "observed": "2026-12-01T04:32:55.555148+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-discovery-av-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Más Allá del Lienzo",
+      "id": "2361349008021357",
+      "before": 2100,
+      "after": 2400,
+      "delta": 300,
+      "published": "2026-11-24T12:32:22.000Z",
+      "observed": "2026-12-01T04:32:55.555117+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-discovery-av-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "1469989295107402",
+      "before": 468,
+      "after": 470,
+      "delta": 2,
+      "published": "2026-11-23T17:14:11.000Z",
+      "observed": "2026-12-01T04:32:55.555332+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "974723058609258",
+      "before": 189,
+      "after": 189,
+      "delta": 0,
+      "published": "2026-05-27T09:24:32.000Z",
+      "observed": "2026-12-01T04:32:55.554138+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "817792238029748",
+      "before": 35,
+      "after": 35,
+      "delta": 0,
+      "published": "2026-03-30T23:13:16.000Z",
+      "observed": "2026-12-01T04:32:55.554521+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "2171795750241088",
+      "before": 19,
+      "after": 19,
+      "delta": 0,
+      "published": "2026-03-30T21:12:14.000Z",
+      "observed": "2026-12-01T04:32:55.554589+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "1686398522548954",
+      "before": 33,
+      "after": 33,
+      "delta": 0,
+      "published": "2026-03-30T19:11:33.000Z",
+      "observed": "2026-12-01T04:32:55.554642+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "1375766374565749",
+      "before": 216,
+      "after": 216,
+      "delta": 0,
+      "published": "2026-03-30T17:10:13.000Z",
+      "observed": "2026-12-01T04:32:55.554682+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "1419822196497334",
+      "before": 305,
+      "after": 305,
+      "delta": 0,
+      "published": "2026-03-30T15:07:47.000Z",
+      "observed": "2026-12-01T04:32:55.554719+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "1103779851933348",
+      "before": 259,
+      "after": 259,
+      "delta": 0,
+      "published": "2026-03-30T13:04:50.000Z",
+      "observed": "2026-12-01T04:32:55.554752+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "26495607226738614",
+      "before": 264,
+      "after": 264,
+      "delta": 0,
+      "published": "2026-03-30T11:03:25.000Z",
+      "observed": "2026-12-01T04:32:55.554784+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "1628332074885699",
+      "before": 68,
+      "after": 68,
+      "delta": 0,
+      "published": "2026-03-30T09:02:10.000Z",
+      "observed": "2026-12-01T04:32:55.554816+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Hidden ART Explained",
+      "id": "1459789442213527",
+      "before": 203,
+      "after": 203,
+      "delta": 0,
+      "published": "2026-03-30T08:01:50.000Z",
+      "observed": "2026-12-01T04:32:55.554849+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "1161242079683487",
+      "before": 0,
+      "after": 0,
+      "delta": 0,
+      "published": "2026-11-24T12:12:50.000Z",
+      "observed": "2026-12-01T04:32:55.555265+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "1767103848464855",
+      "before": 1,
+      "after": 1,
+      "delta": 0,
+      "published": "2026-11-24T02:46:35.000Z",
+      "observed": "2026-12-01T04:32:55.555296+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "1661937642134970",
+      "before": 1,
+      "after": 1,
+      "delta": 0,
+      "published": "2026-11-23T11:17:41.000Z",
+      "observed": "2026-12-01T04:32:55.555363+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "1068579639586847",
+      "before": 1000,
+      "after": 1000,
+      "delta": 0,
+      "published": "2026-11-22T17:44:53.000Z",
+      "observed": "2026-12-01T04:32:55.555394+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "1498369098873145",
+      "before": 2,
+      "after": 2,
+      "delta": 0,
+      "published": "2026-11-22T01:01:36.000Z",
+      "observed": "2026-12-01T04:32:55.555424+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "1702891591498930",
+      "before": 1,
+      "after": 1,
+      "delta": 0,
+      "published": "2026-11-21T16:59:32.000Z",
+      "observed": "2026-12-01T04:32:55.555456+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "1689231325881604",
+      "before": 29,
+      "after": 29,
+      "delta": 0,
+      "published": "2026-11-21T09:46:09.000Z",
+      "observed": "2026-12-01T04:32:55.555487+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Stories Through Paintings",
+      "id": "2019397822087632",
+      "before": 28,
+      "after": 28,
+      "delta": 0,
+      "published": "2026-11-21T00:34:15.000Z",
+      "observed": "2026-12-01T04:32:55.555518+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "947915957905038",
+      "before": 660000,
+      "after": 660000,
+      "delta": 0,
+      "published": "2026-10-06T13:54:15.000Z",
+      "observed": "2026-12-01T04:32:55.555583+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "1648885943612842",
+      "before": 827000,
+      "after": 827000,
+      "delta": 0,
+      "published": "2026-10-02T08:47:28.000Z",
+      "observed": "2026-12-01T04:32:55.555645+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "28410175068641962",
+      "before": 415000,
+      "after": 415000,
+      "delta": 0,
+      "published": "2026-09-28T15:57:44.000Z",
+      "observed": "2026-12-01T04:32:55.555684+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "1389596093242255",
+      "before": 403000,
+      "after": 403000,
+      "delta": 0,
+      "published": "2026-09-26T15:31:26.000Z",
+      "observed": "2026-12-01T04:32:55.555718+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "1082760547729802",
+      "before": 60000,
+      "after": 60000,
+      "delta": 0,
+      "published": "2026-09-21T01:00:07.000Z",
+      "observed": "2026-12-01T04:32:55.555785+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "1321777233211975",
+      "before": 21000,
+      "after": 21000,
+      "delta": 0,
+      "published": "2026-09-18T20:03:31.000Z",
+      "observed": "2026-12-01T04:32:55.555824+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "1957878381834971",
+      "before": 1000000,
+      "after": 1000000,
+      "delta": 0,
+      "published": "2026-09-17T16:26:38.000Z",
+      "observed": "2026-12-01T04:32:55.555858+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-discovery-av-recovery-20261130.json",
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Explained Arabic",
+      "id": "2091761758099791",
+      "before": 52000,
+      "after": 52000,
+      "delta": 0,
+      "published": "2026-09-16T21:06:16.000Z",
+      "observed": "2026-12-01T04:32:55.555894+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json",
+        "research/visionevideo-apify-music-young-creators-recovery-20261130.json"
+      ]
+    },
+    {
+      "page": "Art Beyond Time",
+      "id": "4530535800545205",
+      "before": 85000,
+      "after": 85000,
+      "delta": 0,
+      "published": "2026-11-21T12:17:49.000Z",
+      "observed": "2026-12-01T04:32:55.556226+00:00",
+      "prior_sources": [
+        "research/visionevideo-apify-log-recovery-20261130.json"
+      ]
+    }
+  ],
+  "upstream_methods": [
+    {
+      "repo": "TheMattBerman/winning-creative-tracker",
+      "source": "README.md",
+      "use": "Angle x format clustering, observed footage gate, independent creator evidence; do not infer actual growth velocity from its Emerging tier, which is not time-series forecast."
+    },
+    {
+      "repo": "IAMYanele/jacky-viral-playbook",
+      "source": "README.md",
+      "use": "Within-account median winner/flop comparison and spoken-hook versus caption distinction; Instagram marketing niche is not Facebook art evidence."
+    },
+    {
+      "repo": "social-media-skills/skills",
+      "source": "skills/experimentation-and-ab-testing/SKILL.md",
+      "sha": "ad25b9a3c4f3946b74f449e6595ee2650599a307",
+      "use": "One variable, predefined KPI, repeated matched comparisons; project stricter sample gates prevail."
+    }
+  ],
+  "actions": {
+    "existing_assets_only": true,
+    "proposed": "Rank existing unpublished approved releases by documented comparable angle and format after actual video QA and full archive dedup. Use current public Reel links for review; no render or repost. Proposed caption framing test on distinct existing releases only, subject to owner approval and rights; no bulk outreach.",
+    "first_metric": "nonfollower views at 24/72/168 h (not unique reach)",
+    "second": "native attributed follows per 1000 plays when observed",
+    "minimum": "5 per arm, 100 plays each, 30 new compliant overall; exploratory until then",
+    "do_not": "Do not infer algorithm boost, bots, paid origin or causal pattern from cross-provider deltas; no automatic rule changes."
+  },
+  "guards": {
+    "private_metrics_committed": false,
+    "new_paid_calls": 0,
+    "production_changed": false,
+    "published": 0
+  }
+}
