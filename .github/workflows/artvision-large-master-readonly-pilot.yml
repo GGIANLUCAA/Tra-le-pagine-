@@ -1,0 +1,77 @@
+name: ArtVision large master read-only pilot
+on:
+  push:
+    branches: [artvision/photo-large-master-streaming-20261205]
+    paths:
+      - '.github/workflows/artvision-large-master-readonly-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-large-master-readonly-pilot
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/artvision/photo-large-master-streaming-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check 'opencv-python-headless==4.11.0.86' 'numpy==2.2.6' 'Pillow==11.3.0'
+      - name: Verify native master read-only, no R2 writes
+        run: |
+          python - <<'PY'
+          import hashlib, time, tempfile, urllib.request
+          from pathlib import Path
+          from tools import artvision_photo_extract_private_v1 as m
+          key="COLE_MANHOOD_CRITICO_V380_CM_FULLHD.mp4"
+          expected_size=142288257
+          assert expected_size>m.MAX
+          if not m.TOKEN: raise RuntimeError("existing token unavailable")
+          def fingerprint():
+              rows=m.list_prefix(m.VIDEO,key)
+              x=next((x for x in rows if x["key"]==key),None)
+              if not x or x["size"]!=expected_size or not x.get("etag"):
+                  raise RuntimeError("source metadata mismatch")
+              return (x["size"],x["etag"])
+          before=fingerprint()
+          # Independent bounded streaming read: transport reference only,
+          # not proof of original authorship or publication rights.
+          request=urllib.request.Request(m.ROOT+m.VIDEO+"/"+m.keypath(key),
+              headers={"Authorization":"Bearer "+m.TOKEN,"User-Agent":"ArtVision-ReadOnly-Pilot/1.0"})
+          sha=hashlib.sha256()
+          count=0
+          deadline=time.monotonic()+150
+          with urllib.request.build_opener(m.NoRedirect()).open(request,timeout=25) as f:
+              if f.status!=200: raise RuntimeError("unexpected HTTP status")
+              while True:
+                  if time.monotonic()>deadline: raise TimeoutError("reference transfer deadline")
+                  b=f.read(1024*1024)
+                  if not b: break
+                  count+=len(b)
+                  if count>expected_size: raise RuntimeError("reference exceeds expected size")
+                  sha.update(b)
+          if count!=expected_size or fingerprint()!=before: raise RuntimeError("reference source changed or incomplete")
+          reference=sha.hexdigest()
+          with tempfile.TemporaryDirectory() as td:
+              path=Path(td)/"input.mp4"
+              start=time.monotonic()
+              actual=m.download_verified_master({"bucket":m.VIDEO,"key":key,"bytes":expected_size,"sha256":reference},path)
+              if actual!=reference or path.stat().st_size!=expected_size or fingerprint()!=before:
+                  raise RuntimeError("pilot verification failed")
+              cap=m.cv2.VideoCapture(str(path))
+              try:
+                  if not cap.isOpened(): raise RuntimeError("cannot decode verified master")
+                  frame=m.get_frame(cap,5)
+                  if frame is None: raise RuntimeError("cannot decode sample at 5s")
+                  print(f"PILOT_DECODE_OK width={frame.shape[1]} height={frame.shape[0]}")
+              finally:
+                  cap.release()
+              print(f"PILOT_STREAM_OK bytes={expected_size} sha256={reference} seconds={time.monotonic()-start:.1f}")
+          print("READ_ONLY_PILOT_COMPLETE no R2 writes; rights and editorial QA not tested")
+          PY
