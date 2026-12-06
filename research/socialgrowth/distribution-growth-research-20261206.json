@@ -1,0 +1,118 @@
+{
+  "schema": "socialgrowth-distribution-research-v1",
+  "date": "2026-12-06",
+  "status": "RESEARCH_ONLY_NO_ACTIVATION",
+  "source": {
+    "path": "research/visionevideo-bright-data-cohort-01-20261201.json",
+    "sha": "652a3ba08034863456a920ac89499f519cec0239"
+  },
+  "historical_comparison": [
+    {
+      "page": "Más Allá del Lienzo",
+      "profile_id": "61591640980450",
+      "baseline_followers": 71682,
+      "latest_followers": 74000,
+      "indicative_change": 2318,
+      "indicative_pct": 3.233726737535214,
+      "confidence": "CROSS_PROVIDER_INDICATIVE_ONLY"
+    },
+    {
+      "page": "Art Beyond Time",
+      "profile_id": "61596135027215",
+      "baseline_followers": 3293,
+      "latest_followers": 4300,
+      "indicative_change": 1007,
+      "indicative_pct": 30.580018220467654,
+      "confidence": "CROSS_PROVIDER_INDICATIVE_ONLY"
+    },
+    {
+      "page": "Art Explained Arabic",
+      "profile_id": "61591033370091",
+      "baseline_followers": 197918,
+      "latest_followers": 197000,
+      "indicative_change": -918,
+      "indicative_pct": -0.46382845420830376,
+      "confidence": "CROSS_PROVIDER_INDICATIVE_ONLY"
+    },
+    {
+      "page": "Stories Through Paintings",
+      "profile_id": "61596765470715",
+      "baseline_followers": 9,
+      "latest_followers": 10,
+      "indicative_change": 1,
+      "indicative_pct": 11.111111111111116,
+      "confidence": "CROSS_PROVIDER_INDICATIVE_ONLY"
+    },
+    {
+      "page": "Hidden ART Explained",
+      "profile_id": "61579500955019",
+      "baseline_followers": 18,
+      "latest_followers": 18,
+      "indicative_change": 0,
+      "indicative_pct": 0,
+      "confidence": "CROSS_PROVIDER_INDICATIVE_ONLY"
+    }
+  ],
+  "limitations": [
+    "Different providers; rounded counts; not confirmed organic growth; no current public count verified on Dec 6.",
+    "Do not infer traffic purchases, ad spend, or causes from public view and follower counts.",
+    "No private owner metrics written to public repository."
+  ],
+  "official_references": [
+    "https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/",
+    "https://about.fb.com/news/2023/06/helping-creators-get-discovered-and-earn-money-on-facebook/",
+    "https://about.fb.com/news/2023/11/helping-creators-test-content-and-earn-rewards/",
+    "https://about.fb.com/news/2026/06/creator-assistant-more-languages-for-ai-translations-on-facebook/",
+    "https://about.fb.com/news/2025/04/cracking-down-spammy-content-facebook/"
+  ],
+  "provider_candidates": [
+    {
+      "name": "Fanpage Karma",
+      "url": "https://app.fanpagekarma.com/api-docs/v2",
+      "status": "DOCUMENTATION_ONLY_COST_AND_ACCESS_UNVERIFIED"
+    },
+    {
+      "name": "Metricool",
+      "url": "https://help.metricool.com/facebook-metrics-8gdta",
+      "status": "DOCUMENTATION_ONLY_NOT_CONNECTED",
+      "limit": "competitor growth includes posts not reels in documented graph"
+    },
+    {
+      "name": "Bright Data/Apify",
+      "status": "REUSE_ARCHIVES_ONLY_UNTIL_ZERO_COST_CONFIRMED"
+    }
+  ],
+  "research_tracks": [
+    {
+      "id": "fast_growth_cohort",
+      "goal": "20 young comparable pages, plus 10 stable controls; page ID, source, observation timestamp, count precision, actual creation date if available, followers and change; same provider longitudinal snapshots at 7 and 30 days",
+      "priority": 1
+    },
+    {
+      "id": "distribution",
+      "goal": "Own eligible recommendations, public audience, nonfollower reach, traffic source where exposed, organic/paid split, follow attribution by reel and page visits; private storage only",
+      "priority": 1
+    },
+    {
+      "id": "community",
+      "goal": "Identify relevant public art groups and publishing rules; examine legitimate collaborations, native invitations, feed/photo posts and referrals; no unsolicited mass messaging or automated engagement",
+      "priority": 2
+    },
+    {
+      "id": "conversion",
+      "goal": "Compare attributed new follows per 1000 comparable views and page visit to follow conversion where definitions permit; zero vs missing explicit",
+      "priority": 1
+    },
+    {
+      "id": "experiments",
+      "goal": "One distribution hypothesis at a time; tag channel, same format/age, compare 24/72/168h; no automated rules, no publishing without explicit owner approval",
+      "priority": 2
+    }
+  ],
+  "guardrails": {
+    "new_paid_calls": false,
+    "new_cron": false,
+    "publication": false,
+    "legacy_excluded_from_learning": true
+  }
+}
