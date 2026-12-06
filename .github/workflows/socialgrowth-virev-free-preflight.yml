@@ -1,0 +1,45 @@
+name: SocialGrowth | Virev free authentication preflight
+on:
+  push:
+    branches: ['research/socialgrowth-20261206']
+    paths: ['.github/workflows/socialgrowth-virev-free-preflight.yml']
+permissions: {}
+jobs:
+  preflight:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      VIREV_API_KEY: ${{ secrets.VIREV_API_KEY }}
+      VIREV_API_TOKEN: ${{ secrets.VIREV_API_TOKEN }}
+    steps:
+      - name: Check only documented unbilled endpoint
+        run: |
+          python3 - <<'PY'
+          import os,json,decimal,urllib.request,urllib.error
+          key=os.environ.get('VIREV_API_KEY') or os.environ.get('VIREV_API_TOKEN')
+          if not key:
+              raise SystemExit('HOLD_SECRET_MISSING')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          req=urllib.request.Request('https://api.virev.ai/v1/search/languages',headers={'Authorization':'Bearer '+key,'Accept':'application/json'})
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=25) as r:
+                  d=json.loads(r.read(1000000))
+              meta=d.get('meta',{})
+              def money(v):
+                  return decimal.Decimal(str(v).replace('$','').strip())
+              if money(meta.get('cost'))!=0:
+                  raise SystemExit('HOLD_COST_NOT_ZERO')
+              balance=money(meta.get('balance'))
+              if not balance.is_finite() or balance<0: raise ValueError()
+              print('VIREV_AUTH=PASS FREE_PROBE_COST=ZERO')
+              print('BALANCE_COVERS_2_CALL_PILOT='+str(balance>=decimal.Decimal('0.001')).upper())
+              print('BALANCE_COVERS_ESTIMATED_50_PAGE_PILOT='+str(balance>=decimal.Decimal('0.275')).upper())
+              print('PROMOTIONAL_VS_PAID_BALANCE=UNVERIFIED')
+              print('EXTRACTION_CALLS=0')
+          except urllib.error.HTTPError as e:
+              raise SystemExit('VIREV_HTTP_'+str(e.code))
+          except (ValueError,TypeError,KeyError,decimal.InvalidOperation,urllib.error.URLError):
+              raise SystemExit('HOLD_INVALID_OR_UNAVAILABLE_RESPONSE')
+          PY
