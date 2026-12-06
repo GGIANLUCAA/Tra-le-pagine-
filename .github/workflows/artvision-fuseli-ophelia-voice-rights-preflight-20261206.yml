@@ -1,0 +1,47 @@
+name: ArtVision | verify licensed narrator alternative, no generation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-fuseli-ophelia-voice-rights-preflight-20261206.yml']
+permissions:
+  contents: read
+jobs:
+  read-only:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      OWNER_MARCO_VOICE_ID: ${{ vars.OWNER_MARCO_VOICE_ID || secrets.OWNER_MARCO_VOICE_ID }}
+    steps:
+      - name: Verify existing plan, included quota, selected voice and supported models without POST
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,time
+          key=os.environ.get('ELEVENLABS_API_KEY','').strip()
+          vid=os.environ.get('OWNER_MARCO_VOICE_ID','').strip()
+          out=dict(provider='ElevenLabs',scope='Fuseli and Ophelia alternative narration preflight, not generation or approval',new_voice_posts=0,meta_writes=0,topups=0,release_eligible=False)
+          def get(path):
+              req=urllib.request.Request('https://api.elevenlabs.io/v1/'+path,headers={'xi-api-key':key,'Accept':'application/json'},method='GET')
+              try:
+                  with urllib.request.urlopen(req,timeout=25) as r:return r.status,json.load(r)
+              except urllib.error.HTTPError as e:return e.code,{}
+          if not key:
+              out['blocker']='NO_EXISTING_KEY'
+          else:
+              status,s=get('user/subscription');out['subscription_http']=status
+              if status==200:
+                  tier=str(s.get('tier','')).lower()
+                  remaining=int(s.get('character_limit',0))-int(s.get('character_count',0))
+                  out.update(paid_tier_verified=tier in ('starter','creator','pro','scale','business','enterprise'),included_quota_sufficient_for_two_short_scripts=remaining>=7500,overage_enabled=bool(s.get('can_use_instant_voice_cloning') and s.get('can_use_delayed_payment')))
+              status,models=get('models');out['models_http']=status
+              out['multilingual_tts_supported']=status==200 and any(x.get('model_id') in ('eleven_multilingual_v2','eleven_v3','eleven_v4') and x.get('can_do_text_to_speech') for x in models)
+              if vid=='tkjyl8Joo8r3RALgNJDV':
+                  status,v=get('voices/'+vid);out['voice_metadata_http']=status
+                  if status==200:
+                      sh=v.get('sharing') or {}
+                      disabled=v.get('disable_at_unix')
+                      out.update(selected_voice_matches=v.get('voice_id')==vid,category=str(v.get('category','unknown')),voice_not_disabled=not disabled or float(disabled)>time.time(),sharing_status=str(sh.get('status','unknown')),sharing_enabled=sh.get('status')=='enabled')
+              else:out['voice_metadata_http']='CONFIGURED_VOICE_ID_NOT_CONFIRMED'
+          print('NARRATOR_PREFLIGHT '+json.dumps(out,sort_keys=True),flush=True)
+          PY
