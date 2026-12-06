@@ -1,0 +1,203 @@
+name: ArtVision | clean narration exact-picture final private masters
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-fuseli-ophelia-clean-social-masters-20261206.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artvision-fuseli-ophelia-clean-social
+  cancel-in-progress: false
+jobs:
+  mix:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        work: [fuseli-nightmare, millais-ophelia]
+    env:
+      WORK: ${{ matrix.work }}
+      GH_TOKEN: ${{ github.token }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+      OMP_NUM_THREADS: '2'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Recover already archived music
+        run: |
+          set -euo pipefail
+          gh run download 46087016150 --name visionvideo-audio-review-originals-and-report --dir "$RUNNER_TEMP/music-archive"
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python -m pip install --quiet numpy faster-whisper==1.1.1 pillow
+      - name: Align clean voice and mix only newly licensed audio, with exact video packets
+        run: |
+          python -u - <<'PY'
+          import os,json,hashlib,subprocess,re,math,unicodedata,difflib
+          from pathlib import Path
+          import numpy as np
+          from faster_whisper import WhisperModel
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_captions_v3 import parse,LOCALES
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import media_audio_gate
+          specs={
+           'fuseli-nightmare':dict(h='191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2',n=10164829,ms=86000,v='788255c69ca607d0b43f829a3786d051ed1a959e5a90bc50529d1189d06a47af',vn=1126025,track=1,music='fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da',title='The Long Dark',previous='social-review-v1/bf98f06bba19a9daeff5ab084ada15db4d9eaefa216bfd9873f3adbc282433d2/',cues=21,tempo=.88),
+           'millais-ophelia':dict(h='5551de1442f22e4f8e33cfcab44563957f21d32aa7ddef5d76a2e45549786442',n=43639660,ms=69050,v='9377bc227094a96ba033c4a8011e092c2a8bdfca6fe95e42e43242cf2da83fcd',vn=990188,track=26,music='d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1',title='A Kind Of Hope',previous='social-review-v2/7720fcdb9de104046e6cb43e7581c0de34226005c80500c4894a27c304d7a5d7/',cues=19,tempo=.92)}
+          work=os.environ['WORK'];s=specs[work];h=s['h'];d=s['ms']/1000
+          report=dict(work=work,master_sha256=h,stage='PRECHECK',tts_calls=0,meta_writes=0,release_eligible=False,scheduled=False)
+          def log():print('CLEAN_SOCIAL '+json.dumps(report,ensure_ascii=False),flush=True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def get(api,k,n):
+              st,b=api.request('objects/'+k,limit=n);require(st==200 and len(b)<=n,'PRIVATE_READ_HOLD');return b
+          def put(api,k,b):
+              st,old=api.request('objects/'+k,limit=len(b)+4096)
+              if st==200:require(old==b,'EXISTING_REVIEW_CONFLICT')
+              else:
+                  require(st==404,'EXISTENCE_UNKNOWN');st,ack=api.request('objects/'+k,'PUT',b)
+                  require(st==200 and json.loads(ack).get('success') is True,'PRIVATE_WRITE_HOLD')
+              require(get(api,k,len(b))==b,'PRIVATE_READBACK_HOLD')
+          def js(x):return json.dumps(x,sort_keys=True,ensure_ascii=False).encode()
+          def run(args,t=120):subprocess.run(args,check=True,timeout=t,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          def stream_hash(p):return subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-'],timeout=120).decode().strip()
+          def loud(p):
+              x=subprocess.run(['ffmpeg','-hide_banner','-nostdin','-i',str(p),'-vn','-af','loudnorm=I=-16:TP=-2.5:LRA=11:print_format=json','-f','null','-'],capture_output=True,text=True,timeout=120,check=True)
+              m=re.findall(r'\{[^{}]*"input_i"[^{}]*\}',x.stderr,re.S);require(bool(m),'LOUDNESS_MEASURE')
+              j=json.loads(m[-1]);require(all(math.isfinite(float(j[k])) for k in ('input_i','input_tp','input_lra','input_thresh','target_offset')),'LOUDNESS_NONFINITE');return j
+          def norm(s):return re.findall(r'\w+',unicodedata.normalize('NFKC',s).casefold())
+          def canon(s):return ''.join(c for c in unicodedata.normalize('NFKC',s).casefold() if c.isalnum())
+          try:
+              api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip());require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              root=Path(os.environ['RUNNER_TEMP'])/'clean-mix';root.mkdir()
+              prefix='facebook-staging/recovery/20261206/'+work+'/'+h+'/'
+              master=root/'master.mp4';b=get(api,'facebook-staging/verified/'+work+'/'+h+'.mp4',s['n']);require(len(b)==s['n'] and sha(b)==h,'MASTER_IDENTITY');master.write_bytes(b);del b
+              voice=root/'voice.mp3';base=prefix+'clean-narration-marco-v1/'
+              b=get(api,base+'voice-'+s['v']+'.mp3',s['vn']);require(len(b)==s['vn'] and sha(b)==s['v'],'VOICE_IDENTITY');voice.write_bytes(b);del b
+              rec=json.loads(get(api,base+'RECEIPT.json',65536));al=json.loads(get(api,base+'alignment.json',300000))
+              require(rec['voice_sha256']==s['v'] and rec['master_sha256']==h and rec['stage']=='CLEAN_VOICE_AND_TIMING_VERIFIED' and rec['tts_http']==200 and rec['exact_voice_verified'] and rec['billing_cap_explicitly_zero'] and rec['tts_attempts']==1 and rec['topups']==0 and al['voice_sha256']==s['v'] and al['master_sha256']==h,'VOICE_RECEIPT')
+              caproot=prefix+'captions-draft-v1/';caps=json.loads(get(api,caproot+'subtitles-manifest.json',65536))
+              require(caps['master_sha256']==h and caps['runtime_ms']==s['ms'] and set(caps['subtitle_sha256'])==set(LOCALES),'CAPTIONS_SOURCE')
+              tracks={};timings=None
+              for loc in LOCALES:
+                  b=get(api,caproot+'subtitles/reel.'+loc+'.srt',200000)
+                  require(sha(b)==caps['subtitle_sha256'][loc],'CAPTION_HASH')
+                  ts=parse(b,s['ms']);require(len(ts)==s['cues'] and (timings is None or timings==ts),'CAPTION_SYNC')
+                  timings=ts;tracks[loc]=b
+              textcues=[' '.join(b.splitlines()[2:]) for b in re.split(r'\n\s*\n',tracks['it_IT'].decode('utf-8-sig').strip())]
+              cues=al['cues'];require(len(cues)==len(timings) and all(canon(x['text'])==canon(t) and (x['source_start_ms'],x['source_end_ms'])==z for x,t,z in zip(cues,textcues,timings)),'ALIGNED_CUE_IDENTITY')
+              # No mixed master audio is mapped or used. Decode only the new standalone voice.
+              sr=48000
+              raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(voice),'-ac','1','-ar',str(sr),'-f','f32le','-'],timeout=60)
+              original=np.frombuffer(raw,dtype=np.float32);require(len(original)>int(cues[-1]['voice_end']*sr),'VOICE_DECODE_DURATION')
+              out=np.zeros(round(d*sr),dtype=np.float32);placements=[]
+              # Cut only at the midpoint of provider-declared silence between phrases.
+              # Preserve the words; bounded pitch-preserving tempo with rest pauses.
+              for i,c in enumerate(cues):
+                  a,b=timings[i];vs=float(c['voice_start']);ve=float(c['voice_end'])
+                  prev=float(cues[i-1]['voice_end']) if i else 0
+                  nxt=float(cues[i+1]['voice_start']) if i+1<len(cues) else len(original)/sr
+                  left=max(0,vs-min(.035,max(0,vs-prev)/2))
+                  right=min(len(original)/sr,ve+min(.045,max(0,nxt-ve)/2))
+                  segment=original[round(left*sr):round(right*sr)].copy()
+                  require(len(segment)>0,'VOICE_SEGMENT_EMPTY')
+                  slot=(b-a)/1000
+                  rate=max(s['tempo'],(right-left)/max(.05,slot-.02))
+                  require(.85<=rate<=1.12,'VOICE_TEMPO_OUT_OF_BOUNDS')
+                  q=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(sr),'-ac','1','-i','pipe:0','-af',f'atempo={rate:.7f}','-f','f32le','pipe:1'],input=segment.tobytes(),capture_output=True,check=True,timeout=30)
+                  clip=np.frombuffer(q.stdout,dtype=np.float32).copy();require(len(clip)>0,'TEMPO_EMPTY')
+                  # Insert at the cue's opening, no truncation of spoken samples.
+                  start=round(a*sr/1000);end=start+len(clip)
+                  require(end<=round(b*sr/1000) and end<=len(out),'CUE_AUDIO_OVERRUN')
+                  fade=min(round(sr*.004),len(clip)//2)
+                  if fade:clip[:fade]*=np.linspace(0,1,fade);clip[-fade:]*=np.linspace(1,0,fade)
+                  out[start:end]=clip
+                  placements.append(dict(cue=i+1,start_ms=a,audio_end_ms=round(end/sr*1000),subtitle_end_ms=b,tempo=round(rate,4),source_start=round(left,4),source_end=round(right,4)))
+              speech=root/'aligned-voice.wav'
+              q=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(sr),'-ac','1','-i','pipe:0','-c:a','pcm_s24le',str(speech)],input=out.tobytes(),capture_output=True,check=True,timeout=60)
+              gap=max((placements[i+1]['start_ms']-p['audio_end_ms'])/1000 for i,p in enumerate(placements[:-1]))
+              report.update(stage='ALIGNED_CLEAN_NARRATION',cue_count=len(placements),tempo_min=min(x['tempo'] for x in placements),tempo_max=max(x['tempo'] for x in placements),max_interphrase_gap_seconds=round(gap,3),subtitle_tracks=6,subtitle_validation='PASS',original_audio_mapped=False)
+              log()
+              require(gap<3,'VOICE_PAUSE_REVIEW_HOLD')
+              # Reuse exact already retrieved legal music recording and private source evidence.
+              old=prefix+s['previous'];oldrec=json.loads(get(api,old+'mix-receipt.json',65536))
+              require(oldrec['source_music_sha256']==s['music'] and oldrec['license_archive_complete'] and oldrec['selected_track']==s['title'],'MUSIC_EVIDENCE_IDENTITY')
+              proof=json.loads(get(api,old+'music-license-evidence.json',65536))
+              musicpages={}
+              for label,expected in proof['archived_page_hashes'].items():
+                  b=get(api,old+'music-'+label+'-page.html',4000000);require(sha(b)==expected,'MUSIC_PAGE_HASH');musicpages[label]=b
+              require('track' in musicpages and 'terms' in musicpages,'MUSIC_LICENSE_ARCHIVE')
+              ar=Path(os.environ['RUNNER_TEMP'])/'music-archive';m=json.loads((ar/'report.json').read_text())
+              matches=[x for x in m['tracks'] if x.get('id')==s['track'] and x.get('downloaded') and not x.get('errors') and x.get('sha256')==s['music'] and x.get('title')==s['title'] and x.get('artist')=='Scott Buckley' and x.get('license_url')=='https://creativecommons.org/licenses/by/4.0/']
+              require(len(matches)==1,'MUSIC_ARCHIVE_RECORD');track=matches[0];p=(ar/track['file']).resolve()
+              require(p.is_relative_to(ar.resolve()) and p.is_file() and sha(p.read_bytes())==s['music'] and float(track['duration_s'])>=d,'MUSIC_RECORDING_IDENTITY')
+              bed=root/'bed.wav';run(['ffmpeg','-v','error','-i',str(p),'-t',str(d),'-ac','2','-ar',str(sr),str(bed)])
+              vg=loud(speech);mg=loud(bed)
+              gain=min(-16-float(vg['input_i']),-2.5-float(vg['input_tp']))
+              mgain=-35-float(mg['input_i'])
+              mix=root/'review.mp4';filt=f'[1:a]volume={gain:.5f}dB,aformat=channel_layouts=stereo,apad,atrim=duration={d}[v];[2:a]volume={mgain:.5f}dB,afade=t=in:st=0:d=0.5,afade=t=out:st={d-2.6}:d=2.6,apad,atrim=duration={d}[m];[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.7943:level=false:latency=true[a]'
+              run(['ffmpeg','-v','error','-i',str(master),'-i',str(speech),'-i',str(bed),'-filter_complex',filt,'-map','0:v:0','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-ar',str(sr),'-movflags','+faststart',str(mix)],180)
+              vh=stream_hash(master);require(stream_hash(mix)==vh,'VIDEO_STREAM_CHANGED')
+              # One measured output normalization when necessary; not a new voice call.
+              j=loud(mix)
+              if abs(float(j['input_i'])+16)>1 or float(j['input_tp'])>-1.8:
+                  af='loudnorm=I=-16:TP=-2.5:LRA=11:measured_I='+j['input_i']+':measured_TP='+j['input_tp']+':measured_LRA='+j['input_lra']+':measured_thresh='+j['input_thresh']+':offset='+j['target_offset']+':linear=true,aresample=48000,apad,atrim=duration='+str(d)
+                  revised=root/'normalized.mp4';run(['ffmpeg','-v','error','-i',str(mix),'-map','0:v:0','-map','0:a:0','-c:v','copy','-af',af,'-c:a','aac','-b:a','192k','-movflags','+faststart',str(revised)],180)
+                  require(stream_hash(revised)==vh,'NORMALIZED_VIDEO_CHANGED');mix=revised
+              tech=analyze_media(mix);gate=media_audio_gate(tech,'critico');report.update(technical=tech,audio_gate=gate);log()
+              require(tech['full_decode'] and tech['audio_present'] and tech['width']==1080 and tech['height']==1920 and abs(tech['duration']-d)<.15 and gate['decision']=='PASS','TECH_AUDIO_HOLD')
+              model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=2,num_workers=1)
+              seg,info=model.transcribe(str(mix),language='it',beam_size=5,word_timestamps=True,condition_on_previous_text=False)
+              actual=[dict(start=round(x.start,3),end=round(x.end,3),text=x.text.strip(),words=[dict(start=round(w.start,3),end=round(w.end,3),word=w.word) for w in (x.words or [])]) for x in seg]
+              agreement=round(difflib.SequenceMatcher(None,norm(' '.join(textcues)),norm(' '.join(x['text'] for x in actual)),autojunk=False).ratio(),4)
+              words=[w for x in actual for w in x['words']]
+              coverage=sum(any(a-180<=round((w['start']+w['end'])*500)<=b+180 for a,b in timings) for w in words)/max(1,len(words))
+              report.update(final_asr_agreement=agreement,caption_word_coverage=round(coverage,4));log()
+              require(agreement>=.90 and coverage>=.97,'FINAL_SPEECH_OR_SYNC_HOLD')
+              b=mix.read_bytes();oh=sha(b);dest=prefix+'clean-social-v1/'+oh+'/'
+              report.update(stage='CLEAN_SOCIAL_PRIVATE_MASTER_VERIFIED',review_sha256=oh,bytes=len(b),video_stream_hash=vh,video_stream_unchanged=True,voice_sha256=s['v'],new_audio_sources_only=True,old_soundtrack_used=False,selected_track=s['title'],source_music_sha256=s['music'],license_archive_complete=True,full_listening=False,artwork_rights_final_verified=False,voice_rights_dossier_pending=True,native_copyright_check=False)
+              put(api,dest+'REVIEW.mp4',b);del b
+              put(api,dest+'aligned-voice.wav',speech.read_bytes())
+              for loc,b in tracks.items():put(api,dest+'subtitles/reel.'+loc+'.srt',b)
+              put(api,dest+'subtitles-manifest.json',js(dict(caps,export_sha256=oh,voice_sha256=s['v'],caption_word_coverage=round(coverage,4),subtitle_translation_reviewed=False,native_tracks_verified=False,publication_permitted=False)))
+              for label,b in musicpages.items():put(api,dest+'music-'+label+'-page.html',b)
+              put(api,dest+'music-license-evidence.json',js(proof))
+              put(api,dest+'RECEIPT.json',js(dict(report,placements=placements,music_credit=oldrec['music_credit'],voice_provider='ElevenLabs Marco Romeo',final_transcript=actual)))
+              log()
+          except Exception as e:
+              code=str(e);report['blocker']=code if re.fullmatch(r'[A-Z0-9_:,]+',code) else type(e).__name__
+              log();raise SystemExit(1)
+          PY
+  calendar-read:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read current native calendar without writes
+        run: |
+          python3 -u - <<'PY'
+          import json,datetime
+          from zoneinfo import ZoneInfo
+          from tools.meta_reels_native_read_v3 import NativeRead
+          r=NativeRead.connect()
+          inv=r.inventory()
+          dates=[datetime.datetime.fromtimestamp(x,ZoneInfo('Europe/Rome')) for x in r.calendar_slots(inv)]
+          result=dict(mode='READ_ONLY',meta_writes=0,live_posts=len(inv['published_posts']),scheduled_total=len(inv['scheduled_posts']),slots_7_december=sorted(x.strftime('%H:%M') for x in dates if x.date().isoformat()=='2026-12-07'))
+          for key,artist,aliases in [('fuseli','Fuseli',['The Nightmare','L incubo']),('millais','Millais',['Ofelia','Ophelia'])]:
+              x=r.reconcile(dict(artist=artist,title_aliases=aliases),inv)
+              result[key]={k:len(v['matching_ids']) for k,v in x.items()}
+          print('FACEBOOK_NATIVE_READ '+json.dumps(result),flush=True)
+          PY
