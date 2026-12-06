@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from secret_presence_audit_v1 import SECRETS, make_report
+from secret_presence_audit_v1 import SECRETS, OBSERVED_NAMES, make_report
 
 
 class SecretAuditTests(unittest.TestCase):
@@ -67,6 +67,18 @@ class SecretAuditTests(unittest.TestCase):
         by_name = {x["service"]: x for x in report["providers"]}
         self.assertFalse(by_name["Groq"]["secret_present"])
         self.assertFalse(by_name["Gemini TTS primary"]["secret_present"])
+
+    def test_owner_aliases_and_observed_coverage(self):
+        self.assertEqual(len(OBSERVED_NAMES), 33)
+        self.assertEqual(len(set(OBSERVED_NAMES)), 33)
+        report = make_report({f"AUDIT_{n}": "present" for n in OBSERVED_NAMES})
+        self.assertEqual(report["observed_present_count"], 33)
+        self.assertEqual(report["observed_missing_names"], [])
+        by_name = {x["service"]: x for x in report["providers"]}
+        for name in ("HasData", "LurkAPI", "SerpAPI", "OpenRouter", "Groq", "NVIDIA NIM", "SpeechToText"):
+            self.assertTrue(by_name[name]["secret_present"])
+            self.assertFalse(by_name[name]["api_validated"])
+        self.assertEqual(by_name["SpeechToText"]["integration_stage"], "provider_unknown_do_not_send")
 
 
 if __name__ == "__main__":
