@@ -1,0 +1,64 @@
+name: ArtVision | verify temporary private review downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-download-handoff-verify-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify attachment headers and exact bytes without exposing link
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,os,urllib.request,urllib.error,concurrent.futures
+          from tools.artvision_private_r2_stage_v1 import API,require
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          key='objects/download-handoff/ada1f701/verify-token.txt'
+          status,b=api.request(key,limit=128)
+          require(status==200 and len(b)==43,'PRIVATE_HANDOFF_TOKEN')
+          token=b.decode()
+          print('::add-mask::'+token,flush=True)
+          base='https://artvision-download-ada1f701.600led.workers.dev/'
+          files={
+          'isola-dei-morti.mp4':(5169480,'b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26'),
+          'pompa-pneumatica.mp4':(10678864,'bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c'),
+          'spiriti-della-tempesta.mp4':(13221632,'ef57612d54641a93ec392fd740fb229e21cce4ab352e81fb81a0402e32ca5384'),
+          'bella-addormentata.mp4':(22584647,'ffa8e7c4ec8a7f14f984a46e1101a545f70c62759fc3ff02af7a7fc7b8010798'),
+          'pompei-voce-diagnostica.mp4':(44177565,'d9432bfa9cc93e67b8ba675f03a209fea9f94614742cb82fe3927e8d33515834')}
+          def verify(pair):
+              name,(size,expected)=pair
+              row={'name':name,'verified':False}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(base+token+'/'+name),timeout=90) as r:
+                      row.update(status=r.status,content_type=r.headers.get('Content-Type'),attachment=r.headers.get('Content-Disposition'),length=r.headers.get('Content-Length'))
+                      h=hashlib.sha256();n=0
+                      while True:
+                          b=r.read(262144)
+                          if not b:break
+                          n+=len(b);require(n<=size,'OVERSIZE');h.update(b)
+                      row.update(bytes=n,sha256=h.hexdigest(),verified=r.status==200 and n==size and h.hexdigest()==expected and row['attachment']=='attachment; filename="'+name+'"' and row['content_type']=='video/mp4')
+              except urllib.error.HTTPError as e:row['status']=e.code
+              except Exception as e:row['error']=type(e).__name__
+              return row
+          try:
+              try:
+                  with urllib.request.urlopen(base+'invalid/isola-dei-morti.mp4',timeout=15) as r:guest=r.status
+              except urllib.error.HTTPError as e:guest=e.code
+              print('HANDOFF_GUEST '+str(guest),flush=True)
+              require(guest==404,'GUEST_GUARD')
+              with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:rows=list(ex.map(verify,files.items()))
+              for row in rows:print('HANDOFF_RESULT '+json.dumps(row),flush=True)
+              require(all(x['verified'] for x in rows),'DOWNLOAD_VERIFICATION_HOLD')
+          finally:
+              status,_=api.request(key,'DELETE')
+              print('TEMP_TOKEN_REMOVED '+str(status in (200,204) and api.request(key,limit=128)[0]==404),flush=True)
+          PY
