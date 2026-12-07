@@ -1,0 +1,90 @@
+name: Photo Social | expand verified replacement library
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-v68-reserve-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,urllib.parse,os,hashlib,io,base64,concurrent.futures,html,threading
+          from PIL import Image,ImageDraw,ImageStat
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          prefix="photo-social-preview/v1/"
+          seeds=json.loads("[{\"id\":\"cma:135480\",\"title\":\"The Apple Seller\",\"artist\":\"Pierre-Auguste Renoir (French, 1841–1919)\",\"rights\":\"CMA · CMA CC0\",\"url\":\"https://openaccess-cdn.clevelandart.org/1958.47/1958.47_web.jpg\",\"source\":\"https://www.clevelandart.org/art/1958.47\"},{\"id\":\"met:436433\",\"title\":\"A Boy with a Cat—Morning\",\"artist\":\"Thomas Gainsborough\",\"rights\":\"MET · MET Open Access isPublicDomain=true\",\"url\":\"https://images.metmuseum.org/CRDImages/ep/web-large/DP169648.jpg\",\"source\":\"https://www.metmuseum.org/art/collection/search/436433\"},{\"id\":\"met:436440\",\"title\":\"Cottage Children (The Wood Gatherers)\",\"artist\":\"Thomas Gainsborough\",\"rights\":\"MET · MET Open Access isPublicDomain=true\",\"url\":\"https://images.metmuseum.org/CRDImages/ep/web-large/DP169640.jpg\",\"source\":\"https://www.metmuseum.org/art/collection/search/436440\"},{\"id\":\"met:438820\",\"title\":\"Young Ladies of the Village\",\"artist\":\"Gustave Courbet\",\"rights\":\"MET · MET Open Access isPublicDomain=true\",\"url\":\"https://images.metmuseum.org/CRDImages/ep/web-large/DT1967.jpg\",\"source\":\"https://www.metmuseum.org/art/collection/search/438820\"},{\"id\":\"nga:1165\",\"title\":\"Madonna and Child with Saint Martina and Saint Agnes\",\"artist\":\"El Greco (Domenikos Theotokopoulos)\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/ba5a6442-6fcd-40b3-a608-c023394f171b/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/1165\"},{\"id\":\"nga:1174\",\"title\":\"The Hoppner Children\",\"artist\":\"John Hoppner\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/e3393192-07f1-4a48-9782-72e2f814b65d/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/1174\"},{\"id\":\"nga:133512\",\"title\":\"An Arapahoe Boy\",\"artist\":\"George de Forest Brush\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/9c959daa-bda4-4632-8500-77928beab9d5/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/133512\"},{\"id\":\"nga:22\",\"title\":\"Portrait of a Youth\",\"artist\":\"Filippino Lippi\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/48990066-145b-49d2-bf4e-186de168f7c9/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/22\"},{\"id\":\"nga:23\",\"title\":\"Madonna and Child\",\"artist\":\"Sandro Botticelli\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/b648ebba-7bc6-45ab-a41d-7fd20b0918ea/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/23\"},{\"id\":\"nga:33254\",\"title\":\"Madonna and Child in a Landscape\",\"artist\":\"Giovanni Bellini\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/f297f282-edcc-4190-88ff-96de868ec881/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/33254\"},{\"id\":\"nga:33255\",\"title\":\"Portrait of a Youth\",\"artist\":\"Giovanni Antonio Boltraffio\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/4e3b9c19-0abc-4d3f-80af-d49b5f6cddef/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/33255\"},{\"id\":\"nga:34957\",\"title\":\"The David Children\",\"artist\":\"Thomas Sully\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/8ff2d6a0-c863-4127-bb9a-7edd6a56650a/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/34957\"},{\"id\":\"nga:43595\",\"title\":\"Shepherd Boys and Dog Sheltering from a Storm\",\"artist\":\"Thomas Barker\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/5c5e94ac-df18-4bf3-97c4-124d6fc85156/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/43595\"},{\"id\":\"nga:46483\",\"title\":\"Italian Peasant Boy\",\"artist\":\"Jean-Baptiste-Camille Corot\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/4a30a65e-8568-49d4-8fbb-cb6ff033d27e/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/46483\"},{\"id\":\"nga:46506\",\"title\":\"Roulin&#x27;s Baby\",\"artist\":\"Vincent van Gogh\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/c78b52c9-ca48-4e92-8a82-0efec04599f2/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/46506\"},{\"id\":\"nga:46538\",\"title\":\"Boy on the Rocks\",\"artist\":\"Henri Rousseau\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/c5bb7c2b-675e-4c31-8674-2e229e22a40b/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/46538\"},{\"id\":\"nga:46649\",\"title\":\"Roma Woman with Baby\",\"artist\":\"Amedeo Modigliani\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/d32bd15e-3b9d-47d1-87d9-b2c509ae7e57/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/46649\"},{\"id\":\"nga:50685\",\"title\":\"The Vanderkemp Children\",\"artist\":\"Thomas Sully\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/72643210-f184-44e6-92e3-3b2c384041db/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/50685\"},{\"id\":\"nga:52163\",\"title\":\"Children Playing on the Beach\",\"artist\":\"Mary Cassatt\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/20818b10-1f66-4186-ac55-af70e3586084/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/52163\"},{\"id\":\"nga:52213\",\"title\":\"Child with Blond Hair\",\"artist\":\"Auguste Renoir\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/98081c82-5126-40f2-b351-042f6819272e/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/52213\"},{\"id\":\"nga:52214\",\"title\":\"Child with Brown Hair\",\"artist\":\"Auguste Renoir\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/d95eb54e-9761-4eaa-9517-d3dadad71c4c/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/52214\"},{\"id\":\"nga:52450\",\"title\":\"The Voyage of Life: Childhood\",\"artist\":\"Thomas Cole\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/5b94c264-aaea-4f4b-bbdc-5c04bfd353b4/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/52450\"},{\"id\":\"nga:52451\",\"title\":\"The Voyage of Life: Youth\",\"artist\":\"Thomas Cole\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/1c3a0c23-3926-4475-b9b8-59cb1d72b410/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/52451\"},{\"id\":\"nga:52457\",\"title\":\"Deborah Kip, Wife of Sir Balthasar Gerbier, and Her Children\",\"artist\":\"Sir Peter Paul Rubens (and possibly Jacob Jordaens)\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/2b9aff3a-118a-45ab-b0c6-27251062e94b/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/52457\"},{\"id\":\"nga:56662\",\"title\":\"Baby (Cradle)\",\"artist\":\"Gustav Klimt\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/c9129cd8-4893-443a-ac43-8a64fdab5852/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/56662\"},{\"id\":\"nga:61251\",\"title\":\"Baby at Play\",\"artist\":\"Thomas Eakins\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/81fe0da8-b374-4749-90f1-d39b9c3d80b6/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/61251\"},{\"id\":\"nga:61367\",\"title\":\"Child in a Straw Hat\",\"artist\":\"Mary Cassatt\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/75873c3d-4d85-4e38-9372-1d497f592817/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/61367\"},{\"id\":\"nga:61398\",\"title\":\"The Lavie Children\",\"artist\":\"Johann Zoffany\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/87327813-1d7e-43e4-bdcd-06e852095654/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/61398\"},{\"id\":\"nga:66434\",\"title\":\"Child with Toys - Gabrielle and the Artist&#x27;s Son, Jean\",\"artist\":\"Auguste Renoir\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/594b2f21-2660-4a52-9c8e-599eb52c9079/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/66434\"},{\"id\":\"nga:71\",\"title\":\"Edward VI as a Child\",\"artist\":\"Hans Holbein the Younger\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/1dc17d78-131c-4356-a589-bf467189f568/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/71\"},{\"id\":\"nga:86204\",\"title\":\"Youth Making a Face\",\"artist\":\"Adriaen Brouwer\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/79c594fc-f6f8-4ecd-ba93-18820036cadb/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/86204\"}]")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          def fetch(u,private=False,data=None):
+              headers={"User-Agent":"VisioneVideo-Editorial/1.0"}
+              if private:headers["Authorization"]="Bearer "+token
+              if data is not None:headers["Content-Type"]="image/jpeg"
+              req=urllib.request.Request(u,headers=headers,data=data,method="PUT" if data is not None else "GET")
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=18) as res:
+                  b=res.read(8000001)
+                  if len(b)>8000000:raise ValueError("LIMIT")
+                  return b
+          def get(k):return fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def put(k,b):
+              try:
+                  old=get(k)
+                  if old!=b:raise ValueError("COLLISION")
+                  return
+              except urllib.error.HTTPError as e:
+                  if e.code!=404:raise
+              try:fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True,b)
+              except Exception:pass
+              if get(k)!=b:raise ValueError("READBACK")
+          if json.loads(fetch(root+"domains/managed",True))["result"]["enabled"] is not False or json.loads(fetch(root+"domains/custom",True))["result"]["domains"]!=[]:raise SystemExit("PRIVACY")
+          lock=threading.Lock();budget=0;blocked=set();failures={}
+          def work(s):
+              global budget
+              try:
+                  u=html.unescape(s["url"]);host=urllib.parse.urlsplit(u).hostname
+                  with lock:
+                      if host in blocked:raise ValueError("SOURCE_PAUSED")
+                  if host=="api.nga.gov" and "openaccess=1" in s["rights"]:
+                      license="Public Domain";u=u.replace("!1600,1600","!2000,2000")
+                  elif host=="images.metmuseum.org" and "isPublicDomain=true" in s["rights"]:license="Public Domain"
+                  elif host=="openaccess-cdn.clevelandart.org" and "CC0" in s["rights"]:license="CC0";u=u.replace("_web.jpg","_print.jpg")
+                  else:raise ValueError("RIGHTS_OR_HOST")
+                  b=fetch(u);im=Image.open(io.BytesIO(b));im.load()
+                  if im.format!="JPEG" or min(im.size)<1080:raise ValueError("QUALITY")
+                  h=sha(b);t=im.convert("RGB");t.thumbnail((700,700));buf=io.BytesIO();t.save(buf,"JPEG",quality=83);tb=buf.getvalue();th=sha(tb)
+                  with lock:
+                      if budget+len(b)+len(tb)>50000000:raise ValueError("BATCH_CAP")
+                      budget+=len(b)+len(tb)
+                  put(prefix+h+".jpg",b);put(prefix+th+".jpg",tb)
+                  s.update(url=u,title=html.unescape(s["title"]),artist=html.unescape(s["artist"]),license=license,sha256=h,sourceSha256=h,thumbSha256=th,width=im.width,height=im.height,thumbWidth=t.width,thumbHeight=t.height,luma=round(ImageStat.Stat(t.convert("L")).mean[0],1))
+                  t.thumbnail((180,170))
+                  return s,t
+              except Exception as e:
+                  with lock:
+                      if getattr(e,"code",None) in (403,429):blocked.add(host)
+                      elif isinstance(e,TimeoutError):
+                          failures[host]=failures.get(host,0)+1
+                          if failures[host]>=2:blocked.add(host)
+                  return {"id":s["id"],"error":type(e).__name__,"detail":str(e)[:70] if isinstance(e,ValueError) else None,"http":getattr(e,"code",None)},None
+          records=[];errors=[];thumbs=[];seen=set()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+              for r,t in ex.map(work,seeds):
+                  if t is None:errors.append(r)
+                  elif r["sha256"] not in seen:records.append(r);thumbs.append(t);seen.add(r["sha256"])
+          if thumbs:
+              sheet=Image.new("RGB",(600,((len(thumbs)+2)//3)*195),"white");draw=ImageDraw.Draw(sheet)
+              for i,t in enumerate(thumbs):
+                  x=(i%3)*200;y=(i//3)*195
+                  sheet.paste(t,(x+(200-t.width)//2,y+(170-t.height)//2));draw.text((x+4,y+174),str(i+1)+" "+records[i]["id"],fill="black")
+              buf=io.BytesIO();sheet.save(buf,"JPEG",quality=65)
+              print("V68_SHEET="+base64.b64encode(buf.getvalue()).decode())
+          print("V68_RESERVES="+json.dumps({"records":records,"errors":errors,"count":len(records),"bytes":budget,"publish":False},ensure_ascii=True))
+          PY
