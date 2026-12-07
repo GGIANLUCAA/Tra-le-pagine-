@@ -1,0 +1,72 @@
+name: Photo Social | actual thumbnail mosaic proof
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-mosaic-visual-proof-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,hashlib,io,base64,concurrent.futures,re
+          from pathlib import Path
+          from PIL import Image,ImageOps
+          from tools.photo_social_gate_v2 import validate,package_digest
+          src=Path("integrations/video_library_laboratorio/facebook-preview-v1.mjs").read_text()
+          line=next(l for l in src.splitlines() if l.startswith("const DRAFTS="))
+          d=json.loads(line[len("const DRAFTS="):-1]);validate(d)
+          patterns=json.loads(re.search(r'patterns:(\["left"[^\]]*\])',src).group(1))
+          flat=[a for x in reversed(d) for a in x["images"]]
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/photo-social-preview/v1/"
+          def read(a):
+              h=a["thumbSha256"]
+              with urllib.request.urlopen(urllib.request.Request(root+h+".jpg",headers={"Authorization":"Bearer "+token}),timeout=20) as r:b=r.read(8000001)
+              assert len(b)<=8000000 and hashlib.sha256(b).hexdigest()==h
+              im=Image.open(io.BytesIO(b));im.load();return im.convert("RGB")
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:ims=list(ex.map(read,flat))
+          width=390;gap=2;unit=(width-2*gap)//3;big=unit*2+gap
+          y=0;j=0;k=0;slots=[]
+          while j<len(flat):
+              remain=len(flat)-j;p=patterns[k%len(patterns)]
+              if remain==1 or p=="wide":
+                  height=round(width/max(1.15,min(1.9,flat[j]["width"]/flat[j]["height"])))
+                  rects=[(0,y,width,height)]
+              elif remain==2:
+                  u=(width-gap)//2;height=u;rects=[(0,y,u,u),(u+gap,y,u,u)]
+              elif p=="left":
+                  height=big;rects=[(0,y,big,big),(big+gap,y,unit,unit),(big+gap,y+unit+gap,unit,unit)]
+              elif p=="right":
+                  height=big;rects=[(unit+gap,y,big,big),(0,y,unit,unit),(0,y+unit+gap,unit,unit)]
+              elif p in ("tall-left","tall-right") and remain>=4:
+                  height=unit*3+gap*2
+                  rects=[(0 if p=="tall-left" else unit+gap,y,big,height)]+[(big+gap if p=="tall-left" else 0,y+z*(unit+gap),unit,unit) for z in range(3)]
+              else:
+                  height=unit;rects=[(z*(unit+gap),y,unit,unit) for z in range(3)]
+              for rect in rects:slots.append(rect)
+              j+=len(rects);k+=1;y+=height+gap
+          assert len(slots)==len(ims)
+          canvas=Image.new("RGB",(width,y-gap),"white")
+          for a,im,(x,y,w,h) in zip(flat,ims,slots):
+              center=tuple(float(v.strip("%"))/100 for v in a.get("focal","50% 50%").split())
+              canvas.paste(ImageOps.fit(im,(w,h),method=Image.Resampling.LANCZOS,centering=center),(x,y))
+          out=Path("mosaic-proof");out.mkdir()
+          canvas.save(out/"mobile-mosaic.jpg",quality=80)
+          print("MOSAIC_PROOF="+json.dumps({"works":len(d),"images":len(ims),"size":canvas.size,"patterns":patterns,"package_sha256":package_digest(d),"render":"Pillow approximation of CSS cover crop, not real Facebook or browser"}))
+          print("MOSAIC_PROOF_B64="+base64.b64encode((out/"mobile-mosaic.jpg").read_bytes()).decode())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-mosaic-proof
+          path: mosaic-proof/
+          retention-days: 7
