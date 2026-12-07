@@ -36,6 +36,25 @@ def pool_from_source(path):
     if len({x["images"][0]["sourceSha256"] for x in out})!=len(out):raise ValueError("POOL_SOURCE_DUPLICATE")
     return out
 
+def load_release_ledger(legacy_path="queue/photo-social-release-ledger-v1.json",runtime_dir="queue/photo-social-runtime/v1"):
+    """Merge durable runtime intentions into the planning ledger, fail closed on malformed data."""
+    ledger=json.loads(Path(legacy_path).read_text())
+    if ledger.get("page_id")!=PAGE_ID or not isinstance(ledger.get("entries"),list):
+        raise ValueError("LEDGER_FORMAT")
+    for path in sorted(Path(runtime_dir).glob("*.json")):
+        row=json.loads(path.read_text())
+        if path.name=="page-"+PAGE_ID+"-lock.json":
+            if row.get("page_id")!=PAGE_ID or row.get("state") not in {"held","released"}:
+                raise ValueError("LOCK_FORMAT")
+            if row["state"]=="held":ledger["page_lock_held"]=True
+            continue
+        if row.get("page_id")!=PAGE_ID or row.get("format")!="photo" or row.get("state") not in BLOCKING or not isinstance(row.get("canonical_id"),str) or not re.fullmatch(r"[a-f0-9]{64}",str(row.get("source_sha256",""))):
+            raise ValueError("RUNTIME_LEDGER_FORMAT")
+        if path.stem!=digest({"page":PAGE_ID,"work":row["canonical_id"]}):
+            raise ValueError("RUNTIME_LEDGER_KEY")
+        ledger["entries"].append(row)
+    return ledger
+
 def plan(pool,review,ledger,inventory,*,day,target=20):
     """Plan a review queue without altering user composition or assuming approval."""
     if not 15<=target<=25:raise ValueError("TARGET_RANGE")
@@ -54,6 +73,7 @@ def plan(pool,review,ledger,inventory,*,day,target=20):
     # Unknown native photo or unverified calendar means all release remains on hold.
     unknown=inventory.get("unmatched_photo_posts",[])
     gates=[]
+    if ledger.get("page_lock_held"):gates.append("PAGE_RELEASE_LOCK_HELD")
     if not inventory.get("published_complete"):gates.append("PUBLISHED_INVENTORY_INCOMPLETE")
     if not inventory.get("scheduled_complete"):gates.append("NATIVE_CALENDAR_INCOMPLETE")
     if unknown:gates.append("UNMATCHED_NATIVE_PHOTOS")
@@ -79,4 +99,4 @@ if __name__=="__main__":
     p.add_argument("--source",default="integrations/video_library_laboratorio/facebook-preview-v1.mjs")
     args=p.parse_args()
     load=lambda path:json.loads(Path(path).read_text()) if path else None
-    print(json.dumps(plan(pool_from_source(args.source),load(args.review),load(args.ledger),load(args.inventory),day=args.day,target=args.target),ensure_ascii=False,indent=2))
+    print(json.dumps(plan(pool_from_source(args.source),load(args.review),load_release_ledger(args.ledger),load(args.inventory),day=args.day,target=args.target),ensure_ascii=False,indent=2))
