@@ -1,0 +1,79 @@
+name: Photo Social | private daily receipt
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-daily-private-refresh-20261207.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: photo-social-daily-private-receipt
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,urllib.error,datetime
+          from pathlib import Path
+          from tools.photo_social_daily_planner import *
+          from tools.meta_page_auth_v3 import resolve_page_token,audit_calendar,NoRedirect,MetaAuthError
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          def call(path,body=None):
+              req=urllib.request.Request(root+path,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},data=body,method="PUT" if body is not None else "GET")
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=20) as r:
+                  b=r.read(1000001)
+                  if len(b)>1000000:raise ValueError("LIMIT")
+                  return b
+          assert json.loads(call("domains/managed"))["result"]["enabled"] is False
+          assert json.loads(call("domains/custom"))["result"]["domains"]==[]
+          pool=pool_from_source("integrations/video_library_laboratorio/facebook-preview-v1.mjs")
+          inv=json.loads(Path("research/photo-social-live-inventory-20261207.json").read_text())
+          ledger=json.loads(Path("queue/photo-social-release-ledger-v1.json").read_text())
+          # A new native ID is unknown until reconciled with a fresh format inventory.
+          inv["published_complete"]=False;inv["scheduled_complete"]=False
+          inv["ambiguous_posts"]=[]
+          native_counts={"videos":None,"photos":None,"scheduled":None,"complete":False}
+          checked=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          try:
+              version,access,_=resolve_page_token()
+              native=audit_calendar(version,access)
+              actual={p["id"] for p in native["published_posts"]}
+              known={p["id"]:p for p in inv["posts"]}
+              inv["ambiguous_posts"]=sorted(actual-set(known))
+              inv["published_complete"]=not inv["ambiguous_posts"]
+              inv["scheduled_complete"]=True
+              inv["scheduled"]=[{"id":r["id"],"at":r.get("created_time")} for r in native["scheduled_posts"]]
+              native_counts={"videos":sum(known[k]["format"]=="video" for k in actual if k in known),"photos":sum(known[k]["format"] in ("photo","image") for k in actual if k in known),"scheduled":len(native["scheduled_posts"]),"unknown":len(inv["ambiguous_posts"]),"complete":inv["published_complete"]}
+          except MetaAuthError:
+              pass
+          review=None;status="ABSENT"
+          try:
+              review=json.loads(call("objects/photo-social-preview/reviews/"+BASE+".json"));status="FOUND"
+          except urllib.error.HTTPError as e:
+              if e.code!=404:status="READ_FAILED"
+          except Exception:status="READ_FAILED"
+          report=plan(pool,review,ledger,inv,day=datetime.datetime.now(TZ).date().isoformat())
+          if status=="READ_FAILED":report["release_gates"].append("REVIEW_READ_UNAVAILABLE")
+          report["review_read_status"]=status
+          receipt={"schema":"photo_daily_control_v2","checkedAt":checked,"native":native_counts,"plan":report,"ids":[r["id"] for r in report["rows"]],"run":int(os.environ["GITHUB_RUN_ID"]),"releaseEnabled":False}
+          body=json.dumps(receipt,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+          key="objects/photo-social-preview/daily/latest.json"
+          # Preserve immutable receipt; latest pointer is separate. Never overwrite the owner's review.
+          history="objects/photo-social-preview/daily/receipts/"+str(receipt["run"])+".json"
+          for path in (history,key):
+              call(path,body)
+              if call(path)!=body:raise ValueError("READBACK")
+          print("PRIVATE_DAILY_RECEIPT_OK")
+          PY
