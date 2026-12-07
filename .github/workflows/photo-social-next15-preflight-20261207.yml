@@ -1,0 +1,70 @@
+name: Photo Social | next 15 read-only preflight
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-next15-preflight-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - run: |
+          python3 - <<'PY'
+          import json,os,hashlib,io,time,concurrent.futures,datetime
+          from pathlib import Path
+          from urllib.request import Request,build_opener
+          from PIL import Image
+          from tools.meta_page_auth_v3 import resolve_page_token,_pages,NoRedirect
+          from tools.photo_social_daily_planner import PAGE_ID,TZ,canonical,digest,pool_from_source,load_release_ledger,BLOCKING
+          from tools.photo_social_release_v1 import timestamp
+          p=json.loads(Path("queue/photo-social-batch-20261210-14.json").read_text())
+          assert p["page_id"]==PAGE_ID and not p["publish"] and not p["release_approved"]
+          rows=p["rows"];assert len(rows)==15
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/"
+          def read(k):
+              req=Request(root+k,headers={"Authorization":"Bearer "+os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]})
+              with build_opener(NoRedirect()).open(req,timeout=25) as r:b=r.read(8000001)
+              assert len(b)<=8000000
+              return b
+          review=json.loads(read("photo-social-preview/reviews/v65-20-2c734d3e.json"))
+          assert review["savedAt"]==p["saved_review_at"] and review["order"][5:]==[r["id"] for r in rows] and not review["requests"] and not review["note"]
+          ledger=load_release_ledger();assert not ledger.get("page_lock_held")
+          entries=ledger["entries"];assert len(entries)==5 and all(x["state"]=="scheduled" for x in entries)
+          assert not ({canonical(r) for r in rows}&{x["canonical_id"] for x in entries})
+          assert len({canonical(r) for r in rows})==15 and len({r["sourceSha256"] for r in rows})==15
+          assert not ({r["sourceSha256"] for r in rows}&{x["source_sha256"] for x in entries})
+          pool={x["id"]:x for x in pool_from_source("integrations/video_library_laboratorio/facebook-preview-v1.mjs")}
+          def check(r):
+              d=pool[r["id"]];a=d["images"][0]
+              assert r["caption"]==d["caption"] and r["sha256"]==a["sha256"] and r["sourceUrl"]==d["sourceUrl"] and r["license"] in {"Public Domain","CC0"}
+              b=read("photo-social-preview/v1/"+r["sha256"]+".jpg")
+              assert hashlib.sha256(b).hexdigest()==r["sha256"]
+              im=Image.open(io.BytesIO(b));im.load();assert im.format=="JPEG" and im.size==(r["width"],r["height"]) and min(im.size)>=1080
+              t=read("photo-social-preview/v1/"+r["thumbSha256"]+".jpg")
+              assert hashlib.sha256(t).hexdigest()==r["thumbSha256"]
+              return len(b)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:sizes=list(ex.map(check,rows))
+          v,token,_=resolve_page_token()
+          pub=list(_pages(v,PAGE_ID+"/published_posts",token,"id,created_time"))
+          sched=list(_pages(v,PAGE_ID+"/scheduled_posts",token,"id,message,scheduled_publish_time"))
+          inv=json.loads(Path("research/photo-social-live-inventory-20261207.json").read_text())
+          assert {x["id"] for x in pub}=={x["id"] for x in inv["posts"]}
+          assert {x["id"] for x in sched}=={x["post_id"] for x in entries}
+          assert all(int(x["scheduled_publish_time"])==timestamp(next(r["scheduled_at"] for r in entries if r["post_id"]==x["id"])) for x in sched)
+          slots=[timestamp(x["scheduled_at"]) for x in rows]
+          assert all(time.time()+600<t<time.time()+75*86400 for t in slots)
+          assert all(b-a>=5400 for a,b in zip(slots,slots[1:]))
+          assert all(abs(t-int(s["scheduled_publish_time"]))>=5400 for t in slots for s in sched)
+          print("NEXT15_PREFLIGHT="+json.dumps({"rows":15,"files":30,"bytes":sum(sizes),"native_scheduled":len(sched),"native_published":len(pub),"digest":digest(p),"write_calls":0,"approval":False,"final_editorial_check_required":True}))
+          PY
