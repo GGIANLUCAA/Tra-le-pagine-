@@ -1,0 +1,83 @@
+name: Shared API | OpenRouter single public data pilot
+on:
+  push:
+    branches: [research/agent-reach-pilot-20261206]
+    paths: ['.github/workflows/shared-openrouter-public-data-pilot.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/research/agent-reach-pilot-20261206'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: One pinned free model request after account and price gates
+        env:
+          ROUTER_KEY: ${{ secrets.OPENRUTER3 }}
+        run: |
+          python3 -I - <<'PY'
+          import os,json,decimal,http.client,ssl,time
+          key=os.environ.get("ROUTER_KEY","")
+          model="nvidia/nemotron-3.5-lightning:free"
+          out={"model":model,"status":"HOLD","post_attempts":0,"purchases":0}
+          def call(path,auth=False,body=None):
+              c=http.client.HTTPSConnection("openrouter.ai",timeout=60,context=ssl.create_default_context())
+              try:
+                  h={"Accept":"application/json"}
+                  if auth:h["Authorization"]="Bearer "+key
+                  if body is not None:h["Content-Type"]="application/json"
+                  start=time.monotonic()
+                  c.request("POST" if body is not None else "GET",path,body=json.dumps(body).encode() if body is not None else None,headers=h)
+                  r=c.getresponse()
+                  raw=r.read(8_000_001)
+                  d=json.loads(raw) if r.status==200 and len(raw)<=8_000_000 else {}
+                  return r.status,d if isinstance(d,dict) else {},round(time.monotonic()-start,3)
+              except Exception:
+                  return None,{},None
+              finally:c.close()
+          def zero(x):
+              try:return decimal.Decimal(str(x))==0
+              except (ValueError,TypeError,decimal.InvalidOperation):return False
+          def quota():
+              code,d,_=call("/api/v1/key",True)
+              d=d.get("data",{})
+              q=d.get("free_model_daily_requests",{})
+              n=q.get("remaining") if isinstance(q,dict) else None
+              return code,d.get("is_free_tier") is True,n
+          def main():
+              if not key:
+                  out["status"]="HOLD_SECRET_MISSING";return
+              code,free,left=quota()
+              out.update(auth_http=code,free_tier=free,reserve_available=type(left) is int and left>=3)
+              if code!=200 or not free or type(left) is not int or left<3:
+                  out["status"]="HOLD_AUTH_OR_QUOTA";return
+              code,d,_=call("/api/v1/models")
+              rows=[x for x in d.get("data",[]) if isinstance(x,dict) and x.get("id")==model]
+              p=rows[0].get("pricing",{}) if len(rows)==1 else {}
+              valid=code==200 and len(rows)==1 and model.endswith(":free") and isinstance(p,dict) and all(zero(p.get(k)) for k in ("prompt","completion","request")) and all(zero(v) for k,v in p.items() if k!="discount") and "text" in rows[0].get("architecture",{}).get("output_modalities",[])
+              out.update(catalog_http=code,price_zero_verified=valid)
+              if not valid:
+                  out["status"]="HOLD_PRICE_OR_MODEL";return
+              # Fixed public, already verified aggregate counts. No private data.
+              prompt="Analizza questi dati pubblici: 3 video con condivisioni 0,457,225; 2 post fotografici con condivisioni 0,5. Restituisci SOLO un oggetto JSON senza markdown con tre chiavi: video_shares (intero), photo_shares (intero), sufficient_for_general_conclusion (booleano). Un campione di cinque post non permette di generalizzare."
+              payload={"model":model,"messages":[{"role":"user","content":prompt}],"temperature":0,"max_tokens":500,"reasoning":{"enabled":False},"provider":{"allow_fallbacks":False,"max_price":{"prompt":0,"completion":0}}}
+              out["post_attempts"]=1
+              code,d,elapsed=call("/api/v1/chat/completions",True,payload)
+              out.update(inference_http=code,latency_seconds=elapsed)
+              if code!=200:
+                  out["status"]="HOLD_INFERENCE_HTTP";return
+              usage=d.get("usage",{})
+              out["reported_cost_zero"]=isinstance(usage,dict) and zero(usage.get("cost"))
+              out["model_matches"]=d.get("model")==model
+              out["total_tokens"]=usage.get("total_tokens") if type(usage.get("total_tokens")) is int else None
+              try:
+                  answer=json.loads(d["choices"][0]["message"]["content"].strip())
+                  expected={"video_shares":682,"photo_shares":5,"sufficient_for_general_conclusion":False}
+                  out["answer_valid"]=isinstance(answer,dict) and answer==expected and type(answer["video_shares"]) is int and type(answer["photo_shares"]) is int and type(answer["sufficient_for_general_conclusion"]) is bool
+              except (KeyError,IndexError,TypeError,ValueError,AttributeError):
+                  out["answer_valid"]=False
+              code,free,after=quota()
+              out.update(postflight_http=code,free_tier_after=free,quota_debit=left-after if type(after) is int else None)
+              out["status"]="PASS" if out["reported_cost_zero"] and out["model_matches"] and out["answer_valid"] and code==200 and free and type(after) is int and left-after in (0,1) else "HOLD_VERIFY_RESPONSE_OR_COST"
+          main()
+          print("OPENROUTER_PUBLIC_PILOT="+json.dumps(out,ensure_ascii=True))
+          PY
