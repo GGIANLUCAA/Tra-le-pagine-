@@ -1,0 +1,83 @@
+name: Photo Social | release lifecycle offline tests
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-release-v1-offline-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import copy, json, hashlib
+          from pathlib import Path
+          from tools.photo_social_release_v1 import *
+          packet=json.loads(Path("queue/photo-social-pilot-20261208-09.json").read_text())
+          now=timestamp("2026-12-07T18:25:00+01:00")
+          approval={"page_id":PAGE_ID,"package_digest":digest(packet),"decision":"approve_exact_schedule","owner_evidence":"OFFLINE_TEST_ONLY"}
+          review={"savedAt":packet["saved_review_at"],"order":[r["id"] for r in packet["rows"]],"requests":{},"note":""}
+          proof={"calendar_complete":True,"inventory_complete":True,"shared_page_lock_proven":True,"package_digest":digest(packet),"qa_verified":True,"verified_at":now,"occupied_slots":[]}
+          assert len(validate_package(packet,approval,review,proof,now))==5
+          checks=1
+          def rejects(fn):
+              global checks
+              try:fn()
+              except Hold:checks+=1;return
+              raise AssertionError("Unexpected permit")
+          rejects(lambda:validate_package(packet,{},review,proof,now))
+          changed=copy.deepcopy(packet);changed["rows"][0]["caption"]+="."
+          rejects(lambda:validate_package(changed,approval,review,proof,now))
+          rejects(lambda:validate_package(packet,approval,{**review,"savedAt":"different"},proof,now))
+          rejects(lambda:validate_package(packet,approval,review,{**proof,"shared_page_lock_proven":False},now))
+          rejects(lambda:validate_package(packet,approval,review,{**proof,"verified_at":now-601},now))
+          rejects(lambda:validate_package(packet,approval,review,{**proof,"occupied_slots":[timestamp(packet["rows"][0]["scheduled_at"])]},now))
+          rejects(lambda:validate_package(packet,approval,review,{**proof,"existing_daily_totals":{"2026-12-08":3}},now))
+          rejects(lambda:validate_package(packet,approval,review,{**proof,"blocked_work_ids":[canonical(packet["rows"][0])]},now))
+          class Lock:
+              def held(self,page):return page==PAGE_ID
+          class Store:
+              def __init__(self):self.db={}
+              def reserve(self,k,v):
+                  if k in self.db:return False
+                  self.db[k]=copy.deepcopy(v);return True
+              def get(self,k):return self.db.get(k)
+              def transition(self,k,expected,new):
+                  if self.db.get(k)!=expected:return False
+                  self.db[k]=copy.deepcopy(new);return True
+          class Transport:
+              def __init__(self,fail=None):self.calls=[];self.fail=fail
+              def upload_private(self,b):
+                  self.calls.append("upload")
+                  assert upload_fields()=={"published":"false","temporary":"true"}
+                  if self.fail=="upload":raise TimeoutError()
+                  return "123"
+              def schedule(self,photo_id,message,unix):
+                  self.calls.append("schedule")
+                  f=schedule_fields(photo_id,message,unix)
+                  assert f["published"]=="false" and f["unpublished_content_type"]=="SCHEDULED"
+                  assert json.loads(f["attached_media[0]"])=={"media_fbid":"123"}
+                  if self.fail=="schedule":raise TimeoutError()
+                  return PAGE_ID+"_456"
+              def confirm(self,*args):
+                  self.calls.append("confirm")
+                  return self.fail!="confirm"
+          blob=b"offline-test-image";row={**packet["rows"][0],"sha256":hashlib.sha256(blob).hexdigest()}
+          for fail in (None,"upload","schedule","confirm"):
+              s=Store();t=Transport(fail)
+              if fail:
+                  rejects(lambda:release_one(row,digest(packet),blob,s,t,Lock()))
+                  assert list(s.db.values())[0]["state"]=="uncertain"
+              else:
+                  assert release_one(row,digest(packet),blob,s,t,Lock())["state"]=="scheduled";checks+=1
+              before=t.calls[:]
+              rejects(lambda:release_one(row,digest(packet),blob,s,t,Lock()))
+              assert t.calls==before
+          t=Transport();rejects(lambda:release_one(row,digest(packet),b"bad",Store(),t,Lock()));assert not t.calls
+          print("PHOTO_RELEASE_OFFLINE_OK tests="+str(checks)+" live_write_calls=0")
+          PY
