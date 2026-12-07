@@ -1,0 +1,89 @@
+name: Photo third batch read-only QA
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: [.github/workflows/photo-social-third-batch-readonly-qa-20261207.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Verify private media and native calendar (no writes)
+        env:
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_PAGE_ID: "1510949542095441"
+          META_GRAPH_API_VERSION: v27.0
+          ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json,os,datetime,time,hashlib,io
+          from pathlib import Path
+          from urllib.request import Request,build_opener
+          from PIL import Image,ImageOps,ImageDraw
+          from tools.meta_page_auth_v3 import resolve_page_token,_pages,NoRedirect
+          from tools.photo_social_daily_planner import PAGE_ID,canonical,pool_from_source,load_release_ledger,BLOCKING
+          from tools.photo_social_release_v1 import timestamp
+          p=json.loads(Path("queue/photo-social-editorial-draft-20261215-21.json").read_text())
+          rows=p["rows"]
+          assert len(rows)==21 and p["publish"] is False and p["release_approved"] is False
+          pool={x["id"]:x for x in pool_from_source("integrations/video_library_laboratorio/facebook-preview-v1.mjs")}
+          ledger=load_release_ledger()
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          def cf(path):
+              req=Request(root+path,headers={"Authorization":"Bearer "+os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]})
+              with build_opener(NoRedirect()).open(req,timeout=25) as r:
+                  b=r.read(8000001)
+                  assert len(b)<=8000000
+                  return b
+          assert json.loads(cf("domains/managed"))["result"]["enabled"] is False
+          assert json.loads(cf("domains/custom"))["result"]["domains"]==[]
+          result=[]
+          sheet=Image.new("RGB",(900,7*245),"#222222"); draw=ImageDraw.Draw(sheet)
+          for i,row in enumerate(rows):
+              entry={"id":row["id"]}
+              try:
+                  d=pool[row["id"]]; a=d["images"][0]
+                  assert row["sourceUrl"]==d["sourceUrl"] and row["sha256"]==a["sha256"] and row["sourceSha256"]==a["sourceSha256"] and row["thumbSha256"]==a["thumbSha256"]
+                  assert row["license"] in {"Public Domain","CC0"}
+                  assert not any(x["state"] in BLOCKING and (x["canonical_id"]==canonical(row) or x.get("source_sha256")==row["sourceSha256"]) for x in ledger["entries"])
+                  b=cf("objects/photo-social-preview/v1/"+row["sha256"]+".jpg")
+                  assert hashlib.sha256(b).hexdigest()==row["sha256"]
+                  im=Image.open(io.BytesIO(b)); im.load()
+                  assert im.format=="JPEG" and im.size==(row["width"],row["height"]) and min(im.size)>=1080
+                  t=cf("objects/photo-social-preview/v1/"+row["thumbSha256"]+".jpg")
+                  assert hashlib.sha256(t).hexdigest()==row["thumbSha256"]
+                  thumb=Image.open(io.BytesIO(t));thumb.load()
+                  thumb=ImageOps.contain(thumb.convert("RGB"),(290,215))
+                  x=(i%3)*300;y=(i//3)*245
+                  sheet.paste(thumb,(x+(300-thumb.width)//2,y+(215-thumb.height)//2))
+                  draw.text((x+7,y+218),str(i+1)+" "+row["id"],fill="white")
+                  entry["media_pass"]=True
+              except Exception as e:
+                  entry.update(media_pass=False,error=type(e).__name__)
+              result.append(entry)
+          sheet.save("third-batch-contact-sheet.jpg",quality=92)
+          version,token,_=resolve_page_token()
+          pub=list(_pages(version,PAGE_ID+"/published_posts",token,"id,message,created_time"))
+          sched=list(_pages(version,PAGE_ID+"/scheduled_posts",token,"id,message,scheduled_publish_time"))
+          conflicts=[]
+          for r in rows:
+              t=timestamp(r["proposed_at"])
+              for s in sched:
+                  if abs(t-int(s["scheduled_publish_time"]))<5400: conflicts.append({"work":r["id"],"post":s["id"]})
+          outcome={"media":result,"media_pass":sum(x["media_pass"] for x in result),"published_count":len(pub),"scheduled_count":len(sched),"slot_conflicts":conflicts,"native_write":False,"owner_approval":False,"visual_review":False,"rights_independent_recheck":False}
+          Path("third-batch-qa.json").write_text(json.dumps(outcome,indent=2))
+          print("THIRD_BATCH_READONLY_QA="+json.dumps(outcome),flush=True)
+          assert outcome["media_pass"]==21 and not conflicts
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: third-batch-private-review
+          path: |
+            third-batch-contact-sheet.jpg
+            third-batch-qa.json
+          retention-days: 3
