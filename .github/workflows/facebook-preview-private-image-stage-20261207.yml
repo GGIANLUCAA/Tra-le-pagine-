@@ -48,10 +48,10 @@ jobs:
                       return {"id":d["id"],"state":"EXISTING_VERIFIED","bytes":len(b)}
                   except urllib.error.HTTPError as e:
                       if e.code!=404:raise
-                  for i in range(3):
+                  for i in range(2):
                       try:b=fetch(u);verify(b,h);break
                       except Exception:
-                          if i==2:raise
+                          if i==1:raise
                           time.sleep(2**i)
                   try:fetch(target,True,b)
                   except Exception:
@@ -59,8 +59,8 @@ jobs:
                       pass
                   stored=fetch(target,True);verify(stored,h)
                   return {"id":d["id"],"state":"STAGED_VERIFIED","bytes":len(stored)}
-              except Exception as e:return {"id":d["id"],"state":"HOLD","reason":type(e).__name__}
-          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:rows=list(ex.map(stage,drafts))
+              except Exception as e:return {"id":d["id"],"state":"HOLD","reason":type(e).__name__,"http_status":getattr(e,"code",None)}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:rows=list(ex.map(stage,[d for d in drafts if d["id"] in {"breton","lesidaner"}]))
           print("PREVIEW_STAGE="+json.dumps(rows))
           if any(r["state"]=="HOLD" for r in rows):raise SystemExit(1)
           PY
