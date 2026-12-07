@@ -275,3 +275,17 @@ Completed Wiki32 run 47562843634: 34 verified JPEGs, artifact 15951087584, 511 c
 ## Owner priority — 07/12/2026 — WOW editorial selection
 
 Prioritize emotion, extraordinary beauty, wonder, originality, rarity and curiosity above volume. Proposed editorial rubric (0–100): emotion 25, beauty 25, wonder 20, originality/rarity 15, curiosity/mystery 10, technical quality 5. Scores are editorial estimates, not measured social metrics; no automatic TOP approval from uncalibrated models. Expand discovery globally, target 5,000 then 20,000 and 50,000+ candidate images, not approved works. Preserve all rights, privacy, cost, storage, deduplication and publication gates. No new runner, production or deployment authorized by this rubric. Apply in subsequent validated ArtDiscovery cycles; this documentation change is not an implemented scoring engine.
+
+
+## TOP 2000 WOW — discovery checkpoint 07/12/2026
+
+Owner requested 2,000 exceptionally beautiful, emotional, surprising, original paintings across all genres, separate from the 510 preliminary childhood images. Do not equate references, technical proxies, or downloaded files with editorial TOP approval. First Polish-language reference batch (museum catalogue public-domain labels observed in indexed records, rights and bytes still require item validation):
+
+- Witold Pruszkowski, Spadająca gwiazda (Falling Star), 1884 — https://cyfrowe.mnw.art.pl/pl/zbiory/446184 — symbolism/mystery.
+- Aleksander Gierymski, Opera paryska w nocy — https://cyfrowe.mnw.art.pl/pl/zbiory/446561 — urban nocturne/light.
+- Jan Matejko, Portret żony artysty Teodory w stroju ślubnym — https://cyfrowe.mnw.art.pl/pl/zbiory/446777 — portrait.
+- Józef Chełmoński, Przed deszczem — https://cyfrowe.mnw.art.pl/pl/zbiory/446982 — rural life/weather.
+- Jan Matejko, Portret trojga dzieci artysty — https://cyfrowe.mnw.art.pl/pl/zbiory/447759 — family emotion; check overlap against childhood ledger.
+- Władysław Podkowiński, Ulica Nowy Świat w Warszawie w dzień letni (1892, oil on canvas, MP 336 MNW) — https://cyfrowe.mnw.art.pl/pl/zbiory/446063 — city life/light.
+
+These six are reference candidates only; 0 image downloads, 0 visual reviews, 0 TOP approvals, 0 archived bytes. Registry evidence updated in bc4117b71eccaef5fb6c875d89670ba81ccba28d; no new adapter activated. Local direct AIC API request failed DNS resolution; no retry or bypass. Several Warsaw record opens failed or redirected to an unparsed page; no bulk method established. Next existing cycle: check current Actions and available budget, use already validated open-access painting sources on fresh multi-genre searches; retain per-image receipts, dedup and visual review. HF HOLD, no new recurring workflow, spending, publication or deployment.
