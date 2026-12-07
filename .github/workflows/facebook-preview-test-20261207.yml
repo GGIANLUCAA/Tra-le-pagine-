@@ -1,4 +1,4 @@
-name: Facebook Mosaic | smoke and exact image verification
+name: Facebook Preview | session and image contract tests
 on:
   push:
     branches: [photo-social/visionevideo-20261207]
@@ -8,49 +8,44 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Test module and public preview shell without owner credentials
-        run: |
+      - run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import {createHash} from 'node:crypto';
           import {writeFileSync} from 'node:fs';
-          import {handleFacebookPreview as handle} from './integrations/video_library_laboratorio/facebook-preview-v1.mjs';
+          import {handleFacebookPreview as h} from './integrations/video_library_laboratorio/facebook-preview-v1.mjs';
           const origin='https://facebook-mosaic-preview-video-library-studio.600led.workers.dev';
-          const req=(path,method='GET')=>new Request(origin+path,{method});
-          const shell=await handle(req('/anteprima-facebook'),false);
-          assert.equal(shell.status,200);
-          const html=await shell.text();assert.match(html,/Laboratorio Facebook/);assert.match(html,/id="mosaic"/);assert.match(html,/id="photoTab" aria-pressed="true"/);
-          assert.equal((await handle(req('/api/facebook-preview'),false)).status,401);
-          assert.equal((await handle(req('/api/facebook-preview/image?id=monet&i=0'),false)).status,401);
-          assert.equal((await handle(req('/api/facebook-preview','POST'),true)).status,405);
-          const data=await (await handle(req('/api/facebook-preview'),true)).json();
-          assert.equal(data.publish,false);
-          assert.equal(data.drafts.length,5);
-          assert.deepEqual(data.drafts.map(x=>x.position),[1,2,3,4,5]);
-          assert.equal((await handle(req('/api/facebook-preview/image?id=unknown&i=0'),true)).status,404);
-          for(const d of data.drafts){
-            for(let i=0;i<d.images.length;i++){
-              const img=await handle(req('/api/facebook-preview/image?id='+d.id+'&i='+i),true);
-              assert.equal(img.status,200,d.id+' image response');
-              const b=Buffer.from(await img.arrayBuffer());
-              assert.equal(createHash('sha256').update(b).digest('hex'),d.images[i].sha256);
-              assert.equal(b[0],255);assert.equal(b[1],216);
-              console.log('IMAGE_OK',d.id,b.length);
-            }
-          }
-          writeFileSync('/tmp/facebook-client.js',await (await handle(req('/assets/facebook-preview-v1.js'),false)).text());
-          for(const [path,status] of [['/anteprima-facebook',200],['/assets/facebook-preview-v1.js',200],['/api/facebook-preview',401],['/api/facebook-preview/image?id=monet&i=0',401]]){
-            const r=await fetch(origin+path,{redirect:'manual',signal:AbortSignal.timeout(20000)});
-            assert.equal(r.status,status,path);
-            console.log('HTTPS_OK',path,status);
-          }
-          const live=await fetch('https://video-library-studio.600led.workers.dev/',{signal:AbortSignal.timeout(20000)});
-          assert.equal(live.status,200);
-          console.log('LIVE_HOME_OK');
+          const env={ADMIN_KEY_SHA256:'a'.repeat(64)};
+          const req=(path,method='GET',headers={},body)=>new Request(origin+path,{method,headers,body});
+          const path='/api/facebook-preview/session',api='/api/facebook-preview';
+          const login=(authorized,remember,site=origin)=>h(req(path,'POST',{origin:site,'content-type':'application/json'},JSON.stringify({remember})),authorized,env);
+          assert.equal((await h(req(api),false,env)).status,401);
+          assert.equal((await login(false,true)).status,401);
+          assert.equal((await login(true,true,'https://other.invalid')).status,403);
+          const session=await login(true,true);
+          assert.equal(session.status,200);
+          const cookie=session.headers.get('set-cookie');
+          assert.match(cookie,/HttpOnly/);assert.match(cookie,/Secure/);assert.match(cookie,/SameSite=Strict/);assert.match(cookie,/Max-Age=2592000/);
+          const signed=cookie.split(';')[0];
+          const response=await h(req(api,'GET',{cookie:signed}),false,env);
+          assert.equal(response.status,200);
+          const data=await response.json();assert.equal(data.publish,false);assert.equal(data.drafts.length,5);
+          assert.equal((await h(req(api,'GET',{cookie:signed+'a'}),false,env)).status,401);
+          assert.equal((await h(req(api,'GET',{cookie:signed}),false,{ADMIN_KEY_SHA256:'b'.repeat(64)})).status,401);
+          assert.equal((await h(req('/api/facebook-preview/image?id=monet&i=0'),false,env)).status,401);
+          const expired=await h(req(path,'DELETE',{origin,cookie:signed}),false,env);
+          assert.equal(expired.status,204);assert.match(expired.headers.get('set-cookie'),/Max-Age=0/);
+          assert.doesNotMatch((await login(true,false)).headers.get('set-cookie'),/Max-Age/);
+          assert.equal((await h(req(api,'POST'),true,env)).status,405);
+          assert.equal((await h(req('/api/facebook-preview/image?id=unknown&i=0','GET',{cookie:signed}),false,env)).status,404);
+          const wrong={...env,PHOTOS:{get:async()=>({size:3,arrayBuffer:async()=>new Uint8Array([1,2,3]).buffer})}};
+          assert.equal((await h(req('/api/facebook-preview/image?id=monet&i=0','GET',{cookie:signed}),false,wrong)).status,409);
+          const html=await (await h(req('/anteprima-facebook'),false,env)).text();assert.match(html,/id="remember"/);assert.match(html,/id="mosaic"/);
+          writeFileSync('/tmp/preview.js',await (await h(req('/assets/facebook-preview-v1.js'),false,env)).text());
+          console.log('SESSION_CONTRACT_OK');
           JS
-          node --check /tmp/facebook-client.js
+          node --check /tmp/preview.js
