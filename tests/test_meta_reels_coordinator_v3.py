@@ -85,4 +85,37 @@ class TestCoordinator(unittest.TestCase):
     def test_wrong_scan_digest(self):
         with self.assertRaisesRegex(Hold,"PRIVATE_SCAN_DIGEST_MISMATCH"):
             CoordinatorAdapter(self.ledger,self.reader,self.reader,"fake",self.m,dict(self.scan,sha256="b"*64),lambda *_:True,self.qa,lambda:NOW)
+    def test_scoped_verified_photo_guard_preserves_calendar(self):
+        photo_id=PAGE+"_888"
+        self.reader.scheduled=[dict(id=photo_id,message="Verified unrelated photo",scheduled_publish_time=self.m["scheduled_at"])]
+        class Guard:
+            def held(self):return True
+            def verify(self,inventory,known):return {photo_id}
+        self.adapter.photo_guard=Guard()
+        with self.assertRaisesRegex(Hold,"SLOT_OCCUPIED"):self.one()
+        self.assertEqual(self.reader.calls,[])
+    def test_scoped_photo_guard_never_allows_unknown_video(self):
+        self.reader.inventory=lambda:{"published_posts":[],"scheduled_posts":[],"video_reels":[{"id":"unknown","title":"Other video"}]}
+        class Guard:
+            def held(self):return True
+            def verify(self,inventory,known):return set()
+        self.adapter.photo_guard=Guard()
+        with self.assertRaisesRegex(Hold,"NATIVE_HISTORY_INCOMPLETE"):self.one()
+        self.assertEqual(self.reader.calls,[])
+    def test_scoped_photo_guard_lost_lock_blocks(self):
+        class Guard:
+            def held(self):return False
+            def verify(self,inventory,known):raise AssertionError("not held")
+        self.adapter.photo_guard=Guard()
+        with self.assertRaisesRegex(Hold,"PHOTO_PAGE_LOCK_LOST"):self.one()
+        self.assertEqual(self.reader.calls,[])
+    def test_scoped_photo_guard_accepts_only_classified_photo(self):
+        photo_id=PAGE+"_888"
+        self.reader.scheduled=[dict(id=photo_id,message="Unrelated verified photo",scheduled_publish_time=NOW+86400)]
+        class Guard:
+            def held(self):return True
+            def verify(self,inventory,known):return {photo_id}
+        self.adapter.photo_guard=Guard()
+        self.assertEqual(self.one()["state"],"SESSION_CREATED")
+        self.assertEqual(self.reader.calls,["start"])
 if __name__=="__main__":unittest.main()
