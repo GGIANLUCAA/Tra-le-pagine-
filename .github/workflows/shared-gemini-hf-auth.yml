@@ -1,0 +1,66 @@
+name: Shared API | Gemini and Hugging Face read-only validation
+on:
+  push:
+    branches: [research/agent-reach-pilot-20261206]
+    paths: ['.github/workflows/shared-gemini-hf-auth.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: gemini
+            secret_name: GEMINI_API_KEY
+          - service: huggingface
+            secret_name: HF_TOKEN
+    steps:
+      - name: Validate only documented metadata endpoints
+        env:
+          CHECK_SERVICE: ${{ matrix.service }}
+          CHECK_KEY: ${{ secrets[matrix.secret_name] }}
+        run: |
+          python3 -I - <<'PY'
+          import os, json, ssl, http.client, re
+          def run():
+              service=os.environ["CHECK_SERVICE"]
+              key=os.environ.get("CHECK_KEY","")
+              report={"service":service,"present":bool(key),"inference_calls":0,"purchases":0,"status":"HOLD"}
+              if not key:
+                  report["status"]="HOLD_MISSING";return report
+              if service=="gemini":
+                  host,path,headers="generativelanguage.googleapis.com","/v1beta/models?pageSize=100",{"x-goog-api-key":key}
+              elif service=="huggingface":
+                  host,path,headers="huggingface.co","/api/whoami-v2",{"Authorization":"Bearer "+key}
+              else: raise ValueError("unsupported")
+              c=http.client.HTTPSConnection(host,timeout=25,context=ssl.create_default_context())
+              try:
+                  c.request("GET",path,headers={**headers,"Accept":"application/json"})
+                  r=c.getresponse()
+                  report["http"]=r.status
+                  body=r.read(4000001)
+                  if r.status!=200 or len(body)>4000000:
+                      report["status"]="HOLD_HTTP_OR_SIZE";return report
+                  d=json.loads(body)
+                  if not isinstance(d,dict):return report
+                  if service=="gemini":
+                      rows=d.get("models",[])
+                      names=[]
+                      for m in rows:
+                          if isinstance(m,dict) and isinstance(m.get("name"),str) and re.fullmatch(r"models/[a-zA-Z0-9._-]{1,120}",m["name"]):
+                              if "generateContent" in m.get("supportedGenerationMethods",[]):names.append(m["name"])
+                      report.update(models_on_first_page=len(rows),generation_candidates=len(names),sample=names[:12],more_pages=bool(d.get("nextPageToken")))
+                      report["status"]="PASS_CATALOG_ONLY" if rows else "HOLD_EMPTY_CATALOG"
+                  else:
+                      report["status"]="PASS_AUTH_ONLY" if isinstance(d.get("name"),str) and d.get("name") else "HOLD_SCHEMA"
+                  return report
+              except Exception as e:
+                  report["error_class"]=type(e).__name__
+                  return report
+              finally:
+                  c.close()
+          print("SHARED_AUTH_REPORT="+json.dumps(run(),ensure_ascii=True))
+          PY
