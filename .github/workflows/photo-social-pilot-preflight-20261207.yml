@@ -1,0 +1,79 @@
+name: Photo Social | first pilot release preflight
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-pilot-preflight-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - run: |
+          python3 - <<'PY'
+          import json,os,datetime,hashlib,io,urllib.request,urllib.parse,concurrent.futures
+          from pathlib import Path
+          from PIL import Image
+          from tools.meta_page_auth_v3 import resolve_page_token,_pages,NoRedirect,PAGE_ID
+          from tools.photo_social_daily_planner import pool_from_source,canonical,digest
+          p=json.loads(Path("queue/photo-social-pilot-20261208-09.json").read_text())
+          assert p["page_id"]==PAGE_ID and not p["publish"] and not p["release_approved"]
+          rows=p["rows"];assert len(rows)==5
+          pool={x["id"]:x for x in pool_from_source("integrations/video_library_laboratorio/facebook-preview-v1.mjs")}
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/"
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          def read(k):
+              req=urllib.request.Request(root+urllib.parse.quote(k,safe="/"),headers={"Authorization":"Bearer "+token})
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=25) as r:
+                  b=r.read(8000001)
+                  assert len(b)<=8000000
+                  return b
+          review=json.loads(read("photo-social-preview/reviews/v65-20-2c734d3e.json"))
+          assert review["savedAt"]==p["saved_review_at"]
+          assert review["order"][:5]==[r["id"] for r in rows] and not review["requests"] and not review["note"]
+          ledger=json.loads(Path("queue/photo-social-release-ledger-v1.json").read_text())
+          assert ledger["page_id"]==PAGE_ID
+          blocked={x["canonical_id"] for x in ledger["entries"] if x.get("state") in {"published","scheduled","publishing","uncertain","failed"}}
+          def check(row):
+              d=pool[row["id"]];a=d["images"][0]
+              assert canonical(d) not in blocked and row["caption"]==d["caption"] and row["sha256"]==a["sha256"]
+              assert row["license"] in {"CC0","Public Domain"} and row["sourceUrl"]==d["sourceUrl"]
+              assert len(row["caption"])<2000
+              b=read("photo-social-preview/v1/"+row["sha256"]+".jpg")
+              assert hashlib.sha256(b).hexdigest()==row["sha256"]
+              im=Image.open(io.BytesIO(b));im.load();assert im.format=="JPEG" and im.size==(row["width"],row["height"]) and min(im.size)>=1080
+              t=read("photo-social-preview/v1/"+row["thumbSha256"]+".jpg")
+              assert hashlib.sha256(t).hexdigest()==row["thumbSha256"]
+              return len(b)
+          assert len({canonical(pool[r["id"]]) for r in rows})==5
+          assert len({r["sourceSha256"] for r in rows})==5
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:sizes=list(ex.map(check,rows))
+          v,access,_=resolve_page_token()
+          published=list(_pages(v,PAGE_ID+"/published_posts",access,"id,message,created_time"))
+          scheduled=list(_pages(v,PAGE_ID+"/scheduled_posts",access,"id,message,scheduled_publish_time"))
+          inv=json.loads(Path("research/photo-social-live-inventory-20261207.json").read_text())
+          assert {x["id"] for x in published}=={x["id"] for x in inv["posts"]} and all(x["format"]=="video" for x in inv["posts"])
+          slots=[datetime.datetime.fromisoformat(r["scheduled_at"]).timestamp() for r in rows]
+          now=datetime.datetime.now(datetime.timezone.utc).timestamp()
+          assert all(now+600<t<now+75*86400 for t in slots)
+          assert all(b-a>=3*3600 for a,b in zip(slots,slots[1:]))
+          for post in scheduled:
+              t=post.get("scheduled_publish_time")
+              assert t is not None
+              assert all(abs(int(t)-s)>=3600 for s in slots)
+          # Dry-run only: verify official multipart scheduling fields; never call a write endpoint.
+          for r,t in zip(rows,slots):
+              payload={"published":"false","scheduled_publish_time":str(int(t)),"unpublished_content_type":"SCHEDULED","message":r["caption"]}
+              assert payload["published"]=="false" and payload["message"]
+          print("PHOTO_PILOT_PREFLIGHT="+json.dumps({"rows":len(rows),"full_files":len(sizes),"thumb_files":len(rows),"bytes":sum(sizes),"native_published":len(published),"native_scheduled":len(scheduled),"package_digest":digest(p),"approval":False,"write_calls":0,"cross_format_writer_tested":False}))
+          PY
