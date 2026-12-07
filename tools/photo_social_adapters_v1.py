@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import secrets
+import time
 from urllib.parse import quote, urlencode
 from urllib.request import Request, build_opener
 from urllib.error import HTTPError, URLError
@@ -25,7 +26,7 @@ class GitHubCAS:
     def _call(self,key,method,body=None):
         url=self._url(key)
         if method=="GET":url+="?"+urlencode({"ref":self.branch})
-        req=Request(url,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+self.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"})
+        req=Request(url,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+self.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json","Cache-Control":"no-cache, no-store","Pragma":"no-cache"})
         try:
             with build_opener(NoRedirect()).open(req,timeout=20) as r:
                 return json.loads(r.read(1000001))
@@ -44,13 +45,19 @@ class GitHubCAS:
         b={"branch":self.branch,"message":"Photo control state "+key,"content":base64.b64encode(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).decode()}
         if sha:b["sha"]=sha
         return self._call(key,"PUT",b) is not None
+    def _readback(self,key,value):
+        # Bounded reads only after an acknowledged PUT; never repeat a PUT.
+        for delay in (0,.4,1,2):
+            if delay:time.sleep(delay)
+            if self.get(key)==value:return True
+        return False
     def reserve(self,key,value):
         if self.read(key)[1] is not None:return False
-        return self._put(key,value) and self.get(key)==value
+        return self._put(key,value) and self._readback(key,value)
     def transition(self,key,expected,new):
         old,sha=self.read(key)
         if sha is None or old!=expected:return False
-        return self._put(key,new,sha) and self.get(key)==new
+        return self._put(key,new,sha) and self._readback(key,new)
 
 class PageLock:
     """No automatic expiry or lock stealing. A crash requires reconciliation."""
