@@ -10,7 +10,7 @@ from tools.meta_reels_gate_v3 import PAGE,timestamp,manifest_gate
 from tools.meta_reels_native_write_v3 import NativeWrite
 
 class CoordinatorAdapter:
-    def __init__(self,ledger,reader,http,token,manifest,scan,cover_compare,post_audit,clock,enabled=False):
+    def __init__(self,ledger,reader,http,token,manifest,scan,cover_compare,post_audit,clock,enabled=False,photo_guard=None):
         self.ledger,self.reader,self.m,self.scan=ledger,reader,manifest,scan
         self.cover_compare,self.post_audit,self.clock=cover_compare,post_audit,clock
         self.fp=digest(immutable_values(manifest))
@@ -18,9 +18,12 @@ class CoordinatorAdapter:
         if manifest.get("private_scan_digest")!=digest(scan):raise Hold("PRIVATE_SCAN_DIGEST_MISMATCH")
         self.writer=NativeWrite(reader.version,token,http,self.permit,enabled)
         self.cover_file=None
+        # Optional scoped cross-format guard: never infer photo IDs from titles.
+        self.photo_guard=photo_guard
     def permit(self,phase,vid,m):
         if digest(immutable_values(m))!=self.fp:return False
         if not self.ledger.owns_page(self.work,self.fp):return False
+        if self.photo_guard is not None and not self.photo_guard.held():return False
         return self.ledger.consume_intent(self.work,self.fp,phase,vid)
     def preflight(self,m,vid):
         if digest(immutable_values(m))!=self.fp:raise Hold("MANIFEST_CHANGED")
@@ -37,6 +40,9 @@ class CoordinatorAdapter:
         # Include confirmed jobs created by this engine after history bootstrap.
         confirmed=self.ledger.client.query("SELECT video,post FROM reels_jobs WHERE page=? AND state IN ('SCHEDULE_CONFIRMED','POST_REVIEW_PENDING','PUBLISHED_VERIFIED')",(self.ledger.page,))
         known.update(str(x[k]) for x in confirmed for k in ("video","post") if x.get(k))
+        if self.photo_guard is not None:
+            if not self.photo_guard.held():raise Hold('PHOTO_PAGE_LOCK_LOST')
+            known.update(self.photo_guard.verify(inv,known))
         # Never silently ignore records that have no usable identity.
         unresolved={x for row in matches.values() for x in row["unidentified_ids"] if x not in known}
         if unresolved:raise Hold("UNIDENTIFIED_NATIVE_RECORDS")
@@ -54,6 +60,7 @@ class CoordinatorAdapter:
         # only for this check, never returned as proof until acquired.
         check=manifest_gate(dict(m,**evidence),self.clock())
         if check["decision"]!="PASS":raise Hold("PREFLIGHT:"+",".join(check["errors"]))
+        if self.photo_guard is not None and not self.photo_guard.held():raise Hold('PHOTO_PAGE_LOCK_LOST')
         if not self.ledger.acquire_page(self.work,self.fp):raise Hold("PAGE_LOCKED")
         return evidence
     def start(self):
