@@ -1,0 +1,97 @@
+name: Photo Social | reuse catalog and private originals
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-archive-reserve-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Verify and stage bounded private candidate set
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, urllib.parse, os, hashlib, io, base64, time
+          from PIL import Image,ImageDraw,ImageStat
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          prefix="photo-social-preview/v1/"
+          seeds=json.loads("[{\"id\":\"nga:102\",\"title\":\"Lady Elizabeth Delmé and Her Children\",\"artist\":\"Sir Joshua Reynolds\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/72f7cb60-a0e0-40e7-abc6-86f62d5f7b4e/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/102\"},{\"id\":\"nga:1143\",\"title\":\"A Young Woman and Her Little Boy\",\"artist\":\"Agnolo Bronzino\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/bb63dde5-923f-4f5a-a814-7a6d96642b8e/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/1143\"},{\"id\":\"nga:1173\",\"title\":\"Woman and Child in a Courtyard\",\"artist\":\"Pieter de Hooch\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/383f16c8-9e6c-4565-bfa4-1017989c6310/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/1173\"},{\"id\":\"nga:135512\",\"title\":\"Nanny and Child\",\"artist\":\"Eva Gonzalès\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/8bffe28f-ef5b-4098-9356-ff5a5d70cbb1/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/135512\"},{\"id\":\"nga:142346\",\"title\":\"Young Boy in Profile\",\"artist\":\"Judith Leyster\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/763061b5-6de0-4715-ac31-eb7c996ef173/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/142346\"},{\"id\":\"nga:20\",\"title\":\"The Adoration of the Child\",\"artist\":\"Filippino Lippi\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/d80a9e0f-0424-46ba-86f1-afd821e843b4/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/20\"},{\"id\":\"nga:202761\",\"title\":\"A Nurse and a Child in an Elegant Foyer\",\"artist\":\"Jacob Ochtervelt\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/d32b8743-f62b-457b-ae42-aa6794cff8fd/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/202761\"},{\"id\":\"nga:21\",\"title\":\"Portrait of a Youth\",\"artist\":\"Sandro Botticelli\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/fb441731-b7ea-4972-a1f4-51184adaddc9/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/21\"},{\"id\":\"nga:52245\",\"title\":\"Children Playing in a Park\",\"artist\":\"Hugues Merle\",\"rights\":\"NGA · NGA official published_images.csv openaccess=1\",\"url\":\"https://api.nga.gov/iiif/160418dd-3a76-4a49-9240-f9570931f7e5/full/!1600,1600/0/default.jpg\",\"source\":\"https://www.nga.gov/artworks/52245\"},{\"id\":\"walters:15465\",\"title\":\"The Little Dressmaker\",\"artist\":\"Pierre-Édouard Frère\",\"rights\":\"Walters · Walters official CC0 dataset and primary media join\",\"url\":\"https://art.thewalters.org/images/raw/PL1_37.24_Fnt_TR_T87II.jpg\",\"source\":\"https://purl.thewalters.org/art/37.24\"},{\"id\":\"smk:1170015495_object\",\"title\":\"En lille pige, Elise Købke, med en kop foran sig\",\"artist\":\"Constantin Hansen\",\"rights\":\"SMK · https://creativecommons.org/publicdomain/mark/1.0/\",\"url\":\"https://iip-thumb.smk.dk/iiif/jp2/dr26z1531_KMS3388.tif.reconstructed.tif.jp2/full/!1024,/0/default.jpg\",\"source\":\"https://api.smk.dk/api/v1/art?object_number=KMS3388\"}]")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def fetch(u,private=False,data=None):
+              headers={"User-Agent":"VisioneVideo-Editorial/1.0"}
+              if private:headers["Authorization"]="Bearer "+token
+              if data is not None:headers["Content-Type"]="image/jpeg"
+              req=urllib.request.Request(u,headers=headers,data=data,method="PUT" if data is not None else "GET")
+              with opener.open(req,timeout=12) as res:
+                  b=res.read(8000001)
+                  if len(b)>8000000:raise ValueError("LIMIT")
+                  return b
+          def get(k):return fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def put(k,b):
+              try:
+                  old=get(k)
+                  if old!=b:raise ValueError("COLLISION")
+                  return
+              except urllib.error.HTTPError as e:
+                  if e.code!=404:raise
+              try:fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True,b)
+              except Exception:pass
+              if get(k)!=b:raise ValueError("READBACK")
+          if json.loads(fetch(root+"domains/managed",True))["result"]["enabled"] is not False or json.loads(fetch(root+"domains/custom",True))["result"]["domains"]!=[]:raise SystemExit("PRIVACY")
+          records=[];errors=[];thumbs=[];blocked=set();timeouts={};total=0
+          def add(s,b):
+              global total
+              im=Image.open(io.BytesIO(b));im.load()
+              if im.format!="JPEG" or min(im.size)<1080:raise ValueError("QUALITY")
+              h=sha(b);t=im.convert("RGB");t.thumbnail((850,850));buf=io.BytesIO();t.save(buf,"JPEG",quality=85);tb=buf.getvalue();th=sha(tb)
+              if total+len(b)+len(tb)>24000000:raise ValueError("BATCH_CAP")
+              if any(x["sha256"]==h for x in records):raise ValueError("DUPLICATE")
+              put(prefix+h+".jpg",b);put(prefix+th+".jpg",tb);total+=len(b)+len(tb)
+              s.update(sha256=h,sourceSha256=h,thumbSha256=th,width=im.width,height=im.height,thumbWidth=t.width,thumbHeight=t.height,bytes=len(b),visual_status="PENDING")
+              records.append(s);t.thumbnail((240,205));thumbs.append(t)
+          manifest=json.loads(get("image-studio/v1/index/8d31ff8a76543be47453bf408c7db4349bbe89ea9655cc0648d2f554adaa21a8.json"))
+          for x in manifest["items"]:
+              if x.get("accession") not in {"1925.802","1927.1984"}:continue
+              try:
+                  assert x["license"]=="CC0"
+                  a=x["objects"]["original"];b=get(a["key"])
+                  if sha(b)!=a["sha256"]:raise ValueError("SOURCE_HASH")
+                  add({"id":"cma:"+x["accession"],"title":x["title"],"artist":x["artist"],"source":x["source"],"url":"https://openaccess-cdn.clevelandart.org/"+x["accession"]+"/"+x["accession"]+"_print.jpg","license":"CC0","evidence":"existing archive manifest original","published_reel":"not checked in current inventory"},b)
+              except Exception as e:errors.append({"id":x["accession"],"reason":type(e).__name__})
+          for s in seeds:
+              u=s["url"];host=urllib.parse.urlsplit(u).hostname
+              if host in blocked:continue
+              try:
+                  if host=="api.nga.gov" and "openaccess=1" in s["rights"]:
+                      s["license"]="Public Domain";u=u.replace("!1600,1600","!2400,2400")
+                  elif host=="art.thewalters.org" and "CC0" in s["rights"]:s["license"]="CC0"
+                  elif host=="iip-thumb.smk.dk" and "publicdomain/mark" in s["rights"]:
+                      s["license"]="Public Domain";u=u.replace("!1024,","!2000,")
+                  else:raise ValueError("RIGHTS_OR_HOST")
+                  s["url"]=u;s["evidence"]="existing ArtDiscovery gallery catalog source rights; release recheck required"
+                  add(s,fetch(u))
+              except Exception as e:
+                  errors.append({"id":s["id"],"reason":type(e).__name__,"detail":str(e)[:70] if isinstance(e,ValueError) else None,"http":getattr(e,"code",None)})
+                  if getattr(e,"code",None) in (403,429):blocked.add(host)
+                  if isinstance(e,TimeoutError):
+                      timeouts[host]=timeouts.get(host,0)+1
+                      if timeouts[host]>=2:blocked.add(host)
+              time.sleep(.25)
+          if thumbs:
+              sheet=Image.new("RGB",(750,((len(thumbs)+2)//3)*230),"white");draw=ImageDraw.Draw(sheet)
+              for i,t in enumerate(thumbs):
+                  x=(i%3)*250;y=(i//3)*230
+                  sheet.paste(t,(x+(250-t.width)//2,y+(205-t.height)//2));draw.text((x+4,y+208),str(i+1)+" "+records[i]["title"][:27],fill="black")
+              buf=io.BytesIO();sheet.save(buf,"JPEG",quality=72)
+              print("ARCHIVE_RESERVE_SHEET="+base64.b64encode(buf.getvalue()).decode())
+          print("ARCHIVE_RESERVE="+json.dumps({"records":records,"errors":errors,"count":len(records),"bytes":total,"blocked_hosts":sorted(blocked),"publish":False},ensure_ascii=True))
+          PY
