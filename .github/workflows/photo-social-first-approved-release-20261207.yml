@@ -1,0 +1,148 @@
+name: Photo Social | approved first five native schedules
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-first-approved-release-20261207.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: visionevideo-page-1510949542095441-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Exact approved pilot, bounded native execution
+        run: |
+          python3 - <<'PY'
+          import json,os,datetime,time,hashlib,io,re,base64
+          from pathlib import Path
+          from urllib.request import Request,build_opener
+          from urllib.parse import quote,urlencode
+          from urllib.error import HTTPError
+          from PIL import Image
+          from tools.meta_page_auth_v3 import resolve_page_token,_pages,NoRedirect,MetaAuthError
+          from tools.photo_social_release_v1 import release_one,require,Hold,timestamp
+          from tools.photo_social_daily_planner import PAGE_ID,TZ,canonical,digest,pool_from_source,load_release_ledger,BLOCKING
+          from tools.photo_social_adapters_v1 import GitHubCAS,PageLock,NativePhotoTransport
+          packet=json.loads(Path("queue/photo-social-pilot-20261208-09.json").read_text())
+          approval=json.loads(Path("queue/photo-social-pilot-20261208-09-approval.json").read_text())
+          expected="8b3c3b399ada3b403cd9d6ad42b16668c8a012b27a500bbba5720405aecb4e71"
+          require(digest(packet)==expected==approval["package_digest"],"EXACT_DIGEST")
+          require(approval["decision"]=="approve_exact_schedule" and approval["page_id"]==packet["page_id"]==PAGE_ID and approval["owner_evidence"],"APPROVAL")
+          require(packet["publish"] is False and packet["release_approved"] is False,"IMMUTABLE_PACKET")
+          rows=packet["rows"];require(len(rows)==5,"PILOT_LIMIT")
+          branch="photo-social/visionevideo-20261207"
+          store=GitHubCAS(os.environ["GH_TOKEN"],branch)
+          lock=PageLock(store,"approved-pilot-"+os.environ["GITHUB_RUN_ID"])
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          def cf(path,body=None):
+              req=Request(root+path,data=body,method="PUT" if body is not None else "GET",headers={"Authorization":"Bearer "+os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"],"Content-Type":"application/json"})
+              with build_opener(NoRedirect()).open(req,timeout=25) as r:
+                  b=r.read(8000001);require(len(b)<=8000000,"R2_LIMIT");return b
+          def review():
+              v=json.loads(cf("objects/photo-social-preview/reviews/v65-20-2c734d3e.json"))
+              require(v["savedAt"]==packet["saved_review_at"] and not v["requests"] and not v["note"] and v["order"][:5]==[r["id"] for r in rows],"REVIEW_CHANGED")
+              return v
+          def gh(path):
+              req=Request("https://api.github.com/repos/GGIANLUCAA/Tra-le-pagine-/"+path,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Cache-Control":"no-cache"})
+              with build_opener(NoRedirect()).open(req,timeout=20) as r:return json.loads(r.read(8000001))
+          audit=json.loads(Path("research/photo-social-crossformat-audit-20261207.json").read_text())
+          candidates={x["path"] for x in audit["candidate_writers"]}
+          # Deliberately limited one-off window, not a claim that historical writers use our lock.
+          # Recheck all active Actions runs before each send; unrelated known read-only audit allowed.
+          def check_writers():
+              for state in ("queued","in_progress","waiting","requested","pending"):
+                  for i in range(1,11):
+                      rr=gh("actions/runs?"+urlencode({"status":state,"per_page":100,"page":i}))["workflow_runs"]
+                      for x in rr:
+                          if str(x["id"])==os.environ["GITHUB_RUN_ID"]:continue
+                          path=x["path"].split("@")[0]
+                          if path==".github/workflows/meta-page-readonly-preflight.yml":continue
+                          if path in candidates or re.search(r"facebook|meta[-_]|zernio|publish|publication|release|schedule",path,re.I):
+                              raise Hold("OTHER_POSSIBLE_PAGE_WRITER")
+                          # Unknown workflow sources are checked at their actual head, not guessed by name.
+                          v=gh("contents/"+quote(path,safe="/")+"?"+urlencode({"ref":x["head_sha"]}))
+                          source=base64.b64decode(v["content"]).decode()
+                          if re.search(r"graph\.facebook\.com|META_USER_ACCESS_TOKEN|ZERNIO|video_reels|pages_manage_posts|meta_page_auth|facebook.*(publish|schedule)",source,re.I):
+                              raise Hold("OTHER_POSSIBLE_PAGE_WRITER")
+                      if len(rr)<100:break
+                  else:raise Hold("ACTIVE_RUN_PAGINATION")
+          inv=json.loads(Path("research/photo-social-live-inventory-20261207.json").read_text())
+          expected_pub={x["id"] for x in inv["posts"]}
+          require(inv["published_complete"] and all(x["format"]=="video" for x in inv["posts"]),"BASELINE_UNVERIFIED")
+          ledger=load_release_ledger()
+          require(not ledger.get("page_lock_held"),"PREEXISTING_LOCK")
+          require(not any(x["state"] in BLOCKING and (x["canonical_id"] in {canonical(r) for r in rows} or x.get("source_sha256") in {r["sourceSha256"] for r in rows}) for x in ledger["entries"]),"DUPLICATE_LEDGER")
+          pool={x["id"]:x for x in pool_from_source("integrations/video_library_laboratorio/facebook-preview-v1.mjs")}
+          require(len({canonical(r) for r in rows})==5 and len({r["sourceSha256"] for r in rows})==5,"DUPLICATE_PACKET")
+          require(json.loads(cf("domains/managed"))["result"]["enabled"] is False and json.loads(cf("domains/custom"))["result"]["domains"]==[],"PRIVATE_STORAGE_REQUIRED")
+          review();blobs={}
+          for row in rows:
+              d=pool[row["id"]];a=d["images"][0]
+              require(row["caption"]==d["caption"] and row["sha256"]==a["sha256"] and row["sourceSha256"]==a["sourceSha256"] and row["sourceUrl"]==d["sourceUrl"] and row["license"] in {"CC0","Public Domain"},"PACKET_SOURCE_CHANGED")
+              b=cf("objects/photo-social-preview/v1/"+row["sha256"]+".jpg")
+              require(hashlib.sha256(b).hexdigest()==row["sha256"],"MEDIA_HASH")
+              im=Image.open(io.BytesIO(b));im.load();require(im.format=="JPEG" and im.size==(row["width"],row["height"]) and min(im.size)>=1080,"MEDIA_FORMAT")
+              blobs[row["id"]]=b
+              require(store.get(digest({"page":PAGE_ID,"work":canonical(row)})) is None,"EXISTING_INTENT")
+          slots=[timestamp(x["scheduled_at"]) for x in rows]
+          require(slots==sorted(slots) and all(b-a>=5400 for a,b in zip(slots,slots[1:])) and all(time.time()+600<t<time.time()+75*86400 for t in slots),"SLOT_INVALID")
+          from collections import Counter
+          require(max(Counter(datetime.datetime.fromtimestamp(t,TZ).date() for t in slots).values())<=3,"PILOT_DAILY_CAP")
+          version,token,_=resolve_page_token();transport=NativePhotoTransport(version,token)
+          done=[];failure=None;attempted=False
+          def calendar():
+              pub=list(_pages(version,PAGE_ID+"/published_posts",token,"id,message,created_time"))
+              sched=list(_pages(version,PAGE_ID+"/scheduled_posts",token,"id,message,scheduled_publish_time"))
+              require({x["id"] for x in pub}==expected_pub,"NATIVE_PUBLISHED_CHANGED")
+              require({x["id"] for x in sched}=={x["post_id"] for x in done},"NATIVE_CALENDAR_CHANGED")
+              for r in done:
+                  x=next(p for p in sched if p["id"]==r["post_id"])
+                  require(int(x["scheduled_publish_time"])==timestamp(r["scheduled_at"]),"SCHEDULE_CHANGED")
+              return pub,sched
+          # Actual owner receipt, no simulated approval.
+          key="objects/photo-social-preview/approvals/"+expected+".json"
+          record={**approval,"approved_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"publish":False}
+          try:old=json.loads(cf(key));require(old["package_digest"]==expected and old["decision"]=="approve_exact_schedule","APPROVAL_CONFLICT")
+          except HTTPError as e:
+              if e.code!=404:raise
+              body=json.dumps(record,ensure_ascii=False,sort_keys=True).encode();cf(key,body);require(cf(key)==body,"APPROVAL_READBACK")
+          require(lock.acquire(),"PAGE_BUSY")
+          try:
+              check_writers();calendar();review()
+              for row in rows:
+                  require(lock.held(PAGE_ID),"LOCK_LOST")
+                  check_writers();calendar();review()
+                  require(time.time()+600<timestamp(row["scheduled_at"]),"SLOT_EXPIRED")
+                  attempted=True
+                  receipt=release_one(row,expected,blobs[row["id"]],store,transport,lock)
+                  done.append(receipt)
+                  print("NATIVE_PHOTO_CONFIRMED="+json.dumps({"work":row["id"],"post_id":receipt["post_id"],"photo_id":receipt["photo_id"],"scheduled_at":receipt["scheduled_at"]}),flush=True)
+              calendar()
+          except Exception as e:
+              failure=str(e) if isinstance(e,(Hold,MetaAuthError)) else type(e).__name__
+          # After any uncertain send retain lock and intent until native reconciliation.
+          if failure is None or not attempted:
+              try:require(lock.release(),"LOCK_RELEASE_UNCONFIRMED")
+              except Exception:failure="LOCK_RELEASE_UNCONFIRMED"
+          outcome={"schema":"photo_pilot_outcome_v1","package_digest":expected,"confirmed_count":len(done),"requested":5,"confirmed":done,"failure":failure,"attempted_native":attempted,"run":int(os.environ["GITHUB_RUN_ID"]),"checkedAt":datetime.datetime.now(datetime.timezone.utc).isoformat(),"coordination":"bounded exclusive pilot window, repeated Actions/native checks; historical manual writers not universally locked"}
+          body=json.dumps(outcome,ensure_ascii=False,sort_keys=True).encode()
+          key="objects/photo-social-preview/daily/pilot-"+str(outcome["run"])+".json"
+          cf(key,body);require(cf(key)==body,"OUTCOME_READBACK")
+          print("PHOTO_PILOT_OUTCOME="+json.dumps(outcome,ensure_ascii=False),flush=True)
+          if failure:raise SystemExit(1)
+          PY
