@@ -40,7 +40,7 @@ jobs:
           assert json.loads(call("domains/custom"))["result"]["domains"]==[]
           pool=pool_from_source("integrations/video_library_laboratorio/facebook-preview-v1.mjs")
           inv=json.loads(Path("research/photo-social-live-inventory-20261207.json").read_text())
-          ledger=json.loads(Path("queue/photo-social-release-ledger-v1.json").read_text())
+          ledger=load_release_ledger()
           # A new native ID is unknown until reconciled with a fresh format inventory.
           inv["published_complete"]=False;inv["scheduled_complete"]=False
           inv["ambiguous_posts"]=[]
