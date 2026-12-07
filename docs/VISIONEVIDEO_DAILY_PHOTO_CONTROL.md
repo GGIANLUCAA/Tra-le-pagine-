@@ -1,0 +1,15 @@
+# VisioneVideo — Regia fotografica quotidiana
+
+Obiettivo: 15–25 foto distinte preparate ogni giorno, con qualità prima della quantità. Pubblicazione distinta dalla preparazione; iniziare prudentemente con 3–5 post foto o meno, coordinati con i Reel, e aumentare solo dopo misure reali. Eventuali album tematici con opere diverse hanno una descrizione comune: formato da testare separatamente.
+
+## Flusso
+1. Leggere inventario nativo Meta completo, paginazione e calendario. Zernio managed-post list non basta. Identificare pagina 1510949542095441, distinguere video e foto.
+2. Leggere la composizione privata R2 photo-social-preview/reviews/v65-20-2c734d3e.json; non modificarla senza richiesta. Leggere tools/photo_social_daily_planner.py e queue/photo-social-release-ledger-v1.json.
+3. Preparare 15–25 opere con identità canonica, fonte/licenza, hash, descrizione, QA visiva e confronto con storico. Non riempire una selezione esplicita con alternative senza consenso. Niente crediti a pagamento.
+4. Generare pacchetto ordinato con digest e conservare data, testi, file esatti; approvazione esplicita del pacchetto distinta dal salvataggio del mosaico.
+5. Solo dopo collaudo del writer nativo e compatibilità con il controllo video, programmare o inviare con autorizzazione. Registro separato, appendere ID nativi, timestamp, hash, caption, digest di approvazione. Stato uncertain/failed blocca nuovi tentativi fino a riconciliazione nativa; mai retry cieco.
+6. Verificare effettiva pubblicazione e misurare a 24h/7d (solo metriche realmente accessibili). Non confondere Reel della stessa opera con foto duplicata. Canonical ID/hash non bastano per tutti i duplicati tra musei: aggiungere confronto percettivo prima della release.
+7. Conservare lavori e ricevute separati per giorno, evitare backlog ripetitivo; non interferire con ArtMotion, ArtVision, ArtDiscovery.
+
+## Checkpoint 7 dicembre 2026
+Native Meta e Zernio live concordano: 23 video, 0 foto, 0 post programmati alle 17:05 UTC. Run 47874338067 passato; composizione realmente salvata alle 16:58:57 UTC, 20 opere e 80 alternative. Digest pacchetto d521df4a059b2a10c833fba48b5de729ba40157e340c567cf82b8214db13e271. Tutto REVIEW_REQUIRED. Dati in research/photo-social-daily-control-20261207.json e research/photo-social-live-inventory-20261207.json; ledger iniziale vuoto. Regia V71 mostra snapshot datato, selezione attuale e avviso se ordine differente. Non è un feed live. Blocchi: approvazione esatta, verifica individuale storica/licenze/visuale e compatibilità writer con video. Automazione giornaliera rifiutata per limite cinque attività; nessuna attività esistente modificata. Nessuna pubblicazione. Fonti: https://developers.facebook.com/docs/graph-api/reference/page/photos/ ; https://developers.facebook.com/docs/graph-api/reference/page/scheduled_posts/ ; https://www.socialinsider.io/social-media-benchmarks/facebook ; https://about.fb.com/news/2025/04/cracking-down-spammy-content-facebook/ .
