@@ -24,6 +24,12 @@ jobs:
           META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
         run: |
           set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
           python -m pip install --quiet requests pillow
           python -u - <<'PY'
           import hashlib,io,json,os,time
@@ -48,6 +54,7 @@ jobs:
           ledger=D1Ledger(load_client())
           slots=reader.calendar_slots(inv)
           print('NATIVE_COUNTS',json.dumps({k:len(v) for k,v in inv.items()}))
+          errors=[]
           for s in packet['items']:
               h=s['export_sha256'];k=s['key']
               try:
@@ -72,5 +79,7 @@ jobs:
                   print('EXACT_TWO_PREFLIGHT',json.dumps(report,ensure_ascii=False),flush=True)
                   p.unlink()
               except Exception as e:
+                  errors.append(k)
                   print('EXACT_TWO_HOLD',json.dumps(dict(key=k,error=str(e) if type(e).__name__ in ('Hold','ValueError') else type(e).__name__,scheduled=False)),flush=True)
+          require(not errors,'PREFLIGHT_ITEMS_HOLD')
           PY
