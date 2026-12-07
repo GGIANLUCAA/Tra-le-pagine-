@@ -11,7 +11,7 @@ from tools.photo_social_gate_v2 import norm
 PAGE_ID="1510949542095441"
 BASE="v65-20-2c734d3e"
 TZ=ZoneInfo("Europe/Rome")
-BLOCKING={"scheduled","publishing","published","uncertain"}
+BLOCKING={"scheduled","publishing","published","uncertain","uploaded_private","scheduling","accepted","failed"}
 def digest(x):
     return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
 
@@ -48,7 +48,7 @@ def plan(pool,review,ledger,inventory,*,day,target=20):
     excluded=set()
     blocked_hashes=set()
     for x in ledger.get("entries",[]):
-        if x.get("state") in BLOCKING or x.get("state")=="failed":
+        if x.get("state") in BLOCKING:
             excluded.add(x["canonical_id"]);blocked_hashes.add(x.get("source_sha256"))
     excluded.update(inventory.get("matched_photo_work_ids",[]))
     # Unknown native photo or unverified calendar means all release remains on hold.
