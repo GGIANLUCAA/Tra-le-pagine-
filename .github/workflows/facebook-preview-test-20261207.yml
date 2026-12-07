@@ -33,7 +33,7 @@ jobs:
           const signed=cookie.split(';')[0];
           const response=await h(req(api,'GET',{cookie:signed}),false,env);
           assert.equal(response.status,200);
-          const data=await response.json();assert.equal(data.publish,false);assert.equal(data.drafts.length,11);assert.equal(data.drafts.flatMap(d=>d.images).length,30);assert.equal(new Set(data.drafts.flatMap(d=>d.images.map(a=>a.sha256))).size,30);assert.equal(data.patterns.length,10);
+          const data=await response.json();assert.equal(data.publish,false);assert.equal(data.drafts.length,11);assert.equal(data.drafts.flatMap(d=>d.images).length,11);assert.ok(data.drafts.every(d=>d.images.length===1));assert.equal(new Set(data.drafts.flatMap(d=>d.images.map(a=>a.sha256))).size,11);assert.equal(new Set(data.drafts.flatMap(d=>d.images.map(a=>a.sourceSha256))).size,11);assert.deepEqual(data.patterns,["left","wide","tall-right","row"]);
           assert.equal((await h(req(api,'GET',{cookie:signed+'a'}),false,env)).status,401);
           assert.equal((await h(req(api,'GET',{cookie:signed}),false,{ADMIN_KEY_SHA256:'b'.repeat(64)})).status,401);
           assert.equal((await h(req('/api/facebook-preview/image?id=monet&i=0'),false,env)).status,401);
@@ -50,6 +50,6 @@ jobs:
           const readyEnv={...env,PHOTOS:{head:async()=>({size:100})}};const ready=await (await h(req(api,'GET',{cookie:signed}),false,readyEnv)).json();assert.deepEqual(ready.unavailable,[]);
           const page=await fetch(origin+'/anteprima-facebook',{signal:AbortSignal.timeout(15000)});assert.equal(page.status,200);assert.match(await page.text(),/id="mosaic"/);
           const anon=await fetch(origin+api,{signal:AbortSignal.timeout(15000)});assert.equal(anon.status,401);
-          console.log('SESSION_CONTRACT_OK 30 unique photos 11 albums 10 mosaic groups HTTPS_OK');
+          console.log('SESSION_CONTRACT_OK 11 different source works, no repeated crops, adaptive mosaic HTTPS_OK');
           JS
           node --check /tmp/preview.js
