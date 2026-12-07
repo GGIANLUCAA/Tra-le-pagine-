@@ -1,0 +1,56 @@
+name: ArtVision | transfer exact private review videos to temporary downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-download-cloudconvert-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  transfer:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Transfer exact verified bytes, no conversion, no public artifact
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,os,tempfile,subprocess,urllib.parse,concurrent.futures
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,require
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          key='objects/download-handoff/20261207-cloudconvert/forms.json'
+          files=[
+          ('isola-dei-morti.mp4','reviewownerfiveboecklinvone',5169480,'b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26'),
+          ('pompa-pneumatica.mp4','reviewownerfivewrightvone',10678864,'bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c'),
+          ('spiriti-della-tempesta.mp4','reviewownerfivestormrecutvone',13221632,'ef57612d54641a93ec392fd740fb229e21cce4ab352e81fb81a0402e32ca5384'),
+          ('bella-addormentata.mp4','reviewownerfivesleepingrecutvone',22584647,'ffa8e7c4ec8a7f14f984a46e1101a545f70c62759fc3ff02af7a7fc7b8010798'),
+          ('pompei-voce-diagnostica.mp4','reviewownerfivepompeivoicediagnostic',44177565,'d9432bfa9cc93e67b8ba675f03a209fea9f94614742cb82fe3927e8d33515834')]
+          status,b=api.request(key,limit=65536);require(status==200,'HANDOFF_FORMS_MISSING')
+          handoff=json.loads(b);require(handoff['job']=='32164d7f-2531-4dff-8c10-e6cd1fdcf3ea','JOB_ID')
+          forms={f['index']:f['form'] for f in handoff['forms']};require(set(forms)==set(range(5)),'FORMS')
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          def transfer(i):
+              name,alias,n,h=files[i];f=forms[i];u=urllib.parse.urlsplit(f['url'])
+              require(u.scheme=='https' and u.hostname=='eu-central.storage.cloudconvert.com' and not u.username and not u.password,'FORM_HOST')
+              st,data=api.request('objects/private-studio/v2/templates/'+alias+'/video.bin',limit=n)
+              require(st==200 and len(data)==n and hashlib.sha256(data).hexdigest()==h,'SOURCE_INTEGRITY')
+              with tempfile.TemporaryDirectory() as td:
+                  p=Path(td)/name;p.write_bytes(data);del data
+                  cmd=['curl','--silent','--max-time','120','--output',str(Path(td)/'reply'),'--write-out','%{http_code}']
+                  for k,v in f['parameters'].items():
+                      cmd+=['--form-string',k+'='+str(v)]
+                  cmd+=['--form','file=@'+str(p)+';type=video/mp4',f['url']]
+                  c=subprocess.run(cmd,capture_output=True,text=True,timeout=130)
+                  require(c.returncode==0 and c.stdout.strip() in ('200','201','204'),'UPLOAD_HTTP_'+c.stdout.strip()[:3])
+                  print('TRANSFER_VERIFIED '+json.dumps(dict(name=name,bytes=n,sha256=h,http=c.stdout.strip())),flush=True)
+          try:
+              with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:list(ex.map(transfer,range(5)))
+          finally:
+              st,_=api.request(key,'DELETE')
+              print('TEMP_FORMS_REMOVED '+str(st in (200,204) and api.request(key,limit=128)[0]==404),flush=True)
+          PY
