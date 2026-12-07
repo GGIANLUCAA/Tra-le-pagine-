@@ -1,0 +1,63 @@
+name: Photo Social | cross-format writer inventory (read only)
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-crossformat-audit-20261207.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: true
+      - run: |
+          python3 - <<'PY'
+          import json,os,subprocess,re
+          from pathlib import Path
+          from urllib.request import Request,build_opener
+          from tools.meta_page_auth_v3 import NoRedirect
+          repo="GGIANLUCAA/Tra-le-pagine-"
+          def get(path):
+              req=Request("https://api.github.com/repos/"+repo+"/"+path,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+              with build_opener(NoRedirect()).open(req,timeout=20) as r:return json.loads(r.read(8000001))
+          workflows=[]
+          for i in range(1,21):
+              v=get("actions/workflows?per_page=100&page="+str(i));workflows+=v["workflows"]
+              if len(v["workflows"])<100:break
+          else:raise RuntimeError("WORKFLOW_PAGINATION_LIMIT")
+          active=[]
+          for state in ("queued","in_progress","waiting","requested","pending"):
+              for i in range(1,11):
+                  v=get("actions/runs?status="+state+"&per_page=100&page="+str(i))
+                  active.extend({"id":r["id"],"path":r["path"],"branch":r["head_branch"],"status":r["status"]} for r in v["workflow_runs"])
+                  if len(v["workflow_runs"])<100:break
+              else:raise RuntimeError("RUN_PAGINATION_LIMIT")
+          # Read the actual default branch workflow sources without executing them.
+          subprocess.run(["git","fetch","--depth=1","origin","main"],check=True,stdout=subprocess.DEVNULL)
+          files=subprocess.check_output(["git","ls-tree","-r","--name-only","FETCH_HEAD",".github/workflows"],text=True).splitlines()
+          writers=[]
+          for path in files:
+              if not path.endswith((".yml",".yaml")):continue
+              source=subprocess.check_output(["git","show","FETCH_HEAD:"+path],text=True)
+              if not re.search(r"video_reels|graph\.facebook\.com|META_USER_ACCESS_TOKEN|meta_page_auth|ZERNIO",source,re.I):continue
+              write=bool(re.search(r"method\s*=\s*['\"]POST|\.post\s*\(|upload_phase|video_state|scheduled_publish_time|curl[^\n]*-X\s+POST",source,re.I))
+              if not write:continue
+              header=source.split("jobs:",1)[0]
+              row={"path":path,"schedule":bool(re.search(r"^\s*schedule:",header,re.M)),"dispatch":bool(re.search(r"^\s*workflow_dispatch:",header,re.M)),"push":bool(re.search(r"^\s*push:",header,re.M)),"common_lock":("PageLock" in source and "photo-social-runtime/v1" in source),"state":next((w["state"] for w in workflows if w["path"]==path),"unlisted")}
+              writers.append(row)
+          report={"schema":"photo_crossformat_audit_v1","workflow_count":len(workflows),"candidate_writers":writers,"active_runs":active,"automated_writers":[r for r in writers if r["schedule"] and r["state"]=="active"],"shared_lock_proven":False,"publish":False}
+          Path("photo-crossformat-audit.json").write_text(json.dumps(report,indent=2))
+          print("CROSSFORMAT_AUDIT="+json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crossformat-audit
+          path: photo-crossformat-audit.json
+          retention-days: 7
