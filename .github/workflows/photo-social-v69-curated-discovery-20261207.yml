@@ -1,0 +1,146 @@
+name: Photo Social | curated museum discovery
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-v69-curated-discovery-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - run: |
+          python3 - <<'PY'
+          import csv,re,unicodedata,json,urllib.request,urllib.error,urllib.parse,os,hashlib,io,base64,concurrent.futures,html,threading
+          from PIL import Image,ImageDraw,ImageStat
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          prefix="photo-social-preview/v1/"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          def fetch(u,private=False,data=None):
+              headers={"User-Agent":"VisioneVideo-Editorial/1.0"}
+              if private:headers["Authorization"]="Bearer "+token
+              if data is not None:headers["Content-Type"]="image/jpeg"
+              req=urllib.request.Request(u,headers=headers,data=data,method="PUT" if data is not None else "GET")
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=18) as res:
+                  b=res.read(8000001)
+                  if len(b)>8000000:raise ValueError("LIMIT")
+                  return b
+          def get(k):return fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True)
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def put(k,b):
+              try:
+                  old=get(k)
+                  if old!=b:raise ValueError("COLLISION")
+                  return
+              except urllib.error.HTTPError as e:
+                  if e.code!=404:raise
+              try:fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True,b)
+              except Exception:pass
+              if get(k)!=b:raise ValueError("READBACK")
+          if json.loads(fetch(root+"domains/managed",True))["result"]["enabled"] is not False or json.loads(fetch(root+"domains/custom",True))["result"]["domains"]!=[]:raise SystemExit("PRIVACY")
+          # Exact curated titles and artists, not a random scrape or a popularity claim.
+          from pathlib import Path
+          def norm(s):return " ".join(re.findall(r"\w+",unicodedata.normalize("NFKD",s).encode("ascii","ignore").decode().lower()))
+          def table(name):
+              url="https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/main/data/"+name+".csv"
+              with urllib.request.urlopen(url,timeout=45) as r:b=r.read(100000001)
+              if len(b)>100000000:raise ValueError("DATASET_LIMIT")
+              return [{k.lower():v for k,v in x.items()} for x in csv.DictReader(io.StringIO(b.decode("utf-8-sig")))]
+          src=Path("integrations/video_library_laboratorio/facebook-preview-v1.mjs").read_text()
+          pool=[]
+          for line in src.splitlines():
+              for k in ("const DRAFTS=","const RESERVES="):
+                  if line.startswith(k):pool+=json.loads(line[len(k):-1])
+          used={x.get("canonicalId") for x in pool}
+          used_names={(norm(x["artist"]),norm(x["title"])) for x in pool}
+          groups={
+            "paesaggi":[("Monet","The Japanese Footbridge"),("Monet","The Artist's Garden at Vétheuil"),("Monet","The Artist's Garden in Argenteuil"),("Monet","The Seine at Giverny"),("Monet","Waterloo Bridge, London, at Dusk"),("Monet","The Houses of Parliament, Sunset"),("Monet","The Bridge at Argenteuil"),("Monet","The Beach at Sainte-Adresse"),("Seurat","A Summer Landscape"),("Seurat","The Lighthouse at Honfleur"),("Seurat","The Seine at Courbevoie"),("Caillebotte","Skiffs"),("Caillebotte","The Garden at Petit Gennevilliers"),("Pissarro","The Boulevard Montmartre on a Winter Morning"),("Pissarro","The Artist's Garden at Eragny"),("Sisley","The Road from Versailles to Louveciennes"),("Sisley","The Flood at Port-Marly"),("Boudin","The Beach at Trouville"),("Constable","Wivenhoe Park, Essex"),("Church","Niagara"),("Bierstadt","Lake Lucerne"),("Bierstadt","The Rocky Mountains, Lander's Peak"),("Homer","Breezing Up (A Fair Wind)"),("Homer","The Gulf Stream"),("Turner","Venice: The Dogana and San Giorgio Maggiore"),("Turner","Keelmen Heaving in Coals by Moonlight"),("Corot","The Forest of Fontainebleau"),("Ruisdael","The Windmill at Wijk bij Duurstede"),("Van Gogh","Green Wheat Fields, Auvers"),("Van Gogh","The Olive Orchard"),("Van Gogh","Flower Beds in Holland")],
+            "animali":[("Landseer","The Old Shepherd's Chief Mourner"),("Landseer","The Monarch of the Glen"),("Stubbs","A Gray Horse"),("Stubbs","A Horse Frightened by a Lion"),("Potter","The Bull"),("Cuyp","Young Herdsmen with Cows"),("Cuyp","River Landscape with Cows"),("Rosa Bonheur","The Horse Fair"),("Herring","The Farmyard"),("Rousseau","Tropical Forest with Monkeys"),("Gainsborough","A Boy with a Cat"),("Gainsborough","The Cottage Girl"),("Goya","The Marquesa de Pontejos"),("Hicks","The Peaceable Kingdom")],
+            "vita quotidiana":[("Vermeer","A Lady Writing"),("Vermeer","Woman Holding a Balance"),("Vermeer","Girl with the Red Hat"),("Vermeer","Girl with a Flute"),("De Hooch","The Bedroom"),("De Hooch","A Woman Preparing Bread and Butter for a Boy"),("Chardin","The House of Cards"),("Chardin","The Kitchen Maid"),("Millet","The Sower"),("Millet","The Gleaners"),("Renoir","A Girl with a Watering Can"),("Renoir","The Dancer"),("Renoir","The Luncheon of the Boating Party"),("Degas","The Dance Class"),("Degas","Four Dancers"),("Cassatt","The Boating Party"),("Cassatt","Little Girl in a Blue Armchair"),("Cassatt","The Child's Bath"),("Homer","Snap the Whip"),("Homer","The Veteran in a New Field"),("Homer","The Country School"),("Caillebotte","The Floor Scrapers"),("Courbet","The Young Ladies of the Village"),("Morisot","The Cradle"),("Morisot","The Artist's Sister at a Window")],
+            "romanticismo":[("Fragonard","The Swing"),("Fragonard","Young Girl Reading"),("Fragonard","The Love Letter"),("Boucher","The Love Letter"),("Boucher","The Toilet of Venus"),("Watteau","The Italian Comedians"),("Watteau","The Feast of Love"),("Watteau","The French Comedians"),("Bouguereau","The Bohemian"),("Bouguereau","A Young Girl Defending Herself against Eros"),("Burne-Jones","The Golden Stairs"),("Rossetti","The Blessed Damozel"),("Rossetti","Lady Lilith"),("Leighton","Flaming June"),("Waterhouse","The Lady of Shalott"),("Canova","Cupid and Psyche"),("David","The Farewell of Telemachus and Eucharis"),("Botticelli","The Adoration of the Magi")],
+            "fiori":[("Monet","Water Lilies"),("Monet","Chrysanthemums"),("Van Gogh","Roses"),("Van Gogh","Irises"),("Renoir","Roses"),("Manet","Flowers in a Crystal Vase"),("Fantin-Latour","Roses"),("Fantin-Latour","Still Life with Flowers"),("Rachel Ruysch","Flowers in a Vase"),("Jan van Huysum","Still Life with Flowers and Fruit"),("Jan van Huysum","Flowers in a Vase"),("Redon","Vase of Flowers"),("Cezanne","Still Life with Apples and Peaches")]
+          }
+          objects=table("objects"); images=table("published_images")
+          primary={}
+          for a in images:
+              if a.get("openaccess")=="1" and a.get("viewtype","").lower()=="primary" and a.get("iiifurl","").startswith("https://api.nga.gov/iiif/"):
+                  primary.setdefault(a["depictstmsobjectid"],a)
+          eligible=[o for o in objects if o.get("classification","").lower()=="painting" and o.get("isvirtual")!="1" and o.get("objectid") in primary and "nga:"+o["objectid"] not in used]
+          seeds=[];missing=[];selected=set()
+          # Round-robin categories; strict title match, permit title punctuation only.
+          for i in range(max(map(len,groups.values()))):
+              for genre,items in groups.items():
+                  if i>=len(items):continue
+                  artist,title=items[i]
+                  rows=[o for o in eligible if norm(artist) in norm(o.get("attribution","")) and norm(title)==norm(o.get("title",""))]
+                  if len(rows)!=1:missing.append([artist,title,len(rows)]);continue
+                  o=rows[0];oid=o["objectid"]
+                  if oid in selected or (norm(o["attribution"]),norm(o["title"])) in used_names:continue
+                  selected.add(oid)
+                  a=primary[oid]
+                  seeds.append({"id":"nga:"+oid,"title":o["title"],"artist":o["attribution"],"url":a["iiifurl"].rstrip("/")+"/full/!2000,2000/0/default.jpg","source":"https://www.nga.gov/artworks/"+oid,"rights":"NGA official primary openaccess=1","genre":genre,"medium":o["medium"],"classification":o["classification"],"source_kind":"museum discovery"})
+          # Add balanced new works from named artists where exact preferred titles are absent.
+          fallback={"paesaggi":["Monet","Seurat","Sisley","Boudin","Pissarro","Bierstadt","Church","Constable","Turner"],"animali":["Stubbs","Landseer","Potter","Cuyp","Bonheur","Hicks"],"vita quotidiana":["Cassatt","Homer","Chardin","Vermeer","De Hooch","Caillebotte","Morisot","Millet"],"romanticismo":["Fragonard","Watteau","Boucher","Bouguereau","Leighton","Rossetti"],"fiori":["Ruysch","Fantin-Latour","Van Huysum","Redon"]}
+          for genre,artists in fallback.items():
+              for artist in artists:
+                  choices=[o for o in eligible if o["objectid"] not in selected and norm(artist) in norm(o.get("attribution","")) and (norm(o["attribution"]),norm(o["title"])) not in used_names]
+                  choices.sort(key=lambda o:(not bool(re.search("landscape|river|sea|beach|garden|horse|dog|cow|flower|rose|still life|woman|girl|children|love",o.get("title",""),re.I)),o["objectid"]))
+                  for o in choices[:2]:
+                      oid=o["objectid"];selected.add(oid);a=primary[oid]
+                      seeds.append({"id":"nga:"+oid,"title":o["title"],"artist":o["attribution"],"url":a["iiifurl"].rstrip("/")+"/full/!2000,2000/0/default.jpg","source":"https://www.nga.gov/artworks/"+oid,"rights":"NGA official primary openaccess=1","genre":genre,"medium":o["medium"],"classification":o["classification"],"source_kind":"museum discovery"})
+          # Bound one run to 60 files, round-robin remaining genres.
+          grouped={k:[a for a in seeds if a["genre"]==k] for k in groups}
+          seeds=[a[i] for i in range(max(map(len,grouped.values()),default=0)) for a in grouped.values() if i<len(a)][:60]
+          print("DISCOVERY_COUNTS="+json.dumps({"eligible_paintings":len(eligible),"candidates":len(seeds),"exact_misses":len(missing),"genres":{k:sum(a["genre"]==k for a in seeds) for k in groups}}))
+          lock=threading.Lock();budget=0;blocked=set();failures={}
+          def work(s):
+              global budget
+              try:
+                  u=html.unescape(s["url"]);host=urllib.parse.urlsplit(u).hostname
+                  with lock:
+                      if host in blocked:raise ValueError("SOURCE_PAUSED")
+                  if host=="api.nga.gov" and "openaccess=1" in s["rights"]:
+                      license="Public Domain";u=u.replace("!1600,1600","!2000,2000")
+                  elif host=="images.metmuseum.org" and "isPublicDomain=true" in s["rights"]:license="Public Domain"
+                  elif host=="openaccess-cdn.clevelandart.org" and "CC0" in s["rights"]:license="CC0";u=u.replace("_web.jpg","_print.jpg")
+                  else:raise ValueError("RIGHTS_OR_HOST")
+                  b=fetch(u);im=Image.open(io.BytesIO(b));im.load()
+                  if im.format!="JPEG" or min(im.size)<1080:raise ValueError("QUALITY")
+                  h=sha(b);t=im.convert("RGB");t.thumbnail((700,700));buf=io.BytesIO();t.save(buf,"JPEG",quality=83);tb=buf.getvalue();th=sha(tb)
+                  with lock:
+                      if budget+len(b)+len(tb)>80000000:raise ValueError("BATCH_CAP")
+                      budget+=len(b)+len(tb)
+                  put(prefix+h+".jpg",b);put(prefix+th+".jpg",tb)
+                  s.update(url=u,title=html.unescape(s["title"]),artist=html.unescape(s["artist"]),license=license,sha256=h,sourceSha256=h,thumbSha256=th,width=im.width,height=im.height,thumbWidth=t.width,thumbHeight=t.height,luma=round(ImageStat.Stat(t.convert("L")).mean[0],1))
+                  t.thumbnail((180,170))
+                  return s,t
+              except Exception as e:
+                  with lock:
+                      if getattr(e,"code",None) in (403,429):blocked.add(host)
+                      elif isinstance(e,TimeoutError):
+                          failures[host]=failures.get(host,0)+1
+                          if failures[host]>=2:blocked.add(host)
+                  return {"id":s["id"],"error":type(e).__name__,"detail":str(e)[:70] if isinstance(e,ValueError) else None,"http":getattr(e,"code",None)},None
+          records=[];errors=[];thumbs=[];seen=set()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+              for r,t in ex.map(work,seeds):
+                  if t is None:errors.append(r)
+                  elif r["sha256"] not in seen:records.append(r);thumbs.append(t);seen.add(r["sha256"])
+          if thumbs:
+              sheet=Image.new("RGB",(600,((len(thumbs)+2)//3)*195),"white");draw=ImageDraw.Draw(sheet)
+              for i,t in enumerate(thumbs):
+                  x=(i%3)*200;y=(i//3)*195
+                  sheet.paste(t,(x+(200-t.width)//2,y+(170-t.height)//2));draw.text((x+4,y+174),str(i+1)+" "+records[i]["id"],fill="black")
+              buf=io.BytesIO();sheet.save(buf,"JPEG",quality=65)
+              print("V69_SHEET="+base64.b64encode(buf.getvalue()).decode())
+          print("V69_RESERVES="+json.dumps({"records":records,"errors":errors,"count":len(records),"bytes":budget,"publish":False},ensure_ascii=True))
+          PY
