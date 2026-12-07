@@ -1,0 +1,41 @@
+name: Photo research | native subject evidence
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-research-native-subjects-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,concurrent.futures,datetime
+          from tools.meta_page_auth_v3 import resolve_page_token,_get,_pages,PAGE_ID
+          version,token,_=resolve_page_token()
+          posts=list(_pages(version,PAGE_ID+"/published_posts",token,"id,created_time,permalink_url,attachments{media_type},shares,reactions.limit(0).summary(true),comments.limit(0).summary(true)"))
+          reels=list(_pages(version,PAGE_ID+"/video_reels",token,"id,title,permalink_url"))
+          titles={r["permalink_url"].rstrip("/"):r.get("title","") for r in reels if r.get("permalink_url")}
+          def measure(p):
+              url=p.get("permalink_url","")
+              row={"id":p["id"],"date":p.get("created_time"),"title":titles.get(url.rstrip("/"),""),"format":[a.get("media_type") for a in p.get("attachments",{}).get("data",[])],"shares":p.get("shares",{}).get("count"),"reactions":p.get("reactions",{}).get("summary",{}).get("total_count"),"comments":p.get("comments",{}).get("summary",{}).get("total_count"),"media_views":None}
+              try:
+                  d=_get(version,p["id"]+"/insights",token,{"metric":"post_media_view","period":"lifetime"})
+                  for m in d.get("data",[]):
+                      if m.get("name")=="post_media_view":
+                          vals=m.get("values",[])
+                          if len(vals)==1 and type(vals[0].get("value")) in (int,float):row["media_views"]=vals[0]["value"]
+              except Exception as e:row["insight_status"]=str(e)[:100]
+              return row
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:rows=list(ex.map(measure,posts[:60]))
+          print("NATIVE_SUBJECTS="+json.dumps({"at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"total":len(posts),"rows":rows,"read_only":True},ensure_ascii=True))
+          PY
