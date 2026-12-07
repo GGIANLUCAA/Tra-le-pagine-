@@ -1,0 +1,69 @@
+name: Photo Social | private archive candidate inventory (read only)
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-archive-inventory-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Read manifests only; no private paths or images in logs
+        run: |
+          python3 -I - <<'PY'
+          import json,os,re,unicodedata,urllib.request,urllib.parse,collections
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          token=os.environ.get("ARTVISION_CLOUDFLARE_API_TOKEN","").strip()
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(path):
+              req=urllib.request.Request(root+path,headers={"Authorization":"Bearer "+token})
+              with opener.open(req,timeout=20) as res:
+                  b=res.read(8*1024*1024+1)
+                  if len(b)>8*1024*1024: raise ValueError("SIZE_LIMIT")
+              return json.loads(b)
+          def meta(path):
+              d=get(path)
+              if not d.get("success"): raise ValueError("META_ERROR")
+              return d["result"]
+          def norm(s):
+              return " ".join(re.findall(r"\w+",unicodedata.normalize("NFKD",str(s)).encode("ascii","ignore").decode().lower()))
+          works=[("cole","Thomas Cole","The Titan's Goblet"),("monet","Claude Monet","The Red Kerchief"),("breton","Jules Breton","The Tired Gleaner"),("tissot","James Tissot","The Lovers"),("vibert","Vibert","A Night Class"),("vonmax","Gabriel von Max","Monkeys as Judges of Art"),("gijsbrechts","Gijsbrechts","The Reverse of a Framed Painting"),("simberg","Hugo Simberg","The Garden of Death"),("dadd","Richard Dadd","The Fairy Feller's Master-Stroke"),("almatadema","Alma-Tadema","Glaucus and Nydia"),("lesidaner","Le Sidaner","Canal in Autumn"),("couture","Thomas Couture","Pierrot in Criminal Court"),("cosimo","Piero di Cosimo","The Forest Fire"),("ingres","Ingres","Antiochus and Stratonice"),("malczewski","Jacek Malczewski","Il circolo vizioso"),("bresdin","Rodolphe Bresdin","The Enchanted House")]
+          out={"mode":"READ_ONLY","status":"HOLD","complete":False}
+          try:
+              if not token: raise ValueError("TOKEN_MISSING")
+              if meta("domains/managed").get("enabled") is not False or meta("domains/custom").get("domains")!=[]:raise ValueError("PRIVACY_UNVERIFIED")
+              groups={k:{"exact_metadata_matches":set(),"artist_only_matches":set(),"image_hashes":set(),"eligible_metadata_count":0} for k,_,_ in works}
+              all_hash=set(); manifests=0; invalid=0; records=0
+              for prefix in ("image-studio/v1/index/","image-studio/v1/details-index/"):
+                  objects=meta("objects?"+urllib.parse.urlencode({"prefix":prefix,"per_page":1000}))
+                  if not isinstance(objects,list) or len(objects)>=1000:raise ValueError("PAGINATION_REQUIRED")
+                  for obj in objects:
+                      key=obj.get("key","")
+                      if not key.startswith(prefix) or not key.endswith(".json"):continue
+                      doc=get("objects/"+urllib.parse.quote(key,safe="/"))
+                      if not isinstance(doc.get("items"),list) or doc.get("publish_enabled") is not False: invalid+=1;continue
+                      manifests+=1
+                      for item in doc["items"]:
+                          h=item.get("sha256","")
+                          if not re.fullmatch(r"[a-f0-9]{64}",h):invalid+=1;continue
+                          records+=1;all_hash.add(h)
+                          a=norm(item.get("artist",""));w=norm(item.get("work",""))
+                          for k,artist,title in works:
+                              if norm(artist) not in a:continue
+                              g=groups[k]
+                              if norm(title) in w:
+                                  g["exact_metadata_matches"].add(h);g["image_hashes"].add(h)
+                              else:g["artist_only_matches"].add(h)
+              out.update(status="READBACK_OK",complete=True,manifest_count=manifests,unique_indexed_photo_hashes=len(all_hash),manifest_item_count=records,invalid_records=invalid,privacy_verified=True,
+                groups={k:{"exact_metadata_matches":len(v["exact_metadata_matches"]),"artist_only_matches":len(v["artist_only_matches"])} for k,v in groups.items()})
+          except Exception as e:
+              out["blocker"]=type(e).__name__
+          print("PHOTO_ARCHIVE_INVENTORY="+json.dumps(out,ensure_ascii=True))
+          PY
