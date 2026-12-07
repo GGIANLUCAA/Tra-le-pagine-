@@ -1,0 +1,40 @@
+name: Facebook Preview | museum photo candidates
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/facebook-preview-museum-candidates-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify five museum images, no writes or publication
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.parse,hashlib,concurrent.futures,io
+          def fetch(url,limit):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"VisioneVideo-Preview/1.0"}),timeout=25) as r:
+                  b=r.read(limit+1)
+                  if len(b)>limit:raise ValueError("LIMIT")
+                  return b
+          def work(item):
+              id,acc,artist,words=item
+              try:
+                  rows=json.loads(fetch("https://openaccess-api.clevelandart.org/api/artworks/?"+urllib.parse.urlencode({"accession_number":acc}),4_000_000))["data"]
+                  matches=[r for r in rows if r.get("accession_number")==acc and all(w.lower() in r.get("title","").lower() for w in words)]
+                  if len(matches)!=1:raise ValueError("IDENTITY")
+                  r=matches[0]
+                  if r.get("share_license_status")!="CC0":raise ValueError("RIGHTS")
+                  img=r["images"]["print"]
+                  u=img["url"]
+                  if urllib.parse.urlsplit(u).hostname!="openaccess-cdn.clevelandart.org":raise ValueError("HOST")
+                  b=fetch(u,8*1024*1024)
+                  if b[:2]!=b"\xff\xd8":raise ValueError("JPEG")
+                  return {"id":id,"accession":acc,"artist":artist,"title":r["title"],"url":u,"source":r.get("url"),"width":img.get("width"),"height":img.get("height"),"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b),"license":"CC0"}
+              except Exception as e:return {"id":id,"blocker":type(e).__name__}
+          items=[("almatadema","1977.128","Lawrence Alma-Tadema",["Glaucus","Nydia"]),("lesidaner","2011.73","Henri Le Sidaner",["Canal","Autumn"]),("tissot","2022.140","James Tissot",["Lovers"]),("vibert","1980.292","Jehan-Georges Vibert",["Night","Class"]),("couture","1980.250","Thomas Couture",["Pierrot"])]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              print("MOSAIC_CANDIDATES="+json.dumps(list(pool.map(work,items)),ensure_ascii=True))
+          PY
