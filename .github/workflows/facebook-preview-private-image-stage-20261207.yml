@@ -1,0 +1,66 @@
+name: Facebook Preview | private immutable images
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/facebook-preview-private-image-stage-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Stage exact verified public-domain JPEGs in separate private preview prefix
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,urllib.error,urllib.parse,hashlib,time,concurrent.futures
+          from pathlib import Path
+          token=os.environ.get("ARTVISION_CLOUDFLARE_API_TOKEN","")
+          if not token: raise SystemExit("TOKEN_MISSING")
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          def fetch(url,private=False,body=None):
+              headers={"User-Agent":"VisioneVideo-Preview/1.0"}
+              if private: headers["Authorization"]="Bearer "+token
+              if body is not None:headers["Content-Type"]="image/jpeg"
+              req=urllib.request.Request(url,headers=headers,data=body,method="PUT" if body is not None else "GET")
+              with urllib.request.urlopen(req,timeout=35) as res:
+                  b=res.read(8*1024*1024+1)
+                  if len(b)>8*1024*1024:raise ValueError("LIMIT")
+                  return b
+          if json.loads(fetch(root+"domains/managed",True))["result"]["enabled"] is not False:raise SystemExit("PUBLIC_DOMAIN")
+          if json.loads(fetch(root+"domains/custom",True))["result"]["domains"]!=[]:raise SystemExit("CUSTOM_DOMAIN")
+          line=next(l for l in Path("integrations/video_library_laboratorio/facebook-preview-v1.mjs").read_text().splitlines() if l.startswith("const DRAFTS="))
+          drafts=json.loads(line[len("const DRAFTS="):-1])
+          def verify(b,h):
+              if b[:2]!=bytes([255,216]) or hashlib.sha256(b).hexdigest()!=h:raise ValueError("HASH")
+          def stage(d):
+              img=d["images"][0];h=img["sha256"];u=img["url"]
+              target=root+"objects/photo-social-preview/v1/"+h+".jpg"
+              try:
+                  assert img["license"]=="CC0" and urllib.parse.urlsplit(u).hostname=="openaccess-cdn.clevelandart.org"
+                  try:
+                      b=fetch(target,True);verify(b,h)
+                      return {"id":d["id"],"state":"EXISTING_VERIFIED","bytes":len(b)}
+                  except urllib.error.HTTPError as e:
+                      if e.code!=404:raise
+                  for i in range(3):
+                      try:b=fetch(u);verify(b,h);break
+                      except Exception:
+                          if i==2:raise
+                          time.sleep(2**i)
+                  try:fetch(target,True,b)
+                  except Exception:
+                      # An ambiguous PUT is not retried; verify stored bytes instead.
+                      pass
+                  stored=fetch(target,True);verify(stored,h)
+                  return {"id":d["id"],"state":"STAGED_VERIFIED","bytes":len(stored)}
+              except Exception as e:return {"id":d["id"],"state":"HOLD","reason":type(e).__name__}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:rows=list(ex.map(stage,drafts))
+          print("PREVIEW_STAGE="+json.dumps(rows))
+          if any(r["state"]=="HOLD" for r in rows):raise SystemExit(1)
+          PY
