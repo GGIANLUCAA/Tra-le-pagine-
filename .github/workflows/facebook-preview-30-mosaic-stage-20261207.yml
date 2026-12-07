@@ -1,0 +1,114 @@
+name: Photo mosaic 30 | artistic crops and actual layout
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/facebook-preview-30-mosaic-stage-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Crop only verified originals and stage exact private mosaic files
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,urllib.error,urllib.parse,hashlib,io,concurrent.futures
+          from PIL import Image,ImageOps
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          prefix="photo-social-preview/v1/"
+          def fetch(path,body=None,ctype="image/jpeg"):
+              headers={"Authorization":"Bearer "+token}
+              if body is not None:headers["Content-Type"]=ctype
+              req=urllib.request.Request(root+path,headers=headers,data=body,method="PUT" if body is not None else "GET")
+              with urllib.request.urlopen(req,timeout=30) as r:
+                  b=r.read(8*1024*1024+1)
+                  if len(b)>8*1024*1024:raise ValueError("LIMIT")
+                  return b
+          def get(k):return fetch("objects/"+urllib.parse.quote(k,safe="/"))
+          def put(k,b,ctype="image/jpeg"):
+              try:
+                  old=get(k)
+                  if old==b:return
+                  raise ValueError("IMMUTABLE_COLLISION")
+              except urllib.error.HTTPError as e:
+                  if e.code!=404:raise
+              try:fetch("objects/"+urllib.parse.quote(k,safe="/"),b,ctype)
+              except Exception:pass
+              if get(k)!=b:raise ValueError("READBACK")
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def jpeg(im,quality=94):
+              buf=io.BytesIO();im.save(buf,"JPEG",quality=quality,subsampling=0,optimize=True)
+              return buf.getvalue()
+          if json.loads(fetch("domains/managed"))["result"]["enabled"] is not False or json.loads(fetch("domains/custom"))["result"]["domains"]!=[]:raise SystemExit("PRIVACY")
+          records={}
+          for filename in ("review-30-sources.json","review-30-sources-b.json"):
+              d=json.loads(get(prefix+filename))
+              for r in d["drafts"]:records[r["id"]]=r
+          # Each album: main visual first in photo-tab display; exact attachment order.
+          # Coordinates manually selected after inspecting the actual source contact sheets.
+          # Hero closeups and full originals are alternated. No generative pixels.
+          specs=[
+            ("vibert",[(.06,.40,.96,.96,"La scena illuminata e gli spettatori"),(0,0,1,1,"Quadro intero")]),
+            ("couture",[(.26,.18,.73,.85,"Pierrot e il gesto dell'accusatore"),(0,0,1,1,"Quadro intero"),(.52,.25,.98,.90,"Il personaggio che accusa")]),
+            ("ingres",[(.04,.15,.49,.87,"La figura isolata e le colonne"),(0,0,1,1,"Quadro intero"),(.49,.18,.99,.94,"Il letto e la figura drappeggiata")]),
+            ("cole",[(.12,.10,.95,.62,"Il calice monumentale e il cielo"),(0,0,1,1,"Quadro intero"),(.02,.47,.86,.98,"Il paesaggio ai piedi del calice")]),
+            ("cot",[(.09,.18,.92,.72,"Gli innamorati sull'altalena"),(.025,.025,.975,.975,"Composizione intera, senza bordo di scansione"),(.18,.42,.90,.96,"Il panneggio e il movimento della figura")]),
+            ("breton",[(.10,.07,.95,.67,"Il gesto della spigolatrice al tramonto"),(0,0,1,1,"Quadro intero")]),
+            ("monet",[(.23,.08,.84,.83,"La figura rossa oltre il vetro"),(0,0,1,1,"Quadro intero")]),
+            ("bouguereau",[(.11,.12,.87,.68,"Lo sguardo e l'abbraccio della madre"),(.025,.025,.975,.975,"Composizione intera, senza bordo di scansione"),(.10,.39,.86,.91,"Il tessuto ricamato e la figura seduta")]),
+            ("almatadema",[(.13,.14,.67,.95,"La figura seduta e i fiori"),(0,0,1,1,"Quadro intero"),(.45,.06,.97,.85,"La figura distesa e i tessuti")]),
+            ("lesidaner",[(0,0,1,1,"Quadro intero"),(.03,.03,.69,.74,"Alberi e luce autunnale"),(.34,.32,.99,.99,"Riflessi e fogliame sull'acqua")]),
+            ("tissot",[(.10,.10,.86,.65,"I due volti e il loro incontro"),(0,0,1,1,"Quadro intero"),(.05,.42,.81,.97,"Il panneggio dell'abito e la soglia")])
+          ]
+          def process(entry):
+              wid,regions=entry
+              d=records[wid];source=d["images"][0]
+              original=get(prefix+source["sha256"]+".jpg")
+              if sha(original)!=source["sha256"]:raise ValueError("SOURCE_HASH")
+              im=Image.open(io.BytesIO(original));im.load();im=im.convert("RGB")
+              assets=[];tiles=[]
+              for x1,y1,x2,y2,label in regions:
+                  box=tuple(round(q*n) for q,n in zip((x1,y1,x2,y2),(im.width,im.height,im.width,im.height)))
+                  crop=im.crop(box)
+                  if min(crop.size)<1080:raise ValueError("CROP_RESOLUTION_"+wid)
+                  # Keep exact original bytes for uncropped photos; otherwise native-pixel crop.
+                  b=original if (x1,y1,x2,y2)==(0,0,1,1) else jpeg(crop)
+                  h=sha(b);put(prefix+h+".jpg",b)
+                  thumb=crop.copy();thumb.thumbnail((850,850),Image.Resampling.LANCZOS)
+                  tb=jpeg(thumb,85);th=sha(tb);put(prefix+th+".jpg",tb)
+                  assets.append({**source,"sha256":h,"sourceSha256":source["sha256"],"width":crop.width,"height":crop.height,"cropPixels":list(box),"role":label,"alt":d["title"]+" — "+label,"thumbSha256":th,"thumbWidth":thumb.width,"thumbHeight":thumb.height})
+                  tiles.append(thumb)
+              d["images"]=assets
+              return d,tiles
+          results=[]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              for r in pool.map(process,specs):results.append(r)
+          drafts=[];flat=[]
+          for i,(d,tiles) in enumerate(results):
+              d["position"]=i+1;drafts.append(d)
+          for d,tiles in reversed(results):flat.extend(tiles)
+          assert len(flat)==30
+          assert len({a["sha256"] for d in drafts for a in d["images"]})==30
+          # Actual simulated phone mosaic with exact thumbnail crops. Three slots per block.
+          patterns=["left","row","right","left","row","right","row","left","row","right"]
+          unit=150;gap=2;width=unit*3+gap*2
+          heights=[unit if p=="row" else unit*2+gap for p in patterns]
+          sheet=Image.new("RGB",(width,sum(heights)+gap*(len(heights)-1)),"#ffffff")
+          y=0
+          for j,p in enumerate(patterns):
+              imgs=flat[j*3:j*3+3]
+              if p=="row":boxes=[(i*(unit+gap),y,unit,unit) for i in range(3)]
+              elif p=="left":boxes=[(0,y,2*unit+gap,2*unit+gap),(2*(unit+gap),y,unit,unit),(2*(unit+gap),y+unit+gap,unit,unit)]
+              else:boxes=[(unit+gap,y,2*unit+gap,2*unit+gap),(0,y,unit,unit),(0,y+unit+gap,unit,unit)]
+              for im,(x,yy,w,h) in zip(imgs,boxes):sheet.paste(ImageOps.fit(im,(w,h),method=Image.Resampling.LANCZOS),(x,yy))
+              y+=heights[j]+gap
+          put(prefix+"review-30-final-sheet.jpg",jpeg(sheet,78))
+          report={"schema":"photo-mosaic-30-v1","drafts":drafts,"patterns":patterns,"photos":30,"works":11,"published_work_count":9,"new_work_count":2,"publish":False}
+          put(prefix+"review-30-final-manifest.json",json.dumps(report,ensure_ascii=False).encode(),"application/json")
+          print("MOSAIC30_READY="+json.dumps(report,ensure_ascii=True))
+          PY
