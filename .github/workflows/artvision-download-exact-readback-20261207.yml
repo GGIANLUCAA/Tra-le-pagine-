@@ -1,0 +1,56 @@
+name: ArtVision | verify actual temporary MP4 download
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-download-exact-readback-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download exact signed URLs and compare hashes privately
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,os,urllib.request,urllib.error,urllib.parse,concurrent.futures
+          from tools.artvision_private_r2_stage_v1 import API,require
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          key='objects/download-handoff/20261207-cloudconvert/verify-urls.json'
+          st,b=api.request(key,limit=65536);require(st==200,'HANDOFF_MISSING')
+          files=json.loads(b)
+          expected={'isola-dei-morti.mp4':'b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26','pompa-pneumatica.mp4':'bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c','spiriti-della-tempesta.mp4':'ef57612d54641a93ec392fd740fb229e21cce4ab352e81fb81a0402e32ca5384','bella-addormentata.mp4':'ffa8e7c4ec8a7f14f984a46e1101a545f70c62759fc3ff02af7a7fc7b8010798','pompei-voce-diagnostica.mp4':'d9432bfa9cc93e67b8ba675f03a209fea9f94614742cb82fe3927e8d33515834'}
+          require({f['filename'] for f in files}==set(expected),'FILE_SET')
+          for f in files:
+              u=urllib.parse.urlsplit(f['url'])
+              require(u.scheme=='https' and u.hostname=='eu-central.storage.cloudconvert.com' and not u.username and not u.password,'URL_HOST')
+              print('::add-mask::'+f['url'],flush=True)
+          def verify(f):
+              name=f['filename'];out={'name':name,'verified':False}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(f['url']),timeout=60) as r:
+                      h=hashlib.sha256();n=0
+                      while True:
+                          b=r.read(262144)
+                          if not b:break
+                          n+=len(b);require(n<=f['size'],'SIZE_OVER')
+                          h.update(b)
+                      out.update(status=r.status,bytes=n,sha256=h.hexdigest(),verified=n==f['size'] and h.hexdigest()==expected[name])
+              except urllib.error.HTTPError as e:
+                  import re
+                  m=re.search(rb'<Code>([A-Za-z0-9]+)</Code>',e.read(2048));out.update(status=e.code,error=m.group(1).decode() if m else 'HTTP_ERROR')
+              except Exception as e:out['error']=type(e).__name__
+              return out
+          try:
+              with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:rows=list(pool.map(verify,files))
+              for row in rows:print('DOWNLOAD_READBACK '+json.dumps(row),flush=True)
+              require(all(r['verified'] for r in rows),'READBACK_FAILED')
+          finally:
+              st,_=api.request(key,'DELETE');print('TEMP_LINK_RECORD_REMOVED '+str(st in (200,204) and api.request(key,limit=128)[0]==404),flush=True)
+          PY
