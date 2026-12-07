@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     env:
-      LURKAPI_API_KEY: ${{ secrets.LURKAPI_API_KEY }}
+      LURKAPI_API_KEY: ${{ secrets.LUKYAPI }}
     steps:
       - name: Two public timelines only, included quota gate, no retries
         run: |
