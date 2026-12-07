@@ -27,7 +27,8 @@ jobs:
           import json,os,urllib.request,urllib.error,datetime
           from pathlib import Path
           from tools.photo_social_daily_planner import *
-          from tools.meta_page_auth_v3 import resolve_page_token,audit_calendar,NoRedirect,MetaAuthError
+          from tools.meta_page_auth_v3 import resolve_page_token,_pages,NoRedirect,MetaAuthError
+          from tools.photo_social_reconcile_v1 import reconcile
           root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
           token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
           def call(path,body=None):
@@ -48,14 +49,21 @@ jobs:
           checked=datetime.datetime.now(datetime.timezone.utc).isoformat()
           try:
               version,access,_=resolve_page_token()
-              native=audit_calendar(version,access)
-              actual={p["id"] for p in native["published_posts"]}
+              published=list(_pages(version,PAGE_ID+"/published_posts",access,"id,created_time,attachments{target,type}"))
+              scheduled=list(_pages(version,PAGE_ID+"/scheduled_posts",access,"id,scheduled_publish_time,attachments{target,type}"))
+              native={"published_posts":published,"scheduled_posts":scheduled}
+              checked_photos=reconcile(ledger["entries"],published,scheduled)
+              confirmed=set(checked_photos["confirmed_photo_post_ids"])
+              actual={p["id"] for p in published}
               known={p["id"]:p for p in inv["posts"]}
+              for ident in confirmed:known[ident]={"format":"photo"}
               inv["ambiguous_posts"]=sorted(actual-set(known))
+              inv["matched_photo_work_ids"]=[x["canonical_id"] for x in checked_photos["results"] if x["status"]=="PUBLISHED_IDENTITY_CONFIRMED"]
               inv["published_complete"]=not inv["ambiguous_posts"]
               inv["scheduled_complete"]=True
-              inv["scheduled"]=[{"id":r["id"],"at":r.get("created_time")} for r in native["scheduled_posts"]]
-              native_counts={"videos":sum(known[k]["format"]=="video" for k in actual if k in known),"photos":sum(known[k]["format"] in ("photo","image") for k in actual if k in known),"scheduled":len(native["scheduled_posts"]),"unknown":len(inv["ambiguous_posts"]),"complete":inv["published_complete"]}
+              inv["unmatched_photo_posts"]=[x["post_id"] or x["canonical_id"] for x in checked_photos["results"] if x["status"].startswith("HOLD")]
+              inv["scheduled"]=[{"id":r["id"],"at":r.get("scheduled_publish_time")} for r in native["scheduled_posts"]]
+              native_counts={"videos":sum(known[k]["format"]=="video" for k in actual if k in known),"photos":sum(known[k]["format"] in ("photo","image") for k in actual if k in known),"scheduled":len(native["scheduled_posts"]),"unknown":len(inv["ambiguous_posts"]),"complete":inv["published_complete"],"scheduled_photos":sum(p["id"] in confirmed for p in scheduled),"unresolved_photo_receipts":checked_photos["unresolved"]}
           except MetaAuthError:
               pass
           review=None;status="ABSENT"
@@ -75,5 +83,5 @@ jobs:
           for path in (history,key):
               call(path,body)
               if call(path)!=body:raise ValueError("READBACK")
-          print("PRIVATE_DAILY_RECEIPT_OK")
+          print("PRIVATE_DAILY_RECEIPT_OK="+json.dumps({"native":native_counts,"planned_count":report["planned_count"],"reserve_count":report["reserve_count"],"releaseEnabled":False}))
           PY
