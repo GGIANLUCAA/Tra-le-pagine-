@@ -1,0 +1,49 @@
+name: Photo Social | strict artwork and real file checks
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-v62-contract-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,copy,os,urllib.request,hashlib,concurrent.futures
+          from pathlib import Path
+          from tools.photo_social_gate_v2 import validate,package_digest
+          p=Path("integrations/video_library_laboratorio/facebook-preview-v1.mjs")
+          line=next(l for l in p.read_text().splitlines() if l.startswith("const DRAFTS="))
+          d=json.loads(line[len("const DRAFTS="):-1])
+          result=validate(d)
+          assert result=={"works":11,"photos":11,"sources":11}
+          def reject(rows,expected,**kw):
+              try:validate(rows,**kw)
+              except ValueError as e:assert str(e)==expected,(str(e),expected)
+              else:raise AssertionError(expected)
+          x=copy.deepcopy(d);x[1]["images"].append(x[1]["images"][0]);reject(x,"ONE_PHOTO_PER_WORK")
+          x=copy.deepcopy(d);x[1]["images"][0]["sourceSha256"]=x[0]["images"][0]["sourceSha256"];reject(x,"REPEATED_SOURCE")
+          x=copy.deepcopy(d);x[1]["artist"]=x[0]["artist"];x[1]["title"]=x[0]["title"];reject(x,"DUPLICATE_WORK")
+          x=copy.deepcopy(d);x[1]["images"][0]["sha256"]=x[0]["images"][0]["sha256"];reject(x,"DUPLICATE_BYTES")
+          reject(d,"OWNER_APPROVAL_REQUIRED",require_approval=True)
+          x=copy.deepcopy(d);x[0]["caption"]+=" ";assert package_digest(x)!=package_digest(d)
+          x=copy.deepcopy(d);x[0],x[1]=x[1],x[0];reject(x,"ORDER")
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/photo-social-preview/v1/"
+          def check(h):
+              req=urllib.request.Request(root+h+".jpg",headers={"Authorization":"Bearer "+token})
+              with urllib.request.urlopen(req,timeout=20) as r:b=r.read(8*1024*1024+1)
+              assert len(b)<=8*1024*1024 and b[:2]==bytes([255,216]) and hashlib.sha256(b).hexdigest()==h
+              return len(b)
+          hs={a[k] for x in d for a in x["images"] for k in ("sha256","thumbSha256")}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex: sizes=list(ex.map(check,sorted(hs)))
+          print("PHOTO_CONTRACT_OK="+json.dumps({**result,"verified_files":len(hs),"verified_bytes":sum(sizes),"negative_tests":6,"digest_change_test":True,"publish":False,"package_sha256":package_digest(d)}))
+          PY
