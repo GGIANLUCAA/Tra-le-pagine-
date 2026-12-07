@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-07",
+  "runs": [
+    47851056864,
+    47851398074
+  ],
+  "reports": {
+    "distinct": {
+      "schema": "distinct-candidates-v1",
+      "count": 0,
+      "records": [],
+      "errors": [
+        {
+          "title": "The Song of the Lark",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "The Child's Bath",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "Two Sisters (On the Terrace)",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "Paris Street; Rainy Day",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "The Herring Net",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "The Water Lily Pond",
+          "reason": "ValueError",
+          "detail": "EXACT_ID_OR_RIGHTS",
+          "http": null
+        },
+        {
+          "title": "The Beach at Sainte-Adresse",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "A Sunday on La Grande Jatte",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "The Bedroom",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "The Basket of Apples",
+          "reason": "ValueError",
+          "detail": "EXACT_ID_OR_RIGHTS",
+          "http": null
+        },
+        {
+          "title": "The Millinery Shop",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "The Girl by the Window",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "The Old Guitarist",
+          "reason": "ValueError",
+          "detail": "EXACT_ID_OR_RIGHTS",
+          "http": null
+        },
+        {
+          "title": "The Captive Slave",
+          "reason": "ValueError",
+          "detail": "EXACT_ID_OR_RIGHTS",
+          "http": null
+        },
+        {
+          "title": "Little Girl Pouting",
+          "reason": "HTTPError",
+          "detail": null,
+          "http": 403
+        },
+        {
+          "title": "The Rainbow",
+          "reason": "ValueError",
+          "detail": "EXACT_ID_OR_RIGHTS",
+          "http": null
+        },
+        {
+          "title": "The Wounded Hound",
+          "reason": "ValueError",
+          "detail": "EXACT_ID_OR_RIGHTS",
+          "http": null
+        },
+        {
+          "title": "The White Horse",
+          "reason": "ValueError",
+          "detail": "EXACT_ID_OR_RIGHTS",
+          "http": null
+        },
+        {
+          "title": "The Little Knitters",
+          "reason": "ValueError",
+          "detail": "EXACT_ID_OR_RIGHTS",
+          "http": null
+        },
+        {
+          "title": "The Little Knitters",
+          "reason": "HTTPError",
+          "http": 429
+        },
+        {
+          "title": "Girl Braiding Her Hair",
+          "reason": "ValueError",
+          "http": null
+        },
+        {
+          "title": "The Little Schoolgirl",
+          "reason": "HTTPError",
+          "http": 429
+        },
+        {
+          "title": "Young Girl Fixing Her Hair",
+          "reason": "HTTPError",
+          "http": 429
+        },
+        {
+          "title": "Charity for My Sister",
+          "reason": "HTTPError",
+          "http": 429
+        },
+        {
+          "title": "Portrait of a Child",
+          "reason": "HTTPError",
+          "http": 429
+        }
+      ],
+      "publish": false,
+      "archive_writes": 0,
+      "visual_review_complete": false
+    },
+    "cma": {
+      "records": [
+        {
+          "id": "cma:1950.89",
+          "title": "Reading",
+          "artist": "Berthe Morisot (French, 1841–1895)",
+          "source": "https://www.clevelandart.org/art/1950.89",
+          "url": "https://openaccess-cdn.clevelandart.org/1950.89/1950.89_print.jpg",
+          "license": "CC0",
+          "width": 3400,
+          "height": 2174,
+          "sha256": "cae6909523bd8ec01a2aa34cfa9a12c0577314d20c59a4079e8919b1371dfe0d",
+          "bytes": 2854998,
+          "luma": 113.1,
+          "visual_review": "Contact sheet visually inspected: light dress, calm green garden, readable as landscape at wide size; not yet approved at mobile native crop or stored in preview archive.",
+          "storage_status": "Temporary runner original; only receipt/contact sheet retained in artifact"
+        }
+      ],
+      "errors": [
+        {
+          "accession": "1980.288",
+          "title": "Seaside",
+          "error": "TimeoutError",
+          "http": null,
+          "detail": null
+        },
+        {
+          "accession": "1965.233",
+          "title": "Twilight in the Wilderness",
+          "error": "TimeoutError",
+          "http": null,
+          "detail": null
+        },
+        {
+          "accession": "1942.1065",
+          "title": "Romaine Lacaux",
+          "error": "TimeoutError",
+          "http": null,
+          "detail": null
+        },
+        {
+          "accession": "1953.155",
+          "title": "Spring Flowers",
+          "error": "TimeoutError",
+          "http": null,
+          "detail": null
+        }
+      ],
+      "attempted": 5,
+      "count": 1,
+      "archive_writes": 0,
+      "publish": false
+    }
+  },
+  "decision": "Pause AIC and Commons after 403/429; Cleveland fallback one verified asset, then stopped at three consecutive errors. No new archive or Facebook writes. Do not retry repeatedly or count candidates as staged."
+}
