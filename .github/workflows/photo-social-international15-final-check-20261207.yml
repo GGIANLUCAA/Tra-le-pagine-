@@ -70,3 +70,5 @@ jobs:
           assert all(len(r["caption"])<=1000 and len(r["alt_text_custom"])<=1000 for r in rows)
           print("INTERNATIONAL15_FINAL_QA="+json.dumps({"rows":15,"files":30,"bytes":sum(sizes),"native_scheduled":len(sched),"native_published":len(pub),"digest":digest(p),"write_calls":0,"approval":False,"bilingual":15,"alt_text_drafts":15,"native_alt_write_tested":False}))
           PY
+
+# Recheck reconciled exact bilingual package, 2026-12-07.
