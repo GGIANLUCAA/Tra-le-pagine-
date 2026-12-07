@@ -1,0 +1,80 @@
+name: Photo Social | daily control and read-only native inventory
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-daily-plan-test-20261207.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,urllib.error,copy,datetime
+          from pathlib import Path
+          from tools.photo_social_daily_planner import *
+          from tools.meta_page_auth_v3 import resolve_page_token,audit_calendar,MetaAuthError
+          pool=pool_from_source("integrations/video_library_laboratorio/facebook-preview-v1.mjs")
+          inv=json.loads(Path("research/photo-social-live-inventory-20261207.json").read_text())
+          ledger=json.loads(Path("queue/photo-social-release-ledger-v1.json").read_text())
+          assert len(pool)==100
+          day=datetime.datetime.now(TZ).date().isoformat()
+          basic=plan(pool,None,ledger,inv,day=day)
+          assert basic["planned_count"]==20 and basic["reserve_count"]==80 and not basic["publish"]
+          first=basic["rows"][0]
+          blocked=copy.deepcopy(ledger)
+          blocked["entries"]=[{"canonical_id":first["canonical_id"],"source_sha256":first["source_sha256"],"state":"uncertain"}]
+          assert plan(pool,None,blocked,inv,day=day)["planned_count"]==19
+          mock={"base":BASE,"order":[first["id"]],"requests":{}}
+          assert plan(pool,mock,ledger,inv,day=day)["planned_count"]==1
+          mock["requests"]={first["id"]:"replace"}
+          assert plan(pool,mock,ledger,inv,day=day)["planned_count"]==0
+          inv2=copy.deepcopy(inv);inv2["unmatched_photo_posts"]=["test"]
+          assert "UNMATCHED_NATIVE_PHOTOS" in plan(pool,None,ledger,inv2,day=day)["release_gates"]
+          changed=copy.deepcopy(pool);changed[0]["caption"]+="."
+          assert plan(changed,None,ledger,inv,day=day)["package_digest"]!=basic["package_digest"]
+          print("DAILY_PLANNER_TEST_OK")
+          try:
+              version,token,_=resolve_page_token()
+              native=audit_calendar(version,token)
+              inv["scheduled_complete"]=True
+              inv["scheduled"]=[{"id":r.get("id"),"at":r.get("created_time")} for r in native["scheduled_posts"]]
+              live_ids={p["id"] for p in inv["posts"]}
+              actual_ids={p["id"] for p in native["published_posts"]}
+              inv["published_complete"]=live_ids==actual_ids and inv["published_complete"]
+              print("NATIVE_CALENDAR="+json.dumps({"published":len(actual_ids),"scheduled":len(native["scheduled_posts"]),"inventory_match":inv["published_complete"],"scheduled_ids":inv["scheduled"]}))
+          except MetaAuthError as e:
+              print("NATIVE_CALENDAR_HOLD="+str(e))
+          review=None;review_status="NOT_CHECKED"
+          try:
+              url="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/objects/photo-social-preview/reviews/"+BASE+".json"
+              req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]})
+              with urllib.request.urlopen(req,timeout=20) as res:review=json.loads(res.read(200000))
+              review_status="FOUND"
+          except urllib.error.HTTPError as e:
+              review_status="ABSENT" if e.code==404 else "HTTP_"+str(e.code)
+          except Exception as e:
+              review_status=type(e).__name__
+          report=plan(pool,review,ledger,inv,day=day)
+          if review_status not in {"FOUND","ABSENT"}:report["release_gates"].append("REVIEW_READ_UNAVAILABLE")
+          report["review_read_status"]=review_status
+          Path("photo-daily-plan.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print("DAILY_PLAN="+json.dumps({k:v for k,v in report.items() if k not in {"rows"}},ensure_ascii=False))
+          print("DAILY_PLAN_IDS="+json.dumps([r["id"] for r in report["rows"]]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photo-daily-plan-read-only
+          path: photo-daily-plan.json
+          retention-days: 7
