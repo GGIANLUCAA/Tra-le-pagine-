@@ -1,0 +1,73 @@
+name: Photo Social | five-photo sequential batch
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-batch-v1-test-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import hashlib,copy,json
+          from pathlib import Path
+          from tools.photo_social_batch_v1 import *
+          from tools.photo_social_release_v1 import timestamp
+          p=json.loads(Path("queue/photo-social-pilot-20261208-09.json").read_text())
+          blobs={r["id"]:("TEST_ONLY:"+r["id"]).encode() for r in p["rows"]}
+          for r in p["rows"]:r["sha256"]=hashlib.sha256(blobs[r["id"]]).hexdigest()
+          a={"page_id":PAGE_ID,"package_digest":digest(p),"decision":"approve_exact_schedule","owner_evidence":"OFFLINE_TEST_ONLY"}
+          now=timestamp("2026-12-07T19:00:00+01:00")
+          review={"savedAt":p["saved_review_at"],"order":[r["id"] for r in p["rows"]],"requests":{},"note":""}
+          proof={"calendar_complete":True,"inventory_complete":True,"shared_page_lock_proven":True,"qa_verified":True,"package_digest":digest(p),"verified_at":now,"remaining_capacity_ok":True,"occupied_slots":[]}
+          class Store:
+              def __init__(self):self.db={}
+              def reserve(self,k,v):
+                  if k in self.db:return False
+                  self.db[k]=copy.deepcopy(v);return True
+              def get(self,k):return self.db.get(k)
+              def transition(self,k,old,new):
+                  if self.db.get(k)!=old:return False
+                  self.db[k]=copy.deepcopy(new);return True
+          class Lock:
+              def __init__(self):self.on=False
+              def acquire(self):
+                  if self.on:return False
+                  self.on=True;return True
+              def held(self,page):return self.on and page==PAGE_ID
+              def release(self):self.on=False;return True
+          class Transport:
+              def __init__(self,fail_at=None):self.calls=[];self.n=0;self.fail_at=fail_at
+              def upload_private(self,blob):
+                  self.n+=1;self.calls.append(("upload",blob))
+                  return str(100+self.n)
+              def schedule(self,photo_id,caption,unix):
+                  self.calls.append(("schedule",caption))
+                  if self.n==self.fail_at:raise TimeoutError()
+                  return PAGE_ID+"_"+str(200+self.n)
+              def confirm(self,*args):self.calls.append(("confirm",args[0]));return True
+          def run(fail_at=None,broken=False,proof_override=None):
+              s=Store();l=Lock();t=Transport(fail_at)
+              def read(r):return b"bad" if broken and r["id"]==p["rows"][-1]["id"] else blobs[r["id"]]
+              def preflight():
+                  return {**proof,**(proof_override or {}),"occupied_slots":[timestamp(x["scheduled_at"]) for x in s.db.values() if x["state"]=="scheduled"]}
+              result=execute_batch(p,a,lambda:review,preflight,read,s,t,l,lambda:now)
+              return result,s,t,l
+          result,s,t,l=run();assert result["status"]=="COMPLETE" and result["confirmed_count"]==5 and len(t.calls)==15 and not l.on
+          assert all(x["state"]=="scheduled" for x in s.db.values())
+          assert [x[1] for x in t.calls if x[0]=="schedule"]==[r["caption"] for r in p["rows"]]
+          result,s,t,l=run(3);assert result["status"]=="HOLD" and result["confirmed_count"]==2 and t.n==3 and l.on
+          assert sum(x["state"]=="uncertain" for x in s.db.values())==1
+          result,s,t,l=run(broken=True);assert result["status"]=="HOLD" and not t.calls
+          result,s,t,l=run(proof_override={"shared_page_lock_proven":False});assert result["status"]=="HOLD" and not t.calls
+          try:execute_batch(p,{},lambda:review,lambda:proof,lambda r:blobs[r["id"]],Store(),Transport(),Lock(),lambda:now)
+          except Hold:pass
+          else:raise AssertionError("Approval bypass")
+          print("PHOTO_BATCH_OK: 5 ordered simulated schedules; partial failure stops at third; zero writes on bad media, coordination or approval; live Meta calls=0")
+          PY
