@@ -1,0 +1,107 @@
+name: Photo mosaic 30 | reserve originals
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/facebook-preview-30-sources-supplement-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Validate source files and store private review contact sheet
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,urllib.error,urllib.parse,hashlib,time,io
+          from pathlib import Path
+          from PIL import Image,ImageOps,ImageDraw
+          token=os.environ["ARTVISION_CLOUDFLARE_API_TOKEN"]
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          prefix="photo-social-preview/v1/"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def fetch(url,private=False,body=None,ctype="image/jpeg"):
+              headers={"User-Agent":"VisioneVideo-Preview/1.0"}
+              if private:headers["Authorization"]="Bearer "+token
+              if body is not None:headers["Content-Type"]=ctype
+              req=urllib.request.Request(url,headers=headers,data=body,method="PUT" if body is not None else "GET")
+              with opener.open(req,timeout=22) as r:
+                  b=r.read(8*1024*1024+1)
+                  if len(b)>8*1024*1024:raise ValueError("LIMIT")
+                  return b
+          def get(k):return fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True)
+          def put(k,b,ctype="image/jpeg"):
+              try:fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True,b,ctype)
+              except Exception:pass
+              if get(k)!=b:raise ValueError("READBACK")
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def image(b):
+              im=Image.open(io.BytesIO(b));im.load()
+              if im.format!="JPEG" or min(im.size)<1080:raise ValueError("QUALITY")
+              return im.convert("RGB")
+          if json.loads(fetch(root+"domains/managed",True))["result"]["enabled"] is not False or json.loads(fetch(root+"domains/custom",True))["result"]["domains"]!=[]:raise SystemExit("PRIVACY")
+          line=next(l for l in Path("integrations/video_library_laboratorio/facebook-preview-v1.mjs").read_text().splitlines() if l.startswith("const DRAFTS="))
+          existing=json.loads(line[len("const DRAFTS="):-1])
+          records=[]; thumbs=[]; errors=[]
+          def add(d,b):
+              im=image(b);h=sha(b);k=prefix+h+".jpg"
+              try:
+                  old=get(k)
+                  if sha(old)!=h:raise ValueError("CACHE_MISMATCH")
+              except urllib.error.HTTPError as e:
+                  if e.code!=404:raise
+                  put(k,b)
+              d["images"][0].update(sha256=h,width=im.width,height=im.height)
+              records.append(d);im.thumbnail((250,215));thumbs.append((d["id"],im.copy()))
+          for d in []:
+              try:
+                  b=get(prefix+d["images"][0]["sha256"]+".jpg")
+                  if sha(b)!=d["images"][0]["sha256"]:raise ValueError("HASH")
+                  add(d,b)
+              except Exception as e:errors.append({"id":d["id"],"error":type(e).__name__})
+          def cma(id,acc,artist,title,words):
+              data=json.loads(fetch("https://openaccess-api.clevelandart.org/api/artworks/?"+urllib.parse.urlencode({"accession_number":acc})))["data"]
+              rows=[r for r in data if r.get("accession_number")==acc and all(w.lower() in r.get("title","").lower() for w in words)]
+              if len(rows)!=1 or rows[0].get("share_license_status")!="CC0":raise ValueError("IDENTITY_RIGHTS")
+              r=rows[0];url=r["images"]["print"]["url"]
+              if urllib.parse.urlsplit(url).hostname!="openaccess-cdn.clevelandart.org":raise ValueError("HOST")
+              return {"id":id,"artist":artist,"title":title,"caption":r["title"]+" — "+artist+". Cleveland Museum of Art, "+acc+".\nhttps://www.clevelandart.org/art/"+acc,"images":[{"url":url,"alt":r["title"]+" di "+artist,"license":"CC0"}]},url
+          def met(id,obj,artist,title,words):
+              r=json.loads(fetch("https://collectionapi.metmuseum.org/public/collection/v1/objects/"+str(obj)))
+              if r.get("objectID")!=obj or not r.get("isPublicDomain") or not all(w.lower() in r.get("title","").lower() for w in words):raise ValueError("IDENTITY_RIGHTS")
+              url=r["primaryImage"]
+              if urllib.parse.urlsplit(url).hostname not in ("images.metmuseum.org","collectionapi.metmuseum.org"):raise ValueError("HOST")
+              return {"id":id,"artist":artist,"title":title,"caption":r["title"]+" — "+artist+". Metropolitan Museum of Art.\n"+r["objectURL"],"images":[{"url":url,"alt":r["title"]+" di "+artist,"license":"Public Domain"}]},url
+          sources=[
+              ("cot",lambda:met("cot",438158,"Pierre-Auguste Cot","Primavera",["Spring"])),
+              ("calling",lambda:cma("calling","1996.272","William-Adolphe Bouguereau","La vocazione",["Calling"])),
+          ]
+          for id,source in sources:
+              try:
+                  d,url=source()
+                  for attempt in range(2):
+                      try:b=fetch(url);break
+                      except Exception:
+                          if attempt==1:raise
+                          time.sleep(2)
+                  add(d,b)
+              except Exception as e:errors.append({"id":id,"error":type(e).__name__,"http":getattr(e,"code",None)})
+          for i,d in enumerate(records):d["position"]=i+1
+          sheet=Image.new("RGB",(780,((len(thumbs)+2)//3)*245),"#ffffff");draw=ImageDraw.Draw(sheet)
+          for i,(label,im) in enumerate(thumbs):
+              x=(i%3)*260;y=(i//3)*245
+              sheet.paste(im,(x+(260-im.width)//2,y+(220-im.height)//2));draw.text((x+8,y+225),label,fill="#111111")
+          buf=io.BytesIO();sheet.save(buf,"JPEG",quality=76)
+          put(prefix+"review-30-source-sheet-b.jpg",buf.getvalue())
+          report={"schema":"photo-mosaic-source-v1","drafts":records,"errors":errors,"publish":False}
+          put(prefix+"review-30-sources-b.json",json.dumps(report,ensure_ascii=False).encode(),"application/json")
+          print("MOSAIC_SOURCES="+json.dumps(report,ensure_ascii=True))
+          PY
