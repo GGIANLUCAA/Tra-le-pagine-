@@ -1,0 +1,128 @@
+name: Photo Social | V71 regia daily control mobile test
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-v71-regia-test-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix /tmp/vv-browser --no-audit --no-fund playwright@1.56.1
+      - run: /tmp/vv-browser/node_modules/.bin/playwright install chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import http from 'node:http';
+          import {createRequire} from 'node:module';
+          import {handleFacebookPreview as h} from './integrations/video_library_laboratorio/facebook-preview-v1.mjs';
+          const {chromium}=createRequire('/tmp/vv-browser/package.json')('playwright');
+          const store=new Map();
+          const env={PHOTOS:{head:async()=>({size:100}),get:async k=>store.has(k)?{text:async()=>store.get(k)}:null,put:async(k,b)=>store.set(k,b)}};
+          const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=','base64');
+          const server=http.createServer(async(req,res)=>{try{
+            if(req.url.startsWith('/api/facebook-preview/image?')){res.writeHead(200,{'content-type':'image/png'});res.end(png);return}
+            const chunks=[];for await(const c of req)chunks.push(c);
+            const body=Buffer.concat(chunks);
+            const request=new Request('http://127.0.0.1:8765'+req.url,{method:req.method,headers:req.headers,...(body.length?{body}:{})});
+            const r=await h(request,true,env);res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
+          }catch(e){res.writeHead(500);res.end(String(e))}});
+          await new Promise(r=>server.listen(8765,'127.0.0.1',r));
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          try{
+            const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            await page.goto('http://127.0.0.1:8765/anteprima-facebook');
+            const tiles=page.locator('#mosaic .tile');
+            await tiles.nth(19).waitFor({state:'attached'});
+            const ids=()=>tiles.evaluateAll(xs=>xs.map(x=>x.dataset.photoId));
+            const initial=await ids();assert.equal(initial.length,20);
+            await page.locator('#dailyControl').tap();
+            assert.match(await page.locator('#dailyBody').textContent(),/Ultima verifica Meta/);
+            assert.equal(await page.locator('#dailyBody .daily-stat').count(),6);
+            assert.equal(await page.locator('#dailyBody .daily-row').count(),20);
+            assert.match(await page.locator('#dailyBody').textContent(),/Nessun invio automatico attivo/);
+            await page.locator('#dailyClose').tap();
+            const assertSwap=async(a,b)=>{const expected=[...initial];[expected[a],expected[b]]=[expected[b],expected[a]];assert.deepEqual(await ids(),expected)};
+            await page.locator('#moveMode').tap();await tiles.nth(0).tap();await tiles.nth(1).tap();await assertSwap(0,1);
+            await page.locator('#undoMove').tap();assert.deepEqual(await ids(),initial);
+            await page.locator('#cancelMove').tap();
+            await page.locator('#selectMode').tap();await tiles.nth(0).tap();await page.locator('[data-batch=move]').tap();await tiles.nth(2).tap();await assertSwap(0,2);
+            await page.locator('#undoMove').tap();assert.deepEqual(await ids(),initial);await page.locator('#cancelMove').tap();
+            const p=await tiles.nth(0).boundingBox(),q=await tiles.nth(1).boundingBox();
+            const a={x:p.x+p.width/2,y:p.y+p.height/2},b={x:q.x+q.width/2,y:q.y+q.height/2};
+            const cdp=await ctx.newCDPSession(page);
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});await page.waitForTimeout(500);
+            assert.equal(await page.locator('.drag-ghost').count(),1);
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[b]});await page.waitForTimeout(60);
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(750);
+            await assertSwap(0,1);
+            await page.reload();await tiles.nth(19).waitFor({state:'attached'});await assertSwap(0,1);
+            await Promise.all([page.waitForResponse(r=>r.url().includes('review=1')&&r.request().method()==='POST'),page.locator('#saveOrder').tap()]);
+            await page.waitForFunction(()=>document.querySelector('#saveOrder').disabled);
+            const saved=JSON.parse([...store.values()][0]);assert.equal(saved.publish,false);assert.deepEqual([...saved.order].reverse(),await ids());
+            await page.evaluate(()=>localStorage.clear());await page.reload();await tiles.nth(19).waitFor({state:'attached'});await assertSwap(0,1);
+            const before=await ids();const removed=before[0];
+            await page.locator('#selectMode').tap();await tiles.nth(0).tap();await page.locator('[data-batch=remove]').tap();
+            assert.deepEqual(await ids(),before.slice(1));
+            await page.locator('#undoMove').tap();assert.deepEqual(await ids(),before);
+            // Undo restored the selected tile. Replace it with an actual reserve.
+            await page.locator('[data-batch=replace]').tap();
+            assert.equal(await page.locator('#reserveGrid .reserve-choice').count(),12);
+            assert.match(await page.locator('#reserveCount').textContent(),/80 alternative/);
+            await page.locator('#reserveMore').tap();assert.equal(await page.locator('#reserveGrid .reserve-choice').count(),24);
+            await page.locator('#reserveShape').selectOption('landscape');
+            const listed=await page.locator('#reserveGrid .reserve-choice').evaluateAll(xs=>xs.map(x=>x.dataset.reserveId));
+            const pool=await page.evaluate(async()=>{const d=await (await fetch('/api/facebook-preview')).json();return [...d.drafts,...d.reserves]});
+            assert.equal(pool.length,100);assert.equal(new Set(pool.map(d=>d.images[0].sourceSha256)).size,100);
+            assert.equal(new Set(pool.map(d=>d.caption)).size,100);
+            for(const d of pool){assert.ok(d.captionPolicy==='v70-editorial-it'&&d.captionStatus==='DRAFT_REVIEW_REQUIRED');assert.ok(d.caption.includes(d.title)&&d.caption.includes(d.artist));assert.ok(!/https?:\/\//.test(d.caption));assert.ok(d.sourceUrl.startsWith('https://')&&d.sourceCaption.includes(d.sourceUrl));assert.ok(d.caption.split(/\s+/).length<=65)}
+
+            assert.equal(pool.filter(d=>d.sourceKind==='Nuova ricerca museale').length,55);
+            assert.ok(pool.every(d=>Number.isFinite(d.editorialTier)&&d.genre));
+            await page.locator('#reserveShape').selectOption('all');
+            assert.equal(await page.locator('#reserveSort').inputValue(),'recommended');
+            await page.locator('#reserveGenre').selectOption('paesaggi');
+            const landscapes=await page.locator('#reserveGrid .reserve-choice').evaluateAll(xs=>xs.map(x=>x.dataset.reserveId));
+            assert.ok(landscapes.length>0&&landscapes.every(id=>pool.find(d=>d.id===id).genre==='paesaggi'));
+            await page.locator('#reserveGenre').selectOption('all');
+            const recommended=await page.locator('#reserveGrid .reserve-choice').evaluateAll(xs=>xs.map(x=>x.dataset.reserveId));
+            assert.ok(new Set(recommended.slice(0,12).map(id=>pool.find(d=>d.id===id).genre)).size>=3);
+            assert.ok(await page.locator('.reserve-reason').count()>=12);
+            await page.locator('#reserveShape').selectOption('landscape');
+            assert.ok(listed.length>0&&listed.every(id=>{const a=pool.find(x=>x.id===id).images[0];return a.width/a.height>1.15}));
+            await page.locator('#reserveShape').selectOption('all');
+            await page.locator('#reserveSearch').fill('nessunautorexyz');assert.equal(await page.locator('#reserveGrid .reserve-choice').count(),0);
+            const pick=async id=>{await page.locator('#reserveSearch').fill(pool.find(d=>d.id===id).title);await page.locator('[data-reserve-id="'+id+'"]').tap()};
+            await pick('dehooch');
+            const replaced=[...before];replaced[0]='dehooch';assert.deepEqual(await ids(),replaced);
+            await page.locator('#undoMove').tap();assert.deepEqual(await ids(),before);
+            // A removed photo can be added back; an already present work cannot be chosen.
+            await page.locator('[data-batch=remove]').tap();assert.equal(await tiles.count(),19);
+            await page.locator('#addPhoto').tap();
+            assert.equal(await page.locator('[data-reserve-id="'+before[1]+'"]').count(),0);
+            await pick(removed);assert.deepEqual(await ids(),before);
+            // Save a changed membership, then reload without local cache.
+            await page.locator('#addPhoto').tap();await pick('frere');
+            assert.equal(await tiles.count(),21);
+            await Promise.all([page.waitForResponse(r=>r.url().includes('review=1')&&r.request().method()==='POST'),page.locator('#saveOrder').tap()]);
+            await page.waitForFunction(()=>document.querySelector('#saveOrder').disabled);
+            await page.evaluate(()=>localStorage.clear());await page.reload();await tiles.nth(20).waitFor({state:'attached'});
+            assert.deepEqual(await ids(),['frere',...before]);
+            assert.equal(new Set(await ids()).size,21);
+            const saved2=JSON.parse([...store.values()][0]);assert.equal(saved2.publish,false);
+            assert.deepEqual([...saved2.order].reverse(),await ids());
+            // Reject unknown IDs and duplicates in saved membership.
+            const api=await page.evaluate(async()=>{const d=await (await fetch('/api/facebook-preview')).json();const base={base:d.reviewBase,requests:{},note:'',selected:[]};const send=async order=>(await fetch('/api/facebook-preview?review=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...base,order})})).status;return [await send(['unknown']),await send(['tissot','tissot'])]});
+            assert.deepEqual(api,[400,400]);await page.locator('#postTab').tap();assert.equal(await page.locator('#feed .post .caption').count(),21);
+            const first=await page.locator('#feed .post .caption').first().textContent();assert.ok(first.includes('Frère'));assert.ok(!first.includes('https://'));
+            assert.equal(await page.locator('#feed a').filter({hasText:'Fonte museale'}).count(),21);
+            assert.deepEqual(errors,[]);
+            console.log('V71_BROWSER_OK: daily dashboard, 100 captions, and prior mobile editing');
+          }finally{await browser.close();server.close()}
+          JS
