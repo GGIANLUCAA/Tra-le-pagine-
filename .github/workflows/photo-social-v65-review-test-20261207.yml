@@ -43,7 +43,7 @@ jobs:
           assert.equal(objects.size,0);
           assert.equal((await post(v)).status,200);
           const result=(await (await get(path)).json()).review;
-          assert.equal(result.note,v.note);assert.deepEqual(result.requests,v.requests);
+          assert.equal(result.note,v.note);assert.deepEqual(result.requests,v.requests);assert.deepEqual(result.selected,v.selected);assert.deepEqual(result.order,v.order);
           assert.equal(result.publish,false);assert.equal(objects.size,1);
           assert.equal((await h(req('/api/facebook-preview','POST',{cookie,origin}),false,env)).status,405);
           const page=await (await h(req('/anteprima-facebook'),false,env)).text();
