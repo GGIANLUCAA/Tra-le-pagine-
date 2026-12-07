@@ -1,0 +1,69 @@
+name: Photo Social | durable registry and native adapter preflight
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-adapters-v1-test-20261207.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import os, concurrent.futures, json
+          from unittest.mock import patch
+          from urllib.parse import parse_qs
+          from tools.photo_social_adapters_v1 import *
+          from tools.meta_page_auth_v3 import resolve_page_token, audit_calendar
+          branch="photo-social/visionevideo-20261207"
+          prefix="research/photo-social-cas-tests/"+os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]
+          def store():return GitHubCAS(os.environ["GH_TOKEN"],branch,prefix)
+          def contend(i):return store().reserve("duplicate-test",{"claim":i,"state":"TEST_ONLY"})
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:results=list(ex.map(contend,[1,2]))
+          assert sum(results)==1,results
+          s=store();old=s.get("duplicate-test");assert old["state"]=="TEST_ONLY"
+          assert not s.transition("duplicate-test",{"state":"wrong"},{"state":"invalid"})
+          new={**old,"state":"TEST_COMPLETE"};assert s.transition("duplicate-test",old,new)
+          assert store().get("duplicate-test")==new
+          # Competing stale revisions cannot both update the same record.
+          def compete(i):return store().transition("duplicate-test",new,{**new,"winner":i})
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:r=list(ex.map(compete,[1,2]))
+          assert sum(r)==1,r
+          l1=PageLock(store(),"TEST-1");l2=PageLock(store(),"TEST-2")
+          assert l1.acquire() and l1.held(PAGE_ID) and not l2.acquire()
+          assert l1.release() and l2.acquire() and not l1.held(PAGE_ID)
+          assert l2.release()
+          print("REAL_GITHUB_CAS_OK: single reservation, stale update rejected, persistent readback, lock exclusion and release")
+          # All POST calls below are mocked; no write to Facebook.
+          t=NativePhotoTransport("v27.0","OFFLINE_TEST")
+          blob=b"\xff\xd8example\xff\xd9"
+          with patch.object(t,"_post",return_value={"id":"123"}) as p:
+              assert t.upload_private(blob)=="123"
+              edge,body,ctype=p.call_args.args
+              assert edge=="photos" and blob in body and b'name="published"\r\n\r\nfalse' in body and ctype.startswith("multipart/form-data;")
+          post=PAGE_ID+"_456"
+          with patch.object(t,"_post",return_value={"id":post}) as p:
+              assert t.schedule("123","test caption",1796760000)==post
+              edge,body,ctype=p.call_args.args;fields=parse_qs(body.decode())
+              assert edge=="feed" and fields["published"]==["false"] and json.loads(fields["attached_media[0]"][0])=={"media_fbid":"123"}
+          native={"id":post,"is_published":False,"message":"test caption","scheduled_publish_time":1796760000,"attachments":{"data":[{"target":{"id":"123"},"type":"photo"}]}}
+          with patch("tools.photo_social_adapters_v1._pages",return_value=[native]),patch("tools.photo_social_adapters_v1._get",return_value=native):
+              assert t.confirm(post,"123","test caption",1796760000)
+              assert not t.confirm(post,"999","test caption",1796760000)
+              assert not t.confirm(post,"123","wrong caption",1796760000)
+          print("NATIVE_ADAPTER_MOCK_OK")
+          # Real read-only token and page/calendar preflight; never invoke native POST.
+          version,token,_=resolve_page_token()
+          inventory=audit_calendar(version,token)
+          print("META_NATIVE_READ_OK="+json.dumps({"published":len(inventory["published_posts"]),"scheduled":len(inventory["scheduled_posts"]),"version":version,"write_calls":0,"cross_format_lock_integrated":False}))
+          PY
