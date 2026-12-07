@@ -1,0 +1,56 @@
+name: Facebook Preview | smoke and exact image verification
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/facebook-preview-test-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test module and public preview shell without owner credentials
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {writeFileSync} from 'node:fs';
+          import {handleFacebookPreview as handle} from './integrations/video_library_laboratorio/facebook-preview-v1.mjs';
+          const origin='https://facebook-feed-preview-video-library-studio.600led.workers.dev';
+          const req=(path,method='GET')=>new Request(origin+path,{method});
+          const shell=await handle(req('/anteprima-facebook'),false);
+          assert.equal(shell.status,200);
+          assert.match(await shell.text(),/Laboratorio Facebook/);
+          assert.equal((await handle(req('/api/facebook-preview'),false)).status,401);
+          assert.equal((await handle(req('/api/facebook-preview/image?id=monet&i=0'),false)).status,401);
+          assert.equal((await handle(req('/api/facebook-preview','POST'),true)).status,405);
+          const data=await (await handle(req('/api/facebook-preview'),true)).json();
+          assert.equal(data.publish,false);
+          assert.equal(data.drafts.length,2);
+          assert.deepEqual(data.drafts.map(x=>x.position),[1,2]);
+          assert.equal((await handle(req('/api/facebook-preview/image?id=unknown&i=0'),true)).status,404);
+          for(const d of data.drafts){
+            for(let i=0;i<d.images.length;i++){
+              const img=await handle(req('/api/facebook-preview/image?id='+d.id+'&i='+i),true);
+              assert.equal(img.status,200,d.id+' image response');
+              const b=Buffer.from(await img.arrayBuffer());
+              assert.equal(createHash('sha256').update(b).digest('hex'),d.images[i].sha256);
+              assert.equal(b[0],255);assert.equal(b[1],216);
+              console.log('IMAGE_OK',d.id,b.length);
+            }
+          }
+          writeFileSync('/tmp/facebook-client.js',await (await handle(req('/assets/facebook-preview-v1.js'),false)).text());
+          for(const [path,status] of [['/anteprima-facebook',200],['/assets/facebook-preview-v1.js',200],['/api/facebook-preview',401],['/api/facebook-preview/image?id=monet&i=0',401]]){
+            const r=await fetch(origin+path,{redirect:'manual',signal:AbortSignal.timeout(20000)});
+            assert.equal(r.status,status,path);
+            console.log('HTTPS_OK',path,status);
+          }
+          const live=await fetch('https://video-library-studio.600led.workers.dev/',{signal:AbortSignal.timeout(20000)});
+          assert.equal(live.status,200);
+          console.log('LIVE_HOME_OK');
+          JS
+          node --check /tmp/facebook-client.js
