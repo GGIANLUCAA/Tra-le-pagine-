@@ -1,0 +1,66 @@
+name: Photo Social | V66 mobile move browser test
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-v66-move-test-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix /tmp/vv-browser --no-audit --no-fund playwright@1.56.1
+      - run: /tmp/vv-browser/node_modules/.bin/playwright install chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import http from 'node:http';
+          import {createRequire} from 'node:module';
+          import {handleFacebookPreview as h} from './integrations/video_library_laboratorio/facebook-preview-v1.mjs';
+          const {chromium}=createRequire('/tmp/vv-browser/package.json')('playwright');
+          const store=new Map();
+          const env={PHOTOS:{head:async()=>({size:100}),get:async k=>store.has(k)?{text:async()=>store.get(k)}:null,put:async(k,b)=>store.set(k,b)}};
+          const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=','base64');
+          const server=http.createServer(async(req,res)=>{try{
+            if(req.url.startsWith('/api/facebook-preview/image?')){res.writeHead(200,{'content-type':'image/png'});res.end(png);return}
+            const chunks=[];for await(const c of req)chunks.push(c);
+            const body=Buffer.concat(chunks);
+            const request=new Request('http://127.0.0.1:8765'+req.url,{method:req.method,headers:req.headers,...(body.length?{body}:{})});
+            const r=await h(request,true,env);res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
+          }catch(e){res.writeHead(500);res.end(String(e))}});
+          await new Promise(r=>server.listen(8765,'127.0.0.1',r));
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          try{
+            const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            await page.goto('http://127.0.0.1:8765/anteprima-facebook');
+            const tiles=page.locator('#mosaic .tile');
+            await tiles.nth(19).waitFor({state:'attached'});
+            const ids=()=>tiles.evaluateAll(xs=>xs.map(x=>x.dataset.photoId));
+            const initial=await ids();assert.equal(initial.length,20);
+            const assertSwap=async(a,b)=>{const expected=[...initial];[expected[a],expected[b]]=[expected[b],expected[a]];assert.deepEqual(await ids(),expected)};
+            await page.locator('#moveMode').tap();await tiles.nth(0).tap();await tiles.nth(1).tap();await assertSwap(0,1);
+            await page.locator('#undoMove').tap();assert.deepEqual(await ids(),initial);
+            await page.locator('#cancelMove').tap();
+            await page.locator('#selectMode').tap();await tiles.nth(0).tap();await page.locator('[data-batch=move]').tap();await tiles.nth(2).tap();await assertSwap(0,2);
+            await page.locator('#undoMove').tap();assert.deepEqual(await ids(),initial);await page.locator('#cancelMove').tap();
+            const p=await tiles.nth(0).boundingBox(),q=await tiles.nth(1).boundingBox();
+            const a={x:p.x+p.width/2,y:p.y+p.height/2},b={x:q.x+q.width/2,y:q.y+q.height/2};
+            const cdp=await ctx.newCDPSession(page);
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});await page.waitForTimeout(500);
+            assert.equal(await page.locator('.drag-ghost').count(),1);
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[b]});await page.waitForTimeout(60);
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(750);
+            await assertSwap(0,1);
+            await page.reload();await tiles.nth(19).waitFor({state:'attached'});await assertSwap(0,1);
+            await Promise.all([page.waitForResponse(r=>r.url().includes('review=1')&&r.request().method()==='POST'),page.locator('#saveOrder').tap()]);
+            await page.waitForFunction(()=>document.querySelector('#saveOrder').disabled);
+            const saved=JSON.parse([...store.values()][0]);assert.equal(saved.publish,false);assert.deepEqual([...saved.order].reverse(),await ids());
+            await page.evaluate(()=>localStorage.clear());await page.reload();await tiles.nth(19).waitFor({state:'attached'});await assertSwap(0,1);
+            assert.deepEqual(errors,[]);console.log('V66_BROWSER_OK: touch long press, two tap swap, selection move, undo, local reload, private save and reload');
+          }finally{await browser.close();server.close()}
+          JS
