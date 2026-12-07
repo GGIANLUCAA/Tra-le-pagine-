@@ -27,6 +27,7 @@ jobs:
           META_PAGE_ID: ${{ vars.META_PAGE_ID }}
           META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
         run: |
+          python -m unittest discover -s tests -p test_meta_reels_crossformat_v3.py -v
           python -u - <<'PY'
           import json,hashlib
           from pathlib import Path
@@ -46,35 +47,12 @@ jobs:
           known.update(str(x[k]) for x in jobs if x['state'] in done for k in ('post','video') if x.get(k))
           require(not any(x['state'] not in done for x in jobs),'PENDING_VIDEO_SESSION')
           require(not d1.client.query("SELECT work FROM reels_page_lock WHERE page=?",(PAGE,)),'VIDEO_PAGE_LOCK')
+          from tools.meta_reels_crossformat_v3 import load_photo_records,reconcile_photo_posts,remaining_unknown_ids
           root=Path('photo-ledger/queue/photo-social-runtime/v1')
-          entries={}
-          for p in root.glob('*.json'):
-              obj=json.loads(p.read_text())
-              if p.name=='page-'+PAGE+'-lock.json':
-                  require(obj.get('state')=='released','PHOTO_PAGE_LOCK')
-                  continue
-              if obj.get('page_id')!=PAGE or obj.get('format')!='photo':continue
-              require(obj.get('state') in ('scheduled','published'),'PHOTO_UNRESOLVED_SESSION')
-              pid=obj.get('post_id')
-              require(isinstance(pid,str) and pid.startswith(PAGE+'_') and pid not in entries,'PHOTO_LEDGER_ID')
-              entries[pid]=obj
-          require(len(entries)==20,'PHOTO_LEDGER_COUNT_CHANGED')
-          detail={}
-          for edge in ('published_posts','scheduled_posts'):
-              for p in reader.edge(edge,'id,message,attachments{target,type,subattachments}'+(',scheduled_publish_time' if edge=='scheduled_posts' else ',created_time')):
-                  require(p['id'] not in detail,'DUPLICATE_NATIVE_POST')
-                  detail[p['id']]=(edge,p)
-          require(set(detail)=={p['id'] for e in ('published_posts','scheduled_posts') for p in inv[e]},'CALENDAR_CHANGED')
-          photo_ids=set()
-          for pid,entry in entries.items():
-              require(pid in detail,'PHOTO_MISSING')
-              edge,p=detail[pid]
-              media=(p.get('attachments') or {}).get('data',[])
-              require(len(media)==1 and str((media[0].get('target') or {}).get('id'))==str(entry.get('photo_id')),'PHOTO_ATTACHMENT_MISMATCH')
-              if edge=='scheduled_posts':
-                  require(entry['state']=='scheduled' and timestamp(p['scheduled_publish_time'])==timestamp(entry['scheduled_at']),'PHOTO_TIME_MISMATCH')
-              require(pid not in known,'CROSSFORMAT_ID_COLLISION')
-              photo_ids.add(pid)
+          lock=json.loads((root/('page-'+PAGE+'-lock.json')).read_text())
+          require(lock.get('state')=='released','PHOTO_PAGE_LOCK')
+          records=load_photo_records(root)
+          photo_ids=reconcile_photo_posts(reader,inv,records,known)
           native_video_ids={str(p['id']) for e in inv.values() for p in e}-photo_ids
           unknown=native_video_ids-known
           print('CROSSFORMAT_RECONCILIATION='+json.dumps(dict(verified_photo_ids=len(photo_ids),unmapped_video_ids=len(unknown),pending_video_sessions=0,native_counts={k:len(v) for k,v in inv.items()},current_coordinator_unknown_ids=len(({str(p['id']) for e in inv.values() for p in e})-known),writes=0,release_enabled=False)),flush=True)
