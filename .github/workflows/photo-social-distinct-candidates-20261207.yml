@@ -1,0 +1,106 @@
+name: Photo Social | distinct artwork source audit
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-distinct-candidates-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Fetch and verify distinct museum candidates, no archive or social writes
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, hashlib, io, re, time, unicodedata
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw, ImageStat
+          out=Path("photo-candidate-review");out.mkdir()
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def fetch(url,limit=8000000):
+              host=urllib.parse.urlsplit(url).hostname
+              if host not in {"api.artic.edu","www.artic.edu","commons.wikimedia.org","upload.wikimedia.org","openaccess-api.clevelandart.org","openaccess-cdn.clevelandart.org"}:raise ValueError("HOST")
+              with opener.open(urllib.request.Request(url,headers={"User-Agent":"VisioneVideo-EditorialAudit/1.0 (public museum image research)","Accept":"*/*"}),timeout=15) as r:
+                  b=r.read(limit+1)
+                  if len(b)>limit:raise ValueError("SIZE")
+                  return b
+          def norm(s):return " ".join(re.findall(r"\w+",unicodedata.normalize("NFKC",s).casefold()))
+          def inspect(source,b):
+              im=Image.open(io.BytesIO(b));im.load()
+              if min(im.size)<1080 or im.format!="JPEG":raise ValueError("IMAGE_QUALITY")
+              source.update(width=im.width,height=im.height,bytes=len(b),sha256=hashlib.sha256(b).hexdigest())
+              thumb=im.convert("RGB");thumb.thumbnail((250,220))
+              source["mean_rgb"]=[round(x,1) for x in ImageStat.Stat(thumb).mean]
+              source["luma"]=round(ImageStat.Stat(thumb.convert("L")).mean[0],1)
+              source["visual_status"]="PENDING_HUMAN_REVIEW"
+              return thumb
+          # Museum search is restricted to exact artist/title; no approximate substitutions.
+          seeds=[
+            ("The Song of the Lark","Jules Breton","rural"),
+            ("The Child's Bath","Mary Cassatt","intimate"),
+            ("Two Sisters (On the Terrace)","Pierre-Auguste Renoir","portrait"),
+            ("Paris Street; Rainy Day","Gustave Caillebotte","urban"),
+            ("The Herring Net","Winslow Homer","sea"),
+            ("The Water Lily Pond","Claude Monet","landscape"),
+            ("The Beach at Sainte-Adresse","Claude Monet","sea"),
+            ("A Sunday on La Grande Jatte","Georges Seurat","landscape"),
+            ("The Bedroom","Vincent van Gogh","interior"),
+            ("The Basket of Apples","Paul Cézanne","still life"),
+            ("The Millinery Shop","Edgar Degas","interior"),
+            ("The Girl by the Window","Edvard Munch","portrait"),
+            ("The Old Guitarist","Pablo Picasso","portrait"),
+            ("The Captive Slave","John Philip Simpson","portrait"),
+            ("Little Girl Pouting","Greuze","portrait"),
+            ("The Rainbow","George Inness","landscape"),
+            ("The Wounded Hound","George Stubbs","animal"),
+            ("The White Horse","John Constable","landscape"),
+            ("The Little Knitters","Albert Anker","intimate"),
+          ]
+          records=[];errors=[];thumbs=[];seen=set()
+          def add(source,b):
+              if source["id"] in seen:raise ValueError("DUPLICATE_ID")
+              im=inspect(source,b);seen.add(source["id"]);records.append(source);thumbs.append(im)
+          for title,artist,genre in seeds:
+              try:
+                  q=urllib.parse.urlencode({"q":title+" "+artist,"limit":8,"fields":"id,title,artist_title,image_id,is_public_domain,artwork_type_title,date_display"})
+                  rows=json.loads(fetch("https://api.artic.edu/api/v1/artworks/search?"+q))["data"]
+                  matches=[r for r in rows if (norm(r.get("title") or "")==norm(title) or (title=="A Sunday on La Grande Jatte" and norm(r.get("title") or "").startswith(norm(title)))) and norm(artist) in norm(r.get("artist_title") or "") and r.get("is_public_domain") is True and r.get("artwork_type_title")=="Painting" and r.get("image_id")]
+                  if len(matches)!=1:raise ValueError("EXACT_ID_OR_RIGHTS")
+                  r=matches[0];u="https://www.artic.edu/iiif/2/"+r["image_id"]+"/full/2000,/0/default.jpg"
+                  add({"id":"aic:"+str(r["id"]),"title":r["title"],"artist":r["artist_title"],"genre":genre,"license":"Public Domain","source":"https://www.artic.edu/artworks/"+str(r["id"]),"url":u},fetch(u))
+              except Exception as e:errors.append({"title":title,"reason":type(e).__name__,"detail":str(e)[:80] if isinstance(e,ValueError) else None,"http":getattr(e,"code",None)})
+              time.sleep(.15)
+          # Existing owner-selected Commons references, only explicit open rights and identity checks.
+          commons=[(964118,"The Little Knitters","Albert Anker"),(1134915,"Girl Braiding Her Hair","Albert Anker"),(128298986,"The Little Schoolgirl","William-Adolphe Bouguereau"),(893,"Young Girl Fixing Her Hair","Sophie Gengembre Anderson"),(164201086,"Charity for My Sister","Pierre Auguste Cot"),(97255763,"Portrait of a Child","George Clausen")]
+          for pageid,title,artist in commons:
+              try:
+                  q=urllib.parse.urlencode({"action":"query","pageids":pageid,"prop":"imageinfo","iiprop":"url|mime|extmetadata","iiurlwidth":2000,"format":"json"})
+                  p=json.loads(fetch("https://commons.wikimedia.org/w/api.php?"+q))["query"]["pages"][str(pageid)]
+                  a=p["imageinfo"][0];m=a["extmetadata"]
+                  identity=norm(p.get("title","")+" "+re.sub("<[^>]+>"," ",m.get("Artist",{}).get("value",""))+" "+re.sub("<[^>]+>"," ",m.get("ObjectName",{}).get("value","")))
+                  if norm(title) not in identity or norm(artist).split()[-1] not in identity:raise ValueError("IDENTITY")
+                  lic=m.get("LicenseShortName",{}).get("value","")
+                  if lic not in ("Public domain","Public Domain","CC0"):raise ValueError("RIGHTS")
+                  u=a.get("thumburl") or a["url"]
+                  add({"id":"commons:"+str(pageid),"title":title,"artist":artist,"genre":"intimate","license":"Public Domain" if lic!="CC0" else "CC0","source":a["descriptionurl"],"url":u},fetch(u))
+              except Exception as e:errors.append({"title":title,"reason":type(e).__name__,"http":getattr(e,"code",None)})
+              time.sleep(.5)
+          if thumbs:
+              sheet=Image.new("RGB",(780,((len(thumbs)+2)//3)*245),"white");draw=ImageDraw.Draw(sheet)
+              for i,im in enumerate(thumbs):
+                  x=(i%3)*260;y=(i//3)*245
+                  sheet.paste(im,(x+(260-im.width)//2,y+(220-im.height)//2));draw.text((x+4,y+223),str(i+1)+" "+records[i]["title"][:27],fill="black")
+              sheet.save(out/"contact-sheet.jpg",quality=78)
+          report={"schema":"distinct-candidates-v1","count":len(records),"records":records,"errors":errors,"publish":False,"archive_writes":0,"visual_review_complete":False}
+          (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print("DISTINCT_CANDIDATES="+json.dumps(report,ensure_ascii=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distinct-photo-review
+          path: photo-candidate-review/
+          retention-days: 3
