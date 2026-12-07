@@ -40,8 +40,12 @@ jobs:
           with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:r=list(ex.map(compete,[1,2]))
           assert sum(r)==1,r
           l1=PageLock(store(),"TEST-1");l2=PageLock(store(),"TEST-2")
-          assert l1.acquire() and l1.held(PAGE_ID) and not l2.acquire()
-          assert l1.release() and l2.acquire() and not l1.held(PAGE_ID)
+          assert l1.acquire(),"FIRST_LOCK_ACQUIRE"
+          assert l1.held(PAGE_ID),"FIRST_LOCK_READBACK"
+          assert not l2.acquire(),"SECOND_LOCK_MUST_BLOCK"
+          assert l1.release(),"FIRST_LOCK_RELEASE"
+          assert l2.acquire(),"SECOND_LOCK_ACQUIRE"
+          assert not l1.held(PAGE_ID),"OLD_LOCK_INVALID"
           assert l2.release()
           print("REAL_GITHUB_CAS_OK: single reservation, stale update rejected, persistent readback, lock exclusion and release")
           # All POST calls below are mocked; no write to Facebook.
