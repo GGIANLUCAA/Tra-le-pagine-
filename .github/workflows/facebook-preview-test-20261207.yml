@@ -1,4 +1,4 @@
-name: Facebook Preview | smoke and exact image verification
+name: Facebook Mosaic | smoke and exact image verification
 on:
   push:
     branches: [photo-social/visionevideo-20261207]
@@ -20,18 +20,18 @@ jobs:
           import {createHash} from 'node:crypto';
           import {writeFileSync} from 'node:fs';
           import {handleFacebookPreview as handle} from './integrations/video_library_laboratorio/facebook-preview-v1.mjs';
-          const origin='https://facebook-feed-preview-video-library-studio.600led.workers.dev';
+          const origin='https://facebook-mosaic-preview-video-library-studio.600led.workers.dev';
           const req=(path,method='GET')=>new Request(origin+path,{method});
           const shell=await handle(req('/anteprima-facebook'),false);
           assert.equal(shell.status,200);
-          assert.match(await shell.text(),/Laboratorio Facebook/);
+          const html=await shell.text();assert.match(html,/Laboratorio Facebook/);assert.match(html,/id="mosaic"/);assert.match(html,/id="photoTab" aria-pressed="true"/);
           assert.equal((await handle(req('/api/facebook-preview'),false)).status,401);
           assert.equal((await handle(req('/api/facebook-preview/image?id=monet&i=0'),false)).status,401);
           assert.equal((await handle(req('/api/facebook-preview','POST'),true)).status,405);
           const data=await (await handle(req('/api/facebook-preview'),true)).json();
           assert.equal(data.publish,false);
-          assert.equal(data.drafts.length,2);
-          assert.deepEqual(data.drafts.map(x=>x.position),[1,2]);
+          assert.equal(data.drafts.length,5);
+          assert.deepEqual(data.drafts.map(x=>x.position),[1,2,3,4,5]);
           assert.equal((await handle(req('/api/facebook-preview/image?id=unknown&i=0'),true)).status,404);
           for(const d of data.drafts){
             for(let i=0;i<d.images.length;i++){
