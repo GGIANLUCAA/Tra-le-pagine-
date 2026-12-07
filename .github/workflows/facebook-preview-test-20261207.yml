@@ -33,7 +33,7 @@ jobs:
           const signed=cookie.split(';')[0];
           const response=await h(req(api,'GET',{cookie:signed}),false,env);
           assert.equal(response.status,200);
-          const data=await response.json();assert.equal(data.publish,false);assert.equal(data.drafts.length,5);
+          const data=await response.json();assert.equal(data.publish,false);assert.equal(data.drafts.length,11);assert.equal(data.drafts.flatMap(d=>d.images).length,30);assert.equal(new Set(data.drafts.flatMap(d=>d.images.map(a=>a.sha256))).size,30);assert.equal(data.patterns.length,10);
           assert.equal((await h(req(api,'GET',{cookie:signed+'a'}),false,env)).status,401);
           assert.equal((await h(req(api,'GET',{cookie:signed}),false,{ADMIN_KEY_SHA256:'b'.repeat(64)})).status,401);
           assert.equal((await h(req('/api/facebook-preview/image?id=monet&i=0'),false,env)).status,401);
@@ -46,6 +46,10 @@ jobs:
           assert.equal((await h(req('/api/facebook-preview/image?id=monet&i=0','GET',{cookie:signed}),false,wrong)).status,409);
           const html=await (await h(req('/anteprima-facebook'),false,env)).text();assert.match(html,/id="remember"/);assert.match(html,/id="mosaic"/);
           writeFileSync('/tmp/preview.js',await (await h(req('/assets/facebook-preview-v1.js'),false,env)).text());
-          console.log('SESSION_CONTRACT_OK');
+          const images=data.drafts.flatMap(d=>d.images);assert.ok(images.every(a=>/^[a-f0-9]{64}$/.test(a.thumbSha256)&&a.width>=1080&&a.height>=1080));
+          const readyEnv={...env,PHOTOS:{head:async()=>({size:100})}};const ready=await (await h(req(api,'GET',{cookie:signed}),false,readyEnv)).json();assert.deepEqual(ready.unavailable,[]);
+          const page=await fetch(origin+'/anteprima-facebook',{signal:AbortSignal.timeout(15000)});assert.equal(page.status,200);assert.match(await page.text(),/id="mosaic"/);
+          const anon=await fetch(origin+api,{signal:AbortSignal.timeout(15000)});assert.equal(anon.status,401);
+          console.log('SESSION_CONTRACT_OK 30 unique photos 11 albums 10 mosaic groups HTTPS_OK');
           JS
           node --check /tmp/preview.js
