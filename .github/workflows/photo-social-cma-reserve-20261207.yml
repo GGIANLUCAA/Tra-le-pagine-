@@ -1,0 +1,60 @@
+name: Photo Social | museum reserve fallback
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-cma-reserve-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install --disable-pip-version-check Pillow==11.3.0
+      - run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.parse,hashlib,io,base64,time
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageStat
+          out=Path("cma-reserve");out.mkdir()
+          seeds=[("1980.288","Seaside"),("1950.89","Reading"),("1965.233","Twilight in the Wilderness"),("1942.1065","Romaine Lacaux"),("1953.155","Spring Flowers"),("1998.168","Portrait of Lisa Colt Curtis"),("1916.1044","Gardener's House at Antibes"),("1915.722","Rest"),("1941.14","Roses in a Vase"),("1958.41","Mademoiselle Louise Riesener"),("1961.262","Saint-Mammès"),("1951.324","Young Woman Arranging Her Earring"),("1962.35","Lormes"),("1958.47","The Apple Seller"),("1947.196","Low Tide"),("1960.81","Water Lilies"),("2024.13","Lions and Fox"),("1951.323","Villerville"),("1993.236","The Seine at Bas-Meudon")]
+          def get(url):
+              u=urllib.parse.urlsplit(url)
+              if u.scheme!="https" or u.hostname not in ("openaccess-api.clevelandart.org","openaccess-cdn.clevelandart.org"):raise ValueError("HOST")
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"VisioneVideo-Editorial/1.0"}),timeout=12) as r:
+                  b=r.read(8000001)
+                  if len(b)>8000000:raise ValueError("SIZE")
+                  return b
+          records=[];errors=[];thumbs=[];consecutive=0
+          for acc,title in seeds:
+              try:
+                  rows=json.loads(get("https://openaccess-api.clevelandart.org/api/artworks/?"+urllib.parse.urlencode({"accession_number":acc})))["data"]
+                  found=[r for r in rows if r.get("accession_number")==acc and title.casefold() in r.get("title","").casefold() and r.get("share_license_status")=="CC0" and r.get("type")=="Painting"]
+                  if len(found)!=1:raise ValueError("IDENTITY_RIGHTS_MEDIUM")
+                  r=found[0];u=r["images"]["print"]["url"]
+                  b=get(u);im=Image.open(io.BytesIO(b));im.load()
+                  if im.format!="JPEG" or min(im.size)<1080:raise ValueError("QUALITY")
+                  t=im.convert("RGB");t.thumbnail((210,195))
+                  records.append({"id":"cma:"+acc,"title":r["title"],"artist":r.get("creators",[{}])[0].get("description",""),"source":"https://www.clevelandart.org/art/"+acc,"url":u,"license":"CC0","width":im.width,"height":im.height,"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b),"luma":round(ImageStat.Stat(t.convert("L")).mean[0],1),"visual_review":"PENDING"})
+                  thumbs.append(t);consecutive=0
+              except Exception as e:
+                  errors.append({"accession":acc,"title":title,"error":type(e).__name__,"http":getattr(e,"code",None),"detail":str(e)[:70] if isinstance(e,ValueError) else None})
+                  consecutive+=1
+                  if getattr(e,"code",None) in (403,429) or consecutive>=3:break
+              time.sleep(.25)
+          if thumbs:
+              sheet=Image.new("RGB",(660,((len(thumbs)+2)//3)*220),"white");draw=ImageDraw.Draw(sheet)
+              for i,t in enumerate(thumbs):
+                  x=(i%3)*220;y=(i//3)*220
+                  sheet.paste(t,(x+(220-t.width)//2,y+(195-t.height)//2));draw.text((x+4,y+198),str(i+1)+" "+records[i]["title"][:24],fill="black")
+              sheet.save(out/"sheet.jpg",quality=65)
+              print("CMA_SHEET_B64="+base64.b64encode((out/"sheet.jpg").read_bytes()).decode())
+          report={"records":records,"errors":errors,"attempted":len(records)+len(errors),"count":len(records),"archive_writes":0,"publish":False}
+          (out/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False))
+          print("CMA_RESERVE="+json.dumps(report,ensure_ascii=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cma-reserve-review
+          path: cma-reserve/
+          retention-days: 3
