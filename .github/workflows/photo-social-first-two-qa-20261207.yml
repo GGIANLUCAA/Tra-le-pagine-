@@ -1,0 +1,94 @@
+name: Photo Social | first two works technical QA (read only)
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-first-two-qa-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check 'Pillow==11.3.0'
+      - name: Validate exact bytes, museum reference, native dimensions; no asset uploads
+        run: |
+          python3 - <<'PY'
+          import hashlib,io,json,os,re,urllib.request,urllib.error,urllib.parse
+          from PIL import Image
+          root="https://api.cloudflare.com/client/v4/accounts/f2d42f60b79600cec7a84a2238ddc509/r2/buckets/artvision-studio-private/"
+          token=os.environ.get("ARTVISION_CLOUDFLARE_API_TOKEN","").strip()
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def fetch(url,private=False,limit=16*1024*1024):
+              headers={"User-Agent":"VisioneVideo-PhotoQA/1.0"}
+              if private: headers["Authorization"]="Bearer "+token
+              with opener.open(urllib.request.Request(url,headers=headers),timeout=20) as res:
+                  b=res.read(limit+1)
+              if len(b)>limit:raise ValueError("SIZE_LIMIT")
+              return b
+          def meta(p):
+              d=json.loads(fetch(root+p,True))
+              if not d.get("success"):raise ValueError("META_ERROR")
+              return d["result"]
+          def obj(k):return fetch(root+"objects/"+urllib.parse.quote(k,safe="/"),True)
+          def inspect(b):
+              with Image.open(io.BytesIO(b)) as im:
+                  im.verify()
+              with Image.open(io.BytesIO(b)) as im:
+                  im.load()
+                  return {"width":im.width,"height":im.height,"format":im.format,"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest()}
+          works={
+              "monet":{"accession":"1958.39","title":"The Red Kerchief","hashes":["83f023c39c35d2926f3b7a089368a2b9968b8b8dab4ca5116b459ed18e146ea3","dbddbffe539e8cbcd61f952a31979b282bfa8b93b11796cf155214411334bdab"]},
+              "breton":{"accession":"1915.721","title":"The Tired Gleaner","hashes":["674a41260d19a677376ecfd681a7f6251053223062cbcb39aaabacd6d72699b5","4cbc4a582e2b24f84ec377eaf63efcddc0bc7d5d83d665351909e32558765e0b"]}
+          }
+          out={"mode":"READ_ONLY","status":"HOLD","works":{}}
+          try:
+              if not token:raise ValueError("TOKEN_MISSING")
+              if meta("domains/managed").get("enabled") is not False or meta("domains/custom").get("domains")!=[]:raise ValueError("PRIVACY_UNVERIFIED")
+              out["privacy_verified"]=True
+              for name,w in works.items():
+                  row={"archive_verified":[],"archive_failed":0,"missing_manifests":0,"museum":None}
+                  out["works"][name]=row
+                  seen=set()
+                  for sha in w["hashes"]:
+                      for p in ("index/","details-index/"):
+                          try:d=json.loads(obj("image-studio/v1/"+p+"video-"+sha+".json"))
+                          except urllib.error.HTTPError as e:
+                              if e.code==404:row["missing_manifests"]+=1;continue
+                              raise
+                          if d.get("source_sha256")!=sha or d.get("publish_enabled") is not False:raise ValueError("MANIFEST_MISMATCH")
+                          for item in d.get("items",[]):
+                              h=item.get("sha256","");k=item.get("key","")
+                              if h in seen:continue
+                              if not re.fullmatch(r"[a-f0-9]{64}",h) or not k.startswith("image-studio/v1/") or not k.endswith(".jpg"):row["archive_failed"]+=1;continue
+                              if item.get("work","").casefold()!=w["title"].casefold():continue
+                              seen.add(h)
+                              if len(seen)>15:raise ValueError("CANDIDATE_LIMIT")
+                              try:
+                                  info=inspect(obj(k))
+                                  if info.pop("sha256")!=h:raise ValueError("HASH_MISMATCH")
+                                  row["archive_verified"].append(info)
+                              except Exception:row["archive_failed"]+=1
+                  try:
+                      api="https://openaccess-api.clevelandart.org/api/artworks/?"+urllib.parse.urlencode({"accession_number":w["accession"]})
+                      data=json.loads(fetch(api,limit=4*1024*1024))["data"]
+                      matches=[x for x in data if x.get("accession_number")==w["accession"] and x.get("title")==w["title"]]
+                      if len(matches)!=1:raise ValueError("OBJECT_MISMATCH")
+                      record=matches[0]
+                      url=record["images"]["print"]["url"]
+                      u=urllib.parse.urlsplit(url)
+                      if u.scheme!="https" or u.hostname!="openaccess-cdn.clevelandart.org":raise ValueError("UNEXPECTED_HOST")
+                      row["museum"]={"title":record["title"],"accession":record["accession_number"],"share_license_status":record.get("share_license_status"),"source":record.get("url"),"image_url":url,**inspect(fetch(url))}
+                  except Exception as e:row["museum_blocker"]=type(e).__name__
+              out["status"]="TECHNICAL_READBACK_COMPLETE"
+          except Exception as e:out["blocker"]=type(e).__name__
+          print("PHOTO_FIRST_TWO_QA="+json.dumps(out,ensure_ascii=True))
+          PY
