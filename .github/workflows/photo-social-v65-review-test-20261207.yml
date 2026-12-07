@@ -1,0 +1,54 @@
+name: Photo Social | V65 private selection review
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-v65-review-test-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {writeFileSync} from 'node:fs';
+          import {handleFacebookPreview as h} from './integrations/video_library_laboratorio/facebook-preview-v1.mjs';
+          const origin='https://facebook-mosaic-preview-video-library-studio.600led.workers.dev';
+          const objects=new Map();
+          const env={ADMIN_KEY_SHA256:'a'.repeat(64),PHOTOS:{head:async()=>({size:100}),put:async(k,b)=>objects.set(k,b),get:async k=>objects.has(k)?{text:async()=>objects.get(k)}:null}};
+          const req=(path,method='GET',headers={},body)=>new Request(origin+path,{method,headers,body});
+          const path='/api/facebook-preview?review=1';
+          const session=await h(req('/api/facebook-preview/session','POST',{origin,'content-type':'application/json'},'{"remember":true}'),true,env);
+          const cookie=session.headers.get('set-cookie').split(';')[0];
+          const get=async(path)=>h(req(path,'GET',{cookie}),false,env);
+          const post=async(v,site=origin,auth=cookie)=>h(req(path,'POST',{origin:site,cookie:auth,'content-type':'application/json'},JSON.stringify(v)),false,env);
+          const data=await (await get('/api/facebook-preview')).json();
+          assert.equal(data.drafts.length,20);
+          const order=data.drafts.map(d=>d.id),id=order[19];
+          const v={base:data.reviewBase,order,requests:{[id]:'replace'},note:'Sostituisci con un paesaggio luminoso',selected:[id]};
+          assert.equal((await h(req(path),false,env)).status,401);
+          assert.equal((await post(v,origin,'')).status,401);
+          assert.equal((await post(v,'https://other.invalid')).status,403);
+          assert.equal((await post({...v,base:'old'})).status,400);
+          assert.equal((await post({...v,requests:{unknown:'replace'}})).status,400);
+          assert.equal((await post({...v,requests:{[id]:'publish'}})).status,400);
+          assert.equal((await post({...v,order:order.slice(1)})).status,400);
+          assert.equal((await post({...v,note:'x'.repeat(2001)})).status,400);
+          assert.equal((await post({...v,note:'x'.repeat(17000)})).status,413);
+          assert.equal(objects.size,0);
+          assert.equal((await post(v)).status,200);
+          const result=(await (await get(path)).json()).review;
+          assert.equal(result.note,v.note);assert.deepEqual(result.requests,v.requests);
+          assert.equal(result.publish,false);assert.equal(objects.size,1);
+          assert.equal((await h(req('/api/facebook-preview','POST',{cookie,origin}),false,env)).status,405);
+          const page=await (await h(req('/anteprima-facebook'),false,env)).text();
+          for(const id of ['selectMode','selectionBar','reviewDialog','saveReview','copyReview'])assert.ok(page.includes('id="'+id+'"'));
+          writeFileSync('/tmp/client.js',await (await h(req('/assets/facebook-preview-v1.js'),false,env)).text());
+          console.log('V65_REVIEW_CONTRACT_OK');
+          JS
+          node --check /tmp/client.js
