@@ -1,0 +1,25 @@
+name: Facebook Preview | V59 stable address smoke
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/facebook-preview-https-v59-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const origin='https://facebook-mosaic-preview-video-library-studio.600led.workers.dev';
+          const check=async(path,status,opts={})=>{const r=await fetch(origin+path,{redirect:'manual',signal:AbortSignal.timeout(15000),...opts});assert.equal(r.status,status,path);return r};
+          const page=await check('/anteprima-facebook',200);assert.match(await page.text(),/Ricordami su questo dispositivo per 30 giorni/);
+          await check('/api/facebook-preview',401);
+          await check('/api/facebook-preview/image?id=monet&i=0',401);
+          await check('/api/facebook-preview/session',401,{method:'POST',headers:{origin,'content-type':'application/json'},body:'{"remember":true}'});
+          const out=await check('/api/facebook-preview/session',204,{method:'DELETE',headers:{origin}});
+          assert.match(out.headers.get('set-cookie'),/Max-Age=0/);
+          console.log('V59_STABLE_ADDRESS_PRIVACY_OK');
+          JS
