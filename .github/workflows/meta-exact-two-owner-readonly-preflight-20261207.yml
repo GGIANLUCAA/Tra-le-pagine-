@@ -1,0 +1,76 @@
+name: Meta | exact two approved Cinema preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-exact-two-owner-readonly-preflight-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify approved media and current calendar without publication writes
+        env:
+          ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          REELS_D1_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          REELS_D1_ACCOUNT: f2d42f60b79600cec7a84a2238ddc509
+          REELS_D1_DATABASE: da53de97-51a8-4b35-aaad-5337800dd1df
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet requests pillow
+          python -u - <<'PY'
+          import hashlib,io,json,os,time
+          from pathlib import Path
+          from PIL import Image
+          from tools.artvision_private_r2_stage_v1 import API,require
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          from tools.meta_reels_gate_v3 import PAGE,media_audio_gate,timestamp
+          from tools.meta_reels_d1_ledger_v3 import D1Ledger
+          from tools.meta_reels_run_v3 import load_client
+          packet=json.loads(Path('queue/visionevideo-exact-two-owner-approved-20261207.json').read_text())
+          require(packet['owner_authorized'] is True and packet['owner_full_listening'] is True and packet['page_id']==PAGE,'OWNER')
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+          def get(key,lim):
+              st,b=api.request('objects/'+key,limit=lim)
+              require(st==200,'PRIVATE_READ_'+str(st))
+              return b
+          reader=NativeRead.connect()
+          inv=reader.inventory()
+          ledger=D1Ledger(load_client())
+          slots=reader.calendar_slots(inv)
+          print('NATIVE_COUNTS',json.dumps({k:len(v) for k,v in inv.items()}))
+          for s in packet['items']:
+              h=s['export_sha256'];k=s['key']
+              try:
+                  raw=get('facebook-staging/verified/'+s['storage']+'/'+h+'.mp4',s['bytes'])
+                  require(len(raw)==s['bytes'] and hashlib.sha256(raw).hexdigest()==h,'MEDIA_HASH')
+                  p=Path('/tmp/'+k+'.mp4');p.write_bytes(raw)
+                  tech=analyze_media(p)
+                  prefix=s.get('cover_prefix')
+                  ck=prefix+h+'/cover.jpg' if prefix else 'facebook-staging/kits/20261206/owner-five/'+k+'/'+h+'/cover-candidate-v2.jpg'
+                  cv=get(ck,5000000)
+                  require(hashlib.sha256(cv).hexdigest()==s['cover_sha256'] and Image.open(io.BytesIO(cv)).size==(1080,1920),'COVER_HASH')
+                  matches=reader.reconcile(s,inv)
+                  slot=timestamp(s['scheduled_at'])
+                  report=dict(key=k,media_hash_ok=True,cover_hash_ok=True,technical=tech,audio_gate=media_audio_gate(tech,'cinema'),matches=matches,slot_free=all(abs(slot-v)>=5400 for v in slots),slot_future=slot>time.time()+900,existing_ledger=bool(ledger.load(s['work_id'])),rights=s['rights_status'],scan=s['scan_status'],scheduled=False)
+                  if k=='boecklin':
+                      scan=json.loads(get('facebook-staging/receipts/boecklin-'+h+'/native-private-scan.json',65536))
+                      report['prior_scan_identity']=scan.get('sha256')==h and scan.get('phase')=='PRIVATE_SCAN_NO_MATCH'
+                      row=reader.get(str(scan['video_id']),'id,from,published,status,copyright_check_information')
+                      report['prior_scan_current_owner']=str((row.get('from') or {}).get('id'))==PAGE
+                      report['prior_scan_current_published']=row.get('published')
+                      report['prior_scan_current_status']=(row.get('status') or {}).get('copyright_check_status')
+                  print('EXACT_TWO_PREFLIGHT',json.dumps(report,ensure_ascii=False),flush=True)
+                  p.unlink()
+              except Exception as e:
+                  print('EXACT_TWO_HOLD',json.dumps(dict(key=k,error=str(e) if type(e).__name__ in ('Hold','ValueError') else type(e).__name__,scheduled=False)),flush=True)
+          PY
