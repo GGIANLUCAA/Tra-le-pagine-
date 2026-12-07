@@ -1,0 +1,60 @@
+name: Photo Social | native calendar and published artwork inventory (read only)
+on:
+  push:
+    branches: [photo-social/visionevideo-20261207]
+    paths: ['.github/workflows/photo-social-native-inventory-20261207.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read-only inventory, no publication
+        run: |
+          python3 - <<'PY'
+          import json,re
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_page_auth_v3 import PAGE_ID
+          out={"mode":"READ_ONLY","calendar_complete":False,"published_inventory_complete":False}
+          try:
+              r=NativeRead.connect()
+              inv=r.inventory()
+              out["counts"]={k:len(v) for k,v in inv.items()}
+              r.calendar_slots(inv)
+              out["calendar_complete"]=True
+              posts=r.edge("published_posts","id,message,created_time,permalink_url,attachments{media_type,type}")
+              if {x["id"] for x in posts}!={x["id"] for x in inv["published_posts"]}:
+                  raise ValueError("INVENTORY_CHANGED")
+              out["published_inventory_complete"]=True
+              videos={str(x["id"]):x for x in inv["video_reels"]}
+              rows=[]
+              for p in posts:
+                  link=p.get("permalink_url","")
+                  match=re.search(r"/reel/(\d+)(?:/|$)",link)
+                  if not match or match[1] not in videos:continue
+                  v=videos[match[1]]
+                  rows.append({"post_id":p["id"],"video_id":match[1],"permalink":"https://www.facebook.com/reel/"+match[1]+"/","published_at":p.get("created_time"),"title":str(v.get("title") or "")[:200]})
+              out["matched_published_reels"]=rows[:100]
+              out["matched_count"]=len(rows)
+              types={}
+              for p in posts:
+                  for a in (p.get("attachments") or {}).get("data",[]):
+                      t=str(a.get("media_type") or a.get("type") or "unknown")
+                      types[t]=types.get(t,0)+1
+              out["attachment_type_counts"]=types
+          except Exception as e:
+              out["status"]="HOLD"
+              out["blocker"]=type(e).__name__
+          else:
+              out["status"]="READBACK_OK"
+          print("PHOTO_NATIVE_INVENTORY="+json.dumps(out,ensure_ascii=True))
+          PY
