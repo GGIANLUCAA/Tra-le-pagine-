@@ -1,0 +1,34 @@
+name: ArtMotion private gallery validation
+on:
+  push:
+    branches: ['artmotion/private-library-gallery-20261208']
+    paths:
+      - 'integrations/video_library_laboratorio/artmotion-gallery-v1*'
+      - '.github/workflows/artmotion-private-gallery-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch already-paid immutable artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15902321925" > /tmp/fixture-meta.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15902321925/zip" > /tmp/artmotion-fixture.zip
+          python3 -c 'import json,hashlib; p="/tmp/artmotion-fixture.zip"; m=json.load(open("/tmp/fixture-meta.json")); assert m["digest"]=="sha256:"+hashlib.sha256(open(p,"rb").read()).hexdigest(); assert m["size_in_bytes"]==len(open(p,"rb").read())'
+      - name: Syntax and archive playback checks
+        env:
+          ARTMOTION_FIXTURE: /tmp/artmotion-fixture.zip
+        run: |
+          node --check integrations/video_library_laboratorio/artmotion-gallery-v1.mjs
+          node --check --input-type=module < integrations/video_library_laboratorio/worker.js
+          node --test integrations/video_library_laboratorio/artmotion-gallery-v1.test.mjs
