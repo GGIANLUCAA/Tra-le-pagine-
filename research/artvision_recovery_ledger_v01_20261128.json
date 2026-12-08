@@ -3125,5 +3125,86 @@
     "paid_calls": 0,
     "main_modified": false,
     "published": false
+  },
+  "cross_cycle_rule_and_owner_reconciliation_20261208": {
+    "status": "READ_ONLY_RECONCILIATION_COMPLETE_RULE_BASELINE_REVIEW_REQUIRED",
+    "date": "2026-12-08",
+    "rule_guard_blob": "308089c7af308e85a86c7ff8a0f3a5a39864784d",
+    "new_rule_delta": {
+      "path": "docs/AUDIO_SOCIAL_QUALITY_RIGHTS_20261126.md",
+      "baseline": "77e91bb55cd183611118d1065796ee92f0b01576",
+      "current": "6a7bc69f46c7bf09e608bad2bcde9964040fdf9a",
+      "nonempty_removed_lines": 0,
+      "interpretation": "Meta Sound Collection primary for new Facebook exports only; legally acquired exact tracks, no automatic fallback to quarantine, other platform rights not inferred. HOLD if no eligible track; do not alter approved masters. 20 candidates, zero verified downloads per canonical document. Daumier claim 00:00–00:46 in Russia, track and native ID not established in rule document; preserve post."
+    },
+    "other_rule_changes": "AGENTS.md and REGOLE_ATTIVE.md match already recorded 20261201 delta; START_HERE and config unchanged. No repin, no complete semantic rule approval.",
+    "source": {
+      "path": "research/visionevideo-owner-five-editorial-review-20261206.md",
+      "ref": "main",
+      "blob": "58bae9c6b654216a675c9779ae03970bc41112af"
+    },
+    "owner_exact_approval": {
+      "date": "2026-12-07",
+      "scope": "Owner-confirmed full listening and editorial approval plus conditional release authorization, as recorded in repository; not independent listening by this audit or rights clearance.",
+      "bocklin_cinema_sha256": "b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26",
+      "wright_cinema_sha256": "bbc54776262a80d5703ff6f60a6ed3ed0ba8913e5ed84b91c4a16e5a0ae9373c",
+      "decision": "Preserve exact assets. No request for repeated listening; no new publication by audit. Böcklin prior native NO_MATCH documented; Wright exact native scan and both final rights remain pending. Cross-format release integration blocker reported in source; not a current native calendar readback."
+    },
+    "verified_workflow_jobs": [
+      {
+        "run": 47937460690,
+        "job": 147041805345,
+        "conclusion": "success",
+        "scope": "preflight"
+      },
+      {
+        "run": 47938067015,
+        "job": 147043927161,
+        "conclusion": "success",
+        "scope": "cross-format reconciliation"
+      },
+      {
+        "run": 47713767054,
+        "jobs": [
+          146285221670,
+          146285221931
+        ],
+        "conclusion": "success",
+        "scope": "existing private recuts"
+      },
+      {
+        "run": 47715809405,
+        "job": 146291650024,
+        "conclusion": "success",
+        "scope": "existing voice diagnostic"
+      }
+    ],
+    "other_cases": {
+      "storm": {
+        "sha256": "ef57612d54641a93ec392fd740fb229e21cce4ab352e81fb81a0402e32ca5384",
+        "status": "HOLD; existing recut, no duplicated rendering"
+      },
+      "sleeping": {
+        "sha256": "ffa8e7c4ec8a7f14f984a46e1101a545f70c62759fc3ff02af7a7fc7b8010798",
+        "status": "HOLD; existing recut, no duplicated rendering"
+      },
+      "pompeii": {
+        "sha256": "d9432bfa9cc93e67b8ba675f03a209fea9f94614742cb82fe3927e8d33515834",
+        "status": "VOICE DIAGNOSTIC ONLY; residual score/rights and final audio unresolved; no further separation without real listening"
+      }
+    },
+    "checklist": {
+      "source_freshness": "FAIL_BASELINE_CHANGED",
+      "v2_protocol_read": "PASS",
+      "full_canonical_semantic_review": "NON VALUTATO",
+      "adaptive_director_current": "NON VALUTATO",
+      "direct_av_review_this_cycle": "NON VALUTATO",
+      "native_calendar_this_cycle": "NON VALUTATO",
+      "publication": "NOT PERFORMED",
+      "new_render": false,
+      "paid_calls": 0,
+      "main_modified": false
+    },
+    "next": "Reconcile exact audio provenance/rights and latest Füssli/Ofelia records in read-only mode; do not alter approved masters or bypass rule-source guard. No repeated reports without new evidence."
   }
 }
