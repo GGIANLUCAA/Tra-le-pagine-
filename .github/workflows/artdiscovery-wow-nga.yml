@@ -1,0 +1,98 @@
+name: ArtDiscovery - WOW NGA independent pilot
+on:
+  push:
+    branches: [artdiscovery/v2-archive-20261203]
+    paths: ['.github/workflows/artdiscovery-wow-nga.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: artdiscovery-wow-nga
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artdiscovery
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install pillow 'transformers>=4.48,<5'
+          python -m unittest discover -s tools/artdiscovery -p 'test_*.py'
+      - name: Exclude previously verified childhood museum IDs
+        uses: actions/download-artifact@v4
+        with:
+          name: artdiscovery-childhood-collection
+          path: /tmp/wow-prior-childhood
+          github-token: ${{ github.token }}
+          run-id: 47557014025
+      - name: Acquire new artist-targeted official NGA paintings
+        env:
+          OMP_NUM_THREADS: '2'
+        run: |
+          python - <<'PY'
+          import sys,json,hashlib,time,re,urllib.request
+          from pathlib import Path
+          from PIL import Image
+          sys.path.insert(0,'tools/artdiscovery')
+          import archive_v2 as a
+          from nga_catalog import catalog_rows
+          root=Path('/tmp/wow-nga');root.mkdir();previews=root/'previews'
+          coll=Path('tools/artdiscovery/collections')
+          old=json.loads((coll/'nga-verified-receipts.json').read_text())
+          exclude=set(old['prior_sample_exclusions'])|{r['id'] for r in old['records']}
+          child=json.loads(Path('/tmp/wow-prior-childhood/report.json').read_text())
+          exclude|={r['id'] for r in child['records'] if r['id'].startswith('nga:') and r.get('preview_sha256')}
+          old_hashes={r['preview_sha256'] for f in ('wow-receipts-47977348388.json','wow-receipts-47981414441.json') for r in json.loads((coll/f).read_text())['records']}
+          old_hashes|={r['preview_sha256'] for r in child['records'] if r.get('preview_sha256')}
+          # Artist-targeted sample across styles; name matches are leads, not proof of quality.
+          artists=['Thomas Cole','Frederic Edwin Church','Albert Bierstadt','John Martin','J. M. W. Turner','Joseph Mallord William Turner','John Constable','John Singer Sargent','Winslow Homer','Thomas Eakins','Jean-François Millet','Jules Breton','William-Adolphe Bouguereau','Jean-Léon Gérôme','James Tissot','Jean-Baptiste-Camille Corot','Gustave Courbet','Eugène Delacroix','George Inness','Dante Gabriel Rossetti','Edward Burne-Jones','William Holman Hunt','John Everett Millais','Francisco de Goya','Rembrandt','Johannes Vermeer','Peter Paul Rubens','Anthony van Dyck','Diego Velázquez','El Greco','Giovanni Bellini','Titian','Sandro Botticelli','Giorgione','Claude Lorrain','Salvator Rosa','Caspar David Friedrich','Johan Christian Dahl','Frans Hals','Jan Steen','Gerard ter Borch','Pieter de Hooch','Jacob van Ruisdael','Aelbert Cuyp']
+          import unicodedata
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
+          names=[norm(n) for n in artists]
+          base='https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/7d9e089e23856a7dbf187174b4a37e043ef0eade/data/'
+          for f in ('objects.csv','published_images.csv'):
+              with urllib.request.urlopen(base+f,timeout=45) as res: raw=res.read(100000001)
+              assert 0<len(raw)<=100000000
+              (root/f).write_bytes(raw)
+          groups={}
+          for row in catalog_rows(root/'objects.csv',root/'published_images.csv'):
+              if row['id'] in exclude:continue
+              artist=norm(row.get('artist') or '')
+              if any(x in artist for x in ('after ','follower of','circle of','workshop of','school of','attributed to')):continue
+              match=next((n for n in names if n in artist),None)
+              if match:groups.setdefault(match,[]).append(row)
+          # Artist balancing, not alphabetical bulk flooding. No more than 8 per artist.
+          selected=[]
+          for i in range(8):
+              for n in names:
+                  group=groups.get(n,[])
+                  if i<len(group):selected.append(group[i])
+          cat=a.Catalog(root/'catalog.db')
+          cat.ingest(selected[:240])
+          print('NGA_WOW_CANDIDATES',len(selected),'EXCLUDED_IDS',len(exclude),flush=True)
+          assert selected,'No new artist-targeted metadata'
+          start=time.monotonic()
+          stats=a.run_analysis(cat,a.AestheticVision(),160,previews)
+          report=a.report(cat,[],previews)
+          records=[r for r in report['records'] if r.get('analysis_status')=='VISUAL_V2_UNCALIBRATED' and r.get('preview_sha256')]
+          unique=[]
+          for r in records:
+              path=previews/r['preview_file']
+              assert hashlib.sha256(path.read_bytes()).hexdigest()==r['preview_sha256']
+              with Image.open(path) as im:im.verify()
+              if r['preview_sha256'] in old_hashes:continue
+              old_hashes.add(r['preview_sha256']);unique.append(r)
+          assert not (exclude&{r['id'] for r in unique})
+          for r in unique:
+              print('NGA_WOW_RECEIPT',json.dumps({k:r.get(k) for k in ('id','title','artist','source_url','image_url','rights_evidence','sha256','preview_sha256','preview_bytes','aesthetic_raw','aesthetic_status','corroborated_genres')},ensure_ascii=True))
+          print('NGA_WOW_FINAL',json.dumps({'verified':len(records),'new_exact_hashes':len(unique),'corroborated':sum(bool(r.get('corroborated_genres')) for r in unique),'artists':len({r['artist'] for r in unique}),'elapsed_seconds':round(time.monotonic()-start,1),'stats':stats,'durable_image_storage':False,'top_approved':0}),flush=True)
+          cat.close()
+          assert unique
+          PY
