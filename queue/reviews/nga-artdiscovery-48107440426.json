@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-08",
+  "source_run": 48107440426,
+  "artifact_id": 16187927859,
+  "archive_sha256": "6b479f6897221c1459282792dd402eead35724a442b4e68d13fff010485a9faf",
+  "source_type": "NGA IIIF derivatives, not full-resolution originals",
+  "rights_evidence": "NGA official published_images.csv openaccess=1",
+  "download_verified": true,
+  "source_hashes_and_dimensions_verified": 12,
+  "visual_contact_sheet_reviewed": 12,
+  "production_eligible": false,
+  "paid_posts": 0,
+  "reviewed_crops": [
+    {
+      "id": "nga:102",
+      "title": "Lady Elizabeth Delmé and Her Children",
+      "artist": "Sir Joshua Reynolds",
+      "box": [
+        38,
+        0,
+        938,
+        1600
+      ],
+      "source_sha256": "0051aec7011eebe670aa618150c302c36b7b546f4a99bb5a7ecfa572f62c56db",
+      "review_crop_jpeg_sha256": "f1e323a139c798757935fb52d1f7077e1ea5272bedcc367fcac256961284e9db",
+      "status": "CANDIDATE_SOURCE",
+      "family": "british-outdoor-family-portraits",
+      "direction": "Mother gently turns toward children, children respond with coordinated gaze and shoulders, dog remains on ground; preserve hand contact and basket; breeze through foliage and fabric.",
+      "hold": "Third compatible safe scene required; verify higher-resolution source and live quote before production."
+    },
+    {
+      "id": "nga:103",
+      "title": "Lady Mary Templetown and Her Eldest Son",
+      "artist": "Sir Thomas Lawrence",
+      "box": [
+        65,
+        0,
+        965,
+        1600
+      ],
+      "source_sha256": "a369ebdc3b7a6001517d3676d079aa627db31373d2e3f117a6d52262fd5c09c0",
+      "review_crop_jpeg_sha256": "63cba847c6abaf9203b34e67416e4d0d2011766a92e859454f7fa122a065ac95",
+      "status": "CANDIDATE_SOURCE",
+      "family": "british-outdoor-family-portraits",
+      "direction": "Mother and son share a gentle turning gesture and gaze; keep joined hands stable, dress and foliage respond softly.",
+      "hold": "Third compatible safe scene required; verify higher-resolution source and live quote before production."
+    },
+    {
+      "id": "nga:1173",
+      "title": "Woman and Child in a Courtyard",
+      "box": [
+        460,
+        0,
+        1360,
+        1600
+      ],
+      "review_crop_jpeg_sha256": "208a85ffa1b3fdaca60dc1bf6dc56d4b6de7a8eba462e502adab6b275c3d5fa0",
+      "status": "HOLD",
+      "reason": "Dutch domestic genre requires own family; preserve held objects."
+    },
+    {
+      "id": "nga:1143",
+      "title": "A Young Woman and Her Little Boy",
+      "box": [
+        0,
+        0,
+        900,
+        1600
+      ],
+      "review_crop_jpeg_sha256": "e177466e0c8a99fca65f319b63269b7415a8344e8339444b437bba38686b9af4",
+      "status": "HOLD",
+      "reason": "Renaissance formal portrait distinct style; crop cuts right sleeve."
+    }
+  ],
+  "other_holds": {
+    "nga:1174": "Partial child nudity, social suitability concern; exclude from current social shortlist.",
+    "nga:1140": "Religious iconography distinct family",
+    "nga:1165": "Religious iconography distinct family",
+    "nga:1183": "Religious iconography distinct family",
+    "nga:12126": "Religious iconography distinct family",
+    "nga:1190": "Solo portrait requires distinct movement concept and family",
+    "nga:1202": "Solo portrait requires distinct family",
+    "nga:1203": "Solo portrait requires distinct family"
+  },
+  "crop_method": "PIL RGB JPEG crop then LANCZOS resize 720x1280, JPEG quality 95; review hashes not producer input hashes",
+  "next": "Find third and additional British family sources; verify exact source, rights, crop, ledger and prepaid quote; no queue mutation in this review."
+}
