@@ -1,0 +1,86 @@
+name: ArtVision | archive Renoir V3 exact review master
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-renoir-v3-private-handoff-20261208.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-private-r2-stage
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover only exact private review bytes; no model calls
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p test_artvision_private_r2_stage_v1.py -q
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess,tempfile,urllib.parse,urllib.request
+          from pathlib import Path
+          from tools.artvision_private_r2_stage_v1 import API,stage,require,NoRedirect,Hold
+          token=os.environ.get('ARTVISION_CLOUDFLARE_API_TOKEN','').strip()
+          require(bool(token),'CLOUDFLARE_SECRET_MISSING')
+          api=API(token)
+          key='facebook-staging/handoff/20261208-renoir-v3.json'
+          expected={'renoir-moments-of-joy-v3':(6797515,'e3150a15124c87da570d4d6a7e081aba8509d1d8b977bec672fcb66e6c2c6411')}
+          report={'status':'HOLD','masters':[],'meta_writes':0,'release_eligible':False,'new_render':False}
+          def save():
+              Path('handoff_summary.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps(report),flush=True)
+          try:
+              require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'BUCKET_PRIVACY')
+              status,raw=api.request('objects/'+key,limit=65536)
+              require(status==200 and len(raw)<=65536,'PRIVATE_HANDOFF_NOT_AVAILABLE')
+              d=json.loads(raw)
+              require(d.get('schema')=='private_exact_cinema_handoff_v1','SCHEMA_HOLD')
+              rows=d.get('entries')
+              require(isinstance(rows,list) and len(rows)==1 and {x.get('work') for x in rows}==set(expected),'WORK_SET_HOLD')
+              for item in rows:
+                  work=item['work'];size,sha=expected[work]
+                  require(item.get('sha256')==sha and item.get('bytes')==size,'MANIFEST_IDENTITY_HOLD')
+                  url=item.get('download_url','');u=urllib.parse.urlsplit(url)
+                  require(u.scheme=='https' and u.hostname=='storage.googleapis.com' and u.port in (None,443) and not u.username and not u.password and not u.fragment and bool(u.query),'SIGNED_HOST_HOLD')
+                  qs=urllib.parse.parse_qs(u.query)
+                  require('X-Goog-Signature' in qs or 'Signature' in qs,'UNSIGNED_URL_HOLD')
+                  try:
+                      req=urllib.request.Request(url,headers={'Accept':'video/mp4,application/octet-stream','User-Agent':'ArtVision-ExactHandoff/1.0'})
+                      with urllib.request.build_opener(NoRedirect()).open(req,timeout=90) as res:
+                          require(res.status==200,'DOWNLOAD_HTTP_HOLD')
+                          data=res.read(size+1)
+                  except Exception:
+                      raise Hold('SIGNED_DOWNLOAD_UNAVAILABLE') from None
+                  require(len(data)==size and hashlib.sha256(data).hexdigest()==sha,'EXACT_MASTER_MISMATCH')
+                  with tempfile.TemporaryDirectory() as td:
+                      p=Path(td)/'master.mp4';p.write_bytes(data)
+                      subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(p),'-map','0:v:0','-map','0:a:0','-f','null','-'],check=True,timeout=120,capture_output=True)
+                  result=stage(api,data,work,sha,size,True,False)
+                  result['full_decode']='PASS'
+                  report['masters'].append(result);save()
+              report['status']='EXACT_RENOIR_V3_PRIVATE_MASTER_VERIFIED'
+              try:
+                  status,body=api.request('objects/'+key,method='DELETE')
+                  report['temporary_handoff_deleted']=status in (200,204) and api.request('objects/'+key,limit=65536)[0]==404
+              except Exception:report['temporary_handoff_deleted']=False
+              save()
+          except Exception as exc:
+              report['reason']=str(exc) if isinstance(exc,Hold) else type(exc).__name__
+              save()
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTVISION_RENOIR_V3_PRIVATE_HANDOFF_RECEIPT
+          path: handoff_summary.json
+          if-no-files-found: ignore
+          retention-days: 30
