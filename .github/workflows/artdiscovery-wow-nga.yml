@@ -51,12 +51,16 @@ jobs:
           exclude=set(old['prior_sample_exclusions'])|{r['id'] for r in old['records']}
           child=json.loads(Path('/tmp/wow-prior-childhood/report.json').read_text())
           exclude|={r['id'] for r in child['records'] if r['id'].startswith('nga:') and r.get('preview_sha256')}
-          prior_wow=[r for f in ('wow-receipts-47977348388.json','wow-receipts-47981414441.json','wow-receipts-47983429936.json') for r in json.loads((coll/f).read_text())['records']]
+          prior_wow=[r for f in sorted(coll.glob('wow-receipts-*.json')) for r in json.loads(f.read_text())['records']]
+          assert any(r['id']=='nga:50299' for r in prior_wow) and len(prior_wow)>=477
           exclude|={r['id'] for r in prior_wow if r['id'].startswith('nga:')}
           old_hashes={r['preview_sha256'] for r in prior_wow}
+          old_source_hashes={r.get('sha256') for r in prior_wow if r.get('sha256')}|{r.get('sha256') for r in old['records'] if r.get('sha256')}
           old_hashes|={r['preview_sha256'] for r in child['records'] if r.get('preview_sha256')}
+          old_source_hashes|={r['sha256'] for r in child['records'] if r.get('sha256')}
           # Artist-targeted sample across styles; name matches are leads, not proof of quality.
           artists=['Thomas Cole','Frederic Edwin Church','Albert Bierstadt','John Martin','J. M. W. Turner','Joseph Mallord William Turner','John Constable','John Singer Sargent','Winslow Homer','Thomas Eakins','Jean-François Millet','Jules Breton','William-Adolphe Bouguereau','Jean-Léon Gérôme','James Tissot','Jean-Baptiste-Camille Corot','Gustave Courbet','Eugène Delacroix','George Inness','Dante Gabriel Rossetti','Edward Burne-Jones','William Holman Hunt','John Everett Millais','Francisco de Goya','Rembrandt','Johannes Vermeer','Peter Paul Rubens','Anthony van Dyck','Diego Velázquez','El Greco','Giovanni Bellini','Titian','Sandro Botticelli','Giorgione','Claude Lorrain','Salvator Rosa','Caspar David Friedrich','Johan Christian Dahl','Frans Hals','Jan Steen','Gerard ter Borch','Pieter de Hooch','Jacob van Ruisdael','Aelbert Cuyp']
+          artists += ['Lawrence Alma-Tadema','John William Waterhouse','Frederic Leighton','Edward Poynter','Ford Madox Brown','George Frederic Watts','Jean-Auguste-Dominique Ingres','Jacques-Louis David','Théodore Géricault','Théodore Rousseau','Charles-François Daubigny','Constant Troyon','Rosa Bonheur','Edwin Landseer','Jean-Honoré Fragonard','François Boucher','Antoine Watteau','Élisabeth Louise Vigée Le Brun','Angelica Kauffman','Berthe Morisot','Mary Cassatt','Edgar Degas','Édouard Manet','Gustave Caillebotte','Camille Pissarro','Alfred Sisley','Claude Monet','Pierre-Auguste Renoir','Vincent van Gogh','Paul Gauguin','Odilon Redon','Gustave Moreau','Puvis de Chavannes','Henri Fantin-Latour','James McNeill Whistler','William Merritt Chase','Childe Hassam','Joaquín Sorolla','Thomas Moran','Asher Brown Durand','Martin Johnson Heade','Sanford Robinson Gifford','John Frederick Kensett','Fitz Henry Lane','William Trost Richards','George Bellows','John Singleton Copley','Gilbert Stuart','Thomas Gainsborough','Joshua Reynolds','Henry Fuseli','William Blake','John Hoppner','George Romney','Joseph Wright','Canaletto','Francesco Guardi','Giovanni Battista Tiepolo','Tintoretto','Paolo Veronese','Caravaggio','Artemisia Gentileschi','Orazio Gentileschi','Guido Reni','Guercino','Domenichino','Nicolas Poussin','Georges de La Tour','Bartolomé Esteban Murillo','Francisco de Zurbarán','Jusepe de Ribera','Jean-Baptiste-Siméon Chardin','Pieter Bruegel','Hieronymus Bosch','Hans Holbein','Albrecht Dürer','Lucas Cranach','Hans Memling','Rogier van der Weyden','Jan van Eyck','Gerrit Dou','Gabriel Metsu','Nicolaes Maes','Pieter Claesz','Willem Kalf','Rachel Ruysch','Judith Leyster','Meindert Hobbema','Hendrick Avercamp','Jan van Goyen','Aert van der Neer']
           import unicodedata
           def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
           names=[norm(n) for n in artists]
@@ -93,8 +97,8 @@ jobs:
               path=previews/r['preview_file']
               assert hashlib.sha256(path.read_bytes()).hexdigest()==r['preview_sha256']
               with Image.open(path) as im:im.verify()
-              if r['preview_sha256'] in old_hashes:continue
-              old_hashes.add(r['preview_sha256']);unique.append(r)
+              if r['preview_sha256'] in old_hashes or r['sha256'] in old_source_hashes:continue
+              old_hashes.add(r['preview_sha256']);old_source_hashes.add(r['sha256']);unique.append(r)
           assert not (exclude&{r['id'] for r in unique})
           for r in unique:
               print('NGA_WOW_RECEIPT',json.dumps({k:r.get(k) for k in ('id','title','artist','source_url','image_url','rights_evidence','sha256','preview_sha256','preview_bytes','aesthetic_raw','aesthetic_status','corroborated_genres','subject_tags','mood_tags','discovery_queries','wow_selection')},ensure_ascii=True))
