@@ -27,3 +27,19 @@ test('read-only gallery shell contains no archive keys or credentials',async()=>
  assert.doesNotMatch(await r.text(),/artmotion\/archive\//);
  assert.equal((await handleArtMotion(new Request('https://studio.example/api/artmotion',{method:'POST'}),{},true)).status,405);
 });
+
+test('plays exact pre-existing GitHub archive, never regenerates', {skip:!process.env.ARTMOTION_FIXTURE}, async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {createHash}=await import('node:crypto');
+ const bytes=await readFile(process.env.ARTMOTION_FIXTURE);
+ const digest=createHash('sha256').update(bytes).digest('hex');
+ const exact='artmotion/archive/chase-10470-v1/'+digest+'.zip';
+ const env={PHOTOS:{get:async k=>k===exact?{size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}:null}};
+ for(const [part,type,hash] of [['source','image/jpeg',null],['video','video/mp4','1f873e7188be0536f9d7972fc1406abe74c52d4d11f1881b87a3154fed75ccae']]){
+   const res=await handleArtMotion(req('/api/artmotion/media?key='+encodeURIComponent(exact)+'&part='+part),env,true);
+   assert.equal(res.status,200);assert.equal(res.headers.get('content-type'),type);
+   const payload=Buffer.from(await res.arrayBuffer());
+   assert.ok(payload.length>1000);
+   if(hash)assert.equal(createHash('sha256').update(payload).digest('hex'),hash);
+ }
+});
