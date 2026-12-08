@@ -241,7 +241,7 @@ def rows(path, fields):
         for raw in reader:
             yield {k.lower():v or "" for k,v in raw.items() if isinstance(k,str)}
 
-def discover(objects,images,*,limit=60):
+def discover(objects,images,*,limit=60,artist_filter=None):
     if limit is not None and (type(limit) is not int or not 1<=limit<=300):
         raise ValueError("invalid limit")
     # Full local import is metadata only, bounded by the official CSV size.
@@ -255,7 +255,9 @@ def discover(objects,images,*,limit=60):
             continue
         title=row["title"].strip()
         tags,thematic=title_tags(title)
-        if title and (tags or thematic):
+        # An opt-in artist predicate admits works with non-descriptive titles.
+        # Default thematic discovery remains unchanged; rights gates below still apply.
+        if title and ((tags or thematic) if artist_filter is None else artist_filter(row['attribution'])):
             works[ident]=(title,row["attribution"],tags,thematic)
     selected={}
     for row in rows(images,{"depictstmsobjectid","uuid","iiifurl","openaccess","viewtype","maxpixels"}):
@@ -274,10 +276,10 @@ def discover(objects,images,*,limit=60):
             break
     return {"matched_paintings":len(works),"selected":len(selected),"records":list(selected.values()),"downloads":0,"cloud_written":0}
 
-def catalog_rows(objects, images, *, limit=None):
+def catalog_rows(objects, images, *, limit=None, artist_filter=None):
     """Import all eligible metadata from the local official cache by default; image acquisition remains separately bounded."""
     from nga_asset_probe import permitted
-    for row in discover(objects,images,limit=limit)["records"]:
+    for row in discover(objects,images,limit=limit,artist_filter=artist_filter)["records"]:
         if not permitted(row):
             continue
         yield {**row,"download_allowed":True,
