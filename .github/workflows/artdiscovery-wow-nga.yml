@@ -66,7 +66,7 @@ jobs:
           names=[norm(n) for n in artists]
           def artist_match(value):
               value=norm(value or '')
-              if any(x in value for x in ('after ','follower of','circle of','workshop of','school of','attributed to')):return None
+              if any(x in value for x in ('after ','follower of','circle of','workshop of','school of','attributed to','studio of')):return None
               return next((n for n in names if re.search(r'(?<!\\w)'+re.escape(n)+r'(?!\\w)',value)),None)
           base='https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/7d9e089e23856a7dbf187174b4a37e043ef0eade/data/'
           for f in ('objects.csv','published_images.csv'):
