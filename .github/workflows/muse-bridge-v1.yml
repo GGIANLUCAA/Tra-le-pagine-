@@ -1,0 +1,113 @@
+name: Muse bridge V1 - read-only pilot
+on:
+  push:
+    branches: [main]
+    paths: ['queue/muse_requests/current.json']
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/muse-bridge-v1.yml'
+      - 'tools/muse_bridge_request_v1.py'
+      - 'tests/test_muse_bridge_request_v1.py'
+permissions:
+  contents: read
+concurrency:
+  group: muse-bridge-v1-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_muse_bridge_request_v1.py -v
+  validate:
+    needs: offline
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      id: ${{ steps.request.outputs.id }}
+      operation: ${{ steps.request.outputs.operation }}
+      fresh: ${{ steps.request.outputs.fresh }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: request
+        run: |
+          python3 -I - <<'PY'
+          import os, sys
+          sys.path.insert(0,'tools')
+          from muse_bridge_request_v1 import load_request
+          try:
+              i,op,fresh=load_request('.')
+          except (ValueError,OSError,UnicodeError):
+              raise SystemExit('INVALID_REQUEST') from None
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write(f'id={i}\noperation={op}\nfresh={str(fresh).lower()}\n')
+          PY
+  meta:
+    needs: validate
+    if: needs.validate.outputs.fresh == 'true' && needs.validate.outputs.operation == 'meta_auth_check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 07d2065c9f38c5c81735dda49706a5e1b803af9c
+          persist-credentials: false
+      - name: Read-only authentication using pinned existing adapter
+        env:
+          META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+          META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+        run: |
+          python3 -I - <<'PY'
+          import sys
+          sys.path.insert(0,'tools')
+          try:
+              from meta_page_auth_v3 import resolve_page_token
+              resolve_page_token()
+          except Exception:
+              raise SystemExit('META_READ_ONLY_HOLD') from None
+          print('META_READ_ONLY_OK')
+          PY
+  receipt:
+    needs: [validate, meta]
+    if: always() && needs.validate.result == 'success' && needs.validate.outputs.fresh == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Record sanitized receipt, never provider data
+        env:
+          REQUEST_ID: ${{ needs.validate.outputs.id }}
+          OPERATION: ${{ needs.validate.outputs.operation }}
+          META_RESULT: ${{ needs.meta.result }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          i=os.environ['REQUEST_ID']; op=os.environ['OPERATION']
+          assert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}',i)
+          assert op in ('bridge_ping','meta_auth_check')
+          root=Path('queue/muse_receipts')
+          if root.is_symlink() or root.parent.is_symlink(): raise SystemExit('INVALID_RECEIPT_DIR')
+          root.mkdir(parents=True,exist_ok=True)
+          p=root/(i+'.json')
+          if p.exists() or p.is_symlink(): raise SystemExit('RECEIPT_EXISTS_NO_RETRY')
+          state='OK' if op=='bridge_ping' or os.environ['META_RESULT']=='success' else 'HOLD'
+          p.write_text(json.dumps({'request_id':i,'operation':op,'state':state,'dry_run':True,'run_id':os.environ['GITHUB_RUN_ID'],'external_writes':0},indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "queue/muse_receipts/$REQUEST_ID.json"
+          git commit -m "Muse bridge receipt [skip ci]"
+          git push origin HEAD:main
