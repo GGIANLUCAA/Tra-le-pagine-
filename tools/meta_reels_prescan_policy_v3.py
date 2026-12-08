@@ -14,8 +14,13 @@ QUARANTINE = re.compile(
     re.I,
 )
 
+# 08/12: specific recording/title under precautionary review, not a finding of infringement.
+# Match plain credit, slug or URL, including escaped spaces/underscores.
+UNTOLD_STORIES_HOLD = re.compile(r"\buntold[\s_\-]+stories\b", re.I)
+
 def quarantined_music(*fields):
     return any(QUARANTINE.search(unicodedata.normalize("NFKC", x))
+               or UNTOLD_STORIES_HOLD.search(unicodedata.normalize("NFKC", x))
                for x in fields if isinstance(x, str))
 
 def check_before_private_scan(record):
