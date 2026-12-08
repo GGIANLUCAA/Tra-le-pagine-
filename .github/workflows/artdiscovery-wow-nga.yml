@@ -49,24 +49,28 @@ jobs:
           exclude=set(old['prior_sample_exclusions'])|{r['id'] for r in old['records']}
           child=json.loads(Path('/tmp/wow-prior-childhood/report.json').read_text())
           exclude|={r['id'] for r in child['records'] if r['id'].startswith('nga:') and r.get('preview_sha256')}
-          old_hashes={r['preview_sha256'] for f in ('wow-receipts-47977348388.json','wow-receipts-47981414441.json') for r in json.loads((coll/f).read_text())['records']}
+          prior_wow=[r for f in ('wow-receipts-47977348388.json','wow-receipts-47981414441.json','wow-receipts-47983429936.json') for r in json.loads((coll/f).read_text())['records']]
+          exclude|={r['id'] for r in prior_wow if r['id'].startswith('nga:')}
+          old_hashes={r['preview_sha256'] for r in prior_wow}
           old_hashes|={r['preview_sha256'] for r in child['records'] if r.get('preview_sha256')}
           # Artist-targeted sample across styles; name matches are leads, not proof of quality.
           artists=['Thomas Cole','Frederic Edwin Church','Albert Bierstadt','John Martin','J. M. W. Turner','Joseph Mallord William Turner','John Constable','John Singer Sargent','Winslow Homer','Thomas Eakins','Jean-François Millet','Jules Breton','William-Adolphe Bouguereau','Jean-Léon Gérôme','James Tissot','Jean-Baptiste-Camille Corot','Gustave Courbet','Eugène Delacroix','George Inness','Dante Gabriel Rossetti','Edward Burne-Jones','William Holman Hunt','John Everett Millais','Francisco de Goya','Rembrandt','Johannes Vermeer','Peter Paul Rubens','Anthony van Dyck','Diego Velázquez','El Greco','Giovanni Bellini','Titian','Sandro Botticelli','Giorgione','Claude Lorrain','Salvator Rosa','Caspar David Friedrich','Johan Christian Dahl','Frans Hals','Jan Steen','Gerard ter Borch','Pieter de Hooch','Jacob van Ruisdael','Aelbert Cuyp']
           import unicodedata
           def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
           names=[norm(n) for n in artists]
+          def artist_match(value):
+              value=norm(value or '')
+              if any(x in value for x in ('after ','follower of','circle of','workshop of','school of','attributed to')):return None
+              return next((n for n in names if re.search(r'(?<!\\w)'+re.escape(n)+r'(?!\\w)',value)),None)
           base='https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/7d9e089e23856a7dbf187174b4a37e043ef0eade/data/'
           for f in ('objects.csv','published_images.csv'):
               with urllib.request.urlopen(base+f,timeout=45) as res: raw=res.read(100000001)
               assert 0<len(raw)<=100000000
               (root/f).write_bytes(raw)
           groups={}
-          for row in catalog_rows(root/'objects.csv',root/'published_images.csv'):
+          for row in catalog_rows(root/'objects.csv',root/'published_images.csv',artist_filter=artist_match):
               if row['id'] in exclude:continue
-              artist=norm(row.get('artist') or '')
-              if any(x in artist for x in ('after ','follower of','circle of','workshop of','school of','attributed to')):continue
-              match=next((n for n in names if n in artist),None)
+              match=artist_match(row.get('artist'))
               if match:groups.setdefault(match,[]).append(row)
           # Artist balancing, not alphabetical bulk flooding. No more than 8 per artist.
           selected=[]
@@ -75,8 +79,8 @@ jobs:
                   group=groups.get(n,[])
                   if i<len(group):selected.append(group[i])
           cat=a.Catalog(root/'catalog.db')
-          cat.ingest(selected[:240])
-          print('NGA_WOW_CANDIDATES',len(selected),'EXCLUDED_IDS',len(exclude),flush=True)
+          cat.ingest(selected[:160])
+          print('NGA_WOW_CANDIDATES',len(selected),'SELECTED',min(len(selected),160),'EXCLUDED_IDS',len(exclude),'UNTAGGED_SELECTED',sum(not r['discovery_queries'] for r in selected[:160]),flush=True)
           assert selected,'No new artist-targeted metadata'
           start=time.monotonic()
           stats=a.run_analysis(cat,a.AestheticVision(),160,previews)
@@ -91,7 +95,7 @@ jobs:
               old_hashes.add(r['preview_sha256']);unique.append(r)
           assert not (exclude&{r['id'] for r in unique})
           for r in unique:
-              print('NGA_WOW_RECEIPT',json.dumps({k:r.get(k) for k in ('id','title','artist','source_url','image_url','rights_evidence','sha256','preview_sha256','preview_bytes','aesthetic_raw','aesthetic_status','corroborated_genres')},ensure_ascii=True))
+              print('NGA_WOW_RECEIPT',json.dumps({k:r.get(k) for k in ('id','title','artist','source_url','image_url','rights_evidence','sha256','preview_sha256','preview_bytes','aesthetic_raw','aesthetic_status','corroborated_genres','subject_tags','mood_tags','discovery_queries')},ensure_ascii=True))
           print('NGA_WOW_FINAL',json.dumps({'verified':len(records),'new_exact_hashes':len(unique),'corroborated':sum(bool(r.get('corroborated_genres')) for r in unique),'artists':len({r['artist'] for r in unique}),'elapsed_seconds':round(time.monotonic()-start,1),'stats':stats,'durable_image_storage':False,'top_approved':0}),flush=True)
           cat.close()
           assert unique
