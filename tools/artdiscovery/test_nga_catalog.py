@@ -63,3 +63,25 @@ class NgaCatalogTests(unittest.TestCase):
         self.assertIn("baci_amori_abbracci",tags)
         self.assertIn("streghe_donne_misteriose",tags)
         self.assertEqual(title_tags("An Allegorical Portrait")[1],[])
+
+    def test_artist_filter_admits_untagged_title_but_keeps_rights_gates(self):
+        from nga_catalog import catalog_rows
+        with tempfile.TemporaryDirectory() as d:
+            obj=Path(d)/"objects.csv"
+            img=Path(d)/"images.csv"
+            with obj.open("w",newline="",encoding="utf-8") as f:
+                w=csv.writer(f)
+                w.writerow(["objectid","title","classification","attribution"])
+                w.writerows([[1,"The Arrival","Painting","Target Artist"],[2,"Boy","Painting","Other Artist"],[3,"The Return","Painting","Target Artist"],[4,"Untitled","Photograph","Target Artist"]])
+            with img.open("w",newline="",encoding="utf-8") as f:
+                w=csv.writer(f)
+                w.writerow(["depictstmsobjectid","uuid","iiifURL","openaccess","viewtype","maxpixels"])
+                for i in range(1,5):
+                    u="12345678-1234-1234-1234-"+str(i).zfill(12)
+                    w.writerow([i,u,"https://api.nga.gov/iiif/"+u,int(i!=3),"primary",""])
+            self.assertEqual([r["id"] for r in catalog_rows(obj,img)],["nga:2"])
+            chosen=list(catalog_rows(obj,img,artist_filter=lambda name:name=="Target Artist"))
+            self.assertEqual([r["id"] for r in chosen],["nga:1"])
+            self.assertTrue(chosen[0]["download_allowed"])
+            self.assertEqual(chosen[0]["thematic_candidates"],[])
+            self.assertEqual(chosen[0]["discovery_queries"],[])
