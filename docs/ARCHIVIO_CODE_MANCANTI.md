@@ -428,3 +428,4 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/vidu_api_attempts/SUBWAY_1905_Q3_PRO_FIVE_SECONDS_SINGLE_20261113.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_api_attempts/SUBWAY_1905_Q3_PRO_FIVE_SECONDS_SINGLE_20261113.json) | supporto | n.d. |
 | [queue/vidu_image_stage/cane-trampolino-20261031-1903.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_image_stage/cane-trampolino-20261031-1903.json) | supporto | n.d. |
 | [queue/vidu_image_stage/cane-tuffo-piscina-v2-20261031-2016.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/vidu_image_stage/cane-tuffo-piscina-v2-20261031-2016.json) | supporto | n.d. |
+| [queue/visionevideo-exact-two-owner-approved-20261207.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/visionevideo-exact-two-owner-approved-20261207.json) | supporto | n.d. |
