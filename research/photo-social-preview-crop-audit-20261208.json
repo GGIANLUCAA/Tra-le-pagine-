@@ -1,0 +1,383 @@
+{
+  "schema": "photo_social_preview_crop_audit_v1",
+  "layout_reference_blob": "06b9afda63bf008c713adecac2608f2c00e1555f",
+  "source_preview_blob": "e6e31d529f0e151516834283da64fa90ab651996",
+  "method": "Analytical object-fit:cover area estimate from source dimensions and authored CSS ratios. Wide ratios are clamped 1.15–1.9 per actual client. Grid gutters and browser rounding ignored. No image content or face detection. Not native Facebook layout.",
+  "thresholds": {
+    "HIGH": "less than 65% retained",
+    "REVIEW": "65–<80% retained",
+    "LOW": "80% or more retained"
+  },
+  "summary": {
+    "count": 20,
+    "high": 2,
+    "review": 8,
+    "low": 10
+  },
+  "rows": [
+    {
+      "id": "nga-86204",
+      "title": "Youth Making a Face",
+      "role": "hero-left",
+      "block": 1,
+      "source_ratio": 0.7665,
+      "preview_ratio": 1,
+      "retained_area_percent": 76.6,
+      "cropped_area_percent": 23.4,
+      "risk": "REVIEW",
+      "focal": "50% 50%",
+      "sha256": "fa3151d3dff331587d17216bbf634baf8040468a7928802eb6cd9122a1b69f8d",
+      "source_size": [
+        1533,
+        2000
+      ]
+    },
+    {
+      "id": "botticelli",
+      "title": "Ritratto di giovane",
+      "role": "small",
+      "block": 1,
+      "source_ratio": 0.7488,
+      "preview_ratio": 1,
+      "retained_area_percent": 74.9,
+      "cropped_area_percent": 25.1,
+      "risk": "REVIEW",
+      "focal": "50% 12%",
+      "sha256": "274a2f4272c42afb37dec6deee27f41eb2aede55c1c1f5be6cfa68891aa68da7",
+      "source_size": [
+        1797,
+        2400
+      ]
+    },
+    {
+      "id": "tissot",
+      "title": "Gli innamorati",
+      "role": "small",
+      "block": 1,
+      "source_ratio": 0.815,
+      "preview_ratio": 1,
+      "retained_area_percent": 81.5,
+      "cropped_area_percent": 18.5,
+      "risk": "LOW",
+      "focal": "50% 0%",
+      "sha256": "f9789d3c68178ba98b947a96b1b26b888b3264a03ea5f2310c6de1b18d9a7c31",
+      "source_size": [
+        1524,
+        1870
+      ]
+    },
+    {
+      "id": "monet",
+      "title": "La mantellina rossa",
+      "role": "wide",
+      "block": 2,
+      "source_ratio": 0.6537,
+      "preview_ratio": 1.15,
+      "retained_area_percent": 56.8,
+      "cropped_area_percent": 43.2,
+      "risk": "HIGH",
+      "focal": "55% 18%",
+      "sha256": "9a36b54a3f95551e670c0da36a4a5358310adc9a3311df2253fddc3986c9cb41",
+      "source_size": [
+        1667,
+        2550
+      ]
+    },
+    {
+      "id": "couture",
+      "title": "Pierrot in tribunale",
+      "role": "tall-right",
+      "block": 3,
+      "source_ratio": 0.8596,
+      "preview_ratio": 0.6667,
+      "retained_area_percent": 77.6,
+      "cropped_area_percent": 22.4,
+      "risk": "REVIEW",
+      "focal": "50% 50%",
+      "sha256": "5bc8ec2fbd7721ddcdee1eced35846001f0e66434adc37078840952ba7fd5a3b",
+      "source_size": [
+        1598,
+        1859
+      ]
+    },
+    {
+      "id": "hansen",
+      "title": "Elise Købke",
+      "role": "small",
+      "block": 3,
+      "source_ratio": 0.8937,
+      "preview_ratio": 1,
+      "retained_area_percent": 89.4,
+      "cropped_area_percent": 10.6,
+      "risk": "LOW",
+      "focal": "50% 15%",
+      "sha256": "27a936d289dce8a3c1dc8269d163af20a2343636ffa8677cfc334f02c19a570b",
+      "source_size": [
+        2000,
+        2238
+      ]
+    },
+    {
+      "id": "lesidaner",
+      "title": "Canale in autunno",
+      "role": "small",
+      "block": 3,
+      "source_ratio": 1.2061,
+      "preview_ratio": 1,
+      "retained_area_percent": 82.9,
+      "cropped_area_percent": 17.1,
+      "risk": "LOW",
+      "focal": "50% 50%",
+      "sha256": "caf86a24e8b5d5c48cc2dee9cb6993795b0af9fa9ff951e270bd9be1da15b6c6",
+      "source_size": [
+        3400,
+        2819
+      ]
+    },
+    {
+      "id": "ingres",
+      "title": "Antioco e Stratonice",
+      "role": "small",
+      "block": 3,
+      "source_ratio": 0.8342,
+      "preview_ratio": 1,
+      "retained_area_percent": 83.4,
+      "cropped_area_percent": 16.6,
+      "risk": "LOW",
+      "focal": "38% 30%",
+      "sha256": "bcf8a726a3730d27466a6574e796201ec98e780d3f0924d73f5ffabb12af6c0d",
+      "source_size": [
+        1530,
+        1834
+      ]
+    },
+    {
+      "id": "gonzales",
+      "title": "Bambinaia e bambino",
+      "role": "wide",
+      "block": 4,
+      "source_ratio": 1.2487,
+      "preview_ratio": 1.2487,
+      "retained_area_percent": 100,
+      "cropped_area_percent": 0,
+      "risk": "LOW",
+      "focal": "50% 40%",
+      "sha256": "a5540449569206029c63592980885f6c1cd7946139a641dc8160cc43901224ed",
+      "source_size": [
+        2400,
+        1922
+      ]
+    },
+    {
+      "id": "eakins",
+      "title": "I fratelli Biglin alla boa",
+      "role": "hero-right",
+      "block": 5,
+      "source_ratio": 1.5131,
+      "preview_ratio": 1,
+      "retained_area_percent": 66.1,
+      "cropped_area_percent": 33.9,
+      "risk": "REVIEW",
+      "focal": "50% 50%",
+      "sha256": "ad9df9b7b4f4a8e53b1334df026e2f07dfafff09e0f044c35d7658f4ded21196",
+      "source_size": [
+        3400,
+        2247
+      ]
+    },
+    {
+      "id": "lippi",
+      "title": "Adorazione del Bambino",
+      "role": "small",
+      "block": 5,
+      "source_ratio": 0.6917,
+      "preview_ratio": 1,
+      "retained_area_percent": 69.2,
+      "cropped_area_percent": 30.8,
+      "risk": "REVIEW",
+      "focal": "50% 55%",
+      "sha256": "b2c6667047f07e3cb752b397e1f65a5c6cb4c35b097b35eb624237ccda7d5150",
+      "source_size": [
+        1660,
+        2400
+      ]
+    },
+    {
+      "id": "ochtervelt",
+      "title": "Una nutrice e un bambino in un elegante ingresso",
+      "role": "small",
+      "block": 5,
+      "source_ratio": 0.8225,
+      "preview_ratio": 1,
+      "retained_area_percent": 82.3,
+      "cropped_area_percent": 17.8,
+      "risk": "LOW",
+      "focal": "50% 50%",
+      "sha256": "55f5c7699a09e476dd92d52de4e724e5cf36cb5dc3f1fedbb6395741d5d403b0",
+      "source_size": [
+        1974,
+        2400
+      ]
+    },
+    {
+      "id": "cole",
+      "title": "Il calice del Titano",
+      "role": "wide",
+      "block": 6,
+      "source_ratio": 0.8393,
+      "preview_ratio": 1.15,
+      "retained_area_percent": 73,
+      "cropped_area_percent": 27,
+      "risk": "REVIEW",
+      "focal": "50% 50%",
+      "sha256": "e7a1308ea9f6524ed2f2c21cf8ebc96dc1922248fd49e255fd4c8a0566bc3254",
+      "source_size": [
+        3279,
+        3907
+      ]
+    },
+    {
+      "id": "breton",
+      "title": "La spigolatrice stanca",
+      "role": "tall-left",
+      "block": 7,
+      "source_ratio": 0.9627,
+      "preview_ratio": 0.6667,
+      "retained_area_percent": 69.2,
+      "cropped_area_percent": 30.8,
+      "risk": "REVIEW",
+      "focal": "50% 0%",
+      "sha256": "960ce19aa7d00bbb1b6543d0310ae5b88f6d87dab0b8c744f77dd1f6b68209e3",
+      "source_size": [
+        1964,
+        2040
+      ]
+    },
+    {
+      "id": "bouguereau",
+      "title": "Giovane madre con il bambino",
+      "role": "small",
+      "block": 7,
+      "source_ratio": 1.0004,
+      "preview_ratio": 1,
+      "retained_area_percent": 100,
+      "cropped_area_percent": 0,
+      "risk": "LOW",
+      "focal": "50% 10%",
+      "sha256": "46f7caa57684ca78bf190f53ebca989b465e790e37837cecf39f32ad89b21b20",
+      "source_size": [
+        2241,
+        2240
+      ]
+    },
+    {
+      "id": "nga-30228",
+      "title": "Breezing Up (A Fair Wind)",
+      "role": "small",
+      "block": 7,
+      "source_ratio": 1.5886,
+      "preview_ratio": 1,
+      "retained_area_percent": 63,
+      "cropped_area_percent": 37,
+      "risk": "HIGH",
+      "focal": "50% 50%",
+      "sha256": "8af2782be15e5e7a729548e92c8a9314111a1c730051a1e6cd74ab7d18200207",
+      "source_size": [
+        2000,
+        1259
+      ]
+    },
+    {
+      "id": "cot",
+      "title": "Primavera",
+      "role": "small",
+      "block": 7,
+      "source_ratio": 0.9292,
+      "preview_ratio": 1,
+      "retained_area_percent": 92.9,
+      "cropped_area_percent": 7.1,
+      "risk": "LOW",
+      "focal": "50% 15%",
+      "sha256": "76c6d43a0825e01085a185069b7394f9eb5df687eb444f6bf4550fe88c7a76b1",
+      "source_size": [
+        2007,
+        2160
+      ]
+    },
+    {
+      "id": "almatadema",
+      "title": "Glauco e Nidia",
+      "role": "wide",
+      "block": 8,
+      "source_ratio": 1.6425,
+      "preview_ratio": 1.6425,
+      "retained_area_percent": 100,
+      "cropped_area_percent": 0,
+      "risk": "LOW",
+      "focal": "50% 50%",
+      "sha256": "8dc7991677a318b94578647670afa6f077330657fe240e7a5a2b965a9b8ca3cf",
+      "source_size": [
+        3400,
+        2070
+      ]
+    },
+    {
+      "id": "merle",
+      "title": "Bambini che giocano in un parco",
+      "role": "equal",
+      "block": 9,
+      "source_ratio": 1.2605,
+      "preview_ratio": 1,
+      "retained_area_percent": 79.3,
+      "cropped_area_percent": 20.7,
+      "risk": "REVIEW",
+      "focal": "50% 50%",
+      "sha256": "fd152d580d7d9d244df465b1e997633ae1c13a84646ae1061512dc7629083ca5",
+      "source_size": [
+        2400,
+        1904
+      ]
+    },
+    {
+      "id": "vibert",
+      "title": "Una lezione notturna",
+      "role": "equal",
+      "block": 9,
+      "source_ratio": 1.1943,
+      "preview_ratio": 1,
+      "retained_area_percent": 83.7,
+      "cropped_area_percent": 16.3,
+      "risk": "LOW",
+      "focal": "50% 50%",
+      "sha256": "d5af2d63a88969ff9b03dcdc64488d225fee2ed6761dbb1581c7d2b6631fe0cc",
+      "source_size": [
+        2274,
+        1904
+      ]
+    }
+  ],
+  "priorities": [
+    {
+      "id": "crop-risk",
+      "state": "implemented_as_readonly_audit",
+      "next": "Inspect flagged works visually; do not modify approved media or saved order automatically."
+    },
+    {
+      "id": "preview-native-comparison",
+      "state": "pending",
+      "next": "Compare native page Photos view and individual feed posts on Android and desktop; screenshots from authorized normal view; record tile shapes separately."
+    },
+    {
+      "id": "layout-experiment",
+      "state": "planning_only",
+      "next": "Compare single-photo baseline with 2–4 photo posts only after authorized normal publishing is available; first-image orientation is a hypothesis from third-party observations, not documented control."
+    },
+    {
+      "id": "metrics",
+      "state": "pending",
+      "next": "Collect available native photo image dimensions, alt, attachment IDs, post timestamps and metrics using read-only endpoints; distinguish absent metrics from zero."
+    }
+  ],
+  "native_write": false,
+  "publication_change": false
+}
