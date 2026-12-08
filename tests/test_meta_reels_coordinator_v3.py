@@ -111,7 +111,7 @@ class TestCoordinator(unittest.TestCase):
         self.assertEqual(self.reader.calls,[])
     def test_scoped_photo_guard_accepts_only_classified_photo(self):
         photo_id=PAGE+"_888"
-        self.reader.scheduled=[dict(id=photo_id,message="Unrelated verified photo",scheduled_publish_time=NOW+86400)]
+        self.reader.scheduled=[dict(id=photo_id,message="Unrelated verified photo",scheduled_publish_time="2026-11-30T19:00:00+01:00")]
         class Guard:
             def held(self):return True
             def verify(self,inventory,known):return {photo_id}
