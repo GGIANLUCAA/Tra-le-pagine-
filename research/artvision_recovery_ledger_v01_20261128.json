@@ -3480,5 +3480,104 @@
       "overall_score": "NON VALUTATO"
     },
     "decision": "Renoir priority over Degas for full playback based on sampled visual continuity only; not artistic approval. No new render; no new paid calls; no main changes."
+  },
+  "pierrot_bresdin_direct_sample_review_20261208": {
+    "status": "ACTUAL_PRIVATE_MEDIA_RECOVERED_AND_SAMPLED_VISUAL_REVIEW",
+    "date": "2026-12-08",
+    "scope": "Cinema private recuts, not new ArtMotion; existing compressed source masters",
+    "works": [
+      {
+        "name": "Pierrot_The_Sleeping_Justice.mp4",
+        "library_file_id": "libfile_cfc5e13d93a08191a0f4a8451c668992",
+        "sha256": "1616f74e962550f104052047d12df1b2145917a35e690e5e6e85b044f3d6473f",
+        "bytes": 16834772,
+        "duration": 23.4,
+        "resolution": [
+          1080,
+          1920
+        ],
+        "lufs": -14.8,
+        "true_peak": -2.2,
+        "lra": 19.6,
+        "kit_lra": 23.3,
+        "observation": "Local ebur128 measurement differs from kit LRA; both indicate wide range, no perceptual fault inferred.",
+        "sample_times": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          9,
+          12,
+          15,
+          18,
+          21,
+          23.25
+        ],
+        "visual": [
+          "0–3s: protagonist prominent, legible title, artist smaller.",
+          "5s sleeping judge visible; 9s gesturing advocate; 12s objects and book, dark lower matte; 15–18s return to protagonist.",
+          "21–23.25s complete composition centered, approximately 44–49% of frame height; intentional context but small social finish. No black tail in last sampled still."
+        ],
+        "music": "Cylinder One — Chris Zabriskie, CC BY 4.0 as credited in kit; actual recording chain not independently verified.",
+        "artwork": "Thomas Couture, Pierrot in Criminal Court, Cleveland Museum of Art; CC0 according to kit.",
+        "minimal_correction": "No confirmed material failure; assess final matte and audio dynamics during actual playback; preserve existing master and prior published/scheduled version."
+      },
+      {
+        "name": "Bresdin_The_Hidden_World.mp4",
+        "library_file_id": "libfile_8091c5b4e7e0819188cfdbd65933939b",
+        "sha256": "2819d0828d819504d709a4bd4070a604a2fc7f865a861466663096fdc1fc0a92",
+        "source_sha256_from_kit": "2d51a86a22d9ac58cacf2e2cbf85626eff63f26d092a39371b60b56934ed0142",
+        "bytes": 10606408,
+        "duration": 24.7,
+        "resolution": [
+          720,
+          1280
+        ],
+        "lufs": -15.5,
+        "true_peak": -3.8,
+        "lra": 2.4,
+        "sample_times": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          9,
+          12,
+          15,
+          18,
+          21,
+          24.58
+        ],
+        "visual": [
+          "0–1s whole print occupies about 38% frame height with title below and broad dark matte.",
+          "3–5s animals; 7s roofs; 9–18s architectural and window details, good contrast and semantic variety.",
+          "21s wider view; 24.58s whole print and title repeat."
+        ],
+        "music": "The Long Dark — Scott Buckley, CC BY 4.0 per kit, not independently verified recording.",
+        "artwork": "The Enchanted House, Rodolphe Bresdin, CMA 1945.350; CC0 per kit. Print, not oil painting.",
+        "minimal_correction": "Opening detail-first is an untested alternative, not a proven need to recut. Do not remake or replace existing work."
+      }
+    ],
+    "shared": {
+      "decode": "PASS local ffmpeg -xerror both",
+      "kit_crc": "PASS both",
+      "kit_sha_match": "PASS both",
+      "covers": "4 actual JPEGs visually inspected, 1080x1920 and 1080x1350 per work; legible titles in previews, native mobile crop not tested.",
+      "social_text": "Both Facebook drafts, credits and Italian SRT inspected. Six separate optional editorial SRTs per kit, not speech transcripts; native localized titles not tested.",
+      "audio_listening": "NON VALUTATO",
+      "full_motion": "NON VALUTATO; stills only",
+      "source_image_fidelity": "NON VALUTATO; no original binary comparison",
+      "rights": "HOLD; kit claims do not replace exact chain or native check",
+      "native_publication_this_cycle": "NON VALUTATO; do not modify older Couture/Bresdin releases",
+      "score": "NON VALUTATO"
+    },
+    "rule_state": "Five canonical blobs re-fetched unchanged from preceding checkpoint; existing baseline mismatch not bypassed. No new render or production changes.",
+    "decision": "No substantial fix established; preserve both. Prioritize actual playback and rights evidence over cosmetic revision.",
+    "new_render": false,
+    "paid_calls": 0,
+    "main_modified": false,
+    "published": false
   }
 }
