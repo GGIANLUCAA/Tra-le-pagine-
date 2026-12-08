@@ -3401,5 +3401,84 @@
     "paid_calls": 0,
     "main_modified": false,
     "published": false
+  },
+  "artmotion_private_degas_renoir_direct_sample_review_20261208": {
+    "status": "ACTUAL_PRIVATE_MEDIA_RECOVERED_AND_SAMPLED_VISUAL_REVIEW",
+    "date": "2026-12-08",
+    "scope": "ArtMotion private montages; not authentic-painting Cinema nor narrated Critico",
+    "rules": "Canonical five hashes unchanged from earlier Dec 8 checkpoint; no baseline repin or render. Source rights and full listening still hold.",
+    "works": [
+      {
+        "name": "Degas_Before_the_Applause.mp4",
+        "library_file_id": "libfile_1ddcf8477c0c8191bc4ceb5c892adbbc",
+        "sha256": "e848d6a3f36412792a1cf78001411b04818cc23bdc4a9c5ebbc526c513c41b71",
+        "bytes": 7732549,
+        "duration": 21.5,
+        "lufs": -14.1,
+        "true_peak": -4.1,
+        "sample_times": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          9,
+          12,
+          15,
+          18,
+          19.5,
+          21.4
+        ],
+        "observations": [
+          "0–5s: rehearsal and violinist, title at 1s; opening image precedes title.",
+          "7–12s: two dancers at barre, visible pose changes.",
+          "15–18s: conspicuous shift to more smooth/cartoon-like rendered ballerina against painted backdrop; stylistic continuity risk, not proof of motion defects.",
+          "19.5–21.4s: return to painterly dancer crop, title repeated."
+        ],
+        "correction": "If authorized assets and rule review allow, compare existing alternate onstage clip or shorten affected section; do not generate new paid clip. Preserve original; no correction until exact asset comparison."
+      },
+      {
+        "name": "Renoir_Social_ArtMotion_25s.mp4",
+        "library_file_id": "libfile_61e08f440cd88191a68000b8e20324e1",
+        "sha256": "02be0091999238140a78ef602a775692576233ae932efb6bf362d228b52a4bdb",
+        "bytes": 11490132,
+        "duration": 25.5,
+        "lufs": -15.2,
+        "true_peak": -4.9,
+        "sample_times": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          9,
+          12,
+          15,
+          18,
+          23.5,
+          25.4
+        ],
+        "observations": [
+          "0–5s: dance couple, title at 1s, animation changes poses and clothing appearance.",
+          "7–9s: piano, 12s crowd, 15–18s country dance; varied narrative with coherent impressionist palette in samples.",
+          "23.5–25.4s: meadow, repeated title, painterly image."
+        ],
+        "correction": "No substantial correction established from sampled frames. Prioritize direct full playback before any remake."
+      }
+    ],
+    "shared": {
+      "full_decode": "PASS locally ffmpeg -xerror",
+      "format": "720x1280 H264 AAC",
+      "zip_crc": "PASS both",
+      "covers": "Four actual images inspected 9:16 720x1280, 4:5 720x900; collection title and artist present, artist text small in previews",
+      "facebook_text": "Both actual descriptions read, identify AI interpretation, works, credits, specific hashtags; exact source and distribution rights not independently certified.",
+      "srt": "Six separate optional editorial SRT files each, no narration according to kits; Italian cue text inspected; other locales not linguistically audited. Not native localized title evidence.",
+      "music": "Kits document original synthesized compositions without external samples; Renoir kit contains build.py. Actual listening and exact audio provenance independent verification NON VALUTATO.",
+      "motion_and_transitions": "Sampled stills only; continuous playback and motion quality NON VALUTATO",
+      "publication": "Private review files; no current native calendar reconciliation, no scheduling or publication",
+      "rights": "HOLD; source reproduction, AI output rights, native scan not certified",
+      "overall_score": "NON VALUTATO"
+    },
+    "decision": "Renoir priority over Degas for full playback based on sampled visual continuity only; not artistic approval. No new render; no new paid calls; no main changes."
   }
 }
