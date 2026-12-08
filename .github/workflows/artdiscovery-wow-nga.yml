@@ -43,6 +43,8 @@ jobs:
           sys.path.insert(0,'tools/artdiscovery')
           import archive_v2 as a
           from nga_catalog import catalog_rows
+          from wow_selection import WowVision
+          from collections import Counter
           root=Path('/tmp/wow-nga');root.mkdir();previews=root/'previews'
           coll=Path('tools/artdiscovery/collections')
           old=json.loads((coll/'nga-verified-receipts.json').read_text())
@@ -83,7 +85,7 @@ jobs:
           print('NGA_WOW_CANDIDATES',len(selected),'SELECTED',min(len(selected),160),'EXCLUDED_IDS',len(exclude),'UNTAGGED_SELECTED',sum(not r['discovery_queries'] for r in selected[:160]),flush=True)
           assert selected,'No new artist-targeted metadata'
           start=time.monotonic()
-          stats=a.run_analysis(cat,a.AestheticVision(),160,previews)
+          stats=a.run_analysis(cat,WowVision(),160,previews)
           report=a.report(cat,[],previews)
           records=[r for r in report['records'] if r.get('analysis_status')=='VISUAL_V2_UNCALIBRATED' and r.get('preview_sha256')]
           unique=[]
@@ -95,7 +97,12 @@ jobs:
               old_hashes.add(r['preview_sha256']);unique.append(r)
           assert not (exclude&{r['id'] for r in unique})
           for r in unique:
-              print('NGA_WOW_RECEIPT',json.dumps({k:r.get(k) for k in ('id','title','artist','source_url','image_url','rights_evidence','sha256','preview_sha256','preview_bytes','aesthetic_raw','aesthetic_status','corroborated_genres','subject_tags','mood_tags','discovery_queries')},ensure_ascii=True))
+              print('NGA_WOW_RECEIPT',json.dumps({k:r.get(k) for k in ('id','title','artist','source_url','image_url','rights_evidence','sha256','preview_sha256','preview_bytes','aesthetic_raw','aesthetic_status','corroborated_genres','subject_tags','mood_tags','discovery_queries','wow_selection')},ensure_ascii=True))
+          counts=Counter(r.get('wow_selection',{}).get('decision','REVIEW_UNSCORED') for r in unique)
+          top=sorted((r for r in unique if r.get('wow_selection',{}).get('decision')=='AI_TOP_CANDIDATE'),key=lambda r:-r['wow_selection']['wow_score'])
+          for rank,r in enumerate(top,1):
+              print('NGA_WOW_SELECTED',json.dumps({'rank':rank,'id':r['id'],'title':r['title'],'artist':r['artist'],'source_url':r['source_url'],'preview_sha256':r['preview_sha256'],'wow_selection':r['wow_selection']},ensure_ascii=True))
+          print('NGA_WOW_DECISIONS',json.dumps(dict(counts),sort_keys=True))
           print('NGA_WOW_FINAL',json.dumps({'verified':len(records),'new_exact_hashes':len(unique),'corroborated':sum(bool(r.get('corroborated_genres')) for r in unique),'artists':len({r['artist'] for r in unique}),'elapsed_seconds':round(time.monotonic()-start,1),'stats':stats,'durable_image_storage':False,'top_approved':0}),flush=True)
           cat.close()
           assert unique
