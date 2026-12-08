@@ -1,0 +1,79 @@
+{
+  "schema": "photo_social_layout_external_evidence_v1",
+  "date": "2026-12-08",
+  "scope": "Distinguish page Photos tab from feed multi-image posts and local preview.",
+  "evidence": [
+    {
+      "url": "https://support.advisorstream.com/hc/en-us/articles/45260953228045-Facebook-Multi-Image-Posts-Appearing-Out-of-Order-in-the-Photos-Tab",
+      "date": "2026-07-29",
+      "type": "publisher support",
+      "finding": "Correct feed attachment order can differ in Photos tab; compare mobile and desktop. Sequential filenames recommended but not guaranteed."
+    },
+    {
+      "url": "https://havecamerawilltravel.com/workflow/images-photos-facebook-sizes-dimensions-types/",
+      "type": "photographer guide",
+      "date": "2026-09-02",
+      "finding": "Feed layout depends on primary photo orientation and image count, based on demonstrated examples; not a Photos tab control."
+    },
+    {
+      "url": "https://www.reddit.com/r/facebook/comments/1qj8sr0/picture_gallery_on_facebok_page_impossible_to_mix/",
+      "type": "anecdote",
+      "finding": "Page manager observed first image orientation affecting multi-photo preview crops."
+    },
+    {
+      "url": "https://www.reddit.com/r/facebook/comments/1y3vml4/same_photos_different_layout_facebook_shows_a/",
+      "type": "search excerpt only",
+      "finding": "Reported differing grids on two accounts/devices for the same post; full thread unavailable."
+    },
+    {
+      "url": "https://www.reddit.com/r/facebook/comments/vsf8aj/need_help_facebook_keeps_rearranging_the_order_of/",
+      "type": "anecdote",
+      "finding": "Sequential uploads reported to help album ordering; not a guaranteed rule."
+    },
+    {
+      "url": "https://blog.vjeux.com/2012/image/image-layout-algorithm-facebook.html",
+      "type": "historical engineer account",
+      "finding": "2012 Facebook Photos layout groups small and large items using column balancing; not evidence of present API control."
+    },
+    {
+      "url": "https://blog.vjeux.com/2024/project/12-years-at-meta.html",
+      "type": "engineer retrospective",
+      "finding": "In 2024 the author stated newsfeed multi-image layout was based on his findings."
+    },
+    {
+      "url": "https://developers.facebook.com/docs/graph-api/reference/page/photos/",
+      "type": "official search excerpt",
+      "finding": "Ordered attached_media photo IDs documented; full page inaccessible in web open; no verified tile size control."
+    }
+  ],
+  "projects": [
+    {
+      "url": "https://github.com/mukeshsoni/react-photo-grid",
+      "use": "hero aspect selection in local simulation",
+      "limit": "random right/bottom modes, not Meta's renderer"
+    },
+    {
+      "url": "https://github.com/neptunian/react-photo-gallery",
+      "use": "aspect-preserving graph-based local layout",
+      "limit": "not Meta renderer"
+    },
+    {
+      "url": "https://github.com/Expertizo/react-fb-image-grid",
+      "use": "local visual imitation",
+      "limit": "not Meta renderer"
+    },
+    {
+      "url": "https://github.com/kclemson/gridwiggle",
+      "use": "potential crop/layout inspiration",
+      "limit": "not installed or tested"
+    }
+  ],
+  "recommendation": {
+    "page_gallery": "Maintain exact saved order, original bytes and independent verification of actual Photos view; do not promise control of tile geometry.",
+    "feed": "Separate optional offline simulator using first-image orientation and count hypotheses, without changing approved items.",
+    "collage": "Single composite controls internal layout only, loses individual photo identity and should not be default.",
+    "next": "Read-only/offline evaluation; retain exact approvals and prior safety block, no new publish workflow."
+  },
+  "native_write": false,
+  "publish": false
+}
