@@ -3299,5 +3299,107 @@
     "paid_calls": 0,
     "main_modified": false,
     "published": false
+  },
+  "fuseli_source_identity_and_ophelia_reference_20261208": {
+    "status": "SOURCE_OBJECT_IDENTIFIED_BINARY_RECOVERY_BLOCKED",
+    "date": "2026-12-08",
+    "canonical_blobs": {
+      "agents": "51625a14e4c03044607ff0f6cc4691076eff778d",
+      "start": "2599bb3f31751d0cbb74ac732abbe9c8c932a359",
+      "rules": "abf87082c2fabcb3514d0e67de57ffafac99730b",
+      "editorial": "9714a558511151479949eb656b11136b781b5336",
+      "audio": "6a7bc69f46c7bf09e608bad2bcde9964040fdf9a",
+      "status": "UNCHANGED_SINCE_PREVIOUS_CHECKPOINT; baseline review remains required"
+    },
+    "fuseli": {
+      "museum": "https://dia.org/collection/nightmare/45573",
+      "accession": "55.5.A",
+      "artist": "Henry Fuseli",
+      "date": 1781,
+      "museum_rights": "https://dia.org/collection/rights-reproduction",
+      "commons": "https://commons.wikimedia.org/wiki/File:Johann_Heinrich_F%C3%BCssli_-_The_Nightmare_55.5.A-d1-2019-04-15.jpg",
+      "commons_license": "PDM 1.0; faithful PD artwork reproduction; source page inspected, jurisdiction caveat retained",
+      "commons_dimensions": [
+        8192,
+        6577
+      ],
+      "official_tiff": "https://dia.widen.net/content/ecc0wgpx38/original/55.5.A-d1-2019-04-15.tif?u=u3bnol&download=true",
+      "museum_preview": "https://dia.widen.net/content/ecc0wgpx38/webp/55.5.A-d1-2019-04-15.webp?quality=75",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Johann_Heinrich_F%C3%BCssli_-_The_Nightmare_55.5.A-d1-2019-04-15.jpg",
+      "url_calculation": "UTF-8 NFC filename MD5 153b5bc631fa3dcee65ec1a5ea6429bf, path 1/15 exactly matches Commons link; computed locally",
+      "expected_sha1_from_workflow": "2d9eed7c72d48790e356d7978355350c613c8e82",
+      "actual_sha1": "NON VALUTATO; Wikimedia API and binary fetch inaccessible; official preview binary fetch also failed",
+      "previous_gate": "SOURCE_IMAGE_DOWNLOAD_OR_HASH",
+      "workflow_blob": "2f37d52697f60a6e31aafdcd42ab8bef8c0da39f",
+      "diagnostic_cause": "The existing compound HTTP-200-and-SHA1 condition cannot distinguish HTTP failure from a different image hash. Exact failure in historical job not established. URL generation verified; no evidence of incorrect hash.",
+      "proposed_non_deployed_improvement": "Differentiate download failure, non-200, wrong MIME/bytes, digest mismatch, decode failure and visual mismatch; record HTTP status and actual hash only when received. For an alternate museum rendition establish independent provenance and its own digest; do not make a different TIFF/WebP pass the original Commons SHA1 check. Never weaken the original gate or promote from page metadata alone.",
+      "archive": {
+        "historical_run": 39912551111,
+        "artifact_list_count": 0,
+        "recipe_blob": "ef20e5d3604ea246d4828d60d8597c359e6b77b3",
+        "recipe_sha256": "705775d9fed56ca708efc78c1ff615fd09913197c146a5b3efcc336de929c11d",
+        "recipe_seconds": 70,
+        "clean_original_sha256": "191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2",
+        "clean_seconds": 86,
+        "decision": "Different exact video identities. Older V22 source recipe cannot certify 86s V3 source, narration, shots or current rights. Prior ASR-to-recipe similarity 0.1231 is not evidence of failed pronunciation; version mismatch is a concrete confound."
+      }
+    },
+    "ophelia": {
+      "recipe_path": "modules/artvision_critico/production_series/ophelia_director_cut_v21.json",
+      "recipe_blob": "c5826ba4d3a329ef181276a5eb456fce68ec3ced",
+      "original_sha256": "5551de1442f22e4f8e33cfcab44563957f21d32aa7ddef5d76a2e45549786442",
+      "reference_duration": 69.05,
+      "clean_sha256": "a01d11560afdb7324faf110ba6b2c3cb12151f51b1f5395a5f182ff142f7a28d",
+      "video_stream_unchanged": "PASS historical mix log",
+      "historical_run": 39853195211,
+      "artifact_list_count": 0,
+      "documented_opening_plan": [
+        {
+          "from": 0,
+          "to": 0.86,
+          "purpose": "face"
+        },
+        {
+          "from": 0.86,
+          "to": 2.45,
+          "purpose": "hand"
+        },
+        {
+          "from": 2.45,
+          "to": 4.42,
+          "purpose": "hands and flowers"
+        },
+        {
+          "from": 4.42,
+          "to": 6.18,
+          "purpose": "whole painting"
+        },
+        {
+          "from": 6.18,
+          "to": 7.9,
+          "purpose": "Ophelia detail"
+        }
+      ],
+      "documented_outro_plan": [
+        64.23,
+        69.05
+      ],
+      "interpretation": "Exact historical picture identity established by recipe and historical stream-preservation log; these are storyboard cues, not new visual or listening evidence. Do not remake opening or assume newly aligned narration matches it until review. Compare revised audio with cues, especially first 7s and ending."
+    },
+    "library_search": "Title and SHA search returned unrelated images, no exact media file; not proof of absence. Current clean run 47682049938 artifact listing empty, consistent with prior private storage rather than public artifact delivery.",
+    "checks": {
+      "source_catalog_identity": "PASS",
+      "source_binary": "NON VALUTATO",
+      "exact_video_frame_matching": "NON VALUTATO",
+      "full_av": "NON VALUTATO",
+      "rights_final": "HOLD",
+      "rule_guard": "HOLD",
+      "release": "HOLD"
+    },
+    "next": "Do not repeat inaccessible source downloads blindly. If exact authorized archived media or direct private transfer becomes available, perform physical review; otherwise advance independent audit cases. No guard change, no rendering, no Meta writes.",
+    "new_render": false,
+    "paid_calls": 0,
+    "main_modified": false,
+    "published": false
   }
 }
