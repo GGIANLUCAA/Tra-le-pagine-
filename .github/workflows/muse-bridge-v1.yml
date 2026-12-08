@@ -4,13 +4,27 @@ on:
     branches: [main]
     paths: ['queue/muse_requests/current.json']
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/muse-bridge-v1.yml'
+      - 'tools/muse_bridge_request_v1.py'
+      - 'tests/test_muse_bridge_request_v1.py'
 permissions:
   contents: read
 concurrency:
-  group: muse-bridge-v1
+  group: muse-bridge-v1-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_muse_bridge_request_v1.py -v
   validate:
+    needs: offline
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -25,22 +39,13 @@ jobs:
       - id: request
         run: |
           python3 -I - <<'PY'
-          import json, os, re
-          from pathlib import Path
-          p=Path('queue/muse_requests/current.json')
-          if p.is_symlink() or not p.is_file() or p.stat().st_size>4096:
-              raise SystemExit('INVALID_REQUEST_FILE')
-          r=json.loads(p.read_text())
-          if not isinstance(r,dict) or set(r)!={'request_id','operation','dry_run','approved_by_gianluca','approval_reference','params'}:
-              raise SystemExit('INVALID_SCHEMA')
-          i=r['request_id']; op=r['operation']
-          if not isinstance(i,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}',i):
-              raise SystemExit('INVALID_ID')
-          if op not in ('bridge_ping','meta_auth_check'):
-              raise SystemExit('OPERATION_NOT_ALLOWLISTED')
-          if r['dry_run'] is not True or r['approved_by_gianluca'] is not False or r['approval_reference']!='' or r['params']!={}:
-              raise SystemExit('READ_ONLY_PILOT_REJECTED')
-          fresh=not Path('queue/muse_receipts',i+'.json').exists()
+          import os, sys
+          sys.path.insert(0,'tools')
+          from muse_bridge_request_v1 import load_request
+          try:
+              i,op,fresh=load_request('.')
+          except (ValueError,OSError,UnicodeError):
+              raise SystemExit('INVALID_REQUEST') from None
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write(f'id={i}\noperation={op}\nfresh={str(fresh).lower()}\n')
           PY
