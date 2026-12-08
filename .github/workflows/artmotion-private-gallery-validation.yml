@@ -32,3 +32,24 @@ jobs:
           node --check integrations/video_library_laboratorio/artmotion-gallery-v1.mjs
           node --check --input-type=module < integrations/video_library_laboratorio/worker.js
           node --test integrations/video_library_laboratorio/artmotion-gallery-v1.test.mjs
+      - name: Verify live fallback shell and fail-closed authorization
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json
+          root='https://artmotion-private-gallery.600led.workers.dev'
+          def get(path,token=None):
+              req=urllib.request.Request(root+path,headers={'User-Agent':'ArtMotion private gallery validation','Authorization':'Bearer '+token} if token else {'User-Agent':'ArtMotion private gallery validation'})
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as r:return r.status,r.read(),dict(r.headers)
+              except urllib.error.HTTPError as e:return e.code,e.read(),dict(e.headers)
+          status,html,h=get('/artmotion')
+          assert status==200 and b'ArtMotion' in html and b'Archivio privato' in html
+          status,js,h=get('/assets/artmotion-gallery-v1.js')
+          assert status==200 and b'/api/artmotion' in js
+          for token in [None,'0'*64]:
+              status,body,h=get('/api/artmotion',token)
+              assert status==401 and json.loads(body).get('error')=='Accesso riservato'
+              status,body,h=get('/api/artmotion/media?key=artmotion%2Farchive%2Frenoir-meadow-v1%2F'+'a'*64+'.zip&part=video',token)
+              assert status==401
+          print('PASS: live gallery shell and script; no private catalog or MP4 for missing/invalid credentials')
+          PY
