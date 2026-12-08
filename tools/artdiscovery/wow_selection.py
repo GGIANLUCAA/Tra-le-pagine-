@@ -29,6 +29,8 @@ def evaluate(raw, margins, pixels):
         decision="AI_TOP_CANDIDATE"
     elif score>=60 and raw>=6.0 and positive>=3:
         decision="AI_STRONG_RESERVE"
+    elif raw>=7.5 and min(pixels)>=600:
+        decision="REVIEW_MODEL_DISAGREEMENT"
     else:
         decision="EXCLUDE_FROM_TOP"
     return {"decision":decision,"wow_score":score,"dimensions":dimensions,
