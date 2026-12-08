@@ -39,7 +39,7 @@ jobs:
           # First favour portrait-format imagery; this is only a technical shortlist.
           rows=sorted(rows,key=lambda r: (r.get('pixels',[0,0])[0]>r.get('pixels',[0,0])[1],str(r.get('id'))))
           for r in rows:
-              if len(records)>=12 or attempts>=24 or total>=30000000:break
+              if len(records)>=12 or attempts>=48 or total>=60000000:break
               if r.get('status')!='PREVIEW_VERIFIED' or r.get('rights_evidence')!='NGA official published_images.csv openaccess=1':continue
               if r.get('sha256') in seen or r['title'].casefold().strip() in titles:continue
               if not re.fullmatch(r'nga:[0-9]+',r['id']):continue
@@ -51,15 +51,15 @@ jobs:
                       assert f.geturl()==r['image_url']
                       b=f.read(8000001)
                   total+=len(b)
-                  assert len(b)==r['bytes'] and hashlib.sha256(b).hexdigest()==r['sha256']
+                  assert len(b)==r['bytes'] and hashlib.sha256(b).hexdigest()==r['sha256'], 'HISTORICAL_BYTES_MISMATCH'
                   im=Image.open(io.BytesIO(b));assert im.format=='JPEG';im.load();assert list(im.size)==r['pixels']
                   assert min(im.size)>=720
                   name=r['id'].replace(':','-')+'.jpg';(root/name).write_bytes(b)
                   records.append({**r,'filename':name,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING','production_eligible':False})
                   seen.add(r['sha256']);titles.add(r['title'].casefold().strip())
               except Exception as e:
-                  errors.append({'id':r['id'],'type':type(e).__name__,'http':getattr(e,'code',None)})
-                  if getattr(e,'code',None) in (403,429):break
+                  errors.append({'id':r['id'],'type':type(e).__name__,'http':getattr(e,'code',None),'detail':str(e)[:160]})
+                  if getattr(e,'code',None)==429:break
               time.sleep(1)
           (root/'INDEX.json').write_text(json.dumps(records,indent=2))
           (root/'REPORT.json').write_text(json.dumps({'historical_receipts':len(rows),'attempts':attempts,'verified':len(records),'bytes':total,'errors':errors,'paid_posts':0},indent=2))
