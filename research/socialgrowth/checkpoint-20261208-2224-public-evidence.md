@@ -1,0 +1,8 @@
+# Social growth — verifica pubblica 2026-12-08
+
+- The Royalist: https://www.aethelstan.media/case-studies/royalist-facebook — indicizzazione web riporta oltre un milione di views nel primo mese e 8.127 follower in 97 giorni. Pagina integrale non accessibile in questo ciclo; non prova crescita follower 30–60 giorni, traffico organico o assenza di audience preesistente. Lead da validare, non concorrente verificato.
+- https://swapd.co/t/85k-usa-facebook-art-page-insane-engagement/2051429 — annuncio del 26/06/2026, venditore dichiara pagina arte creata nel mese, 41.904 follower (titolo aggiornato a 85k), organico. Identità e date dei contatori non confermate, fonte commerciale interessata: escluso dal campione verificato. Nessun acquisto o contatto.
+- Meta https://about.fb.com/news/2026/06/creator-assistant-more-languages-for-ai-translations-on-facebook/amp/ — annuncio Creator Assistant e traduzioni Reels; non prova disponibilità per VisioneVideo o traduzione nativa foto.
+- Meta https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/amp/ — originalità e contributo creativo rilevanti per raccomandazioni; non dimostra causalità per la pagina.
+
+Nessun nuovo concorrente qualificato nella finestra 30–60 giorni. Nessuna modifica strategica: soglie learning V3 invariate. Proposta esplorativa, non autorizzazione di pubblicazione: confrontare contenuti originali con dettaglio artistico documentato e contenuti con spiegazione storico-artistica, stesso format/finestra e soglie V3; misurare follow e reach solo quando osservabili. Nessuna statistica nativa inclusa. Nessuna chiamata a consumo acquistata.
