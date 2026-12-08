@@ -3676,5 +3676,102 @@
     "paid_calls": 0,
     "main_modified": false,
     "published": false
+  },
+  "ryder_v7_pompeii_exact_direct_sample_review_20261208": {
+    "status": "EXACT_PRIVATE_MEDIA_LOCAL_DECODE_AND_VISUAL_SAMPLE_REVIEW",
+    "date": "2026-12-08",
+    "works": [
+      {
+        "name": "Ryder_Social_V7_FullHD.mp4",
+        "library_file_id": "libfile_bb046b75ac8c81919ad2d589beff9785",
+        "library_version": "6",
+        "sha256": "652d51887c733f2d454e669dc5967141ea0b76c8cd40ccfd03396b2e528110c5",
+        "bytes": 35349192,
+        "duration": 25,
+        "resolution": [
+          1080,
+          1920
+        ],
+        "integrated_lufs": -15.4,
+        "true_peak_dbtp": -3.5,
+        "lra": 1.4,
+        "sample_times": [
+          0,
+          1,
+          3,
+          5,
+          6.25,
+          7,
+          10,
+          13.75,
+          17.5,
+          21.25,
+          22,
+          24,
+          24.85
+        ],
+        "decode": "PASS local ffmpeg -xerror",
+        "kit": "Ryder_V7_Materiali.zip CRC PASS; exact MP4 SHA matches QA.json; native museum JPEG not directly recovered according to kit; four platform captions, six optional editorial SRTs, 1080x1920 and 1080x1350 actual covers inspected; Italian SRT 5 cues.",
+        "visual": [
+          "0–7s rider and serpent in dark landscape; title visible 1s, absent 3s; frame samples differ.",
+          "10s serpent close-up, 13.75s landscape and railing, 17.5s rider and snake; 21.25–24.85s complete picture occupies approximately 42% frame height, title visible 22–24s and fades.",
+          "Vertical cover has stronger rider/serpent detail than 4:5 full painting with matte; both titles legible in inspected preview, actual native mobile crop not tested."
+        ],
+        "music": "Untold Stories Alexander Nakarada inherited from V3 per kit, V7 audio same V6 per historical kit only, no new independent stream comparison. Wright same-title recording under precautionary hold; do not infer identical recording or claim without source hash reconciliation. Ryder exact rights pending.",
+        "decision": "Preserve; no new material defect requiring remake demonstrated. Do not duplicate or substitute existing master."
+      },
+      {
+        "name": "pompei-voce-diagnostica.mp4",
+        "file_id": "file_00000000da2c81f497e15bde825b8a00",
+        "sha256": "d9432bfa9cc93e67b8ba675f03a209fea9f94614742cb82fe3927e8d33515834",
+        "bytes": 44177565,
+        "duration": 106,
+        "resolution": [
+          1080,
+          1920
+        ],
+        "integrated_lufs": -20.5,
+        "true_peak_dbtp": -4.2,
+        "lra": 6.3,
+        "decode": "PASS local ffmpeg -xerror",
+        "sample_times": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          26.5,
+          42.4,
+          58.3,
+          74.2,
+          90.1,
+          103,
+          105,
+          105.85
+        ],
+        "visual": [
+          "0–3s same composition of grieving/escaping figures; 5–7s other detail; 26.5s small overview, 42.4s transition-like blended view, 58.3/74.2s different groups, 90.1s returns to same motif.",
+          "103/105/105.85s complete picture around 37% frame height on dark matte; no title visible in sampled opening/ending; continuous title presence not proven.",
+          "Decoded samples downscaled 108x192 RGB: 1/3, 5/7, 103/105, 105/105.85 exactly identical at this resolution. This proves sample equivalence only, not continuous unchanged pixels across all intervals. Stronger semantic opening and less static finish merit evaluation against actual narration."
+        ],
+        "audio": "Diagnostic isolated voice only, not finished mix. Historical ASR agreement 1.0 does not certify absence of music residue or voice quality. No new ASR/paid TTS.",
+        "decision": "Priority for material editorial review, not immediate remake; retain exact diagnostic, recover authorized source and narration, resolve source/right guard and assess semantic alignment before any recut. No minor gain-only correction."
+      }
+    ],
+    "common": {
+      "samples_inspected": 26,
+      "actual_audio_listening": "NON VALUTATO",
+      "continuous_playback": "NON VALUTATO",
+      "source_fidelity": "NON VALUTATO",
+      "native_calendar": "NON VALUTATO",
+      "native_scan": "NON VALUTATO",
+      "rights": "HOLD",
+      "overall_score": "NON VALUTATO",
+      "rules": "Five main canonical files fetched again, same blobs as previous checkpoint; baseline drift unresolved; not full semantic re-review, no render or guard repin."
+    },
+    "paid_calls": 0,
+    "new_render": false,
+    "main_modified": false,
+    "published": false
   }
 }
