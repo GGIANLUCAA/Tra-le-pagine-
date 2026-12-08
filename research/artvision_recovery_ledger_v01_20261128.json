@@ -3206,5 +3206,98 @@
       "main_modified": false
     },
     "next": "Reconcile exact audio provenance/rights and latest Füssli/Ofelia records in read-only mode; do not alter approved masters or bypass rule-source guard. No repeated reports without new evidence."
+  },
+  "fuseli_ophelia_exact_clean_mix_reconciliation_20261208": {
+    "status": "EXISTING_PRIVATE_MASTERS_TECHNICALLY_VERIFIED_HOLD",
+    "date": "2026-12-08",
+    "evidence": {
+      "run": 47682049938,
+      "commit": "e0350cc6150fecd0cc3e2d4108cd228f7d870eb6",
+      "jobs": [
+        146185116427,
+        146185116637
+      ],
+      "source_registry_blob": "a133694b0f53caffcb129bd67ecea34699a6006f",
+      "prior_failed_runs": [
+        {
+          "run": 47644968226,
+          "blocker": "Demucs audio backend on Fuseli job 146067681598"
+        },
+        {
+          "run": 47649336116,
+          "blocker": "LICENSE_PAGE_FETCH both works; superseded by completed clean mix"
+        }
+      ]
+    },
+    "works": [
+      {
+        "id": "fuseli-nightmare",
+        "original_sha256": "191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2",
+        "review_sha256": "50d4e22158cf8c5c5b149478be6ed1b326fbd86a8cbbe33b41e7163b7bfb11bd",
+        "bytes": 11213431,
+        "seconds": 86,
+        "lufs": -16.07,
+        "peak": -2.17,
+        "asr_agreement": 0.9855,
+        "caption_tracks": 6,
+        "cues": 21,
+        "tempo_range": [
+          0.88,
+          0.8976
+        ],
+        "music": "The Long Dark — Scott Buckley",
+        "music_sha256": "fa5bfe904dd4902b9eb66d8df518a91adde41fb6d1687aefb5af1a2de7da28da",
+        "native_scan": {
+          "run": 47709249407,
+          "job": 146270828244,
+          "status": "FAILED_PREUPLOAD",
+          "blocker": "SOURCE_IMAGE_DOWNLOAD_OR_HASH",
+          "decision": "Exact private clean master and source receipt checks preceded this failure; no completed copyright scan in this run. Recover authorized exact source by alternate official/archived route rather than repeat failing workflow."
+        }
+      },
+      {
+        "id": "millais-ophelia",
+        "original_sha256": "5551de1442f22e4f8e33cfcab44563957f21d32aa7ddef5d76a2e45549786442",
+        "review_sha256": "a01d11560afdb7324faf110ba6b2c3cb12151f51b1f5395a5f182ff142f7a28d",
+        "bytes": 44463998,
+        "seconds": 69.05,
+        "lufs": -16.1,
+        "peak": -2.07,
+        "asr_agreement": 0.9474,
+        "caption_tracks": 6,
+        "cues": 19,
+        "tempo_range": [
+          0.92,
+          1.0446
+        ],
+        "music": "A Kind Of Hope — Scott Buckley",
+        "music_sha256": "d0dc554c0db9ea208b4f59e4f0c1b4446aa7ef622c7bfeffca278130a46c51f1",
+        "native_scan": "NON VALUTATO; no verified receipt recovered"
+      }
+    ],
+    "shared_checks": {
+      "resolution": "1080x1920 H264 AAC",
+      "decode": "PASS historical jobs",
+      "video_stream_unchanged": true,
+      "old_soundtrack_used": false,
+      "license_archive_complete": true,
+      "owner_new_mix_approval": "NON VALUTATO",
+      "actual_listening_this_cycle": "NON VALUTATO",
+      "actual_visual_review_this_cycle": "NON VALUTATO",
+      "final_artwork_and_voice_rights": "HOLD",
+      "native_caption_readback": "NON VALUTATO; local parse only",
+      "asr": "ASR agreement, not pronunciation or artistic quality. Ofelia 94.74% merits actual word-level review; Fuseli slower tempo 0.88–0.8976 merits naturalness listening; no defect declared from metrics alone."
+    },
+    "adaptive_director": {
+      "blob": "b63bedad466fa88bff8ca279c32a99b71bce747c",
+      "status": "READ_FULL_HISTORICAL_EXPERIMENTAL_PROTOCOL",
+      "decision": "No inference of scene-level semantic sync from unchanged picture or ASR; no production baseline repin."
+    },
+    "rules": "All five main blob hashes rechecked and unchanged from preceding Dec 8 checkpoint; three still differ from diagnostic guard. New Meta Sound Collection policy for future Facebook exports, no automatic replacement of existing Dec 6 mix. Preserve exact master; HOLD release while gates incomplete.",
+    "next": "Obtain exact image identity via lawful alternative for Fuseli; verify final voice/recording and source rights; compare Ofelia transcript against actual audio, verify owner decisions. Do not remake or retry scan in audit.",
+    "new_render": false,
+    "paid_calls": 0,
+    "main_modified": false,
+    "published": false
   }
 }
