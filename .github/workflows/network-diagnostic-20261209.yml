@@ -1,0 +1,31 @@
+name: Network diagnostic read only
+on:
+  push:
+    branches: [research/network-diagnostic-20261209]
+    paths: ['.github/workflows/network-diagnostic-20261209.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare DNS and HTTPS
+        shell: bash
+        run: |
+          python - <<'PY'
+          import socket, subprocess, json, concurrent.futures
+          hosts = ['example.com','github.com','muserefer.com','museinvitehub.org','perko.io','muse.eplus.dev']
+          def test(h):
+              row={'host':h}
+              try:
+                  row['dns']=sorted({x[4][0] for x in socket.getaddrinfo(h,443,type=socket.SOCK_STREAM)})
+              except OSError as e:
+                  row['dns_error']=str(e)
+              p=subprocess.run(['curl','--silent','--show-error','--connect-timeout','5','--max-time','10','--output','/dev/null','--write-out','%{http_code}','https://'+h+'/'],capture_output=True,text=True)
+              row.update(https=p.stdout,exit=p.returncode,error=p.stderr[:200])
+              return row
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+              for result in ex.map(test,hosts):
+                  print(json.dumps(result),flush=True)
+          PY
