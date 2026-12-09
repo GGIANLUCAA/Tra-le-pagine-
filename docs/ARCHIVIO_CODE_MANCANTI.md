@@ -313,6 +313,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/mariner_assets_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/mariner_assets_20261028.json) | supporto | n.d. |
 | [queue/meta_safe_20_candidates_20261127.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/meta_safe_20_candidates_20261127.json) | supporto | n.d. |
 | [queue/muse_receipts/gpt-muse-pilot-ping-20261208-001.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/muse_receipts/gpt-muse-pilot-ping-20261208-001.json) | supporto | n.d. |
+| [queue/muse_receipts/muse-meta-auth-20261209-001.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/muse_receipts/muse-meta-auth-20261209-001.json) | supporto | n.d. |
 | [queue/muse_requests/current.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/muse_requests/current.json) | supporto | n.d. |
 | [queue/oz_episode_20261026.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/oz_episode_20261026.json) | supporto | n.d. |
 | [queue/pifferaio_hamelin_20261028.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/pifferaio_hamelin_20261028.json) | supporto | n.d. |
