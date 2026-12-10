@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 3,
-  "updated_at": "2026-12-10T20:37:58+01:00",
+  "revision": 4,
+  "updated_at": "2026-12-10T20:39:57+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "c6c2c42592ac14c01755b20d1db209f2477f4f4a",
@@ -36,7 +36,7 @@
   "tasks": [
     {
       "id": "boecklin-cinema",
-      "owner": null,
+      "owner": "GPT",
       "status": "HOLD",
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
@@ -56,7 +56,13 @@
         "used_this_import": 0
       },
       "proof": "queue/visionevideo-exact-two-owner-approved-20261207.json",
-      "historical_slot_expired": true
+      "historical_slot_expired": true,
+      "claim_event": "boecklin-readonly-claim-20261210-001",
+      "coordination": {
+        "at": "2026-12-10T20:39:57+01:00",
+        "code": "read_only_started",
+        "event_id": "boecklin-readonly-claim-20261210-001"
+      }
     },
     {
       "id": "wright-air-pump",
