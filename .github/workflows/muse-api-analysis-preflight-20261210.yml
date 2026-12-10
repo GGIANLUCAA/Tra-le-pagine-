@@ -70,7 +70,8 @@ jobs:
                           if x is not None: return x
                   return None
               out['hasdata']={'status':st,'credits_remaining':find(d,{'creditsRemaining','remainingCredits','credits_remaining','balance'}),
-                              'credits_used':find(d,{'creditsUsed','usedCredits','credits_used'})}
+                              'credits_used':find(d,{'creditsUsed','usedCredits','credits_used'}),
+                              'response_keys':sorted(d.keys())[:20] if isinstance(d,dict) else type(d).__name__}
           # SerpApi account (free), strip any echoed key/email
           k=os.environ.get('SERPAPI','')
           if k:
@@ -82,6 +83,14 @@ jobs:
                                   'this_month_usage':d.get('this_month_usage')}
           else:
               out['serpapi']={'status':'missing_secret'}
+          # SerpApi one free-quota search only if searches remain
+          k=os.environ.get('SERPAPI','')
+          if k and isinstance(out.get('serpapi',{}).get('total_searches_left'),int) and out['serpapi']['total_searches_left']>10:
+              q=urllib.parse.urlencode({'engine':'google','q':'ExplicandoPinturas Facebook arte','hl':'it','gl':'it','num':'5','api_key':k})
+              r=call('serpapi_search','https://serpapi.com/search.json?'+q,{'_present':True})
+              if r:
+                  st,d=r; rows=d.get('organic_results',[]) if isinstance(d,dict) else []
+                  out['serpapi_search']={'status':st,'rows':len(rows),'titles':[x.get('title') for x in rows[:5]],'links':[x.get('link') for x in rows[:5]]}
           print('MUSE_API_PREFLIGHT_JSON='+json.dumps(out,ensure_ascii=False))
           with open('preflight.json','w') as f: json.dump(out,f,ensure_ascii=False,indent=2)
           PY
