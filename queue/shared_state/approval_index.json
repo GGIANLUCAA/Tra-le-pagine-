@@ -1,0 +1,23 @@
+{
+  "schema": "shared_approval_index_v1",
+  "updated_at": "2026-12-10T20:48:21+01:00",
+  "protocol": "docs/SHARED_APPROVALS.md",
+  "evaluator": "tools/shared_approval_v1.mjs",
+  "status": "PILOT_HOLD",
+  "private_storage": "pending",
+  "production_enforcement": false,
+  "review_requests": [
+    {
+      "id": "shared-approval-protocol-v1-review",
+      "scope": "technical_protocol_review_only",
+      "requested_reviewer": "Muse",
+      "status": "awaiting_independent_review",
+      "evidence": "docs/SHARED_APPROVALS.md",
+      "owner_publication_approval": false
+    }
+  ],
+  "historical_approval_policy": "preserve exact existing evidence; never infer or reactivate expired slots",
+  "private_manifest_required": true,
+  "real_action_approvals": [],
+  "synthetic_assertions_passed": 26
+}

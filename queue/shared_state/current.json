@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 5,
-  "updated_at": "2026-12-10T20:40:43+01:00",
+  "revision": 6,
+  "updated_at": "2026-12-10T20:48:21+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "c6c2c42592ac14c01755b20d1db209f2477f4f4a",
@@ -429,5 +429,14 @@
     "private_storage": "pending",
     "live_gpt_claim_release": "passed",
     "simulated_second_actor_contention": "rejected"
+  },
+  "approval_pilot": {
+    "protocol": "docs/SHARED_APPROVALS.md",
+    "index": "queue/shared_state/approval_index.json",
+    "synthetic_assertions_passed": 26,
+    "muse_independent_review": "pending",
+    "production_enforcement": false,
+    "private_storage": "pending",
+    "real_action_approvals_added": 0
   }
 }

@@ -1,0 +1,24 @@
+# Protocollo approvazioni GPT + Muse — V1
+Data: 10/12/2026, 20:48 Europe/Rome. Pilot non produttivo. Fonte: memoria condivisa e richiesta owner di coordinare anche le approvazioni. Nessuna autorizzazione di pubblicazione/spesa conferita da questo documento.
+
+## Tre livelli distinti
+1. GPT: revisione tecnica/editoriale del pacchetto (master esatto, qualità, fonti, diritti, audio, duplicati, prove). Può approvare tecnicamente, respingere o mettere HOLD; non sostituisce Gianluca.
+2. Muse: revisione indipendente del pacchetto, verifica visiva, caption, calendario, compatibilità con canale, gate nativi e readback. Può approvare tecnicamente, respingere o mettere HOLD; non sostituisce Gianluca.
+3. Gianluca: decisione finale sulle azioni che richiedono approvazione (pubblicare, programmare, spendere, cancellare). La decisione deve riferirsi al pacchetto esatto e all'azione esatta; nessuna approvazione implicita o delega nuova. Approvare il video artisticamente non autorizza la pubblicazione. Non richiedere doppia approvazione umana per un'azione esatta già autorizzata e ancora valida: riconciliare prova e condizioni. Un cambio sostanziale richiede nuova decisione.
+
+## Manifest e registro
+Il manifest privato contiene ID lavoro, azione, account/canale target, SHA256 dei file MP4/cover/audio/caption, data/ora/slot Europe/Rome se applicabile, limite di scritture, costi e tetto, lista gate e scadenza. Serializzare con metodo concordato e hash dell'intero manifest; anche un cambio di caption, file, target, azione, orario o budget produce nuovo hash. Non inserire asset privati, testo di approvazione privato, account ID riservati, saldi o credenziali nel repo pubblico. Il registro pubblico può contenere soltanto stato non riservato e riferimenti opachi; conservare originale owner e ricevute complete in deposito privato verificato.
+
+Ogni revisore autenticamente identificato aggiunge un evento append-only con request_id, manifest_sha256, actor, scope, decision, at, evidence_ref, gates verificati. Non registrare una decisione attribuita a un altro agente senza sua ricevuta. I campi actor e evidence_ref non autenticano identità o prova. Nuova decisione negativa o revoca sullo stesso manifest prevale; ordine ambiguo, prove mancanti, scadenza o gate aperti = HOLD. Separare revisioni, consenso owner, preflight tecnico, scrittura eseguita, readback nativo.
+
+## Sequenza operativa
+- Agente che prende in carico il task usa coordinatore V1, prepara proposta esatta e rilascia con checkpoint. L'altro legge e fa revisione indipendente; niente duplicate render o POST.
+- Se entrambi danno parere tecnico positivo e tutti i gate sono comprovati, sottoporre a Gianluca un'unica scheda con anteprima, azione, slot, costo, scritture e gate. Registrare decisione originale in sede privata. Un rifiuto blocca; non insistere con stesso candidato.
+- L'agente esecutore verifica autonomamente identità/fonte dell'approvazione, manifest attuale, gate specifici, budget, anti-duplicato e calendario nativo; segue le regole Meta V3 e audio già esistenti. Se HOLD globale permane, non usare il pilot per superarlo. Nessun POST da questo codice. In caso esito esterno incerto, riconciliare prima di ogni tentativo successivo.
+- Se manca un revisore, continuare solo preparazione gratuita e reversibile; non dichiarare doppia approvazione. I 19 lavori esistenti e le approvazioni storiche restano invariati. Il pilot non retroattivamente invalida approvazioni esatte precedenti né riattiva slot scaduti.
+
+## Valutatore e collaudo
+tools/shared_approval_v1.mjs è un valutatore puro; anche con tutti i campi presenti restituisce EVIDENCE_REQUIRES_INDEPENDENT_VERIFICATION e publication_authorized=false, spend_authorized=false. Per il solo parere tecnico può restituire TECHNICAL_REVIEW_COMPLETE. Non è verifica di identità, firma, licenza, consenso o permesso di pubblicare. Nessun workflow o enforcement in produzione. Test: node tools/shared_approval_test_v1.mjs. 26 asserzioni sintetiche eseguite da GPT. Non usare dati reali riservati nel pilot.
+
+## Richiesta a Muse (revisione indipendente)
+Leggere protocollo, codice, memoria, current e ledger a HEAD. Eseguire i test sintetici o controllare la logica se Node non disponibile. Registrare una ricevuta propria di revisione tecnica del protocollo, con esito approve/HOLD/reject, limiti, test effettivamente eseguiti e prove pubblicabili. Verificare anche coordinatore V1 con claim/checkpoint/release di sola lettura (scegliere lavoro libero; non duplicare recupero già svolto). Aggiornare stato e ledger atomicamente senza sovrascrivere eventi. Non approvare al posto di Gianluca, non pubblicare, non spendere. Se non riesce a eseguire il codice, dichiarare revisione documentale soltanto. Il registro pubblico non contiene approvazioni owner private.
