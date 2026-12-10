@@ -1,10 +1,10 @@
 {
   "schema": "shared_state_v1",
-  "revision": 9,
-  "updated_at": "2026-12-10T20:58:00+01:00",
+  "revision": 10,
+  "updated_at": "2026-12-10T21:00:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
-  "base_main": "c6c2c42592ac14c01755b20d1db209f2477f4f4a",
+  "base_main": "b9abba66b1f16dd62a7e5c4bec814c013d1be1a1",
   "external_writes_this_import": 0,
   "paid_calls_this_import": 0,
   "credit_balances": null,
@@ -413,8 +413,10 @@
   "not_done": [
     "native social readback",
     "private evidence reconciliation",
-    "agent claim/lock enforcement test",
-    "private shared storage for sensitive details"
+    "private shared storage for sensitive details",
+    "production enforcement and authenticated actor identity",
+    "private shared storage access for both agents",
+    "canonical manifest serialization and per-gate evidence binding"
   ],
   "last_handoff": {
     "event_id": "shared-memory-claude-handoff-20261210-001",
@@ -428,10 +430,10 @@
   "coordination_pilot": {
     "version": 1,
     "offline_assertions_passed": 24,
-    "live_cross_agent_claim_test": "pending Muse independent claim",
+    "live_cross_agent_claim_test": "passed_claude_claim_checkpoint_release_rev7_9",
     "source": "tools/shared_coordinator_v1.mjs",
     "api_index": "queue/shared_state/api_index.json",
-    "private_storage": "pending",
+    "private_storage": "private_repo_created_but_current_claude_credential_cannot_access",
     "live_gpt_claim_release": "passed",
     "simulated_second_actor_contention": "rejected"
   },
@@ -439,9 +441,9 @@
     "protocol": "docs/SHARED_APPROVALS.md",
     "index": "queue/shared_state/approval_index.json",
     "synthetic_assertions_passed": 26,
-    "muse_independent_review": "pending",
+    "muse_independent_review": "technical_approve_with_objections_production_hold",
     "production_enforcement": false,
-    "private_storage": "pending",
+    "private_storage": "private_repo_created_access_not_verified_for_both_agents",
     "real_action_approvals_added": 0
   }
 }

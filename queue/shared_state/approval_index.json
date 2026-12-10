@@ -1,19 +1,22 @@
 {
   "schema": "shared_approval_index_v1",
-  "updated_at": "2026-12-10T20:48:21+01:00",
+  "updated_at": "2026-12-10T21:00:00+01:00",
   "protocol": "docs/SHARED_APPROVALS.md",
   "evaluator": "tools/shared_approval_v1.mjs",
   "status": "PILOT_HOLD",
-  "private_storage": "pending",
+  "private_storage": "private_repo_created_access_not_verified_for_both_agents",
   "production_enforcement": false,
   "review_requests": [
     {
       "id": "shared-approval-protocol-v1-review",
       "scope": "technical_protocol_review_only",
       "requested_reviewer": "Muse",
-      "status": "awaiting_independent_review",
+      "status": "completed_technical_approve_with_objections",
       "evidence": "docs/SHARED_APPROVALS.md",
-      "owner_publication_approval": false
+      "owner_publication_approval": false,
+      "reviewer": "Muse",
+      "reviewed_at": "2026-12-10T21:00:00+01:00",
+      "production_enforcement": false
     }
   ],
   "historical_approval_policy": "preserve exact existing evidence; never infer or reactivate expired slots",
