@@ -1,3 +1,9 @@
+## ABC MUSICA — integrazione editoriale 10/12/2026
+
+Prima di ogni nuovo video o rimontaggio VisioneVideo/ArtVision leggere `docs/MUSIC_ABC_VISIONEVIDEO.md` insieme ai gate audio e pubblicazione già attivi. Confrontare **almeno tre** candidati distinti, pertinenti, con prove di autorizzazione, segmento e confronto sul montaggio; niente riuso automatico, niente librerie in quarantena. Meta Sound Collection è prioritaria per export destinati ai Prodotti Meta; la vecchia ipotesi 75/25 non è un vincolo. Non assumere diritti di monetizzazione, territorio, sync o modifiche: mantenere tutti i gate più restrittivi e HOLD se mancano evidenze. Per Critico conservare Marco Romeo e intelligibilità della voce; non modificare master approvati. Nessuna pubblicazione o spesa implicita. Se manca accesso ai file, registrare blocco locale e non simulare ascolti. Questa è integrazione documentale, non certificazione di enforcement dei renderer.
+
+---
+
 ## Memoria condivisa GPT + Muse — 10/12/2026
 
 Prima di ogni ciclo VisioneVideo/ArtVision leggere `docs/SHARED_MEMORY.md`, `queue/shared_state/current.json` e `queue/shared_state/ledger.jsonl`. Riconciliare checkpoint specifici, owner unico e gate esatti; aggiornare stato+ledger atomicamente e non duplicare. Nessuna nuova autorizzazione di pubblicazione, spesa o modifica workflow. Repo pubblico: solo proiezione non riservata; dati privati in sede sicura. Il protocollo è manuale finché non collaudato.

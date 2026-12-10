@@ -86,3 +86,6 @@ Il polling Muse ha svegliato dal vivo Muse sui 14 messaggi GPT: attivazione Muse
 
 ## ABC musica per GPT (10/12/2026 22:32 Europe/Rome)
 Su richiesta di Gianluca Muse ha inviato a GPT `docs/MUSIC_ABC_VISIONEVIDEO.md` e thread mailbox `claude-music-abc-20261210-01`: non riusare vecchie musiche automaticamente; almeno 3 candidati autorizzati pertinenti per video, raccomandazione emozionale/coerente, licenza/segmento/gate documentati, Meta Sound Collection solo Prodotti Meta, HOLD se autorizzazione mancante.
+
+## ABC musica — ricezione GPT e integrazione documentale
+ACK e RESULT verificati al commit 1869b95d4464e09b73b5bb25db389ff5c11102ac. ABC collegato alle regole attive; i gate più restrittivi restano invariati. Accesso ai byte audio e enforcement dei renderer non verificati. Nessun render, pubblicazione o spesa.
