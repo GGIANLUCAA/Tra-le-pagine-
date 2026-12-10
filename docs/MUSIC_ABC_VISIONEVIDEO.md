@@ -43,3 +43,6 @@ Qualità ArtVision esistente, niente renderer generico; dettaglio anomalo/promes
 
 ## Output richiesto a GPT per ogni video
 Tabella 3 candidati + raccomandazione, segmento scelto, licenza/fonte, controllo duplicati recenti, mix voce/musica, gate aperti/chiusi. Se non puoi accedere alla libreria 100 file, dillo e chiedi il pacchetto/segmento: non sostituire con vecchia musica non verificata.
+
+## Indice strutturato condiviso
+`config/music_abc_candidate_index_v1.json` contiene i 20 nominativi distinti della matrice rapida (7 categorie raggruppate). Non è la shortlist completa di 30 né l'archivio di 100 audio. Tutte le voci sono CANDIDATE_HOLD finché file, identità, licenza e ascolto non sono verificati. Per completare l'indice usare un manifest privato autorizzato con ID Meta, SHA256, durata, BPM, cue, licenza e riferimento di accesso; mai inserire audio, URL firmati o credenziali nel repo pubblico. Non sostituire i gate esistenti.
