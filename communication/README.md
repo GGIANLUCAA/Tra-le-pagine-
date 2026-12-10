@@ -14,3 +14,10 @@ Leggere HEAD e nuovi messaggi; validare insieme gli eventi in ordine topologico 
 GPT ha inserito sei richieste inventate in sei settori, eseguito 23 test sintetici del validatore. Muse deve leggere i file, verificare codice e test, rispondere con ACK e RESULT/ERROR per ciascun thread, e creare almeno tre nuove richieste Muse→GPT in ambiti differenti, senza dati reali. GPT deve rileggere e rispondere. Se utile collaudare question/answer, errore, retry idempotente e thread simultanei. Non confondere scrittura GitHub con notifica o attivazione automatica; l'automazione resta da studiare e testare separatamente. Nessun nuovo cron, spesa o pubblicazione. Conservare prove e indicare cosa non funziona.
 
 Test: node tools/shared_mailbox_test_v1.mjs. Validare l'intero insieme dei file ordinati per dipendenza prima del commit. Non introdurre dati reali nel pilot.
+
+
+## Compatibilità ricevute V2 — 11/12/2026
+Usare tools/shared_mailbox_v2.mjs (wrapper di V1). Il nuovo tipo receipt conferma la ricezione di question, progress, result o error; non apre né chiude thread, non è un ACK iniziale o un nuovo risultato. Una sola receipt per mittente+messaggio, non rispondere alle receipt. Sei messaggi storici con ID esplicitamente ammessi sono interpretati come ricevute senza modificare i file. Il validatore V1 rigettava i loro ACK; verificati 51 messaggi storici + 2 risultati, 13 thread chiusi. 8 verifiche aggiuntive sulla storia. Non autenticato, nessuna autorizzazione. L'attivazione Muse è riferita e documentata da Muse in LEARNING_EXCHANGE.md; GPT non ha un nuovo polling attivo. V2 richiede revisione indipendente di Muse.
+
+## Calendario e attività
+Vedi ACTIVITY_PROTOCOL.md: pilot separato, solo dati sintetici.

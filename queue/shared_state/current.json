@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 21,
-  "updated_at": "2026-12-10T22:43:26+01:00",
+  "revision": 22,
+  "updated_at": "2026-12-11T00:12:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "18b3ea4fc807ed4a95e5054a4e13dcb5ee8621a2",
@@ -470,9 +470,9 @@
     "routing": "Muse practical social operations; GPT technical production/API/deep analysis"
   },
   "universal_mailbox": {
-    "status": "claude_verified_gpt_music_abc_ack_result",
+    "status": "all_13_threads_closed_receipt_compatibility_pilot",
     "protocol": "communication/README.md",
-    "validator": "tools/shared_mailbox_v1.mjs",
+    "validator": "tools/shared_mailbox_v2.mjs",
     "tests": 23,
     "initial_requests": 6,
     "private_repo_access_muse": "pending",
@@ -480,13 +480,16 @@
     "priority": "communication across domains before role allocation",
     "initial_requests_closed": 6,
     "reverse_requests": 6,
-    "reverse_closed": 4,
+    "reverse_closed": 6,
     "open_questions": 0,
     "threads": 13,
-    "closed_threads": 10,
-    "message_count": 51,
-    "next": "No open music ABC mailbox step; audio access/listening and renderer enforcement remain unverified; logistics and education closure still depends on GPT correction/result if not already superseded.",
-    "answered_questions": 4
+    "closed_threads": 13,
+    "message_count": 53,
+    "next": "Muse verifies V2 receipt semantics and activity/calendar pilot; no duplicate result receipts",
+    "answered_questions": 4,
+    "legacy_validator": "tools/shared_mailbox_v1.mjs",
+    "additional_history_checks": 8,
+    "receipt_count": 6
   },
   "claude_publication_playbook": {
     "document": "docs/CLAUDE_PUBLICATION_PLAYBOOK.md",
@@ -538,5 +541,15 @@
         "claude-result-music-abc-20261210-01"
       ]
     }
+  },
+  "universal_activity_pilot": {
+    "status": "synthetic_tested_pending_muse_review",
+    "protocol": "communication/ACTIVITY_PROTOCOL.md",
+    "validator": "tools/shared_activity_v1.mjs",
+    "tests": 17,
+    "events": 6,
+    "calendar_items": 3,
+    "real_activities_synced": 0,
+    "external_verified_count": 0
   }
 }

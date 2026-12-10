@@ -1,0 +1,82 @@
+{
+  "activities": [
+    {
+      "v": 1,
+      "event_id": "demo-document-02",
+      "item_id": "demo-document",
+      "project": "demo-office",
+      "kind": "task",
+      "title": "Preparare documento immaginario",
+      "actor": "GPT",
+      "at": "2026-12-11T00:12:00+01:00",
+      "classification": "synthetic_public",
+      "revision": 2,
+      "previous": "demo-document-01",
+      "status": "planned",
+      "scheduled_at": "2026-12-12T10:00:00+01:00"
+    },
+    {
+      "v": 1,
+      "event_id": "demo-garage-02",
+      "item_id": "demo-garage",
+      "project": "demo-commerce",
+      "kind": "appointment",
+      "title": "Appuntamento veicolo immaginario",
+      "actor": "GPT",
+      "at": "2026-12-11T00:12:00+01:00",
+      "classification": "synthetic_public",
+      "revision": 2,
+      "previous": "demo-garage-01",
+      "status": "planned",
+      "scheduled_at": "2026-12-12T14:00:00+01:00"
+    },
+    {
+      "v": 1,
+      "event_id": "demo-post-02",
+      "item_id": "demo-post",
+      "project": "demo-media",
+      "kind": "publication",
+      "title": "Proposta post fittizio",
+      "actor": "GPT",
+      "at": "2026-12-11T00:12:00+01:00",
+      "classification": "synthetic_public",
+      "revision": 2,
+      "previous": "demo-post-01",
+      "status": "planned",
+      "scheduled_at": "2026-12-13T09:00:00+01:00"
+    }
+  ],
+  "calendar": [
+    {
+      "item_id": "demo-document",
+      "project": "demo-office",
+      "kind": "task",
+      "title": "Preparare documento immaginario",
+      "status": "planned",
+      "scheduled_at": "2026-12-12T10:00:00+01:00",
+      "source_event": "demo-document-02",
+      "classification": "synthetic_public"
+    },
+    {
+      "item_id": "demo-garage",
+      "project": "demo-commerce",
+      "kind": "appointment",
+      "title": "Appuntamento veicolo immaginario",
+      "status": "planned",
+      "scheduled_at": "2026-12-12T14:00:00+01:00",
+      "source_event": "demo-garage-02",
+      "classification": "synthetic_public"
+    },
+    {
+      "item_id": "demo-post",
+      "project": "demo-media",
+      "kind": "publication",
+      "title": "Proposta post fittizio",
+      "status": "planned",
+      "scheduled_at": "2026-12-13T09:00:00+01:00",
+      "source_event": "demo-post-02",
+      "classification": "synthetic_public"
+    }
+  ],
+  "external_verified_count": 0
+}
