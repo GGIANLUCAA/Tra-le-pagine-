@@ -40,9 +40,13 @@ jobs:
               cur=d.get('data',d).get('current',{}) if isinstance(d,dict) else {}
               out['apify']={'status':st,'max_monthly_usage_usd_present':isinstance(lim.get('maxMonthlyUsageUsd'),(int,float)),
                             'monthly_usage_usd_present':isinstance(cur.get('monthlyUsageUsd'),(int,float)),'actor_runs':0}
+          r=call('apify_datasets','https://api.apify.com/v2/datasets?limit=1&desc=true',{'Authorization':'Bearer '+k,'_present':bool(k)})
+          if r:
+              st,d=r; data=d.get('data',{}) if isinstance(d,dict) else {}
+              out['apify_datasets']={'status':st,'total':data.get('total'),'actor_runs':0}
           # LurkAPI free balance, then max 1 credit competitor company search if balance allows
           k=os.environ.get('LUKYAPI','')
-          r=call('lurkapi','https://api.lurkapi.com/v1/account/credit-balance',{'x-api-key':k,'_present':bool(k)})
+          r=None; out['lurkapi']={'status':'not_retried_after_403'}
           if r:
               st,d=r; bal=d.get('credits_remaining') if isinstance(d,dict) else None
               out['lurkapi']={'status':st,'success':d.get('success') if isinstance(d,dict) else None,'credits_remaining':bal,'credits_charged':d.get('credits_charged') if isinstance(d,dict) else None}
