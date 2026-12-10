@@ -1,0 +1,59 @@
+name: Universal AI Council
+
+on:
+  push:
+    branches: ['council/android-only', 'main']
+    paths:
+      - 'universal-ai-council/**'
+      - '.github/workflows/universal-ai-council.yml'
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Distribuisci sul Worker Council dell’account Workers Free verificato'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node --check public/app.mjs && node --check deploy.mjs && node --test council.test.mjs
+
+  deploy:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: universal-ai-council-cloudflare
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node deploy.mjs
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
+          COUNCIL_FREE_ACCOUNT_ID: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}

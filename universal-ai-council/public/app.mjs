@@ -1,0 +1,274 @@
+const byId = id => document.getElementById(id);
+const show = (id, value) => { byId(id).hidden = !value; };
+const status = message => { byId('status').textContent = message || ''; };
+const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
+const states = { queued: 'In coda', running: 'In corso', complete: 'Completato', stopped: 'Interrotto', failed: 'Da riprendere' };
+const state = { discussion: null, target: null, next: null, timer: null, busy: false, modelsLoaded: false, settings: null };
+
+function create(tag, label, style) {
+  const element = document.createElement(tag);
+  if (label) element.textContent = label;
+  if (style) element.className = style;
+  return element;
+}
+
+async function api(path, body) {
+  const url = '/api/' + path;
+  const response = await fetch(url, body === undefined ? { cache: 'no-store' } : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    if (response.status === 401 && path !== 'login') lock();
+    throw new Error(result.error || 'Errore del servizio.');
+  }
+  return result;
+}
+
+function view(page) {
+  for (const id of ['start', 'archive', 'discussion']) show(id, id === page);
+  if (page !== 'discussion') {
+    state.target = null;
+    clearTimeout(state.timer);
+  }
+  status('');
+}
+
+function lock() {
+  view('start');
+  show('workspace', false);
+  show('logout', false);
+  show('login', true);
+  state.discussion = null;
+  byId('items').replaceChildren();
+  byId('rounds').replaceChildren();
+  byId('question').textContent = '';
+  byId('prompt').value = byId('note').value = '';
+}
+
+async function updateSettings() {
+  state.settings = await api('settings');
+  byId('quota').textContent = state.settings.provider
+    ? state.settings.used + ' / ' + state.settings.limit + ' chiamate oggi. Ripristino a mezzanotte UTC.'
+    : 'OpenRouter da collegare nei segreti Cloudflare.';
+  buttons();
+}
+
+async function loadModels() {
+  byId('reload').disabled = true;
+  try {
+    await updateSettings();
+    const previous = new Set(selected());
+    const { models } = await api('models');
+    const choices = models.map(({ id, name }) => {
+      const row = create('label');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.value = id;
+      check.checked = previous.has(id);
+      row.append(check, create('span', name));
+      return row;
+    });
+    byId('models').replaceChildren(...choices);
+    state.modelsLoaded = choices.length > 0;
+    if (!choices.length) status('Il catalogo non ha restituito modelli gratuiti disponibili.');
+  } finally {
+    byId('reload').disabled = false;
+    buttons();
+  }
+}
+
+function selected() {
+  return Array.from(byId('models').querySelectorAll('input:checked'), value => value.value);
+}
+
+function activeRound() {
+  return ['queued', 'running'].includes(state.discussion?.rounds.at(-1)?.status);
+}
+
+function buttons() {
+  byId('start').querySelector('button').disabled = state.busy || !state.settings?.provider || selected().length < 2;
+  for (const button of byId('actions').querySelectorAll('button')) {
+    const action = button.dataset.action;
+    button.disabled = state.busy || (action === 'stop' ? !activeRound() : activeRound() && action !== 'correct');
+  }
+}
+
+async function submit(work) {
+  if (state.busy) return;
+  state.busy = true;
+  buttons();
+  status('');
+  try { await work(); }
+  catch (error) { status(error.message); }
+  finally { state.busy = false; buttons(); }
+}
+
+function addArchive(data, append) {
+  if (!append) byId('items').replaceChildren();
+  for (const item of data.discussions) {
+    const node = create('li');
+    const title = item.prompt.length > 140 ? item.prompt.slice(0, 137) + '…' : item.prompt;
+    const link = create('button', title, 'quiet');
+    link.type = 'button';
+    link.addEventListener('click', () => submit(() => open(item.id)));
+    node.append(link);
+    byId('items').append(node);
+  }
+  if (!append && !data.discussions.length) byId('items').append(create('li', 'Nessuna discussione salvata.'));
+  state.next = data.next;
+  show('more', Boolean(state.next));
+}
+
+function render(value) {
+  if (JSON.stringify(value) === JSON.stringify(state.discussion)) return;
+  state.discussion = value;
+  byId('question').textContent = value.prompt;
+  const latest = value.rounds.at(-1);
+  byId('progress').textContent = latest ? states[latest.status] + ' · ' + Object.keys(latest.replies).length + '/' + latest.models.length + ' modelli' : '';
+  const expanded = new Map(Array.from(byId('rounds').querySelectorAll('details'), node => [node.dataset.key, node.open]));
+  const sections = value.rounds.slice().reverse().map(round => {
+    const panel = create('article', null, 'panel');
+    panel.append(create('h3', stages[round.action]), create('p', states[round.status], 'muted'));
+    if (round.note) panel.append(create('p', round.note));
+    if (round.summary) {
+      const summary = create('section', null, 'synthesis');
+      summary.append(create('h3', 'Sintesi'), create('p', round.summary, 'answer'));
+      panel.append(summary);
+    }
+    if (round.error) panel.append(create('p', round.error, 'failure'));
+    for (const model of round.models) {
+      const reply = round.replies[model];
+      const details = create('details');
+      details.dataset.key = round.id + '/' + model;
+      details.open = expanded.get(details.dataset.key) ?? Boolean(reply && value.rounds.at(-1).id === round.id);
+      const waiting = ['queued', 'running'].includes(round.status) ? 'In attesa' : 'Senza risposta';
+      details.append(create('summary', model + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)),
+        create('p', reply?.text || reply?.error || waiting, reply?.error ? 'failure' : 'answer'));
+      panel.append(details);
+    }
+    return panel;
+  });
+  byId('rounds').replaceChildren(...sections);
+  buttons();
+}
+
+async function poll(id) {
+  clearTimeout(state.timer);
+  try {
+    const value = await api('discussions/' + id);
+    if (state.target !== id) return;
+    render(value);
+    if (activeRound()) state.timer = setTimeout(() => poll(id), 1800);
+  } catch (error) {
+    if (state.target !== id) return;
+    status(error.message);
+    if (activeRound()) state.timer = setTimeout(() => poll(id), 4500);
+  }
+}
+
+async function open(id) {
+  view('discussion');
+  state.target = id;
+  state.discussion = null;
+  byId('question').textContent = 'Caricamento…';
+  byId('rounds').replaceChildren();
+  byId('note').value = '';
+  await poll(id);
+}
+
+function markdown() {
+  const d = state.discussion;
+  return ['# Universal AI Council', d.prompt, ...d.rounds.flatMap(round => [
+    '## ' + stages[round.action] + ' · ' + states[round.status],
+    round.note ? 'Intervento: ' + round.note : '',
+    round.summary ? '### Sintesi\n\n' + round.summary : '',
+    round.error || '',
+    ...round.models.map(model => '### ' + model + '\n\n' + (round.replies[model]?.text || round.replies[model]?.error || 'Senza risposta')),
+  ])].filter(Boolean).join('\n\n');
+}
+
+function download() {
+  if (!state.discussion) return;
+  const blob = new Blob([markdown()], { type: 'text/markdown;charset=utf-8' });
+  const href = URL.createObjectURL(blob);
+  const a = create('a');
+  a.href = href;
+  a.download = 'council-' + state.discussion.id.slice(0, 8) + '.md';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
+
+async function unlock() {
+  show('login', false);
+  show('workspace', true);
+  show('logout', true);
+  view('start');
+  await loadModels();
+}
+
+byId('login').addEventListener('submit', event => {
+  event.preventDefault();
+  submit(async () => {
+    const input = byId('key');
+    try { await api('login', { key: input.value }); }
+    finally { input.value = ''; }
+    await unlock();
+  });
+});
+byId('logout').addEventListener('click', () => submit(async () => { await api('logout', {}); lock(); }));
+byId('new').addEventListener('click', () => submit(async () => {
+  view('start');
+  if (state.modelsLoaded) await updateSettings();
+  else await loadModels();
+}));
+byId('history').addEventListener('click', () => submit(async () => { view('archive'); addArchive(await api('discussions'), false); }));
+byId('more').addEventListener('click', () => submit(async () => addArchive(await api('discussions?before=' + encodeURIComponent(state.next)), true)));
+byId('start').addEventListener('submit', event => {
+  event.preventDefault();
+  submit(async () => {
+    const result = await api('discussions', { prompt: byId('prompt').value, models: selected() });
+    byId('prompt').value = '';
+    await open(result.id);
+  });
+});
+byId('models').addEventListener('change', event => {
+  if (selected().length > 5) { event.target.checked = false; status('Puoi selezionare fino a cinque modelli.'); }
+  else status('');
+  buttons();
+});
+byId('reload').addEventListener('click', () => submit(loadModels));
+byId('actions').addEventListener('click', event => {
+  const action = event.target.dataset.action;
+  if (!action || !state.discussion) return;
+  submit(async () => {
+    const result = await api('discussions/' + state.discussion.id + '/action', { action, note: byId('note').value });
+    await open(result.id);
+  });
+});
+byId('export').addEventListener('click', download);
+byId('share').addEventListener('click', () => {
+  if (!state.discussion) return;
+  submit(async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Universal AI Council', text: markdown() }); }
+      catch (error) { if (error.name !== 'AbortError') download(); }
+    } else if (navigator.clipboard) {
+      try { await navigator.clipboard.writeText(markdown()); status('Risultato copiato.'); }
+      catch { download(); }
+    } else download();
+  });
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.target) poll(state.target);
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+submit(async () => {
+  const result = await api('status');
+  if (result.signedIn) await unlock();
+  else {
+    lock();
+    if (!result.configured) status('Accesso da configurare con COUNCIL_KEY nel Worker Cloudflare.');
+  }
+});

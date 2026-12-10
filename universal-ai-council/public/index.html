@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d28">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+  <title>Universal AI Council</title>
+</head>
+<body>
+  <header><div class="brand"><img src="/icon-192.png" width="38" height="38" alt=""><h1>Universal AI Council</h1></div><button id="logout" class="quiet" hidden>Esci</button></header>
+  <main>
+    <p id="status" role="status">Apertura del Council…</p>
+    <form id="login" class="panel" hidden>
+      <h2>Accedi</h2>
+      <label for="key">Chiave del Council</label>
+      <input id="key" type="password" maxlength="512" required autocomplete="current-password">
+      <button>Entra</button>
+    </form>
+    <div id="workspace" hidden>
+      <nav aria-label="Area di lavoro"><button id="new" type="button">Nuova discussione</button><button id="history" class="quiet" type="button">Storico</button></nav>
+      <section id="archive" class="panel" hidden>
+        <h2>Storico</h2><ul id="items"></ul><button id="more" class="quiet" type="button" hidden>Carica altre discussioni</button>
+      </section>
+      <form id="start" class="panel">
+        <h2>Nuova discussione</h2>
+        <label for="prompt">Domanda per il Council</label>
+        <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Quale problema vuoi far valutare?"></textarea>
+        <fieldset><legend>Modelli gratuiti</legend><p class="muted">Seleziona da 2 a 5 modelli.</p><div id="models"></div></fieldset>
+        <div class="buttons"><button>Avvia confronto</button><button id="reload" type="button" class="quiet">Aggiorna modelli</button></div>
+        <p id="quota" class="muted"></p>
+      </form>
+      <section id="discussion" hidden>
+        <div class="panel">
+          <h2 id="question"></h2>
+          <p id="progress" role="status"></p>
+          <label for="note">Intervento nel confronto</label>
+          <textarea id="note" rows="2" maxlength="1600" placeholder="Indica un punto da approfondire o correggere"></textarea>
+          <div class="buttons" id="actions">
+            <button type="button" data-action="continue">Continua</button>
+            <button type="button" data-action="deep">Approfondisci</button>
+            <button type="button" data-action="correct">Correggi</button>
+            <button type="button" data-action="stop" class="warning">Interrompi</button>
+            <button type="button" data-action="repeat" class="quiet">Ripeti</button>
+          </div>
+          <div class="buttons outputs"><button id="export" class="quiet" type="button">Scarica Markdown</button><button id="share" class="quiet" type="button">Condividi</button></div>
+        </div>
+        <div id="rounds"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
