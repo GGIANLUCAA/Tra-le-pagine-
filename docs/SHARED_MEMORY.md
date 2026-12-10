@@ -33,3 +33,13 @@ ID stabile per opera/variante/azione/target, una sola ownership. Prima di fare u
 
 ## Prossimo passo unico
 Recuperare e verificare in sola lettura il master Cinema esatto di Böcklin riferito al preflight del 7/12; confrontare hash/byte, visionare integralmente se accessibile, riconciliare stato Meta e diritti, aggiornare ledger. Se non recuperabile, HOLD motivato e rilascio ownership; non renderizzare o pubblicare in sostituzione. Questa inizializzazione non assegna il lavoro a un agente attivo.
+
+## Coordinatore V1 e registro API — 10/12/2026
+
+[Indice API comune](../queue/shared_state/api_index.json): catalogo dei provider e stato delle evidenze, non saldi live; riusa il catalogo pubblico e il piano globale esistente sul ramo research/agent-reach-pilot-20261206. Aggiornare solo con prova e distinguere preflight da uso. Dati di conto, saldi esatti, approvazioni riservate e ricevute complete in deposito privato da definire; non copiarli qui.
+
+[Coordinatore](../tools/shared_coordinator_v1.mjs) e [CLI di pianificazione](../tools/shared_coordinator_plan.mjs) sono un pilot in sola lettura rispetto ai social. Test eseguibile: `node tools/shared_coordinator_test_v1.mjs`. 24 asserzioni eseguite su stato sintetico isolato durante l'installazione. Non attivano workflow, rete o scritture esterne. Il planner accetta stato, ledger e una richiesta JSON e restituisce proposta di stato+evento; non acquisisce un lock finché la coppia non è committata su main con expected HEAD e aggiornamento fast-forward non forzato. Se main o revisione cambiano, rileggere, rigenerare, niente retry cieco. 
+
+Campi richiesta: operation (claim/checkpoint/release/uncertain/reconcile), actor (GPT/Muse), task_id, expected_revision, event_id univoco, at ISO Europe/Rome, code, proof_ref pubblico opzionale. Claim solo `read_only_started`; checkpoint `read_only_checked` con prova; release `blocked`, `completed_read_only` o `handoff_released`; uncertain `unknown_external_result` blocca rilascio, reconcile `native_readback_confirmed` con prova. Il pilot non muta stato artistico, approvazioni, gate o hold globale; non autorizza mai POST o pubblicazioni. Non è un sistema di permessi: un agente che ignora il protocollo può ancora scrivere. Per collaudo bidirezionale usare un task sintetico o un lavoro reale solo read-only e verificare la contesa su copie isolate. Non simulare POST reali.
+
+L'archivio privato dedicato deve essere effettivamente privato, accessibile a entrambi con permessi minimi e senza valori di credenziali. Il connettore GPT non offre creazione repository; l'owner può creare un repo privato dedicato e autorizzare separatamente Muse e GPT. Prima di caricare dati, verificare visibilità e accessi. Nessun dato sensibile migra in questo pilot.

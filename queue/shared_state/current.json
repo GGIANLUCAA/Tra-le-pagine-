@@ -1,14 +1,14 @@
 {
   "schema": "shared_state_v1",
-  "revision": 2,
-  "updated_at": "2026-12-10T20:35:00+01:00",
+  "revision": 3,
+  "updated_at": "2026-12-10T20:37:58+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "c6c2c42592ac14c01755b20d1db209f2477f4f4a",
   "external_writes_this_import": 0,
   "paid_calls_this_import": 0,
   "credit_balances": null,
-  "owner_protocol": "claim atomic state+ledger on current main; manual; no automatic lock or scheduler",
+  "owner_protocol": "read-only coordinator pilot tested in isolated memory; atomic CAS commit still required; no automatic enforcement",
   "global_publication_hold": true,
   "source_report": {
     "actor": "Muse",
@@ -402,5 +402,13 @@
     "result": "read_and_updated",
     "external_writes": 0,
     "paid_calls": 0
+  },
+  "coordination_pilot": {
+    "version": 1,
+    "offline_assertions_passed": 24,
+    "live_cross_agent_claim_test": "pending",
+    "source": "tools/shared_coordinator_v1.mjs",
+    "api_index": "queue/shared_state/api_index.json",
+    "private_storage": "pending"
   }
 }

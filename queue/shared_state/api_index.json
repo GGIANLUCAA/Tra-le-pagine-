@@ -1,0 +1,213 @@
+{
+  "schema": "shared_api_index_v1",
+  "updated_at": "2026-12-10T20:37:58+01:00",
+  "scope": "public-safe capability index; no account balances, keys or private responses",
+  "source_refs": [
+    "docs/CATALOGO_API_PUBBLICHE_V2.md",
+    "docs/API_SECRETS_AUDIT_20261104.md",
+    "docs/MUSE_BRIDGE.md",
+    "research/agent-reach-pilot-20261206:docs/GPT_API_GLOBAL_ACCESS.md",
+    "research/agent-reach-pilot-20261206:research/agent-reach-pilot/PIANO_UTILIZZO_API_CONDIVISO.md",
+    "Muse report 2026-12-10"
+  ],
+  "policy": "read existing adapters first; check terms, identity and quote privately; verify actual use separately; no extra expenditure or external writes without exact approval",
+  "providers": [
+    {
+      "provider": "Meta",
+      "status": "auth_read_only_verified",
+      "evidence": "run:48186986278",
+      "next": "recheck native state without writes",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "ElevenLabs",
+      "status": "run_success_verified",
+      "evidence": "run:48191815291",
+      "next": "check private quota; reuse approved audio",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Apify",
+      "status": "historical_usage_reported",
+      "evidence": "Muse report; existing benchmark",
+      "next": "cache first; verify free cap",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "SerpAPI",
+      "status": "usage_reported_after_old_alias_block",
+      "evidence": "Muse report",
+      "next": "read-only preflight; verify quota",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "HasData",
+      "status": "usage_reported",
+      "evidence": "Muse report",
+      "next": "check quota before query",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Browserless",
+      "status": "usage_reported",
+      "evidence": "Muse report",
+      "next": "read-only; no remote session unless authorized",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "LurkAPI",
+      "status": "HOLD_403",
+      "evidence": "Muse report supersedes earlier success",
+      "next": "no blind retry",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Brave Search",
+      "status": "HOLD_billing_unverified",
+      "evidence": "Muse report",
+      "next": "verify plan privately",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Bright Data",
+      "status": "HOLD_billing_unverified",
+      "evidence": "Muse report",
+      "next": "no call",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Virev",
+      "status": "HOLD_insufficient_balance",
+      "evidence": "Muse report",
+      "next": "no recharge",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Agent Reach",
+      "status": "no_usable_facebook_items_reported",
+      "evidence": "Muse report",
+      "next": "use alternatives",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "OpenRouter",
+      "status": "free_routes_only",
+      "evidence": "global API plan",
+      "next": "check price zero and no paid fallback",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Groq",
+      "status": "historical_workflow_evidence",
+      "evidence": "global API plan",
+      "next": "recheck adapter and free plan",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Gemini",
+      "status": "existing_integration",
+      "evidence": "global API plan",
+      "next": "recheck provider and quota",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "DeepL",
+      "status": "connected_test_reported",
+      "evidence": "Muse report",
+      "next": "verify read-only evidence before use",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Pinterest",
+      "status": "publication_reported",
+      "evidence": "Muse report",
+      "next": "native reconciliation only",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "YouTube Data",
+      "status": "HOLD_key_pending",
+      "evidence": "Muse report",
+      "next": "secure setup, no paid plan",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Telegram",
+      "status": "HOLD_bot_creation_blocked",
+      "evidence": "Muse report",
+      "next": "no bypass",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "SpeechToText",
+      "status": "HOLD_provider_unknown",
+      "evidence": "Muse report",
+      "next": "identify provider",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "AutoScout24",
+      "status": "HOLD_not_authorized",
+      "evidence": "Muse report",
+      "next": "do not extract",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "WoopSocial",
+      "status": "HOLD_youtube_paid",
+      "evidence": "Muse report",
+      "next": "no upgrade",
+      "live_balance": null,
+      "last_live_check": null
+    },
+    {
+      "provider": "Public museum APIs",
+      "status": "catalogued_not_all_tested",
+      "evidence": "docs/CATALOGO_API_PUBBLICHE_V2.md",
+      "next": "test public endpoints and rights separately",
+      "live_balance": null,
+      "last_live_check": null
+    }
+  ],
+  "usage_record_fields": [
+    "event_id",
+    "timestamp",
+    "actor",
+    "task_id",
+    "provider",
+    "operation",
+    "preflight_or_actual",
+    "outcome",
+    "external_writes",
+    "private_receipt_reference"
+  ],
+  "private_receipt_fields": [
+    "account_identity",
+    "quota_before_after",
+    "cost_cap",
+    "actual_credits",
+    "exact_approval",
+    "raw_evidence"
+  ],
+  "private_storage": "pending; never store private fields in this public repo"
+}
