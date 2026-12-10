@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 14,
-  "updated_at": "2026-12-10T21:04:00+01:00",
+  "revision": 15,
+  "updated_at": "2026-12-10T21:04:31+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "584c84e8d0ac0e3b1beb30aad321b932c4baf1a9",
@@ -482,5 +482,22 @@
   "claude_publication_playbook": {
     "document": "docs/CLAUDE_PUBLICATION_PLAYBOOK.md",
     "principle": "direct connector, ready exact package, parallel read-only preflight, counted sequential writes, native readback, no blind retry"
+  },
+  "muse_learning_receipt": {
+    "status": "read_and_mapped_to_existing_code",
+    "source": "docs/CLAUDE_PUBLICATION_PLAYBOOK.md",
+    "source_commit": "3bf38476e40a483b0ac17b4466a4e6d96e9bd772",
+    "reviewed_by": "GPT",
+    "applies_to": "cross-domain execution efficiency; publication-specific gates unchanged",
+    "existing_reel_components": [
+      "tools/meta_reels_coordinator_v3.py",
+      "tools/meta_reels_native_read_v3.py",
+      "tools/meta_reels_native_write_v3.py",
+      "tools/meta_reels_gate_v3.py"
+    ],
+    "next": "reuse existing components; compare measured read-only phase timings; avoid creating duplicate transport",
+    "live_adapter_test": "not_performed",
+    "external_writes": 0,
+    "mailbox_initial_requests_pending": 6
   }
 }
