@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 4,
-  "updated_at": "2026-12-10T20:39:57+01:00",
+  "revision": 5,
+  "updated_at": "2026-12-10T20:40:43+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "c6c2c42592ac14c01755b20d1db209f2477f4f4a",
@@ -36,7 +36,7 @@
   "tasks": [
     {
       "id": "boecklin-cinema",
-      "owner": "GPT",
+      "owner": null,
       "status": "HOLD",
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
@@ -49,7 +49,7 @@
         "final anti-duplicate",
         "current exact approval"
       ],
-      "next_step": "Read existing preflight; retrieve exact hash in authorized private storage, no rerender.",
+      "next_step": "Retrieve exact export through authorized private storage; compare SHA256 and length against historical preflight; do not rerender.",
       "approval": "historical exact approval preserved; expired slot, new release approval needed",
       "social_writes": {
         "planned": null,
@@ -57,11 +57,22 @@
       },
       "proof": "queue/visionevideo-exact-two-owner-approved-20261207.json",
       "historical_slot_expired": true,
-      "claim_event": "boecklin-readonly-claim-20261210-001",
       "coordination": {
-        "at": "2026-12-10T20:39:57+01:00",
-        "code": "read_only_started",
-        "event_id": "boecklin-readonly-claim-20261210-001"
+        "at": "2026-12-10T20:40:43+01:00",
+        "code": "blocked",
+        "event_id": "boecklin-readonly-release-20261210-001",
+        "proof_ref": "run:46711844610"
+      },
+      "recovery_checkpoint": {
+        "at": "2026-12-10T20:40:43+01:00",
+        "verification": "repository metadata only; bytes not recovered",
+        "evidence": [
+          "queue/visionevideo-exact-two-owner-approved-20261207.json",
+          "data/archivio-generale/opere.json",
+          "run:46711844610"
+        ],
+        "findings": "Expected export SHA exists in archive inventory; prior scan run contains only a summary artifact, not master MP4. Exact bytes, full QA and current Meta reconciliation not verified.",
+        "next": "Retrieve exact export through authorized private storage; compare SHA256 and length against historical preflight; do not rerender."
       }
     },
     {
@@ -412,9 +423,11 @@
   "coordination_pilot": {
     "version": 1,
     "offline_assertions_passed": 24,
-    "live_cross_agent_claim_test": "pending",
+    "live_cross_agent_claim_test": "pending Muse independent claim",
     "source": "tools/shared_coordinator_v1.mjs",
     "api_index": "queue/shared_state/api_index.json",
-    "private_storage": "pending"
+    "private_storage": "pending",
+    "live_gpt_claim_release": "passed",
+    "simulated_second_actor_contention": "rejected"
   }
 }
