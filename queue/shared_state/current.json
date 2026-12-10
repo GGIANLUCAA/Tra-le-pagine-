@@ -1,10 +1,10 @@
 {
   "schema": "shared_state_v1",
-  "revision": 11,
-  "updated_at": "2026-12-10T21:00:00+01:00",
+  "revision": 12,
+  "updated_at": "2026-12-10T20:57:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
-  "base_main": "b9abba66b1f16dd62a7e5c4bec814c013d1be1a1",
+  "base_main": "abeda75ad0de3cfa9554e6c67d5db9b5c3c77ac3",
   "external_writes_this_import": 0,
   "paid_calls_this_import": 0,
   "credit_balances": null,
@@ -433,7 +433,7 @@
     "live_cross_agent_claim_test": "passed_claude_claim_checkpoint_release_rev7_9",
     "source": "tools/shared_coordinator_v1.mjs",
     "api_index": "queue/shared_state/api_index.json",
-    "private_storage": "private_repo_GPT_verified_Muse_access_pending",
+    "private_storage": "private_repo_GPT_verified_Muse_access_pending_token_selection",
     "live_gpt_claim_release": "passed",
     "simulated_second_actor_contention": "rejected",
     "duplicate_task_ids": "rejected_in_updated_validator",
@@ -445,7 +445,7 @@
     "synthetic_assertions_passed": 26,
     "muse_independent_review": "technical_approve_with_objections_production_hold",
     "production_enforcement": false,
-    "private_storage": "private_repo_GPT_verified_Muse_access_pending",
+    "private_storage": "private_repo_GPT_verified_Muse_access_pending_token_selection",
     "real_action_approvals_added": 0
   },
   "role_routing": {
@@ -461,5 +461,11 @@
     "observed_at": "2026-12-10T20:54:07+01:00",
     "prior_reported_at": "2026-12-10T21:00:00+01:00",
     "status": "clock_order_discrepancy_preserve_prior_timestamp_no_auto_claim"
+  },
+  "claude_capability_inventory": {
+    "document": "docs/CLAUDE_CAPABILITY_INVENTORY.md",
+    "index": "queue/shared_state/claude_capabilities.json",
+    "private_repo_access": "pending_token_repository_selection",
+    "routing": "Muse practical social operations; GPT technical production/API/deep analysis"
   }
 }

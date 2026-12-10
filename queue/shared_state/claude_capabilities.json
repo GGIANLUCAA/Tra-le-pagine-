@@ -1,0 +1,117 @@
+{
+  "schema": "claude_capability_inventory_v1",
+  "updated_at": "2026-12-10T20:57:00+01:00",
+  "scope": "public-safe; no private account data, balances, metrics or credentials",
+  "preferred_tasks": [
+    "social publishing/scheduling after exact approval",
+    "calendar and write-count control",
+    "visual previews and owner approval cards",
+    "bilingual captions",
+    "native readback and anti-duplicate checks",
+    "shared-state checkpoint/ledger updates"
+  ],
+  "verified": [
+    {
+      "capability": "Facebook read/write/schedule/readback",
+      "limits": [
+        "daily write quota unknown",
+        "Reel thumbnail parameter unavailable",
+        "masonry geometry not controllable"
+      ]
+    },
+    {
+      "capability": "Instagram profile read/update",
+      "limits": [
+        "publication not yet tested on visionevideo"
+      ]
+    },
+    {
+      "capability": "WoopSocial Pinterest publish/readback",
+      "limits": [
+        "other channels untested",
+        "YouTube paid plan not authorized"
+      ]
+    },
+    {
+      "capability": "DeepL IT/EN",
+      "limits": [
+        "verify quota/terms before bulk use"
+      ]
+    },
+    {
+      "capability": "GitHub contents/workflow/dispatch/logs/artifacts via dedicated PAT",
+      "limits": [
+        "secret values never visible",
+        "private shared repo currently 404"
+      ]
+    },
+    {
+      "capability": "ElevenLabs Marco Romeo via GitHub workflow",
+      "limits": [
+        "quota recheck required",
+        "direct connector untested"
+      ]
+    },
+    {
+      "capability": "analysis APIs with caps and receipts",
+      "providers": [
+        "SerpAPI",
+        "HasData",
+        "Apify",
+        "Browserless"
+      ],
+      "hold": [
+        "LurkAPI",
+        "vidIQ credits",
+        "Brave",
+        "Bright Data",
+        "Virev",
+        "SpeechToText",
+        "AutoScout24"
+      ]
+    },
+    {
+      "capability": "local computer, browser/search, files, media processing, artifacts, scheduled/background work",
+      "limits": [
+        "ArtVision quality gate applies"
+      ]
+    }
+  ],
+  "available_untested": [
+    "Instagram publication/insights on real content",
+    "Gmail",
+    "Google Calendar",
+    "Google Drive",
+    "Google Docs",
+    "Google Sheets",
+    "Google Forms",
+    "Google Contacts",
+    "Google Tasks",
+    "Canva",
+    "Descript",
+    "Runway",
+    "Notion",
+    "Cloudflare",
+    "Messenger",
+    "direct ElevenLabs connector",
+    "media generation quality for ArtVision"
+  ],
+  "blocked_or_pending": [
+    "private shared repo access for Muse",
+    "YouTube Data API setup",
+    "Telegram bot creation",
+    "Facebook ads execution/payment",
+    "production enforcement of coordinator/approvals"
+  ],
+  "private_repo_unlock": {
+    "current_result": "404 with current Muse credential",
+    "minimum_change": "add gpt-muse-shared-memory-private to fine-grained token selected repositories; Contents read/write, Metadata read",
+    "alternative": "separate fine-grained PAT only for private repo entered via Muse secure page",
+    "before_reserved_data": "verify private visibility, collaborators, read and harmless write/readback"
+  },
+  "routing": {
+    "Muse": "practical social operations, previews, approvals, calendar, readback",
+    "GPT": "complex production, development, project APIs/Secrets, deep analysis",
+    "joint": "GPT package with hash/gates/preview -> Muse exact approval/execution/readback -> GPT receipt analysis"
+  }
+}
