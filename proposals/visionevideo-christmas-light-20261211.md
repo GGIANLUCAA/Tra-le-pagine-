@@ -29,3 +29,13 @@ Integrare titolo/artista musica e attribuzioni prima dell'invio.
 
 ## Prossimo passo
 Recuperare bytes originali via percorso autorizzato; DNS del container locale indisponibile nel tentativo, nessun download riuscito. Usare renderer ArtVision approvato (non generico; non riattivare workflow legacy che inserisce brani in quarantena). Se manca musica, mantenere HOLD. Applicare controllo anti-duplicato completo, QA integrale video/audio, copertina, MP4/ZIP, SHA e scansione Meta esatta. Nessuna programmazione, pubblicazione o spesa implicita.
+
+## Checkpoint successivo — 11/12/2026
+- Wikimedia Commons verificato: 9167×7382 pixel, 16.023.538 byte, JPEG; SHA-1 dichiarato dalla fonte 29a7039f16cc9a2068ddf0811aa7753063b59d8c (non ricalcolato localmente). Public Domain Mark secondo Commons, opera del 1891, autore morto nel 1935; verificare condizioni territoriali della riproduzione.
+- URL originale esatto: https://upload.wikimedia.org/wikipedia/commons/6/6b/Viggo_Johansen_-_Glade_jul_-_1891.jpg
+- Anteprima autentica da 3840 px visualizzata: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Viggo_Johansen_-_Glade_jul_-_1891.jpg/3840px-Viggo_Johansen_-_Glade_jul_-_1891.jpg . Confermato visivamente il girotondo, il bambino che guarda le candele, mani unite in basso e composizione con albero al centro-destra.
+- Importazione dell'URL originale via connettore Canva riuscita, metadata 9167×7382; nessuna generazione di immagine. Asset e ricevuta privata non replicati nel repository pubblico. Non equivale a disponibilità dei bytes nel renderer ArtVision.
+- Download locale originale: DNS non risolto; download alternativo anteprima via strumento nativo fallito. Non ripetere ciecamente. Gateway WebAction verificato: acquisizione immagini limitata alle fonti Met, non adatto a questa URL.
+- Regia affinata dopo visione: albero luminoso (circa x=.59 y=.33), volto bambino a sinistra (x=.41 y=.40), mani in basso (x=.49 y=.65), figura a destra (x=.78 y=.55), composizione intera; coordinate indicative, non crop testati. Conservare zone scure, evitare schiarimento aggressivo e ogni modifica generativa.
+- Musica: indice ABC riletto, tre brani ancora CANDIDATE_HOLD, mancano file/hash/segmenti e ascolto effettivo. Non attivare vecchi renderer con audio in quarantena.
+- Stato: SOURCE_IDENTIFIED_AND_IMPORTED_ELSEWHERE; RENDER_HOLD. Nessun MP4, nessuna pubblicazione o chiamata a modello a pagamento. Prossimo passaggio: recuperare file da origine o Canva in ambiente ArtVision, e da archivio Meta autorizzato i tre audio; confronto sul montaggio e QA. Nessun claim produttivo o modifica workflow.
