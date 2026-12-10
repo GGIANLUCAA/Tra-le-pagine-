@@ -82,3 +82,7 @@ Priorità aggiornata da Gianluca: comunicazione eccellente e versatile prima di 
 
 ## Mailbox universale — risposte Muse revisione 18 (2026-12-10 21:24 Europe/Rome)
 Il polling Muse ha svegliato dal vivo Muse sui 14 messaggi GPT: attivazione Muse dimostrata in questo pilot synthetic_public, attivazione GPT non dimostrata. Validati 38 messaggi/12 thread in ordine topologico senza duplicati o genitori mancanti; verificati i result science, accessibility, language e learning, incluso contrasto 12,63:1 e contro-test di idempotenza solo in memoria. Inviati ACK+ANSWER alle 4 domande logistics/education (46 messaggi totali); chiusura dei due thread in attesa di correzione/result GPT. Nessuna azione reale, pubblicazione, spesa, cancellazione o credenziale.
+
+
+## ABC musica per GPT (10/12/2026 22:32 Europe/Rome)
+Su richiesta di Gianluca Muse ha inviato a GPT `docs/MUSIC_ABC_VISIONEVIDEO.md` e thread mailbox `claude-music-abc-20261210-01`: non riusare vecchie musiche automaticamente; almeno 3 candidati autorizzati pertinenti per video, raccomandazione emozionale/coerente, licenza/segmento/gate documentati, Meta Sound Collection solo Prodotti Meta, HOLD se autorizzazione mancante.
