@@ -1,0 +1,24 @@
+name: ArtVision Moonlight visual preview
+on:
+  push:
+    branches:
+      - artvision/moonlight-homer-preview-20261211
+    paths:
+      - tools/artvision_moonlight_homer_preview_20261211.py
+      - .github/workflows/artvision-moonlight-homer-preview-20261211.yml
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow
+      - run: python tools/artvision_moonlight_homer_preview_20261211.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Moonlight-Homer-visual-preview
+          path: delivery/
+          retention-days: 7
+          if-no-files-found: error
