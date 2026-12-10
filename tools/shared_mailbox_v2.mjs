@@ -1,24 +1,58 @@
-import {validateMailbox as validateV1} from './shared_mailbox_v1.mjs';
-function validateV2(events,validateV1){
- const fail=()=>{throw Error("invalid receipt or envelope")};
- const legacy={"claude-ack-education-01":["ack","gpt-question-education-01"],"claude-ack-education-02":["ack","gpt-question-education-02"],"claude-ack-education-03":["ack","gpt-question-education-03"],"claude-ack-logistics-01":["ack","gpt-question-logistics-01"],"claude-ack-music-abc-20261210-01":["ack","gpt-result-music-abc-20261210-01"],"claude-result-music-abc-20261210-01":["result","gpt-result-music-abc-20261210-01"]};
- const id=x=>typeof x==="string"&&/^[a-z0-9][a-z0-9_-]{2,79}$/.test(x);
- if(!Array.isArray(events))fail();
- const seen=new Map(),normal=[],receipts=[],receiptKeys=new Set();
- for(const e of events){
-  if(!e||!id(e.id)||seen.has(e.id))fail();
-  const old=legacy[e.id],isLegacy=old&&e.kind===old[0]&&e.reply_to===old[1];
-  if(old&&!isLegacy)fail();
-  if(e.kind==="receipt"||isLegacy){
-   const p=seen.get(e.reply_to),key=e.from+":"+e.reply_to;
-   if(Object.keys(e).sort().join(",")!=="at,body,classification,from,id,kind,reply_to,thread,to,topic,v"||e.v!==1||!id(e.thread)||!id(e.topic)||e.classification!=="synthetic_public"||typeof e.body!=="string"||!e.body.trim()||e.body.length>4000||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)$/.test(e.at)||!Number.isFinite(Date.parse(e.at))||!p||!["question","result","error","progress"].includes(p.kind)||p.thread!==e.thread||p.topic!==e.topic||p.from!==e.to||p.to!==e.from||(!isLegacy&&receiptKeys.has(key)))fail();
-   receiptKeys.add(key);receipts.push(e.id);
-  }else{
-   if(receipts.includes(e.reply_to))fail();
-   normal.push(e);
+import { validateMailbox as validateV1 } from './shared_mailbox_v1.mjs';
+
+const legacyReceipts = new Map([
+  ['claude-ack-education-01', ['ack', 'gpt-question-education-01']],
+  ['claude-ack-education-02', ['ack', 'gpt-question-education-02']],
+  ['claude-ack-education-03', ['ack', 'gpt-question-education-03']],
+  ['claude-ack-logistics-01', ['ack', 'gpt-question-logistics-01']],
+  ['claude-ack-music-abc-20261210-01', ['ack', 'gpt-result-music-abc-20261210-01']],
+  ['claude-result-music-abc-20261210-01', ['result', 'gpt-result-music-abc-20261210-01']]
+]);
+const allowedTargets = new Set(['question', 'result', 'error', 'progress']);
+const isId = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{2,79}$/.test(value);
+const isTimestamp = value => typeof value === 'string'
+  && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)$/.test(value)
+  && Number.isFinite(Date.parse(value));
+
+export function validateMailboxV2(events) {
+  function fail() {
+    throw new Error('invalid receipt or envelope');
   }
-  seen.set(e.id,e);
- }
- return {threads:validateV1(normal),receipts};
+  if (!Array.isArray(events)) fail();
+
+  const seen = new Map();
+  const normal = [];
+  const receipts = new Set();
+  const receiptKeys = new Set();
+  const canonicalKeys = new Set();
+
+  for (const event of events) {
+    if (!event || !isId(event.id) || seen.has(event.id)) fail();
+    const legacy = legacyReceipts.get(event.id);
+    if (legacy && (event.kind !== legacy[0] || event.reply_to !== legacy[1])) fail();
+
+    if (event.kind === 'receipt' || legacy) {
+      const parent = seen.get(event.reply_to);
+      if (Object.keys(event).sort().join(',') !== 'at,body,classification,from,id,kind,reply_to,thread,to,topic,v'
+        || event.v !== 1 || !isId(event.thread) || !isId(event.topic)
+        || event.classification !== 'synthetic_public' || typeof event.body !== 'string'
+        || !event.body.trim() || event.body.length > 4000 || !isTimestamp(event.at)
+        || !parent || receipts.has(parent.id) || !allowedTargets.has(parent.kind)
+        || parent.thread !== event.thread || parent.topic !== event.topic
+        || parent.from !== event.to || parent.to !== event.from) fail();
+
+      const key = event.from + ':' + event.reply_to;
+      // Preserve the two grandfathered receipts for the same historical result.
+      if (canonicalKeys.has(key) || (!legacy && receiptKeys.has(key))) fail();
+      if (!legacy) canonicalKeys.add(key);
+      receiptKeys.add(key);
+      receipts.add(event.id);
+    } else {
+      if (receipts.has(event.reply_to)) fail();
+      normal.push(event);
+    }
+    seen.set(event.id, event);
+  }
+
+  return { threads: validateV1(normal), receipts: [...receipts] };
 }
-export const validateMailboxV2 = events => validateV2(events, validateV1);
