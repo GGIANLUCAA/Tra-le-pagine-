@@ -335,6 +335,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/runner_state_v16.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/runner_state_v16.json) | supporto | n.d. |
 | [queue/shared_state/api_index.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/shared_state/api_index.json) | supporto | n.d. |
 | [queue/shared_state/approval_index.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/shared_state/approval_index.json) | supporto | n.d. |
+| [queue/shared_state/claude_capabilities.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/shared_state/claude_capabilities.json) | supporto | n.d. |
 | [queue/shared_state/current.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/shared_state/current.json) | supporto | n.d. |
 | [queue/storia_martinetti_1894_owner_review_20261117.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/storia_martinetti_1894_owner_review_20261117.json) | supporto | n.d. |
 | [queue/storia_rivive_beirut_v63_selected_scenes.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/storia_rivive_beirut_v63_selected_scenes.json) | supporto | n.d. |
