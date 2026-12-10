@@ -1,0 +1,22 @@
+name: Muse Lumen test
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        required: false
+        default: hello
+        type: string
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "MUSE_LUMEN_TEST_OK ${{ inputs.message }}"
+          mkdir -p stage && echo "muse-lumen-artifact-ok" > stage/result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MUSE_LUMEN_TEST
+          path: stage/result.txt
