@@ -1,0 +1,258 @@
+name: Muse API phase3 correction controlled
+on:
+  push:
+    branches: [muse/permission-test-20261208-2304]
+    paths: ['.github/workflows/muse-api-phase3-20261210.yml']
+permissions:
+  contents: read
+jobs:
+  phase3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Agent Reach free public discovery, no secrets
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reach"
+          "$RUNNER_TEMP/reach/bin/pip" install --disable-pip-version-check -q "git+https://github.com/Panniantong/Agent-Reach.git@8d9ecc1f5521fe7d223cde782aaa4005695e2671"
+          mkdir -p "$RUNNER_TEMP/reach-home"
+          HOME="$RUNNER_TEMP/reach-home" "$RUNNER_TEMP/reach/bin/agent-reach" version > agent_version.json 2>agent_version.err || true
+          python3 - <<'PY'
+          import subprocess,json,os,re
+          from urllib.parse import urlsplit
+          cli=os.path.join(os.environ['RUNNER_TEMP'],'reach','bin','agent-reach')
+          env={k:os.environ[k] for k in ('PATH','HOME','LANG','LC_ALL','SSL_CERT_FILE','SSL_CERT_DIR') if k in os.environ}
+          env['HOME']=os.path.join(os.environ['RUNNER_TEMP'],'reach-home')
+          env['PATH']=os.path.dirname(cli)+os.pathsep+env.get('PATH','')
+          cases={
+           'version':['version'],
+           'channels':['channels'],
+           'facebook_hidden':['facebook','search','"Hidden Stories of Paintings" Facebook reels','--limit','5','--backend','public-web','--timeout','25'],
+           'facebook_art':['facebook','search','"Art Beyond Time" "61596135027215" reels','--limit','5','--backend','public-web','--timeout','25'],
+           'facebook_stories':['facebook','search','"Stories Through Paintings" "61596765470715" reels','--limit','5','--backend','public-web','--timeout','25'],
+           'web_hidden':['web','search','"Hidden Stories of Paintings" Facebook art page','--limit','5','--timeout','25'],
+           'web_explicando':['web','search','"ExplicandoPinturas" "61590894236437" Facebook Instagram YouTube','--limit','5','--timeout','25'],
+           'youtube_hidden':['youtube','search','hidden stories paintings art explained shorts','--limit','5','--timeout','25'],
+           'youtube_spanish':['youtube','search','Explicando Pinturas historias cuadros detalles arte','--limit','5','--timeout','25']}
+          blocked=re.compile(r'vercel security checkpoint|just a moment|access denied|attention required|security verification|^log in(?:[ |:-].*)?$|^sign in(?:[ |:-].*)?$',re.I)
+          targets={
+           'facebook_hidden':('hidden stories of paintings',),
+           'facebook_art':('art beyond time','artbeyondtime','61596135027215'),
+           'facebook_stories':('stories through paintings','61596765470715')}
+          def usable(item,key):
+              if not isinstance(item,dict) or not item.get('url') or not item.get('title'): return False
+              if blocked.search(str(item['title'])): return False
+              if key in targets:
+                  u=urlsplit(str(item['url'])); ident=(u.path+' '+str(item['title'])).lower()
+                  return (u.hostname or '').lower() in {'facebook.com','www.facebook.com','m.facebook.com'} and any(t in ident for t in targets[key])
+              return True
+          def summ(item):
+              r={k:item.get(k) for k in ('title','url','published_at')}
+              raw=item.get('raw')
+              if isinstance(raw,dict):
+                  r['public_metrics']={k:raw[k] for k in ('view_count','like_count','comment_count','duration','view','like','reply','share','favorite') if isinstance(raw.get(k),(int,float))}
+              return r
+          records=[]
+          for key,args in cases.items():
+              try:
+                  p=subprocess.run([cli,*args],env=env,capture_output=True,text=True,timeout=55)
+                  data=json.loads(p.stdout)
+                  result=data.get('result'); items=data.get('items')
+                  if items is None and isinstance(result,dict): items=result.get('items')
+                  if items is None and isinstance(result,list): items=result
+                  valid=[x for x in (items or []) if usable(x,key)]
+                  rec={'case':key,'exit':p.returncode,'ok':data.get('ok') is True,'raw_items':len(items or []),'usable_items':len(valid),'rejected':len(items or [])-len(valid),'sample':[summ(x) for x in valid[:5]],'backend':data.get('backend'),'error':data.get('error')}
+                  if key=='version': rec['version']=result
+                  if key=='channels': rec['channels']=[{'name':c.get('name'),'level':c.get('level'),'actions':[a.get('name') for a in c.get('actions',[])]} for c in data.get('channels',[])]
+              except Exception as e:
+                  rec={'case':key,'ok':False,'error_type':type(e).__name__}
+              records.append(rec)
+          out={'upstream_commit':'8d9ecc1f5521fe7d223cde782aaa4005695e2671','public_only':True,'paid_api_calls':0,'authenticated_sessions':False,'results':records}
+          json.dump(out,open('agent_reach.json','w'),ensure_ascii=False,indent=2)
+          print('AGENT_REACH_CASES='+json.dumps([(r['case'],r.get('ok'),r.get('usable_items')) for r in records]))
+          PY
+      - name: Controlled phase3 APIs, sanitized output
+        env:
+          SERPAPI: ${{ secrets.SERPAPI }}
+          APIKEYHASDATA: ${{ secrets.APIKEYHASDATA }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          BROWSERLESS: ${{ secrets.BROWSERLESS }}
+          BROWSERLESS_TOKEN: ${{ secrets.BROWSERLESS }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error,urllib.parse,re,time,statistics
+          out={}
+          secrets=[os.environ.get(k,'') for k in ('SERPAPI','APIKEYHASDATA','APIFY_API_TOKEN','BROWSERLESS')]
+          def clean(s):
+              s=str(s)
+              for x in secrets:
+                  if x: s=s.replace(x,'<redacted>')
+              return s[:500]
+          def call(url,headers=None,data=None,method=None,timeout=60):
+              req=urllib.request.Request(url,data=json.dumps(data).encode() if data is not None else None,method=method or ('POST' if data is not None else 'GET'),headers=headers or {})
+              try:
+                  with urllib.request.urlopen(req,timeout=timeout) as r:
+                      raw=r.read(3000000); hd={k.lower():v for k,v in r.headers.items() if 'unit' in k.lower()}
+                      try: return r.status,json.loads(raw.decode(errors='replace')),hd,len(raw)
+                      except Exception: return r.status,{'_text':raw.decode(errors='replace')[:200000]},hd,len(raw)
+              except urllib.error.HTTPError as e:
+                  raw=e.read(3000).decode(errors='replace')
+                  return e.code,{'_error':clean(raw)}, {},len(raw)
+              except Exception as e:
+                  return None,{'_error_type':type(e).__name__},{},0
+          def numeric_paths(o,p='',acc=None):
+              acc=[] if acc is None else acc
+              if isinstance(o,dict):
+                  for k,v in o.items(): numeric_paths(v,p+'.'+str(k) if p else str(k),acc)
+              elif isinstance(o,list):
+                  for i,v in enumerate(o[:8]): numeric_paths(v,f'{p}[{i}]',acc)
+              elif isinstance(o,(int,float)) and not isinstance(o,bool): acc.append({'path':p,'value':o})
+              return acc
+          def string_paths(o,p='',acc=None):
+              acc=[] if acc is None else acc
+              if isinstance(o,dict):
+                  for k,v in o.items(): string_paths(v,p+'.'+str(k) if p else str(k),acc)
+              elif isinstance(o,list):
+                  for i,v in enumerate(o[:8]): string_paths(v,f'{p}[{i}]',acc)
+              elif isinstance(o,str) and any(w in p.lower() for w in ('plan','status','period','cycle','reset','name')): acc.append({'path':p,'value':o[:120]})
+              return acc
+          # SerpAPI targeted, cap 20, planned 8
+          sk=os.environ.get('SERPAPI','')
+          def serp_account():
+              return call('https://serpapi.com/account.json?'+urllib.parse.urlencode({'api_key':sk}))[:2] if sk else (None,{})
+          st,acc=serp_account(); before=acc.get('total_searches_left') if isinstance(acc,dict) else None
+          queries=[
+           ('"Hidden Stories of Paintings" Facebook','en','us'),
+           ('site:facebook.com "Hidden Stories of Paintings"','en','us'),
+           ('"Hidden Stories of Paintings" "La Maritza"','en','us'),
+           ('"61596135027215" "Art Beyond Time"','en','us'),
+           ('"61596765470715" "Stories Through Paintings"','en','us'),
+           ('"61590894236437" ExplicandoPinturas','es','es'),
+           ('"61591640980450" "Mas Alla del Lienzo"','es','es'),
+           ('"ArtBeyondTime" Facebook reels art','en','us')]
+          serp={'cap_searches':20,'planned_searches':len(queries),'account_status':st,'plan':acc.get('plan_name') if isinstance(acc,dict) else None,'searches_left_before':before,'searches_done':0,'results':[]}
+          hidden_candidate=None
+          if sk and isinstance(before,int) and before>=len(queries):
+              for q,hl,gl in queries:
+                  u='https://serpapi.com/search.json?'+urllib.parse.urlencode({'engine':'google','q':q,'hl':hl,'gl':gl,'num':'5','api_key':sk})
+                  st2,d,_,_=call(u,timeout=30); rows=d.get('organic_results',[]) if isinstance(d,dict) else []
+                  serp['searches_done']+=1
+                  top=[{'title':x.get('title'),'link':x.get('link'),'snippet':(x.get('snippet') or '')[:220]} for x in rows[:5]]
+                  serp['results'].append({'query':q,'status':st2,'rows':len(rows),'top':top})
+                  for x in top:
+                      if (x.get('title') or '').strip().lower()=='hidden stories of paintings':
+                          m=re.search(r'facebook\.com/p/Hidden-Stories-of-Paintings-(\d{10,})/?',x.get('link') or '',re.I)
+                          if m: hidden_candidate=m.group(1)
+                  time.sleep(0.3)
+          else: serp['block']='missing_secret_or_quota_below_planned'
+          st,acc2=serp_account(); serp['searches_left_after']=acc2.get('total_searches_left') if isinstance(acc2,dict) else None
+          serp['hidden_exact_candidate_id']=hidden_candidate
+          out['serpapi']=serp
+          # HasData verified IDs only, cap 50 credits
+          hk=os.environ.get('APIKEYHASDATA','')
+          def has_usage():
+              return call('https://api.hasdata.com/user/me/usage',{'x-api-key':hk,'Content-Type':'application/json'})[:2]
+          def has_balance(d):
+              for n in numeric_paths(d):
+                  if n['path'].lower()=='data.availablecredits': return n['value'],n['path']
+              return None,None
+          targets=[
+           ('Art Beyond Time','61596135027215'),('Stories Through Paintings','61596765470715'),
+           ('ExplicandoPinturas','61590894236437'),('Mas Alla del Lienzo','61591640980450')]
+          if hidden_candidate: targets.append(('Hidden Stories of Paintings',hidden_candidate))
+          hd={'cost_per_call_credits':10,'cap_credits':50,'targets':[{'name':n,'handle_or_id':h} for n,h in targets],'calls':[]}
+          if hk:
+              st,d=has_usage(); bal,src=has_balance(d)
+              hd.update({'usage_status_before':st,'numeric_paths_before':numeric_paths(d)[:40],'balance_before':bal,'balance_source':src})
+              if isinstance(bal,(int,float)):
+                  for name,h in targets:
+                      if len(hd['calls'])*10+10>50 or bal-(len(hd['calls'])*10)<10: break
+                      u='https://api.hasdata.com/scrape/facebook/reels?'+urllib.parse.urlencode({'handle':h})
+                      st2,d2,_,_=call(u,{'x-api-key':hk,'Content-Type':'application/json'},timeout=90)
+                      rows=d2.get('reels',[]) if isinstance(d2,dict) else []
+                      if not isinstance(rows,list): rows=[]
+                      reels=[]
+                      for x in rows[:10]:
+                          if not isinstance(x,dict): continue
+                          item={}
+                          for k in ('id','url','views','viewsCount','viewCount','text','caption','timestamp','duration','reactionsCount','commentsCount','sharesCount','hashtags','author','page','profile','owner','username','handle'):
+                              if k in x:
+                                  v=x.get(k); item[k]=str(v)[:240] if isinstance(v,str) else v
+                          item['_keys']=sorted(x.keys())[:40]
+                          reels.append(item)
+                      views=[]
+                      for x in reels:
+                          v=x.get('views',x.get('viewsCount',x.get('viewCount')))
+                          try: views.append(float(str(v).replace(',','')))
+                          except Exception: pass
+                      hd['calls'].append({'name':name,'handle_or_id':h,'status':st2,'rows':len(rows),'views_median':statistics.median(views) if views else None,'views_max':max(views) if views else None,'reels':reels,'response_keys':sorted(d2.keys())[:20] if isinstance(d2,dict) else type(d2).__name__})
+                      if st2!=200: break
+              else: hd['block']='balance_not_identified_no_consumption'
+              st,d=has_usage(); bal2,src2=has_balance(d)
+              hd.update({'usage_status_after':st,'numeric_paths_after':numeric_paths(d)[:40],'balance_after':bal2,'credits_consumed_observed':(bal-bal2 if isinstance(bal,(int,float)) and isinstance(bal2,(int,float)) else None)})
+          else: hd['block']='missing_secret'
+          out['hasdata']=hd
+          # Apify readback only, no actor run
+          ak=os.environ.get('APIFY_API_TOKEN',''); ap={'actor_runs_phase3':0}
+          if ak:
+              H={'Authorization':'Bearer '+ak,'Content-Type':'application/json'}
+              st,d,_,_=call('https://api.apify.com/v2/users/me/limits',H)
+              data=d.get('data',{}) if isinstance(d,dict) else {}; lim=data.get('limits',{}); cur=data.get('current',{})
+              ap.update({'limits_status':st,'max_monthly_usage_usd':lim.get('maxMonthlyUsageUsd'),'monthly_usage_usd':cur.get('monthlyUsageUsd'),'limits_numeric_paths':numeric_paths(data)[:60]})
+              st,d,_,_=call('https://api.apify.com/v2/users/me/usage/monthly',H)
+              ap.update({'usage_monthly_status':st,'usage_monthly_numeric_paths':numeric_paths(d)[:80] if isinstance(d,dict) else []})
+              st,d,_,_=call('https://api.apify.com/v2/acts/apify~facebook-posts-scraper/runs?limit=5&desc=1',H)
+              items=[]
+              if isinstance(d,dict):
+                  items=d.get('data',{}).get('items',[]) if isinstance(d.get('data'),dict) else []
+              ap.update({'runs_status':st,'recent_runs':[{'id':x.get('id'),'status':x.get('status'),'startedAt':x.get('startedAt'),'finishedAt':x.get('finishedAt'),'usageTotalUsd':x.get('usageTotalUsd'),'usageUsd':x.get('usageUsd'),'chargedEventCounts':x.get('chargedEventCounts')} for x in items[:5] if isinstance(x,dict)]})
+          else: ap['block']='missing_secret'
+          out['apify']=ap
+          # Browserless: usage first; one /content only if remaining allowance proven >=5
+          bk=os.environ.get('BROWSERLESS_TOKEN','')
+          bl={'secret_BROWSERLESS_present':bool(bk),'adapter_env':'BROWSERLESS_TOKEN<=secrets.BROWSERLESS','allowlist':['docs.hasdata.com','docs.browserless.io','example.com'],'target':'https://docs.hasdata.com/apis/facebook/reels','called_content':False}
+          def bl_usage():
+              return call('https://api.browserless.io/v1/account/usage?'+urllib.parse.urlencode({'token':bk}),timeout=30)[:2]
+          def remaining_units(d):
+              nums=numeric_paths(d)
+              for n in nums:
+                  p=n['path'].lower()
+                  if any(w in p for w in ('remaining','available','balance')) and 'unit' in p: return n['value'],n['path']
+              total=used=None; tp=up=None
+              for n in nums:
+                  p=n['path'].lower()
+                  if 'unit' in p and any(w in p for w in ('allowance','total','limit','included')) and not any(w in p for w in ('used','usage','consumed','remaining')): total,tp=n['value'],n['path']
+                  if 'unit' in p and any(w in p for w in ('used','consumed')): used,up=n['value'],n['path']
+              if total is not None and used is not None: return total-used,f'{tp}-{up}'
+              return None,None
+          if bk:
+              st,d=bl_usage(); rem,src=remaining_units(d) if isinstance(d,dict) else (None,None)
+              bl.update({'usage_status_before':st,'usage_numeric_paths_before':numeric_paths(d)[:80] if isinstance(d,dict) else [],'usage_string_paths_before':string_paths(d)[:40] if isinstance(d,dict) else [],'remaining_units_before':rem,'remaining_source':src})
+              if st==200 and isinstance(rem,(int,float)) and rem>=5:
+                  u='https://production-sfo.browserless.io/content?'+urllib.parse.urlencode({'token':bk,'timeout':'20000'})
+                  st2,d2,hdrs,nbytes=call(u,{'Content-Type':'application/json'},data={'url':bl['target']},timeout=40)
+                  text=d2.get('_text','') if isinstance(d2,dict) else ''
+                  title=re.search(r'<title[^>]*>(.*?)</title>',text,re.I|re.S)
+                  bl.update({'called_content':True,'content_status':st2,'response_bytes':nbytes,'unit_headers':hdrs,'title':re.sub(r'\s+',' ',title.group(1))[:200] if title else None,'contains_10_credits':('10 credits' in text.lower()),'contains_handle':('handle' in text.lower()),'error':clean(d2.get('_error')) if isinstance(d2,dict) and d2.get('_error') else None})
+                  st,d=bl_usage(); rem2,src2=remaining_units(d) if isinstance(d,dict) else (None,None)
+                  bl.update({'usage_status_after':st,'remaining_units_after':rem2,'remaining_source_after':src2,'usage_numeric_paths_after':numeric_paths(d)[:80] if isinstance(d,dict) else []})
+              else:
+                  bl['block']='remaining_units_not_proven_at_least_5_or_usage_failed_no_content_call'
+          else: bl['block']='missing_secret_BROWSERLESS'
+          out['browserless']=bl
+          out['lurkapi']={'called':False,'block':'403 phase1; no retry until alias/key/permissions/plan verified changed'}
+          out['vidiq']={'called':False,'block':'0 credits until 2026-12-26'}
+          try: out['agent_reach']=json.load(open('agent_reach.json'))
+          except Exception as e: out['agent_reach']={'error_type':type(e).__name__}
+          json.dump(out,open('phase3.json','w'),ensure_ascii=False,indent=2)
+          print('MUSE_PHASE3_SUMMARY='+json.dumps({
+           'serp_done':out['serpapi'].get('searches_done'),'serp_before':out['serpapi'].get('searches_left_before'),'serp_after':out['serpapi'].get('searches_left_after'),
+           'hasdata_before':out['hasdata'].get('balance_before'),'hasdata_after':out['hasdata'].get('balance_after'),'hasdata_calls':[(c['name'],c['status'],c['rows'],c['views_median']) for c in out['hasdata'].get('calls',[])],
+           'apify_usage':out['apify'].get('monthly_usage_usd'),'apify_runs':out['apify'].get('recent_runs'),
+           'browserless_usage_status':out['browserless'].get('usage_status_before'),'browserless_remaining':out['browserless'].get('remaining_units_before'),'browserless_called':out['browserless'].get('called_content'),'browserless_content_status':out['browserless'].get('content_status')},ensure_ascii=False)[:6000])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: muse-api-phase3-20261210
+          path: phase3.json
+          if-no-files-found: warn
