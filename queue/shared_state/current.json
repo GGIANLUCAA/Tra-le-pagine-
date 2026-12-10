@@ -1,10 +1,10 @@
 {
   "schema": "shared_state_v1",
-  "revision": 1,
-  "updated_at": "2026-12-10T20:28:00+01:00",
+  "revision": 2,
+  "updated_at": "2026-12-10T20:35:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
-  "base_main": "c83e2f26a04a8e5e876d557f265592952b933b9b",
+  "base_main": "c6c2c42592ac14c01755b20d1db209f2477f4f4a",
   "external_writes_this_import": 0,
   "paid_calls_this_import": 0,
   "credit_balances": null,
@@ -226,18 +226,18 @@
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
       "open_gates": [
-        "caption revision",
         "slot/theme",
         "stories/editorials",
         "Reel HOLD",
         "exact approval"
       ],
-      "next_step": "Review existing photo lot, remove nonrequired CC0 labels while preserving attribution; assemble visual plan.",
+      "next_step": "Assemble visual plan with stories/editorials; Reel remains HOLD; exact approval required before any social write.",
       "approval": "not_newly_verified",
       "social_writes": {
         "planned": null,
         "used_this_import": 0
-      }
+      },
+      "last_update": "2026-12-10T20:32:00+01:00 caption labels reconciled locally; not scheduled."
     },
     {
       "id": "facebook-monet-story",
@@ -393,5 +393,14 @@
     "private evidence reconciliation",
     "agent claim/lock enforcement test",
     "private shared storage for sensitive details"
-  ]
+  ],
+  "last_handoff": {
+    "event_id": "shared-memory-claude-handoff-20261210-001",
+    "actor": "Muse",
+    "at": "2026-12-10T20:35:00+01:00",
+    "read_commit": "c6c2c42592ac14c01755b20d1db209f2477f4f4a",
+    "result": "read_and_updated",
+    "external_writes": 0,
+    "paid_calls": 0
+  }
 }
