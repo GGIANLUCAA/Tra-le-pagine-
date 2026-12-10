@@ -1,3 +1,9 @@
+## Memoria condivisa GPT + Muse — 10/12/2026
+
+Prima di ogni ciclo VisioneVideo/ArtVision leggere `docs/SHARED_MEMORY.md`, `queue/shared_state/current.json` e `queue/shared_state/ledger.jsonl`. Riconciliare checkpoint specifici, owner unico e gate esatti; aggiornare stato+ledger atomicamente e non duplicare. Nessuna nuova autorizzazione di pubblicazione, spesa o modifica workflow. Repo pubblico: solo proiezione non riservata; dati privati in sede sicura. Il protocollo è manuale finché non collaudato.
+
+---
+
 ## DIRETTIVA OWNER — MUSICA GUIDATA DAI BENCHMARK APIFY (01/12/2026)
 
 Per i prossimi video ArtVision/VisioneVideo partire dalle tracce e dalle scelte musicali osservate nei Reel di arte e storia comparabili con buone prestazioni, prima di proporre musica generica. Fonte prioritaria: `research/visionevideo-apify-music-young-creators-recovery-20261130.json` (campione storico 450 Reel/14 pagine, 85 etichette traccia distinte), integrata da `research/visionevideo-apify-age-stratified-20261130.md`. Separare Cinema e Critico, età/durata/pagina, soggetto e presenza voce; non dedurre causalità da conteggi cumulativi. Selezionare per affinità con opera, apertura, ritmo, crescendo, finale, diversificare artisti. Cercare prima il brano preciso se legalmente disponibile per il nostro uso commerciale e sincronizzazione/monetizzazione; altrimenti scegliere un'alternativa autorizzata dalle caratteristiche musicali pertinenti, senza imitare composizioni o estrarre audio dai Reel. Etichette Apify non equivalgono a identificazione della registrazione o licenza. Conservare link benchmark, motivo scelta, file ufficiale, SHA, licenza esatta e scan copyright nativo; mantenere quarantene e tutti i gate audio/editoriali. Nessuna nuova spesa, automatismo di pubblicazione o affermazione di viralità implicita.

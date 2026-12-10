@@ -1,3 +1,9 @@
+## Memoria condivisa GPT + Muse — 10/12/2026
+
+Prima di ogni ciclo VisioneVideo/ArtVision leggere `docs/SHARED_MEMORY.md`, `queue/shared_state/current.json` e `queue/shared_state/ledger.jsonl`. Riconciliare checkpoint specifici, owner unico e gate esatti; aggiornare stato+ledger atomicamente e non duplicare. Nessuna nuova autorizzazione di pubblicazione, spesa o modifica workflow. Repo pubblico: solo proiezione non riservata; dati privati in sede sicura. Il protocollo è manuale finché non collaudato.
+
+---
+
 ## DIRETTIVA OWNER — COMANDO UNICO PRODUZIONE COMPLETA (30/11/2026)
 
 Applicare la direttiva PRODUZIONE VIDEO END-TO-END IN UN SOLO COMANDO in `docs/REGOLE_ATTIVE.md`: completare tutti gli stadi autorizzati fino al pacchetto verificato e al gate pubblicazione, senza richiedere «continua» per passaggi ordinari. HOLD esplicito per verifiche o autorizzazioni mancanti; non duplicare render o voce, non attivare spese, cron o pubblicazioni implicite. Nessuna promessa di esecuzione in background senza orchestratore attivo e verificato.

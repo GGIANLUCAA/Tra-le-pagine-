@@ -1,0 +1,397 @@
+{
+  "schema": "shared_state_v1",
+  "revision": 1,
+  "updated_at": "2026-12-10T20:28:00+01:00",
+  "timezone": "Europe/Rome",
+  "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
+  "base_main": "c83e2f26a04a8e5e876d557f265592952b933b9b",
+  "external_writes_this_import": 0,
+  "paid_calls_this_import": 0,
+  "credit_balances": null,
+  "owner_protocol": "claim atomic state+ledger on current main; manual; no automatic lock or scheduler",
+  "global_publication_hold": true,
+  "source_report": {
+    "actor": "Muse",
+    "at": "2026-12-10T20:26:00+01:00",
+    "verification": "attributed, not all independently rechecked"
+  },
+  "verified_repo": {
+    "bridge_ping": "queue/muse_receipts/gpt-muse-pilot-ping-20261208-001.json",
+    "meta_auth": "queue/muse_receipts/muse-meta-auth-20261209-001.json",
+    "elevenlabs_run": {
+      "id": "48191815291",
+      "conclusion": "success",
+      "audio_not_reviewed": true
+    },
+    "open_issues": [
+      383,
+      405,
+      395,
+      300
+    ],
+    "open_pr": [
+      435
+    ]
+  },
+  "tasks": [
+    {
+      "id": "boecklin-cinema",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "exact master recovery",
+        "full QA",
+        "immersive cover",
+        "rights",
+        "Meta scan/reconciliation",
+        "final anti-duplicate",
+        "current exact approval"
+      ],
+      "next_step": "Read existing preflight; retrieve exact hash in authorized private storage, no rerender.",
+      "approval": "historical exact approval preserved; expired slot, new release approval needed",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      },
+      "proof": "queue/visionevideo-exact-two-owner-approved-20261207.json",
+      "historical_slot_expired": true
+    },
+    {
+      "id": "wright-air-pump",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "current native state",
+        "exact native scan",
+        "rights",
+        "current approval"
+      ],
+      "next_step": "Reconcile historical exact export and schedule with native readback.",
+      "approval": "historical exact approval preserved; expired slot; current state unknown",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      },
+      "proof": "queue/visionevideo-exact-two-owner-approved-20261207.json"
+    },
+    {
+      "id": "waterhouse-lady-of-shalott",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "Tate territorial rights"
+      ],
+      "next_step": "Private review only; check terms.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "waterhouse-magic-circle",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "Tate rights",
+        "exact Meta scan"
+      ],
+      "next_step": "Recheck license and exact export; music selection reported.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "tower-of-babel-a",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "territorial/commercial terms",
+        "opening/duration",
+        "exact scan",
+        "anti-duplicate"
+      ],
+      "next_step": "Review existing export and terms.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "princess-tarakanova",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "rights",
+        "scan"
+      ],
+      "next_step": "Private review only.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "sadko-a",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "artistic rejection",
+        "source derivation",
+        "hook",
+        "caption credits"
+      ],
+      "next_step": "Do not resubmit unchanged; radically improve if selected.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      },
+      "artistic_decision": "rejected per Muse report"
+    },
+    {
+      "id": "wild-hunt-of-odin-a",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "copy derivation",
+        "attribution/territorial terms",
+        "scan",
+        "anti-duplicate"
+      ],
+      "next_step": "Prove derivation of exact A; verify iconography.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "catherine-grey",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "owner excluded"
+      ],
+      "next_step": "Do not resume unless owner changes decision.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "facebook-photo-cycle-b",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "layout diagnosis",
+        "exact approval"
+      ],
+      "next_step": "No tile reuploads; verify native renderer evidence.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "facebook-dec11-plan",
+      "owner": null,
+      "status": "prepared_incomplete",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "caption revision",
+        "slot/theme",
+        "stories/editorials",
+        "Reel HOLD",
+        "exact approval"
+      ],
+      "next_step": "Review existing photo lot, remove nonrequired CC0 labels while preserving attribution; assemble visual plan.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "facebook-monet-story",
+      "owner": null,
+      "status": "unverified",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "native readback after planned time"
+      ],
+      "next_step": "Read back after 2026-12-10 20:37 Europe/Rome; do not resend.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "bruegel-exp01",
+      "owner": null,
+      "status": "reported_published",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "native readback",
+        "learning eligibility",
+        "7-day measurement"
+      ],
+      "next_step": "Read-only measurement 2026-12-16 09:00 Europe/Rome; private metrics.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "instagram-launch",
+      "owner": null,
+      "status": "proposed",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "selection",
+        "write budget",
+        "native crop",
+        "exact approval"
+      ],
+      "next_step": "Present A/B/C or Meraviglie; no posting.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "meta-cover-api",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "PR integration",
+        "asset",
+        "native cover readback",
+        "exact authorization"
+      ],
+      "next_step": "Review PR #435 against Immersiva; no production workflow change.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "pinterest",
+      "owner": null,
+      "status": "reported_published",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "native identity/readback",
+        "board naming"
+      ],
+      "next_step": "Reconcile existing Pin, no duplicate.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "facebook-cta",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "native readback"
+      ],
+      "next_step": "Read-only check.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "youtube-telegram",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "YouTube key secure setup",
+        "Telegram bot block"
+      ],
+      "next_step": "No paid plan or bypass.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    },
+    {
+      "id": "ads",
+      "owner": null,
+      "status": "HOLD",
+      "source": "muse_report_20261210_2026; salvo prova repo indicata",
+      "verification": "reported_not_independently_rechecked",
+      "open_gates": [
+        "organic evidence",
+        "explicit budget",
+        "account setup"
+      ],
+      "next_step": "No campaign.",
+      "approval": "not_newly_verified",
+      "social_writes": {
+        "planned": null,
+        "used_this_import": 0
+      }
+    }
+  ],
+  "next_step": "boecklin-cinema exact master read-only recovery",
+  "prohibited": [
+    "social publish or schedule",
+    "spend",
+    "delete",
+    "production workflow changes",
+    "credential exposure"
+  ],
+  "not_done": [
+    "native social readback",
+    "private evidence reconciliation",
+    "agent claim/lock enforcement test",
+    "private shared storage for sensitive details"
+  ]
+}

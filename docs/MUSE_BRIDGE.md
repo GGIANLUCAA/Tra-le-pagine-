@@ -1,6 +1,6 @@
 # Muse Bridge V1 — pilot, 8 dicembre 2026
 
-Stato: proposta iniziale, non ancora collaudata su main. Fonte: istruzioni Muse 2026-12-08. Leggere AGENTS.md e docs/REGOLE_ATTIVE.md. Nessuna pubblicazione, spesa, cancellazione, nuova pianificazione o esportazione di dati privati autorizzata.
+Stato aggiornato 10/12/2026: pilot main collaudato in sola lettura; ricevute queue/muse_receipts/gpt-muse-pilot-ping-20261208-001.json e queue/muse_receipts/muse-meta-auth-20261209-001.json OK, zero scritture esterne. Non prova capacità di pubblicazione né validità attuale delle credenziali. Memoria condivisa: docs/SHARED_MEMORY.md e queue/shared_state/current.json. Fonte: istruzioni Muse 2026-12-08. Leggere AGENTS.md e docs/REGOLE_ATTIVE.md. Nessuna pubblicazione, spesa, cancellazione, nuova pianificazione o esportazione di dati privati autorizzata.
 
 ## Contratto operativo
 Muse committa su main, dopo integrazione del workflow, queue/muse_requests/current.json:
