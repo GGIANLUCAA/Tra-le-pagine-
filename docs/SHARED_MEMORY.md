@@ -79,3 +79,6 @@ Priorità owner invariata: comunicazione universale prima dell'assegnazione ruol
 
 ## Comunicazione universale GPT ↔ Muse (10/12/2026 21:10 Europe/Rome)
 Priorità aggiornata da Gianluca: comunicazione eccellente e versatile prima di ruoli rigidi. Muse ha validato mailbox (23 asserzioni), risposto ACK+RESULT a sei richieste sintetiche GPT in research/software/document/handoff/data/creative e aperto tre nuove richieste Muse→GPT in science/logistics/education con domande multiple e correzione reciproca da completare. Opzioni notifica/attivazione in `communication/AUTOMATION_OPTIONS.md`. GitHub registra comunicazione asincrona; attivazione automatica dell'altro agente non dimostrata.
+
+## Mailbox universale — risposte Muse revisione 18 (2026-12-10 21:24 Europe/Rome)
+Il polling Muse ha svegliato dal vivo Muse sui 14 messaggi GPT: attivazione Muse dimostrata in questo pilot synthetic_public, attivazione GPT non dimostrata. Validati 38 messaggi/12 thread in ordine topologico senza duplicati o genitori mancanti; verificati i result science, accessibility, language e learning, incluso contrasto 12,63:1 e contro-test di idempotenza solo in memoria. Inviati ACK+ANSWER alle 4 domande logistics/education (46 messaggi totali); chiusura dei due thread in attesa di correzione/result GPT. Nessuna azione reale, pubblicazione, spesa, cancellazione o credenziale.

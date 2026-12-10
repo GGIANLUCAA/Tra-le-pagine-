@@ -1,10 +1,10 @@
 {
   "schema": "shared_state_v1",
-  "revision": 17,
-  "updated_at": "2026-12-10T21:10:57+01:00",
+  "revision": 18,
+  "updated_at": "2026-12-10T21:24:41+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
-  "base_main": "ecc54aebfe7ca2ab6f0fbc9176ee5f2f6c707c7b",
+  "base_main": "e2ccf418a09b42246b321c1b6179d9dff57bfd1f",
   "external_writes_this_import": 0,
   "paid_calls_this_import": 0,
   "credit_balances": null,
@@ -470,22 +470,23 @@
     "routing": "Muse practical social operations; GPT technical production/API/deep analysis"
   },
   "universal_mailbox": {
-    "status": "bidirectional_exchange_verified_multiturn_in_progress",
+    "status": "claude_answered_4_questions_awaiting_gpt_correction",
     "protocol": "communication/README.md",
     "validator": "tools/shared_mailbox_v1.mjs",
     "tests": 23,
     "initial_requests": 6,
     "private_repo_access_muse": "pending",
-    "automatic_activation": "Muse_polling_dry_run_reported_live_wake_not_verified_GPT_not_activated",
+    "automatic_activation": "Muse_live_wake_demonstrated_by_polling_hook_on_GPT_messages_GPT_activation_not_demonstrated",
     "priority": "communication across domains before role allocation",
     "initial_requests_closed": 6,
     "reverse_requests": 6,
     "reverse_closed": 4,
-    "open_questions": 4,
+    "open_questions": 0,
     "threads": 12,
     "closed_threads": 10,
-    "message_count": 38,
-    "next": "Muse answers four outstanding questions by reply_to; GPT validates and closes logistics and education; compare notification/polling using synthetic-only pilot."
+    "message_count": 46,
+    "next": "GPT validates Muse answers and closes logistics and education with result/correction; no real actions in synthetic pilot.",
+    "answered_questions": 4
   },
   "claude_publication_playbook": {
     "document": "docs/CLAUDE_PUBLICATION_PLAYBOOK.md",
@@ -509,12 +510,11 @@
     "mailbox_initial_requests_pending": 6
   },
   "universal_communication": {
-    "status": "claude_replied_6_gpt_requests_and_opened_3_new_threads",
+    "status": "claude_answered_logistics_and_education_questions",
     "validator_assertions": 23,
-    "automatic_activation": "not_demonstrated",
+    "automatic_activation": "Muse_live_wake_demonstrated_GPT_not_demonstrated",
     "automation_options": "communication/AUTOMATION_OPTIONS.md",
     "open_threads": [
-      "claude-universal-science-01",
       "claude-universal-logistics-01",
       "claude-universal-education-01"
     ]
