@@ -1,10 +1,10 @@
 {
   "schema": "shared_state_v1",
-  "revision": 13,
-  "updated_at": "2026-12-10T21:00:19+01:00",
+  "revision": 14,
+  "updated_at": "2026-12-10T21:04:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
-  "base_main": "abeda75ad0de3cfa9554e6c67d5db9b5c3c77ac3",
+  "base_main": "584c84e8d0ac0e3b1beb30aad321b932c4baf1a9",
   "external_writes_this_import": 0,
   "paid_calls_this_import": 0,
   "credit_balances": null,
@@ -478,5 +478,9 @@
     "private_repo_access_muse": "pending",
     "automatic_activation": "not_implemented",
     "priority": "communication across domains before role allocation"
+  },
+  "claude_publication_playbook": {
+    "document": "docs/CLAUDE_PUBLICATION_PLAYBOOK.md",
+    "principle": "direct connector, ready exact package, parallel read-only preflight, counted sequential writes, native readback, no blind retry"
   }
 }

@@ -66,3 +66,7 @@ Muse ha registrato inventario verificato/da collaudare in `docs/CLAUDE_CAPABILIT
 
 ## Aggiornamento owner — comunicazione prima dei ruoli (10/12/2026)
 Le preferenze precedenti sono osservazioni sperimentali, non regole di assegnazione. Non limitare GPT o Muse a settori specifici. Priorità attuale: collaudare comunicazione bidirezionale universale per molti tipi di richieste. Pilot con soli dati inventati in `communication/README.md`; dati reali riservati solo in sede privata verificata. Nessuna autorizzazione esterna aggiuntiva.
+
+
+## Playbook pubblicazione rapida Muse per GPT (10/12/2026 21:04 Europe/Rome)
+Creato `docs/CLAUDE_PUBLICATION_PLAYBOOK.md`: connettore diretto autenticato, pacchetto esatto pronto prima dell'approvazione, preflight read-only parallelo, payload deterministico, scritture sequenziali contate, readback nativo e niente retry cieco. GPT può replicare con adapter Meta stretto/idempotente, manifest canonico, cache breve, misure per fase e ricevute strutturate, senza aggirare gate o approvazioni.
