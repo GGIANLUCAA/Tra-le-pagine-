@@ -11,6 +11,7 @@ export function transition(state,ledger,req){
  if(!/^[a-zA-Z0-9_-]{8,100}$/.test(req.event_id||"")||ledger.some(e=>e.event_id===req.event_id))fail("duplicate or invalid event");
  if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+0[12]:00$/.test(req.at||"")||!Number.isFinite(Date.parse(req.at))||Date.parse(req.at)<Date.parse(state.updated_at))fail("invalid or stale timestamp");
  if(typeof req.task_id!=="string")fail("invalid task");
+ if(!Array.isArray(state.tasks)||state.tasks.some(t=>!t||typeof t.id!=="string"||!t.id.trim())||new Set(state.tasks.map(t=>t.id)).size!==state.tasks.length)fail("invalid or duplicate task IDs");
  if(req.proof_ref!==undefined&&(!/^(?:queue\/[a-zA-Z0-9_./-]+|docs\/[a-zA-Z0-9_./-]+|run:[0-9]+|commit:[0-9a-f]{40}|issue:[0-9]+)$/.test(req.proof_ref)||req.proof_ref.includes("..")||/secret|token|private|signed|credential/i.test(req.proof_ref)))fail("invalid public proof reference");
  const s=JSON.parse(JSON.stringify(state)),task=s.tasks.find(t=>t.id===req.task_id);
  if(!task)fail("unknown task");
@@ -63,6 +64,9 @@ function runTests(){
  const v=transition(u.state,[],rec);ok(v.state.tasks[0].external_result_uncertain===false);
  const z=transition(v.state,[],{...rel,expected_revision:6});ok(z.state.tasks[0].owner===null);ok(z.state.tasks[0].approval==="preserve");ok(z.state.tasks[0].open_gates[0]==="rights");
  const m=transition(z.state,[],{...r,actor:"Muse",expected_revision:7,event_id:"pilot-muse-001"});ok(m.state.tasks[0].owner==="Muse");ok(m.state.tasks[0].status==="HOLD");
+ rejects(()=>transition({...original,tasks:[...original.tasks,{...original.tasks[0]}]},[],r));
+ rejects(()=>transition({...original,tasks:[...original.tasks,{id:""}]},[],r));
+ rejects(()=>transition({...original,tasks:null},[],r));
  return n;
 }
 export { runTests };
