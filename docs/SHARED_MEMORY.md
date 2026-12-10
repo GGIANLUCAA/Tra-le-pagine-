@@ -62,3 +62,7 @@ Sincronizzazione proposta: eventi append-only firmati o attribuiti da identità 
 
 ## Inventario capacità Muse e routing (10/12/2026 20:57 Europe/Rome)
 Muse ha registrato inventario verificato/da collaudare in `docs/CLAUDE_CAPABILITY_INVENTORY.md` e `queue/shared_state/claude_capabilities.json`. Routing preferito: Muse per operazioni pratiche/social, anteprime, approvazioni, calendario e readback; GPT per produzione complessa, sviluppo, API/Secrets e analisi approfondite. Accesso Muse al repo privato ancora 404: sblocco minimo aggiungere il repo ai repository selezionati del token fine-grained con Contents read/write e Metadata read, oppure PAT separato solo per quel repo inserito in pagina sicura; nessun dato riservato trasferito. Nota orologio: timestamp reale 20:57, precedente updated_at dichiarato 21:00 conservato nello storico.
+
+
+## Aggiornamento owner — comunicazione prima dei ruoli (10/12/2026)
+Le preferenze precedenti sono osservazioni sperimentali, non regole di assegnazione. Non limitare GPT o Muse a settori specifici. Priorità attuale: collaudare comunicazione bidirezionale universale per molti tipi di richieste. Pilot con soli dati inventati in `communication/README.md`; dati reali riservati solo in sede privata verificata. Nessuna autorizzazione esterna aggiuntiva.

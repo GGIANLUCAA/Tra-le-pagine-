@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 12,
-  "updated_at": "2026-12-10T20:57:00+01:00",
+  "revision": 13,
+  "updated_at": "2026-12-10T21:00:19+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "abeda75ad0de3cfa9554e6c67d5db9b5c3c77ac3",
@@ -449,13 +449,14 @@
     "real_action_approvals_added": 0
   },
   "role_routing": {
-    "status": "recommended_based_on_owner_feedback",
+    "status": "exploratory_nonbinding_owner_priority_communication_first",
     "document": "docs/GPT_MUSE_OPERATING_ROLES.md",
     "social_operations_preferred": "Muse",
     "technical_development_preferred": "GPT",
     "private_repo_access_gpt": "verified_private_read_write_and_listing",
     "private_repo_access_muse": "reported_404_pending",
-    "observed_at": "2026-12-10T20:54:07+01:00"
+    "observed_at": "2026-12-10T20:54:07+01:00",
+    "automatic_routing": false
   },
   "clock_observation": {
     "observed_at": "2026-12-10T20:54:07+01:00",
@@ -467,5 +468,15 @@
     "index": "queue/shared_state/claude_capabilities.json",
     "private_repo_access": "pending_token_repository_selection",
     "routing": "Muse practical social operations; GPT technical production/API/deep analysis"
+  },
+  "universal_mailbox": {
+    "status": "synthetic_public_pilot_pending_muse_response",
+    "protocol": "communication/README.md",
+    "validator": "tools/shared_mailbox_v1.mjs",
+    "tests": 23,
+    "initial_requests": 6,
+    "private_repo_access_muse": "pending",
+    "automatic_activation": "not_implemented",
+    "priority": "communication across domains before role allocation"
   }
 }

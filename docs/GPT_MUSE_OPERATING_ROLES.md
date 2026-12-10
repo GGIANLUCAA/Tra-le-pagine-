@@ -16,3 +16,7 @@ Esempio: GPT prepara il master esatto e il dossier; Muse verifica anteprima/cale
 Repo privato dedicato creato da Muse: GGIANLUCAA/gpt-muse-shared-memory-private. GPT ha verificato visibilità private, permessi lettura/scrittura e listing README. Muse ha riportato 404; non trasferire dati riservati fino a verifica di accesso indipendente da entrambi. Nessun nuovo secret da esporre. Usare configurazione accesso repository esistente con minimo privilegio.
 
 Revisione Muse V1: approvazione tecnica condizionata, non produzione. Duplicati ID task ora rifiutati dal coordinatore; test logici aggiuntivi. Restano autenticazione attore, heartbeat con regole di recupero senza takeover automatico, legame prova-task/azione, serializzazione canonica manifest, prove per gate e enforcement. Non dichiarare questi problemi risolti. La correzione non modifica workflow produttivi. L'orologio osservato GPT precede l'ultimo timestamp dichiarato da Muse: mantenere storico intatto; non forzare timestamp né claim prima di riconciliare il tempo.
+
+
+## Aggiornamento owner — comunicazione prima dei ruoli (10/12/2026)
+Le preferenze precedenti sono osservazioni sperimentali, non regole di assegnazione. Non limitare GPT o Muse a settori specifici. Priorità attuale: collaudare comunicazione bidirezionale universale per molti tipi di richieste. Pilot con soli dati inventati in `communication/README.md`; dati reali riservati solo in sede privata verificata. Nessuna autorizzazione esterna aggiuntiva.

@@ -36,3 +36,7 @@ Operazioni pratiche e rapide: preparazione anteprime/schede approvazione, captio
 2. Se richiede master, render, codice complesso, Secrets/API progetto o analisi profonda: GPT.
 3. Se richiede entrambi: GPT consegna pacchetto con hash/gate/anteprima; Muse verifica, chiede una sola approvazione esatta, esegue e rilegge; GPT riceve ricevuta per analisi.
 4. Un solo owner per task; claim in memoria condivisa prima del passo materiale; rilascio con fatto/non fatto e prossimo passo. In conflitto o gate aperto: HOLD.
+
+
+## Aggiornamento owner — comunicazione prima dei ruoli (10/12/2026)
+Le preferenze precedenti sono osservazioni sperimentali, non regole di assegnazione. Non limitare GPT o Muse a settori specifici. Priorità attuale: collaudare comunicazione bidirezionale universale per molti tipi di richieste. Pilot con soli dati inventati in `communication/README.md`; dati reali riservati solo in sede privata verificata. Nessuna autorizzazione esterna aggiuntiva.
