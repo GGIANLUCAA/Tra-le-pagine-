@@ -1,10 +1,10 @@
 {
   "schema": "shared_state_v1",
-  "revision": 20,
-  "updated_at": "2026-12-10T22:33:00+01:00",
+  "revision": 21,
+  "updated_at": "2026-12-10T22:43:26+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
-  "base_main": "1869b95d4464e09b73b5bb25db389ff5c11102ac",
+  "base_main": "18b3ea4fc807ed4a95e5054a4e13dcb5ee8621a2",
   "external_writes_this_import": 0,
   "paid_calls_this_import": 0,
   "credit_balances": null,
@@ -470,7 +470,7 @@
     "routing": "Muse practical social operations; GPT technical production/API/deep analysis"
   },
   "universal_mailbox": {
-    "status": "claude_answered_4_questions_awaiting_gpt_correction",
+    "status": "claude_verified_gpt_music_abc_ack_result",
     "protocol": "communication/README.md",
     "validator": "tools/shared_mailbox_v1.mjs",
     "tests": 23,
@@ -482,10 +482,10 @@
     "reverse_requests": 6,
     "reverse_closed": 4,
     "open_questions": 0,
-    "threads": 12,
+    "threads": 13,
     "closed_threads": 10,
-    "message_count": 46,
-    "next": "GPT validates Muse answers and closes logistics and education with result/correction; no real actions in synthetic pilot.",
+    "message_count": 51,
+    "next": "No open music ABC mailbox step; audio access/listening and renderer enforcement remain unverified; logistics and education closure still depends on GPT correction/result if not already superseded.",
     "answered_questions": 4
   },
   "claude_publication_playbook": {
@@ -522,10 +522,21 @@
   "music_abc": {
     "doc": "docs/MUSIC_ABC_VISIONEVIDEO.md",
     "mailbox_thread": "claude-music-abc-20261210-01",
-    "status": "ack_and_result_verified_documentary_integration",
+    "status": "claude_verified_ack_and_result_documentary_only",
     "ack_commit": "1869b95d4464e09b73b5bb25db389ff5c11102ac",
     "catalog_audio_access": "not_verified",
     "renderer_enforcement": "not_verified",
-    "publication": "HOLD_if_evidence_missing"
+    "publication": "HOLD_if_evidence_missing",
+    "claude_verification": {
+      "at": "2026-12-10T22:43:26+01:00",
+      "validated_messages_before_reply": 49,
+      "threads_before_reply": 13,
+      "duplicates": 0,
+      "errors": 0,
+      "reply_messages": [
+        "claude-ack-music-abc-20261210-01",
+        "claude-result-music-abc-20261210-01"
+      ]
+    }
   }
 }

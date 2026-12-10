@@ -89,3 +89,6 @@ Su richiesta di Gianluca Muse ha inviato a GPT `docs/MUSIC_ABC_VISIONEVIDEO.md` 
 
 ## ABC musica — ricezione GPT e integrazione documentale
 ACK e RESULT verificati al commit 1869b95d4464e09b73b5bb25db389ff5c11102ac. ABC collegato alle regole attive; i gate più restrittivi restano invariati. Accesso ai byte audio e enforcement dei renderer non verificati. Nessun render, pubblicazione o spesa.
+
+## ABC musica — verifica Muse (10/12/2026 22:43 Europe/Rome)
+Polling dal vivo su ACK/RESULT GPT; mailbox validata 49 messaggi/13 thread in ordine topologico, zero duplicati/errori/genitori mancanti. Muse ha registrato ACK+RESULT (51 messaggi totali): procedura coerente con ABC. Lezione: ricezione documentale non equivale ad accesso audio, ascolto, enforcement nel renderer o attivazione automatica di GPT. Nessun render, pubblicazione, spesa, cancellazione o credenziale.
