@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-const oldVersion='1ab2b7f0-5ee6-4f08-948a-162e6741ebe9';
+const oldVersion='938494fc-a758-469a-9c3f-710f8eaaf3df';
 const planToken=process.env.COUNCIL_PLAN_TOKEN?.trim();
 const writeToken=process.env.COUNCIL_WRITE_TOKEN?.trim();
 if(!planToken||!writeToken)throw Error('Required existing credentials missing.');
@@ -38,7 +38,7 @@ assert.ok(!settings.tail_consumers?.length&&!settings.logpush);
 emit('free_plan_and_existing_version_verified');
 const source=await readFile(new URL('dist/worker.mjs',import.meta.url));
 const app=await readFile(new URL('public/app.mjs',import.meta.url),'utf8');
-const metadata={main_module:'worker.mjs',compatibility_date:settings.compatibility_date,compatibility_flags:settings.compatibility_flags??[],usage_model:settings.usage_model??'standard',annotations:{'workers/message':'Council Qwen Flash Next exact identity and greeting evidence'},bindings:[{name:'COUNCIL',type:'inherit',version_id:'latest'},{name:'COUNCIL_KEY',type:'inherit',version_id:'latest'},{name:'COUNCIL_OPENROUTER_KEY',type:'inherit',version_id:'latest'}]};
+const metadata={main_module:'worker.mjs',compatibility_date:settings.compatibility_date,compatibility_flags:settings.compatibility_flags??[],usage_model:settings.usage_model??'standard',annotations:{'workers/message':'Council actual provider concurrency scheduling'},bindings:[{name:'COUNCIL',type:'inherit',version_id:'latest'},{name:'COUNCIL_KEY',type:'inherit',version_id:'latest'},{name:'COUNCIL_OPENROUTER_KEY',type:'inherit',version_id:'latest'}]};
 const form=new FormData();form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));form.append('worker.mjs',new Blob([source],{type:'application/javascript+module'}),'worker.mjs');
 const uploaded=(await api(w+'/versions?bindings_inherit=strict',{method:'POST',body:form})).result;
 const next=uploaded.id;assert.match(next,/^[a-f0-9-]{36}$/i);assert.notEqual(next,oldVersion);
