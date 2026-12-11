@@ -1,0 +1,81 @@
+name: Council frontier public playground
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-frontier-playground.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Choose one explicitly free flagship and test ordinary public chat
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re,json
+          result={"site":"UplinkSwitch","submitted":False}
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit exceeded|insufficient credits|payment required",re.I)
+          targets=["Claude Fable 5.2","GPT-6.2 Astra","Gemini 4 Neon","Claude Opus 5.5","GPT-6.2 Sol","MiniMax M4","Kimi K3.1 Pro","Qwen4 Max","GLM 5.4","Grok 4.7","DeepSeek V4 Pro 0813"]
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              res=page.goto("https://uplinkswitch.ai/playground",wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(2000)
+              result["http"]=res.status if res else None
+              body=page.locator("body").inner_text(timeout=5000)
+              if result["http"]!=200 or block.search(body):
+                result["status"]="hold_access"
+              else:
+                selector=page.get_by_role("button",name=re.compile(r"GPT-6\.1 Sol",re.I))
+                if selector.count()==1:selector.first.click(timeout=5000)
+                page.wait_for_timeout(900)
+                controls=page.locator("button:visible,[role=option]:visible,[role=menuitem]:visible").evaluate_all("(els)=>els.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,240)).filter(Boolean)")
+                result["flagshipControls"]=[x for x in controls if any(t.lower() in x.lower() for t in targets)][:30]
+                chosen=None
+                for target in targets:
+                  for role in ["option","button","menuitem"]:
+                    candidates=page.get_by_role(role,name=re.compile(re.escape(target),re.I))
+                    for c in candidates.all():
+                      if not c.is_visible() or not c.is_enabled():continue
+                      label=c.inner_text(timeout=2000)
+                      if not re.search(r"free turns|free trial|free chat",label,re.I):continue
+                      c.click(timeout=4000)
+                      chosen=target
+                      break
+                    if chosen:break
+                  if chosen:break
+                result["chosen"]=chosen
+                if not chosen:result["status"]="hold_no_explicit_free_flagship_control"
+                else:
+                  page.wait_for_timeout(500)
+                  fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                  result["inputCount"]=fields.count()
+                  expected=re.compile(r"(?<![0-9])2[,. ]?489(?![0-9])")
+                  current=page.locator("body").inner_text(timeout=5000)
+                  if fields.count()!=1 or block.search(current) or expected.search(current):
+                    result["status"]="hold_input_or_baseline"
+                  else:
+                    field=fields.first
+                    field.fill("Compute 59 multiplied by 43, then subtract 48. Reply with just the integer.",timeout=5000)
+                    send=page.get_by_role("button",name="Send",exact=True)
+                    if send.count()==1 and send.first.is_enabled():
+                      send.first.click(timeout=5000)
+                      result["submitted"]=True
+                      for i in range(20):
+                        page.wait_for_timeout(2000)
+                        current=page.locator("body").inner_text(timeout=5000)
+                        if block.search(current) or re.search("sign in to continue",current,re.I):
+                          result["status"]="hold_limit_or_auth";break
+                        if expected.search(current):
+                          result["status"]="candidate_answer";result["answer"]="2489";break
+                      else:result["status"]="no_verified_answer"
+                    else:result["status"]="hold_send"
+                    result["identity"]="UI declaration only"
+              b.close()
+          except Exception as e:result["status"]="hold_browser_error";result["error"]=type(e).__name__
+          print("FRONTIER "+json.dumps(result,ensure_ascii=True),flush=True)
+          PY
