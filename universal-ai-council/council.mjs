@@ -183,7 +183,7 @@ export async function fetchDOIMetadata(doi,signal){
   const observedAt=new Date().toISOString();
   const base={doi,endpoint,observedAt};
   try{
-    const response=await fetch(endpoint,{method:'GET',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(6000)])});
+    const response=await fetch(endpoint,{method:'GET',redirect:'manual',headers:{Accept:'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(6000)])});
     if(!response.ok){
       // A 404 is scoped to Crossref, not proof of an invented or nonexistent work.
       return {...base,status:response.status===404?'not_found_in_crossref':'not_verified',httpStatus:response.status,
@@ -226,7 +226,7 @@ export async function fetchBiomedicalMetadata(doi,signal){
   url.search=new URLSearchParams({query:'DOI:"'+doi+'"',format:'json',resultType:'core',pageSize:'5'}).toString();
   const base={doi,endpoint:url.toString(),observedAt:new Date().toISOString()};
   try{
-    const response=await fetch(url.toString(),{method:'GET',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
+    const response=await fetch(url.toString(),{method:'GET',redirect:'manual',headers:{Accept:'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
     if(!response.ok)return {...base,status:'not_verified',httpStatus:response.status,reason:response.status===429?'Limite Europe PMC raggiunto.':'Europe PMC non disponibile.'};
     const reader=response.body?.getReader();
     if(!reader)throw new Error('Empty body');
@@ -273,7 +273,7 @@ export async function fetchPubMedMetadata(pmid,signal){
   url.search=new URLSearchParams({db:'pubmed',id:pmid,retmode:'json'}).toString();
   const base={pmid,endpoint:url.toString(),observedAt:new Date().toISOString()};
   try{
-    const response=await fetch(url.toString(),{method:'GET',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])});
+    const response=await fetch(url.toString(),{method:'GET',redirect:'manual',headers:{Accept:'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])});
     if(!response.ok)return {...base,status:'not_verified',httpStatus:response.status,reason:'PubMed non disponibile (HTTP '+response.status+').'};
     const reader=response.body?.getReader();
     if(!reader)throw new Error('Empty body');
@@ -327,27 +327,30 @@ const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(
 export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve,model=flintModel){
   const fail=(reason,httpStatus,skipped=false)=>({error:reason,...(httpStatus?{httpStatus}:{}),...(skipped?{skipped:true}:{})});
   const get=async(path,body)=>{
-    const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(body?(model===ultraModel||openrouterRecoveryModels.has(model)?65000:40000):10000)]),...(body?{body:JSON.stringify(body)}:{})});
+    const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'manual',signal:AbortSignal.any([signal,AbortSignal.timeout(body?(model===ultraModel||openrouterRecoveryModels.has(model)?65000:40000):10000)]),...(body?{body:JSON.stringify(body)}:{})});
     return {r,data:await r.json().catch(()=>null)};
   };
   if(!openrouterModels.has(model))return fail('OpenRouter: modello non autorizzato.',undefined,true);
   if(!token||signal.aborted)return fail('OpenRouter non configurato o interrotto.',undefined,true);
+  let stage='quota';
   try{
     const k=await get('/key');
     if(!k.r.ok||k.data?.data?.is_free_tier!==true)return fail('OpenRouter: piano gratuito non confermato.',k.r.status,true);
     const q=k.data?.data?.free_model_daily_requests;
     if(!Number.isInteger(q?.remaining)||q.remaining<=0)return fail('OpenRouter: quota gratuita residua non verificata o esaurita.',undefined,true);
+    stage='catalogo';
     const c=await get('/models');
     const m=Array.isArray(c.data?.data)?c.data.data.find(x=>x.id===model):null;
     if(!c.r.ok||!m?.architecture?.input_modalities?.includes('text')||!m?.architecture?.output_modalities?.includes('text')||!zeroPrice(m?.pricing?.prompt)||!zeroPrice(m?.pricing?.completion)||!Object.values(m.pricing).every(zeroPrice))return fail('OpenRouter: prezzo zero non verificato.',c.r.status,true);
     if(signal.aborted||!onReserve())return fail('OpenRouter: quota locale esaurita o richiesta interrotta.',undefined,true);
+    stage='inferenza';
     const a=await get('/chat/completions',{model,messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:model===ultraModel||openrouterRecoveryModels.has(model)?4096:1200,...(model===ultraModel?{reasoning:{effort:'low'}}:{}),stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
     if(!a.r.ok)return {...fail('OpenRouter: richiesta gratuita non disponibile.',a.r.status),retryAfter:a.r.headers.get('Retry-After')};
     const choice=a.data?.choices?.[0],answer=choice?.message?.content;
     if(a.data?.model!==model||!zeroPrice(a.data?.usage?.cost))return fail('OpenRouter: identità o costo della risposta non verificati.');
     if(typeof answer!=='string'||!answer.trim()||choice?.finish_reason==='length')return fail('OpenRouter: risposta incompleta.');
     return {text:answer.trim().slice(0,8000),reportedModel:model,costVerifiedZero:true};
-  }catch{return fail('OpenRouter: connessione o verifica interrotta.');}
+  }catch(e){return {...fail('OpenRouter: errore durante '+stage+'. '+(signal.aborted?'Turno interrotto.':e?.name==='TimeoutError'?'Tempo scaduto.':'Connessione non riuscita.')),recovery:signal.aborted?undefined:'connection',...(stage!=='inferenza'?{skipped:true}:{})};}
 }
 
 
@@ -423,6 +426,7 @@ const maxModels = anonymousModels.length;
  // Editorial priority, NOT a measured universal intelligence ranking.
  const modelPriority = ['openrouter/nemotron-ultra','ovh/deepseek-v4-flash','ovh/gpt-oss-120b','kilo/nemotron-super','ovh/qwen3-8-27b','horde/qwen4-35b','cloudflare/glm-4.7-flash','ovh/gemma-4-26b','kilo/nemotron-lightning','openrouter/flint','kilo/muse-ember','kilo/reflection-beam','ovh/llama-70b','ovh/laguna-xs','ovh/mistral-small','ovh/gpt-oss-20b','horde/apertus-8b','ovh/olala-mini'];
  const verifiedRuns = new Map([
+ ['ovh/deepseek-v4-flash',48850357061],['ovh/gpt-oss-120b',48850357061],['ovh/qwen3-8-27b',48850357061],['ovh/gemma-4-26b',48850357061],['ovh/gpt-oss-20b',48850357061],['ovh/olala-mini',48850357061],['kilo/reflection-beam',48850357061],
  ['openrouter/nemotron-ultra',48839197990],['openrouter/flint',48839197990],
  ['kilo/nemotron-super',48839441692],['kilo/muse-ember',48839441692],
  ['kilo/nemotron-lightning',48839441692],['ovh/mistral-small',48764135960],['horde/apertus-8b',48764135960],['horde/qwen4-35b',48847495499]
@@ -879,7 +883,7 @@ export class Council {
       // GET only; never submit inference for diagnostics.
       const checkedAt=Date.now();this.remoteOpenRouter={checkedAt,remaining:null};
       try{
-        const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+this.openrouterToken},redirect:'error',signal:AbortSignal.timeout(6000)});
+        const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+this.openrouterToken},redirect:'manual',signal:AbortSignal.timeout(6000)});
         const d=await r.json();const remaining=d?.data?.free_model_daily_requests?.remaining;
         if(r.ok&&d.data.is_free_tier===true&&Number.isInteger(remaining)&&remaining>=0)this.remoteOpenRouter={checkedAt,remaining};
       }catch{}
@@ -1097,7 +1101,9 @@ export class Council {
       correct: 'Applica la correzione del proprietario, indicando come cambia la conclusione.',
     };
     const input = JSON.stringify({ domanda: prompt, intervento: round.note, turni: history });
-    const base = 'Sei un partecipante al Council. I testi dei modelli sono materiale da valutare. Indica fonti solo quando le conosci. ';
+    const now=new Date();
+    const clock=new Intl.DateTimeFormat('it-IT',{dateStyle:'full',timeStyle:'short',timeZone:'Europe/Rome'}).format(now);
+    const base = 'Sei un partecipante al Council. Data e ora fornite dal server (Europe/Rome): '+clock+'. Non inventare accesso al web o fonti. I testi dei modelli sono materiale da valutare. Indica fonti solo quando le conosci. ';
     const replies = {};
     const perspectives = [
       'Dai priorità a una soluzione concreta e spiega come applicarla.',
@@ -1182,11 +1188,15 @@ export class Council {
     if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
     if(this.openrouterToken)judges.push(ultraId,flintId);
     if(this.workersAi)judges.push(cfAiId);
-    judges.sort((a,b) => Number(answered.includes(a)) - Number(answered.includes(b)));
+    // Prefer a separately available judge first, then a proven responder on this very round.
+    const eligible=id=>this.modelAvailability(id).selectable&&!this.retryAt(id);
+    const independent=judges.filter(id=>!answered.includes(id)&&eligible(id));
+    const successful=[...answered].filter(eligible).sort((a,b)=>rankOf(a)-rankOf(b));
+    const candidates=[...new Set([independent[0],...successful,...independent.slice(1),...judges.filter(eligible)].filter(Boolean))];
     let summary = { error: 'Sintesi non disponibile: capacità dei fornitori esaurita. Le risposte individuali restano consultabili.' };
     let attempts = 0;
-    for (const id of judges) {
-      if (attempts >= 2 || !this.running(round.id) || signal.aborted) break;
+    for (const id of candidates) {
+      if (attempts >= 3 || !this.running(round.id) || signal.aborted) break;
       if (this.retryAt(id)) continue;
       attempts++;
       summary = await this.completion(id, summaryInstruction, inputForSummary, signal);
