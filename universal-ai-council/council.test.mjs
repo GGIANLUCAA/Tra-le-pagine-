@@ -168,7 +168,10 @@ test('la vecchia pausa OVH si estende alle nuove rotte senza consumare quota', a
 if (process.env.COUNCIL_TEST_FOCUSED === '1') {
   test('IA anonime reali: tre famiglie curate, sintesi e storico', { timeout: 170000 }, async () => {
     const h = harness();
-    const selected = ['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b'];
+    // Reproduce the observed monthly OVH pause without making a network request there.
+    h.db.prepare('INSERT INTO model_pauses VALUES (?,?)').run('ovh/mistral-small',Date.parse('2027-01-01T00:00:00Z'));
+    h.restart();
+    const selected = ['horde/qwen4-35b','horde/apertus-8b','kilo/reflection-beam'];
     const start = await h.request('/api/discussions', {
       prompt:'Una roulotte costa 4800 euro. Trasporto 350 euro. Riparazioni 250 euro. Se la rivendo a 6800 euro, quanto margine lordo resta? Mostra il calcolo e segnala eventuali costi esclusi.',
       models:selected,
