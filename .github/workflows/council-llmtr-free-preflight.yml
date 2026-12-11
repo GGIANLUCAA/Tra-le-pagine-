@@ -1,0 +1,47 @@
+name: Council LLMTR free frontier preflight
+on:
+  push:
+    branches: ['council/llmtr-free-preflight-20261211']
+    paths: ['.github/workflows/council-llmtr-free-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public and optionally authorized model metadata only
+        env:
+          LLMTR_KEY: ${{ secrets.COUNCIL_LLMTR_KEY || secrets.LLMTR_API_KEY || secrets.LLMTR_KEY || secrets.LLMTR }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kw): return None
+          op=urllib.request.build_opener(NoRedirect())
+          key=os.environ.get("LLMTR_KEY","").strip()
+          def emit(**kw): print("LLMTR_PREFLIGHT "+json.dumps(kw,ensure_ascii=True),flush=True)
+          def fetch(auth):
+              req=urllib.request.Request("https://llmtr.com/v1/models",headers={"Accept":"application/json","User-Agent":"Council research/1.0",**({"Authorization":"Bearer "+key} if auth else {})})
+              try:
+                  with op.open(req,timeout=20) as r:
+                      d=json.load(r)
+                      return r.status,d
+              except urllib.error.HTTPError as e: return e.code,{}
+              except Exception: return 0,{}
+          for auth in ([False,True] if key else [False]):
+              status,d=fetch(auth)
+              rows=d.get("data",[]) if isinstance(d,dict) else []
+              models=[m for m in rows if isinstance(m,dict) and isinstance(m.get("id"),str)]
+              chosen=[]
+              for m in models:
+                  mid=m["id"].lower()
+                  if ("free" in mid or m.get("is_free") is True) and any(t in mid for t in ["kimi","deepseek","glm","minimax","qwen","gemma","nemotron","grok"]):
+                      price=m.get("pricing")
+                      price_keys=sorted(price.keys()) if isinstance(price,dict) else []
+                      # Only numeric or short numeric-string fields; never echo arbitrary provider values.
+                      zero_prices=bool(price_keys) and all(isinstance(v,(int,float,str)) and str(v) in ("0","0.0","0.00","0.000000") for v in price.values())
+                      chosen.append({"id":m["id"][:160],"pricing_fields":price_keys,"all_reported_prices_zero":zero_prices,"is_free":m.get("is_free") is True})
+              emit(stage="catalog",authenticated=auth,http=status,count=len(models),candidates=chosen[:35],kimi_exact=any(m["id"]=="moonshot/kimi-k3.1-pro-free" for m in models))
+          emit(stage="decision",existing_key_configured=bool(key),inference_calls=0,billing_operations=0,note="Catalog metadata only. Promotion requires account entitlement, exact zero-price gate and real inference.")
+          PY
