@@ -44,6 +44,14 @@
         <form id="start" class="panel composer">
           <label for="prompt">La tua domanda</label>
           <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Che cosa vuoi confrontare o approfondire?"></textarea>
+          <details class="panel">
+            <summary>Verifiche indipendenti (facoltative)</summary>
+            <p class="muted">Aggiungi alla domanda una riga di questo tipo, sostituendo i dati con i tuoi:</p>
+            <p><code>Calcolo verificabile: 6800-(4800+350+250)</code></p>
+            <p><code>Statistica verificabile: 18;2;11;7;9</code></p>
+            <p><code>Logica verificabile: A -&gt; B; A; ? B</code></p>
+            <p class="muted">I controlli non consumano richieste AI. Verificano soltanto i numeri o le formule che hai indicato, non l'intera risposta. Per i decimali usa punto o virgola, senza separatori delle migliaia.</p>
+          </details>
           <button id="start-button" class="primary" disabled>Avvia confronto <span class="launch-icon" aria-hidden="true"></span></button>
           <p id="setup-help" role="status" hidden></p>
           <details id="model-settings">
