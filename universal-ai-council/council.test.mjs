@@ -416,3 +416,20 @@ test('storico precedente senza prove resta leggibile',async()=>{
   assert.equal(r.evidence,null);
   assert.equal(r.id,rid);
 });
+
+
+test('registro qualità storico: fonte, campione limitato, nessuna classifica implicita',async()=>{
+  const h=harness();
+  const denied=await h.request('/api/quality',undefined,{headers:{}});
+  assert.equal(denied.status,401);
+  const response=await h.request('/api/quality');
+  assert.equal(response.status,200);
+  const report=await response.json();
+  assert.equal(report.scope,'historical_single_benchmark');
+  assert.equal(report.review,'incomplete');
+  assert.equal(report.judge,null);
+  assert.deepEqual(report.rows.map(r=>r.correct),[5,2,0]);
+  assert.ok(report.rows.every(r=>r.total===5&&r.source.endsWith('/48774349040')));
+  assert.equal(report.rows[2].format,'invalid_json');
+  assert.ok(report.rows.every(r=>typeof r.active==='boolean'));
+});
