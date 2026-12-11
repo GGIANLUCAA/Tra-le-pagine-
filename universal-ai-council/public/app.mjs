@@ -65,38 +65,54 @@ async function updateSettings() {
   buttons();
 }
 
+let catalog = [];
+function modelAccess(model) {
+  return ['anonymous','api_key'].includes(model.accessMode) ? model.accessMode : null;
+}
+function renderCatalog(previous = [], useDefaults = false) {
+  const mode = byId('access-mode').value;
+  const query = byId('model-search').value.trim().toLocaleLowerCase('it');
+  const inMode = catalog.filter(model => modelAccess(model) && (mode === 'all' || modelAccess(model) === mode));
+  const ready = inMode.filter(model => !model.retryAt && model.available !== false);
+  const preferred = ready.filter(model => !model.experimental);
+  recommended = (preferred.length >= 2 ? preferred : ready).slice(0, 3).map(model => model.id);
+  const available = new Set(ready.map(model => model.id));
+  const chosen = new Set(useDefaults ? recommended : previous.filter(id => available.has(id)));
+  const choices = inMode.map(model => {
+    const {id, name, retryAt} = model;
+    const row = create('label');
+    row.hidden = ![id,name,model.provider].filter(Boolean).join(' ').toLocaleLowerCase('it').includes(query);
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.value = id;
+    check.disabled = Boolean(retryAt) || model.available === false;
+    check.checked = !check.disabled && chosen.has(id);
+    const label = create('span', name);
+    label.append(create('small', modelAccess(model) === 'anonymous' ? 'Senza API personali' : 'API personale gratuita', 'model-note'));
+    if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
+    if (model.available === false) label.append(create('small', 'Non disponibile', 'model-note'));
+    if (model.experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
+    row.append(check, label);
+    return row;
+  });
+  byId('models').replaceChildren(...choices);
+  const visible = choices.filter(row => !row.hidden).length;
+  byId('catalog-note').textContent = !inMode.length
+    ? (mode === 'api_key' ? 'Nessuna API gratuita collaudata e attiva. Le API personali non sono obbligatorie.' : 'Nessun modello disponibile in questo catalogo.')
+    : visible + ' di ' + inMode.length + ' modelli visibili. La ricerca conserva le selezioni; Seleziona tutti sceglie solo i risultati visibili.';
+  state.modelsLoaded = inMode.length > 0;
+  if (ready.length < 2) byId('model-settings').open = true;
+  buttons();
+}
 async function loadModels() {
   byId('reload').disabled = true;
   try {
     await updateSettings();
-    const previous = new Set(selected());
+    const previous = selected();
     const { models } = await api('models');
-    const ready = models.filter(model => !model.retryAt);
-    const available = new Set(ready.map(model => model.id));
-    const preferred = ready.filter(model => !model.experimental);
-    recommended = preferred.slice(0, 3).map(model => model.id);
+    catalog = models;
     for (const { id, name } of models) modelNames.set(id, name);
-    const kept = [...previous].filter(id => available.has(id));
-    const selectedIds = new Set(kept.length >= 2 ? kept : recommended);
-    const choices = models.map(({ id, name, retryAt }) => {
-      const row = create('label');
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.value = id;
-      check.disabled = Boolean(retryAt);
-      check.checked = !check.disabled && selectedIds.has(id);
-      const label = create('span', name);
-      if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
-      if (models.find(model => model.id === id)?.experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
-      row.append(check, label);
-      return row;
-    });
-    byId('models').replaceChildren(...choices);
-    state.modelsLoaded = choices.length > 0;
-    if (ready.length < 2) {
-      byId('model-settings').open = true;
-      status('Servono almeno due modelli gratuiti disponibili. Tocca Aggiorna modelli per riprovare.');
-    }
+    renderCatalog(previous, !previous.length);
   } catch (error) {
     byId('model-settings').open = true;
     throw error;
@@ -421,12 +437,14 @@ byId('start').addEventListener('submit', event => {
 });
 function selectModels(ids) {
   for (const input of byId('models').querySelectorAll('input')) {
-    input.checked = !input.disabled && (!ids || ids.includes(input.value));
+    input.checked = !input.disabled && (ids ? ids.includes(input.value) : !input.closest('label').hidden);
   }
   status('');
   buttons();
 }
 
+byId('access-mode').addEventListener('change', () => { byId('model-search').value = ''; status(''); renderCatalog([], true); });
+byId('model-search').addEventListener('input', () => renderCatalog(selected()));
 byId('select-all').addEventListener('click', () => selectModels());
 byId('select-defaults').addEventListener('click', () => selectModels(recommended));
 byId('models').addEventListener('change', () => { status(''); buttons(); });
