@@ -2,6 +2,8 @@ const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosnif
 export const json = (body, status = 200, extra = {}) => Response.json(body, { status, headers: { ...headers, ...extra } });
 export const failure = (error, status) => json({ error }, status);
 const concurrentModels = 5;
+const maxPerProvider = 2;
+const recoveryConcurrency = 3;
 const dailyCalls = 45;
 const minimumRoundCalls = 3;
 const maxRounds = 12;
@@ -31,6 +33,24 @@ const modelsById = new Map([
 ]);
 const anonymousModels = [...modelsById].map(([id, { name, experimental = false }]) => ({ id, name, experimental }));
 const maxModels = anonymousModels.length;
+function takeBatch(pending, limit, perProvider) {
+  const count = new Map();
+  const batch = [];
+  for (let i = 0; i < pending.length && batch.length < limit;) {
+    const model = pending[i];
+    const endpoint = modelsById.get(model).endpoint;
+    const used = count.get(endpoint) ?? 0;
+    if (used >= perProvider) {
+      i++;
+      continue;
+    }
+    count.set(endpoint, used + 1);
+    batch.push(model);
+    pending.splice(i, 1);
+  }
+  return batch;
+}
+
 const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
 const minKey = key => typeof key === 'string' && key.length >= 24;
 const hex = data => Array.from(new Uint8Array(data), n => n.toString(16).padStart(2, '0')).join('');
@@ -234,10 +254,11 @@ export class Council {
     const { status, headers } = response;
     const rateLimited = status === 429 || (status === 402 && model === 'pollinations/classic');
     const retryAfter = headers.get('Retry-After');
-    if (!rateLimited && status !== 503 && !retryAfter) return { error: providerMessage(status) };
+    const recovery = rateLimited || status >= 500 ? 'capacity' : null;
+    if (!rateLimited && status !== 503 && !retryAfter) return { error: providerMessage(status), ...(recovery ? { recovery } : {}) };
     const retryAt = retryTime(retryAfter, model === 'pollinations/classic' ? 45000 : rateLimited ? 60000 : 20000);
     this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)', model, retryAt);
-    return { error: providerMessage(status), retryAt };
+    return { error: providerMessage(status), retryAt, ...(recovery ? { recovery } : {}) };
   }
 
   discussion(id) {
@@ -342,7 +363,7 @@ export class Council {
   }
 
   async alarm() {
-    await this.storage.setAlarm(Date.now() + Math.ceil(maxModels / concurrentModels) * 45000 + 100000);
+    await this.storage.setAlarm(Date.now() + 780000);
     const job = this.first("SELECT * FROM rounds WHERE status IN ('queued','running') LIMIT 1");
     if (!job) {
       await this.storage.deleteAlarm();
@@ -367,10 +388,10 @@ export class Council {
     }
   }
 
-  async completion(model, system, prompt, signal, reserveForSummary = 0) {
+  async completion(model, system, prompt, signal, reserveForSummary = 0, recovering = false) {
     if (signal.aborted) return { error: 'Interrotto.' };
     const retryAt = this.retryAt(model);
-    if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt };
+    if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity' };
     const accepted = this.storage.transactionSync(() => {
       const day = UTCday();
       if ((this.first('SELECT used FROM quota WHERE day=?', day)?.used || 0) >= dailyCalls - reserveForSummary) return false;
@@ -385,11 +406,12 @@ export class Council {
       const route = modelsById.get(model);
       const community = route.endpoint === horde;
       const isDemo = route.endpoint === huggingFace;
-      const options = { redirect: 'manual', signal: AbortSignal.any([signal, AbortSignal.timeout(route.endpoint === ovh ? 26000 : 42000)]) };
+      const timeout = route.endpoint === ovh ? 26000 : 42000;
+      const options = { redirect: 'manual', signal: AbortSignal.any([signal, AbortSignal.timeout(timeout + (recovering ? 8000 : 0))]) };
       const data = isDemo
         ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
         : {
-          model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : route.params ? 2200 : 1100, stream: false,
+          model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : route.params ? (recovering ? 3000 : 2200) : 1100, stream: false,
           messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
           ...route.params,
         };
@@ -407,7 +429,7 @@ export class Council {
         const result = await gradioResult(response, options, route.endpoint);
         if (result.response) return this.upstreamError(model, result.response);
         if (result.text?.trim()) return { text: result.text.trim().slice(0, 8000) };
-        return { error: result.error || 'Nessuna risposta testuale ricevuta.' };
+        return { error: result.error || 'Nessuna risposta testuale ricevuta.', recovery: 'empty' };
       }
       const payload = await response.json();
       const choice = payload.choices?.[0];
@@ -415,9 +437,11 @@ export class Council {
       const reportedModel = route.endpoint === pollinations && typeof payload.model === 'string' ? payload.model.slice(0, 100) : null;
       return typeof answer === 'string' && answer.trim()
         ? { text: answer.trim().slice(0, 8000), ...(reportedModel ? { reportedModel } : {}) }
-        : { error: choice?.finish_reason === 'length' ? 'Risposta non disponibile entro il limite di lunghezza.' : 'Nessuna risposta testuale ricevuta.' };
+        : choice?.finish_reason === 'length'
+          ? { error: 'Risposta non disponibile entro il limite di lunghezza.', recovery: 'length' }
+          : { error: 'Nessuna risposta testuale ricevuta.', recovery: 'empty' };
     } catch {
-      return { error: signal.aborted ? 'Interrotto.' : 'Connessione interrotta o tempo scaduto.' };
+      return signal.aborted ? { error: 'Interrotto.' } : { error: 'Connessione interrotta o tempo scaduto.', recovery: 'connection' };
     }
   }
 
@@ -445,17 +469,34 @@ export class Council {
       'Confronta benefici, limiti e conseguenze delle opzioni.',
       'Cerca una prospettiva complementare e indica quando cambia la risposta.',
     ];
-    const receive = async (model, index, backup = false) => {
+    const receive = async (model, index, backup = false, recovering = false) => {
       const system = base + instructions[round.action] + ' ' + perspectives[index % perspectives.length] +
         ' Inizia con una risposta concreta e concisa. Se la prospettiva non è adatta, rispondi direttamente senza forzare divergenze.';
-      const result = await this.completion(model, system, input, signal, 1);
+      const instruction = recovering ? system + ' Fornisci subito la risposta finale, in poche frasi.' : system;
+      const result = await this.completion(model, instruction, input, signal, 1, recovering);
       if (!this.running(round.id)) return;
-      replies[model] = backup ? { ...result, backup: true } : result;
+      replies[model] = {
+        ...result,
+        ...(backup ? { backup: true } : {}),
+        ...(recovering ? (result.text ? { recovered: true } : { retried: true }) : {}),
+      };
       this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'", JSON.stringify(replies), round.id);
     };
-    for (let start = 0; start < round.models.length && this.running(round.id); start += concurrentModels) {
-      const group = round.models.slice(start, start + concurrentModels);
-      await Promise.all(group.map((model, offset) => receive(model, start + offset)));
+    const pending = [...round.models];
+    const positions = new Map(round.models.map((model, index) => [model, index]));
+    while (pending.length && this.running(round.id)) {
+      const batch = takeBatch(pending, concurrentModels, maxPerProvider);
+      await Promise.all(batch.map(model => receive(model, positions.get(model))));
+    }
+    if (!this.running(round.id)) return;
+
+    const recoverable = round.models.filter(model => {
+      const result = replies[model];
+      return result?.error && result.recovery && !this.retryAt(model);
+    });
+    while (recoverable.length && this.running(round.id)) {
+      const batch = takeBatch(recoverable, recoveryConcurrency, 1);
+      await Promise.all(batch.map(model => receive(model, positions.get(model), false, true)));
     }
     if (!this.running(round.id)) return;
 

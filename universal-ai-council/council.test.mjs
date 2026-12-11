@@ -91,7 +91,7 @@ test('la quota locale blocca l’avvio prima di interrogare il fornitore', async
 });
 
 if (process.env.COUNCIL_TEST_LIVE === '1') {
-  test('IA anonime reali: tutto il catalogo e sintesi collettiva', { timeout: 275000 }, async () => {
+  test('IA anonime reali: tutto il catalogo e sintesi collettiva', { timeout: 650000 }, async () => {
     const h = harness();
     const catalog = await (await h.request('/api/models')).json();
     const selected = catalog.models.map(model => model.id);
@@ -114,7 +114,9 @@ if (process.env.COUNCIL_TEST_LIVE === '1') {
     const successes = tried.filter(model => replies[model]?.text);
     const failures = tried.filter(model => !replies[model]?.text).map(model => [model, replies[model]?.error || 'Senza risposta']);
     const backups = tried.filter(model => replies[model]?.backup);
-    console.log(JSON.stringify({ risposte: successes, riserve: backups, errori: failures, sintesi: Boolean(summary) }));
+    const recovered = tried.filter(model => replies[model]?.recovered);
+    const retried = tried.filter(model => replies[model]?.retried);
+    console.log(JSON.stringify({ risposte: successes, riserve: backups, recuperati: recovered, riprovati: retried, errori: failures, sintesi: Boolean(summary) }));
     assert.ok(successes.length >= 2, 'Servono almeno due risposte reali per la sintesi');
     assert.equal(new Set(successes.map(model => replies[model].text)).size, successes.length);
     assert.equal(status, 'complete', error || 'Sintesi collettiva completata');

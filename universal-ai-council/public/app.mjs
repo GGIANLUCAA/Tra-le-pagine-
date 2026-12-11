@@ -204,7 +204,8 @@ function render(value) {
       details.dataset.key = round.id + '/' + model;
       details.open = expanded.get(details.dataset.key) ?? false;
       const waiting = ['queued', 'running'].includes(round.status) ? 'In attesa' : 'Senza risposta';
-      const name = (modelNames.get(model) || model) + (reply?.backup ? ' · Riserva' : '');
+      const name = (modelNames.get(model) || model) + (reply?.backup ? ' · Riserva' : '') +
+        (reply?.recovered ? ' · Recuperato' : '');
       const answer = create('p', reply?.text || reply?.error || waiting, reply?.error ? 'answer failure' : 'answer');
       if (reply?.reportedModel) answer.prepend(create('span', 'Modello dichiarato: ' + reply.reportedModel, 'model-note'));
       if (reply?.retryAt) answer.append(create('span', retryLabel(reply.retryAt), 'model-note'));
