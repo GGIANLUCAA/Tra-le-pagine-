@@ -1,0 +1,51 @@
+name: Council independent anonymous Kilo routes
+on:
+  push:
+    branches: ['council/kilo-independent-routes-20261212']
+    paths: ['.github/workflows/council-kilo-independent-routes.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: council-live-provider-audit
+      cancel-in-progress: false
+    steps:
+      - name: Test newly discovered zero-priced anonymous routes once each
+        run: |
+          python - <<'PY'
+          import json,urllib.request,urllib.error,time
+          from decimal import Decimal
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k):return None
+          op=urllib.request.build_opener(NoRedirect())
+          base="https://ai-gateway.kilo.ai/api/v1"
+          def call(path,body=None):
+              req=urllib.request.Request(base+path,data=json.dumps(body).encode() if body else None,headers={"Content-Type":"application/json","User-Agent":"Council-free-research/1.0"})
+              try:
+                  with op.open(req,timeout=65 if body else 15) as r:return r.status,json.load(r),r.headers.get("Retry-After")
+              except urllib.error.HTTPError as e:return e.code,{},e.headers.get("Retry-After")
+              except Exception as e:return 0,{"error":type(e).__name__},None
+          def out(**kw):print("KILO_ROUTE "+json.dumps(kw,ensure_ascii=False),flush=True)
+          def zero(p):
+              try:return isinstance(p,dict) and "prompt" in p and "completion" in p and all(Decimal(str(v))==0 for v in p.values())
+              except Exception:return False
+          code,cat,retry=call("/models")
+          allowed=["nvidia/nemotron-3-ultra-550b-a55b:free","recursive/flint-v1.1:free","nvidia/nemotron-3.5-lightning:free","nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"]
+          entries={m["id"]:m for m in cat.get("data",[]) if isinstance(m,dict) and "id" in m}
+          eligible=[m for m in allowed if m in entries and zero(entries[m].get("pricing"))]
+          out(stage="catalog",http=code,eligible=eligible,retry=retry)
+          if code!=200:raise SystemExit
+          for m in eligible:
+              start=time.monotonic()
+              code,d,retry=call("/chat/completions",{"model":m,"messages":[{"role":"user","content":"Ciao, come stai? Rispondi con una breve frase in italiano."}],"max_tokens":1600,"stream":False})
+              c=(d.get("choices") or [{}])[0]
+              answer=c.get("message",{}).get("content") or ""
+              identity=d.get("model")==m
+              usage=d.get("usage") or {}
+              cost=usage.get("cost_microdollars",usage.get("cost"))
+              out(stage="inference",model=m,returned=d.get("model"),http=code,answer=answer[:500],identity=identity,cost=cost,finish=c.get("finish_reason"),latency_ms=round((time.monotonic()-start)*1000),retry=retry,status="candidate" if code==200 and identity and answer.strip() and c.get("finish_reason")=="stop" and (cost is None or cost==0) else "hold")
+              if code in (401,402,403,429):break
+          PY
