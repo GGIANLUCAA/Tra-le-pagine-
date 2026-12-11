@@ -1,0 +1,89 @@
+name: Council Elite red recovery
+on:
+  push:
+    branches: ['council/workers-ai-binding-20261211']
+    paths: ['.github/workflows/council-elite-red-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate format and exact reasoning independently
+        env:
+          OR_KEY: ${{ secrets.OPENRUTER3 }}
+          GOOGLE_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          const expected={margine:1400,mediana:9,logica:'A_falso',interessi:180};
+          const question='Rispondi con un unico oggetto JSON senza Markdown, chiavi margine, mediana, logica, interessi. A: 6800-4800-350-250. B: mediana di 18,2,11,7,9. C: se A implica B e B è falso, scrivi "A_falso" se segue necessariamente che A è falso, altrimenti "indeterminato". D: interesse semplice su 8000 euro al 3% annuo per 9 mesi, in euro. Le chiavi numeriche devono contenere numeri.';
+          function evaluate(raw){
+            if(typeof raw!=='string')return {format:'missing',score:null};
+            let text=raw.trim(),format='strict_json';
+            const fence=text.match(/^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i);
+            if(fence){text=fence[1];format='fenced_json';}
+            let obj;
+            try{obj=JSON.parse(text);}catch{return {format:'unparseable',score:null};}
+            if(!obj||typeof obj!=='object'||Array.isArray(obj))return {format:'invalid_shape',score:null};
+            return {format,score:Object.keys(expected).filter(k=>obj[k]===expected[k]).length,exactKeys:Object.keys(obj).sort().join(',')===Object.keys(expected).sort().join(',')};
+          }
+          assert.deepEqual(evaluate(JSON.stringify(expected)),{format:'strict_json',score:4,exactKeys:true});
+          assert.equal(evaluate('\x60\x60\x60json\n'+JSON.stringify(expected)+'\n\x60\x60\x60').score,4);
+          assert.equal(evaluate('unstructured answer').score,null);
+          assert.equal(evaluate(JSON.stringify({...expected,margine:0})).score,3);
+          assert.equal(evaluate(JSON.stringify({...expected,margine:'1400'})).score,3);
+          assert.equal(evaluate(JSON.stringify({...expected,extra:1})).exactKeys,false);
+          assert.equal(evaluate('null').score,null);
+          console.log('RECOVERY '+JSON.stringify({status:'offline_pass',assertions:7}));
+          const emit=x=>console.log('RECOVERY '+JSON.stringify(x));
+          const zero=v=>(typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)===0)||(typeof v==='number'&&v===0);
+          async function call(url,headers,body){
+            const r=await fetch(url,{headers:{...headers,'Content-Type':'application/json'},method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(body?55000:12000),...(body?{body:JSON.stringify(body)}:{})});
+            return {http:r.status,data:await r.json().catch(()=>null),retryAfter:r.headers.get('Retry-After'),reset:r.headers.get('X-RateLimit-Reset')};
+          }
+          async function nemotron(){
+            const provider='OpenRouter',model='nvidia/nemotron-3-ultra-550b-a55b:free';
+            const key=process.env.OR_KEY?.trim(),base='https://openrouter.ai/api/v1';
+            if(!key)return emit({provider,model,status:'missing_key'});
+            const headers={Authorization:'Bearer '+key};
+            const k=await call(base+'/key',headers);
+            const q=k.data?.data?.free_model_daily_requests;
+            const hasQuota=Number.isInteger(q?.remaining)&&q.remaining>0;
+            emit({provider,model,status:'quota_preflight',http:k.http,freeTier:k.data?.data?.is_free_tier===true,quotaKnown:Number.isInteger(q?.remaining),quotaAvailable:hasQuota});
+            if(k.http!==200||k.data?.data?.is_free_tier!==true||!hasQuota)return;
+            if(Date.now()-Date.parse('2026-12-11T15:36:49.887Z')<60000)return emit({provider,model,status:'hold_recent_429'});
+            const c=await call(base+'/models',headers);
+            const m=c.data?.data?.find(x=>x.id===model);
+            if(c.http!==200||!m?.architecture?.output_modalities?.includes('text')||!zero(m?.pricing?.prompt)||!zero(m?.pricing?.completion)||!Object.values(m.pricing).every(zero))return emit({provider,model,status:'hold_price'});
+            const start=Date.now();
+            const r=await call(base+'/chat/completions',headers,{model,messages:[{role:'user',content:question}],max_tokens:4096,stream:false,reasoning:{effort:'low'},provider:{max_price:{prompt:0,completion:0,request:0}}});
+            const choice=r.data?.choices?.[0],raw=choice?.message?.content;
+            const result=evaluate(raw),identity=r.data?.model===model,costZero=zero(r.data?.usage?.cost);
+            emit({provider,model,http:r.http,identity,costZero,latencyMs:Date.now()-start,finish:choice?.finish_reason??null,...result,finalAnswer:typeof raw==='string'?raw.slice(0,2000):null,retryAfter:r.retryAfter,reset:r.reset,status:r.http===200&&identity&&costZero&&choice?.finish_reason==='stop'&&result.score===4&&result.exactKeys?'pass_real':'hold'});
+          }
+          async function gemma(){
+            const provider='Google Gemini API',model='gemma-4-31b-it';
+            const key=process.env.GOOGLE_KEY?.trim(),base='https://generativelanguage.googleapis.com/v1beta/models/'+model;
+            if(!key)return emit({provider,model,status:'missing_key'});
+            const headers={'x-goog-api-key':key};
+            const c=await call(base,headers);
+            const available=c.http===200&&c.data?.name==='models/'+model&&c.data?.supportedGenerationMethods?.includes('generateContent');
+            emit({provider,model,status:'catalog_preflight',http:c.http,available});
+            // Only Gemma 4, whose official pricing lists free input/output and no paid tier.
+            // No tools, cached content, grounding, model substitutions, or other paid features.
+            if(!available)return;
+            const start=Date.now();
+            const r=await call(base+':generateContent',headers,{contents:[{role:'user',parts:[{text:question}]}],generationConfig:{maxOutputTokens:2048,temperature:0}});
+            const candidate=r.data?.candidates?.[0];
+            const raw=candidate?.content?.parts?.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('');
+            const result=evaluate(raw);
+            const version=r.data?.modelVersion??null;
+            emit({provider,model,http:r.http,version,finish:candidate?.finishReason??null,latencyMs:Date.now()-start,...result,finalAnswer:typeof raw==='string'?raw.slice(0,2000):null,status:r.http===200&&candidate?.finishReason==='STOP'&&result.score===4&&result.exactKeys?'pass_real_free_model':'hold'});
+          }
+          await Promise.all([nemotron().catch(()=>emit({provider:'OpenRouter',status:'hold_network_or_schema'})),gemma().catch(()=>emit({provider:'Google Gemini API',status:'hold_network_or_schema'}))]);
+          EOF
