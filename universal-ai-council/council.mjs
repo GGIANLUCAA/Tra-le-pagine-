@@ -418,6 +418,17 @@ const anonymousModels = curated.map(([id, family]) => {
   return { id, family, name: modelsById.get(id).name + (experimental ? ' · Sperimentale' : ''), experimental };
 });
 const maxModels = anonymousModels.length;
+ // Editorial priority, NOT a measured universal intelligence ranking.
+ const modelPriority = ['openrouter/nemotron-ultra','ovh/deepseek-v4-flash','ovh/gpt-oss-120b','kilo/nemotron-super','ovh/qwen3-8-27b','horde/qwen4-35b','cloudflare/glm-4.7-flash','ovh/gemma-4-26b','kilo/nemotron-lightning','openrouter/flint','kilo/muse-ember','kilo/reflection-beam','ovh/llama-70b','ovh/laguna-xs','ovh/mistral-small','ovh/gpt-oss-20b','horde/apertus-8b','ovh/olala-mini'];
+ const verifiedRuns = new Map([
+ ['openrouter/nemotron-ultra',48839197990],['openrouter/flint',48839197990],
+ ['kilo/nemotron-super',48839441692],['kilo/muse-ember',48839441692],
+ ['kilo/nemotron-lightning',48839441692],['ovh/mistral-small',48764135960],['horde/apertus-8b',48764135960]
+ ]);
+ const providerName = endpoint => ({[ovh]:'OVHcloud',[horde]:'AI Horde',[kilo]:'Kilo',[openrouter]:'OpenRouter',[cfAiEndpoint]:'Workers AI',[pollinations]:'Pollinations',[huggingFace]:'Hugging Face'})[endpoint]||'Sconosciuto';
+ const rankOf = id => modelPriority.includes(id)?modelPriority.indexOf(id)+1:modelPriority.length+1;
+ const errorCategory = result => result.text?'ok':result.httpStatus?'HTTP '+result.httpStatus:result.recovery==='length'?'Risposta troncata':result.recovery==='empty'?'Risposta vuota':result.recovery==='connection'?'Connessione / timeout':result.retryAt?'Fornitore in pausa':/quota|limite giornaliero/i.test(result.error||'')?'Quota / limite':/interrott/i.test(result.error||'')?'Interrotto':/prezzo|costo|identità|piano/i.test(result.error||'')?'Verifica gratuita / identità fallita':'Servizio non disponibile';
+
 function takeBatch(pending, limit, perProvider) {
   const count = new Map();
   const batch = [];
@@ -633,6 +644,8 @@ export class Council {
     this.sql.exec('CREATE TABLE IF NOT EXISTS workers_ai_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS openrouter_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_pauses (id TEXT PRIMARY KEY, retry_at INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS model_events (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, model TEXT NOT NULL, provider TEXT NOT NULL, outcome TEXT NOT NULL, category TEXT NOT NULL, latency INTEGER NOT NULL, retry_at INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS model_stats (model TEXT PRIMARY KEY, successes INTEGER NOT NULL, failures INTEGER NOT NULL, last_ok INTEGER, last_error INTEGER)');
     // Import long cooldowns from the previous per-model implementation.
     // The deployed version recorded OVH monthly limits on individual models.
     for (const row of this.sql.exec('SELECT id,retry_at FROM model_pauses WHERE retry_at>?', Date.now()+86400000).toArray()) {
@@ -673,7 +686,7 @@ export class Council {
     const rateLimited = status === 429 || (status === 402 && model === 'pollinations/classic');
     const retryAfter = headers.get('Retry-After');
     const recovery = rateLimited || status >= 500 ? 'capacity' : null;
-    if (!rateLimited && status !== 503 && !retryAfter) return { error: providerMessage(status), ...(recovery ? { recovery } : {}) };
+    if (!rateLimited && status !== 503 && !retryAfter) return { error: providerMessage(status), httpStatus:status, ...(recovery ? { recovery } : {}) };
     const retryAt = retryTime(retryAfter, model === 'pollinations/classic' ? 45000 : rateLimited ? 60000 : 20000);
     this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)', model, retryAt);
     if (status === 429) this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)', 'provider:' + modelsById.get(model).endpoint, retryAt);
@@ -700,6 +713,7 @@ export class Council {
         });
       }
       if (path === '/api/quality') return json(qualityReport());
+      if (path === '/api/control-center') return json(this.controlCenter());
       if (path === '/api/models') {
         return json({ models: this.catalog().map(item => ({ ...item, retryAt: this.retryAt(item.id) })) });
       }
@@ -818,6 +832,49 @@ export class Council {
   }
 
   async completionRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
+    const started=Date.now();
+    const result=await this.completionRouteRaw(model,system,prompt,signal,reserveForSummary,recovering,alternate);
+    try {
+      const provider=providerName(alternate||directOpenrouterIds.has(model)?openrouter:modelsById.get(model)?.endpoint);
+      const category=errorCategory(result), outcome=result.text?'ok':signal.aborted||category==='Interrotto'?'interrupted':'error';
+      this.storage.transactionSync(()=>{
+        this.sql.exec('INSERT INTO model_events(ts,model,provider,outcome,category,latency,retry_at) VALUES (?,?,?,?,?,?,?)',Date.now(),model,provider,outcome,category,Date.now()-started,result.retryAt??null);
+        if(outcome!=='interrupted')this.sql.exec('INSERT INTO model_stats VALUES (?,?,?,?,?) ON CONFLICT(model) DO UPDATE SET successes=successes+excluded.successes,failures=failures+excluded.failures,last_ok=coalesce(excluded.last_ok,last_ok),last_error=coalesce(excluded.last_error,last_error)',model,Number(outcome==='ok'),Number(outcome==='error'),outcome==='ok'?Date.now():null,outcome==='error'?Date.now():null);
+        this.sql.exec('DELETE FROM model_events WHERE id <= (SELECT coalesce(max(id),0)-500 FROM model_events)');
+      });
+    } catch { /* Diagnostics never interrupt a reply. */ }
+    return result;
+  }
+
+  controlCenter() {
+    const day=UTCday(), used=t=>this.first('SELECT used FROM '+t+' WHERE day=?',day)?.used||0;
+    const quotas={global:{used:used('quota'),limit:dailyCalls},OpenRouter:{used:used('openrouter_quota'),limit:45},'Workers AI':{used:used('workers_ai_quota'),limit:20}};
+    const stats=new Map(this.sql.exec('SELECT * FROM model_stats').toArray().map(x=>[x.model,x]));
+    // Earlier rounds are a separate historical sample, not added to new counters.
+    const historical=new Map();
+    for(const row of this.sql.exec('SELECT created,replies FROM rounds ORDER BY created DESC,rowid DESC LIMIT 200').toArray()){
+      for(const [id,r] of Object.entries(JSON.parse(row.replies))){
+        if(r?.text&&!historical.has(id))historical.set(id,row.created);
+      }
+    }
+    const active=new Map(this.catalog().map(m=>[m.id,m]));
+    const all=[...modelsById].map(([id,route])=>{
+      const item=active.get(id), provider=providerName(directOpenrouterIds.has(id)?openrouter:route.endpoint);
+      const providers=item?.providers??[provider], stat=stats.get(id), run=verifiedRuns.get(id);
+      const retryAt=item?this.retryAt(id):null;
+      const globalFull=quotas.global.used>=quotas.global.limit-1;
+      const providerFull=providers.every(p=>quotas[p]&&quotas[p].used>=quotas[p].limit);
+      const selectable=Boolean(item)&&!retryAt&&!globalFull&&!providerFull;
+      return {id,name:item?.name??route.name,providers,priority:rankOf(id),active:Boolean(item),selectable,retryAt,
+        reason:!item?'Non attivo / non configurato':retryAt?'Pausa fornitore':globalFull?'Quota Council insufficiente':providerFull?'Quota locale del fornitore esaurita':'Selezionabile (risposta non garantita)',
+        successes:stat?.successes??0,failures:stat?.failures??0,lastSuccess:stat?.last_ok??historical.get(id)??null,lastError:stat?.last_error??null,
+        everWorked:Boolean(stat?.successes||historical.has(id)||run),verifiedRun:run??null,
+        benchmark:qualityEvidence.find(x=>x.model===id)??null};
+    }).sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name));
+    return {models:all,quotas,events:this.sql.exec('SELECT * FROM model_events ORDER BY id DESC LIMIT 100').toArray(),scope:'Ultimi 100 eventi su 500 conservati; conteggi da questa versione, storico precedente: ultimi 200 turni; priorità editoriale, non benchmark globale.',reset:'00:00 UTC'};
+  }
+
+  async completionRouteRaw(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
     if (signal.aborted) return { error: 'Interrotto.' };
     const retryAt = alternate?this.openrouterRetryAt():this.primaryRetryAt(model);
     if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity' };
