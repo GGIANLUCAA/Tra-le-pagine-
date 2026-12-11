@@ -266,6 +266,13 @@ export class Council {
     this.sql.exec('CREATE INDEX IF NOT EXISTS rounds_status ON rounds (status)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_pauses (id TEXT PRIMARY KEY, retry_at INTEGER NOT NULL)');
+    // Import long cooldowns from the previous per-model implementation.
+    // The deployed version recorded OVH monthly limits on individual models.
+    for (const row of this.sql.exec('SELECT id,retry_at FROM model_pauses WHERE retry_at>?', Date.now()+86400000).toArray()) {
+      if (modelsById.get(row.id)?.endpoint === ovh) {
+        this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)', 'provider:' + ovh, row.retry_at);
+      }
+    }
   }
 
   first(query, ...values) {
@@ -357,6 +364,7 @@ export class Council {
         new Set(models).size !== models.length || models.some(model => !freeModel(model))) {
       return failure('Seleziona almeno due modelli gratuiti distinti del catalogo.', 400);
     }
+    if (models.filter(model => !this.retryAt(model)).length < 2) return failure('Meno di due modelli selezionati sono disponibili: aggiorna la selezione. I fornitori in pausa non vengono interrogati.', 409);
     const active = this.first("SELECT id, discussion FROM rounds WHERE status IN ('queued', 'running') LIMIT 1");
     if (active && (active.discussion !== id || action !== 'correct')) {
       return failure('È già in corso una discussione. Puoi correggerla o interromperla.', 409);
