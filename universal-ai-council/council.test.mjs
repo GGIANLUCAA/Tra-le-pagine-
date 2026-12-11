@@ -1165,3 +1165,25 @@ test('Qwen Flash Next: exact identity, stop, anonymous mode and shared provider 
  h.db.prepare('INSERT INTO model_pauses VALUES (?,?)').run('provider:https://oai.aihorde.net/v1/chat/completions',Date.now()+60000);
  assert.ok((await h.completion('horde/qwen-38-flash','Test','Test',sig,0,false,'anonymous')).skipped);assert.equal(calls,2);
 });
+
+test('keyed group schedules all five without self-inflicted provider concurrency errors',async t=>{
+ const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+ const ids=['recursive/flint-v1.1:free','nvidia/nemotron-3-ultra-550b-a55b:free','nvidia/nemotron-3.5-super-vl:free','meta/muse-ember-1.1:free','nvidia/nemotron-3.5-lightning:free'];
+ let active=0,peak=0;const actual=[];
+ t.mock.method(globalThis,'fetch',async(u,o)=>{
+   assert.match(String(u),/openrouter\.ai/);
+   if(u.endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+   if(u.endsWith('/models'))return Response.json({data:ids.map(id=>({id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}))});
+   const model=JSON.parse(o.body).model;actual.push(model);active++;peak=Math.max(peak,active);
+   await new Promise(resolve=>setTimeout(resolve,10));active--;
+   return Response.json({model,usage:{cost:0},choices:[{message:{content:'Synthetic answer'},finish_reason:'stop'}]});
+ });
+ const {models}=await(await h.request('/api/models?access=api_key')).json();
+ const start=await h.request('/api/discussions',{prompt:'Test',accessMode:'api_key',models:models.map(m=>m.id)});
+ assert.equal(start.status,202);const {id}=await start.json();await h.alarm();
+ const round=(await(await h.request('/api/discussions/'+id)).json()).rounds[0];
+ assert.equal(round.status,'complete');assert.equal(Object.values(round.replies).filter(r=>r.text).length,5);
+ assert.equal(peak,2);assert.equal(actual.length,6);
+ assert.ok(Object.values(round.replies).every(r=>!r.retried&&!r.recovered));
+ assert.equal((await(await h.request('/api/settings')).json()).used,6);
+});
