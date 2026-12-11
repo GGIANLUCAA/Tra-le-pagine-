@@ -5,7 +5,7 @@ import worker, { Council } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
-const models = ['ovh/mistral-small', 'kilo/nemotron-lightning', 'horde/apertus-8b'];
+const models = process.env.COUNCIL_TEST_NEW === '1' ? ['ovh/gpt-oss-20b', 'ovh/qwen3-vl-30b', 'ovh/olala-mini'] : ['ovh/mistral-small', 'kilo/nemotron-lightning', 'horde/apertus-8b'];
 const base = 'https://council.example';
 
 function harness() {
