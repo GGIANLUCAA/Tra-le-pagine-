@@ -69,7 +69,7 @@ def main():
     if owner and owner!=PAGE_ID: fail("VIDEO_NOT_ON_PAGE")
     hay=(str(meta.get("title",""))+" "+str(meta.get("description",""))).lower()
     receipt["title_guard_tower_babel"]="tower of babel" in hay
-    if "magic circle" not in hay: fail("TITLE_GUARD_MISMATCH")
+    if "tower of babel" not in hay: fail("TITLE_GUARD_MISMATCH")
     status=meta.get("status",{}) or {}
     receipt["video_status"]=status.get("video_status")
     receipt["published_field"]=meta.get("published")
