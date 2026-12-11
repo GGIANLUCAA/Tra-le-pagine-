@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources, explicitPMID, fetchPubMedMetadata, openrouterFreeCompletion } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources, explicitPMID, fetchPubMedMetadata, openrouterFreeCompletion, workersAiFreeCompletion } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
@@ -827,4 +827,52 @@ test('OpenRouter: quota locale e pausa 429 persistono senza aggiramento',async t
   h.db.prepare('UPDATE openrouter_quota SET used=45').run();
   assert.match((await h.completion('openrouter/flint','Test','Test',sig)).error,/quota locale/);
   assert.equal(posts,1);
+});
+
+test('Workers AI: hidden unless explicit free-plan enablement and binding are both present',async()=>{
+  for(const env of [{},{COUNCIL_AI:{run(){throw Error('not called');}}},{COUNCIL_WORKERS_AI_ENABLED:'free-verified'},{COUNCIL_WORKERS_AI_ENABLED:'free-verified',COUNCIL_AI:{run(){throw Error('not called');}}}]){
+    const h=harness(env);
+    const enabled=Boolean(env.COUNCIL_WORKERS_AI_ENABLED&&env.COUNCIL_AI);
+    const {models}=await(await h.request('/api/models')).json();
+    assert.equal(models.some(m=>m.id==='cloudflare/glm-4.7-flash'),enabled);
+    const r=await h.request('/api/discussions',{prompt:'Test sintetico',models:['cloudflare/glm-4.7-flash','horde/apertus-8b']});
+    assert.equal(r.status,enabled?202:400);
+  }
+});
+test('Workers AI: allowlisted model, bounded output, no gateway or paid fallback',async()=>{
+  let calls=0;
+  const binding={async run(model,input){
+    calls++;
+    assert.equal(model,'@cf/zai-org/glm-4.7-flash');
+    assert.equal(input.max_tokens,512);
+    assert.equal(input.stream,false);
+    assert.equal(input.gateway,undefined);
+    return {choices:[{message:{content:'1400'},finish_reason:'stop'}]};
+  }};
+  const sig=new AbortController().signal;
+  assert.equal((await workersAiFreeCompletion(binding,'Test','Calcola',sig,()=>true)).text,'1400');
+  assert.ok((await workersAiFreeCompletion(binding,'Test','Calcola',sig,()=>false)).error);
+  assert.ok((await workersAiFreeCompletion(binding,'Test','a'.repeat(18001),sig,()=>true)).error);
+  assert.equal(calls,1);
+});
+test('Workers AI: rejects empty, truncated and mismatched responses',async()=>{
+  for(const output of [{response:''},{choices:[{message:{content:'partial'},finish_reason:'length'}]},{model:'other',response:'answer'}]){
+    const r=await workersAiFreeCompletion({run:async()=>output},'Test','Test',new AbortController().signal,()=>true);
+    assert.ok(r.error);
+    assert.equal(r.text,undefined);
+  }
+});
+test('Workers AI: binding error pauses provider, daily cap survives restart',async()=>{
+  let calls=0;
+  const h=harness({COUNCIL_WORKERS_AI_ENABLED:'free-verified',COUNCIL_AI:{run:async()=>{calls++;throw Error('synthetic quota');}}});
+  const sig=new AbortController().signal;
+  const r=await h.completion('cloudflare/glm-4.7-flash','Test','Test',sig);
+  assert.ok(r.retryAt>Date.now());
+  h.restart();
+  assert.equal((await h.completion('cloudflare/glm-4.7-flash','Test','Test',sig)).retryAt,r.retryAt);
+  assert.equal(calls,1);
+  h.db.prepare('DELETE FROM model_pauses').run();
+  h.db.prepare('UPDATE workers_ai_quota SET used=20').run();
+  assert.match((await h.completion('cloudflare/glm-4.7-flash','Test','Test',sig)).error,/quota locale/);
+  assert.equal(calls,1);
 });
