@@ -1,0 +1,23 @@
+name: Council curated offline regression
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-curated-offline.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node --check public/app.mjs && node --check deploy.mjs && node --test council.test.mjs
