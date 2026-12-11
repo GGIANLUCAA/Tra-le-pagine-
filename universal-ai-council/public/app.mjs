@@ -1,3 +1,14 @@
+// Recover a tab that retained the old HTML after a deployment.
+if(!document.getElementById('home-orbit')||!document.getElementById('theme-toggle')||!document.getElementById('rail-models')){
+ const url=new URL(location.href);
+ if(url.pathname!=='/aurora'){
+   location.replace('/aurora?fresh='+Date.now());
+   throw new Error('Aggiornamento della pagina precedente.');
+ }
+ const target=document.getElementById('status');
+ if(target){const link=document.createElement('a');link.href='/?fresh='+Date.now();link.textContent='Ricarica il Council';target.replaceChildren('Pagina non aggiornata. ',link);}
+ throw new Error('HTML non compatibile.');
+}
 const byId = id => document.getElementById(id);
 const show = (id, value) => { byId(id).hidden = !value; };
 const status = message => { byId('status').textContent = message || ''; };
@@ -125,10 +136,14 @@ byId('rail-manage').addEventListener('click',()=>submit(async()=>{view('start');
 
 async function api(path, body) {
   const url = '/api/' + path;
-  const response = await fetch(url, body === undefined ? { cache: 'no-store' } : {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),body===undefined?15000:25000);
+  let response,result;
+  try{response = await fetch(url, body === undefined ? { cache: 'no-store',signal:controller.signal } : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),signal:controller.signal,
   });
-  const result = await response.json();
+  result = await response.json();
+  }catch(e){if(controller.signal.aborted)throw new Error('Connessione troppo lenta. Riprova.');throw new Error('Connessione al Council non riuscita. Riprova.');}finally{clearTimeout(timer);}
   if (!response.ok) {
     if (response.status === 401 && path !== 'login') lock();
     throw new Error(result.error || 'Errore del servizio.');
@@ -649,12 +664,19 @@ document.addEventListener('visibilitychange', () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
-submit(async () => {
-  const result = await api('status');
-  byId('enter').disabled = !result.configured;
-  if (result.signedIn) await unlock();
-  else {
-    lock();
-    if (!result.configured) status('Accesso da configurare con COUNCIL_KEY nel Worker Cloudflare.');
+async function startCouncil(){
+  try{
+    const result=await api('status');
+    byId('enter').disabled=!result.configured;
+    if(result.signedIn)await unlock();
+    else{lock();if(!result.configured)status('Accesso non configurato.');}
+    document.documentElement.dataset.boot='ready';
+  }catch(error){
+    document.documentElement.dataset.boot='failed';
+    status(error.message);
+    const retry=create('button','Riprova','quiet startup-retry');retry.type='button';
+    retry.addEventListener('click',()=>{document.documentElement.dataset.boot='loading';status('Connessione al Council…');submit(startCouncil);});
+    byId('status').append(retry);
   }
-});
+}
+submit(startCouncil);
