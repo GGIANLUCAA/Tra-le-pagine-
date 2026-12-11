@@ -151,6 +151,19 @@ export function explicitStructuredCheck(prompt,note='',kind) {
   catch(e){return {status:'not_verified',reason:e.message};}
 }
 
+// Historical, objectively scored benchmark. Not a general ranking; no extrapolation.
+const qualityEvidence = [
+  {model:'kilo/nemotron-lightning',correct:5,total:5,format:'valid',run:48774349040},
+  {model:'ovh/mistral-small',correct:2,total:5,format:'valid',run:48774349040},
+  {model:'horde/apertus-8b',correct:0,total:5,format:'invalid_json',run:48774349040},
+];
+const qualityReport = () => ({
+  scope:'historical_single_benchmark',date:'2026-12-11',
+  metric:'strict_json_exact_answers',cases:5,review:'incomplete',judge:null,
+  rows:qualityEvidence.map(r=>({...r,active:activeModels.has(r.model),source:'https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/'+r.run})),
+  note:'Un solo test sintetico, non misura affidabilità generale. JSON invalido: zero secondo il protocollo, non cinque errori semantici. Nessuna classifica automatica o modifica della selezione.'
+});
+
 const concurrentModels = 5;
 const maxPerProvider = 2;
 const recoveryConcurrency = 3;
@@ -466,6 +479,7 @@ export class Council {
           limit: dailyCalls, resets: UTCday() + ' UTC', maxModels, concurrentModels, maxRounds,
         });
       }
+      if (path === '/api/quality') return json(qualityReport());
       if (path === '/api/models') {
         return json({ models: anonymousModels.map(item => ({ ...item, retryAt: this.retryAt(item.id) })) });
       }
