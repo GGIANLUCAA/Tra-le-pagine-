@@ -1,0 +1,3662 @@
+{
+  "date": "2026-12-11",
+  "scope": "Evidence reconciliation for existing audit, no replacement of approved protocol or source inventory",
+  "sources": [
+    "research/artvision-archive-professional-audit-20261211.json",
+    "research/artvision-archive-r2-binary-consolidated-20261211.json",
+    "research/artvision-cover-original-visual-audit-consolidated-20261211.json",
+    "research/artvision-alternative-cover-recovery-20261211.json",
+    "research/artvision-ofelia-owner-voice-preservation-20261211.json",
+    "research/artvision-private-recovery-audit-20261211.json"
+  ],
+  "additional_ofelia_sources": [
+    "f9e16c6aaae232b24209097264b012e0282b6808",
+    "75084ee6742d2412c4b1f04e6b60c9288a5444b7",
+    "ec5daae2b5762ae3d50d584bd3d066201275c5ee"
+  ],
+  "dimensions": {
+    "art": 12,
+    "direction": 14,
+    "hook": 12,
+    "voice": 12,
+    "story": 10,
+    "audio": 9,
+    "ending": 9,
+    "cover": 8,
+    "subtitles": 5,
+    "mobile": 5,
+    "benchmark": 4
+  },
+  "summary": {
+    "catalog": 568,
+    "art_candidates": 224,
+    "critico_joined": 42,
+    "priority_counts": {
+      "P2": 15,
+      "P3": 22,
+      "P1": 4,
+      "RECLASSIFY": 1
+    },
+    "scored": 0,
+    "release_ready": 0
+  },
+  "limitations": "Documentary reconciliation, no fresh AV audition or scores. P1/P2/P3 are proposed intervention triage, not quality ranking. Private recovery candidates with different master hashes are not transferred automatically.",
+  "items": [
+    {
+      "key": "01_Klimt_Critico_Standard_Gacrux.mp4",
+      "title": "Il bacio — Gustav Klimt · Critico d'arte · Standard",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "d8bf725675e45be210383a4ca3b2113a06807bb9af540e21b3adb7fa2b4e5eb8",
+      "seconds": 207.5,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Strong recognizable embrace; English title and artist; inset; candidate composition for original vertical recovery",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "AUDIO_TAIL_REVIEW",
+        "DURATION_EDITORIAL_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review actual ending; track delta is not proof of silence",
+        "Assess story length and social fit before proposing edit",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "02_Klimt_Critico_Museum_Gacrux.mp4",
+      "title": "Il bacio — Gustav Klimt · Critico d'arte · Museum",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "814e52f6d4281df14d3064bce6f1295ab6cdc059a5d5c80acf7db0a095cbf1ab",
+      "seconds": 207.5,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Museum wall and frame; small painting; title and artist tiny",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "AUDIO_TAIL_REVIEW",
+        "DURATION_EDITORIAL_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review actual ending; track delta is not proof of silence",
+        "Assess story length and social fit before proposing edit",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_CRITICO_BRJULLOV_POMPEI_V23.mp4",
+      "title": "L'ultimo giorno di Pompei — Karl Bryullov · Critico d'arte · V23",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7",
+      "seconds": 106,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 1080,
+        "height": 1920,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 106,
+        "lufs": -20.55,
+        "peak": -1.47,
+        "lra": 6.2,
+        "opening_quiet_seconds": 0,
+        "longest_quiet_seconds": 3.268,
+        "quiet_intervals": [
+          [
+            2.587,
+            3.385
+          ],
+          [
+            5.391,
+            6.076
+          ],
+          [
+            8.829,
+            9.691
+          ],
+          [
+            10.995,
+            11.583
+          ],
+          [
+            25.512,
+            26.078
+          ],
+          [
+            47.13,
+            47.986
+          ],
+          [
+            102.732,
+            106
+          ]
+        ]
+      },
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Horizontal preview with vertical inset and additional top/bottom bands; title/artist absent; dramatic figure",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Two Full HD cover candidates exist in exact-master archive namespace; review visual quality",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_CRITICO_FUSSLI_L_INCUBO_V22.mp4",
+      "title": "Füssli — L’incubo · Critica d’arte V22",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "705775d9fed56ca708efc78c1ff615fd09913197c146a5b3efcc336de929c11d",
+      "seconds": 70,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Very dark horse detail; title/artist absent; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_CRITICO_GERICAULT_LA_ZATTERA_V23.mp4",
+      "title": "La zattera della Medusa — Théodore Géricault · Critico d'arte · V23",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "73cbcff828ca7b66a478bec49fb0585ebed9876d80320fc2178273ae9ffdf6c1",
+      "seconds": 105,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 1080,
+        "height": 1920,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 105,
+        "lufs": -18.72,
+        "peak": -1.11,
+        "lra": 5.7,
+        "opening_quiet_seconds": 0,
+        "longest_quiet_seconds": 2.5,
+        "quiet_intervals": [
+          [
+            1.68,
+            2.341
+          ],
+          [
+            5.714,
+            6.23
+          ],
+          [
+            10.611,
+            11.457
+          ],
+          [
+            59.644,
+            60.285
+          ],
+          [
+            70.602,
+            71.214
+          ],
+          [
+            88.037,
+            88.618
+          ],
+          [
+            102.5,
+            105
+          ]
+        ]
+      },
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Strong expressive detail; no title/artist; inset and bands",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_CRITICO_GOYA_IL_3_MAGGIO_V23.mp4",
+      "title": "Il 3 maggio 1808 — Francisco Goya · Critico d'arte · V23",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "f7ae0d5b830cc229d299a0fe2e3a2b08f2d17be410854c3e4d1ea4b04c116f57",
+      "seconds": 90.2,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Strong central figure; no title or artist; inset and black bands",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_DALI_CRITICO_V1_1_CON_MUSICA.mp4",
+      "title": "Salvador Dalí — Critica d’arte",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": null,
+      "seconds": null,
+      "technical_evidence": "BLOCKED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Strong tiger detail; artist visible, title absent; identical poster to other Dali variant",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": "COPERTINA_DALI_CRITICO.jpg"
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "BINARY_ACCESS_BLOCKED"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P1",
+      "next_steps": [
+        "Recover exact bytes via bounded alternative transport",
+        "Identify exact voice provenance and listen before any change",
+        "Compare recovered alternate cover against exact original package",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_DALI_SOGNO_DELL_APE_CRITICO_V1.mp4",
+      "title": "Sogno causato dal volo di un'ape — Salvador Dalí · Racconto critico",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": null,
+      "seconds": null,
+      "technical_evidence": "BLOCKED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Identical poster; strong subject, title absent; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": "COPERTINA_DALI_CRITICO.jpg"
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "BINARY_ACCESS_BLOCKED"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P1",
+      "next_steps": [
+        "Recover exact bytes via bounded alternative transport",
+        "Identify exact voice provenance and listen before any change",
+        "Compare recovered alternate cover against exact original package",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_FUSELI_L_INCUBO_CRITICO_V3_DIRECTORS_CUT.mp4",
+      "title": "L'incubo — Henry Fuseli · Critico d'arte · V3 · Director's cut",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "191827b82a6c49d4b0602a43bf5f7607e179c7e208756aaa27531e678d1941e2",
+      "seconds": 86,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 1080,
+        "height": 1920,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 86,
+        "lufs": -20.61,
+        "peak": -4.41,
+        "lra": 3,
+        "opening_quiet_seconds": 0,
+        "longest_quiet_seconds": 1.38,
+        "quiet_intervals": [
+          [
+            1.526,
+            2.517
+          ],
+          [
+            5.165,
+            6.181
+          ],
+          [
+            10.664,
+            12.03
+          ],
+          [
+            22.673,
+            23.849
+          ],
+          [
+            25.696,
+            26.236
+          ],
+          [
+            30.297,
+            30.924
+          ],
+          [
+            35.48,
+            36.219
+          ],
+          [
+            43.859,
+            44.361
+          ],
+          [
+            47.851,
+            49.108
+          ],
+          [
+            61.124,
+            62.503
+          ],
+          [
+            70.483,
+            71.401
+          ],
+          [
+            74.692,
+            75.676
+          ]
+        ]
+      },
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Horizontal preview with vertical inset and side bars; no title or artist; strong subject but low detail",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "AUDIO_TAIL_REVIEW",
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review actual ending; track delta is not proof of silence",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_MUNCH_L_URLO_CRITICO_BREVE_V1.mp4",
+      "title": "L'urlo — Edvard Munch · Racconto critico",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "0e4a38382b064ee55856939135de46d40ff4ef499a1cc8b023ca23a2f8e20fb7",
+      "seconds": 267,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Italian question hook; tiny artwork and type; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": "COPERTINA_MUNCH_URLO.jpg"
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "DURATION_EDITORIAL_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Assess story length and social fit before proposing edit",
+        "Compare recovered alternate cover against exact original package",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_PICASSO_GUERNICA_CRITICO_V1.mp4",
+      "title": "Guernica — Pablo Picasso · Racconto critico",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "e41c32314612aa64705d1a379ec1203e723fad74dbf1a59e49faf808590b7f0b",
+      "seconds": 568,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Tiny artwork; Italian hook; crowded typography; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": "COPERTINA_GUERNICA_PICASSO.jpg"
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "AUDIO_TAIL_REVIEW",
+        "DURATION_EDITORIAL_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review actual ending; track delta is not proof of silence",
+        "Assess story length and social fit before proposing edit",
+        "Compare recovered alternate cover against exact original package",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "ARTVISION_VERMEER_PERLA_CRITICO_BREVE_V1.mp4",
+      "title": "La ragazza con l'orecchino di perla — Johannes Vermeer · Racconto critico",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "eb1f80296b19c9c9ee148b84a90274bb255df4a4f2d6a9f63b43f00550238b3f",
+      "seconds": 214,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Recognizable face; Italian hook; actual English artwork title missing; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": "COPERTINA_VERMEER_PERLA.jpg"
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "DURATION_EDITORIAL_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Assess story length and social fit before proposing edit",
+        "Compare recovered alternate cover against exact original package",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BLAKE_THE_GHOST_OF_A_FLEA_CRITICO_STANDARD_V159_REVIEW.mp4",
+      "title": "Il fantasma di una pulce — William Blake · Critico d'arte · Standard · V159 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "579217cee4eb80d43296e7ac52f62c6ed355c5b479bfea89fe4cb37edd222bcb",
+      "seconds": 135.45,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 720,
+        "height": 1280,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 135.45,
+        "lufs": -23.64,
+        "peak": -5.63,
+        "lra": 5.7,
+        "opening_quiet_seconds": 3.568,
+        "longest_quiet_seconds": 3.568,
+        "quiet_intervals": [
+          [
+            0,
+            3.568
+          ],
+          [
+            33.782,
+            34.399
+          ],
+          [
+            102.041,
+            103.125
+          ],
+          [
+            107.647,
+            108.196
+          ],
+          [
+            118.664,
+            119.273
+          ],
+          [
+            133.645,
+            135.45
+          ]
+        ]
+      },
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "Title and artist English; dim subject; reasonable occupancy; refine",
+        "decision": "REFINE_OR_REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_QUIET_OPENING_REVIEW",
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review opening 0/1/3/5/7s",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BOSCH_CRITICO_GACRUX_REGIA_V4_CONFRONTO.mp4",
+      "title": "Hieronymus Bosch — video d'arte · Critico d'arte · V4 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "dda4022090ae393fe073888469952945ec89f291f9c433402a1d1dab6e132251",
+      "seconds": 124.15,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Strong bizarre detail; no title or artist; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BOSCH_GIARDINO_DELLE_DELIZIE_CRITICO_V21.mp4",
+      "title": "Il giardino delle delizie — Hieronymus Bosch · Critico d'arte · V21",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "761b105715e4a5d4db8f807e3a099ab5a3bd4a7a0e0db7b5e8de4c549abf67ec",
+      "seconds": 129.65,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Intriguing tree-man detail; no title or artist; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_1559_CRITICO_IMMERSIVO_V2.mp4",
+      "title": "Pieter Bruegel il Vecchio — video d'arte · Critico d'arte · V2",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "e379d4d57d5a6c8f5d70e4dbb841e054a14727d1780c5451851ff63a10b9685f",
+      "seconds": 101.6,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 1080,
+        "height": 1920,
+        "observation": "Old card; title and artist English; much empty black space",
+        "decision": "REFINE_OR_REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_1559_CRITICO_QWEN_V3.mp4",
+      "title": "Pieter Bruegel il Vecchio — video d'arte · Critico d'arte · V3",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "6204280b851fa67c538efea2aee4f7e2e90f069c3f41b6739abb877c2537c687",
+      "seconds": 84.88,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 1080,
+        "height": 1920,
+        "observation": "English title and artist present; painting occupies only central portion; very large empty black area; old museum card layout",
+        "decision": "REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "SUSPECT_UNAPPROVED_VOICE_FILENAME"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P1",
+      "next_steps": [
+        "Verify actual provider; compare existing Google V4 first",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_GOOGLE_ITALIANO_CRITICO_V4.mp4",
+      "title": "Pieter Bruegel il Vecchio — video d'arte · Critico d'arte · V4",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "05f18645dbad7ae20fc2a0fde41098f1faf8b310dbaf3e2991824786b79b27cd",
+      "seconds": 82.4,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 1080,
+        "height": 1920,
+        "observation": "Same layout as Qwen V3; large unused black area; visually similar, not byte identical",
+        "decision": "REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_GOOGLE_ITALIANO_CRITICO_V4__11442053.mp4",
+      "title": "Pieter Bruegel il Vecchio — video d'arte · Critico d'arte · V4 · Archivio 11442053",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "68cb3e9f050b6e7564a9f53841b0239873d5546a7302667c5812b3be06eb4279",
+      "seconds": 82.4,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Dark church detail; no text; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_THE_FALL_OF_THE_REBEL_ANGELS_CRITICO_STANDARD_V144_REVIEW.mp4",
+      "title": "La caduta degli angeli ribelli — Pieter Bruegel il Vecchio · Critico d'arte · Standard · V144 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "83aad1da82a091de42aa19ca6bd532a0e2a2b21c27f4c4c34eac5e53c8799f39",
+      "seconds": 115.8,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "English title and artist; artwork detailed but too small; blank bottom",
+        "decision": "REFINE_OR_REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_THE_FALL_OF_THE_REBEL_ANGELS_CRITICO_STANDARD_V330_REVIEW.mp4",
+      "title": "La caduta degli angeli ribelli — Pieter Bruegel il Vecchio · Critico d'arte · Standard · V330 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "3ab8240ab642133f60f6a27972290b58dd5de2a203a2a8ef60419e39b156d199",
+      "seconds": 115.8,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Strong angel detail; English title; artist absent; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_THE_FALL_OF_THE_REBEL_ANGELS_CRITICO_STANDARD_V331_REVIEW.mp4",
+      "title": "La caduta degli angeli ribelli — Pieter Bruegel il Vecchio · Critico d'arte · Standard · V331 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "8010e97455cd5adb693074e16db9b1aecd9c9d0096ea6d8f8b959ad3cede59f9",
+      "seconds": 115.8,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 720,
+        "height": 1280,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 115.8,
+        "lufs": -26.03,
+        "peak": -6.88,
+        "lra": 5.8,
+        "opening_quiet_seconds": 3.813,
+        "longest_quiet_seconds": 3.813,
+        "quiet_intervals": [
+          [
+            0,
+            3.813
+          ],
+          [
+            24.395,
+            24.919
+          ],
+          [
+            29.247,
+            29.805
+          ],
+          [
+            87.824,
+            88.604
+          ],
+          [
+            98.32,
+            98.903
+          ],
+          [
+            114.091,
+            115.8
+          ]
+        ]
+      },
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Horizontal preview; strong dramatic detail; title in English but no visible artist; top band",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_QUIET_OPENING_REVIEW",
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review opening 0/1/3/5/7s",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_THE_FIGHT_BETWEEN_CARNIVAL_AND_LENT_CRITICO_COMICO.mp4",
+      "title": "La lotta tra Carnevale e Quaresima — Pieter Bruegel il Vecchio · Critico d'arte",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "c93d90249229eaf0777ce40df106aa765c951d28ad88eb6e6ef4beb191c14167",
+      "seconds": 98.75,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 720,
+        "height": 1280,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 98.75,
+        "lufs": -24.83,
+        "peak": -6.14,
+        "lra": 2.8,
+        "opening_quiet_seconds": 0,
+        "longest_quiet_seconds": 0,
+        "quiet_intervals": []
+      },
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "Full painting small; dominant Italian hook, English title subordinate; excessive background",
+        "decision": "REFINE_OR_REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_THE_TOWER_OF_BABEL_CRITICO_MUSEUM_V138_REVIEW.mp4",
+      "title": "La torre di Babele — Pieter Bruegel il Vecchio · Critico d'arte · Museum · V138 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "c870811ef0b6d6fdcb9d64738172bdd43554b4e3fa3eb3738f9bed7363466a7d",
+      "seconds": 113.7,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Tiny framed painting; barely readable titles; empty blurred background",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_THE_TOWER_OF_BABEL_CRITICO_STANDARD_V138_REVIEW.mp4",
+      "title": "La torre di Babele — Pieter Bruegel il Vecchio · Critico d'arte · Standard · V138 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "125ce39ad907b51e1d07f8d9b78e3871b27c02d92969771f0ae41819016b08a0",
+      "seconds": 113.7,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 720,
+        "height": 1280,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 113.7,
+        "lufs": -23.77,
+        "peak": -6.55,
+        "lra": 4.4,
+        "opening_quiet_seconds": 3.044,
+        "longest_quiet_seconds": 3.044,
+        "quiet_intervals": [
+          [
+            0,
+            3.044
+          ],
+          [
+            112.171,
+            113.7
+          ]
+        ]
+      },
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Tiny full painting; very small text; unused space",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_QUIET_OPENING_REVIEW",
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review opening 0/1/3/5/7s",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "BRUEGEL_THE_TRIUMPH_OF_DEATH_CRITICO_STANDARD_V151_REVIEW.mp4",
+      "title": "Il trionfo della morte — Pieter Bruegel il Vecchio · Critico d'arte · Standard · V151 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "a02248ce3744c6b0c392f9093360a86c55e74abcb641f51ee935915bbdb1f397",
+      "seconds": 129.15,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "Strong landscape but details small; English title and artist; blank bottom",
+        "decision": "REFINE_OR_REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "Boecklin_1883_critico_museum_V102_GACRUX_REVIEW.mp4",
+      "title": "L'isola dei morti — Arnold Böcklin · Critico d'arte · Museum · V102 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "03eb6c8a77c4572b7ca83c81088c4b3d499b06802dd996a97a505b6fe768a6ed",
+      "seconds": 110.65,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Tiny framed artwork; no title or artist; excessive gray and side bars",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "Boecklin_1883_critico_standard_V102_GACRUX_REVIEW.mp4",
+      "title": "L'isola dei morti — Arnold Böcklin · Critico d'arte · Standard · V102 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "096926e6ffb0de921fca72726deb4a136227150d1d1a224ccd42e329ee903777",
+      "seconds": 110.65,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Horizontal preview; dark narrow boat detail; no title or artist",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "DELACROIX_THE_DEATH_OF_SARDANAPALUS_CRITICO_MUSEUM_V171_REVIEW.mp4",
+      "title": "La morte di Sardanapalo — Eugène Delacroix · Critico d'arte · Museum · V171 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "ec5b2c9139f6e05f43c2ba489349dab6660933407388c8cd5f6c7a14a660e693",
+      "seconds": 123.7,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 1080,
+        "height": 1920,
+        "observation": "Museum wall and floor dominate; title and artist; artwork too small for social thumbnail",
+        "decision": "REFINE_OR_REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "GIULIANO_TERRACOTTA_CRITICO_REVIEW.mp4",
+      "title": "GIULIANO_TERRACOTTA_CRITICO_REVIEW.mp4",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "04319cf7ecf50583995b87bf7727992c9a1a9d39051c56343444f2ce1e30581d",
+      "seconds": 102.9,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "Terracotta Warriors; English hook and subject; large blurred upper region; separate non-painting classification",
+        "decision": "RECLASSIFY_NON_PAINTING",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "RECLASSIFY",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Reclassify outside painting audit; preserve file",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4",
+      "title": "Il giardino delle delizie — Hieronymus Bosch · Critico d'arte · V22",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "2c59c58185ed3d7c51d280bf9c8442414cddf163a231fef08fd7a37d657b0ded",
+      "seconds": 124.15,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 1080,
+        "height": 1920,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 124.192667,
+        "lufs": -17.13,
+        "peak": 1.36,
+        "lra": 5.1,
+        "opening_quiet_seconds": 0,
+        "longest_quiet_seconds": 2.393,
+        "quiet_intervals": [
+          [
+            1.658,
+            2.412
+          ],
+          [
+            3.551,
+            4.062
+          ],
+          [
+            5.915,
+            6.504
+          ],
+          [
+            8.596,
+            9.19
+          ],
+          [
+            10.317,
+            10.936
+          ],
+          [
+            25.537,
+            26.218
+          ],
+          [
+            36.288,
+            36.917
+          ],
+          [
+            47.002,
+            47.582
+          ],
+          [
+            56.999,
+            57.575
+          ],
+          [
+            60.51,
+            61.274
+          ],
+          [
+            69.394,
+            69.94
+          ],
+          [
+            76.458,
+            76.99
+          ],
+          [
+            106.051,
+            106.568
+          ],
+          [
+            107.541,
+            108.266
+          ],
+          [
+            110.434,
+            111.099
+          ],
+          [
+            113.113,
+            113.823
+          ],
+          [
+            121.8,
+            124.193
+          ]
+        ]
+      },
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Horizontal preview; intriguing Bosch detail but no title/artist, low-resolution vertical inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_POSITIVE_PEAK_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P1",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Verify clipping and measurement",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "MALCZEWSKI_CRITICO_MUSEUM_V111_ANDROID_REVIEW.mp4",
+      "title": "Il circolo vizioso — Jacek Malczewski · Critico Museum V111 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "53350cef4614ab5a30f9db0dc796fcda0a3825e30cc612b235a3ed52eee5c7b2",
+      "seconds": 89.1,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Tiny framed painting; title not legible; blank areas",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "MALCZEWSKI_CRITICO_STANDARD_V111_ANDROID_REVIEW.mp4",
+      "title": "Il circolo vizioso — Jacek Malczewski · Critico Standard V111 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "be5fca2d01fdb7e8584ebf1319a16f35b04420412d0ea9de6a38114bc997412b",
+      "seconds": 89.1,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 720,
+        "height": 1280,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 89.1,
+        "lufs": -24.44,
+        "peak": -6.53,
+        "lra": 5.7,
+        "opening_quiet_seconds": 0,
+        "longest_quiet_seconds": 0,
+        "quiet_intervals": []
+      },
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Horizontal preview; Italian title small; artist tiny; visually dramatic central composition",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "OFELIA_CRITICO_FINAL.mp4",
+      "title": "Ofelia — John Everett Millais · Critico d'arte",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "5551de1442f22e4f8e33cfcab44563957f21d32aa7ddef5d76a2e45549786442",
+      "seconds": 69.05,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 1080,
+        "height": 1920,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 69.05,
+        "lufs": -22.35,
+        "peak": -2.09,
+        "lra": 5.7,
+        "opening_quiet_seconds": 0,
+        "longest_quiet_seconds": 1.712,
+        "quiet_intervals": [
+          [
+            1.944,
+            2.835
+          ],
+          [
+            6.984,
+            7.754
+          ],
+          [
+            9.172,
+            10.885
+          ],
+          [
+            24.162,
+            24.753
+          ]
+        ]
+      },
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Horizontal preview; narrow hand detail lacks recognizable face and title; no artist",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": "Google Gacrux preferred; historical production record supports provider, exact export lineage pending",
+      "flags": [
+        "AUDIO_TAIL_REVIEW",
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Preserve owner-preferred Google Gacrux; compare exact original against existing isolated-original-voice mix, no new TTS",
+        "Review actual ending; track delta is not proof of silence",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "REMBRANDT_THE_NIGHT_WATCH_CRITICO_STANDARD_V149_REVIEW.mp4",
+      "title": "La ronda di notte — Rembrandt van Rijn · Critico d'arte · Standard · V149 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "2448e5ba7bf4db51fd8efad07546522468ffd2c85d6eb023a55256e359b9cf07",
+      "seconds": 125.05,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "English title and artist; dark full artwork with much blank space",
+        "decision": "REFINE_OR_REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "SIMBERG_THE_GARDEN_OF_DEATH_CRITICO_STANDARD_V146_REVIEW.mp4",
+      "title": "Il giardino della morte — Hugo Simberg · Critico d'arte · Standard · V146 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "eb934087049dbc4a304c2a5924451cff02fe635b827074b4c472696e508b8f8f",
+      "seconds": 118.85,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "English title and artist; recognizable skeletons; old card with excessive blank area below painting",
+        "decision": "REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "Socrate_Critico_Museum_Gacrux_V67.mp4",
+      "title": "La morte di Socrate — Jacques-Louis David · Critico d’arte · Museum · V67 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "c3be9d91b2967df4e484918b6d678b141111130eea991b63493d15b843c090a9",
+      "seconds": 168.17,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Museum wall floor dominates; small painting; title and artist tiny",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "AUDIO_TAIL_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review actual ending; track delta is not proof of silence",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "Socrate_Critico_Standard_Gacrux_V67.mp4",
+      "title": "La morte di Socrate — Jacques-Louis David · Critico d’arte · Standard · V67 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "f68592a8d65d5d774494f49892a4b8be8f9bbe7842ab19631f85046f0adf19c3",
+      "seconds": 168.17,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Gesture with cup strong; Socrates face clipped at right; title and artist tiny",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "AUDIO_TAIL_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review actual ending; track delta is not proof of silence",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "StudioV3_Critico_Fuseli_Incubo_DirectorsCut.mp4",
+      "title": "L'incubo — Henry Fuseli · Critico d'arte · Director's cut",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "1b627a644cfbb807b2a042fa3f31193ac4add902c22d326a1d1064651cbdd1e0",
+      "seconds": 86,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 640,
+        "height": 360,
+        "observation": "Strong monster detail; no title or artist; inset",
+        "decision": "RECOVER_ORIGINAL_VERTICAL_COVER",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "AUDIO_TAIL_REVIEW"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review actual ending; track delta is not proof of silence",
+        "Recover exact original vertical or existing suitable derivative",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "WATERHOUSE_THE_LADY_OF_SHALOTT_CRITICO_MUSEUM_V164_REVIEW.mp4",
+      "title": "La dama di Shalott — John William Waterhouse · Critico d'arte · Museum · V164 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "2af1d47544edf5cbdb07f2daa3926930508aebe94ecc15db032572aa5ee12918",
+      "seconds": 113.35,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": null,
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "English title and artist; frame and negative space dominate; retain Museum separately",
+        "decision": "REFINE_OR_REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P3",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "WATERHOUSE_THE_LADY_OF_SHALOTT_CRITICO_STANDARD_V156_REVIEW.mp4",
+      "title": "La dama di Shalott — John William Waterhouse · Critico d'arte · Standard · V156 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "dae1b49fe4b5db9fa831a158335030744d0bcc88930ce96ede2f97785318b028",
+      "seconds": 113.35,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 720,
+        "height": 1280,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 113.35,
+        "lufs": -25.24,
+        "peak": -5.85,
+        "lra": 4.5,
+        "opening_quiet_seconds": 3.6,
+        "longest_quiet_seconds": 3.6,
+        "quiet_intervals": [
+          [
+            0,
+            3.6
+          ],
+          [
+            6.765,
+            7.284
+          ],
+          [
+            85.507,
+            86.016
+          ],
+          [
+            92.171,
+            92.923
+          ],
+          [
+            96.802,
+            97.61
+          ],
+          [
+            111.713,
+            113.35
+          ]
+        ]
+      },
+      "cover": {
+        "width": 720,
+        "height": 1280,
+        "observation": "English title and artist present; central woman small at thumbnail scale; excessive blank area below",
+        "decision": "REDESIGN_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_QUIET_OPENING_REVIEW",
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review opening 0/1/3/5/7s",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    },
+    {
+      "key": "WATERHOUSE_THE_MAGIC_CIRCLE_CRITICO_STANDARD_V159_REVIEW.mp4",
+      "title": "Il cerchio magico — John William Waterhouse · Critico d'arte · Standard · V159 · Revisione",
+      "format": "CRITICO_CANDIDATE",
+      "sha256": "aa3931949b31ace5ff021c6d3f92e8f8d0cc2c05aecbfe8c0bf1b062fa4e57e3",
+      "seconds": 127.65,
+      "technical_evidence": "BINARY_VERIFIED",
+      "historical_audio_if_exact": {
+        "full_decode": true,
+        "audio_present": true,
+        "width": 1080,
+        "height": 1920,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "channels": 1,
+        "duration": 127.65,
+        "lufs": -24.77,
+        "peak": -6.39,
+        "lra": 6.3,
+        "opening_quiet_seconds": 3.569,
+        "longest_quiet_seconds": 3.569,
+        "quiet_intervals": [
+          [
+            0,
+            3.569
+          ],
+          [
+            96.56,
+            97.691
+          ],
+          [
+            102.062,
+            102.898
+          ],
+          [
+            126.11,
+            127.65
+          ]
+        ]
+      },
+      "cover": {
+        "width": 1080,
+        "height": 1920,
+        "observation": "Best vertical artwork occupancy among examined old cards; strong recognizable composition; title and artist present; still not immersive preset",
+        "decision": "REFINE_FOR_SOCIAL",
+        "recovered_candidate": null
+      },
+      "owner_voice_preference": null,
+      "flags": [
+        "HISTORICAL_QUIET_OPENING_REVIEW",
+        "HISTORICAL_LOUDNESS_LISTEN"
+      ],
+      "review": {
+        "art": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "direction": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "hook": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "voice": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "story": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "audio": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "ending": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "cover": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "subtitles": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "mobile": {
+          "state": "UNVERIFIED",
+          "score": null
+        },
+        "benchmark": {
+          "state": "UNVERIFIED",
+          "score": null
+        }
+      },
+      "score": null,
+      "verified_weight": 0,
+      "release": "HOLD",
+      "priority": "P2",
+      "next_steps": [
+        "Identify exact voice provenance and listen before any change",
+        "Review opening 0/1/3/5/7s",
+        "Review existing cover for immersive mobile design",
+        "Full AV audit, native subtitles, rights and benchmark before scoring"
+      ]
+    }
+  ]
+}
