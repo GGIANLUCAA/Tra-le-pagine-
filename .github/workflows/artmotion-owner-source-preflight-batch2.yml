@@ -1,4 +1,4 @@
-name: ArtMotion owner sources - batch 2 preflight
+name: ArtMotion owner sources - batch 3 Seurat preflight
 on:
   push:
     branches: ['artmotion/owner-source-preflight-20261211']
@@ -28,23 +28,18 @@ jobs:
                   return b
           def save(key,title,url,source,rights,role,metadata):
               b=get(url);im=Image.open(io.BytesIO(b));im.load()
-              assert im.format=='JPEG'
-              (root/(key+'.jpg')).write_bytes(b)
+              assert im.format in ('JPEG','PNG')
+              (root/(key+('.png' if im.format=='PNG' else '.jpg'))).write_bytes(b)
               ImageOps.contain(im.convert('RGB'),(900,1200)).save(root/(key+'_REVIEW.jpg'),quality=92)
               out.append(dict(key=key,title=title,source_url=source,image_url=url,rights=rights,sha256=hashlib.sha256(b).hexdigest(),width=im.width,height=im.height,role=role,metadata=metadata,status='VISUAL_REVIEW_PENDING'))
-          try:
-              d=json.loads(get('https://api.artic.edu/api/v1/artworks/27992?fields=id,title,artist_display,image_id,is_public_domain'))['data']
-              assert d['id']==27992 and 'La Grande Jatte' in d['title'] and 'Seurat' in d['artist_display'] and d['is_public_domain'] is True
-              save('aic-27992',d['title'],'https://www.artic.edu/iiif/2/'+d['image_id']+'/full/3000,/0/default.jpg','https://www.artic.edu/artworks/27992','AIC Open Access CC0','OWNER_SELECTED',d)
-          except Exception as e:errors.append(dict(key='aic-27992',error=str(e)))
-          for key,title,file in [('cot-ophelia','Ophelia / Pause for Thought','Ophelia (Pierre Auguste Cot).jpg'),('cot-dionysia','Dionysia','Pierre Auguste Cot-Dionisa-1870.jpg')]:
+          for key,title,file in [('seurat-grande-jatte','A Sunday on La Grande Jatte','Georges Seurat - Un dimanche après-midi à l\'île de la Grande Jatte.jpg'),('seurat-circus','The Circus','Georges Seurat - The Circus - Google Art Project.jpg')]:
               try:
                   query=urllib.parse.urlencode(dict(action='query',titles='File:'+file,prop='imageinfo',iiprop='url|extmetadata',format='json'))
                   d=next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?'+query))['query']['pages'].values()))['imageinfo'][0]
                   md=d['extmetadata'];lic=md.get('LicenseShortName',{}).get('value','')
-                  assert 'Public domain' in lic or lic.startswith('PD') or lic=='PDM'
+                  assert 'public domain' in lic.lower() or lic.startswith('PD') or lic=='PDM'
                   assert d['url'].startswith('https://upload.wikimedia.org/')
-                  save(key,title,d['url'],d['descriptionurl'],lic+'; reproduction review pending','STORYBOARD_REFERENCE_ONLY', {k:md.get(k,{}).get('value','') for k in ['Artist','Credit','LicenseShortName','UsageTerms','Restrictions']})
+                  save(key,title,d['url'],d['descriptionurl'],lic+'; reproduction review pending','OWNER_SELECTED', {k:md.get(k,{}).get('value','') for k in ['Artist','Credit','LicenseShortName','UsageTerms','Restrictions']})
               except Exception as e:errors.append(dict(key=key,error=str(e)))
           (root/'INDEX.json').write_text(json.dumps(out,indent=2))
           (root/'STATUS.json').write_text(json.dumps(dict(collected=len(out),errors=errors,paid_posts=0),indent=2))
@@ -54,6 +49,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ARTMOTION_OWNER_SOURCE_BATCH2
+          name: ARTMOTION_OWNER_SOURCE_BATCH3
           path: source_preflight/
           retention-days: 90
