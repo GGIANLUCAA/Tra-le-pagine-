@@ -61,7 +61,7 @@ function lock() {
 
 async function updateSettings() {
   state.settings = await api('settings');
-  byId('quota').textContent = state.settings.used + ' / ' + state.settings.limit + ' chiamate oggi. Ripristino a mezzanotte UTC.';
+  byId('quota').textContent = state.settings.used + ' / ' + state.settings.limit + ' chiamate interne oggi. Le quote dei fornitori sono separate. Ripristino alle 01:00 italiane in inverno (mezzanotte UTC).';
   buttons();
 }
 
@@ -72,7 +72,7 @@ async function loadModels() {
     const previous = new Set(selected());
     const { models } = await api('models');
     const ready = models.filter(model => !model.retryAt);
-    const available = new Set(models.map(model => model.id));
+    const available = new Set(ready.map(model => model.id));
     const preferred = ready.filter(model => !model.experimental);
     recommended = preferred.slice(0, 3).map(model => model.id);
     for (const { id, name } of models) modelNames.set(id, name);
@@ -83,7 +83,8 @@ async function loadModels() {
       const check = document.createElement('input');
       check.type = 'checkbox';
       check.value = id;
-      check.checked = selectedIds.has(id);
+      check.disabled = Boolean(retryAt);
+      check.checked = !check.disabled && selectedIds.has(id);
       const label = create('span', name);
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       if (models.find(model => model.id === id)?.experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
@@ -132,7 +133,8 @@ function buttons() {
   const active = activeRound();
   show('stop', active);
   show('continue', !active);
-  byId('continue').disabled = byId('stop').disabled = state.busy || !state.discussion;
+  byId('stop').disabled = state.busy || !state.discussion;
+  byId('continue').disabled = state.busy || !state.discussion || remaining < 3;
   for (const button of byId('actions').querySelectorAll('button')) {
     button.disabled = state.busy || !state.discussion || (active && button.dataset.action !== 'correct');
   }
@@ -347,7 +349,7 @@ byId('start').addEventListener('submit', event => {
 });
 function selectModels(ids) {
   for (const input of byId('models').querySelectorAll('input')) {
-    input.checked = !ids || ids.includes(input.value);
+    input.checked = !input.disabled && (!ids || ids.includes(input.value));
   }
   status('');
   buttons();
