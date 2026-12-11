@@ -32,7 +32,7 @@ async function api(path, body) {
 }
 
 function view(page) {
-  const panels = { start: ['start-screen', 'new'], archive: ['archive', 'history'], discussion: ['discussion', 'resume'] };
+  const panels = { control: ['control-center', 'control-tab'], start: ['start-screen', 'new'], archive: ['archive', 'history'], discussion: ['discussion', 'resume'] };
   for (const [viewName, [panel, tab]] of Object.entries(panels)) {
     show(panel, viewName === page);
     if (viewName === page) byId(tab).setAttribute('aria-current', 'page');
@@ -54,6 +54,8 @@ function lock() {
   show('install-help', false);
   state.discussion = null;
   byId('items').replaceChildren();
+  controlData=null;
+  for(const id of ['control-models','control-events','control-quotas'])byId(id).replaceChildren();
   byId('rounds').replaceChildren();
   byId('question').textContent = '';
   byId('prompt').value = byId('note').value = '';
@@ -71,21 +73,23 @@ async function loadModels() {
     await updateSettings();
     const previous = new Set(selected());
     const { models } = await api('models');
-    const ready = models.filter(model => !model.retryAt);
+    models.sort((a,b)=>(a.priority??999)-(b.priority??999));
+    const ready = models.filter(model => !model.retryAt && model.selectable!==false);
     const available = new Set(ready.map(model => model.id));
     const preferred = ready.filter(model => !model.experimental);
     recommended = preferred.slice(0, 3).map(model => model.id);
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
     const selectedIds = new Set(kept.length >= 2 ? kept : recommended);
-    const choices = models.map(({ id, name, retryAt, providers }) => {
+    const choices = models.map(({ id, name, retryAt, providers, priority, selectable, reason }) => {
       const row = create('label');
       const check = document.createElement('input');
       check.type = 'checkbox';
       check.value = id;
-      check.disabled = Boolean(retryAt);
+      check.disabled = Boolean(retryAt)||selectable===false;
       check.checked = !check.disabled && selectedIds.has(id);
-      const label = create('span', name);
+      const label = create('span', (priority?'#'+priority+' · ':'')+name);
+      if(selectable===false&&!retryAt)label.append(create('small',reason,'model-note'));
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       if (providers?.length>1) label.append(create('small', 'Fornitori: '+providers.join(' → '), 'model-note'));
       if (models.find(model => model.id === id)?.experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
@@ -122,7 +126,7 @@ function buttons() {
     : state.busy && !state.modelsLoaded ? 'Caricamento dei modelli gratuiti…' : 'Modelli gratuiti · Apri';
   const remaining = state.settings ? Math.max(0, state.settings.limit - state.settings.used) : 0;
   byId('start-button').disabled = state.busy || count < 2 || remaining < 3;
-  byId('select-all').disabled = byId('select-defaults').disabled = state.busy || !state.modelsLoaded;
+  byId('select-all').disabled = byId('select-defaults').disabled = byId('select-top').disabled = byId('select-none').disabled = state.busy || !state.modelsLoaded;
   const setup = byId('setup-help');
   let message = '';
   if (state.settings && count >= 2) {
@@ -355,6 +359,64 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
+let controlData=null;
+const controlTime=t=>t?retryFormat.format(t):'Non registrato';
+async function loadControl(live=false){
+  controlData=await api('control-center'+(live?'?live=1':''));
+  renderControl();
+}
+function renderControl(){
+  if(!controlData)return;
+  const {models,quotas,events,scope,remoteOpenRouter}=controlData;
+  const quota=byId('control-quotas');
+  quota.replaceChildren(create('h3','Quote condivise'));
+  for(const [name,q] of Object.entries(quotas)){
+    if(name==='Workers AI'&&!models.some(m=>m.active&&m.providers.includes(name)))continue;
+    const label=name==='global'?'Council totale':name;
+    const line=create('p',label+': '+q.used+'/'+q.limit+' chiamate interne · '+Math.max(0,q.limit-q.used)+' rimaste');
+    const bar=create('progress');bar.max=q.limit;bar.value=q.used;bar.setAttribute('aria-label',label);
+    quota.append(line,bar);
+  }
+  quota.append(create('p','OVHcloud, AI Horde e Kilo: quote esterne variabili o sconosciute. Non sono limiti separati per modello. Reset quote interne: 00:00 UTC. Una domanda collettiva usa più chiamate.','muted'));
+  quota.append(create('p',remoteOpenRouter?.remaining!=null?'OpenRouter, quota esterna rilevata: '+remoteOpenRouter.remaining+' richieste rimaste · '+controlTime(remoteOpenRouter.checkedAt):'Quota esterna OpenRouter: non verificata in questa sessione.','muted'));
+  const search=byId('control-search').value.toLowerCase().trim(), filter=byId('control-filter').value,sort=byId('control-sort').value;
+  const reliability=m=>m.successes+m.failures?m.successes/(m.successes+m.failures):-1;
+  const rows=models.filter(m=>(m.name+' '+m.providers.join(' ')).toLowerCase().includes(search)&&(filter==='all'||filter==='ready'&&m.selectable||filter==='worked'&&m.everWorked||filter==='blocked'&&!m.selectable));
+  if(sort==='reliability')rows.sort((a,b)=>reliability(b)-reliability(a)||b.successes-a.successes||a.priority-b.priority);
+  if(sort==='recent')rows.sort((a,b)=>(b.lastSuccess||0)-(a.lastSuccess||0)||a.priority-b.priority);
+  byId('control-count').textContent=rows.length+' visibili · '+models.filter(m=>m.selectable).length+' selezionabili · '+models.filter(m=>m.everWorked).length+' con successo osservato';
+  byId('control-models').replaceChildren(...rows.map(m=>{
+    const card=create('article',null,'panel control-card');
+    const title=create('h3',(m.priority<19?'#'+m.priority+' · ':'Non classificato · ')+m.name);
+    const availability=create('p',(m.selectable?'● Selezionabile · ':'● Non selezionabile · ')+m.reason,m.selectable?'control-ok':'failure');
+    card.append(title,availability,create('p','Fornitori: '+m.providers.join(' → '),'muted'),
+      create('p',m.everWorked?'✓ Almeno un successo documentato':'Nessun successo documentato','muted'),
+      create('p',m.successes+' successi / '+m.failures+' errori o rifiuti registrati · '+(reliability(m)<0?'Affidabilità non misurata':Math.round(reliability(m)*100)+'% esiti positivi'),'muted'),
+      create('p','Ultimo successo: '+controlTime(m.lastSuccess)+' · Ultimo errore: '+controlTime(m.lastError),'muted'));
+    if(m.retryAt)card.append(create('p',retryLabel(m.retryAt),'failure'));
+    if(m.verifiedRun){const a=create('a','Evidenza del test gratuito');a.href='https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/'+m.verifiedRun;a.target='_blank';a.rel='noopener noreferrer';card.append(a);}
+    if(m.benchmark)card.append(create('p','Benchmark storico: '+m.benchmark.correct+'/'+m.benchmark.total+' · '+m.benchmark.format,'muted'));
+    return card;
+  }));
+  const ef=byId('control-events-filter').value;
+  const ev=events.filter(e=>ef==='all'||e.outcome===ef);
+  byId('control-events').replaceChildren(...(ev.length?ev.map(e=>{
+    const card=create('article',null,'panel control-card');
+    card.append(create('h3',(e.outcome==='ok'?'✓ ':e.outcome==='error'?'! ':'– ')+e.category),
+      create('p',(models.find(m=>m.id===e.model)?.name||e.model)+' · '+e.provider),
+      create('p',controlTime(e.ts)+' · '+e.latency+' ms'+(e.retry_at?' · '+retryLabel(e.retry_at):''),'muted'));
+    return card;
+  }):[create('p','Nessun evento corrispondente registrato.','muted')]));
+  byId('control-scope').textContent=scope+' Le priorità sono stime editoriali, non una graduatoria scientifica. Non vengono salvati prompt, risposte o segreti nei log.';
+}
+byId('control-tab').addEventListener('click',()=>submit(async()=>{view('control');await loadControl();window.scrollTo(0,0);}));
+byId('control-refresh').addEventListener('click',()=>submit(()=>loadControl(true)));
+for(const id of ['control-search','control-filter','control-sort','control-events-filter'])byId(id).addEventListener(id==='control-search'?'input':'change',renderControl);
+byId('control-export').addEventListener('click',()=>{
+  if(!controlData)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(controlData,null,2)],{type:'application/json'}));
+  const a=create('a');a.href=url;a.download='council-diagnostics-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 async function unlock() {
   show('login', false);
   show('workspace', true);
@@ -430,6 +492,8 @@ function selectModels(ids) {
 }
 
 byId('select-all').addEventListener('click', () => selectModels());
+byId('select-none').addEventListener('click',()=>selectModels([]));
+byId('select-top').addEventListener('click',()=>selectModels(Array.from(byId('models').querySelectorAll('input:not(:disabled)')).slice(0,5).map(x=>x.value)));
 byId('select-defaults').addEventListener('click', () => selectModels(recommended));
 byId('models').addEventListener('change', () => { status(''); buttons(); });
 byId('reload').addEventListener('click', () => submit(loadModels));
