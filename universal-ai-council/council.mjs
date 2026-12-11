@@ -323,22 +323,22 @@ const verifiedAlternates=new Map([['kilo/nemotron-super','nvidia/nemotron-3.5-su
 const directOpenrouterIds=new Set([flintId,ultraId,lightningId]);
 const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
 export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve,model=flintModel){
-  const fail=(reason,httpStatus)=>({error:reason,...(httpStatus?{httpStatus}:{})});
+  const fail=(reason,httpStatus,skipped=false)=>({error:reason,...(httpStatus?{httpStatus}:{}),...(skipped?{skipped:true}:{})});
   const get=async(path,body)=>{
     const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(body?(model===ultraModel||openrouterRecoveryModels.has(model)?65000:40000):10000)]),...(body?{body:JSON.stringify(body)}:{})});
     return {r,data:await r.json().catch(()=>null)};
   };
-  if(!openrouterModels.has(model))return fail('OpenRouter: modello non autorizzato.');
-  if(!token||signal.aborted)return fail('OpenRouter non configurato o interrotto.');
+  if(!openrouterModels.has(model))return fail('OpenRouter: modello non autorizzato.',undefined,true);
+  if(!token||signal.aborted)return fail('OpenRouter non configurato o interrotto.',undefined,true);
   try{
     const k=await get('/key');
-    if(!k.r.ok||k.data?.data?.is_free_tier!==true)return fail('OpenRouter: piano gratuito non confermato.',k.r.status);
+    if(!k.r.ok||k.data?.data?.is_free_tier!==true)return fail('OpenRouter: piano gratuito non confermato.',k.r.status,true);
     const q=k.data?.data?.free_model_daily_requests;
-    if(!Number.isInteger(q?.remaining)||q.remaining<=0)return fail('OpenRouter: quota gratuita residua non verificata o esaurita.');
+    if(!Number.isInteger(q?.remaining)||q.remaining<=0)return fail('OpenRouter: quota gratuita residua non verificata o esaurita.',undefined,true);
     const c=await get('/models');
     const m=Array.isArray(c.data?.data)?c.data.data.find(x=>x.id===model):null;
-    if(!c.r.ok||!m?.architecture?.input_modalities?.includes('text')||!m?.architecture?.output_modalities?.includes('text')||!zeroPrice(m?.pricing?.prompt)||!zeroPrice(m?.pricing?.completion)||!Object.values(m.pricing).every(zeroPrice))return fail('OpenRouter: prezzo zero non verificato.',c.r.status);
-    if(signal.aborted||!onReserve())return fail('OpenRouter: quota locale esaurita o richiesta interrotta.');
+    if(!c.r.ok||!m?.architecture?.input_modalities?.includes('text')||!m?.architecture?.output_modalities?.includes('text')||!zeroPrice(m?.pricing?.prompt)||!zeroPrice(m?.pricing?.completion)||!Object.values(m.pricing).every(zeroPrice))return fail('OpenRouter: prezzo zero non verificato.',c.r.status,true);
+    if(signal.aborted||!onReserve())return fail('OpenRouter: quota locale esaurita o richiesta interrotta.',undefined,true);
     const a=await get('/chat/completions',{model,messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:model===ultraModel||openrouterRecoveryModels.has(model)?4096:1200,...(model===ultraModel?{reasoning:{effort:'low'}}:{}),stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
     if(!a.r.ok)return {...fail('OpenRouter: richiesta gratuita non disponibile.',a.r.status),retryAfter:a.r.headers.get('Retry-After')};
     const choice=a.data?.choices?.[0],answer=choice?.message?.content;
@@ -863,7 +863,7 @@ export class Council {
   async completionRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
     const start=Date.now();
     const result=await this.performRoute(model,system,prompt,signal,reserveForSummary,recovering,alternate);
-    if(this.availableModel(model))this.recordRoute(model,this.providerFor(model,alternate),result,Date.now()-start);
+    if(this.availableModel(model)){try{this.recordRoute(model,this.providerFor(model,alternate),result,Date.now()-start);}catch{/* monitoring must not discard a model response */}}
     return result;
   }
 
