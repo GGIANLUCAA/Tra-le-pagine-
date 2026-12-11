@@ -1,0 +1,107 @@
+name: Council QA debate offline
+on:
+  push:
+    branches: ['council/qa-debate-20261211']
+    paths: ['.github/workflows/council-qa-debate.yml']
+permissions:
+  contents: read
+jobs:
+  debate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - name: Deterministic debate regression (no provider calls)
+        run: |
+          cat > qa-debate.mjs <<'EOF'
+          import test from 'node:test';
+          import assert from 'node:assert/strict';
+          import { DatabaseSync } from 'node:sqlite';
+          import { Council } from './dist/worker.mjs';
+
+          const models=['ovh/mistral-small','kilo/nemotron-lightning','horde/apertus-8b'];
+          const judge='ovh/llama-70b';
+          const summaryRole=s=>s.includes('risposta collettiva');
+          // Deliberately disable real network access. All answers are fixtures.
+          globalThis.fetch=()=>{throw new Error('OFFLINE_TEST_NO_NETWORK');};
+          function harness(respond) {
+            const db=new DatabaseSync(':memory:');
+            const storage={
+              sql:{exec(q,...v){return {toArray:()=>db.prepare(q).all(...v)};}},
+              transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}},
+              setAlarm(){},deleteAlarm(){},
+            };
+            const council=new Council({storage});
+            const calls=[];
+            council.completion=async(model,system,prompt,signal,reserve,recovering)=>{
+              const c={model,system,input:JSON.parse(prompt),reserve,recovering};
+              calls.push(c);return respond(c);
+            };
+            const start=async(list=models)=>{
+              const r=await council.action(undefined,{prompt:'Quanto fa 17 + 25?',models:list});
+              assert.equal(r.status,202);
+              const {id}=await r.json();return id;
+            };
+            const read=async id=>(await council.discussion(id).json()).rounds;
+            return {council,calls,start,read};
+          }
+          test('first turn independent; second turn receives all preceding replies; independent judge receives dissent',async()=>{
+            const h=harness(c=>summaryRole(c.system)?{text:'fixture synthesis'}:{text:c.model===models[1]?'41 (fixture dissent)':'42 '+c.model});
+            const id=await h.start();await h.council.alarm();
+            const r=(await h.read(id))[0];assert.equal(r.status,'complete');
+            const participants=h.calls.filter(c=>!summaryRole(c.system));
+            assert.equal(participants.length,3);
+            assert.ok(participants.every(c=>c.input.turni.length===0));
+            const j=h.calls.find(c=>summaryRole(c.system));
+            assert.equal(j.model,judge);
+            assert.equal(j.input.risposte.length,3);
+            assert.ok(j.input.risposte.some(([m,t])=>m===models[1]&&t.includes('41')));
+            assert.equal((await h.council.action(id,{action:'continue'})).status,202);
+            await h.council.alarm();
+            const next=h.calls.filter(c=>!summaryRole(c.system)).slice(3);
+            assert.equal(next.length,3);
+            assert.ok(next.every(c=>Object.keys(c.input.turni[0].replies).length===3));
+            assert.ok(next.every(c=>c.system.includes('contesta gli errori concreti')));
+            assert.equal((await h.read(id))[1].status,'complete');
+          });
+          test('judge fallback after primary failure',async()=>{
+            const h=harness(c=>summaryRole(c.system)&&c.model===judge?{error:'fixture primary unavailable'}:{text:'fixture '+c.model});
+            const id=await h.start();await h.council.alarm();
+            const judges=h.calls.filter(c=>summaryRole(c.system));
+            assert.deepEqual(judges.map(c=>c.model),[judge,models[1]]);
+            assert.equal((await h.read(id))[0].status,'complete');
+          });
+          test('zero responses cannot become consensus',async()=>{
+            const h=harness(()=>({error:'fixture unavailable'}));
+            const id=await h.start();await h.council.alarm();
+            const r=(await h.read(id))[0];
+            assert.equal(r.status,'failed');assert.equal(r.summary,null);
+            assert.equal(h.calls.filter(c=>summaryRole(c.system)).length,0);
+          });
+          test('recoverable response is retried once and marked recovered',async()=>{
+            const h=harness(c=>c.model===models[0]&&!c.recovering&&!summaryRole(c.system)?{error:'fixture timeout',recovery:'connection'}:{text:'fixture '+c.model});
+            const id=await h.start();await h.council.alarm();
+            const r=(await h.read(id))[0];
+            assert.equal(r.status,'complete');
+            assert.equal(r.replies[models[0]].recovered,true);
+            assert.equal(h.calls.filter(c=>c.model===models[0]&&!summaryRole(c.system)).length,2);
+          });
+          test('reserve models recover a round with one initial answer',async()=>{
+            const h=harness(c=>models.slice(1).includes(c.model)&&!summaryRole(c.system)?{error:'fixture unavailable'}:{text:'fixture '+c.model});
+            const id=await h.start();await h.council.alarm();
+            const r=(await h.read(id))[0];
+            assert.equal(r.status,'complete');
+            assert.equal(Object.values(r.replies).filter(v=>v.backup&&v.text).length,2);
+            assert.equal(h.calls.filter(c=>summaryRole(c.system)).length,1);
+          });
+          EOF
+          node --test qa-debate.mjs
