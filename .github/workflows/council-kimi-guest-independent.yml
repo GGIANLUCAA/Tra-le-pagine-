@@ -1,0 +1,79 @@
+name: Council Kimi independent guest checks
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-kimi-guest-independent.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: Kimi K31 Online
+            url: https://kimi-k31.com/it
+          - site: Chatday
+            url: https://www.hub.chatday.ai/model/kimi-k3-1-pro
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Check public free UI and send a single benign prompt
+        env:
+          SITE: ${{ matrix.site }}
+          URL: ${{ matrix.url }}
+        run: |
+          python - <<'PY'
+          import os,re,json
+          from playwright.sync_api import sync_playwright
+          r={"site":os.environ["SITE"],"submitted":False}
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit exceeded|insufficient credits|payment required",re.I)
+          q="Return only the integer that equals 79 times 43 minus 157."
+          expected=re.compile(r"(?<![0-9])3[,. ]?240(?![0-9])")
+          model=re.compile(r"kimi.{0,12}k?3\.1.{0,8}pro",re.I)
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              res=page.goto(os.environ["URL"],wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(1600)
+              r["http"]=res.status if res else None
+              body=page.locator("body").inner_text(timeout=5000)
+              r["freeClaim"]=bool(re.search(r"free|gratuit|gratis",body,re.I))
+              r["modelLabel"]=bool(model.search(body))
+              if r["http"]!=200 or block.search(body) or not r["freeClaim"] or not r["modelLabel"]:
+                r["status"]="hold_access_or_offer"
+              else:
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                if fields.count()==0:
+                  for role in ["button","link"]:
+                    links=page.get_by_role(role,name=re.compile(r"^(start chatting|try for free|chat now|chat for free|inizia a chattare|prova gratis|chatta gratis)$",re.I))
+                    if links.count()==1 and links.first.is_visible() and links.first.is_enabled():
+                      links.first.click(timeout=4000)
+                      page.wait_for_timeout(1000)
+                      break
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                r["inputs"]=fields.count()
+                baseline=page.locator("body").inner_text(timeout=5000)
+                if fields.count()!=1 or block.search(baseline) or expected.search(baseline) or not model.search(baseline):
+                  r["status"]="hold_input_or_identity"
+                else:
+                  f=fields.first
+                  f.fill(q,timeout=5000)
+                  send=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask|invia)$",re.I))
+                  if send.count()==1 and send.first.is_enabled():send.first.click(timeout=5000)
+                  else:f.press("Enter",timeout=5000)
+                  r["submitted"]=True
+                  for i in range(20):
+                    page.wait_for_timeout(2000)
+                    current=page.locator("body").inner_text(timeout=5000)
+                    if block.search(current) or re.search(r"sign in to continue|enter your api key|accedi per continuare",current,re.I):r["status"]="hold_limit_or_auth";break
+                    if expected.search(current):
+                      r["status"]="candidate_answer";r["answer"]="3240";break
+                  else:r["status"]="no_verified_answer"
+                  r["identity"]="provider UI declaration only"
+              b.close()
+          except Exception as e:r["status"]="hold_browser_error";r["error"]=type(e).__name__
+          print("KIMI_GUEST "+json.dumps(r,ensure_ascii=True),flush=True)
+          PY
