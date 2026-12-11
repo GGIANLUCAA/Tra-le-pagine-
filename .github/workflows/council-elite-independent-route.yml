@@ -1,0 +1,59 @@
+name: Council elite independent route audit
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-elite-independent-route.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Current exact flagship catalogs and strictly zero-price anonymous Kilo test
+        env:
+          SPEKA_KEY: ${{ secrets.COUNCIL_SPEKA_API_KEY }}
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,json,re,os,time,concurrent.futures
+          pat=re.compile(r"kimi.*k3[.1-]*.*pro|deepseek.*v4.*pro",re.I)
+          emit=lambda x:print("ELITE_ROUTE "+json.dumps(x,ensure_ascii=True),flush=True)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def call(url,body=None):
+            h={"Accept":"application/json","User-Agent":"Council public route audit/1.0"}
+            if body is not None:h["Content-Type"]="application/json"
+            req=urllib.request.Request(url,headers=h,data=json.dumps(body).encode() if body is not None else None)
+            try:
+              with opener.open(req,timeout=60 if body else 12) as res:return res.status,json.loads(res.read(8000000))
+            except urllib.error.HTTPError as e:return e.code,{}
+            except Exception as e:return 0,{"error":type(e).__name__}
+          def zero(x):
+            try:return x is not None and not isinstance(x,bool) and str(x).strip()!="" and float(x)==0
+            except:return False
+          def catalog(name,url):
+            code,d=call(url)
+            rows=d.get("data",[]) if isinstance(d,dict) else d
+            matches=[x for x in rows if isinstance(x,dict) and pat.search(str(x.get("id","")))]
+            emit({"provider":name,"http":code,"count":len(rows),"matches":[{k:x[k] for k in ["id","pricing","isFree"] if k in x} for x in matches][:20]})
+            return matches if code==200 else []
+          def kilo():
+            base="https://api.kilo.ai/api/gateway/v1"
+            matches=catalog("Kilo",base+"/models")
+            eligible=[x for x in matches if x.get("isFree") is True and str(x.get("id","")).endswith(":free") and isinstance(x.get("pricing"),dict) and zero(x["pricing"].get("prompt")) and zero(x["pricing"].get("completion")) and all(zero(v) for v in x["pricing"].values())]
+            if not eligible:return emit({"provider":"Kilo","status":"hold_no_exact_free_model","inferenceAttempts":0})
+            model=eligible[0]["id"]
+            code,a=call(base+"/chat/completions",{"model":model,"messages":[{"role":"user","content":"Compute 89 times 37 minus 211. Return the integer only."}],"max_tokens":2048,"stream":False})
+            content=(a.get("choices") or [{}])[0].get("message",{}).get("content")
+            emit({"provider":"Kilo","http":code,"model":model,"identity":a.get("model")==model,"answerCorrect":isinstance(content,str) and content.strip()=="3082","costReportedZero":zero(a.get("usage",{}).get("cost")),"inferenceAttempts":1})
+          def hf():
+            for model in ["moonshotai/Kimi-K3.1-Pro","deepseek-ai/DeepSeek-V4-Pro-0813"]:
+              code,d=call("https://huggingface.co/api/models/"+model+"?expand=inferenceProviderMapping")
+              mapping=d.get("inferenceProviderMapping",{})
+              emit({"provider":"Hugging Face","model":model,"http":code,"mapping":mapping,"inferenceAttempts":0})
+          def speka():
+            catalog("Speka","https://speka.me/v1/models")
+            emit({"provider":"Speka","dedicatedKeyPresent":bool(os.environ.get("SPEKA_KEY")),"inferenceAttempts":0})
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as p:list(p.map(lambda f:f(),[kilo,hf,speka]))
+          PY
