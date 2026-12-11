@@ -1,0 +1,62 @@
+name: ArtMotion owner sources - read-only preflight
+on:
+  push:
+    branches: ['artmotion/owner-source-preflight-20261211']
+    paths: ['.github/workflows/artmotion-owner-source-preflight-20261211.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Acquire exact public-domain museum originals
+        run: |
+          python - <<'PY'
+          import json, urllib.request, pathlib, hashlib, io
+          from PIL import Image, ImageOps, ImageDraw
+          root=pathlib.Path('source_preflight');root.mkdir()
+          targets=[(438158,'Springtime'),(435997,'The Storm')]
+          out=[];errors=[]
+          def get(url):
+              assert url.startswith('https://')
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArtMotion museum source preflight/1.0'}),timeout=40) as r:
+                  b=r.read(80000001)
+                  assert len(b)<=80000000
+                  return b
+          for oid,title in targets:
+              try:
+                  d=json.loads(get('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid)))
+                  assert d['objectID']==oid and d['title']==title and d['isPublicDomain'] is True
+                  assert 'Cot' in d['artistDisplayName']
+                  url=d['primaryImage']; assert url.startswith('https://images.metmuseum.org/')
+                  b=get(url); im=Image.open(io.BytesIO(b)); im.load()
+                  assert im.format=='JPEG'
+                  (root/f'{oid}.jpg').write_bytes(b)
+                  w,h=im.size
+                  # Geometrically exact 9:16 proposal, not a visual approval.
+                  k=min(w//9,h//16);cw,ch=9*k,16*k
+                  x,y=(w-cw)//2,(h-ch)//2
+                  box=[x,y,x+cw,y+ch]
+                  crop=im.convert('RGB').crop(box).resize((720,1280),Image.Resampling.LANCZOS)
+                  crop.save(root/f'{oid}_PROPOSED_CROP.jpg',quality=95)
+                  thumb=ImageOps.contain(im.convert('RGB'),(540,720))
+                  thumb.save(root/f'{oid}_FULL_REVIEW.jpg',quality=90)
+                  out.append(dict(id=oid,title=title,artist=d['artistDisplayName'],rights='Met Open Access public domain',source_url=d['objectURL'],image_url=url,sha256=hashlib.sha256(b).hexdigest(),width=w,height=h,crop_box=box,crop_sha256=hashlib.sha256((root/f'{oid}_PROPOSED_CROP.jpg').read_bytes()).hexdigest(),status='VISUAL_REVIEW_PENDING'))
+              except Exception as e:
+                  errors.append(dict(id=oid,error=str(e)))
+          (root/'INDEX.json').write_text(json.dumps(out,indent=2))
+          (root/'PREFLIGHT_STATUS.json').write_text(json.dumps({'collected':len(out),'errors':errors,'paid_posts':0,'production_changed':False,'visual_review':'PENDING'},indent=2))
+          print('ORIGINALS_COLLECTED',len(out),'ERRORS',errors)
+          assert len(out)==len(targets), 'SOURCE_ACQUISITION_INCOMPLETE'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTMOTION_OWNER_COT_SOURCE_PREFLIGHT
+          path: source_preflight/
+          retention-days: 90
