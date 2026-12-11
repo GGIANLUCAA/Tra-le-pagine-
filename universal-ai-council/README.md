@@ -28,9 +28,13 @@ Il Worker invia le richieste a un elenco fisso di servizi pubblici. Non usa chia
 | [Kilo Gateway](https://kilo.ai/docs/gateway/authentication) | Nemotron Lightning, Muse Ember | Anonimo, esclusivamente con gli ID `:free` verificati |
 | [AI Horde](https://github.com/Haidra-Org/AI-Horde) | Apertus 8B, Llama 3.2 3B, Qwen 2.5 1.5B | Codice anonimo pubblico `0000000000`; capacità dei volontari variabile |
 
-Provati anche il testo legacy di Pollinations e gli alias di Free.ai, che hanno risposto senza chiave. Il primo è deprecato e ha restituito anche un limite gratuito; la documentazione del secondo richiede una propria chiave API e i due alias provati hanno riportato lo stesso modello. Non fanno parte del catalogo. LLM7 e LLM Faucet non hanno prodotto risposte nei test.
+Provati anche il testo legacy di Pollinations e gli alias di Free.ai, che hanno risposto senza chiave. Il primo è deprecato e ha restituito anche un limite gratuito; la documentazione del secondo richiede una propria chiave API e i due alias provati hanno riportato lo stesso modello. Non fanno parte del catalogo. LLM7 e LLM Faucet non hanno prodotto risposte nei test. Un [demo pubblico Llama 2 su Hugging Face](https://huggingface.co/spaces/huggingface-projects/llama-2-7b-chat) ha completato una risposta via Gradio senza token. Rimane sperimentale per qualità e disponibilità. Altri sei Space esaminati hanno restituito 503 o timeout nel controllo dell’API.
 
 La disponibilità cambia. Ogni modello mostra il proprio esito. Se almeno due rispondono, il servizio chiede a Llama una sintesi collettiva basata sulle loro risposte. Se la sintesi non riesce, prova un secondo modello gratuito entro la quota. Il limite totale è 45 chiamate al giorno, inclusi i tentativi di sintesi, con azzeramento a mezzanotte UTC. Usa domande senza dati riservati perché il testo raggiunge fornitori esterni.
+
+### Evidenza del collaudo anonimo
+
+L’11 dicembre 2026 il [run GitHub Actions](https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/48764135960) ha ricevuto tre risposte reali da Mistral Small, Nemotron Lightning e Apertus 8B, poi una sintesi collettiva, in circa 14,4 secondi. Una prova separata ha mostrato una quota OVH esaurita per Mistral: due modelli hanno risposto comunque e la sintesi è stata completata. I test inviano solo domande generiche.
 
 ## API e MCP
 
