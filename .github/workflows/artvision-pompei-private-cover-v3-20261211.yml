@@ -1,0 +1,89 @@
+name: ArtVision | Pompeii immersive private cover V3
+on:
+  push:
+    branches: ['diagnostics/pompei-restauro-20261211']
+    paths: ['.github/workflows/artvision-pompei-private-cover-v3-20261211.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-pompei-private-visual-review
+  cancel-in-progress: false
+jobs:
+  cover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artvision_private_r2_stage_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Produce private source-locked covers and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+          python -c 'from PIL import Image' || python -m pip install --disable-pip-version-check Pillow
+          python - <<'PY'
+          import sys,os,json,tempfile,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageFont
+          sys.path.insert(0,'tools')
+          from artvision_private_r2_stage_v1 import API,require,sha
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'PRIVATE_BUCKET_REQUIRED')
+          h='c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7'
+          v='a9385277d112870c0674679d3599ad3cc18829699c46f0b07af2c6b825f4ce83'
+          n=42928639
+          status,raw=api.request('objects/facebook-staging/verified/bryullov-last-day-pompeii-critico/'+h+'.mp4',limit=n)
+          require(status==200 and len(raw)==n and sha(raw)==h,'SOURCE_IDENTITY')
+          root=Path(tempfile.mkdtemp());src=root/'source.mp4';src.write_bytes(raw);del raw
+          still=root/'source-frame.png'
+          subprocess.run(['ffmpeg','-nostdin','-v','error','-ss','50.88','-i',str(src),'-frames:v','1','-threads','1',str(still)],check=True,timeout=60)
+          im=Image.open(still).convert('RGB');require(im.size==(1080,1920),'SOURCE_DIMENSIONS')
+          # Conservative bounds inside the documented artwork region; no generated pixels.
+          region=im.crop((40,200,1040,1720))
+          serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          def make(w,h,name):
+              rw,rh=region.size; cw=min(rw,int(rh*w/h));ch=min(rh,int(rw*h/w))
+              x=(rw-cw)//2;y=(rh-ch)//2
+              out=region.crop((x,y,x+cw,y+ch)).resize((w,h),Image.Resampling.LANCZOS).convert('RGBA')
+              grad=Image.new('RGBA',(w,h));g=ImageDraw.Draw(grad)
+              for yy in range(h):
+                  f=max(0,(yy/h-.55)/.45);alpha=round(190*f*f)
+                  g.line((0,yy,w,yy),fill=(28,15,12,alpha))
+              out=Image.alpha_composite(out,grad);d=ImageDraw.Draw(out)
+              f=ImageFont.truetype(serif,76);sm=ImageFont.truetype(sans,35);brand=ImageFont.truetype(sans,26)
+              margin=85;top=int(h*.095)
+              d.text((margin,top),'VISIONEVIDEO',font=brand,fill='#F6E9D1',stroke_width=1,stroke_fill='#31231C')
+              yy=int(h*.73)
+              for line in ['The Last Day','of Pompeii']:
+                  box=d.textbbox((margin,yy),line,font=f)
+                  require(box[2]<w-margin,'TITLE_CROP')
+                  d.text((margin,yy),line,font=f,fill='#FFF0D7',stroke_width=1,stroke_fill='#38251B');yy+=94
+              require(yy+50<h-70,'SAFE_BOTTOM')
+              d.text((margin,yy+9),'Karl Bryullov - 1833',font=sm,fill='#F8E8CD')
+              p=root/name;out.convert('RGB').save(p,quality=94,subsampling=0)
+              with Image.open(p) as check:require(check.size==(w,h),'COVER_DIMENSIONS');check.verify()
+              return p
+          paths=[make(1080,1920,'COVER_9x16.jpg'),make(1080,1350,'COVER_4x5.jpg')]
+          records={}
+          for p in paths:
+              data=p.read_bytes();digest=sha(data);key='objects/artvision/audit-review/pompei/visual-v1/'+v+'/cover-v3/'+digest+'/'+p.name
+              status,old=api.request(key,limit=len(data))
+              if status==200:require(old==data,'EXISTING_MISMATCH')
+              elif status==404:
+                  status,resp=api.request(key,'PUT',data)
+                  require(status==200 and json.loads(resp).get('success') is True,'PUT_UNCONFIRMED')
+              else:require(False,'OBJECT_READ_UNCONFIRMED')
+              status,actual=api.request(key,limit=len(data))
+              require(status==200 and actual==data,'READBACK_MISMATCH')
+              records[p.name]=dict(sha256=digest,bytes=len(data))
+          print('POMPEII_COVER_V3',json.dumps(dict(files=records,source_sha256=h,visual_sha256=v,frame_seconds=50.88,source_frame_only=True,full_bleed_crop=True,visual_approval=False,release_eligible=False,new_ai_calls=0,meta_writes=0),sort_keys=True))
+          PY
