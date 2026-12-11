@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council, exactArithmetic, explicitArithmetic } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
@@ -333,4 +333,58 @@ test('verificatore indipendente compare nella sintesi e non consuma chiamate ext
   assert.match(round.summary,/6800-\(4800\+350\+250\) = 1400/);
   assert.match(round.summary,/Non verifica la correttezza degli operandi/);
   assert.match(round.summary,/1401 euro/); // preserve model output; do not falsely certify it
+});
+
+
+test('statistica esatta: ordinamento numerico, moda multipla, media e mediana',()=>{
+  assert.deepEqual(exactStatistics('18;2;11;7;9'),{count:5,sum:'47',mean:'9.4',median:'9',min:'2',max:'18',range:'16',modes:[]});
+  assert.deepEqual(exactStatistics('-1;0,2;0.2;1;1;9'),{count:6,sum:'10.4',mean:'26/15',median:'0.6',min:'-1',max:'9',range:'10',modes:['0.2','1']});
+  assert.equal(exactStatistics('0.1;0.2').mean,'0.15');
+  assert.equal(exactStatistics('42').median,'42');
+  for(const s of ['','1;','1,2,3','1e9','1 000;2','1234567','0.1234567',Array(13).fill('1').join(';')])assert.throws(()=>exactStatistics(s),undefined,s);
+});
+test('logica: implicazione, contraddizione, controesempio e premesse incoerenti',()=>{
+  assert.equal(exactLogic('A -> B; A; ? B').verdict,'entailed');
+  assert.equal(exactLogic('A -> B; !B; ? A').verdict,'contradicted');
+  const unknown=exactLogic('A -> B; ? A');
+  assert.equal(unknown.verdict,'undetermined');
+  assert.deepEqual(unknown.trueExample,{A:true,B:true});
+  assert.equal(unknown.falseExample.A,false);
+  assert.equal(exactLogic('A; !A; ? B').verdict,'inconsistent');
+  assert.equal(exactLogic('? A | !A').verdict,'entailed');
+  assert.equal(exactLogic('A; B; ? A & B | C').verdict,'entailed');
+  assert.equal(exactLogic('? A -> B -> A').verdict,'entailed');
+  for(const s of ['A','A;;? B','? A &','? (A','? A => B','? A&B&C&D&E&F&G','? alert(1)'])assert.throws(()=>exactLogic(s),undefined,s);
+});
+test('verifiche esplicite: non interpretano prosa, distinguono dati non validi',()=>{
+  assert.equal(explicitStructuredCheck('Calcola mediana di 1 2 3','','statistics'),null);
+  assert.equal(explicitStructuredCheck('Statistica verificabile: 1;2;3','','statistics').result.median,'2');
+  assert.equal(explicitStructuredCheck('Logica verificabile: A; ? A','','logic').result.verdict,'entailed');
+  assert.equal(explicitStructuredCheck('Logica verificabile: A; ? A','Correggi il quesito','logic'),null);
+  assert.equal(explicitStructuredCheck('Logica verificabile: A; ? A\nLogica verificabile: ? B','','logic').status,'not_verified');
+  assert.equal(explicitStructuredCheck('Statistica verificabile: 1;male','','statistics').status,'not_verified');
+});
+test('statistica e logica entrano nel giudice ma non consumano altre chiamate',async t=>{
+  const h=harness(),calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const data=JSON.parse(opts.body);
+    const system=data.messages[0].content;
+    const prompt=JSON.parse(data.messages.at(-1).content);
+    calls.push({system,prompt});
+    return Response.json({choices:[{message:{content:'Sintesi simulata, non certificata'}}]});
+  });
+  const start=await h.request('/api/discussions',{prompt:'Verifica.\nStatistica verificabile: 18;2;11;7;9\nLogica verificabile: A -> B; A; ? B',models:['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  const round=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(round.status,'complete');
+  assert.equal(calls.length,4);
+  const judge=calls.find(c=>c.system.includes('Produci una sola risposta collettiva'));
+  assert.equal(judge.prompt.verifica_statistica.result.median,'9');
+  assert.equal(judge.prompt.verifica_logica.result.verdict,'entailed');
+  assert.ok(calls.filter(c=>c!==judge).every(c=>!c.prompt.verifica_statistica&&!c.prompt.verifica_logica));
+  assert.match(round.summary,/Statistica/);
+  assert.match(round.summary,/Logica proposizionale/);
+  assert.match(round.summary,/non certificano l’intera risposta/);
 });
