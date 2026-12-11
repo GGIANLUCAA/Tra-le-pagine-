@@ -65,6 +65,20 @@ try{
   await page.locator('#enter').click();
   await visible('#prompt');
   await page.waitForFunction(()=>!document.querySelector('#start-button').disabled);
+  // Simulate the user's seven OVH models being paused. No real cooldown is modified.
+  db.prepare('INSERT INTO model_pauses VALUES (?,?)').run('provider:https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',Date.now()+3600000);
+  await page.locator('#model-settings summary').click();
+  await page.locator('#reload').click();
+  await page.waitForFunction(()=>!document.querySelector('#reload').disabled&&document.querySelector('#model-count').textContent.includes('5/12'));
+  assert.match(await page.locator('#availability-detail').innerText(),/7 modelli non selezionabili/);
+  await page.locator('#availability-universal').click();
+  await page.waitForFunction(()=>!document.querySelector('#access-mode').disabled&&document.querySelector('#model-count').textContent.includes('8/15'));
+  assert.equal(await page.locator('#models input:checked').count(),8);
+  db.prepare('DELETE FROM model_pauses WHERE id=?').run('provider:https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions');
+  await page.locator('#access-mode').selectOption('anonymous');
+  await page.waitForFunction(()=>!document.querySelector('#access-mode').disabled&&document.querySelector('#model-count').textContent.includes('12/12'));
+  await page.locator('#model-settings summary').click();
+
   assert.equal(await page.locator('#home-orbit .orbit-agent').count(),6);
   assert.equal(await page.locator('#home-orbit .extra-agent').count(),6);
   await page.locator('#theme-toggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
