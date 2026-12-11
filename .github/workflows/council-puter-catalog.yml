@@ -1,0 +1,59 @@
+name: Council Puter and Kilo catalog preflight
+on:
+  push:
+    branches: ['council/puter-catalog-preflight-20261212']
+    paths: ['.github/workflows/council-puter-catalog.yml']
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public catalog metadata only
+        run: |
+          python - <<'PY'
+          import json,urllib.request,urllib.error,re
+          from decimal import Decimal
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          op=urllib.request.build_opener(NoRedirect())
+          def emit(**kw): print("DUAL_CATALOG "+json.dumps(kw,ensure_ascii=True),flush=True)
+          def fetch(url):
+              try:
+                  req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Council research/1.0"})
+                  with op.open(req,timeout=25) as r: return r.status,json.load(r)
+              except urllib.error.HTTPError as e: return e.code,None
+              except Exception as e: return 0,None
+          def rows(d):
+              if isinstance(d,list):return d
+              if not isinstance(d,dict):return []
+              for k in ("data","models","results"):
+                  if isinstance(d.get(k),list):return d[k]
+              return []
+          def zero(v):
+              try:return not isinstance(v,bool) and Decimal(str(v))==0
+              except:return False
+          for name,url in [("Puter","https://api.puter.com/puterai/chat/models/details"),("Kilo","https://ai-gateway.kilo.ai/api/v1/models")]:
+              http,d=fetch(url)
+              m=[x for x in rows(d) if isinstance(x,dict) and isinstance(x.get("id"),str)]
+              emit(provider=name,stage="catalog",http=http,count=len(m),structure=type(d).__name__,root_fields=list(d)[:12] if isinstance(d,dict) else [])
+              candidates=[]
+              for x in m:
+                  mid=x["id"]
+                  if not re.search(r'deepseek|kimi|glm|qwen|nemotron|gemma|gpt-6|claude|grok|minimax|gemini|flint|ernie|mimo',mid,re.I): continue
+                  if name=="Kilo":
+                      p=x.get("pricing")
+                      if isinstance(p,dict) and "prompt" in p and "completion" in p and all(zero(v) for v in p.values()):
+                          candidates.append({"id":mid[:180],"zero_reported_prices":True})
+                  else:
+                      costs=x.get("costs") or x.get("cost") or {}
+                      ik=x.get("input_cost_key","input")
+                      ok=x.get("output_cost_key","output")
+                      inp=costs.get(ik) if isinstance(costs,dict) else None
+                      out=costs.get(ok) if isinstance(costs,dict) else None
+                      # Price metadata is informational; never infer free account eligibility.
+                      candidates.append({"id":mid[:180],"provider":str(x.get("provider",""))[:80],"input_output_zero":zero(inp) and zero(out),"pricing_present":inp is not None and out is not None})
+              emit(provider=name,stage="candidates",count=len(candidates),candidates=candidates[:80])
+          emit(stage="done",inference_calls=0,billing_operations=0,authenticated=False)
+          PY
