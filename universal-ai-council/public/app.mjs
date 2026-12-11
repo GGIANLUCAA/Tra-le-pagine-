@@ -7,6 +7,23 @@ const lastKey = 'council-last-discussion';
 let installPrompt;
 let recommended = [];
 const modelNames = new Map();
+const priority=['openrouter/nemotron-ultra','ovh/deepseek-v4-flash','ovh/gpt-oss-120b','kilo/nemotron-super','horde/qwen4-35b','ovh/qwen3-8-27b','ovh/gemma-4-26b','kilo/nemotron-lightning','kilo/muse-ember','openrouter/flint','ovh/gpt-oss-20b','cloudflare/glm-4.7-flash','ovh/laguna-xs','kilo/reflection-beam','horde/apertus-8b','ovh/olala-mini'];
+const rank=id=>priority.includes(id)?priority.indexOf(id):priority.length;
+const healthDate=t=>t?retryFormat.format(t):'mai registrata';
+function renderHealth(data){
+  const q=data.quotas;
+  const list=byId('provider-quotas');list.replaceChildren();
+  for(const [name,value] of Object.entries(q)){
+    if(value.configured===false)continue;
+    const label=name==='workspace'?'Council':name;
+    list.append(create('li',label+': '+(value.kind==='local'?value.remaining+' / '+value.limit+' chiamate interne residue · reset '+healthDate(value.resetAt):'limite del fornitore non comunicato')+(value.retryAt?' · '+retryLabel(value.retryAt):'')));
+  }
+  const log=byId('health-events');log.replaceChildren();
+  const errors=data.events.filter(e=>e.outcome!=='success');
+  for(const e of errors)log.append(create('li',healthDate(e.at)+' · '+(modelNames.get(e.model)||e.model)+' · '+e.provider+' · '+(e.outcome==='blocked'?'Non inviata':'Errore')+' · '+e.code));
+  if(!errors.length)log.append(create('li','Nessun errore recente registrato.'));
+  byId('health-summary').textContent=data.models.filter(m=>m.health.everAnswered).length+' / '+data.models.length+' modelli hanno risposto almeno una volta dal nuovo monitoraggio.';
+}
 const retryFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 const retryLabel = timestamp => 'Riprova dopo il ' + retryFormat.format(timestamp);
 const state = { discussion: null, target: null, next: null, timer: null, busy: false, modelsLoaded: false, settings: null };
@@ -55,6 +72,7 @@ function lock() {
   state.discussion = null;
   byId('items').replaceChildren();
   byId('rounds').replaceChildren();
+  byId('provider-quotas').replaceChildren();byId('health-events').replaceChildren();byId('health-summary').textContent='';
   byId('question').textContent = '';
   byId('prompt').value = byId('note').value = '';
 }
@@ -70,25 +88,30 @@ async function loadModels() {
   try {
     await updateSettings();
     const previous = new Set(selected());
-    const { models } = await api('models');
-    const ready = models.filter(model => !model.retryAt);
+    const data = await api('health');
+    const models = [...data.models].sort((a,b)=>rank(a.id)-rank(b.id));
+    const ready = models.filter(model => model.selectable);
     const available = new Set(ready.map(model => model.id));
     const preferred = ready.filter(model => !model.experimental);
     recommended = preferred.slice(0, 3).map(model => model.id);
+    if(recommended.length<2)recommended=ready.slice(0,3).map(model=>model.id);
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
     const selectedIds = new Set(kept.length >= 2 ? kept : recommended);
-    const choices = models.map(({ id, name, retryAt, providers }) => {
+    renderHealth(data);
+    const choices = models.map(({ id, name, retryAt, providers, health, selectable, experimental },index) => {
       const row = create('label');
       const check = document.createElement('input');
       check.type = 'checkbox';
       check.value = id;
-      check.disabled = Boolean(retryAt);
+      check.disabled = !selectable;
       check.checked = !check.disabled && selectedIds.has(id);
-      const label = create('span', name);
+      const label = create('span', (index+1)+'. '+name);
+      label.append(create('small',selectable?'Selezionabile':retryAt?'In pausa':'Quota interna esaurita','model-note'));
+      label.append(create('small',health.everAnswered?'Ha risposto · '+health.successes+' OK / '+health.errors+' errori · ultimo OK '+healthDate(health.lastSuccess):'Nessuna risposta registrata dal nuovo monitoraggio'+(health.errors?' · '+health.errors+' errori':''),'model-note'));
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       if (providers?.length>1) label.append(create('small', 'Fornitori: '+providers.join(' → '), 'model-note'));
-      if (models.find(model => model.id === id)?.experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
+      if (experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
       row.append(check, label);
       return row;
     });
