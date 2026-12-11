@@ -1,0 +1,58 @@
+name: ArtVision | Pompeii V2 authenticated review handoff
+on:
+  push:
+    branches: ['diagnostics/pompei-restauro-20261211']
+    paths: ['.github/workflows/artvision-pompei-v2-private-player-20261211.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-pompei-private-visual-review
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artvision_private_r2_stage_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify private media and connect exact review without public access
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import sys,os,json,urllib.request,urllib.error
+          sys.path.insert(0,'tools')
+          from artvision_private_r2_stage_v1 import API,require,sha
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'PRIVATE_BUCKET_REQUIRED')
+          alias='reviewpompeirestaurov2'
+          url='https://artvision-control-preview.600led.workers.dev/api/templates/'+alias+'/'
+          def guest_denied(kind):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url+kind,headers={'Range':'bytes=0-31'}),timeout=20) as r:return False
+              except urllib.error.HTTPError as e:return e.code in (401,403)
+          require(all(guest_denied(k) for k in ('video','cover')),'GUEST_AUTH_NOT_CONFIRMED')
+          base='artvision/audit-review/pompei/visual-v1/a9385277d112870c0674679d3599ad3cc18829699c46f0b07af2c6b825f4ce83/'
+          specs=[('video','rhythm-v2/e7edb791466f4e834ebc535ca2709214f12f2c4f400c281ce98f1bbe51467e6e/RHYTHM_V2_DIAGNOSTIC.mp4',21585813,'e7edb791466f4e834ebc535ca2709214f12f2c4f400c281ce98f1bbe51467e6e'),('cover','cover-v3/dd1398df1b1c65c696f5feb9989b8104fa1a1d0b1ade01f0e229b28788c6e821/COVER_9x16.jpg',769781,'dd1398df1b1c65c696f5feb9989b8104fa1a1d0b1ade01f0e229b28788c6e821')]
+          results=[]
+          for kind,key,n,h in specs:
+              status,data=api.request('objects/'+base+key,limit=n)
+              require(status==200 and len(data)==n and sha(data)==h,'SOURCE_IDENTITY')
+              dest='objects/private-studio/v2/templates/'+alias+'/'+kind+'.bin'
+              status,old=api.request(dest,limit=n)
+              if status==404:
+                  status,reply=api.request(dest,'PUT',data)
+                  require(status==200 and json.loads(reply).get('success') is True,'WRITE_UNCONFIRMED')
+              else:require(status==200 and len(old)==n and sha(old)==h,'NO_OVERWRITE_DIFFERENT_PREVIEW')
+              status,actual=api.request(dest,limit=n)
+              require(status==200 and len(actual)==n and sha(actual)==h,'READBACK_MISMATCH')
+              require(guest_denied(kind),'GUEST_AUTH_NOT_CONFIRMED_AFTER')
+              results.append(dict(kind=kind,bytes=n,sha256=h,route=url+kind,guest_denied=True,readback=True))
+          print('POMPEII_PRIVATE_REVIEW',json.dumps(dict(assets=results,scope='PRIVATE_DIAGNOSTIC_ONLY',authenticated_playback_tested=False,release_eligible=False,meta_writes=0,new_ai_calls=0),sort_keys=True))
+          PY
