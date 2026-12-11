@@ -657,7 +657,7 @@ export class Council {
       if (summary.text) break;
     }
     const checkLine = arithmetic?.status === 'verified_expression_only'
-      ? 'Controllo aritmetico indipendente (solo espressione indicata): ' + arithmetic.expression + ' = ' + arithmetic.result + '. Non verifica la correttezza degli operandi rispetto alla domanda.\n\n'
+      ? 'Controllo aritmetico indipendente (solo espressione indicata): ' + arithmetic.expression + ' = ' + arithmetic.result + '. Non verifica la correttezza degli operandi rispetto alla domanda. In caso di discordanza, vale il risultato esatto per questa espressione.\n\nSintesi delle AI (non certificata dal calcolo):\n'
       : arithmetic ? 'Controllo aritmetico non effettuato: ' + arithmetic.reason + '.\n\n' : '';
     this.sql.exec("UPDATE rounds SET status=?, summary=?, error=? WHERE id=? AND status='running'",
       summary.text ? 'complete' : 'failed', summary.text ? checkLine + summary.text : null, summary.error ?? null, round.id);
