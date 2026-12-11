@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-const oldVersion='f3b92986-b514-4464-9365-3cb74a3d1db5';
+const oldVersion='b6f2b5b5-670a-4bf8-9109-07f4897994ab';
 const planToken=process.env.COUNCIL_PLAN_TOKEN?.trim();
 const writeToken=process.env.COUNCIL_WRITE_TOKEN?.trim();
 if(!planToken||!writeToken)throw Error('Required existing credentials missing.');
