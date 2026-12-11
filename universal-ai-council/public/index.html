@@ -18,24 +18,35 @@
       <h2>Accedi</h2>
       <label for="key">Chiave del Council</label>
       <input id="key" type="password" maxlength="512" required autocomplete="current-password">
-      <button>Entra</button>
+      <button id="enter">Entra</button>
     </form>
     <div id="workspace" hidden>
-      <nav aria-label="Area di lavoro"><button id="new" type="button">Nuova discussione</button><button id="history" class="quiet" type="button">Storico</button></nav>
+      <nav aria-label="Area di lavoro">
+        <button id="new" class="quiet" type="button">Nuova</button>
+        <button id="history" class="quiet" type="button">Storico</button>
+        <button id="install" class="quiet" type="button" hidden>Installa</button>
+      </nav>
+      <p id="install-help" class="panel" hidden>In Chrome apri il menu ⋮, scegli “Aggiungi alla schermata Home” e poi “Installa”, se disponibile.</p>
       <section id="archive" class="panel" hidden>
         <h2>Storico</h2><ul id="items"></ul><button id="more" class="quiet" type="button" hidden>Carica altre discussioni</button>
       </section>
       <form id="start" class="panel">
-        <h2>Nuova discussione</h2>
-        <label for="prompt">Domanda per il Council</label>
+        <h2>Chiedi al Council</h2>
+        <label for="prompt" class="sr-only">Domanda per il Council</label>
         <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Quale problema vuoi far valutare?"></textarea>
-        <fieldset><legend>Modelli gratuiti</legend><p class="muted">Seleziona da 2 a 5 modelli.</p><div id="models"></div></fieldset>
-        <div class="buttons"><button>Avvia confronto</button><button id="reload" type="button" class="quiet">Aggiorna modelli</button></div>
-        <p id="quota" class="muted"></p>
+        <button id="start-button" disabled>Avvia confronto</button>
+        <p id="setup-help" role="status" hidden></p>
+        <details id="model-settings">
+          <summary id="model-count">Caricamento dei modelli gratuiti…</summary>
+          <fieldset><legend>Modelli gratuiti</legend><p class="muted">Scegli da 2 a 5 modelli.</p><div id="models"></div></fieldset>
+          <button id="reload" type="button" class="quiet">Aggiorna modelli</button>
+          <p id="quota" class="muted"></p>
+        </details>
+        <button id="resume" class="quiet" type="button" hidden>Riapri l’ultima discussione</button>
       </form>
       <section id="discussion" hidden>
         <div class="panel">
-          <h2 id="question"></h2>
+          <h2 id="question" tabindex="-1"></h2>
           <p id="progress" role="status"></p>
           <label for="note">Intervento nel confronto</label>
           <textarea id="note" rows="2" maxlength="1600" placeholder="Indica un punto da approfondire o correggere"></textarea>

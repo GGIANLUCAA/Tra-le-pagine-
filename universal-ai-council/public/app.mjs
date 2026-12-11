@@ -3,6 +3,8 @@ const show = (id, value) => { byId(id).hidden = !value; };
 const status = message => { byId('status').textContent = message || ''; };
 const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
 const states = { queued: 'In coda', running: 'In corso', complete: 'Completato', stopped: 'Interrotto', failed: 'Da riprendere' };
+const lastKey = 'council-last-discussion';
+let installPrompt;
 const state = { discussion: null, target: null, next: null, timer: null, busy: false, modelsLoaded: false, settings: null };
 
 function create(tag, label, style) {
@@ -39,6 +41,7 @@ function lock() {
   show('workspace', false);
   show('logout', false);
   show('login', true);
+  show('install-help', false);
   state.discussion = null;
   byId('items').replaceChildren();
   byId('rounds').replaceChildren();
@@ -50,7 +53,7 @@ async function updateSettings() {
   state.settings = await api('settings');
   byId('quota').textContent = state.settings.provider
     ? state.settings.used + ' / ' + state.settings.limit + ' chiamate oggi. Ripristino a mezzanotte UTC.'
-    : 'OpenRouter da collegare nei segreti Cloudflare.';
+    : 'OpenRouter da collegare.';
   buttons();
 }
 
@@ -60,18 +63,33 @@ async function loadModels() {
     await updateSettings();
     const previous = new Set(selected());
     const { models } = await api('models');
+    const available = new Set(models.map(model => model.id));
+    const byPublisher = new Map();
+    for (const { id } of models) {
+      const publisher = id.split('/')[0];
+      if (!byPublisher.has(publisher)) byPublisher.set(publisher, id);
+    }
+    const defaults = [...new Set([...byPublisher.values(), ...available])].slice(0, 3);
+    const kept = [...previous].filter(id => available.has(id));
+    const selectedIds = new Set(kept.length >= 2 ? kept : defaults);
     const choices = models.map(({ id, name }) => {
       const row = create('label');
       const check = document.createElement('input');
       check.type = 'checkbox';
       check.value = id;
-      check.checked = previous.has(id);
+      check.checked = selectedIds.has(id);
       row.append(check, create('span', name));
       return row;
     });
     byId('models').replaceChildren(...choices);
     state.modelsLoaded = choices.length > 0;
-    if (!choices.length) status('Il catalogo non ha restituito modelli gratuiti disponibili.');
+    if (choices.length < 2) {
+      byId('model-settings').open = true;
+      status('Servono almeno due modelli gratuiti disponibili. Tocca Aggiorna modelli per riprovare.');
+    }
+  } catch (error) {
+    byId('model-settings').open = true;
+    throw error;
   } finally {
     byId('reload').disabled = false;
     buttons();
@@ -87,7 +105,19 @@ function activeRound() {
 }
 
 function buttons() {
-  byId('start').querySelector('button').disabled = state.busy || !state.settings?.provider || selected().length < 2;
+  const count = selected().length;
+  byId('model-count').textContent = count
+    ? count + (count === 1 ? ' modello gratuito' : ' modelli gratuiti') + ' · Modifica'
+    : state.busy && !state.modelsLoaded ? 'Caricamento dei modelli gratuiti…' : 'Modelli gratuiti · Apri';
+  const exceedsQuota = state.settings && state.settings.used + count + 1 > state.settings.limit;
+  byId('start-button').disabled = state.busy || !state.settings?.provider || count < 2 || exceedsQuota;
+  const setup = byId('setup-help');
+  const message = state.settings?.provider
+    ? (count >= 2 && exceedsQuota
+      ? 'Quota insufficiente per questo confronto. Riduci i modelli o riprova dopo il ripristino.' : '')
+    : state.settings ? 'Per iniziare, il gestore deve collegare OpenRouter in Cloudflare.' : '';
+  setup.textContent = message;
+  setup.hidden = !message;
   for (const button of byId('actions').querySelectorAll('button')) {
     const action = button.dataset.action;
     button.disabled = state.busy || (action === 'stop' ? !activeRound() : activeRound() && action !== 'correct');
@@ -159,6 +189,9 @@ async function poll(id) {
     const value = await api('discussions/' + id);
     if (state.target !== id) return;
     render(value);
+    try { localStorage.setItem(lastKey, value.id); }
+    catch { /* Il Council resta accessibile dallo storico. */ }
+    show('resume', true);
     if (activeRound()) state.timer = setTimeout(() => poll(id), 1800);
   } catch (error) {
     if (state.target !== id) return;
@@ -175,6 +208,7 @@ async function open(id) {
   byId('rounds').replaceChildren();
   byId('note').value = '';
   await poll(id);
+  if (state.discussion) byId('question').focus();
 }
 
 function markdown() {
@@ -204,8 +238,41 @@ async function unlock() {
   show('workspace', true);
   show('logout', true);
   view('start');
+  show('install', !matchMedia('(display-mode: standalone)').matches);
+  show('resume', Boolean(lastDiscussion()));
   await loadModels();
 }
+
+function lastDiscussion() {
+  try {
+    const id = localStorage.getItem(lastKey);
+    return /^[0-9a-f-]{36}$/i.test(id || '') ? id : null;
+  } catch { return null; }
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+});
+window.addEventListener('appinstalled', () => {
+  show('install', false);
+  show('install-help', false);
+});
+
+byId('install').addEventListener('click', async () => {
+  if (!installPrompt) {
+    show('install-help', byId('install-help').hidden);
+    return;
+  }
+  const prompt = installPrompt;
+  installPrompt = null;
+  try { await prompt.prompt(); }
+  catch { show('install-help', true); }
+});
+byId('resume').addEventListener('click', () => {
+  const id = lastDiscussion();
+  if (id) submit(() => open(id));
+});
 
 byId('login').addEventListener('submit', event => {
   event.preventDefault();
@@ -266,6 +333,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
 
 submit(async () => {
   const result = await api('status');
+  byId('enter').disabled = !result.configured;
   if (result.signedIn) await unlock();
   else {
     lock();

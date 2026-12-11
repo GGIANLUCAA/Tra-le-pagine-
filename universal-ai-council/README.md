@@ -6,6 +6,10 @@ L’intero flusso si gestisce da Android. Chrome apre e installa la PWA. GitHub 
 
 Il Council avvia da 2 a 5 modelli nello stesso turno e salva ciascuna risposta appena arriva. Dopo le risposte produce una sintesi. La PWA aggiorna lo stato durante il turno. **Continua** confronta i risultati precedenti tra i modelli, **Approfondisci** indaga i punti aperti, **Correggi** può sostituire il turno attivo con uno aggiornato, **Interrompi** annulla il turno e **Ripeti** crea una nuova discussione con la domanda originale. Lo storico resta disponibile dopo la chiusura dell’app. La PWA consente download Markdown e condivisione Android. L’archivio ha paginazione. Ogni discussione può contenere fino a 12 turni.
 
+## Uso quotidiano da Android
+
+Apri il Council, scrivi una domanda e tocca **Avvia confronto**. Il Council preseleziona fino a tre modelli gratuiti disponibili, dando precedenza a famiglie diverse. Tocca **Modifica** per scegliere altri modelli o consultare la quota. Per tornare rapidamente all'ultima discussione aperta su questo dispositivo, usa **Riapri l’ultima discussione**. Trovi tutte le altre in **Storico**. Con **Installa** puoi aggiungere il Council alla schermata Home.
+
 ## Attivazione da Android
 
 1. Nel pannello Cloudflare **Workers & Pages**, verifica che l’account destinato al Council sia sul piano **Workers Free** e abbia il sottodominio workers.dev attivo. Il deploy usa un Worker dedicato con un Durable Object SQLite. Usa un account Free per evitare addebiti anche con il crescere dello storico.
@@ -27,7 +31,7 @@ Il Council usa solo varianti OpenRouter `:free` e imposta a zero il prezzo massi
 Usa una domanda sintetica. Annota modello dello smartphone, versione Chrome, commit o deployment, ora, ID della discussione e risultati osservati.
 
 - [ ] Aprire il deploy HTTPS in Chrome, installare dalla schermata Home e riaprire come PWA.
-- [ ] Accedere, caricare il catalogo, selezionare 3 modelli gratuiti e verificare che le risposte appaiano prima della sintesi.
+- [ ] Accedere, caricare il catalogo, avviare con i modelli gratuiti preselezionati e verificare che le risposte appaiano prima della sintesi.
 - [ ] Provare Continua, Approfondisci e una Correzione durante un turno. Interrompere un turno attivo. Ripetere e verificare la nuova discussione.
 - [ ] Chiudere la PWA durante un turno e riaprirla. Verificare che storico, interventi e risultati siano recuperabili.
 - [ ] Scaricare Markdown, aprirlo e condividere il risultato dal menu Android.
