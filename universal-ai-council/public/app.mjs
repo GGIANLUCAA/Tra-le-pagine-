@@ -78,7 +78,7 @@ async function loadModels() {
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
     const selectedIds = new Set(kept.length >= 2 ? kept : recommended);
-    const choices = models.map(({ id, name, retryAt }) => {
+    const choices = models.map(({ id, name, retryAt, providers }) => {
       const row = create('label');
       const check = document.createElement('input');
       check.type = 'checkbox';
@@ -87,6 +87,7 @@ async function loadModels() {
       check.checked = !check.disabled && selectedIds.has(id);
       const label = create('span', name);
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
+      if (providers?.length>1) label.append(create('small', 'Fornitori: '+providers.join(' → '), 'model-note'));
       if (models.find(model => model.id === id)?.experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
       row.append(check, label);
       return row;
@@ -283,6 +284,7 @@ function render(value) {
       const name = (modelNames.get(model) || model) + (reply?.backup ? ' · Riserva' : '') +
         (reply?.recovered ? ' · Recuperato' : '');
       const answer = create('p', reply?.text || reply?.error || waiting, reply?.error ? 'answer failure' : 'answer');
+      if (reply?.provider) answer.prepend(create('span', 'Fornitore: '+reply.provider+(reply.routeFallback?' · riserva automatica':''), 'model-note'));
       if (reply?.reportedModel) answer.prepend(create('span', 'Modello dichiarato: ' + reply.reportedModel, 'model-note'));
       if (reply?.retryAt) answer.append(create('span', retryLabel(reply.retryAt), 'model-note'));
       const result = reply?.recovering && round.status === 'running'
