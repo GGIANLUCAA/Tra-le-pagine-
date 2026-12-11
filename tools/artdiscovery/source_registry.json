@@ -1469,6 +1469,42 @@
       "documentation": "https://museumdata.uk/using-data/our-apis/",
       "discovery_notes": "Public search https://museumdata.uk/object-search/; item license varies. No token requested or API called; do not count participating museums as integrations.",
       "asset_acquisition": "UNKNOWN; reference links only"
+    },
+    {
+      "name": "Web Umenia (Slovak National Gallery/CEDVU)",
+      "group": "national_aggregator",
+      "status": "CANDIDATE",
+      "access": "Official Slovak/Czech gallery catalogue, manual reference search; public API not verified",
+      "documentation": "https://www.webumenia.sk/en/informacie",
+      "download_allowed": null,
+      "asset_acquisition": "UNKNOWN for individual files; source permits downloads of designated public-domain reproductions, requests attribution and advance notice for commercial use. No download link/bytes verified.",
+      "discovery_notes": "Slovak query Stará žena (old woman), two distinct official records inspected; generic download modal also contains error fallback, so no successful download claimed. Mixed media and pastel require medium/visual review; no automatic commercial clearance.",
+      "reference_probe_20261211": {
+        "status": "TWO_METADATA_REFERENCES_ONLY",
+        "category": "donne_anziane",
+        "records": [
+          {
+            "id": "SVK:OGD.O_1550",
+            "artist": "Mária Medvecká",
+            "title": "Stará žena",
+            "year": 1949,
+            "medium": "mixed technique on cardboard",
+            "url": "https://www.webumenia.sk/dielo/SVK:OGD.O_1550",
+            "image_rights": "UNKNOWN",
+            "image_verified": false
+          },
+          {
+            "id": "SVK:PGU.O_462",
+            "artist": "Andrej Barčík",
+            "title": "Stará žena",
+            "year": 1948,
+            "medium": "pastel on board",
+            "url": "https://www.webumenia.sk/dielo/SVK:PGU.O_462",
+            "image_rights": "UNKNOWN",
+            "image_verified": false
+          }
+        ]
+      }
     }
   ]
 }
