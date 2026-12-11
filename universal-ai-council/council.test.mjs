@@ -61,7 +61,7 @@ test('autorizza solo i modelli anonimi del catalogo, senza chiave di inferenza',
   assert.equal(catalog.status, 200);
   const { models: available } = await catalog.json();
   assert.ok(models.every(model => available.some(item => item.id === model)));
-  assert.equal(available.length, 11);
+  assert.equal(available.length, 12);
   const counts = {};
   for (const model of available) counts[model.family] = (counts[model.family] || 0) + 1;
   assert.ok(Object.values(counts).every(n => n <= 2));
@@ -90,9 +90,11 @@ test('MCP negozia il protocollo e legge lo storico autenticato', async () => {
 
 test('la quota locale blocca l’avvio prima di interrogare il fornitore', async () => {
   const h = harness();
-  h.db.prepare('INSERT INTO quota VALUES (?, ?)').run(new Date().toISOString().slice(0, 10), 44);
+  const settings = await (await h.request('/api/settings')).json();
+  assert.equal(settings.limit, 180);
+  h.db.prepare('INSERT INTO quota VALUES (?, ?)').run(new Date().toISOString().slice(0, 10), settings.limit - 1);
   assert.equal((await h.request('/api/discussions', { prompt: 'Dati sintetici', models })).status, 429);
-  h.db.prepare('UPDATE quota SET used=42').run();
+  h.db.prepare('UPDATE quota SET used=?').run(settings.limit - 3);
   const catalog = await (await h.request('/api/models')).json();
   const selected = catalog.models.map(model => model.id);
   const limited = await h.request('/api/discussions', { prompt: 'Dati sintetici', models: selected });
@@ -120,7 +122,7 @@ test('pausa 429 persistente per provider, riserva indipendente, nessun invio spe
   h.restart();
   const {rounds} = await (await h.request('/api/discussions/' + id)).json();
   assert.equal(rounds[0].status,'complete');
-  assert.match(rounds[0].summary,/Apertus/);
+  assert.match(rounds[0].summary,/Qwen4|Apertus/);
   assert.ok(!calls.some(x => x.afterLimit && x.endpoint.includes('ovh.net')));
   assert.ok(!calls.some(x => x.endpoint.includes('kilo.ai')));
   const {models:catalog} = await (await h.request('/api/models')).json();
@@ -139,6 +141,28 @@ test('Qwen 3.8 usa formato user-only compatibile con il probe reale', async t =>
   });
   const r=await h.completion('ovh/qwen3-8-27b','Istruzione','Domanda',new AbortController().signal);
   assert.equal(r.text,'Risposta simulata');
+});
+
+test('rifiuta le risposte interrotte per limite di token', async t => {
+  const h = harness();
+  t.mock.method(globalThis,'fetch',async()=>Response.json({choices:[{finish_reason:'length',message:{content:'Testo incompleto'}}]}));
+  const result=await h.completion('horde/apertus-8b','Istruzione','Domanda',new AbortController().signal);
+  assert.equal(result.text,undefined);
+  assert.equal(result.recovery,'length');
+});
+
+test('la vecchia pausa OVH si estende alle nuove rotte senza consumare quota', async () => {
+  const h = harness();
+  const until=Date.now()+10*86400000;
+  h.db.prepare('INSERT INTO model_pauses VALUES (?,?)').run('ovh/mistral-small',until);
+  h.restart();
+  const {models:catalog}=await (await h.request('/api/models')).json();
+  assert.ok(catalog.filter(x=>x.id.startsWith('ovh/')).every(x=>x.retryAt===until));
+  const blocked=await h.request('/api/discussions',{prompt:'Test',models:['ovh/deepseek-v4-flash','ovh/gpt-oss-20b']});
+  assert.equal(blocked.status,409);
+  assert.equal((await (await h.request('/api/settings')).json()).used,0);
+  const started=await h.request('/api/discussions',{prompt:'Test',models:['horde/apertus-8b','horde/qwen4-35b']});
+  assert.equal(started.status,202);
 });
 
 if (process.env.COUNCIL_TEST_FOCUSED === '1') {
