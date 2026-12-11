@@ -25,25 +25,26 @@ jobs:
         with:
           node-version: '24'
       - run: node build.mjs && node --check public/app.mjs && node --test council.test.mjs
-      - name: Require existing dedicated release credential and verified free plan
+      - name: Require dedicated or existing general Cloudflare credential and verified free plan
         env:
-          COUNCIL_PLAN_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
-          COUNCIL_PLAN_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          COUNCIL_PLAN_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COUNCIL_PLAN_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          test -n "$COUNCIL_PLAN_ACCOUNT" && test -n "$COUNCIL_PLAN_TOKEN" || { echo "Dedicated Council release configuration unavailable"; exit 1; }
+          test -n "$COUNCIL_PLAN_ACCOUNT" && test -n "$COUNCIL_PLAN_TOKEN" || { echo "Council or general Cloudflare release configuration unavailable"; exit 1; }
           plan="$(node check-cloudflare-plan.mjs)"
           printf '%s\n' "$plan"
           printf '%s\n' "$plan" | grep -q '"status":"default_workers_free_confirmed"'
       - name: Deploy only the existing Council, preserve its storage and secrets
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
-          COUNCIL_FREE_ACCOUNT_ID: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COUNCIL_FREE_ACCOUNT_ID: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           node --input-type=module <<'JS'
           const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID+'/workers/scripts',{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},redirect:'error'});
           const d=await r.json();
           if(!r.ok||!d.success||!d.result.some(x=>x.id==='universal-ai-council'&&x.migration_tag==='v1')) throw Error('Existing Council v1 not verified');
+          const sub=await fetch('https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID+'/workers/subdomain',{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},redirect:'error'}); const sd=await sub.json(); if(!sub.ok||sd.result?.subdomain!=='600led') throw Error('Wrong account subdomain');
           console.log('Existing Council verified; no new Worker or migration.');
           JS
           node deploy.mjs
