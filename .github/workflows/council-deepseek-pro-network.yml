@@ -1,0 +1,55 @@
+name: Council DeepSeek Pro public connectivity
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-deepseek-pro-network.yml']
+permissions:
+  contents: read
+jobs:
+  public-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read-only HTTPS and catalog checks; no credentials or inference
+        run: |
+          python - <<'PY'
+          import concurrent.futures, socket, urllib.request, urllib.error, json, time, urllib.parse
+          targets=[
+            ("ModelScope catalog","https://api-inference.modelscope.cn/v1/models"),
+            ("ModelScope exact model page","https://modelscope.cn/models/deepseek-ai/DeepSeek-V4-Pro-0813"),
+            ("Tencent TokenHub catalog","https://tokenhub.tencentmaas.com/v1/models"),
+            ("Tencent offer","https://cloud.tencent.com/document/product/1823/130053"),
+            ("Alibaba documentation","https://www.alibabacloud.com/help/en/model-studio/deepseek-api"),
+            ("Alibaba pricing","https://www.alibabacloud.com/help/en/model-studio/model-pricing"),
+            ("DeepSeek official chat","https://chat.deepseek.com/"),
+            ("DeepSeek API catalog","https://api.deepseek.com/models"),
+            ("OpenRouter public catalog","https://openrouter.ai/api/v1/models"),
+            ("UnoRouter public site","https://unorouter.com/en/chat"),
+          ]
+          def check(item):
+            name,url=item
+            result={"target":name}
+            start=time.monotonic()
+            try:
+              socket.getaddrinfo(urllib.parse.urlparse(url).hostname,443)
+              result["dns"]="ok"
+              req=urllib.request.Request(url,headers={"User-Agent":"Council public connectivity check/1.0","Accept":"application/json, text/html"})
+              try:
+                with urllib.request.urlopen(req,timeout=12) as res:
+                  result["http"]=res.status
+                  if "json" in res.headers.get("Content-Type",""):
+                    data=json.loads(res.read(4000000))
+                    rows=data.get("data",[]) if isinstance(data,dict) else data
+                    if isinstance(rows,list):
+                      result["proModels"]=[{"id":x.get("id"),"pricing":x.get("pricing")} for x in rows if isinstance(x,dict) and "deepseek" in str(x.get("id","")).lower() and "pro" in str(x.get("id","")).lower()][:10]
+              except urllib.error.HTTPError as e:
+                result["http"]=e.code
+            except Exception as e:
+              result["error"]=type(e).__name__
+            result["ms"]=round((time.monotonic()-start)*1000)
+            return result
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            for r in pool.map(check,targets):
+              print("DS_NETWORK "+json.dumps(r,ensure_ascii=True),flush=True)
+          print("DS_NETWORK "+json.dumps({"targets":len(targets),"inferenceAttempts":0,"credentialsUsed":0}),flush=True)
+          PY
