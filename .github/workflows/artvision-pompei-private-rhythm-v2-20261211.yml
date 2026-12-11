@@ -1,0 +1,100 @@
+name: ArtVision | Pompeii targeted central rhythm V2
+on:
+  push:
+    branches: ['diagnostics/pompei-restauro-20261211']
+    paths: ['.github/workflows/artvision-pompei-private-rhythm-v2-20261211.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-pompei-private-visual-review
+  cancel-in-progress: false
+jobs:
+  rhythm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artvision_private_r2_stage_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Edit only central static hold and compare actual private exports
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+          python - <<'PY'
+          import sys,os,json,tempfile,subprocess
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from artvision_private_r2_stage_v1 import API,require,sha
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'PRIVATE_BUCKET_REQUIRED')
+          root=Path(tempfile.mkdtemp())
+          v='a9385277d112870c0674679d3599ad3cc18829699c46f0b07af2c6b825f4ce83'
+          d='5ed8dbf396c78a7692eaccbf1c46fce92ec5af3a700227fab8511f2124263007'
+          base='artvision/audit-review/pompei/visual-v1/'+v+'/'
+          status,raw=api.request('objects/'+base+'comparison-v1/'+d+'/VOICE_DIAGNOSTIC_REVIEW.mp4',limit=20923210)
+          require(status==200 and len(raw)==20923210 and sha(raw)==d,'INPUT_IDENTITY')
+          src=root/'before.mp4';src.write_bytes(raw);del raw
+          def run(args,t=120):
+              p=subprocess.run(args,capture_output=True,timeout=t)
+              if p.returncode:
+                  print('PROCESS_FAILED',p.stderr.decode(errors='replace')[-2500:]);raise SystemExit(1)
+              return p.stdout
+          def ff(*args,t=120):return run(['ffmpeg','-nostdin','-hide_banner','-v','error',*map(str,args)],t)
+          def probe(p):return json.loads(run(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(p)]))
+          before=probe(src)
+          require(int(before['streams'][0]['nb_frames'])==2120 and before['streams'][0]['r_frame_rate']=='20/1','INPUT_TIMING')
+          # At 23.64s narration moves from identifying the painting to human response.
+          # Keep the whole artwork up to 23.65, then show two distinct authentic human groups.
+          a=root/'human-support.png';b=root/'family.png'
+          ff('-ss','50.9','-i',src,'-frames:v',1,'-threads',1,a)
+          ff('-ss','76.3','-i',src,'-frames:v',1,'-threads',1,b)
+          require(a.is_file() and b.is_file() and sha(a.read_bytes())!=sha(b.read_bytes()),'DISTINCT_SOURCE_FRAMES')
+          # Exact frame ranges at 20 fps, not floating-point duration guesses.
+          # A small 1.5% camera move only within each already verified painting crop.
+          f="[0:v]split=2[p][q];[p]trim=end_frame=473,setpts=PTS-STARTPTS,setsar=1,format=yuv420p[p1];"
+          f+="[1:v]zoompan=z='1+0.015*on/59':x='iw/2-iw/zoom/2':y='ih*0.58-ih/zoom*0.58':d=60:s=1080x1920:fps=20,setsar=1,format=yuv420p[a1];"
+          f+="[2:v]zoompan=z='1+0.015*on/61':x='iw/2-iw/zoom/2':y='ih*0.58-ih/zoom*0.58':d=62:s=1080x1920:fps=20,setsar=1,format=yuv420p[b1];"
+          f+="[q]trim=start_frame=595:end_frame=2120,setpts=PTS-STARTPTS,setsar=1,format=yuv420p[q1];[p1][a1][b1][q1]concat=n=4:v=1:a=0[v]"
+          out=root/'RHYTHM_V2_DIAGNOSTIC.mp4'
+          ff('-i',src,'-i',a,'-i',b,'-filter_complex_threads',1,'-filter_complex',f,'-map','[v]','-map','0:a:0','-c:v','libx264','-preset','veryfast','-crf','20','-threads',2,'-c:a','copy','-movflags','+faststart',out,t=480)
+          after=probe(out);vs=after['streams'][0]
+          require(vs['width']==1080 and vs['height']==1920 and int(vs['nb_frames'])==2120 and abs(float(after['format']['duration'])-106)<0.06,'OUTPUT_TIMING')
+          def ah(p):return ff('-i',p,'-map','0:a:0','-c','copy','-f','hash','-hash','sha256','-').decode().strip()
+          require(ah(src)==ah(out),'AUDIO_CHANGED')
+          ff('-xerror','-i',out,'-f','null','-')
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          frames=[]
+          for i,t in enumerate([23,24.5,27.5,30.5]):
+              for j,p in enumerate([src,out]):
+                  frame=root/f'frame-{i}-{j}.png'
+                  label=('V1' if j==0 else 'V2')+' '+str(t)+'s'
+                  vf=f"scale=270:480,setsar=1,drawbox=x=0:y=0:w=iw:h=25:color=black@0.8:t=fill,drawtext=fontfile={font}:text='{label}':fontcolor=white:fontsize=14:x=7:y=5"
+                  ff('-ss',t,'-i',p,'-vf',vf,'-frames:v',1,'-threads',1,frame)
+                  frames.append(frame)
+          sheet=root/'RHYTHM_COMPARISON.jpg';args=[]
+          for p in frames:args+=['-i',p]
+          filt=''.join(f'[{i}:v]' for i in range(8))+'xstack=inputs=8:layout=0_0|270_0|540_0|810_0|0_480|270_480|540_480|810_480[v]'
+          ff(*args,'-filter_complex_threads',1,'-filter_complex',filt,'-map','[v]','-frames:v',1,'-q:v',2,sheet)
+          records={}
+          for p in [out,sheet]:
+              data=p.read_bytes();digest=sha(data);key='objects/'+base+'rhythm-v2/'+digest+'/'+p.name
+              require(len(data)<90*1024*1024,'OUTPUT_TOO_LARGE')
+              status,old=api.request(key,limit=len(data))
+              if status==200:require(old==data,'EXISTING_MISMATCH')
+              elif status==404:
+                  status,resp=api.request(key,'PUT',data)
+                  require(status==200 and json.loads(resp).get('success') is True,'PUT_UNCONFIRMED')
+              else:require(False,'OBJECT_READ_UNCONFIRMED')
+              status,actual=api.request(key,limit=len(data))
+              require(status==200 and actual==data,'READBACK_MISMATCH')
+              records[p.name]=dict(sha256=digest,bytes=len(data))
+          print('POMPEII_RHYTHM_V2',json.dumps(dict(files=records,source_diagnostic_sha256=d,changed_interval=[23.65,29.75],detail_source_seconds=[50.9,76.3],frames=2120,duration=106,audio_payload_unchanged=True,full_decode=True,full_listening=False,voice_residual_music_clearance=False,release_eligible=False,new_ai_calls=0,meta_writes=0),sort_keys=True))
+          PY
