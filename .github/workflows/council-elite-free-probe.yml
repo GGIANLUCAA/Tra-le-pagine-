@@ -1,0 +1,56 @@
+name: Council Elite zero-cost probe
+on:
+  push:
+    branches: ['council/workers-ai-binding-20261211']
+    paths: ['.github/workflows/council-elite-free-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Confirm free pricing and test at most three distinct models
+        env:
+          TOKEN: ${{ secrets.OPENRUTER3 }}
+        run: |
+          node --input-type=module <<'EOF'
+          const token=process.env.TOKEN?.trim();
+          const emit=x=>console.log('ELITE_PROBE '+JSON.stringify(x));
+          if(!token){emit({status:'missing_secret'});process.exit(0);}
+          const base='https://openrouter.ai/api/v1';
+          const call=async(path,body)=>{
+            const r=await fetch(base+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(body?50000:12000),...(body?{body:JSON.stringify(body)}:{})});
+            return {http:r.status,data:await r.json().catch(()=>null)};
+          };
+          const zero=v=>(typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)===0)||(typeof v==='number'&&v===0);
+          const targets=['nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-31b-it:free','meta/muse-ember-1.1:free'];
+          const results=[];
+          try{
+            const k=await call('/key');
+            if(k.http!==200||k.data?.data?.is_free_tier!==true){emit({status:'hold_account',http:k.http});process.exit(0);}
+            const c=await call('/models');
+            if(c.http!==200||!Array.isArray(c.data?.data)){emit({status:'hold_catalog',http:c.http});process.exit(0);}
+            const eligible=c.data.data.filter(m=>typeof m.id==='string'&&m.id.endsWith(':free')&&m.architecture?.input_modalities?.includes('text')&&m.architecture?.output_modalities?.includes('text')&&zero(m.pricing?.prompt)&&zero(m.pricing?.completion)&&Object.values(m.pricing).every(zero));
+            const flagshipMatches=eligible.map(m=>m.id).filter(id=>/qwen|deepseek|moonshot|kimi|glm|mimo/i.test(id));
+            emit({status:'catalog_verified',eligible:eligible.map(m=>m.id),flagshipMatches});
+            for(const model of targets){
+              if(!eligible.some(m=>m.id===model)){results.push({model,status:'hold_price_or_model'});continue;}
+              const start=Date.now();
+              const a=await call('/chat/completions',{model,messages:[{role:'user',content:'Rispondi con un unico oggetto JSON senza Markdown, chiavi margine, mediana, logica, interessi. A: 6800-4800-350-250. B: mediana di 18,2,11,7,9. C: se A implica B e B è falso, scrivi "A_falso" se segue necessariamente che A è falso, altrimenti "indeterminato". D: interesse semplice su 8000 euro al 3% annuo per 9 mesi, in euro. Le chiavi numeriche devono contenere numeri.'}],max_tokens:2048,stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
+              const answer=a.data?.choices?.[0]?.message?.content;
+              let parsed=null;
+              try{parsed=JSON.parse(answer);}catch{}
+              const identity=a.data?.model===model,costZero=zero(a.data?.usage?.cost);
+              const score=parsed&&typeof parsed==='object'?[parsed.margine===1400,parsed.mediana===9,parsed.logica==='A_falso',parsed.interessi===180].filter(Boolean).length:0;
+              const result={model,http:a.http,latencyMs:Date.now()-start,identity,costZero,hasText:typeof answer==='string'&&answer.trim().length>0,score,finish:a.data?.choices?.[0]?.finish_reason??null,status:a.http===200&&identity&&costZero&&score===4?'pass_exact_four':'hold_response'};
+              results.push(result);
+              emit(result);
+              if([401,402,403,429].includes(a.http)||a.http===200&&!costZero)break;
+            }
+            emit({status:'complete',results});
+          }catch{emit({status:'hold_network_or_schema',results});}
+          EOF
