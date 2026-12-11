@@ -368,7 +368,7 @@ export class Council {
           messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
         }),
       });
-      if (!response.ok) return { error: providerMessage(response.status) };
+      if (!response.ok) return { error: providerMessage(response.status), httpStatus: response.status };
       const data = await response.json();
       const choice = data.choices?.[0];
       const text = choice?.message?.content;
@@ -416,10 +416,11 @@ export class Council {
     if (!this.running(round.id)) return;
 
     const received = () => Object.keys(replies).filter(model => replies[model]?.text);
+    const blockedEndpoints = new Set(Object.keys(replies).filter(model => replies[model]?.httpStatus === 429).map(model => modelsById.get(model).endpoint));
     if (received().length < 2 && round.models.length < concurrentModels) {
       // Prefer models on a service that is currently returning text for this turn.
       const workingEndpoints = new Set(received().map(model => modelsById.get(model).endpoint));
-      const reserve = anonymousModels.map(item => item.id).filter(model => !round.models.includes(model) && (!model.startsWith('kilo/') || round.models.some(id => id.startsWith('kilo/'))))
+      const reserve = anonymousModels.map(item => item.id).filter(model => !round.models.includes(model) && !blockedEndpoints.has(modelsById.get(model).endpoint) && (!model.startsWith('kilo/') || round.models.some(id => id.startsWith('kilo/'))))
         .sort((a, b) => Number(workingEndpoints.has(modelsById.get(b).endpoint)) - Number(workingEndpoints.has(modelsById.get(a).endpoint)))
         .slice(0, concurrentModels - round.models.length);
       await Promise.all(reserve.map((model, index) => receive(model, round.models.length + index, true)));
@@ -435,14 +436,24 @@ export class Council {
     });
     const summaryInstruction = base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
-    const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs'];
-    const primary = judges.find(model => !answered.includes(model)) || judges[0];
-    const fallback = judges.find(model => model !== primary && !answered.includes(model)) ||
-      judges.find(model => model !== primary);
-    const candidates = [primary, fallback];
-    let summary = await this.completion(candidates[0], summaryInstruction, inputForSummary, signal);
-    if (!summary.text && this.running(round.id)) {
-      summary = await this.completion(candidates[1], summaryInstruction, inputForSummary, signal);
+    for (const model of Object.keys(replies)) {
+      if (replies[model]?.httpStatus === 429) blockedEndpoints.add(modelsById.get(model).endpoint);
+    }
+    const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/apertus-8b'];
+    if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam');
+    const ranked = judges.filter(id => !blockedEndpoints.has(modelsById.get(id).endpoint))
+      .sort((a,b) => Number(answered.includes(a)) - Number(answered.includes(b)));
+    let summary = { error: 'Sintesi non disponibile: capacità dei fornitori esaurita. Le risposte individuali restano consultabili.' };
+    let attempts = 0;
+    for (const id of ranked) {
+      if (attempts >= 2 || !this.running(round.id) || signal.aborted) break;
+      const endpoint = modelsById.get(id).endpoint;
+      if (blockedEndpoints.has(endpoint)) continue;
+      attempts++;
+      summary = await this.completion(id, summaryInstruction, inputForSummary, signal);
+      if (summary.text) break;
+      // Do not retry a rate-limited provider within the same discussion.
+      if (summary.httpStatus === 429) blockedEndpoints.add(endpoint);
     }
     this.sql.exec("UPDATE rounds SET status=?, summary=?, error=? WHERE id=? AND status='running'",
       summary.text ? 'complete' : 'failed', summary.text ?? null, summary.error ?? null, round.id);
