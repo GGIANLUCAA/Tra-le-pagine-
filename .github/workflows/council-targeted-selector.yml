@@ -1,0 +1,91 @@
+name: Council targeted model selector recovery
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-targeted-selector.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: Unbottled
+            url: https://unbottled.ai/en-GB/models/deepseek-v4-pro
+          - site: Felo
+            url: https://playground.felo.ai/
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Navigate model selector and send one free guest prompt
+        env:
+          SITE: ${{ matrix.site }}
+          URL: ${{ matrix.url }}
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import os,re,json
+          result={"site":os.environ["SITE"],"submitted":False}
+          pro=re.compile(r"deepseek\s*[- ]?v4\s*[- ]?pro",re.I)
+          q="Compute 53 times 37 minus 126. Reply with the integer alone."
+          answer=re.compile(r"(?<![0-9])1[,. ]?835(?![0-9])")
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit|insufficient credits|payment required",re.I)
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              response=page.goto(os.environ["URL"],wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(2000)
+              result["http"]=response.status if response else None
+              body=page.locator("body").inner_text()
+              free=bool(re.search(r"free|no sign.up|no login",body,re.I))
+              if result["http"]!=200 or block.search(body) or not free:
+                result["status"]="hold_access_or_offer"
+              else:
+                if os.environ["SITE"]=="Unbottled":
+                  link=page.get_by_role("link",name="Try DeepSeek V4 Pro in chat",exact=True).first
+                  link.click(timeout=7000)
+                  page.wait_for_timeout(2000)
+                  selector=page.get_by_role("button",name=re.compile(r"Kimi K3",re.I))
+                  if selector.count()==1 and selector.first.is_visible():selector.first.click(timeout=5000)
+                else:
+                  more=page.get_by_role("button",name="Find More",exact=True)
+                  if more.count()==1 and more.first.is_visible():more.first.click(timeout=5000)
+                page.wait_for_timeout(1500)
+                result["menu"]=page.locator("button:visible,[role=option]:visible,[role=menuitem]:visible").evaluate_all("(els)=>els.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120)).filter(Boolean).slice(0,70)")
+                candidates=page.get_by_role("option",name=pro)
+                if candidates.count()==0:candidates=page.get_by_role("button",name=pro)
+                if candidates.count()==0:candidates=page.get_by_text(pro,exact=False).filter(visible=True)
+                selected=False
+                if candidates.count()==1 and candidates.first.is_visible():
+                  candidates.first.click(timeout=5000)
+                  page.wait_for_timeout(800)
+                  selected=True
+                result["selected"]=selected
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                current=page.locator("body").inner_text()
+                if not selected or fields.count()!=1 or block.search(current) or answer.search(current):
+                  result["status"]="hold_model_selection"
+                else:
+                  field=fields.first
+                  field.fill(q,timeout=5000)
+                  send=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask)$",re.I))
+                  if send.count()==1 and send.first.is_enabled():send.first.click(timeout=5000)
+                  else:field.press("Enter",timeout=5000)
+                  result["submitted"]=True
+                  for i in range(24):
+                    page.wait_for_timeout(2000)
+                    current=page.locator("body").inner_text(timeout=5000)
+                    if block.search(current) or re.search(r"sign in to continue",current,re.I):
+                      result["status"]="hold_limit_or_auth";break
+                    if answer.search(current):
+                      result["status"]="correct_answer_visible";result["answer"]="1835";break
+                  else:result["status"]="no_verified_answer"
+                  result["identity"]="UI selection only"
+              b.close()
+          except Exception as e:
+            result["status"]="hold_browser_error";result["error"]=type(e).__name__
+          print("TARGETED "+json.dumps(result,ensure_ascii=True),flush=True)
+          PY
