@@ -122,5 +122,44 @@ class MasterStreamingTests(unittest.TestCase):
                 reader.assert_called_once_with(m.VIDEO,self.row["key"])
             self.assertEqual(p.read_bytes(),self.payload)
 
+class PrivateMasterTests(unittest.TestCase):
+    def setUp(self):
+        self.payload=b"private fixture"
+        self.sha=m.digest(self.payload)
+        self.row={"bucket":m.PRIVATE,"key":"private-master-test.mp4","bytes":len(self.payload),"sha256":self.sha,"private_sha_lookup":True}
+        self.locator="facebook-staging/verified/test/"+self.sha+".mp4"
+        self.obj={"key":self.locator,"size":len(self.payload)}
+
+    def test_exact_private_master_and_no_row_mutation(self):
+        with m.tempfile.TemporaryDirectory() as td:
+            p=m.Path(td)/"input.mp4"
+            with patch.object(m,"list_prefix",return_value=[self.obj]),patch.object(m,"get",return_value=self.payload) as reader:
+                self.assertEqual(m.download_verified_master(self.row,p),self.sha)
+                reader.assert_called_once_with(m.PRIVATE,self.locator)
+            self.assertEqual(p.read_bytes(),self.payload)
+            self.assertEqual(self.row["key"],"private-master-test.mp4")
+
+    def test_missing_ambiguous_wrong_size_and_unapproved_path_blocked(self):
+        for entries in ([],[self.obj,self.obj],[dict(self.obj,size=1)],[dict(self.obj,key="other/"+self.sha+".mp4")]):
+            with self.subTest(entries=len(entries)),patch.object(m,"list_prefix",return_value=entries),patch.object(m,"get") as reader:
+                with self.assertRaisesRegex(m.MasterIntegrityError,"absent or ambiguous"):
+                    m.download_verified_master(self.row,m.Path("unused"))
+                reader.assert_not_called()
+
+    def test_wrong_hash_never_writes_private_master(self):
+        with m.tempfile.TemporaryDirectory() as td:
+            p=m.Path(td)/"input.mp4"
+            with patch.object(m,"list_prefix",return_value=[self.obj]),patch.object(m,"get",return_value=b"x"*len(self.payload)):
+                with self.assertRaisesRegex(m.MasterIntegrityError,"source integrity"):
+                    m.download_verified_master(self.row,p)
+            self.assertFalse(p.exists())
+
+    def test_reject_unsafe_label_and_bucket(self):
+        for row in (dict(self.row,key=self.locator),dict(self.row,bucket=m.VIDEO),dict(self.row,sha256="../unsafe")):
+            with patch.object(m,"list_prefix") as listing:
+                with self.assertRaises(m.MasterIntegrityError):
+                    m.resolve_private_master(row)
+                listing.assert_not_called()
+
 if __name__=="__main__":
     unittest.main()
