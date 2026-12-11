@@ -30,8 +30,33 @@ const modelsById = new Map([
   ['kilo/nemotron-super', { name: 'Nemotron Super VL · Kilo', model: 'nvidia/nemotron-3.5-super-vl:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
   ['pollinations/classic', { name: 'Pollinations Classic · Sperimentale', model: 'openai-fast', endpoint: pollinations, experimental: true }],
   ['huggingface/llama2-13b', { name: 'Llama 2 13B · Hugging Face · Sperimentale', endpoint: huggingFace, experimental: true }],
+  ['ovh/deepseek-v4-flash', { name: 'DeepSeek V4.1 Flash · OVHcloud', model: 'DeepSeek-V4.1-Flash-1017', endpoint: ovh }],
+  ['ovh/gpt-oss-120b', { name: 'GPT-OSS 120B · OVHcloud', model: 'gpt-oss-120b', endpoint: ovh, params: { reasoning_effort: 'low' } }],
+  ['ovh/laguna-xs', { name: 'Laguna XS 2.1 · OVHcloud', model: 'laguna-xs-2.1', endpoint: ovh }],
+  ['ovh/qwen3-8-27b', { name: 'Qwen3.8 27B · OVHcloud', model: 'Qwen3.8-27B', endpoint: ovh, userOnly: true }],
+  ['ovh/gemma-4-26b', { name: 'Gemma 4 26B · OVHcloud', model: 'gemma-4-26b-a4b', endpoint: ovh }],
+  ['kilo/reflection-beam', { name: 'Reflection Beam · Kilo', model: 'reflection/beam-contributor', endpoint: kilo }],
 ]);
-const anonymousModels = [...modelsById].map(([id, { name, experimental = false }]) => ({ id, name, experimental }));
+// Preserve historical IDs, but only expose the quality-reviewed catalog.
+// Two GPT-OSS variants; one route for all other model families.
+const curated = [
+  ['ovh/deepseek-v4-flash','deepseek'],
+  ['horde/apertus-8b','apertus'],
+  ['ovh/gpt-oss-20b','gpt-oss'],
+  ['ovh/laguna-xs','laguna'],
+  ['ovh/qwen3-8-27b','qwen'],
+  ['ovh/gpt-oss-120b','gpt-oss'],
+  ['ovh/gemma-4-26b','gemma'],
+  ['ovh/olala-mini','olala'],
+  ['kilo/reflection-beam','reflection'],
+  ['kilo/nemotron-super','nemotron'],
+  ['kilo/muse-ember','muse'],
+];
+const activeModels = new Set(curated.map(([id]) => id));
+const anonymousModels = curated.map(([id, family]) => {
+  const experimental = id.startsWith('kilo/');
+  return { id, family, name: modelsById.get(id).name + (experimental ? ' · Sperimentale' : ''), experimental };
+});
 const maxModels = anonymousModels.length;
 function takeBatch(pending, limit, perProvider) {
   const count = new Map();
@@ -190,7 +215,7 @@ async function mcp(message, workspace) {
 }
 
 export function freeModel(model) {
-  return modelsById.has(model);
+  return activeModels.has(model);
 }
 
 function providerMessage(status) {
@@ -247,7 +272,8 @@ export class Council {
   }
 
   retryAt(model) {
-    return this.first('SELECT retry_at FROM model_pauses WHERE id=? AND retry_at>?', model, Date.now())?.retry_at ?? null;
+    const endpoint = modelsById.get(model)?.endpoint;
+    return this.first('SELECT max(retry_at) AS retry_at FROM model_pauses WHERE id IN (?,?) AND retry_at>?', model, 'provider:' + endpoint, Date.now())?.retry_at ?? null;
   }
 
   upstreamError(model, response) {
@@ -258,7 +284,8 @@ export class Council {
     if (!rateLimited && status !== 503 && !retryAfter) return { error: providerMessage(status), ...(recovery ? { recovery } : {}) };
     const retryAt = retryTime(retryAfter, model === 'pollinations/classic' ? 45000 : rateLimited ? 60000 : 20000);
     this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)', model, retryAt);
-    return { error: providerMessage(status), retryAt, ...(recovery ? { recovery } : {}) };
+    if (status === 429) this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)', 'provider:' + modelsById.get(model).endpoint, retryAt);
+    return { error: providerMessage(status), retryAt, httpStatus: status, ...(recovery ? { recovery } : {}) };
   }
 
   discussion(id) {
@@ -281,9 +308,7 @@ export class Council {
         });
       }
       if (path === '/api/models') {
-        const pauses = new Map(this.sql.exec('SELECT id,retry_at FROM model_pauses WHERE retry_at>?', Date.now()).toArray()
-          .map(({ id, retry_at }) => [id, retry_at]));
-        return json({ models: anonymousModels.map(item => ({ ...item, retryAt: pauses.get(item.id) ?? null })) });
+        return json({ models: anonymousModels.map(item => ({ ...item, retryAt: this.retryAt(item.id) })) });
       }
       if (path === '/api/discussions') {
         const before = url.searchParams.get('before');
@@ -412,7 +437,7 @@ export class Council {
         ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
         : {
           model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : route.params ? (recovering ? 3000 : 2200) : 1100, stream: false,
-          messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
+          messages: route.userOnly ? [{ role: 'user', content: system + '\n\n' + prompt }] : [{ role: 'system', content: system }, { role: 'user', content: prompt }],
           ...route.params,
         };
       if (route.endpoint === pollinations) {
@@ -504,7 +529,7 @@ export class Council {
 
     const received = () => Object.keys(replies).filter(model => replies[model]?.text);
     if (received().length < 2 && round.models.length < concurrentModels) {
-      const candidates = anonymousModels.filter(item => !round.models.includes(item.id) && !this.retryAt(item.id));
+      const candidates = anonymousModels.filter(item => !round.models.includes(item.id) && !this.retryAt(item.id) && (!item.experimental || round.models.some(id => id.startsWith('kilo/'))));
       const workingEndpoints = new Set(received().map(model => modelsById.get(model).endpoint));
       const reserve = [];
       const usedEndpoints = new Set();
@@ -532,12 +557,17 @@ export class Council {
     });
     const summaryInstruction = base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
-    const fallback = answered.find(model => modelsById.get(model).endpoint === kilo) ||
-      answered.find(model => model !== 'ovh/llama-70b');
-    const candidates = ['ovh/llama-70b', fallback];
-    let summary = await this.completion(candidates[0], summaryInstruction, inputForSummary, signal);
-    if (!summary.text && this.running(round.id)) {
-      summary = await this.completion(candidates[1], summaryInstruction, inputForSummary, signal);
+    const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/apertus-8b'];
+    if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
+    judges.sort((a,b) => Number(answered.includes(a)) - Number(answered.includes(b)));
+    let summary = { error: 'Sintesi non disponibile: capacità dei fornitori esaurita. Le risposte individuali restano consultabili.' };
+    let attempts = 0;
+    for (const id of judges) {
+      if (attempts >= 2 || !this.running(round.id) || signal.aborted) break;
+      if (this.retryAt(id)) continue;
+      attempts++;
+      summary = await this.completion(id, summaryInstruction, inputForSummary, signal);
+      if (summary.text) break;
     }
     this.sql.exec("UPDATE rounds SET status=?, summary=?, error=? WHERE id=? AND status='running'",
       summary.text ? 'complete' : 'failed', summary.text ?? null, summary.error ?? null, round.id);
