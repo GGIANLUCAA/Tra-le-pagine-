@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#17191d">
+  <meta name="theme-color" content="#f3f2ff">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png">
   <link rel="stylesheet" href="/style.css">
@@ -13,8 +13,8 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand"><img src="/icon-192.png" width="36" height="36" alt=""><h1>Universal AI Council</h1></div>
-      <details id="account-menu" class="account-menu" hidden>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">∞</span><h1>Universal AI Council</h1></div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambia tema" title="Cambia tema">☾</button><details id="account-menu" class="account-menu" hidden>
         <summary aria-label="Menu">⋯</summary>
         <div class="menu-items">
           <button id="control-tab" class="quiet" type="button">Diagnostica AI</button><button id="install" class="quiet" type="button" hidden>Installa app</button>
@@ -53,8 +53,8 @@
         <label for="control-events-filter">Eventi</label><select id="control-events-filter"><option value="error">Solo errori</option><option value="blocked">Bloccate prima dell’invio</option><option value="all">Tutti gli eventi</option><option value="ok">Solo successi</option></select>
         <div id="control-events"></div><p id="control-scope" class="muted"></p></details>
       </section>
-      <div id="start-screen" class="screen">
-        <div class="welcome"><span class="welcome-kicker">UNIVERSAL AI</span><h2>Una domanda.<br>Più prospettive.</h2><p>Confronta le migliori AI gratuite in una sola chat.</p></div>
+      <aside id="desktop-rail" class="desktop-rail" aria-label="Modelli e stato"><h3>Il tuo Consiglio</h3><div id="rail-models"></div><button id="rail-manage" type="button" class="quiet">Gestisci agenti</button><div class="rail-quota"><span>Richieste di oggi</span><strong id="rail-quota">—</strong><progress id="rail-progress" max="180" value="0"></progress></div><p class="muted">Quote condivise tra i modelli.</p></aside><div id="start-screen" class="screen">
+        <div class="welcome"><span class="welcome-kicker">IL CONSIGLIO DELLE INTELLIGENZE ARTIFICIALI</span><h2>Una domanda.<br><span>Più intelligenze.</span></h2><p>Analisi simultanea, confronto e sintesi.</p></div><div class="phase-tabs" aria-label="Le tre fasi del Council"><span class="phase-current">✧ Analisi simultanea</span><span>▥ Confronto live</span><span>◇ Sintesi unificata</span></div><div id="home-orbit" class="orbit-panel"></div>
         <form id="start" class="panel composer">
           <label class="sr-only" for="prompt">La tua domanda</label>
           <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Scrivi la tua domanda…"></textarea>
@@ -88,7 +88,7 @@
       </div>
       <section id="discussion" class="screen" hidden>
         <div class="question-bubble"><span class="question-label">Tu</span><h2 id="question" tabindex="-1"></h2></div>
-        <div class="run-status">
+        <div id="live-orbit" class="orbit-panel"></div><div class="run-status">
           <p id="progress" role="status"></p>
           <progress id="progress-bar" aria-label="Risposte ricevute" max="1" value="0" hidden></progress>
         </div>
