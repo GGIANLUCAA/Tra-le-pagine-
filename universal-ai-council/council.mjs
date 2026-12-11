@@ -313,27 +313,33 @@ const huggingFace = 'https://huggingface-projects-llama-2-13b-chat.hf.space/grad
 const openrouter = 'https://openrouter.ai/api/v1/chat/completions';
 const flintId = 'openrouter/flint';
 const flintModel = 'recursive/flint-v1.1:free';
+const ultraId='openrouter/nemotron-ultra';
+const ultraModel='nvidia/nemotron-3-ultra-550b-a55b:free';
+const openrouterModels=new Set([flintModel,ultraModel]);
 const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
-export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve){
+export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve,model=flintModel){
   const fail=(reason,httpStatus)=>({error:reason,...(httpStatus?{httpStatus}:{})});
   const get=async(path,body)=>{
-    const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(body?40000:10000)]),...(body?{body:JSON.stringify(body)}:{})});
+    const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(body?(model===ultraModel?65000:40000):10000)]),...(body?{body:JSON.stringify(body)}:{})});
     return {r,data:await r.json().catch(()=>null)};
   };
+  if(!openrouterModels.has(model))return fail('OpenRouter: modello non autorizzato.');
   if(!token||signal.aborted)return fail('OpenRouter non configurato o interrotto.');
   try{
     const k=await get('/key');
     if(!k.r.ok||k.data?.data?.is_free_tier!==true)return fail('OpenRouter: piano gratuito non confermato.',k.r.status);
+    const q=k.data?.data?.free_model_daily_requests;
+    if(!Number.isInteger(q?.remaining)||q.remaining<=0)return fail('OpenRouter: quota gratuita residua non verificata o esaurita.');
     const c=await get('/models');
-    const m=Array.isArray(c.data?.data)?c.data.data.find(x=>x.id===flintModel):null;
+    const m=Array.isArray(c.data?.data)?c.data.data.find(x=>x.id===model):null;
     if(!c.r.ok||!m?.architecture?.input_modalities?.includes('text')||!m?.architecture?.output_modalities?.includes('text')||!zeroPrice(m?.pricing?.prompt)||!zeroPrice(m?.pricing?.completion)||!Object.values(m.pricing).every(zeroPrice))return fail('OpenRouter: prezzo zero non verificato.',c.r.status);
     if(signal.aborted||!onReserve())return fail('OpenRouter: quota locale esaurita o richiesta interrotta.');
-    const a=await get('/chat/completions',{model:flintModel,messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:1200,stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
+    const a=await get('/chat/completions',{model,messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:model===ultraModel?4096:1200,...(model===ultraModel?{reasoning:{effort:'low'}}:{}),stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
     if(!a.r.ok)return {...fail('OpenRouter: richiesta gratuita non disponibile.',a.r.status),retryAfter:a.r.headers.get('Retry-After')};
     const choice=a.data?.choices?.[0],answer=choice?.message?.content;
-    if(a.data?.model!==flintModel||!zeroPrice(a.data?.usage?.cost))return fail('OpenRouter: identità o costo della risposta non verificati.');
+    if(a.data?.model!==model||!zeroPrice(a.data?.usage?.cost))return fail('OpenRouter: identità o costo della risposta non verificati.');
     if(typeof answer!=='string'||!answer.trim()||choice?.finish_reason==='length')return fail('OpenRouter: risposta incompleta.');
-    return {text:answer.trim().slice(0,8000),reportedModel:flintModel,costVerifiedZero:true};
+    return {text:answer.trim().slice(0,8000),reportedModel:model,costVerifiedZero:true};
   }catch{return fail('OpenRouter: connessione o verifica interrotta.');}
 }
 
@@ -360,6 +366,7 @@ export async function workersAiFreeCompletion(binding,system,prompt,signal,reser
 const modelsById = new Map([
   [cfAiId,{name:'GLM 4.7 Flash · Workers AI',model:cfAiModel,endpoint:cfAiEndpoint}],
   [flintId,{name:'Flint V1.1 · OpenRouter',model:flintModel,endpoint:openrouter}],
+  [ultraId,{name:'Nemotron 3 Ultra 550B · OpenRouter',model:ultraModel,endpoint:openrouter}],
   ['ovh/mistral-small', { name: 'Mistral Small · OVHcloud', model: 'Mistral-Small-3.2-24B-Instruct-2506', endpoint: ovh }],
   ['kilo/nemotron-lightning', { name: 'Nemotron Lightning · Kilo', model: 'nvidia/nemotron-3.5-lightning:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
   ['horde/apertus-8b', { name: 'Apertus 8B · AI Horde', model: 'koboldcpp/Apertus-v1.5-8B', endpoint: horde }],
@@ -630,10 +637,10 @@ export class Council {
   }
 
   catalog() {
-    return [...anonymousModels,...(this.openrouterToken?[{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
+    return [...anonymousModels,...(this.openrouterToken?[{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false},{id:ultraId,family:'nemotron',name:'Nemotron 3 Ultra 550B · OpenRouter',experimental:false}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
   }
 
-  availableModel(id) { return freeModel(id) || (id===flintId && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
+  availableModel(id) { return freeModel(id) || ([flintId,ultraId].includes(id) && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
 
   first(query, ...values) {
     return this.sql.exec(query, ...values).toArray()[0];
@@ -812,13 +819,13 @@ export class Council {
       }
       return result;
     }
-    if(model===flintId){
+    if([flintId,ultraId].includes(model)){
       const result=await openrouterFreeCompletion(this.openrouterToken,system,prompt,signal,()=>this.storage.transactionSync(()=>{
         const day=UTCday();
         if((this.first('SELECT used FROM openrouter_quota WHERE day=?',day)?.used||0)>=45)return false;
         this.sql.exec('INSERT INTO openrouter_quota VALUES (?,1) ON CONFLICT(day) DO UPDATE SET used=used+1',day);
         return true;
-      }));
+      }),modelsById.get(model).model);
       if([401,402,403,429].includes(result.httpStatus)){
         const until=retryTime(result.retryAfter,3600000);
         this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)','provider:'+openrouter,until);
@@ -1049,7 +1056,7 @@ export class Council {
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
     const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/qwen4-35b', 'horde/apertus-8b'];
     if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
-    if(this.openrouterToken)judges.push(flintId);
+    if(this.openrouterToken)judges.push(ultraId,flintId);
     if(this.workersAi)judges.push(cfAiId);
     judges.sort((a,b) => Number(answered.includes(a)) - Number(answered.includes(b)));
     let summary = { error: 'Sintesi non disponibile: capacità dei fornitori esaurita. Le risposte individuali restano consultabili.' };
