@@ -1,0 +1,76 @@
+name: Council anonymous probe
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-anonymous-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Anonymous inference only, no keys or paid routes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, concurrent.futures, time, secrets, re
+          providers = {
+            'ovh': ('https://oai.endpoints.kepler.ai.cloud.ovh.net/v1', [
+              'Olala-v1.0-mini-7A1B','Olala-v1.0-summarise','Olala-v1.0-translate','Mistral-Small-3.2-24B-Instruct-2506','Meta-Llama-3_3-70B-Instruct','gpt-oss-20b','gpt-oss-120b','nemotron3-nano-30b','qwen3-vl-30b-a3b','qwen3.6-35b-a3b','laguna-xs-2.1','Qwen3.6-27B','Qwen2.5-VL-72B-Instruct'
+            ]),
+            'kilo': ('https://ai-gateway.kilo.ai/api/v1', [
+              'meta/muse-ember-1.1:free','nvidia/nemotron-3-ultra-550b-a55b:free','nvidia/nemotron-3.5-super-vl:free','nvidia/nemotron-3.5-lightning:free'
+            ]),
+            'horde': ('https://oai.aihorde.net/v1', [
+              'koboldcpp/Apertus-v1.5-8B','koboldcpp/Llama-3.2-1B-Instruct','koboldcpp/Llama-3.2-3B-Instruct','koboldcpp/Qwen2.5-1.5B-Instruct','koboldcpp/Qwen3-0.6B','koboldcpp/gemma-4-E4B-it','koboldcpp/debug-LFM3-1.7B-Q8_0','Nanbeige/Nanbeige4.3-3B'
+            ])
+          }
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def call(url, body=None, headers=None, timeout=25):
+              h={'Content-Type':'application/json', 'User-Agent':'CouncilSyntheticProbe/1.0'}
+              h.update(headers or {})
+              req=urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None, headers=h)
+              with opener.open(req, timeout=timeout) as r:
+                  return json.loads(r.read(2_000_000))
+          def probe(provider,base,model,active):
+              start=time.monotonic()
+              token='TEST-'+secrets.token_hex(4)
+              headers={'Authorization':'Bearer 0000000000'} if provider=='horde' else {}
+              r={'provider':provider,'requested':model,'status':'unknown'}
+              if provider=='kilo' and (not model.endswith(':free') or model not in active):
+                  r['status']='not_listed_free'; return r
+              if provider=='horde' and active is not None and model not in active:
+                  r['status']='no_active_worker'; return r
+              try:
+                  d=call(base+'/chat/completions',{'model':model,'messages':[{'role':'user','content':'Rispondi con il codice '+token+' e una breve frase in italiano sul motivo per cui piove.'}],'max_tokens':512 if provider!='horde' else 100,'stream':False},headers,35)
+                  c=d.get('choices',[{}])[0]
+                  s=(c.get('message',{}).get('content') or '').strip()
+                  r.update(status='answered' if s else 'empty',returned=d.get('model'),nonce_ok=token.lower() in s.lower(),sample=s[:300],finish=c.get('finish_reason'))
+              except urllib.error.HTTPError as e:
+                  r.update(status='http_'+str(e.code))
+              except Exception as e:
+                  r.update(status='network_or_timeout',detail=str(e)[:160])
+              r['ms']=round((time.monotonic()-start)*1000)
+              return r
+          def group(item):
+              p,(base,models)=item
+              active=None
+              try:
+                  data=call(base+'/models',headers={'Authorization':'Bearer 0000000000'} if p=='horde' else {})
+                  active={m['id'] for m in data.get('data',[]) if p!='kilo' or (m.get('isFree') is True and str(m.get('pricing',{}).get('prompt'))=='0' and str(m.get('pricing',{}).get('completion'))=='0')}
+                  print('CATALOG '+p+' '+str(len(active)),flush=True)
+              except Exception as e: print('CATALOG '+p+' unavailable '+str(e)[:160],flush=True)
+              if p=='kilo' and active is None: active=set()
+              with concurrent.futures.ThreadPoolExecutor(max_workers=2 if p=='horde' else 3) as pool:
+                  fs=[pool.submit(probe,p,base,m,active) for m in models]
+                  out=[]
+                  for f in concurrent.futures.as_completed(fs):
+                      r=f.result();out.append(r);print('PROBE '+json.dumps(r,ensure_ascii=False),flush=True)
+                  return out
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              results=[r for group in pool.map(group,providers.items()) for r in group]
+          print('SUMMARY '+json.dumps({'total':len(results),'answered':sum(r['status']=='answered' for r in results),'nonce_ok':sum(r.get('nonce_ok',False) for r in results),'by_status':{s:sum(r['status']==s for r in results) for s in set(r['status'] for r in results)}}))
+          PY
