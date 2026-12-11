@@ -1439,6 +1439,36 @@
       "access": "VERIFY_OFFICIAL_METHOD",
       "download_allowed": false,
       "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "SURDOC (Chile)",
+      "group": "national_aggregator",
+      "status": "CANDIDATE",
+      "access": "Official public catalog search with persistent SURDOC ID; no public API verified",
+      "download_allowed": null,
+      "documentation": "https://www.cdbp.gob.cl/surdoc",
+      "discovery_notes": "Official Chilean heritage catalog; search by artist, technique, type, title. Mixed objects, not a count of paintings. MNBA confirms SURDOC holds its collection records: https://www.mnba.gob.cl/node/5492",
+      "asset_acquisition": "UNKNOWN; reference links only pending item-level image rights and permitted method"
+    },
+    {
+      "name": "Whitney Museum of American Art",
+      "group": "museum",
+      "status": "CANDIDATE",
+      "access": "Official API and CC0 metadata datasets",
+      "download_allowed": null,
+      "documentation": "https://whitney.org/open-access",
+      "discovery_notes": "API documentation https://whitney.org/about/website/api; modern painting discovery; dataset CC0 does not cover all artwork images. Image permissions https://whitney.org/collection/images-and-permissions",
+      "asset_acquisition": "UNKNOWN; no image acquisition or live API validation"
+    },
+    {
+      "name": "Museum Data Service (UK)",
+      "group": "aggregator",
+      "status": "CANDIDATE",
+      "access": "Public object search; object API requires token",
+      "download_allowed": null,
+      "documentation": "https://museumdata.uk/using-data/our-apis/",
+      "discovery_notes": "Public search https://museumdata.uk/object-search/; item license varies. No token requested or API called; do not count participating museums as integrations.",
+      "asset_acquisition": "UNKNOWN; reference links only"
     }
   ]
 }
