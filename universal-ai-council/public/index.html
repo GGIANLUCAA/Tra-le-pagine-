@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#122d29">
+  <meta name="theme-color" content="#17191d">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png">
   <link rel="stylesheet" href="/style.css">
@@ -15,9 +15,9 @@
     <div class="topbar-inner">
       <div class="brand"><img src="/icon-192.png" width="36" height="36" alt=""><h1>Universal AI Council</h1></div>
       <details id="account-menu" class="account-menu" hidden>
-        <summary>Menu</summary>
+        <summary aria-label="Menu">⋯</summary>
         <div class="menu-items">
-          <button id="install" class="quiet" type="button" hidden>Installa app</button>
+          <button id="control-tab" class="quiet" type="button">Diagnostica AI</button><button id="install" class="quiet" type="button" hidden>Installa app</button>
           <button id="logout" class="quiet" type="button">Esci</button>
         </div>
       </details>
@@ -40,26 +40,26 @@
         <button id="more" class="quiet" type="button" hidden>Carica altre discussioni</button>
       </section>
       <section id="control-center" class="screen" hidden>
-        <h2>Centro AI</h2>
-        <p class="muted">Potenza stimata, disponibilità e risultati realmente osservati.</p>
-        <div class="buttons"><button id="control-refresh" class="quiet" type="button">Aggiorna quote e stato</button><button id="control-export" class="quiet" type="button">Scarica log JSON</button></div>
-        <div id="control-quotas" class="panel control-block"></div><div class="buttons"><button id="control-top" type="button" class="primary">Usa Top 5 disponibili</button><button id="control-all" type="button" class="quiet">Usa tutte le disponibili</button></div>
+        <h2>Diagnostica</h2>
+        <p class="muted">Stato, quote e risultati osservati.</p>
+        <div class="buttons"><button id="control-refresh" class="quiet" type="button">Aggiorna quote e stato</button></div>
+        <div id="control-quotas" class="panel control-block"></div><div class="buttons"><button id="control-top" type="button" class="primary">Usa Top 5</button><button id="control-all" type="button" class="quiet">Usa tutte le disponibili</button></div>
         <h3>Classifica e catalogo</h3>
         <label for="control-search">Cerca modello o fornitore</label><input id="control-search" type="search" placeholder="DeepSeek, Nemotron, OVH…">
         <label for="control-filter">Mostra</label><select id="control-filter"><option value="all">Tutti</option><option value="ready">Selezionabili</option><option value="worked">Ha funzionato almeno una volta</option><option value="blocked">Non selezionabili</option></select>
         <label for="control-sort">Ordina</label><select id="control-sort"><option value="priority">Potenza stimata</option><option value="reliability">Affidabilità osservata</option><option value="recent">Ultimo successo</option></select>
         <p id="control-count" class="muted"></p><div id="control-models"></div>
-        <h3>Log delle rotte AI</h3>
+        <details class="panel control-block" id="diagnostic-logs"><summary>Registro tecnico</summary><button id="control-export" class="quiet" type="button">Scarica log JSON</button>
         <label for="control-events-filter">Eventi</label><select id="control-events-filter"><option value="error">Solo errori</option><option value="blocked">Bloccate prima dell’invio</option><option value="all">Tutti gli eventi</option><option value="ok">Solo successi</option></select>
-        <div id="control-events"></div><p id="control-scope" class="muted"></p>
+        <div id="control-events"></div><p id="control-scope" class="muted"></p></details>
       </section>
       <div id="start-screen" class="screen">
-        <h2>Chiedi al Council</h2>
+        <div class="welcome"><span class="welcome-kicker">UNIVERSAL AI</span><h2>Una domanda.<br>Più prospettive.</h2><p>Confronta le migliori AI gratuite in una sola chat.</p></div>
         <form id="start" class="panel composer">
-          <label for="prompt">La tua domanda</label>
-          <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Che cosa vuoi confrontare o approfondire?"></textarea>
-          <details class="panel">
-            <summary>Verifiche indipendenti (facoltative)</summary>
+          <label class="sr-only" for="prompt">La tua domanda</label>
+          <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Scrivi la tua domanda…"></textarea>
+          <details class="advanced-checks">
+            <summary>Verifiche avanzate</summary>
             <p class="muted">Aggiungi alla domanda una riga di questo tipo, sostituendo i dati con i tuoi:</p>
             <p><code>Calcolo verificabile: 6800-(4800+350+250)</code></p>
             <p><code>Statistica verificabile: 18;2;11;7;9</code></p>
@@ -72,17 +72,17 @@
             <p class="muted">Per un DOI pubblico, Crossref controlla solo i metadati bibliografici, non il testo completo né le conclusioni.</p>
             <p class="muted">I controlli non consumano richieste AI. Verificano soltanto i dati, le formule o i metadati indicati, non l'intera risposta. Per i decimali usa punto o virgola, senza separatori delle migliaia.</p>
           </details>
-          <button id="start-button" class="primary" disabled>Avvia confronto <span class="launch-icon" aria-hidden="true"></span></button>
+          <button id="start-button" class="primary" disabled>Invia al Council <span class="launch-icon" aria-hidden="true"></span></button>
           <p id="setup-help" role="status" hidden></p>
           <details id="model-settings">
             <summary><span id="model-count">Caricamento dei modelli gratuiti…</span></summary>
             <div class="buttons model-tools">
-              <button id="select-all" type="button" class="quiet">Seleziona tutti</button>
-              <button id="select-defaults" type="button" class="quiet">Selezione consigliata</button><button id="select-none" type="button" class="quiet">Deseleziona</button><button id="select-top" type="button" class="quiet">Top 5 disponibili</button>
+              <button id="select-all" type="button" class="quiet">Tutte</button>
+              <button id="select-defaults" type="button" class="quiet">Consigliate</button><button id="select-none" type="button" class="quiet">Deseleziona</button><button id="select-top" type="button" class="quiet">Top 5 disponibili</button>
             </div>
             <fieldset><legend>Scegli almeno due modelli</legend><div id="models"></div></fieldset>
             <button id="reload" type="button" class="quiet">Aggiorna modelli</button>
-            <p id="quota" class="muted"></p><p class="muted">I servizi pubblici ricevono le domande. Usa contenuti non riservati.</p>
+            <p id="quota" class="muted"></p><p class="muted">Non inviare dati riservati ai servizi esterni.</p>
           </details>
         </form>
       </div>
@@ -120,8 +120,8 @@
         <div class="tabs-inner">
           <button id="new" type="button" aria-current="page"><span class="tab-icon tab-add" aria-hidden="true"></span>Nuova</button>
           <button id="resume" type="button" disabled><span class="tab-icon tab-chat" aria-hidden="true"></span>Ultima</button>
-          <button id="control-tab" type="button"><span class="tab-icon tab-control" aria-hidden="true"></span>Centro AI</button>
-          <button id="history" type="button"><span class="tab-icon tab-list" aria-hidden="true"></span>Storico</button>
+          
+          <button id="models-tab" type="button"><span class="tab-icon tab-control" aria-hidden="true"></span>Modelli</button><button id="history" type="button"><span class="tab-icon tab-list" aria-hidden="true"></span>Storico</button>
         </div>
       </nav>
     </div>
