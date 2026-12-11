@@ -39,6 +39,20 @@
         <ul id="items"></ul>
         <button id="more" class="quiet" type="button" hidden>Carica altre discussioni</button>
       </section>
+      <section id="control-center" class="screen" hidden>
+        <h2>Centro AI</h2>
+        <p class="muted">Potenza stimata, disponibilità e risultati realmente osservati.</p>
+        <div class="buttons"><button id="control-refresh" class="quiet" type="button">Aggiorna quote e stato</button><button id="control-export" class="quiet" type="button">Scarica log JSON</button></div>
+        <div id="control-quotas" class="panel control-block"></div>
+        <h3>Classifica e catalogo</h3>
+        <label for="control-search">Cerca modello o fornitore</label><input id="control-search" type="search" placeholder="DeepSeek, Nemotron, OVH…">
+        <label for="control-filter">Mostra</label><select id="control-filter"><option value="all">Tutti</option><option value="ready">Selezionabili</option><option value="worked">Ha funzionato almeno una volta</option><option value="blocked">Non selezionabili</option></select>
+        <label for="control-sort">Ordina</label><select id="control-sort"><option value="priority">Potenza stimata</option><option value="reliability">Affidabilità osservata</option><option value="recent">Ultimo successo</option></select>
+        <p id="control-count" class="muted"></p><div id="control-models"></div>
+        <h3>Log delle rotte AI</h3>
+        <label for="control-events-filter">Eventi</label><select id="control-events-filter"><option value="error">Solo errori</option><option value="all">Tutti gli eventi</option><option value="ok">Solo successi</option></select>
+        <div id="control-events"></div><p id="control-scope" class="muted"></p>
+      </section>
       <div id="start-screen" class="screen">
         <h2>Chiedi al Council</h2>
         <form id="start" class="panel composer">
@@ -64,7 +78,7 @@
             <summary><span id="model-count">Caricamento dei modelli gratuiti…</span></summary>
             <div class="buttons model-tools">
               <button id="select-all" type="button" class="quiet">Seleziona tutti</button>
-              <button id="select-defaults" type="button" class="quiet">Selezione consigliata</button>
+              <button id="select-defaults" type="button" class="quiet">Selezione consigliata</button><button id="select-none" type="button" class="quiet">Deseleziona</button><button id="select-top" type="button" class="quiet">Top 5 disponibili</button>
             </div>
             <fieldset><legend>Scegli almeno due modelli</legend><div id="models"></div></fieldset>
             <button id="reload" type="button" class="quiet">Aggiorna modelli</button>
@@ -106,6 +120,7 @@
         <div class="tabs-inner">
           <button id="new" type="button" aria-current="page"><span class="tab-icon tab-add" aria-hidden="true"></span>Nuova</button>
           <button id="resume" type="button" disabled><span class="tab-icon tab-chat" aria-hidden="true"></span>Ultima</button>
+          <button id="control-tab" type="button"><span class="tab-icon tab-control" aria-hidden="true"></span>Centro AI</button>
           <button id="history" type="button"><span class="tab-icon tab-list" aria-hidden="true"></span>Storico</button>
         </div>
       </nav>
