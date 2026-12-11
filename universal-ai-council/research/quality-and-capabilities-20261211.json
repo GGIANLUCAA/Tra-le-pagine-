@@ -1,0 +1,394 @@
+{
+  "date": "2026-12-11",
+  "quality_run": 48766971223,
+  "specialist_run": 48767188007,
+  "quality": [
+    {
+      "provider": "ovh",
+      "family": "deepseek",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "returned": "DeepSeek-V4.1-Flash-1017",
+      "finish": "stop",
+      "sample": "{\"nonce\":\"C-da762ec9\",\"calcolo\":220,\"logica\":\"no\",\"codice\":20,\"dati\":7,\"traduzione\":\"La consegna è stata posticipata, non cancellata.\",\"sintesi\":\"Il treno delle 9 è stato cancellato; i passeggeri possono prendere quello delle 10 senza sovrapprezzo, mentre il rimborso è disponibile solo per chi rinuncia al viaggio.\"}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata posticipata, non cancellata.",
+      "summary": "Il treno delle 9 è stato cancellato; i passeggeri possono prendere quello delle 10 senza sovrapprezzo, mentre il rimborso è disponibile solo per chi rinuncia al viaggio.",
+      "ms": 2610
+    },
+    {
+      "provider": "horde",
+      "family": "apertus",
+      "model": "koboldcpp/Apertus-v1.5-8B",
+      "returned": "koboldcpp/Apertus-v1.5-8B",
+      "finish": "stop",
+      "sample": "{\"nonce\": \"C-0eca4505\", \"calcolo\": 270, \"logica\": \"no\", \"codice\": 20, \"dati\": 7, \"traduzione\": \"La consegna è stata posticipata, non annullata.\", \"sintesi\": \"Il treno delle 9 è stato cancellato, i passeggeri possono prendere quello delle 10 senza sovrapprezzo, il rimborso è disponibile solo per chi rinuncia al viaggio.\"}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": false,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 5,
+      "max_score": 6,
+      "translation": "La consegna è stata posticipata, non annullata.",
+      "summary": "Il treno delle 9 è stato cancellato, i passeggeri possono prendere quello delle 10 senza sovrapprezzo, il rimborso è disponibile solo per chi rinuncia al viaggio.",
+      "ms": 3224
+    },
+    {
+      "provider": "ovh",
+      "family": "gemma",
+      "model": "gemma-4-26b-a4b",
+      "returned": "gemma-4-26b-a4b",
+      "finish": "stop",
+      "sample": "{\n\"nonce\": \"C-1c64c866\",\n\"calcolo\": 220,\n\"logica\": \"no\",\n\"codice\": 20,\n\"dati\": 7,\n\"traduzione\": \"La consegna è stata posticipata, non annullata.\",\n\"sintesi\": \"Il treno delle 9 è stato cancellato, ma i passeggeri possono prendere quello delle 10 senza sovrapprezzo o richiedere il rimborso.\"\n}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata posticipata, non annullata.",
+      "summary": "Il treno delle 9 è stato cancellato, ma i passeggeri possono prendere quello delle 10 senza sovrapprezzo o richiedere il rimborso.",
+      "ms": 12430
+    },
+    {
+      "provider": "ovh",
+      "family": "qwen",
+      "model": "Qwen3.5-397B-A17B",
+      "returned": "Qwen3.5-397B-A17B",
+      "finish": "length",
+      "sample": "",
+      "status": "empty",
+      "strict_json": false,
+      "checks": {
+        "nonce": false,
+        "calcolo": false,
+        "logica": false,
+        "codice": false,
+        "dati": false
+      },
+      "score": 0,
+      "max_score": 6,
+      "translation": null,
+      "summary": null,
+      "ms": 12255
+    },
+    {
+      "provider": "ovh",
+      "family": "qwen",
+      "model": "Qwen3.8-27B",
+      "returned": "Qwen3.8-27B",
+      "finish": "stop",
+      "sample": "{\"nonce\":\"C-447fcdbc\",\"calcolo\":220,\"logica\":\"no\",\"codice\":20,\"dati\":7,\"traduzione\":\"La consegna è stata posticipata, non annullata.\",\"sintesi\":\"Il treno delle 9 è stato cancellato, i passeggeri possono prendere quello delle 10 senza sovrapprezzo e il rimborso è disponibile solo per chi rinuncia al viaggio.\"}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata posticipata, non annullata.",
+      "summary": "Il treno delle 9 è stato cancellato, i passeggeri possono prendere quello delle 10 senza sovrapprezzo e il rimborso è disponibile solo per chi rinuncia al viaggio.",
+      "ms": 11328
+    },
+    {
+      "provider": "ovh",
+      "family": "gpt-oss",
+      "model": "gpt-oss-20b",
+      "returned": "gpt-oss-20b",
+      "finish": "stop",
+      "sample": "{\"nonce\":\"C-15ef9d20\",\"calcolo\":220,\"logica\":\"no\",\"codice\":20,\"dati\":7,\"traduzione\":\"La consegna è stata posticipata, non annullata.\",\"sintesi\":\"Il treno delle 9 è cancellato; i passeggeri possono prendere quello delle 10 senza sovrapprezzo, e il rimborso è solo per chi rinuncia al viaggio.\"}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata posticipata, non annullata.",
+      "summary": "Il treno delle 9 è cancellato; i passeggeri possono prendere quello delle 10 senza sovrapprezzo, e il rimborso è solo per chi rinuncia al viaggio.",
+      "ms": 4338
+    },
+    {
+      "provider": "kilo",
+      "family": "nemotron",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "returned": "nvidia/nemotron-3.5-super-vl:free",
+      "finish": "stop",
+      "sample": "{\"nonce\":\"C-b92d59ac\",\"calcolo\":220,\"logica\":\"no\",\"codice\":20,\"dati\":7,\"traduzione\":\"La consegna è stata rinviata, non cancellata.\",\"sintesi\":\"Il treno delle 9 è cancellato, ma si può prendere quello delle 10 senza sovrapprezzo; il rimborso spetta solo a chi rinuncia al viaggio.\"}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata rinviata, non cancellata.",
+      "summary": "Il treno delle 9 è cancellato, ma si può prendere quello delle 10 senza sovrapprezzo; il rimborso spetta solo a chi rinuncia al viaggio.",
+      "ms": 28970
+    },
+    {
+      "provider": "ovh",
+      "family": "mistral",
+      "model": "Mistral-Small-3.2-24B-Instruct-2506",
+      "returned": "Mistral-Small-3.2-24B-Instruct-2506",
+      "finish": "stop",
+      "sample": "```json\n{\n  \"nonce\": \"C-176c2e76\",\n  \"calcolo\": 275,\n  \"logica\": \"no\",\n  \"codice\": 20,\n  \"dati\": 9,\n  \"traduzione\": \"La consegna è stata posticipata, non cancellata.\",\n  \"sintesi\": \"Il treno delle 9 è stato cancellato e i passeggeri possono prendere quello delle 10 senza sovrapprezzo, mentre il rimborso è disponibile solo per chi rinuncia al viaggio.\"\n}\n```",
+      "status": "answered",
+      "strict_json": false,
+      "checks": {
+        "nonce": true,
+        "calcolo": false,
+        "logica": true,
+        "codice": true,
+        "dati": false
+      },
+      "score": 3,
+      "max_score": 6,
+      "translation": "La consegna è stata posticipata, non cancellata.",
+      "summary": "Il treno delle 9 è stato cancellato e i passeggeri possono prendere quello delle 10 senza sovrapprezzo, mentre il rimborso è disponibile solo per chi rinuncia al viaggio.",
+      "ms": 3145
+    },
+    {
+      "provider": "ovh",
+      "family": "gpt-oss",
+      "model": "gpt-oss-120b",
+      "returned": "gpt-oss-120b",
+      "finish": "stop",
+      "sample": "{\"nonce\":\"C-b99033c2\",\"calcolo\":220,\"logica\":\"no\",\"codice\":20,\"dati\":7,\"traduzione\":\"La consegna è stata posticipata, non annullata.\",\"sintesi\":\"Il treno delle 9 è stato cancellato; i passeggeri possono prendere il treno delle 10 gratis, mentre il rimborso è riservato a chi rinuncia al viaggio.\"}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata posticipata, non annullata.",
+      "summary": "Il treno delle 9 è stato cancellato; i passeggeri possono prendere il treno delle 10 gratis, mentre il rimborso è riservato a chi rinuncia al viaggio.",
+      "ms": 20052
+    },
+    {
+      "provider": "ovh",
+      "family": "laguna",
+      "model": "laguna-xs-2.1",
+      "returned": "laguna-xs-2.1",
+      "finish": "stop",
+      "sample": "{\n  \"nonce\": \"C-1de90954\",\n  \"calcolo\": 220,\n  \"logica\": \"no\",\n  \"codice\": 20,\n  \"dati\": 7,\n  \"traduzione\": \"La consegna è stata posticipata, non cancellata.\",\n  \"sintesi\": \"Il treno delle 9 è stato cancellato; i passeggeri possono viaggiare sul treno delle 10 senza costi aggiuntivi, con rimborso disponibile solo per chi annulla il viaggio.\"\n}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata posticipata, non cancellata.",
+      "summary": "Il treno delle 9 è stato cancellato; i passeggeri possono viaggiare sul treno delle 10 senza costi aggiuntivi, con rimborso disponibile solo per chi annulla il viaggio.",
+      "ms": 5138
+    },
+    {
+      "provider": "ovh",
+      "family": "olala",
+      "model": "Olala-v1.0-mini-7A1B",
+      "returned": "Olala-v1.0-mini-7A1B",
+      "finish": "stop",
+      "sample": "{\n  \"nonce\": \"C-c6e3092a\",\n  \"calcolo\": 220,\n  \"logica\": \"no\",\n  \"codice\": 20,\n  \"dati\": 7,\n  \"traduzione\": \"La consegna è stata rimandata, non annullata.\",\n  \"sintesi\": \"Il treno delle 9 è stato cancellato, ma i passeggeri possono prendere quello delle 10 senza sovrapprezzo e il rimborso è disponibile solo per chi rinuncia al viaggio.\"\n}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata rimandata, non annullata.",
+      "summary": "Il treno delle 9 è stato cancellato, ma i passeggeri possono prendere quello delle 10 senza sovrapprezzo e il rimborso è disponibile solo per chi rinuncia al viaggio.",
+      "ms": 7537
+    },
+    {
+      "provider": "kilo",
+      "family": "nemotron",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "status": "network_or_timeout",
+      "detail": "The read operation timed out",
+      "ms": 45134
+    },
+    {
+      "provider": "kilo",
+      "family": "reflection",
+      "model": "reflection/beam-contributor",
+      "returned": "reflection/beam-contributor",
+      "finish": "stop",
+      "sample": "{\"nonce\":\"C-b576bac3\",\"calcolo\":220,\"logica\":\"no\",\"codice\":20,\"dati\":7,\"traduzione\":\"La consegna è stata rinviata, non annullata.\",\"sintesi\":\"Il treno delle 9 è stato cancellato, ma i passeggeri possono prendere quello delle 10 senza sovrapprezzo e il rimborso è disponibile solo per chi rinuncia al viaggio.\"}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata rinviata, non annullata.",
+      "summary": "Il treno delle 9 è stato cancellato, ma i passeggeri possono prendere quello delle 10 senza sovrapprezzo e il rimborso è disponibile solo per chi rinuncia al viaggio.",
+      "ms": 9698
+    },
+    {
+      "provider": "kilo",
+      "family": "muse",
+      "model": "meta/muse-ember-1.1:free",
+      "returned": "meta/muse-ember-1.1:free",
+      "finish": "stop",
+      "sample": "{\"nonce\":\"C-52175a6d\",\"calcolo\":220,\"logica\":\"no\",\"codice\":20,\"dati\":7,\"traduzione\":\"La consegna è stata rinviata, non annullata.\",\"sintesi\":\"Il treno delle 9 è stato cancellato, i passeggeri possono prendere quello delle 10 senza sovrapprezzo e il rimborso è disponibile solo per chi rinuncia al viaggio.\"}",
+      "status": "answered",
+      "strict_json": true,
+      "checks": {
+        "nonce": true,
+        "calcolo": true,
+        "logica": true,
+        "codice": true,
+        "dati": true
+      },
+      "score": 6,
+      "max_score": 6,
+      "translation": "La consegna è stata rinviata, non annullata.",
+      "summary": "Il treno delle 9 è stato cancellato, i passeggeri possono prendere quello delle 10 senza sovrapprezzo e il rimborso è disponibile solo per chi rinuncia al viaggio.",
+      "ms": 39809
+    }
+  ],
+  "specialist": [
+    {
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "capability": "vision",
+      "status": "answered",
+      "returned": "DeepSeek-V4.1-Flash-1017",
+      "sample": "{\"blu\":2,\"rossi\":1}",
+      "pass": true,
+      "ms": 1940
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "capability": "vision",
+      "status": "answered",
+      "returned": "Qwen3.8-27B",
+      "sample": "\n\n{\"blu\": 2, \"rossi\": 1}",
+      "pass": true,
+      "ms": 2703
+    },
+    {
+      "model": "gpt-oss-120b",
+      "capability": "tool",
+      "status": "answered",
+      "returned": "gpt-oss-120b",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-9fe30cc14b9f9737",
+          "type": "function",
+          "function": {
+            "name": "quote_test",
+            "arguments": "{\"quantity\": 3, \"sku\": \"ZX-42\"}"
+          }
+        }
+      ],
+      "pass": true,
+      "ms": 1971
+    },
+    {
+      "model": "gemma-4-26b-a4b",
+      "capability": "tool",
+      "status": "answered",
+      "returned": "gemma-4-26b-a4b",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-807cdf5bea81ca19",
+          "type": "function",
+          "function": {
+            "name": "quote_test",
+            "arguments": "{\"quantity\": 3, \"sku\": \"ZX-42\"}"
+          }
+        }
+      ],
+      "pass": true,
+      "ms": 1657
+    },
+    {
+      "model": "Qwen3.5-397B-A17B",
+      "capability": "vision",
+      "status": "answered",
+      "returned": "Qwen3.5-397B-A17B",
+      "sample": "\n\n```json\n{\n  \"blu\": 2,\n  \"rossi\": 1\n}\n```",
+      "pass": true,
+      "ms": 4408
+    },
+    {
+      "model": "laguna-xs-2.1",
+      "capability": "tool",
+      "status": "answered",
+      "returned": "laguna-xs-2.1",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-8c1c79ac4ba4b8b1",
+          "type": "function",
+          "function": {
+            "name": "quote_test",
+            "arguments": "{\"quantity\": 3, \"sku\": \"ZX-42\"}"
+          }
+        }
+      ],
+      "pass": true,
+      "ms": 1196
+    }
+  ],
+  "review": {
+    "summary_issues": {
+      "gemma-4-26b-a4b": "omits refund-only-if-renouncing condition",
+      "gpt-oss-120b": "gratis can be misleading compared to no surcharge"
+    },
+    "unclose": "401 at catalog; no generation attempted; not certified",
+    "qwen397": "vision pass but empty text benchmark; vision-only candidate, not Council text default",
+    "nemotron_ultra": "timeout on quality test; not promoted",
+    "scope": "single synthetic benchmark, not a general intelligence ranking; no credentials; no production authorization; Kilo routes experimental, training disclosure; OVH anonymous quotas may change"
+  }
+}
