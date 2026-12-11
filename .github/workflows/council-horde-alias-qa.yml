@@ -1,0 +1,22 @@
+name: Council Horde alias QA
+on:
+  push:
+    branches: ['council/anonymous-elite-scan-20261211']
+    paths: ['universal-ai-council/council.mjs','universal-ai-council/council.test.mjs','.github/workflows/council-horde-alias-qa.yml']
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs && node --test council.test.mjs
