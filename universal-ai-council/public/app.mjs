@@ -9,6 +9,10 @@ let recommended = [];
 let selectMode='all';
 let wantedModels=new Set();
 const modelNames = new Map();
+let catalogModels=[];
+let orbitSignature='';
+let liveSignature='';
+let displayTheme='light';
 const retryFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 const retryLabel = timestamp => 'Riprova dopo il ' + retryFormat.format(timestamp);
 const state = { discussion: null, target: null, next: null, timer: null, busy: false, modelsLoaded: false, settings: null };
@@ -19,6 +23,86 @@ function create(tag, label, style) {
   if (style) element.className = style;
   return element;
 }
+
+
+const families=[
+ ['nemotron','N','emerald'],['deepseek','D','blue'],['gpt-oss','G','violet'],['qwen','Q','purple'],['gemma','G','cyan'],['flint','F','orange'],['muse','M','rose'],['reflection','R','blue'],['laguna','L','cyan'],['apertus','A','emerald'],['olala','O','orange'],['glm','Z','blue']
+];
+function identity(id){return families.find(f=>id.includes(f[0]))||['','AI','violet'];}
+function modelLabel(id){return (modelNames.get(id)||id).split(' · ')[0];}
+function emblem(id){
+ const [,letter,tone]=identity(id), el=create('span',letter,'agent-emblem tone-'+tone);
+ el.setAttribute('aria-hidden','true');return el;
+}
+function orbitCore(){
+ const shell=create('div',null,'orbit-core');shell.setAttribute('aria-hidden','true');
+ shell.append(create('div',null,'orbit-halo'),create('div',null,'orbit-ring ring-a'),create('div',null,'orbit-ring ring-b'),create('div','∞','orbit-sphere'));
+ return shell;
+}
+function stageOf(round,id){
+ if(!round)return 'selected';
+ const r=round.replies?.[id];
+ if(r?.running&&['queued','running'].includes(round.status))return 'running';
+ if(r?.text)return 'done';
+ if(r?.error)return 'error';
+ return ['queued','running'].includes(round.status)?'queued':'stopped';
+}
+const agentStatus={selected:'Selezionata',running:'Elaborazione…',done:'Risposta ricevuta',error:'Non riuscita',queued:'In coda',stopped:'Non completata'};
+function renderOrbit(target,ids,round=null){
+ const active=Boolean(round&&['queued','running'].includes(round.status));
+ const key=JSON.stringify([ids,round?.status,ids.map(id=>[stageOf(round,id),round?.replies?.[id]?.elapsedMs])]);
+ if(target==='home-orbit'&&key===orbitSignature)return;
+ if(target==='live-orbit'&&key===liveSignature)return;
+ if(target==='home-orbit')orbitSignature=key;else liveSignature=key;
+ const container=byId(target);container.classList.toggle('is-working',active);
+ const map=create('div',null,'orbit-map');
+ const links=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ links.setAttribute('viewBox','0 0 600 320');links.setAttribute('preserveAspectRatio','none');links.setAttribute('aria-hidden','true');links.setAttribute('class','orbit-links');
+ const positions=[[300,22],[105,83],[495,83],[105,180],[495,180],[300,276]];
+ for(let i=0;i<Math.min(ids.length,6);i++){
+  const [x,y]=positions[i];const line=document.createElementNS(links.namespaceURI,'path');
+  line.setAttribute('d','M300 155 Q '+((300+x)/2)+' '+(y+12)+' '+x+' '+y);
+  line.setAttribute('class','link-'+stageOf(round,ids[i]));links.append(line);
+ }
+ map.append(links,orbitCore());
+ for(const [i,id] of ids.slice(0,6).entries()){
+  const phase=stageOf(round,id), tile=create('div',null,'orbit-agent agent-slot-'+i+' agent-'+phase);
+  const info=create('div',null,'agent-info');
+  info.append(create('strong',modelLabel(id)),create('small',agentStatus[phase]));
+  tile.append(emblem(id),info,create('span',null,'agent-light'));map.append(tile);
+ }
+ const done=round?ids.filter(id=>stageOf(round,id)==='done').length:0;
+ const running=round?ids.filter(id=>stageOf(round,id)==='running').length:0;
+ const queued=round?ids.filter(id=>stageOf(round,id)==='queued').length:0;
+ const failed=round?ids.filter(id=>stageOf(round,id)==='error').length:0;
+ const footer=create('div',null,'orbit-caption');
+ const title=active?(running?'Analisi simultanea in corso…':queued?'Preparazione degli agenti…':round.status==='running'?'Il Consiglio sta elaborando…':'In coda…'):round?(round.summary?'Sintesi del Consiglio pronta':'Turno concluso'):'Il tuo Consiglio AI';
+ footer.append(create('strong',title),create('p',round?done+' risposte ricevute · '+running+' in elaborazione · '+queued+' in coda'+(failed?' · '+failed+' non riuscite':''):ids.length+' modelli selezionati'));
+ const extra=create('div',null,'orbit-extra');
+ for(const id of ids.slice(6)){
+  const chip=create('span',null,'extra-agent agent-'+stageOf(round,id));
+  chip.append(emblem(id),create('span',modelLabel(id)),create('span',null,'agent-light'));extra.append(chip);
+ }
+ container.replaceChildren(map,footer,extra);
+}
+function refreshHome(){
+ const ids=selected();
+ renderOrbit('home-orbit',ids);
+ const rail=byId('rail-models');rail.replaceChildren(...ids.map(id=>{
+  const item=create('div',null,'rail-agent');item.append(emblem(id),create('span',modelLabel(id)),create('span','✓','rail-check'));return item;
+ }));
+ if(!ids.length)rail.append(create('p','Seleziona i modelli','muted'));
+ const q=state.settings;if(q){byId('rail-quota').textContent=q.used+' / '+q.limit;byId('rail-progress').max=q.limit;byId('rail-progress').value=q.used;}
+}
+function applyTheme(theme){
+ displayTheme=theme;document.documentElement.dataset.theme=theme;
+ byId('theme-toggle').textContent=theme==='dark'?'☀':'☾';
+ try{localStorage.setItem('council-theme',theme);}catch{}
+}
+try{displayTheme=localStorage.getItem('council-theme')==='dark'?'dark':'light';}catch{}
+applyTheme(displayTheme);
+byId('theme-toggle').addEventListener('click',()=>applyTheme(displayTheme==='dark'?'light':'dark'));
+byId('rail-manage').addEventListener('click',()=>submit(async()=>{view('start');await loadModels();byId('model-settings').open=true;byId('model-settings').scrollIntoView({block:'start'});}));
 
 async function api(path, body) {
   const url = '/api/' + path;
@@ -76,6 +160,7 @@ async function loadModels() {
     await updateSettings();
     const previous = new Set(wantedModels);
     const { models } = await api('models');
+    catalogModels=models;
     models.sort((a,b)=>(a.priority??999)-(b.priority??999));
     const ready = models.filter(model => !model.retryAt && model.selectable!==false);
     const available = new Set(ready.map(model => model.id));
@@ -96,7 +181,7 @@ async function loadModels() {
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       if (providers?.length>1) label.append(create('small', 'Fornitori: '+providers.join(' → '), 'model-note'));
       if (models.find(model => model.id === id)?.experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
-      row.append(check, label);
+      row.append(emblem(id),label,check);
       return row;
     });
     byId('models').replaceChildren(...choices);
@@ -123,6 +208,7 @@ function activeRound() {
 }
 
 function buttons() {
+  refreshHome();
   const count = selected().length;
   const available=byId('models').querySelectorAll('input:not(:disabled)').length;
   byId('model-count').textContent = count
@@ -249,8 +335,9 @@ function render(value) {
   state.discussion = value;
   byId('question').textContent = value.prompt;
   const latest = value.rounds.at(-1);
-  const responses = latest ? Math.min(latest.models.length,Object.keys(latest.replies).length) : 0;
-  const answered = latest ? Object.values(latest.replies).filter(reply => reply.text).length : 0;
+  const responses = latest ? latest.models.filter(id=>{const r=latest.replies[id];return r&&!r.running&&(r.text||r.error);}).length : 0;
+  const answered = latest ? latest.models.filter(id=>latest.replies[id]?.text).length : 0;
+  if(latest)renderOrbit('live-orbit',[...new Set([...latest.models,...Object.keys(latest.replies)])],latest);
   let phase = latest && states[latest.status];
   if (latest?.status === 'running' && responses === latest.models.length) {
     if (Object.values(latest.replies).some(reply => reply.recovering)) phase = 'Recupero delle risposte mancanti';
@@ -261,7 +348,7 @@ function render(value) {
     : '';
   const progressBar = byId('progress-bar');
   progressBar.max = latest?.models.length || 1;
-  progressBar.value = responses;
+  progressBar.value = answered;
   progressBar.hidden = !activeRound();
   const expanded = new Map(Array.from(byId('rounds').querySelectorAll('details'), node => [node.dataset.key, node.open]));
   const sections = value.rounds.slice().reverse().map(round => {
@@ -288,7 +375,7 @@ function render(value) {
       const details = create('details', null, 'model-response');
       details.dataset.key = round.id + '/' + model;
       details.open = expanded.get(details.dataset.key) ?? false;
-      const waiting = ['queued', 'running'].includes(round.status) ? 'In attesa' : 'Senza risposta';
+      const waiting = ['queued', 'running'].includes(round.status) ? (reply?.running?'Elaborazione…':'In coda') : 'Senza risposta';
       const name = (modelNames.get(model) || model) + (reply?.backup ? ' · Riserva' : '') +
         (reply?.recovered ? ' · Recuperato' : '');
       const answer = create('p', reply?.text || reply?.error || waiting, reply?.error ? 'answer failure' : 'answer');
@@ -298,9 +385,10 @@ function render(value) {
       const result = reply?.recovering && round.status === 'running'
         ? 'Nuovo tentativo'
         : reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting;
-      details.append(create('summary', name + ' · ' + result + (reply?.routeFallback ? ' · Recuperata' : '')), answer);
+      const head=create('summary',null,'response-heading');head.append(emblem(model));const labels=create('span',null,'response-labels');labels.append(create('strong',name),create('small',result+(reply?.routeFallback?' · Recuperata':'')+(Number.isFinite(reply?.elapsedMs)?' · '+(reply.elapsedMs/1000).toFixed(1)+' s':'')));head.append(labels,create('span',null,'agent-light'));details.classList.add('agent-'+stageOf(round,model));details.append(head,answer);
       panel.append(details);
     }
+    const synthesis=panel.querySelector('.synthesis');if(synthesis)panel.append(synthesis);
     return panel;
   });
   byId('rounds').replaceChildren(...sections);
