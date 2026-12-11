@@ -1,0 +1,92 @@
+name: Council DeepSeek public playground inspection
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-deepseek-playground-next.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: UplinkSwitch
+            url: https://uplinkswitch.ai/playground
+          - site: Unbottled
+            url: https://unbottled.ai/en-GB/models/deepseek-v4-pro
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Inspect public free controls and ordinary model selector
+        env:
+          SITE: ${{ matrix.site }}
+          URL: ${{ matrix.url }}
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import os,re,json
+          r={"site":os.environ["SITE"],"submitted":False}
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit exceeded|insufficient credits|payment required",re.I)
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              response=page.goto(os.environ["URL"],wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(2000)
+              r["http"]=response.status if response else None
+              body=page.locator("body").inner_text(timeout=5000)
+              r["freeClaim"]=bool(re.search(r"free|no sign.up|no login",body,re.I))
+              def snapshot():
+                return page.locator("button:visible,[role=option]:visible,[role=combobox]:visible,select:visible").evaluate_all("(els)=>els.map(e=>(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').trim().slice(0,200)).filter(Boolean).slice(0,65)")
+              if r["http"]!=200 or block.search(body) or not r["freeClaim"]:
+                r["status"]="hold_access_or_offer"
+              else:
+                if r["site"]=="Unbottled":
+                  page.get_by_role("link",name="Try DeepSeek V4 Pro in chat",exact=True).first.click(timeout=5000)
+                  page.wait_for_timeout(1500)
+                  s=page.get_by_role("button",name=re.compile("Kimi K3",re.I))
+                  if s.count()==1:s.first.click(timeout=4000)
+                  page.wait_for_timeout(700)
+                  add=page.get_by_role("button",name=re.compile("Add a mode",re.I))
+                  if add.count()==1 and add.first.is_enabled():add.first.click(timeout=4000)
+                  page.wait_for_timeout(1000)
+                r["controls"]=snapshot()
+                r["inputCount"]=page.locator("textarea:visible,[contenteditable=true]:visible").count()
+                body=page.locator("body").inner_text(timeout=5000)
+                r["modelLines"]=[x.strip()[:250] for x in body.splitlines() if re.search(r"deepseek|guest|free|sign in|sign up|credit",x,re.I)][:35]
+                # Only send when a native selector explicitly offers the exact original model,
+                # with free guest usage clearly indicated on the playground itself.
+                selected=False
+                if not block.search(body) and re.search(r"free|no sign.up|no login",body,re.I):
+                  for sel in page.locator("select:visible").all():
+                    matches=[o for o in sel.locator("option").all() if re.search(r"deepseek.{0,12}v4.{0,6}pro",o.inner_text(),re.I) and not re.search(r"uncensored|paid",o.inner_text(),re.I)]
+                    if len(matches)==1:
+                      sel.select_option(value=matches[0].get_attribute("value"))
+                      selected=True
+                      break
+                r["selected"]=selected
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                expected=re.compile(r"(?<![0-9])1[,. ]?731(?![0-9])")
+                if selected and fields.count()==1 and not expected.search(page.locator("body").inner_text()):
+                  # No account or payment, no hidden endpoint.
+                  f=fields.first
+                  f.fill("What is 41 multiplied by 43, minus 32? Reply only with the integer.",timeout=5000)
+                  send=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask)$",re.I))
+                  if send.count()==1 and send.first.is_enabled():send.first.click(timeout=5000)
+                  else:f.press("Enter",timeout=5000)
+                  r["submitted"]=True
+                  for i in range(20):
+                    page.wait_for_timeout(2000)
+                    current=page.locator("body").inner_text(timeout=5000)
+                    if block.search(current) or re.search("sign in to continue",current,re.I):
+                      r["status"]="hold_limit_or_auth";break
+                    if expected.search(current):
+                      r["status"]="candidate_answer";r["answer"]="1731";break
+                  else:r["status"]="no_verified_answer"
+                else:r["status"]="hold_model_selection"
+              b.close()
+          except Exception as e:r["status"]="hold_browser_error";r["error"]=type(e).__name__
+          print("NEXT_CHAT "+json.dumps(r,ensure_ascii=True),flush=True)
+          PY
