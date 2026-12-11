@@ -74,7 +74,7 @@ async function loadModels() {
     const ready = models.filter(model => !model.retryAt);
     const available = new Set(models.map(model => model.id));
     const preferred = ready.filter(model => !model.experimental);
-    recommended = (preferred.length >= 2 ? preferred : ready).slice(0, 3).map(model => model.id);
+    recommended = preferred.slice(0, 3).map(model => model.id);
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
     const selectedIds = new Set(kept.length >= 2 ? kept : recommended);
@@ -86,6 +86,7 @@ async function loadModels() {
       check.checked = selectedIds.has(id);
       const label = create('span', name);
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
+      if (models.find(model => model.id === id)?.experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
       row.append(check, label);
       return row;
     });
