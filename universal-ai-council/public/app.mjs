@@ -1,5 +1,5 @@
 // Recover a tab that retained the old HTML after a deployment.
-if(!document.getElementById('home-orbit')||!document.getElementById('theme-toggle')||!document.getElementById('rail-models')||!document.getElementById('access-mode')){
+if(!document.getElementById('home-orbit')||!document.getElementById('theme-toggle')||!document.getElementById('rail-models')||!document.getElementById('access-mode')||!document.getElementById('availability-note')){
  const url=new URL(location.href);
  if(url.pathname!=='/aurora'){
    location.replace('/aurora?fresh='+Date.now());
