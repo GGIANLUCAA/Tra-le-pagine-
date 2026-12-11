@@ -1,0 +1,36 @@
+name: Council Gemma availability recovery
+on:
+  push:
+    branches: ['council/availability-recovery-20261211']
+    paths: ['.github/workflows/council-gemma-availability-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: One exact free model request with existing authorized key
+        env:
+          COUNCIL_TEST_KEY: ${{ secrets.COUNCIL_OPENROUTER_KEY || secrets.OPENRUTER3 }}
+        run: |
+          node --input-type=module <<'JS'
+          import {openrouterFreeCompletion} from './council.mjs';
+          const token=process.env.COUNCIL_TEST_KEY?.trim();
+          const emit=o=>console.log('GEMMA_AVAILABILITY '+JSON.stringify(o));
+          if(!token){emit({status:'missing_key'});process.exit(0);}
+          const model='google/gemma-4-26b-a4b-it:free';
+          let count=0;const start=Date.now();
+          const result=await openrouterFreeCompletion(token,'Return the integer only.','Calculate 19*23-12.',AbortSignal.timeout(90000),()=>++count<=1,model);
+          const correct=/^425[.!]?$/.test(result.text?.trim()||'');
+          emit({model,attempts:count,correct,identity:result.reportedModel===model,zeroCost:result.costVerifiedZero===true,latencyMs:Date.now()-start,http:result.httpStatus??null,retryAfter:result.retryAfter??null,status:correct&&result.costVerifiedZero===true&&result.reportedModel===model?'pass':'hold'});
+          JS
