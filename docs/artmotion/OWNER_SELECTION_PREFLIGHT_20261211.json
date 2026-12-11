@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-11",
+  "scope": "Owner-confirmed 15 artworks; staging only, no paid dispatch or production change",
+  "gate": "No SOURCE_READY until original bytes, rights, object identity, dedupe, hash, inspected crop, and two reviewed neighboring candidates; do not activate producer by writing live queue until gates and controller status verified.",
+  "entries": [
+    {
+      "selection_number": 1,
+      "artist": "Pierre-Auguste Renoir",
+      "title": "Dance at Bougival",
+      "status": "EXCLUDE_EXISTING",
+      "owner_source_selection": true,
+      "note": "Owner-approved benchmark, run 46758245899"
+    },
+    {
+      "selection_number": 2,
+      "artist": "Pierre-Auguste Renoir",
+      "title": "Dance in the Country",
+      "status": "EXCLUDE_EXISTING",
+      "owner_source_selection": true,
+      "note": "Historical country-dance ledger video_collected; preserve existing clip"
+    },
+    {
+      "selection_number": 6,
+      "artist": "Pierre-Auguste Renoir",
+      "title": "The Umbrellas",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true
+    },
+    {
+      "selection_number": 7,
+      "artist": "Georges Seurat",
+      "title": "A Sunday on La Grande Jatte",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true,
+      "note": "Museum identity https://archive.artic.edu/seurat/seurat_selected.html"
+    },
+    {
+      "selection_number": 9,
+      "artist": "Georges Seurat",
+      "title": "The Circus",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true
+    },
+    {
+      "selection_number": 10,
+      "artist": "Gustave Caillebotte",
+      "title": "The Floor Scrapers",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true
+    },
+    {
+      "selection_number": 12,
+      "artist": "Gustave Caillebotte",
+      "title": "The Pont de l'Europe",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true
+    },
+    {
+      "selection_number": 20,
+      "artist": "Joaquin Sorolla",
+      "title": "Walk on the Beach",
+      "status": "HOLD_DUPLICATE_CHECK",
+      "owner_source_selection": true,
+      "note": "Compare prior Sorolla pilot exact original artwork, not just cropped hashes"
+    },
+    {
+      "selection_number": 28,
+      "artist": "Jules Bastien-Lepage",
+      "title": "The Potato Harvest",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true
+    },
+    {
+      "selection_number": 33,
+      "artist": "Winslow Homer",
+      "title": "The Fog Warning",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true,
+      "note": "Museum identity https://www.mfa.org/article/2020/the-fog-warning ; image reuse rights pending"
+    },
+    {
+      "selection_number": 41,
+      "artist": "James Tissot",
+      "title": "The Ball on Shipboard",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true
+    },
+    {
+      "selection_number": 42,
+      "artist": "James Tissot",
+      "title": "The Gallery of HMS Calcutta",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true
+    },
+    {
+      "selection_number": 46,
+      "artist": "Albert Anker",
+      "title": "Girl Braiding Her Hair",
+      "status": "PREFLIGHT_PENDING",
+      "owner_source_selection": true
+    },
+    {
+      "selection_number": 49,
+      "artist": "Pierre-Auguste Cot",
+      "title": "Springtime",
+      "status": "RIGHTS_CONFIRMED_PREFLIGHT_PENDING",
+      "owner_source_selection": true,
+      "note": "Met Open Access CC0 https://www.metmuseum.org/art/collection/search/438158 ; object 438158"
+    },
+    {
+      "selection_number": 50,
+      "artist": "Pierre-Auguste Cot",
+      "title": "The Storm",
+      "status": "RIGHTS_CONFIRMED_PREFLIGHT_PENDING",
+      "owner_source_selection": true,
+      "note": "Met Open Access CC0 https://www.metmuseum.org/art/collection/search/435997 ; object 435997"
+    }
+  ],
+  "priority_family": {
+    "artist": "Pierre-Auguste Cot",
+    "approved_sources": [
+      438158,
+      435997
+    ],
+    "third_neighbor": "Required: identify a compatible source for storyboard review only; not authorized for new generation by this selection",
+    "actions": [
+      "Springtime: gentle progressive swing, shared gaze, stable grips on ropes, foliage and fabric respond naturally",
+      "The Storm: coordinated movement of couple, wind in fabric, maintain original anatomy and stable cloth grip"
+    ],
+    "rights_policy": "https://www.metmuseum.org/policies/image-resources"
+  },
+  "production_changed": false,
+  "paid_posts": 0
+}
