@@ -483,15 +483,22 @@ export class Council {
   async run(round, signal) {
     const { prompt } = this.first('SELECT prompt FROM discussions WHERE id=?', round.discussion);
     const recent = this.sql.exec("SELECT note,replies,summary FROM rounds WHERE discussion=? AND id<>? ORDER BY created DESC,rowid DESC LIMIT 2", round.discussion, round.id).toArray().reverse();
-    const history = recent.map(x => ({
-      note: x.note, summary: x.summary?.slice(0, 2000),
-      replies: Object.fromEntries(Object.entries(JSON.parse(x.replies)).filter(([, value]) => value.text).map(([m, v]) => [m, v.text.slice(0, 1100)])),
-    }));
+    // Do not reveal model identities or the prior judge's verdict during peer review.
+    // The raw answer text and user notes are preserved and may themselves identify a model.
+    const blind = ['continue', 'deep'].includes(round.action);
+    const history = recent.map(x => {
+      const entries = Object.entries(JSON.parse(x.replies)).filter(([, value]) => value.text);
+      return {
+        note: x.note,
+        ...(!blind ? { summary: x.summary?.slice(0, 2000) } : {}),
+        replies: Object.fromEntries(entries.map(([m, v], i) => [blind ? 'Risposta ' + (i + 1) : m, v.text.slice(0, 1100)])),
+      };
+    });
     const instructions = {
       start: 'Proponi una risposta indipendente. Esplicita le ipotesi e le incertezze.',
       repeat: 'Rispondi da zero. Esplicita le ipotesi e le incertezze.',
-      continue: 'Confronta le risposte precedenti, contesta gli errori concreti e proponi una risposta rivista.',
-      deep: 'Approfondisci la questione e i punti aperti. Proponi verifiche fattibili.',
+      continue: 'Confronta le risposte anonime precedenti, contesta gli errori concreti e proponi una risposta rivista. Risolvi anche autonomamente il problema: non assumere che la maggioranza abbia ragione.',
+      deep: 'Approfondisci la questione e i punti aperti, valutando le risposte anonime. Proponi verifiche fattibili e controlla i calcoli autonomamente.',
       correct: 'Applica la correzione del proprietario, indicando come cambia la conclusione.',
     };
     const input = JSON.stringify({ domanda: prompt, intervento: round.note, turni: history });
@@ -565,7 +572,7 @@ export class Council {
     const inputForSummary = JSON.stringify({
       domanda: prompt, intervento: round.note, risposte: answered.map(model => [model, replies[model].text.slice(0, excerptLimit)]),
     });
-    const summaryInstruction = base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
+    const summaryInstruction = base + 'Produci una sola risposta collettiva. Prima verifica autonomamente i calcoli e le inferenze determinabili: il numero di modelli concordi non è prova di correttezza. Se non puoi verificare, dichiara il limite. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
     const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/qwen4-35b', 'horde/apertus-8b'];
     if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
