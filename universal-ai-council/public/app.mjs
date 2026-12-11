@@ -6,6 +6,8 @@ const states = { queued: 'In coda', running: 'In corso', complete: 'Completato',
 const lastKey = 'council-last-discussion';
 let installPrompt;
 let recommended = [];
+let selectMode='all';
+let wantedModels=new Set();
 const modelNames = new Map();
 const retryFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 const retryLabel = timestamp => 'Riprova dopo il ' + retryFormat.format(timestamp);
@@ -53,6 +55,7 @@ function lock() {
   show('login', true);
   show('install-help', false);
   state.discussion = null;
+  selectMode='all';wantedModels.clear();
   byId('items').replaceChildren();
   controlData=null;
   for(const id of ['control-models','control-events','control-quotas'])byId(id).replaceChildren();
@@ -71,7 +74,7 @@ async function loadModels() {
   byId('reload').disabled = true;
   try {
     await updateSettings();
-    const previous = new Set(selected());
+    const previous = new Set(wantedModels);
     const { models } = await api('models');
     models.sort((a,b)=>(a.priority??999)-(b.priority??999));
     const ready = models.filter(model => !model.retryAt && model.selectable!==false);
@@ -80,7 +83,7 @@ async function loadModels() {
     recommended = preferred.slice(0, 3).map(model => model.id);
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
-    const selectedIds = new Set(kept.length >= 2 ? kept : recommended);
+    const selectedIds = new Set(selectMode==='all'?ready.map(m=>m.id):selectMode==='top'?ready.slice(0,5).map(m=>m.id):selectMode==='recommended'?recommended:kept);
     const choices = models.map(({ id, name, retryAt, providers, priority, selectable, reason }) => {
       const row = create('label');
       const check = document.createElement('input');
@@ -121,8 +124,9 @@ function activeRound() {
 
 function buttons() {
   const count = selected().length;
+  const available=byId('models').querySelectorAll('input:not(:disabled)').length;
   byId('model-count').textContent = count
-    ? count + (count === 1 ? ' modello gratuito' : ' modelli gratuiti') + ' · Modifica'
+    ? count + ' / '+available+' disponibili · Modifica'
     : state.busy && !state.modelsLoaded ? 'Caricamento dei modelli gratuiti…' : 'Modelli gratuiti · Apri';
   const remaining = state.settings ? Math.max(0, state.settings.limit - state.settings.used) : 0;
   byId('start-button').disabled = state.busy || count < 2 || remaining < 3;
@@ -245,7 +249,7 @@ function render(value) {
   state.discussion = value;
   byId('question').textContent = value.prompt;
   const latest = value.rounds.at(-1);
-  const responses = latest ? Object.keys(latest.replies).length : 0;
+  const responses = latest ? Math.min(latest.models.length,Object.keys(latest.replies).length) : 0;
   const answered = latest ? Object.values(latest.replies).filter(reply => reply.text).length : 0;
   let phase = latest && states[latest.status];
   if (latest?.status === 'running' && responses === latest.models.length) {
@@ -279,7 +283,7 @@ function render(value) {
       panel.append(summary);
     }
     if (round.error) panel.append(create('p', round.error, 'failure'));
-    for (const model of round.models) {
+    for (const model of [...new Set([...round.models,...Object.keys(round.replies)])]) {
       const reply = round.replies[model];
       const details = create('details', null, 'model-response');
       details.dataset.key = round.id + '/' + model;
@@ -344,7 +348,7 @@ function markdown() {
     ...evidenceLines(round.evidence).map(line=>'Verifica: '+line),
     round.summary ? '### Sintesi collettiva\n\n' + round.summary : '',
     round.error || '',
-    ...round.models.map(model => '### ' + model + '\n\n' + (round.replies[model]?.text || round.replies[model]?.error || 'Senza risposta')),
+    ...[...new Set([...round.models,...Object.keys(round.replies)])].map(model => '### ' + model + '\n\n' + (round.replies[model]?.text || round.replies[model]?.error || 'Senza risposta')),
   ])].filter(Boolean).join('\n\n');
 }
 
@@ -411,7 +415,7 @@ function renderControl(){
   byId('control-scope').textContent=scope+' Le priorità sono stime editoriali, non una graduatoria scientifica. Non vengono salvati prompt, risposte o segreti nei log.';
 }
 byId('control-tab').addEventListener('click',()=>submit(async()=>{view('control');await loadControl();window.scrollTo(0,0);}));
-for(const [id,max] of [['control-top',5],['control-all',Infinity]])byId(id).addEventListener('click',()=>submit(async()=>{view('start');await loadModels();selectModels(Array.from(byId('models').querySelectorAll('input:not(:disabled)')).slice(0,max).map(x=>x.value));byId('model-settings').open=true;window.scrollTo(0,0);}));
+for(const [id,max] of [['control-top',5],['control-all',Infinity]])byId(id).addEventListener('click',()=>submit(async()=>{view('start');await loadModels();selectModels(Array.from(byId('models').querySelectorAll('input:not(:disabled)')).slice(0,max).map(x=>x.value),max===Infinity?'all':'top');byId('model-settings').open=true;window.scrollTo(0,0);}));
 byId('control-refresh').addEventListener('click',()=>submit(()=>loadControl(true)));
 for(const id of ['control-search','control-filter','control-sort','control-events-filter'])byId(id).addEventListener(id==='control-search'?'input':'change',renderControl);
 byId('control-export').addEventListener('click',()=>{
@@ -485,7 +489,8 @@ byId('start').addEventListener('submit', event => {
     await open(result.id);
   });
 });
-function selectModels(ids) {
+function selectModels(ids, mode=ids?'manual':'all') {
+  selectMode=mode;wantedModels=new Set(ids||[]);
   for (const input of byId('models').querySelectorAll('input')) {
     input.checked = !input.disabled && (!ids || ids.includes(input.value));
   }
@@ -495,9 +500,9 @@ function selectModels(ids) {
 
 byId('select-all').addEventListener('click', () => selectModels());
 byId('select-none').addEventListener('click',()=>selectModels([]));
-byId('select-top').addEventListener('click',()=>selectModels(Array.from(byId('models').querySelectorAll('input:not(:disabled)')).slice(0,5).map(x=>x.value)));
-byId('select-defaults').addEventListener('click', () => selectModels(recommended));
-byId('models').addEventListener('change', () => { status(''); buttons(); });
+byId('select-top').addEventListener('click',()=>selectModels(Array.from(byId('models').querySelectorAll('input:not(:disabled)')).slice(0,5).map(x=>x.value),'top'));
+byId('select-defaults').addEventListener('click', () => selectModels(recommended,'recommended'));
+byId('models').addEventListener('change', () => { selectMode='manual';wantedModels=new Set(selected());status(''); buttons(); });
 byId('reload').addEventListener('click', () => submit(loadModels));
 function runAction(action) {
   if (!action || !state.discussion) return;
