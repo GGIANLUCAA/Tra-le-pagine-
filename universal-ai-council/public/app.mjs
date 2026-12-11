@@ -203,6 +203,20 @@ function evidenceLines(evidence) {
     }else if(source.status==='pending')lines.push('Consultazione Crossref in attesa.');
     else lines.push('Fonte DOI — '+source.reason+(source.doi?' ('+source.doi+')':''));
   }
+
+  const biomedical=evidence.biomedical;
+  if(biomedical){
+    if(biomedical.status==='metadata_found'){
+      lines.push('Europe PMC — '+biomedical.title+'; DOI: '+biomedical.doi+'; '+(biomedical.year||'anno non disponibile'));
+      const flags={retracted_publication_listed:'Pubblicazione indicizzata come ritrattata',retraction_notice_listed:'Avviso di ritrattazione indicizzato',no_explicit_flag_in_returned_types:'Nessuna segnalazione esplicita nei tipi restituiti (non è una garanzia)'};
+      lines.push(flags[biomedical.retractionSignal]||'Segnalazioni non determinate');
+      lines.push('Europe PMC: '+biomedical.endpoint+' · consultato il '+biomedical.observedAt+(biomedical.cached?' (cache)':''));
+      lines.push(biomedical.limitation);
+    }else if(biomedical.status==='pending')lines.push('Consultazione Europe PMC in attesa.');
+    else lines.push('Europe PMC — '+biomedical.reason);
+  }
+  const comparison=evidence.sourceComparison;
+  if(comparison)lines.push('Confronto Crossref / Europe PMC: titolo '+(comparison.titleAgreement?'concordante':'differente')+'; anno '+(comparison.yearAgreement===null?'non confrontabile':comparison.yearAgreement?'concordante':'differente')+'. '+comparison.limitation);
   if(lines.length)lines.push('Controlli limitati ai dati, formule o metadati espliciti, non certificazione della risposta AI.');
   return lines;
 }
