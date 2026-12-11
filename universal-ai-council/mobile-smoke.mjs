@@ -58,6 +58,10 @@ try{
   await visible('#prompt');
   await page.waitForFunction(()=>!document.querySelector('#start-button').disabled);
   await page.locator('#model-settings summary').click();
+  assert.equal(await page.locator('#models input:checked').count(),15,'All available models selected on first login');
+  await page.locator('#reload').click();
+  await page.waitForFunction(()=>!document.querySelector('#reload').disabled);
+  assert.equal(await page.locator('#models input:checked').count(),15);
   const tile=page.locator('#models input[value="kilo/nemotron-super"]');
   assert.equal(await tile.count(),1);
   assert.match(await tile.locator('..').innerText(),/Kilo → OpenRouter/);
@@ -68,6 +72,8 @@ try{
   assert.equal(await page.locator('#models input:checked').count(),5);
   await page.locator('#select-none').click();
   assert.equal(await page.locator('#models input:checked').count(),0);
+  await page.locator('#reload').click();await page.waitForFunction(()=>!document.querySelector('#reload').disabled);
+  assert.equal(await page.locator('#models input:checked').count(),0,'Manual deselection survives reload');
   for(const id of ['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b'])await page.locator('#models input[value="'+id+'"]').check();
   await tile.check();
   await page.locator('#model-settings summary').click();
