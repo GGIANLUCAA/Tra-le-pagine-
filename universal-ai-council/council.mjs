@@ -443,18 +443,18 @@ const maxModels = anonymousModels.length;
  const rankOf = id => modelPriority.includes(id)?modelPriority.indexOf(id)+1:modelPriority.length+1;
  const errorCategory = result => result.text?'ok':result.httpStatus?'HTTP '+result.httpStatus:result.recovery==='length'?'Risposta troncata':result.recovery==='empty'?'Risposta vuota':result.recovery==='connection'?'Connessione / timeout':result.retryAt?'Fornitore in pausa':/quota|limite giornaliero/i.test(result.error||'')?'Quota / limite':/interrott/i.test(result.error||'')?'Interrotto':/prezzo|costo|identità|piano/i.test(result.error||'')?'Verifica gratuita / identità fallita':'Servizio non disponibile';
 
-function takeBatch(pending, limit, perProvider) {
+function takeBatch(pending, limit, perProvider, mode='all') {
   const count = new Map();
   const batch = [];
   for (let i = 0; i < pending.length && batch.length < limit;) {
     const model = pending[i];
-    const endpoint = modelsById.get(model).endpoint;
-    const used = count.get(endpoint) ?? 0;
-    if (used >= perProvider) {
+    // Reserve capacity for the actual route, including a possible authorized fallback.
+    const endpoints = directOpenrouterIds.has(model)||(mode==='api_key'&&verifiedAlternates.has(model)) ? [openrouter] : mode==='all'&&verifiedAlternates.has(model) ? [modelsById.get(model).endpoint,openrouter] : [modelsById.get(model).endpoint];
+    if (endpoints.some(endpoint=>(count.get(endpoint)??0)>=perProvider)) {
       i++;
       continue;
     }
-    count.set(endpoint, used + 1);
+    for(const endpoint of endpoints)count.set(endpoint,(count.get(endpoint)??0)+1);
     batch.push(model);
     pending.splice(i, 1);
   }
@@ -1166,7 +1166,7 @@ export class Council {
     const pending = [...round.models];
     const positions = new Map(round.models.map((model, index) => [model, index]));
     while (pending.length && this.running(round.id)) {
-      const batch = takeBatch(pending, concurrentModels, maxPerProvider);
+      const batch = takeBatch(pending, concurrentModels, maxPerProvider, mode);
       await Promise.all(batch.map(model => receive(model, positions.get(model))));
     }
     if (!this.running(round.id)) return;
@@ -1176,7 +1176,7 @@ export class Council {
       return result?.error && result.recovery && this.modelAvailability(model,this.quotaSnapshot(),mode).selectable;
     });
     while (recoverable.length && this.running(round.id)) {
-      const batch = takeBatch(recoverable, recoveryConcurrency, 1);
+      const batch = takeBatch(recoverable, recoveryConcurrency, 1, mode);
       for (const model of batch) replies[model].recovering = true;
       this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'", JSON.stringify(replies), round.id);
       await Promise.all(batch.map(model => receive(model, positions.get(model), false, true)));
