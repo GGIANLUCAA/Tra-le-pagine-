@@ -15,6 +15,14 @@ const modelsById = new Map([
   ['horde/llama-3b', { name: 'Llama 3.2 3B · AI Horde', model: 'koboldcpp/Llama-3.2-3B-Instruct', endpoint: horde }],
   ['horde/qwen-1-5b', { name: 'Qwen 2.5 1.5B · AI Horde', model: 'koboldcpp/Qwen2.5-1.5B-Instruct', endpoint: horde }],
   ['kilo/muse-ember', { name: 'Muse Ember · Kilo', model: 'meta/muse-ember-1.1:free', endpoint: kilo }],
+  ['ovh/gpt-oss-20b', { name: 'GPT-OSS 20B · OVHcloud', model: 'gpt-oss-20b', endpoint: ovh }],
+  ['ovh/gpt-oss-120b', { name: 'GPT-OSS 120B · OVHcloud', model: 'gpt-oss-120b', endpoint: ovh }],
+  ['ovh/olala-mini', { name: 'Olala Mini 7A1B · OVHcloud', model: 'Olala-v1.0-mini-7A1B', endpoint: ovh }],
+  ['ovh/qwen3-vl-30b', { name: 'Qwen3 VL 30B · OVHcloud', model: 'qwen3-vl-30b-a3b', endpoint: ovh }],
+  ['ovh/qwen3-6-35b', { name: 'Qwen3.6 35B · OVHcloud', model: 'qwen3.6-35b-a3b', endpoint: ovh }],
+  ['ovh/nemotron3-nano', { name: 'Nemotron 3 Nano · OVHcloud', model: 'nemotron3-nano-30b', endpoint: ovh }],
+  ['ovh/laguna-xs', { name: 'Laguna XS 2.1 · OVHcloud', model: 'laguna-xs-2.1', endpoint: ovh }],
+  ['ovh/olala-summary', { name: 'Olala Summarise (specialista) · OVHcloud', model: 'Olala-v1.0-summarise', endpoint: ovh }],
 ]);
 const anonymousModels = [...modelsById].map(([id, { name }]) => ({ id, name }));
 const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
