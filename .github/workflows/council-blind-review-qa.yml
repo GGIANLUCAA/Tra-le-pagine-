@@ -1,7 +1,7 @@
-name: Council evidence persistence and quality QA
+name: Council source verification QA
 on:
   push:
-    branches: ['council/evidence-register-20261211']
+    branches: ['council/source-check-20261211']
     paths: ['universal-ai-council/**', '.github/workflows/council-blind-review-qa.yml']
 permissions:
   contents: read
@@ -21,3 +21,7 @@ jobs:
           node-version: '24'
       - run: node build.mjs
       - run: node --test council.test.mjs
+      - name: One real public Crossref metadata lookup (no AI)
+        run: node --test --test-name-pattern 'Crossref pubblico' council.test.mjs
+        env:
+          COUNCIL_CROSSREF_LIVE: '1'
