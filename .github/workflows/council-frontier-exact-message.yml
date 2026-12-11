@@ -1,0 +1,65 @@
+name: Council frontier exact message
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-frontier-exact-message.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: One free guest turn using the observed message field
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re,json
+          r={"site":"UplinkSwitch","submitted":False}
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit exceeded|insufficient credits|payment required|free turns exhausted|free limit reached",re.I)
+          q="Compute 71 multiplied by 53, then subtract 177. Answer with only the integer."
+          expected=re.compile(r"(?<![0-9])3[,. ]?586(?![0-9])")
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              response=page.goto("https://uplinkswitch.ai/playground",wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(1700)
+              r["http"]=response.status if response else None
+              body=page.locator("body").inner_text(timeout=5000)
+              if r["http"]!=200 or block.search(body):r["status"]="hold_access"
+              else:
+                page.get_by_role("button",name=re.compile("GPT-6.1 Sol",re.I)).click(timeout=5000)
+                page.get_by_placeholder("Search models").fill("GPT 6.2 Astra")
+                page.wait_for_timeout(350)
+                opts=[o for o in page.get_by_role("option").all() if o.inner_text().splitlines()[0].strip()=="GPT 6.2 Astra" and "free turns" in o.inner_text().lower() and "unavailable" not in o.inner_text().lower()]
+                if len(opts)!=1:r["status"]="hold_free_offer"
+                else:
+                  opts[0].click(timeout=5000)
+                  page.wait_for_timeout(500)
+                  field=page.get_by_role("textbox",name="Your message",exact=True)
+                  baseline=page.locator("body").inner_text(timeout=5000)
+                  if field.count()!=1 or block.search(baseline) or expected.search(baseline) or "GPT 6.2 Astra" not in str(field.first.get_attribute("placeholder")):
+                    r["status"]="hold_message_or_baseline"
+                  else:
+                    field.fill(q,timeout=5000)
+                    send=page.get_by_role("button",name="Send",exact=True)
+                    if send.count()==1 and send.first.is_enabled():
+                      send.first.click(timeout=5000)
+                      r["submitted"]=True
+                      for i in range(25):
+                        page.wait_for_timeout(2000)
+                        current=page.locator("body").inner_text(timeout=5000)
+                        if block.search(current) or re.search(r"sign in to continue|enter your api key",current,re.I):
+                          r["status"]="hold_limit_or_auth";break
+                        if expected.search(current):
+                          r["status"]="correct_answer_visible";r["answer"]="3586"
+                          r["modelLabel"]="GPT 6.2 Astra";break
+                      else:r["status"]="no_verified_answer"
+                    else:r["status"]="hold_send"
+                    r["identity"]="provider UI declaration only"
+              b.close()
+          except Exception as e:r["status"]="hold_browser_error";r["error"]=type(e).__name__
+          print("ELITE_MSG "+json.dumps(r,ensure_ascii=True),flush=True)
+          PY
