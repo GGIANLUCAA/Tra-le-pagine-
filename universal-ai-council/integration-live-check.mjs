@@ -26,10 +26,10 @@ try{
   const free=c.data.data.filter(m=>m.id?.endsWith(':free')&&m.architecture?.input_modalities?.includes('text')&&m.architecture?.output_modalities?.includes('text')&&zero(m.pricing?.prompt)&&zero(m.pricing?.completion)&&Object.values(m.pricing).every(zero)).map(m=>m.id);
   emit({stage:'catalog',count:free.length,alternatives:free.filter(id=>/qwen|gpt-oss|gemma|nemotron|deepseek|muse|glm|kimi|flint/i.test(id))});
   let attempts=0;
-  for(const model of ['recursive/flint-v1.1:free','nvidia/nemotron-3-ultra-550b-a55b:free']){
+  for(const model of (process.env.COUNCIL_RECOVERY_TEST==='1'?['nvidia/nemotron-3.5-lightning:free','nvidia/nemotron-3.5-super-vl:free','meta/muse-ember-1.1:free','google/gemma-4-26b-a4b-it:free']:['recursive/flint-v1.1:free','nvidia/nemotron-3-ultra-550b-a55b:free'])){
     if(!free.includes(model)){emit({stage:'live',model,status:'hold_catalog'});continue;}
     const start=Date.now();
-    const result=await openrouterFreeCompletion(token,'Follow the user instructions. Respond with the integer only.','Calculate 83 * 17 - 49. Reply only with the integer.',AbortSignal.timeout(90000),()=>++attempts<=Math.min(q.remaining,2),model);
+    const result=await openrouterFreeCompletion(token,'Follow the user instructions. Respond with the integer only.','Calculate 83 * 17 - 49. Reply only with the integer.',AbortSignal.timeout(90000),()=>++attempts<=Math.min(q.remaining,process.env.COUNCIL_RECOVERY_TEST==='1'?4:2),model);
     const correct=/^1362[.!]?$/.test(result.text?.trim()||'');
     emit({stage:'live',model,correct,latencyMs:Date.now()-start,identity:result.reportedModel===model,zeroCost:result.costVerifiedZero===true,status:correct&&result.costVerifiedZero&&result.reportedModel===model?'pass':'hold',error:result.error??null,http:result.httpStatus??null});
     if([401,402,403,429].includes(result.httpStatus))break;
