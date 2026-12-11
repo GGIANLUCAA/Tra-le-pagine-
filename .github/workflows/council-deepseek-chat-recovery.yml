@@ -1,0 +1,99 @@
+name: Council DeepSeek public chat recovery
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-deepseek-chat-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: Felo
+            url: https://playground.felo.ai/
+          - site: Unbottled
+            url: https://unbottled.ai/en-GB/models/deepseek-v4-pro
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Discover normal public controls and test only an explicitly free Pro chat
+        env:
+          SITE: ${{ matrix.site }}
+          URL: ${{ matrix.url }}
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import os,re,json
+          result={"site":os.environ["SITE"],"submitted":False}
+          pro=re.compile(r"deepseek.{0,15}v4.{0,10}pro",re.I)
+          q="Multiply 47 by 31, then subtract 86. Answer with the integer alone."
+          answer=re.compile(r"(?<![0-9])1[,. ]?371(?![0-9])")
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit|insufficient credits|payment required",re.I)
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              res=page.goto(os.environ["URL"],wait_until="domcontentloaded",timeout=18000)
+              page.wait_for_timeout(2000)
+              result["http"]=res.status if res else None
+              body=page.locator("body").inner_text(timeout=5000)
+              result["freeClaim"]=bool(re.search(r"free|no sign.up|no login",body,re.I))
+              if result["http"]!=200 or block.search(body):
+                result["status"]="hold_access"
+              else:
+                def controls():
+                  return page.locator("button:visible,[role=button]:visible,[role=combobox]:visible,a:visible").evaluate_all("(els)=>els.map(e=>({text:(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').trim().slice(0,100),role:e.getAttribute('role'),tag:e.tagName})).filter(x=>x.text).slice(0,65)")
+                result["controls"]=controls()
+                selected=False
+                # Only normal visible model selectors and free chat entry links.
+                for label in [r"^(select|choose|switch) (a )?model$",r"^(chatbot|models|model|auto|chat now|try for free|try free|start chatting|try deepseek v4 pro)$"]:
+                  buttons=page.get_by_role("button",name=re.compile(label,re.I))
+                  links=page.get_by_role("link",name=re.compile(label,re.I))
+                  candidate=buttons if buttons.count()==1 else links
+                  if candidate.count()==1 and candidate.first.is_visible() and candidate.first.is_enabled():
+                    candidate.first.click(timeout=4000)
+                    page.wait_for_timeout(1200)
+                    if block.search(page.locator("body").inner_text(timeout=4000)):break
+                    choices=page.get_by_role("option",name=pro)
+                    if choices.count()!=1:choices=page.get_by_role("button",name=pro)
+                    if choices.count()==1 and choices.first.is_visible() and choices.first.is_enabled():
+                      choices.first.click(timeout=4000)
+                      selected=True
+                      break
+                for sel in page.locator("select:visible").all():
+                  opts=[o for o in sel.locator("option").all() if pro.search(o.inner_text())]
+                  if len(opts)==1:
+                    sel.select_option(value=opts[0].get_attribute("value"))
+                    selected=True
+                    break
+                body=page.locator("body").inner_text(timeout=4000)
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                result["afterControls"]=controls()
+                result["inputCount"]=fields.count()
+                result["selectedPro"]=selected
+                if not selected or not result["freeClaim"] or fields.count()!=1 or block.search(body) or answer.search(body):
+                  result["status"]="hold_selection_or_access"
+                else:
+                  field=fields.first
+                  field.fill(q,timeout=5000)
+                  send=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask)$",re.I))
+                  if send.count()==1 and send.first.is_enabled():send.first.click(timeout=5000)
+                  else:field.press("Enter",timeout=5000)
+                  result["submitted"]=True
+                  for i in range(25):
+                    page.wait_for_timeout(2000)
+                    current=page.locator("body").inner_text(timeout=5000)
+                    if block.search(current) or re.search(r"sign in to continue",current,re.I):
+                      result["status"]="hold_limit_or_auth";break
+                    if answer.search(current):
+                      result["status"]="correct_answer_visible";result["answer"]="1371";break
+                  else:result["status"]="no_verified_answer"
+                  result["identity"]="UI selection only"
+              b.close()
+          except Exception as e:
+            result["status"]="hold_browser_error";result["error"]=type(e).__name__
+          print("CHAT_RECOVERY "+json.dumps(result,ensure_ascii=True),flush=True)
+          PY
