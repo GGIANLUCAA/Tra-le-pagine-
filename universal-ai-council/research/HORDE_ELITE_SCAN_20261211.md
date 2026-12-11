@@ -1,0 +1,5 @@
+# Anonymous Horde scan — 11 December 2026
+Run: https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/48847495499
+GET https://oai.aihorde.net/v1/models returned HTTP 200, 23 entries. Relevant IDs: koboldcpp/Qwen4-35B-A3B, Qwen/Qwen3.8-Flash-Next, Qwen/Qwen4-35B-A3B. No DeepSeek Pro, Kimi or GLM flagship in this snapshot.
+One POST to the public anonymous endpoint using its documented anonymous credential produced HTTP 200, returned exact koboldcpp/Qwen4-35B-A3B, finish stop, 41151ms, all 3 synthetic checks correct (703,9,true). No spending or personal data.
+This is a candidate alternative route for existing horde/qwen4-35b, not an independent model, not an independent provider or a higher quota. Same upstream pause and quota must apply. Do not retry on HTTP 429 or use alias switching to circumvent limits. Prior 42s timeout is marginal for this observed response; consider bounded 65s for selected Horde route. Before promotion verify availability and compatibility in Council; fallback only on model-specific unavailability without an upstream cooldown, with exact returned alias, one logical reply and counted attempts. No production modification.
