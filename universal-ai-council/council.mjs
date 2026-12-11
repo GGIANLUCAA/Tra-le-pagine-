@@ -1,6 +1,74 @@
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 export const json = (body, status = 200, extra = {}) => Response.json(body, { status, headers: { ...headers, ...extra } });
 export const failure = (error, status) => json({ error }, status);
+
+// Exact rational arithmetic for an explicitly supplied expression. No eval, external API,
+// or inference of operands from prose. Limits prevent computationally expensive inputs.
+export function exactArithmetic(source) {
+  if (typeof source !== 'string' || source.length > 160) throw new Error('Espressione troppo lunga o non valida.');
+  const s = source.replace(/[ \t]/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.');
+  if (!s || !/^[0-9.+*/()-]+$/.test(s)) throw new Error('Usa solo numeri, parentesi e + - * /.');
+  let i = 0, tokens = 0;
+  const abs = n => n < 0n ? -n : n;
+  const gcd = (a,b) => { a=abs(a); b=abs(b); while(b){const t=a%b;a=b;b=t;} return a || 1n; };
+  const pair = (a,b=1n) => {
+    if (!b) throw new Error('Divisione per zero.');
+    if (b<0n){a=-a;b=-b;}
+    const g=gcd(a,b);a/=g;b/=g;
+    if (String(abs(a)).length>100 || String(b).length>100) throw new Error('Risultato troppo grande.');
+    return [a,b];
+  };
+  function atom(depth) {
+    if (depth>16 || ++tokens>80) throw new Error('Espressione troppo complessa.');
+    if(s[i]==='+'||s[i]==='-'){
+      const minus=s[i++]==='-';const [a,b]=atom(depth+1);return pair(minus?-a:a,b);
+    }
+    if(s[i]==='('){i++;const a=expr(depth+1);if(s[i++]!==')')throw new Error('Parentesi non valide.');return a;}
+    const match=s.slice(i).match(/^\d+(?:\.\d+)?/);
+    if(!match)throw new Error('Numero non valido.');
+    const n=match[0];i+=n.length;const [whole,frac='']=n.split('.');
+    if(whole.length+frac.length>18)throw new Error('Numero troppo lungo.');
+    return pair(BigInt(whole+frac),10n**BigInt(frac.length));
+  }
+  function term(depth){
+    let [a,b]=atom(depth);
+    while(s[i]==='*'||s[i]==='/'){
+      const op=s[i++];const [c,d]=atom(depth);
+      [a,b]=op==='*'?pair(a*c,b*d):pair(a*d,b*c);
+    }
+    return [a,b];
+  }
+  function expr(depth){
+    let [a,b]=term(depth);
+    while(s[i]==='+'||s[i]==='-'){
+      const op=s[i++];const [c,d]=term(depth);
+      [a,b]=pair(a*d+(op==='+'?c:-c)*b,b*d);
+    }
+    return [a,b];
+  }
+  const [a,b]=expr(0);
+  if(i!==s.length)throw new Error('Espressione non valida.');
+  if(b===1n)return String(a);
+  let d=b, twos=0, fives=0;
+  while(d%2n===0n){d/=2n;twos++;}
+  while(d%5n===0n){d/=5n;fives++;}
+  if(d!==1n)return String(a)+'/'+String(b);
+  const places=Math.max(twos,fives);
+  const scaled=abs(a)*2n**BigInt(places-twos)*5n**BigInt(places-fives);
+  const digits=String(scaled).padStart(places+1,'0');
+  return (a<0n?'-':'')+digits.slice(0,-places)+'.'+digits.slice(-places);
+}
+export function explicitArithmetic(prompt, note='') {
+  // If the user changes the question, verify only an expression in the new intervention.
+  const text=note.trim()?note:prompt;
+  const lines=text.split(/\r?\n/).filter(l=>/^\s*calcolo verificabile\s*:/i.test(l));
+  if(!lines.length)return null;
+  if(lines.length!==1)return {status:'not_verified',reason:'Indica una sola espressione per turno.'};
+  const expression=lines[0].replace(/^\s*calcolo verificabile\s*:\s*/i,'').trim();
+  try{return {status:'verified_expression_only',expression,result:exactArithmetic(expression)};}
+  catch(e){return {status:'not_verified',reason:e.message};}
+}
+
 const concurrentModels = 5;
 const maxPerProvider = 2;
 const recoveryConcurrency = 3;
@@ -569,10 +637,11 @@ export class Council {
       return;
     }
     const excerptLimit = Math.min(2100, Math.floor(10000 / answered.length));
+    const arithmetic = explicitArithmetic(prompt, round.note);
     const inputForSummary = JSON.stringify({
-      domanda: prompt, intervento: round.note, risposte: answered.map(model => [model, replies[model].text.slice(0, excerptLimit)]),
+      domanda: prompt, intervento: round.note, ...(arithmetic ? { verifica_aritmetica: arithmetic } : {}), risposte: answered.map(model => [model, replies[model].text.slice(0, excerptLimit)]),
     });
-    const summaryInstruction = base + 'Produci una sola risposta collettiva. Prima verifica autonomamente i calcoli e le inferenze determinabili: il numero di modelli concordi non è prova di correttezza. Se non puoi verificare, dichiara il limite. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
+    const summaryInstruction = base + 'Produci una sola risposta collettiva. Prima verifica autonomamente i calcoli e le inferenze determinabili: il numero di modelli concordi non è prova di correttezza. Se è presente verifica_aritmetica, usa il risultato esatto come controllo della sola espressione indicata, non dell’intera domanda. Se non puoi verificare, dichiara il limite. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
     const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/qwen4-35b', 'horde/apertus-8b'];
     if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
@@ -586,7 +655,10 @@ export class Council {
       summary = await this.completion(id, summaryInstruction, inputForSummary, signal);
       if (summary.text) break;
     }
+    const checkLine = arithmetic?.status === 'verified_expression_only'
+      ? 'Controllo aritmetico indipendente (solo espressione indicata): ' + arithmetic.expression + ' = ' + arithmetic.result + '. Non verifica la correttezza degli operandi rispetto alla domanda.\n\n'
+      : arithmetic ? 'Controllo aritmetico non effettuato: ' + arithmetic.reason + '.\n\n' : '';
     this.sql.exec("UPDATE rounds SET status=?, summary=?, error=? WHERE id=? AND status='running'",
-      summary.text ? 'complete' : 'failed', summary.text ?? null, summary.error ?? null, round.id);
+      summary.text ? 'complete' : 'failed', summary.text ? checkLine + summary.text : null, summary.error ?? null, round.id);
   }
 }
