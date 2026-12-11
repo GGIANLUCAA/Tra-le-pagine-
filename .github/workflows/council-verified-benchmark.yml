@@ -1,0 +1,88 @@
+name: Council verified answers live benchmark
+on:
+  push:
+    branches: ['council/qa-debate-20261211']
+    paths: ['.github/workflows/council-verified-benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - name: Compare independent answers, blind critique and synthesis
+        run: |
+          cat > verified-benchmark.mjs <<'EOF'
+          import { DatabaseSync } from 'node:sqlite';
+          import { writeFileSync } from 'node:fs';
+          import { Council } from './dist/worker.mjs';
+          const db=new DatabaseSync(':memory:');
+          const storage={
+            sql:{exec(q,...v){const rows=db.prepare(q).all(...v);return {toArray:()=>rows};}},
+            transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}},
+            setAlarm(){},deleteAlarm(){},
+          };
+          const council=new Council({storage});
+          const models=['ovh/mistral-small','kilo/nemotron-lightning','horde/apertus-8b'];
+          const judgeRoutes=['ovh/llama-70b','kilo/muse-ember'];
+          const blocked=new Set();
+          const attempts=[];
+          const key=m=>m.split('/')[0];
+          const prompt='Rispondi in italiano SOLO con JSON: {"prezzo":numero,"mediana":numero,"codice":numero,"logica":"si oppure no","giorni":numero}. Problemi indipendenti: prezzo 360 euro con sconto 25%, poi aumento 10% sul prezzo scontato; mediana di 18,2,11,7,9; risultato Python sum(i*i for i in range(6) if i%2==1); tutti i R sono S, nessun S è T, x è R: può x essere T? Scrivi si o no; in una settimana di sette giorni in inglese quante lettere d ci sono nei nomi dei giorni (maiuscole/minuscole equivalenti)?';
+          const truth={prezzo:297,mediana:9,codice:35,logica:'no',giorni:8};
+          function grade(text){
+            if(!text)return {valid:false,score:null,checks:{}};
+            let parsed;
+            try{parsed=JSON.parse(text.trim());}
+            catch{try{parsed=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));}catch{return {valid:false,score:0,checks:{}};}}
+            if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return {valid:false,score:0,checks:{}};
+            const checks=Object.fromEntries(Object.entries(truth).map(([k,v])=>[k,typeof v==='number'?typeof parsed[k]==='number'&&parsed[k]===v:String(parsed[k]).trim().toLowerCase()===v]));
+            return {valid:true,score:Object.values(checks).filter(Boolean).length,checks};
+          }
+          async function call(model,stage,system,input){
+            if(blocked.has(key(model)))return {model,stage,skipped:'provider unavailable earlier'};
+            if(attempts.length>=7)throw Error('hard limit');
+            const started=Date.now();
+            const r=await council.completion(model,system,input,new AbortController().signal);
+            const out={model,stage,ms:Date.now()-started,text:r.text??null,error:r.error??null,retryAt:r.retryAt??null,...grade(r.text)};
+            attempts.push(out);
+            if(!r.text)blocked.add(key(model));
+            console.log('BENCHMARK '+JSON.stringify(out));
+            return out;
+          }
+          const initial=await Promise.all(models.map(m=>call(m,'independent','Risolvi indipendentemente. Non aggiungere testo fuori dal JSON.',prompt)));
+          const answered=initial.filter(x=>x.text);
+          let revised=[],final=null;
+          if(answered.length>=2){
+            const anonymous=answered.map((r,i)=>({label:'Risposta '+(i+1),text:r.text}));
+            revised=await Promise.all(answered.map(r=>call(r.model,'blind-review','Confronta criticamente le risposte anonime. Ricalcola da zero senza fidarti del voto di maggioranza. Restituisci SOLO il JSON richiesto.',JSON.stringify({question:prompt,answers:anonymous}))));
+            const usable=revised.filter(r=>r.text);
+            if(usable.length>=2){
+              const judge=judgeRoutes.find(m=>!blocked.has(key(m))&&!models.includes(m));
+              if(judge)final=await call(judge,'synthesis','Sei il giudice indipendente. Verifica ciascuna soluzione, correggi anche la maggioranza se sbaglia. Restituisci SOLO il JSON richiesto.',JSON.stringify({question:prompt,independent:anonymous,revised:usable.map((r,i)=>({label:'Revisione '+(i+1),text:r.text}))}));
+            }
+          }
+          const scores=answered.filter(r=>Number.isFinite(r.score)).map(r=>r.score);
+          const mean=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
+          const best=scores.length?Math.max(...scores):null;
+          const report={date:new Date().toISOString(),synthetic:true,truth,attempts,firstAnswered:answered.length,reviewAnswered:revised.filter(r=>r.text).length,initialMean:mean,initialBest:best,finalScore:final?.score??null,finalImprovement:final?.score!=null&&mean!=null?final.score-mean:null,beatsBest:final?.score!=null&&best!=null?final.score>best:null,verdict:final?.text?'completed':'incomplete_no_claim',costPolicy:'anonymous catalog only, max 7 attempts, no paid fallback or retry'};
+          writeFileSync('verified-benchmark.json',JSON.stringify(report,null,2));
+          console.log('BENCHMARK_RESULT '+JSON.stringify(report));
+          EOF
+          node verified-benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-benchmark
+          path: universal-ai-council/verified-benchmark.json
+          retention-days: 14
