@@ -1,0 +1,80 @@
+name: Council quality benchmark
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-quality-benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Benchmark strong models only, no keys
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,concurrent.futures,time,secrets,re
+          routes={
+            'ovh':('https://oai.endpoints.kepler.ai.cloud.ovh.net/v1',[
+              ('deepseek','DeepSeek-V4.1-Flash-1017'),('gemma','gemma-4-26b-a4b'),('qwen','Qwen3.5-397B-A17B'),('qwen','Qwen3.8-27B'),('gpt-oss','gpt-oss-120b'),('gpt-oss','gpt-oss-20b'),('mistral','Mistral-Small-3.2-24B-Instruct-2506'),('laguna','laguna-xs-2.1'),('olala','Olala-v1.0-mini-7A1B')]),
+            'kilo':('https://ai-gateway.kilo.ai/api/v1',[
+              ('nemotron','nvidia/nemotron-3-ultra-550b-a55b:free'),('nemotron','nvidia/nemotron-3.5-super-vl:free'),('muse','meta/muse-ember-1.1:free'),('reflection','reflection/beam-contributor')]),
+            'horde':('https://oai.aihorde.net/v1',[('apertus','koboldcpp/Apertus-v1.5-8B')]),
+            'unclose':('https://qwen.ai.unturf.com/v1',[])
+          }
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          def request(base,path,body=None,provider=''):
+              h={'Content-Type':'application/json','User-Agent':'CouncilSyntheticBenchmark/1.0'}
+              if provider=='horde': h['Authorization']='Bearer 0000000000'
+              req=urllib.request.Request(base+path,data=json.dumps(body).encode() if body is not None else None,headers=h)
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=45) as r: return json.loads(r.read(4_000_000))
+          def benchmark(p,base,family,model,active):
+              r={'provider':p,'family':family,'model':model}; start=time.monotonic()
+              if model not in active:
+                  return dict(r,status='not_listed')
+              token='C-'+secrets.token_hex(4)
+              prompt=f'''Rispondi SOLTANTO con un oggetto JSON con queste 7 chiavi (nessun markdown): nonce, calcolo, logica, codice, dati, traduzione, sintesi. nonce deve essere {token}.
+          calcolo: prezzo 250 euro, sconto 20%, poi aumento 10% sul prezzo scontato. Scrivi il numero finale.
+          logica: tutti i D sono E, nessun E e F, x e un D. x puo essere F? Scrivi "no" oppure "si".
+          codice: quale valore restituisce Python sum(i*i for i in range(5) if i%2==0)? Scrivi un numero.
+          dati: trova la mediana dei valori 9, 2, 4, 17, 7. Scrivi un numero.
+          traduzione: traduci in italiano "The delivery was postponed, not cancelled."
+          sintesi: riassumi in una frase italiana questo testo: "Il treno delle 9 e stato cancellato. I passeggeri possono prendere quello delle 10 senza sovrapprezzo. Il rimborso e disponibile solo per chi rinuncia al viaggio." Non inventare altre informazioni.'''
+              try:
+                  d=request(base,'/chat/completions',{'model':model,'messages':[{'role':'user','content':prompt}],'max_tokens':1800 if p!='horde' else 500,'stream':False},p)
+                  c=d['choices'][0]; s=(c.get('message',{}).get('content') or '').strip()
+                  r.update(returned=d.get('model'),finish=c.get('finish_reason'),sample=s[:1800],status='answered' if s else 'empty')
+                  try:
+                      obj=json.loads(s)
+                      r['strict_json']=True
+                  except Exception:
+                      r['strict_json']=False
+                      try: obj=json.loads(s[s.index('{'):s.rindex('}')+1])
+                      except Exception: obj={}
+                  checks={'nonce':obj.get('nonce')==token,'calcolo':str(obj.get('calcolo')) in ['220','220.0'],'logica':str(obj.get('logica')).lower()=='no','codice':str(obj.get('codice'))=='20','dati':str(obj.get('dati'))=='7'}
+                  r.update(checks=checks,score=sum(checks.values())+int(r['strict_json']),max_score=6,translation=obj.get('traduzione'),summary=obj.get('sintesi'))
+              except urllib.error.HTTPError as e: r.update(status='http_'+str(e.code))
+              except Exception as e: r.update(status='network_or_timeout',detail=str(e)[:160])
+              r['ms']=round((time.monotonic()-start)*1000)
+              return r
+          def group(item):
+              p,(base,models)=item
+              try:
+                  entries=request(base,'/models',provider=p).get('data',[])
+                  active={m['id'] for m in entries if p!='kilo' or (m.get('isFree') is True and str(m.get('pricing',{}).get('prompt'))=='0' and str(m.get('pricing',{}).get('completion'))=='0')}
+                  print('CATALOG '+p+' '+json.dumps(sorted(active)),flush=True)
+              except Exception as e:
+                  print('CATALOG_ERROR '+p+' '+str(e)[:160],flush=True);return []
+              if p=='unclose':
+                  models=[('qwen',m) for m in sorted(active) if 'qwen' in m.lower() and '27b' in m.lower()][:1]
+              out=[]
+              with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                  fs=[pool.submit(benchmark,p,base,f,m,active) for f,m in models]
+                  for f in concurrent.futures.as_completed(fs):
+                      r=f.result();out.append(r);print('QUALITY '+json.dumps(r,ensure_ascii=False),flush=True)
+              return out
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              results=[r for group in pool.map(group,routes.items()) for r in group]
+          print('QUALITY_SUMMARY '+json.dumps({'tested':len(results),'answered':sum(r['status']=='answered' for r in results),'perfect':sum(r.get('score')==6 for r in results),'results':[{k:r.get(k) for k in ['provider','family','model','status','score','ms']} for r in results]}))
+          PY
