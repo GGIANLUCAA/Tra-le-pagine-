@@ -31,7 +31,26 @@ const families=[
 function identity(id){return families.find(f=>id.includes(f[0]))||['','AI','violet'];}
 function modelLabel(id){return (modelNames.get(id)||id).split(' · ')[0];}
 function emblem(id){
- const [,letter,tone]=identity(id), el=create('span',letter,'agent-emblem tone-'+tone);
+ const [family,letter,tone]=identity(id), el=create('span',null,'agent-emblem tone-'+tone);
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');
+ const marks={
+ nemotron:'M6 22Q9 5 26 6Q23 24 6 22M7 25Q17 14 24 9M12 19L13 12M18 14L21 17',
+ deepseek:'M6 17Q5 7 15 7Q25 7 26 17Q23 25 14 25Q6 24 8 17Q10 10 18 12Q24 16 18 20Q13 23 11 17',
+ 'gpt-oss':'M16 4L26 10L26 22L16 28L6 22L6 10ZM16 4V16L26 22M6 10L16 16L26 10M16 16V28',
+ qwen:'M16 3L21 11L29 16L21 21L16 29L11 21L3 16L11 11ZM16 3V16L29 16M3 16H16V29',
+ gemma:'M16 4L22 8V15L16 19L10 15V8ZM9 16L15 20V27L9 30L3 26V20ZM23 16L29 20V26L23 30L17 27V20Z',
+ flint:'M18 3Q27 11 23 19Q20 28 11 27Q4 24 7 17Q9 13 13 10Q11 19 16 19Q23 16 18 3',
+ muse:'M16 27Q2 21 5 11Q12 11 16 23Q12 9 16 3Q20 9 16 23Q21 11 27 11Q30 21 16 27Z',
+ reflection:'M5 22L24 7L28 21L5 22ZM11 23L12 6L23 21',
+ laguna:'M4 13Q10 6 16 13T28 13M4 21Q10 14 16 21T28 21',
+ apertus:'M5 26L16 5L27 26M10 19H22M16 5V13',
+ olala:'M16 4C24 4 28 10 28 16S24 28 16 28S4 22 4 16S8 4 16 4ZM10 15L14 19L22 11',
+ glm:'M16 3L20 12L29 16L20 20L16 29L12 20L3 16L12 12Z'
+ };
+ if(marks[family]){
+ const p=document.createElementNS(ns,'path');p.setAttribute('d',marks[family]);p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','2.1');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');p.setAttribute('fill','none');svg.append(p);el.append(svg);
+ }else el.textContent=letter;
  el.setAttribute('aria-hidden','true');return el;
 }
 function orbitCore(){
@@ -400,7 +419,9 @@ async function poll(id) {
   try {
     const value = await api('discussions/' + id);
     if (state.target !== id) return;
+    const wasActive=activeRound();
     render(value);
+    if(wasActive&&!activeRound())updateSettings().catch(()=>{});
     try { localStorage.setItem(lastKey, value.id); }
     catch { /* Il Council resta accessibile dallo storico. */ }
     byId('resume').disabled = !lastDiscussion();
