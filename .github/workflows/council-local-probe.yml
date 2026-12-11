@@ -1,0 +1,49 @@
+name: Council local inference probe
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-local-probe.yml']
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        model: ['onnx-community/SmolLM2-360M-Instruct-ONNX', 'onnx-community/Qwen2.5-0.5B-Instruct', 'onnx-community/SmolLM2-135M-Instruct-ONNX-MHA']
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned local runtime
+        run: npm install --no-audit --no-fund @huggingface/transformers@4.3.2
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      - name: Generate locally on CPU without inference API
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        run: |
+          cat > probe.mjs <<'EOF'
+          import { pipeline, env } from '@huggingface/transformers';
+          const id=process.env.MODEL_ID;
+          env.allowLocalModels=false;
+          const start=Date.now();
+          const gen=await pipeline('text-generation',id,{dtype:'q4',device:'cpu'});
+          const loaded=Date.now();
+          const prompts=['What is 2 + 3? Answer with the number.','Write one short sentence in Italian about rain.'];
+          const results=[];
+          for (const prompt of prompts) {
+            const t=Date.now();
+            const r=await gen([{role:'user',content:prompt}],{max_new_tokens:32,do_sample:false});
+            const data=r[0].generated_text;
+            const answer=Array.isArray(data)?data.at(-1)?.content: data;
+            if(typeof answer!=='string'||!answer.trim()) throw new Error('Empty generation');
+            results.push({prompt,answer,ms:Date.now()-t});
+          }
+          console.log('LOCAL_RESULT '+JSON.stringify({id,load_ms:loaded-start,results}));
+          await gen.dispose();
+          EOF
+          node probe.mjs
