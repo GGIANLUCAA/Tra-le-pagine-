@@ -1,0 +1,58 @@
+name: Council OpenRouter free probe
+on:
+  push:
+    branches: ['council/recovery-v2-20261211']
+    paths: ['.github/workflows/council-openrouter-free-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Preflight free tier and run at most one synthetic prompt
+        env:
+          TOKEN: ${{ secrets.OPENRUTER3 }}
+        run: |
+          node --input-type=module <<'EOF'
+          const token=process.env.TOKEN?.trim();
+          const report={provider:'OpenRouter',inferenceAttempts:0,purchases:0};
+          const emit=(status,extra={})=>console.log('FREE_PROBE '+JSON.stringify({...report,...extra,status}));
+          if(!token){emit('missing_secret');process.exit(0);}
+          const base='https://openrouter.ai/api/v1';
+          const call=async(path,body)=>{
+            const r=await fetch(base+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(body?40000:12000),...(body?{body:JSON.stringify(body)}:{})});
+            return {http:r.status,data:await r.json().catch(()=>null)};
+          };
+          try{
+            const k=await call('/key');
+            report.authHTTP=k.http;
+            report.freeTier=k.data?.data?.is_free_tier===true;
+            if(k.http!==200||!report.freeTier){emit('hold_account');process.exit(0);}
+            const c=await call('/models');
+            report.catalogHTTP=c.http;
+            const zero=v=>typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)===0||typeof v==='number'&&v===0;
+            const eligible=Array.isArray(c.data?.data)?c.data.data.filter(m=>typeof m.id==='string'&&m.id.endsWith(':free')&&m.architecture?.input_modalities?.includes('text')&&m.architecture?.output_modalities?.includes('text')&&zero(m.pricing?.prompt)&&zero(m.pricing?.completion)&&Object.values(m.pricing).every(zero)):[];
+            report.zeroPriceTextModels=eligible.map(m=>m.id).sort();
+            const wanted=['baidu/ernie-5.5-flash-preview:free','recursive/flint-v1.1:free','google/gemma-4-31b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free'];
+            const model=wanted.find(id=>eligible.some(m=>m.id===id));
+            if(c.http!==200||!model){emit('hold_price_or_model');process.exit(0);}
+            report.requestedModel=model;
+            const start=Date.now();
+            report.inferenceAttempts++;
+            const a=await call('/chat/completions',{model,messages:[{role:'user',content:'Calcola 6800 - 4800 - 350 - 250. Rispondi solo con il numero intero.'}],max_tokens:256,temperature:0,stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
+            report.http=a.http;
+            report.latencyMs=Date.now()-start;
+            const answer=a.data?.choices?.[0]?.message?.content;
+            const observed=a.data?.model;
+            const cost=a.data?.usage?.cost;
+            report.modelMatches=observed===model;
+            report.costVerifiedZero=zero(cost);
+            report.correct=typeof answer==='string'&&/^1400\s*[.!]?$/.test(answer.trim());
+            report.hasText=typeof answer==='string'&&answer.trim().length>0;
+            emit(a.http===200&&report.modelMatches&&report.costVerifiedZero&&report.correct?'pass_real_zero_cost':'hold_response');
+          }catch{emit('hold_network_or_schema');}
+          EOF
