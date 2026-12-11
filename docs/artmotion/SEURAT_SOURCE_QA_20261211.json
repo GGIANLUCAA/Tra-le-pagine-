@@ -1,0 +1,49 @@
+{
+  "scope": "Owner-selected source preflight; no live queue modification",
+  "artifact": {
+    "run_id": 48882542956,
+    "id": 16571468937,
+    "sha256": "7a77eaed0f4ca1aadc010b4f5dc5eb3146e661167559a1cdf327b932197824c5",
+    "verified_zip_and_originals": true
+  },
+  "family_id": "seurat-public-life-v1",
+  "entries": [
+    {
+      "title": "A Sunday on La Grande Jatte",
+      "artist": "Georges Seurat",
+      "museum": "Art Institute of Chicago",
+      "museum_id": 27992,
+      "source": "https://commons.wikimedia.org/wiki/File:Georges_Seurat_-_Un_dimanche_apr%C3%A8s-midi_%C3%A0_l%27%C3%AEle_de_la_Grande_Jatte.jpg",
+      "original_sha256": "a64ae27383dba59f01b4088676ef64ba43833e5652a401870842b4001b65bee6",
+      "crop_box": [
+        1780,
+        48,
+        2851,
+        1952
+      ],
+      "crop_sha256": "06cea0148788a3e09b3eb1f99ebecc433b7a2426d9923009aaaf1e201f6763c9",
+      "review": "Compared two actual crop alternatives; selected right-hand couple, dog and background promenade, trimmed border; edge figures remain partial.",
+      "prompt": "The couple begins a slow coordinated promenade, the dog takes a few natural steps and distant visitors subtly respond. Preserve the parasol grip, figure silhouettes and the original pointillist dots and palette."
+    },
+    {
+      "title": "The Circus",
+      "artist": "Georges Seurat",
+      "museum": "Musée d'Orsay",
+      "source": "https://commons.wikimedia.org/wiki/File:Georges_Seurat_-_The_Circus_-_Google_Art_Project.jpg",
+      "original_sha256": "8a699751950810ec92b23676d0bf6b907ca533ec3626ef166c3eea1ad66af777",
+      "crop_box": [
+        450,
+        120,
+        3015,
+        4680
+      ],
+      "crop_sha256": "89bb06fd8390fdfc7cbf0563621d5e58c6d9bc71eadba20e797b1e7aaed1fbb5",
+      "review": "Compared two actual crop alternatives; retained acrobat, most of horse and audience, removed outer frame. Horse muzzle close to edge; modest camera movement only after source alignment.",
+      "prompt": "The horse advances in a controlled natural stride and the acrobat balances with a graceful progressive gesture; spectators respond gently. Maintain the horse and rider anatomy and painted pointillist texture."
+    }
+  ],
+  "rights": "Both source manifests report public domain; exact source attribution recorded. Commons circus reproduction carries PD-Art/PDM. Grande Jatte museum identity 27992.",
+  "crop_recipe": "Pillow RGB, exact crop, resize 720x1280 LANCZOS, JPEG quality97 subsampling0",
+  "gate": "HOLD: no live queue match by title/artist/hash in snapshot. Still need cross-project dedupe, verified neighboring storyboard reference and producer-compatible numeric IDs and source manifest schema. No paid POST.",
+  "paid_posts": 0
+}
