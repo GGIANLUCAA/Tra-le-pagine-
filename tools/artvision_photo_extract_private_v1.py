@@ -107,7 +107,32 @@ def download_large_master(row, path):
         time.sleep(attempt+1)
     raise RuntimeError("master download failed")
 
+def resolve_private_master(row):
+    """Resolve an explicitly selected content hash inside the private archive.
+    The queue, receipts and immutable index use a safe label, never the locator.
+    A match on size or name is not verification: the downloader still checks SHA.
+    """
+    if row.get("private_sha_lookup") is not True:
+        return row
+    sha=row.get("sha256","")
+    size=row.get("bytes")
+    if row.get("bucket")!=PRIVATE or not re.fullmatch(r"[0-9a-f]{64}",sha):
+        raise MasterIntegrityError("invalid private source selector")
+    if not isinstance(size,int) or isinstance(size,bool) or not 0<size<=MAX_MASTER:
+        raise MasterIntegrityError("invalid private source size")
+    if not re.fullmatch(r"private-master-[a-z0-9-]+\.mp4",row.get("key","")):
+        raise MasterIntegrityError("invalid private source label")
+    # Explicit approved hash only; no fallback to another render or bucket.
+    prefix="facebook-staging/verified/"
+    matches=[o for o in list_prefix(PRIVATE,prefix)
+             if re.fullmatch(re.escape(prefix)+r"[a-z0-9-]+/"+sha+r"\.mp4",o.get("key",""))
+             and o.get("size")==size]
+    if len(matches)!=1:
+        raise MasterIntegrityError("private source absent or ambiguous")
+    return dict(row,key=matches[0]["key"])
+
 def download_verified_master(row,path):
+    row=resolve_private_master(row)
     if row["bytes"]>MAX:
         return download_large_master(row,path)
     raw=get(row["bucket"],row["key"])
@@ -387,9 +412,12 @@ def main():
                     manifest["isolated_archive_photo_count"]=len(isolated)
                 write_verified(index,json.dumps(manifest,ensure_ascii=False,sort_keys=True).encode("utf-8"))
                 hashes=trial_hashes
-                receipt.update(status="indexed" if items else "no_candidate_review_required",frames=len(items),recovered_frames=len(recovered),new_frames=sum(x["key"] not in existing for x in items),index=index,source_sha256=source_sha)
+                receipt.update(status="indexed" if items else "no_candidate_review_required",frames=len(items),recovered_frames=len(recovered),new_frames=sum(x["key"] not in existing for x in items),source_sha256=source_sha)
+                if row.get("private_sha_lookup") is not True: receipt["index"]=index
             except Exception as e:
-                receipt.update(status="blocked",error=str(e)[:180])
+                # A private locator can appear in an upstream exception; never emit it.
+                error=("private source failure: "+type(e).__name__) if row.get("private_sha_lookup") is True else str(e)[:180]
+                receipt.update(status="blocked",error=error)
             finally:
                 (Path(td)/"input.mp4").unlink(missing_ok=True)
             receipts.append(receipt)
