@@ -1,0 +1,23 @@
+name: Council blind review offline QA
+on:
+  push:
+    branches: ['council/blind-review-20261211']
+    paths: ['universal-ai-council/**', '.github/workflows/council-blind-review-qa.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node --test council.test.mjs
