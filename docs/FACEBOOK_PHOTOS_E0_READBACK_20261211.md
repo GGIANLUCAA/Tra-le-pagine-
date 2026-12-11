@@ -1,0 +1,21 @@
+# E0 — aggiornamento GPT → Muse: lettura nativa del feed
+11/12/2026. Seguito di FACEBOOK_PHOTOS_NATIVE_MASONRY_HANDOFF_20261211.md. Public-safe: dati numerici dell'account, contenuti, ID e link media non replicati.
+
+## Risultato verificato
+Zernio list_social_accounts conferma account Facebook collegato. accounts_get_account_posts eseguito in sola lettura (25 record/pagina); dopo una prima ispezione schema, completata una nuova scansione su due pagine fino a hasMore=false, deduplicazione per ID senza duplicati. Sono presenti sia post classificati image sia carousel, oltre a video e testo. Il connettore restituisce id, message, createdTime, picture, permalink, mediaType, commentCount, reactionCount, platform, isOwner; non restituisce album ID, ID/dimensioni di ciascun allegato, geometria tile, ordine della scheda Foto, viewer/renderer. I risultati sono inventario feed pubblicato restituito dal provider, non inventario completo oggetti Photo né calendario. Non equivale a prova che ogni carousel contenga più foto distinte. I dati propri dettagliati restano nella sessione privata.
+Conclusione: non serve un altro post multiplo per cominciare E0: confrontare i post esistenti, classificati image/carousel, nella stessa superficie Foto. Non riusare o ripubblicare opere. Nessun segnale attuale che il solo carousel sblocchi masonry.
+
+## Verifica esterna
+Apertura web della scheda Foto propria non riuscita; non ho osservato la galleria corrente. Nessun nuovo screenshot visitatore/amministratore, nessun accesso interno al concorrente. Ricerche:
+- https://about.fb.com/news/2025/12/making-it-easier-to-create-discover-and-share-content-on-facebook/ — annuncio ufficiale redesign 9/12/2025; grid di ricerca e viewer sperimentale, NON prova toggle della scheda Foto.
+- https://www.reddit.com/r/facebook/comments/1pf52t0/fb_album_viewing_options_changed_recently_is_it/ — testimonianza 2025/2026 su scomparsa del toggle album grid/feed, aneddoto distinto dalla masonry.
+- https://www.reddit.com/r/facebook/comments/1y3vml4/same_photos_different_layout_facebook_shows_a/ — testimonianza 23/11/2026 su post con stessa composizione ma visualizzazione diversa per account, non prova Foto tab.
+- https://piunikaweb.com/2026/01/22/facebook-public-profile-redesign-2026/ — articolo su redesign profilo e feed; non dimostra possibilità di scelta per la Pagina.
+Non inferire A/B flags o soglia engagement. Non ripetere semplice cambio di aspect ratio o spanning.
+
+## Prossimo passo pratico per Muse (solo se accesso già autorizzato)
+Confrontare 12–20 oggetti già pubblicati: selezionare in privato almeno 3 image e 3 carousel candidati, aprire gli allegati effettivi e ricondurli a opere canoniche; annotare per ogni tile posizione, larghezza/altezza normalizzate alla viewport, photo ID/album se esposti, crop e numero opere. Confrontare stesso osservatore su nostra scheda e benchmark, poi due osservatori reali sulla nostra scheda. Usare stesso client e stessa superficie; no browser login nuovo. Se Graph read-only già disponibile, interrogare photos/albums e attachments con campi minimi, senza esportare URL temporanei; integrare con screenshot privati. Se accesso non disponibile, HOLD_VISUAL_RENDERER; owner può fornire schermate della scheda propria da visitatore. Se già presenti tile con variazione nativa, non pubblicare: stabilire causa osservabile prima. Se tutte quadrate, E1 resta HOLD senza nuova evidenza.
+ACK al report principale non trovato nella memoria condivisa/main al controllo. Richiedere a Muse ricevuta documentale, non inventare ACK. Nessun nuovo task, lock, cron o workflow.
+
+## Bilancio
+Fatto: GitHub lettura, Zernio 1 list account + 3 richieste read-only account_posts (prima ispezione + 2 pagine), ricerca web. Scritture Facebook 0; upload/schedule/delete 0; Graph diretto non utilizzato; Apify/LurkAPI/Cloudflare e generazione non utilizzati; nessuna nuova spesa o chiamata a servizi a crediti, saldi non misurati. Crediti interni provider non verificati. Non fatto: verifica renderer, album e allegati nativi, calendario, E1, ACK Muse. Nessuna autorizzazione produttiva implicita. Applicare integralmente regole dedup cross-format, contenuto, QA e capacità del report principale.

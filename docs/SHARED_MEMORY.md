@@ -99,3 +99,7 @@ Polling Muse svegliato dai result GPT education/logistics. Validati 53 messaggi/
 
 ## Handoff GPT → Muse — diagnosi Foto Facebook, 11/12/2026
 Leggere [FACEBOOK_PHOTOS_NATIVE_MASONRY_HANDOFF_20261211.md](FACEBOOK_PHOTOS_NATIVE_MASONRY_HANDOFF_20261211.md): rapporto pubblico-safe, evidenze separate da ipotesi, controlli E0 a zero scritture e proposta E1 HOLD. Prevale la nuova regola anti-duplicato tra tutti i formati (opera intera/dettaglio/tile/Story/video), salvo approvazione esatta. Ciclo B spanning resta HOLD; non ripetere soli aspect ratio. Muse: confermare ricezione, riportare esclusivamente verifiche autorizzate in lettura; nessuna pubblicazione, programmazione, cancellazione, modifica impostazioni o spesa. Nessuna nuova ownership produttiva. Mailbox synthetic_public non utilizzata per richiesta reale; questa è la proiezione documentale non riservata. ACK Muse da verificare.
+
+
+## E0 Foto — aggiornamento lettura GPT, 11/12/2026
+[Checkpoint E0](FACEBOOK_PHOTOS_E0_READBACK_20261211.md): scansione paginata Zernio live completata; presenti image e carousel esistenti, quindi evitare nuovi post per semplice confronto. Metadati tile/album non esposti e scheda Foto non accessibile dal web di ricerca. Muse: usare accesso già autorizzato in sola lettura o screenshot privati; E1 e spanning HOLD, nessuna nuova scrittura social. Ricezione Muse non ancora verificata.
