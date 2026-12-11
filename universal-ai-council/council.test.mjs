@@ -242,3 +242,46 @@ if (process.env.COUNCIL_TEST_LIVE === '1') {
     }
   });
 }
+
+
+test('revisione anonima: niente identità o verdetto precedente nei prompt, storico integro', async t => {
+  const h = harness();
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    const data = JSON.parse(opts.body);
+    const system = data.messages[0].content;
+    const prompt = data.messages.at(-1).content;
+    calls.push({system,prompt,model:data.model});
+    return Response.json({choices:[{message:{content: system.includes('Produci una sola risposta collettiva') ? 'VERDETTO_RICONOSCIBILE' : 'Risposta sintetica di prova'}}]});
+  });
+  const selected=['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b'];
+  const start=await h.request('/api/discussions',{prompt:'Dati sintetici: quanto fa 17+25?',models:selected});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  const path='/api/discussions/'+id;
+  const before=await (await h.request(path)).json();
+  assert.equal(before.rounds[0].status,'complete');
+  assert.equal(before.rounds[0].summary,'VERDETTO_RICONOSCIBILE');
+  assert.ok(selected.every(m=>before.rounds[0].replies[m].text));
+  assert.equal((await h.request(path+'/action',{action:'continue'})).status,202);
+  const offset=calls.length;
+  await h.alarm();
+  const later=calls.slice(offset);
+  const review=later.filter(c=>c.system.includes('Confronta le risposte anonime'));
+  assert.equal(review.length,3);
+  for(const c of review){
+    const p=JSON.parse(c.prompt);
+    assert.deepEqual(Object.keys(p.turni[0].replies),['Risposta 1','Risposta 2','Risposta 3']);
+    assert.ok(!('summary' in p.turni[0]));
+    assert.ok(!c.prompt.includes('VERDETTO_RICONOSCIBILE'));
+    assert.ok(selected.every(m=>!c.prompt.includes(m)));
+    assert.match(c.system,/non assumere che la maggioranza abbia ragione/);
+  }
+  const judge=later.find(c=>c.system.includes('Produci una sola risposta collettiva'));
+  assert.ok(judge);
+  assert.match(judge.system,/non è prova di correttezza/);
+  const after=await (await h.request(path)).json();
+  assert.equal(after.rounds[1].status,'complete');
+  assert.deepEqual(after.rounds[0],before.rounds[0]);
+});
