@@ -13,3 +13,10 @@ Tests include simulated provider failure, DOI matching, cache, source provenance
 
 ## Deployment milestone
 Work's read-only Cloudflare plan check succeeded in run 48785916993: default_workers_free_confirmed. Deployment skipped. Application branch council/android-only has advanced independently; reconcile with Work before integrating changes. No merge to main or deployment in this branch. Before public activation, recheck account and quotas; keep within verified free usage. Android device acceptance and live UI remain unverified. Next priority is consolidating tested branches and actual mobile delivery rather than endlessly adding isolated features.
+
+
+## PubMed alternative and final source checks
+Europe PMC returned the normal DOI metadata in both real runs 48786541622 and 48786802327. The second (retracted-paper) lookup timed out in both, even at 12 seconds; live combined job failed, while 29/29 offline checks and real Crossref passed. Do not retry Europe PMC for that paper in this cycle.
+Official NCBI ESummary probe 48792436437: one public HTTP 200 request, 297 ms, retrieved PMIDs 13054692 and 9500320; the latter explicitly returned Retracted Publication. No keys. Official docs: https://dataguide.nlm.nih.gov/eutilities/utilities.html and https://www.ncbi.nlm.nih.gov/books/NBK25499/.
+Integrated `Fonte PMID verificabile: 9500320`: fixed official endpoint, one explicit PMID, bounded response, 8-second timeout, independent cache, one new request per second/workspace, 24-hour cooldown on 429/503. Compare with Crossref only if DOI matches. Display and export metadata with limitations; no claim of full-text or claim verification. Tests added at commit 652065964af27e16cd7d4f37a27d420e1ba87166; check actual CI logs. Existing workflow now defaults to offline; live checks opt-in to avoid repeated external requests. Standalone PubMed probe only triggers when its workflow file changes.
+The next priority is reconciling all completed features with Work's application branch and delivering a tested mobile deployment after verified plan/credentials. No main merge, new costs, or deployment here.
