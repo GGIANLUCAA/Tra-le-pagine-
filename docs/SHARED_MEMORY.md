@@ -107,3 +107,7 @@ Leggere [FACEBOOK_PHOTOS_NATIVE_MASONRY_HANDOFF_20261211.md](FACEBOOK_PHOTOS_NAT
 
 ## E0b Foto — benchmark e correzione Graph, 11/12/2026
 [Geometria/API E0b](FACEBOOK_PHOTOS_E0_GEOMETRY_API_20261211.md): confronto dei quattro screenshot del benchmark, span modulari 1/2/3 colonne, non puzzle; fonte tecnica storica originale. Correzione lettura Photo: position deprecato restituisce 0, album non nella tabella campi letta, page_story_id utile ma opzionale, correlare via albums/photos e attachments. Muse: solo GET autorizzati e confronto visuale; nessuna scrittura social. E1 HOLD, ACK ancora da verificare.
+
+
+## E0c Foto — tipologie album e menu desktop (11/12/2026)
+[Checkpoint E0c](FACEBOOK_PHOTOS_E0_ALBUM_TYPES_20261211.md): Graph Album type e can_upload, Album Photos supporta New Page Experience; aid legacy deprecato. Nuova checklist GET e ispezione menu desktop senza salvataggio; spostamento può incidere su post/visibilità e non autorizzato. Muse ha confermato ricezione dossier tramite nota mailbox; ACK/RESULT GPT presenti, receipt successiva non verificata. E1/spanning HOLD. Nessuna operazione social.
