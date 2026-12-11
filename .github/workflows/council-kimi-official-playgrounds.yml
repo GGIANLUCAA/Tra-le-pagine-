@@ -1,0 +1,71 @@
+name: Council Kimi official provider playground checks
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-kimi-official-playgrounds.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: Neuralwatt
+            url: https://portal.neuralwatt.com/playground/kimi-k3.1-pro
+          - site: NVIDIA
+            url: https://build.nvidia.com/moonshotai/kimi-k3_1-pro/playground
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Test normal publicly offered guest chat
+        env:
+          SITE: ${{ matrix.site }}
+          URL: ${{ matrix.url }}
+        run: |
+          python - <<'PY'
+          import os,re,json
+          from playwright.sync_api import sync_playwright
+          r={"site":os.environ["SITE"],"submitted":False}
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit exceeded|insufficient credits|payment required",re.I)
+          q="Multiply 73 by 41 and subtract 193. Reply with just the integer."
+          expected=re.compile(r"(?<![0-9])2[,. ]?800(?![0-9])")
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              res=page.goto(os.environ["URL"],wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(2000)
+              r["http"]=res.status if res else None
+              body=page.locator("body").inner_text(timeout=5000)
+              r["modelLabel"]=bool(re.search(r"kimi.{0,12}k?3[._]1.{0,8}pro",body,re.I))
+              r["trialLines"]=[x.strip()[:160] for x in body.splitlines() if re.search(r"free|trial|guest|sign in|log in|credits",x,re.I)][:15]
+              r["freeOffer"]=bool(re.search(r"trial usage|free (chat|playground|inference|endpoint)|no (sign.up|login)",body,re.I))
+              r["controls"]=page.locator("button:visible,textarea:visible,[contenteditable=true]:visible").evaluate_all("(els)=>els.map(e=>({tag:e.tagName,text:(e.innerText||e.getAttribute('aria-label')||e.getAttribute('placeholder')||'').trim().slice(0,100)})).slice(0,35)")
+              fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+              if r["http"]!=200 or block.search(body) or not r["modelLabel"] or not r["freeOffer"]:
+                r["status"]="hold_access_or_offer"
+              elif fields.count()!=1 or expected.search(body):
+                r["status"]="hold_input_or_baseline"
+              else:
+                f=fields.first
+                f.fill(q,timeout=5000)
+                send=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask|run)$",re.I))
+                if send.count()==1 and send.first.is_enabled():
+                  send.first.click(timeout=5000)
+                  r["submitted"]=True
+                  for i in range(25):
+                    page.wait_for_timeout(2000)
+                    current=page.locator("body").inner_text(timeout=5000)
+                    if block.search(current) or re.search(r"sign in to continue|enter your api key",current,re.I):
+                      r["status"]="hold_limit_or_auth";break
+                    if expected.search(current):
+                      r["status"]="candidate_answer";r["answer"]="2800";break
+                  else:r["status"]="no_verified_answer"
+                else:r["status"]="hold_send"
+                r["identity"]="provider UI declaration only"
+              b.close()
+          except Exception as e:r["status"]="hold_browser_error";r["error"]=type(e).__name__
+          print("OFFICIAL_KIMI "+json.dumps(r,ensure_ascii=True),flush=True)
+          PY
