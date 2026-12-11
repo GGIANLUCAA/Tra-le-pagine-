@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
@@ -284,4 +284,53 @@ test('revisione anonima: niente identità o verdetto precedente nei prompt, stor
   const after=await (await h.request(path)).json();
   assert.equal(after.rounds[1].status,'complete');
   assert.deepEqual(after.rounds[0],before.rounds[0]);
+});
+
+
+test('aritmetica esatta: precedenze, decimali, frazioni e margine',()=>{
+  const examples=[
+    ['6800-(4800+350+250)','1400'],
+    ['360*0,75*1,10','297'],
+    ['0.1+0.2','0.3'],
+    ['1/3','1/3'],
+    ['-1/8','-0.125'],
+    ['2+3*4','14'],
+    ['(2+3)*4','20'],
+    ['2/3+1/3','1'],
+    ['8÷(2×2)','2']
+  ];
+  for(const [input,expected] of examples)assert.equal(exactArithmetic(input),expected,input);
+});
+test('aritmetica rifiuta input ambiguo, codice, divisione zero e limiti',()=>{
+  for(const input of ['1/0','1 2+3','alert(1)','2**3','1e9','2+','(2+3','9'.repeat(19),'('.repeat(18)+'1'+')'.repeat(18),'1+'.repeat(100)+'1']){
+    assert.throws(()=>exactArithmetic(input),undefined,input);
+  }
+  assert.equal(explicitArithmetic('Una roulotte costa 4800 euro'),null);
+  assert.equal(explicitArithmetic('Calcolo verificabile: 2+3\nCalcolo verificabile: 4+5').status,'not_verified');
+  assert.equal(explicitArithmetic('Calcolo verificabile: 2+3','Cambio i costi'),null);
+  assert.equal(explicitArithmetic('Calcolo verificabile: 2+3','Calcolo verificabile: 4+5').result,'9');
+});
+test('verificatore indipendente compare nella sintesi e non consuma chiamate extra',async t=>{
+  const h=harness();
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const data=JSON.parse(opts.body);
+    const system=data.messages[0].content;
+    const prompt=JSON.parse(data.messages.at(-1).content);
+    calls.push({system,prompt});
+    return Response.json({choices:[{message:{content:'Risposta simulata: 1401 euro'}}]});
+  });
+  const start=await h.request('/api/discussions',{prompt:'Margine lordo?\nCalcolo verificabile: 6800-(4800+350+250)',models:['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  const round=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(round.status,'complete');
+  assert.equal(calls.length,4);
+  const judge=calls.find(c=>c.system.includes('Produci una sola risposta collettiva'));
+  assert.equal(judge.prompt.verifica_aritmetica.result,'1400');
+  assert.ok(calls.filter(c=>c!==judge).every(c=>!c.prompt.verifica_aritmetica));
+  assert.match(round.summary,/6800-\(4800\+350\+250\) = 1400/);
+  assert.match(round.summary,/Non verifica la correttezza degli operandi/);
+  assert.match(round.summary,/1401 euro/); // preserve model output; do not falsely certify it
 });
