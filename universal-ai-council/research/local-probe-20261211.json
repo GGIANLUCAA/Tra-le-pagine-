@@ -1,0 +1,65 @@
+{
+  "run_id": 48765608438,
+  "runtime": "Transformers.js 4.3.2, CPU Linux, q4, no inference keys",
+  "results": [
+    {
+      "id": 149916415257,
+      "result": {
+        "id": "onnx-community/SmolLM2-360M-Instruct-ONNX",
+        "load_ms": 3449,
+        "results": [
+          {
+            "prompt": "What is 2 + 3? Answer with the number.",
+            "answer": "2 + 3 = 5",
+            "ms": 612
+          },
+          {
+            "prompt": "Write one short sentence in Italian about rain.",
+            "answer": "Il colore di colore, il colore di colore, il colore di colore, è il colore di colore, il col",
+            "ms": 1626
+          }
+        ]
+      }
+    },
+    {
+      "id": 149916415581,
+      "result": {
+        "id": "onnx-community/Qwen2.5-0.5B-Instruct",
+        "load_ms": 6638,
+        "results": [
+          {
+            "prompt": "What is 2 + 3? Answer with the number.",
+            "answer": "5",
+            "ms": 434
+          },
+          {
+            "prompt": "Write one short sentence in Italian about rain.",
+            "answer": "In Italia, la pioggia è un elemento fondamentale della natura e del cuore dell'isola, che ha il suo sapore di",
+            "ms": 2334
+          }
+        ]
+      }
+    },
+    {
+      "id": 149916415677,
+      "result": {
+        "id": "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA",
+        "load_ms": 2385,
+        "results": [
+          {
+            "prompt": "What is 2 + 3? Answer with the number.",
+            "answer": "2 + 3 = 5",
+            "ms": 238
+          },
+          {
+            "prompt": "Write one short sentence in Italian about rain.",
+            "answer": "L'ora è uno o due parti, che è uno o due parti, che è uno o due parti,",
+            "ms": 687
+          }
+        ]
+      }
+    }
+  ],
+  "android_verified": false,
+  "quality": "Qwen 0.5B usable only for basic tasks; both SmolLM variants poor Italian. Do not select as default Council judges."
+}
