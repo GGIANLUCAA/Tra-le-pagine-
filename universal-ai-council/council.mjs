@@ -167,7 +167,12 @@ function providerMessage(status) {
 }
 
 const UTCday = () => new Date().toISOString().slice(0, 10);
-const roundRow = row => ({ ...row, models: JSON.parse(row.models), replies: JSON.parse(row.replies) });
+const roundRow = row => {
+  const replies = JSON.parse(row.replies);
+  const selected = JSON.parse(row.models);
+  const backups = Object.keys(replies).filter(model => replies[model]?.backup);
+  return { ...row, models: [...selected, ...backups], replies };
+};
 
 export class Council {
   constructor(ctx) {
@@ -284,7 +289,7 @@ export class Council {
   }
 
   async alarm() {
-    await this.storage.setAlarm(Date.now() + 135000);
+    await this.storage.setAlarm(Date.now() + 168000);
     const job = this.first("SELECT * FROM rounds WHERE status IN ('queued','running') LIMIT 1");
     if (!job) {
       await this.storage.deleteAlarm();
@@ -367,17 +372,28 @@ export class Council {
       'Confronta benefici, limiti e conseguenze delle opzioni.',
       'Cerca una prospettiva complementare e indica quando cambia la risposta.',
     ];
-    await Promise.all(round.models.map(async (model, index) => {
+    const receive = async (model, index, backup = false) => {
       const system = base + instructions[round.action] + ' ' + perspectives[index] +
         ' Se la prospettiva non è adatta alla domanda, rispondi direttamente senza forzare divergenze.';
       const result = await this.completion(model, system, input, signal);
       if (!this.running(round.id)) return;
-      replies[model] = result;
+      replies[model] = backup ? { ...result, backup: true } : result;
       this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'", JSON.stringify(replies), round.id);
-    }));
+    };
+    await Promise.all(round.models.map((model, index) => receive(model, index)));
     if (!this.running(round.id)) return;
 
-    const answered = round.models.filter(model => replies[model]?.text);
+    const received = () => Object.keys(replies).filter(model => replies[model]?.text);
+    if (received().length < 2 && round.models.length < concurrentModels) {
+      // Prefer models on a service that is currently returning text for this turn.
+      const workingEndpoints = new Set(received().map(model => modelsById.get(model).endpoint));
+      const reserve = anonymousModels.map(item => item.id).filter(model => !round.models.includes(model))
+        .sort((a, b) => Number(workingEndpoints.has(modelsById.get(b).endpoint)) - Number(workingEndpoints.has(modelsById.get(a).endpoint)))
+        .slice(0, concurrentModels - round.models.length);
+      await Promise.all(reserve.map((model, index) => receive(model, round.models.length + index, true)));
+    }
+    if (!this.running(round.id)) return;
+    const answered = received();
     if (answered.length < 2) {
       this.sql.exec("UPDATE rounds SET status='failed',error=? WHERE id=? AND status='running'", 'Per la sintesi servono almeno due risposte. Controlla gli errori dei modelli e riprova.', round.id);
       return;
@@ -387,7 +403,7 @@ export class Council {
     });
     const summaryInstruction = base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
-    const fallback = answered.find(model => model !== 'ovh/llama-70b' && modelsById.get(model).endpoint === ovh) ||
+    const fallback = answered.find(model => modelsById.get(model).endpoint === kilo) ||
       answered.find(model => model !== 'ovh/llama-70b');
     const candidates = ['ovh/llama-70b', fallback];
     let summary = await this.completion(candidates[0], summaryInstruction, inputForSummary, signal);

@@ -97,10 +97,13 @@ if (process.env.COUNCIL_TEST_LIVE === '1') {
     await job;
     h.restart();
     const { rounds } = await (await h.request(path)).json();
-    const { replies, status, summary, error } = rounds[0];
-    const successes = models.filter(model => replies[model]?.text);
-    const failures = models.filter(model => !replies[model]?.text).map(model => [model, replies[model]?.error || 'Senza risposta']);
-    console.log(JSON.stringify({ risposte: successes, errori: failures, sintesi: Boolean(summary) }));
+    const { models: tried, replies, status, summary, error } = rounds[0];
+    assert.deepEqual(tried.slice(0, models.length), models);
+    assert.ok(tried.length <= 5 && models.every(model => replies[model]));
+    const successes = tried.filter(model => replies[model]?.text);
+    const failures = tried.filter(model => !replies[model]?.text).map(model => [model, replies[model]?.error || 'Senza risposta']);
+    const backups = tried.filter(model => replies[model]?.backup);
+    console.log(JSON.stringify({ risposte: successes, riserve: backups, errori: failures, sintesi: Boolean(summary) }));
     assert.ok(successes.length >= 2, 'Servono almeno due risposte reali per la sintesi');
     assert.equal(new Set(successes.map(model => replies[model].text)).size, successes.length);
     assert.equal(status, 'complete', error || 'Sintesi collettiva completata');

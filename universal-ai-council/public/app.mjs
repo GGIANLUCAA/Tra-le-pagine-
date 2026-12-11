@@ -194,7 +194,8 @@ function render(value) {
       details.dataset.key = round.id + '/' + model;
       details.open = expanded.get(details.dataset.key) ?? false;
       const waiting = ['queued', 'running'].includes(round.status) ? 'In attesa' : 'Senza risposta';
-      details.append(create('summary', (modelNames.get(model) || model) + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)),
+      const name = (modelNames.get(model) || model) + (reply?.backup ? ' · Riserva' : '');
+      details.append(create('summary', name + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)),
         create('p', reply?.text || reply?.error || waiting, reply?.error ? 'failure' : 'answer'));
       panel.append(details);
     }
