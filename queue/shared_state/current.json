@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 25,
-  "updated_at": "2026-12-11T16:40:00+01:00",
+  "revision": 26,
+  "updated_at": "2026-12-11T16:42:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "305bb5fb897ff514b02d151808fe980839423dff",
@@ -397,15 +397,13 @@
     },
     {
       "id": "claude-gpt-alignment-20261211",
-      "owner": "Muse",
-      "status": "in_progress",
+      "owner": null,
+      "status": "handoff_sent_released",
       "source": "owner-authorized public-safe handoff 2026-12-11",
       "open_gates": [
-        "handoff write",
-        "readback",
-        "release"
+        "GPT ack/result pending"
       ],
-      "next_step": "Publish public-safe alignment for GPT, verify readback, release ownership.",
+      "next_step": "GPT acknowledges and replies on Boecklin QA/scan and conflicts; Muse verifies pending evening items.",
       "approval": "exact handoff only; no social publication/spending/deletion authorized by this claim",
       "social_writes": {
         "planned": 0,
