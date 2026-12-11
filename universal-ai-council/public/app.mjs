@@ -215,7 +215,7 @@ async function loadModels() {
       check.checked = !check.disabled && selectedIds.has(id);
       const label = create('span', (priority?'#'+priority+' · ':'')+name);
       label.append(create('small',accessMode==='both'&&mode==='all'?'Anonimo + riserva API gratuita':accessLabels[mode==='all'?accessMode:mode]||'Accesso gratuito','model-note'));
-      if(greetingTests?.length)label.append(create('small','✓ Test saluto 11/12 · '+greetingTests.map(t=>t.provider+' '+(t.latencyMs/1000).toFixed(2).replace('.',',')+' s').join(' / ')+' · esito storico','model-note'));
+      if(greetingTests?.length)label.append(create('small','✓ Test saluto · '+greetingTests.map(t=>new Intl.DateTimeFormat('it-IT',{day:'2-digit',month:'2-digit',timeZone:'Europe/Rome'}).format(new Date(t.at))+' '+t.provider+' '+(t.latencyMs/1000).toFixed(2).replace('.',',')+' s').join(' / ')+' · esito storico','model-note'));
       if(selectable===false&&!retryAt)label.append(create('small',reason,'model-note'));
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       if (providers?.length>1) label.append(create('small', 'Fornitori: '+providers.join(' → '), 'model-note'));
