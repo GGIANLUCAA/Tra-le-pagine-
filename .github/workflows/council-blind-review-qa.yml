@@ -1,7 +1,7 @@
-name: Council source verification QA
+name: Council dual source verification QA
 on:
   push:
-    branches: ['council/source-check-20261211']
+    branches: ['council/dual-source-20261211']
     paths: ['universal-ai-council/**', '.github/workflows/council-blind-review-qa.yml']
 permissions:
   contents: read
@@ -25,3 +25,7 @@ jobs:
         run: node --test --test-name-pattern 'Crossref pubblico' council.test.mjs
         env:
           COUNCIL_CROSSREF_LIVE: '1'
+      - name: Real public Europe PMC metadata and retraction lookup (no AI)
+        run: node --test --test-name-pattern 'Europe PMC pubblico' council.test.mjs
+        env:
+          COUNCIL_EPMC_LIVE: '1'
