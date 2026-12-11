@@ -4,7 +4,7 @@ export const failure = (error, status) => json({ error }, status);
 const concurrentModels = 5;
 const maxPerProvider = 2;
 const recoveryConcurrency = 3;
-const dailyCalls = 45;
+const dailyCalls = 180;
 const minimumRoundCalls = 3;
 const maxRounds = 12;
 const ovh = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
@@ -44,6 +44,7 @@ const curated = [
   ['horde/apertus-8b','apertus'],
   ['ovh/gpt-oss-20b','gpt-oss'],
   ['ovh/laguna-xs','laguna'],
+  ['horde/qwen4-35b','qwen'],
   ['ovh/qwen3-8-27b','qwen'],
   ['ovh/gpt-oss-120b','gpt-oss'],
   ['ovh/gemma-4-26b','gemma'],
@@ -346,8 +347,9 @@ export class Council {
     if (!Object.hasOwn(stages, action) || (id && action === 'start')) return failure('Azione non valida.', 400);
     const prompt = id ? item.prompt : typeof input.prompt === 'string' ? input.prompt.trim() : '';
     const note = typeof input.note === 'string' ? input.note.trim() : '';
-    const saved = previous ? JSON.parse(previous.models).filter(freeModel) : [];
-    const models = input.models ?? (saved.length >= 2 ? saved : anonymousModels.slice(0, 3).map(item => item.id));
+    const saved = previous ? JSON.parse(previous.models).filter(model => freeModel(model) && !this.retryAt(model)) : [];
+    const ready = anonymousModels.filter(item => !item.experimental && !this.retryAt(item.id)).map(item => item.id);
+    const models = input.models ?? (saved.length >= 2 ? saved : ready.slice(0, 3));
     if (!prompt || prompt.length > 4000 || note.length > 1600 || (action === 'correct' && !note)) {
       return failure('Inserisci una domanda valida e, per la correzione, indica cosa cambiare.', 400);
     }
@@ -436,7 +438,7 @@ export class Council {
       const data = isDemo
         ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
         : {
-          model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : route.params ? (recovering ? 3000 : 2200) : 1100, stream: false,
+          model: route.model, max_tokens: community ? (recovering ? 700 : 500) : route.endpoint === pollinations ? 550 : route.params ? (recovering ? 3000 : 2200) : (recovering ? 1800 : 1200), stream: false,
           messages: route.userOnly ? [{ role: 'user', content: system + '\n\n' + prompt }] : [{ role: 'system', content: system }, { role: 'user', content: prompt }],
           ...route.params,
         };
@@ -460,7 +462,7 @@ export class Council {
       const choice = payload.choices?.[0];
       const answer = choice?.message?.content;
       const reportedModel = route.endpoint === pollinations && typeof payload.model === 'string' ? payload.model.slice(0, 100) : null;
-      return typeof answer === 'string' && answer.trim()
+      return typeof answer === 'string' && answer.trim() && choice?.finish_reason !== 'length'
         ? { text: answer.trim().slice(0, 8000), ...(reportedModel ? { reportedModel } : {}) }
         : choice?.finish_reason === 'length'
           ? { error: 'Risposta non disponibile entro il limite di lunghezza.', recovery: 'length' }
@@ -557,7 +559,7 @@ export class Council {
     });
     const summaryInstruction = base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
-    const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/apertus-8b'];
+    const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/qwen4-35b', 'horde/apertus-8b'];
     if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
     judges.sort((a,b) => Number(answered.includes(a)) - Number(answered.includes(b)));
     let summary = { error: 'Sintesi non disponibile: capacità dei fornitori esaurita. Le risposte individuali restano consultabili.' };
