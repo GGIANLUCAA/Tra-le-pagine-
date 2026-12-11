@@ -84,6 +84,8 @@ try{
   assert.equal(await tile.count(),1);
   assert.match(await tile.locator('..').innerText(),/Kilo → OpenRouter/);
   assert.equal(await page.locator('#models input[value="kilo/nemotron-lightning"]').count(),1);
+  await page.locator('#select-verified').click();
+  assert.equal(await page.locator('#models input:checked').count(),8);
   await page.locator('#select-all').click();
   assert.equal(await page.locator('#models input:checked').count(),15);
   await page.locator('#select-top').click();
