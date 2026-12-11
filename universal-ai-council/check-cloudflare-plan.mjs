@@ -1,3 +1,4 @@
+// Read-only preflight before quota recovery release.
 const token = process.env.COUNCIL_PLAN_TOKEN?.trim();
 if (!token) {
   console.log('Cloudflare preflight: credenziale esistente assente.');
