@@ -133,3 +133,55 @@ legend { padding-inline: 5px; font-size: .9rem; }
 #control-center select,#control-center input { font:inherit; width:100%; min-height:44px; margin:4px 0 12px; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--white); color:var(--ink); }
 #control-quotas progress { width:100%; accent-color:#285447; margin-bottom:10px; }
 #control-center h3 { margin-top:8px; }
+
+/* Refined mobile-first workspace; no remote fonts or dependencies. */
+:root{color-scheme:light dark;--ink:#202124;--muted:#62666e;--teal:#fff;--accent:#24262b;--paper:#f8f8f7;--white:#fff;--line:#e4e5e7;--tint:#f0f3f1;--width:740px;}
+@media(prefers-color-scheme:dark){:root{--ink:#eceef1;--muted:#a3a8b2;--teal:#15171a;--accent:#e7e9ed;--paper:#15171a;--white:#202328;--line:#34383f;--tint:#252c29;}}
+.topbar{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);}
+.topbar-inner{min-height:60px;}
+.brand img{width:30px;height:30px;border:0;border-radius:8px;}
+.brand h1{font-size:1rem;font-weight:650;letter-spacing:-.03em;}
+.account-menu>summary{color:var(--ink);font-size:1.55rem;padding:0 12px;}
+.account-menu[open]>summary{background:var(--tint);}
+.menu-items{min-width:180px;}
+main{margin-top:24px;}
+.welcome{margin:clamp(22px,6vh,60px) 2px 22px;}
+.welcome-kicker{display:block;color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.14em;margin-bottom:12px;}
+.welcome h2{font-size:clamp(2rem,8vw,3.5rem);line-height:1.12;letter-spacing:-.055em;font-weight:650;margin-bottom:12px;}
+.welcome p{font-size:.95rem;color:var(--muted);margin:0;max-width:380px;}
+.panel{box-shadow:none;border-radius:20px;}
+.composer{padding:14px;}
+.composer textarea{border:0;background:transparent;margin:0;padding:10px 8px;min-height:110px;box-shadow:none;outline-offset:0;}
+textarea,input[type=password]{background:var(--white);border-color:var(--line);color:var(--ink);}
+textarea::placeholder{color:var(--muted);}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);}
+button.primary:hover:enabled{opacity:.9;background:var(--accent);}
+button.quiet{background:var(--white);border-color:var(--line);color:var(--ink);}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #6b9b87;}
+#start-button{border-radius:14px;min-height:50px;}
+#model-settings{border-top:1px solid var(--line);margin-top:10px;}
+#model-settings>summary{font-size:.91rem;padding:7px 4px;min-height:40px;}
+#models{max-height:350px;}
+#models label{min-height:53px;}
+#models label:has(input:checked){color:var(--ink);}
+#models label:has(input:disabled){opacity:.65;}
+.advanced-checks{margin:0 4px 10px;font-size:.82rem;color:var(--muted);}
+.advanced-checks summary{padding:6px 0;}
+.advanced-checks p{margin:6px 0;}
+.tabs{background:var(--paper);border-top:1px solid var(--line);}
+.tabs button{color:var(--muted);font-weight:550;}
+.tabs button[aria-current=page]{color:var(--ink);background:var(--tint);font-weight:700;}
+.question-bubble{background:var(--tint);border:0;}
+.synthesis{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px;}
+.synthesis h3{margin-bottom:14px;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.answer{line-height:1.65;}
+.response-meta{margin-top:12px;padding-top:7px;border-top:1px solid var(--line);}
+.model-response summary{font-weight:550;min-height:46px;}
+.discussion-toolbar{background:var(--paper);}
+#progress{color:var(--ink);background:var(--tint);}
+#status{position:static;background:var(--tint);border-color:var(--line);color:var(--ink);}
+.control-card{border-radius:12px;}
+#diagnostic-logs>summary{font-weight:650;padding:7px 0;}
+#diagnostic-logs #control-export{margin:8px 0;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@media(prefers-color-scheme:dark){.failure{color:#f2a59a}.control-ok{color:#a7d6b7}.remember-login input,#models input{accent-color:#a7d6b7}.action-menu[open]>summary{background:var(--tint)}}
