@@ -925,22 +925,26 @@ export class Council {
     if (!this.running(round.id)) return;
 
     const received = () => Object.keys(replies).filter(model => replies[model]?.text);
-    if (received().length < 2 && round.models.length < concurrentModels) {
-      const candidates = anonymousModels.filter(item => !round.models.includes(item.id) && !this.retryAt(item.id) && (!item.experimental || round.models.some(id => id.startsWith('kilo/'))));
-      const workingEndpoints = new Set(received().map(model => modelsById.get(model).endpoint));
-      const reserve = [];
-      const usedEndpoints = new Set();
-      for (let i = round.models.length; i < concurrentModels && candidates.length; i++) {
-        const score = item => {
-          const endpoint = modelsById.get(item.id).endpoint;
-          return Number(workingEndpoints.has(endpoint)) * 2 - Number(usedEndpoints.has(endpoint)) * 3 - Number(item.experimental);
-        };
-        candidates.sort((a, b) => score(b) - score(a));
-        const { id } = candidates.shift();
-        reserve.push(id);
-        usedEndpoints.add(modelsById.get(id).endpoint);
-      }
-      await Promise.all(reserve.map((model, index) => receive(model, round.models.length + index, true)));
+    // Fill missing seats without exceeding the workspace budget or retrying paused providers.
+    // Backups are visible separately in the history and never impersonate selected models.
+    const target = round.models.length;
+    const familyById = new Map(anonymousModels.map(item => [item.id, item.family]));
+    const allowExperimental = round.models.some(id => id.startsWith('kilo/'));
+    for (let attempt = 0; attempt < 3 && received().length < target && this.running(round.id) && !signal.aborted; attempt++) {
+      const remaining = dailyCalls - (this.first('SELECT used FROM quota WHERE day=?', UTCday())?.used || 0);
+      if (remaining <= 1) break;
+      const answered = received();
+      const families = new Set(answered.map(id => familyById.get(id)));
+      const endpoints = new Set(answered.map(id => modelsById.get(id).endpoint));
+      const candidates = anonymousModels.filter(item =>
+        !round.models.includes(item.id) && !Object.hasOwn(replies,item.id) &&
+        !this.retryAt(item.id) && !families.has(item.family) &&
+        (!item.experimental || allowExperimental));
+      candidates.sort((a,b) => Number(endpoints.has(modelsById.get(a.id).endpoint)) -
+        Number(endpoints.has(modelsById.get(b.id).endpoint)) ||
+        Number(a.experimental) - Number(b.experimental));
+      if (!candidates.length) break;
+      await receive(candidates[0].id, round.models.length + attempt, true);
     }
     if (!this.running(round.id)) return;
     const answered = received();
