@@ -62,6 +62,15 @@
           <p id="setup-help" role="status" hidden></p>
           <details id="model-settings">
             <summary><span id="model-count">Caricamento dei modelli gratuiti…</span></summary>
+            <label for="access-mode">Tipo di accesso</label>
+            <select id="access-mode">
+              <option value="anonymous" selected>Senza API personali (predefinito)</option>
+              <option value="api_key">Con API personali gratuite</option>
+              <option value="all">Tutti i modelli</option>
+            </select>
+            <label for="model-search">Cerca modello o fornitore</label>
+            <input id="model-search" type="search" placeholder="Es. DeepSeek, Qwen, OVH" autocomplete="off">
+            <p id="catalog-note" role="status"></p>
             <div class="buttons model-tools">
               <button id="select-all" type="button" class="quiet">Seleziona tutti</button>
               <button id="select-defaults" type="button" class="quiet">Selezione consigliata</button>
