@@ -1,0 +1,36 @@
+name: Council verified Aurora strict access release
+on:
+  push:
+    branches: ['council/aurora-strict-access-20261211']
+    paths: ['.github/workflows/council-aurora-strict-release.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.event.head_commit.message == 'Release verified Aurora strict access once'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: universal-ai-council-cloudflare
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs && node --check public/app.mjs && node --check release-strict-access.mjs && node --test council.test.mjs
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: node mobile-smoke.mjs
+      - name: Publish strict access modes only against verified live baseline
+        env:
+          COUNCIL_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COUNCIL_PLAN_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          COUNCIL_WRITE_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          COUNCIL_LOGIN_KEY: ${{ secrets.COUNCIL_KEY }}
+        run: node release-strict-access.mjs
