@@ -26,7 +26,7 @@ jobs:
       - run: node build.mjs && node --check public/app.mjs && node --check release-all-available.mjs && node --test council.test.mjs
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
       - run: node mobile-smoke.mjs
-      - name: Publish after all checks
+      - name: Publish refined mobile interface after all checks
         if: github.event.head_commit.message == 'Release all available Council models after QA'
         env:
           COUNCIL_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
