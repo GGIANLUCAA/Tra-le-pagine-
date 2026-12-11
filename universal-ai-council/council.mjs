@@ -226,7 +226,7 @@ export async function fetchBiomedicalMetadata(doi,signal){
   url.search=new URLSearchParams({query:'DOI:"'+doi+'"',format:'json',resultType:'core',pageSize:'5'}).toString();
   const base={doi,endpoint:url.toString(),observedAt:new Date().toISOString()};
   try{
-    const response=await fetch(url.toString(),{method:'GET',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(6000)])});
+    const response=await fetch(url.toString(),{method:'GET',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
     if(!response.ok)return {...base,status:'not_verified',httpStatus:response.status,reason:response.status===429?'Limite Europe PMC raggiunto.':'Europe PMC non disponibile.'};
     const reader=response.body?.getReader();
     if(!reader)throw new Error('Empty body');
