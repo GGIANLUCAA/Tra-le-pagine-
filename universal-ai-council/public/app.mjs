@@ -323,8 +323,7 @@ byId('login').addEventListener('submit', event => {
 byId('logout').addEventListener('click', () => submit(async () => { await api('logout', {}); lock(); }));
 byId('new').addEventListener('click', () => submit(async () => {
   view('start');
-  if (state.modelsLoaded) await updateSettings();
-  else await loadModels();
+  await loadModels();
 }));
 byId('history').addEventListener('click', () => submit(async () => { view('archive'); addArchive(await api('discussions'), false); }));
 byId('more').addEventListener('click', () => submit(async () => addArchive(await api('discussions?before=' + encodeURIComponent(state.next)), true)));

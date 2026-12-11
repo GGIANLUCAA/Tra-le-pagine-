@@ -27,7 +27,6 @@ Il Worker invia le richieste a un elenco fisso di servizi pubblici. Non usa chia
 | [OVHcloud AI Endpoints](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started) | Mistral Small 3.2, Llama 3.3 70B, Olala Mini, GPT-OSS 20B | Anonimo, senza intestazione di autenticazione |
 | [Kilo Gateway](https://kilo.ai/docs/gateway/authentication) | Nemotron Lightning, Muse Ember | Anonimo, esclusivamente con gli ID `:free` verificati |
 | [AI Horde](https://github.com/Haidra-Org/AI-Horde) | Apertus 8B, Llama 3.2 3B, Qwen 2.5 1.5B | Codice anonimo pubblico `0000000000`; capacità dei volontari variabile |
-
 | [Pollinations Classic](https://github.com/pollinations/pollinations/issues/6192) | Alias `openai-fast`, instradato a un modello dinamico | Sperimentale. Endpoint legacy con almeno 45 secondi fra le richieste della stessa installazione. Il nome dichiarato dal servizio compare nella scheda della risposta |
 | [Hugging Face Spaces](https://huggingface.co/spaces/huggingface-projects/llama-2-13b-chat) | Llama 2 13B | Sperimentale. Demo ufficiale interrogata tramite l’API pubblica Gradio, senza token |
 
