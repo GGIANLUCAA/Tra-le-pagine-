@@ -702,3 +702,49 @@ test('PubMed 429: sospensione persistente e controllo aritmetico conservato',asy
   }
   assert.equal(sources,1);
 });
+
+
+test('recupera due posti mancanti con cinque AI selezionate senza riusare il provider in pausa', async t=>{
+  const h=harness();
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const endpoint=String(url),payload=JSON.parse(opts.body);
+    calls.push({endpoint,model:payload.model});
+    if(endpoint.includes('ovh.net'))return new Response('',{status:429,headers:{'Retry-After':'120'}});
+    return Response.json({choices:[{message:{content:'Risposta sintetica: '+payload.model}}]});
+  });
+  const selected=['ovh/deepseek-v4-flash','ovh/laguna-xs','horde/apertus-8b','horde/qwen4-35b','kilo/reflection-beam'];
+  const start=await h.request('/api/discussions',{prompt:'Domanda sintetica.',models:selected});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  h.restart();
+  const {rounds}=await(await h.request('/api/discussions/'+id)).json();
+  const round=rounds[0],good=Object.entries(round.replies).filter(([,r])=>r.text);
+  assert.equal(good.length,5);
+  assert.equal(good.filter(([,r])=>r.backup).length,2);
+  assert.equal(round.status,'complete');
+  assert.equal(new Set(round.models).size,round.models.length);
+  assert.equal(round.models.length,7);
+  assert.ok(calls.filter(c=>c.endpoint.includes('ovh.net')).length<=2);
+  const {models:catalog}=await(await h.request('/api/models')).json();
+  assert.equal(new Set(good.map(([id])=>catalog.find(m=>m.id===id).family)).size,5);
+  console.log('RECOVERY_TEST selected=5 answered=5 backups=2');
+});
+
+test('riserva una chiamata al giudice anche quando mancano risposte',async t=>{
+  const h=harness();
+  const selected=['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/laguna-xs'];
+  h.db.prepare('INSERT INTO quota VALUES (?,?)').run(new Date().toISOString().slice(0,10),177);
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json({choices:[{message:{content:'Risposta sintetica'}}]});});
+  const start=await h.request('/api/discussions',{prompt:'Test quota.',models:selected});
+  assert.equal(start.status,202);
+  await h.alarm();
+  const {id}=await start.json();
+  const {rounds}=await(await h.request('/api/discussions/'+id)).json();
+  assert.equal(rounds[0].status,'complete');
+  assert.equal(calls,3);
+  assert.equal((await(await h.request('/api/settings')).json()).used,180);
+  assert.equal(Object.values(rounds[0].replies).filter(r=>r.backup).length,0);
+});
