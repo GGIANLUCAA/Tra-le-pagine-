@@ -414,6 +414,7 @@ export class Council {
     this.sql.exec('CREATE TABLE IF NOT EXISTS rounds (id TEXT PRIMARY KEY, discussion TEXT NOT NULL, created INTEGER NOT NULL, action TEXT NOT NULL, note TEXT NOT NULL, models TEXT NOT NULL, replies TEXT NOT NULL, summary TEXT, error TEXT, status TEXT NOT NULL)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS rounds_discussion ON rounds (discussion, created)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS rounds_status ON rounds (status)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS round_evidence (round_id TEXT PRIMARY KEY, evidence TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_pauses (id TEXT PRIMARY KEY, retry_at INTEGER NOT NULL)');
     // Import long cooldowns from the previous per-model implementation.
@@ -449,7 +450,7 @@ export class Council {
   discussion(id) {
     const item = this.first('SELECT * FROM discussions WHERE id = ?', id);
     if (!item) return failure('Discussione non trovata.', 404);
-    const rounds = this.sql.exec('SELECT * FROM rounds WHERE discussion = ? ORDER BY created, rowid', id).toArray().map(roundRow);
+    const rounds = this.sql.exec('SELECT rounds.*, round_evidence.evidence AS evidence_json FROM rounds LEFT JOIN round_evidence ON rounds.id=round_evidence.round_id WHERE discussion = ? ORDER BY rounds.created, rounds.rowid', id).toArray().map(row => { const {evidence_json,...rest}=row; return {...roundRow(rest),evidence:evidence_json?JSON.parse(evidence_json):null}; });
     return json({ ...item, rounds });
   }
 
@@ -632,6 +633,11 @@ export class Council {
 
   async run(round, signal) {
     const { prompt } = this.first('SELECT prompt FROM discussions WHERE id=?', round.discussion);
+    const arithmetic = explicitArithmetic(prompt, round.note);
+    const statistics = explicitStructuredCheck(prompt, round.note, 'statistics');
+    const logic = explicitStructuredCheck(prompt, round.note, 'logic');
+    const evidence = {arithmetic,statistics,logic};
+    if(Object.values(evidence).some(Boolean))this.sql.exec('INSERT INTO round_evidence VALUES (?,?) ON CONFLICT(round_id) DO NOTHING',round.id,JSON.stringify(evidence));
     const recent = this.sql.exec("SELECT note,replies,summary FROM rounds WHERE discussion=? AND id<>? ORDER BY created DESC,rowid DESC LIMIT 2", round.discussion, round.id).toArray().reverse();
     // Do not reveal model identities or the prior judge's verdict during peer review.
     // The raw answer text and user notes are preserved and may themselves identify a model.
@@ -719,9 +725,7 @@ export class Council {
       return;
     }
     const excerptLimit = Math.min(2100, Math.floor(10000 / answered.length));
-    const arithmetic = explicitArithmetic(prompt, round.note);
-    const statistics = explicitStructuredCheck(prompt, round.note, 'statistics');
-    const logic = explicitStructuredCheck(prompt, round.note, 'logic');
+
     const inputForSummary = JSON.stringify({
       domanda: prompt, intervento: round.note, ...(arithmetic ? { verifica_aritmetica: arithmetic } : {}), ...(statistics ? { verifica_statistica: statistics } : {}), ...(logic ? { verifica_logica: logic } : {}), risposte: answered.map(model => [model, replies[model].text.slice(0, excerptLimit)]),
     });
