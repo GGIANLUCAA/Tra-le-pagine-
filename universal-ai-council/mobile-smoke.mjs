@@ -58,7 +58,7 @@ try{
   await page.locator('#enter').click();
   await visible('#prompt');
   await page.waitForFunction(()=>!document.querySelector('#start-button').disabled);
-  await page.locator('#model-settings summary').click();
+  await page.locator('#model-settings > summary').click();
   const tile=page.locator('#models input[value="kilo/nemotron-super"]');
   assert.equal(await tile.count(),1);
   assert.match(await tile.locator('..').innerText(),/Kilo → OpenRouter/);
@@ -70,7 +70,7 @@ try{
   assert.equal(await page.locator('#models input:checked').count(),15);
   await page.locator('#select-defaults').click();
   await tile.check();
-  await page.locator('#model-settings summary').click();
+  await page.locator('#model-settings > summary').click();
   await checkWidth();
   await page.locator('#prompt').fill('Quanto fa 17+25?\nCalcolo verificabile: 17+25');
   await page.locator('#start-button').click();
@@ -95,7 +95,7 @@ try{
   await page.waitForFunction(()=>document.querySelectorAll('.round').length===2);
   await page.reload();
   await visible('#prompt');
-  await page.locator('#model-settings summary').click();
+  await page.locator('#model-settings > summary').click();
   await page.getByText('Quote e registro degli errori',{exact:true}).click();
   assert.match(await page.locator('#health-events').innerText(),/http_429/);
   assert.match(await page.locator('#health-summary').innerText(),/hanno risposto almeno una volta/);
