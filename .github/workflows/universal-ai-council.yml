@@ -8,6 +8,10 @@ on:
       - '.github/workflows/universal-ai-council.yml'
   workflow_dispatch:
     inputs:
+      plan:
+        description: 'Verifica il piano Cloudflare in sola lettura'
+        type: boolean
+        default: false
       live:
         description: 'Verifica i fornitori anonimi e la sintesi con un esempio'
         type: boolean
@@ -56,6 +60,26 @@ jobs:
       - run: node --test --test-name-pattern 'IA anonime reali' council.test.mjs
         env:
           COUNCIL_TEST_LIVE: '1'
+
+  plan:
+    needs: test
+    if: (github.event_name == 'workflow_dispatch' && inputs.plan) || (github.event_name == 'push' && github.ref == 'refs/heads/council/android-only' && github.event.head_commit.message == 'Check Council Cloudflare plan read only')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node check-cloudflare-plan.mjs
+        env:
+          COUNCIL_PLAN_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COUNCIL_PLAN_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN || secrets.ARTVISION_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
 
   deploy:
     needs: test
