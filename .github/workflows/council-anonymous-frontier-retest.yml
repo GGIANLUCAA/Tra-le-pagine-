@@ -1,0 +1,67 @@
+name: Council anonymous frontier and alternate route
+on:
+  push:
+    branches: ['council/free-alternative-retest-20261211']
+    paths: ['.github/workflows/council-anonymous-frontier-retest.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [kilo, pollinations]
+    env:
+      ROUTE: ${{ matrix.route }}
+    steps:
+      - name: Probe documented anonymous service with synthetic data
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,time,re
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k):return None
+          op=urllib.request.build_opener(NoRedirect())
+          route=os.environ["ROUTE"]
+          def call(url,body=None):
+              req=urllib.request.Request(url,data=json.dumps(body).encode() if body else None,headers={"Content-Type":"application/json","User-Agent":"Council-research/1.0"})
+              try:
+                  with op.open(req,timeout=45 if body else 15) as r:return r.status,json.load(r),r.headers.get("Retry-After")
+              except urllib.error.HTTPError as e:return e.code,{},e.headers.get("Retry-After")
+              except Exception as e:return 0,{"error":type(e).__name__},None
+          def emit(**kw):print("ANON_FRONTIER "+json.dumps(dict(route=route,**kw)),flush=True)
+          if route=="kilo":
+              base="https://ai-gateway.kilo.ai/api/v1"
+              status,cat,retry=call(base+"/models")
+              ids={m.get("id") for m in cat.get("data",[]) if isinstance(m,dict)}
+              targets=["nvidia/nemotron-3-ultra-550b-a55b:free","nvidia/nemotron-3.5-super-vl:free"]
+              emit(stage="catalog",http=status,listed=[m for m in targets if m in ids],retry_after=retry)
+              if status!=200:raise SystemExit
+              models=[m for m in targets if m in ids]
+              url=base+"/chat/completions"
+          else:
+              status,cat,retry=call("https://text.pollinations.ai/models")
+              rows=cat if isinstance(cat,list) else cat.get("data",[])
+              models=[]
+              for m in rows:
+                  if not isinstance(m,dict):continue
+                  if m.get("name",m.get("id"))=="openai-fast" and re.search("gpt.oss.20b",json.dumps(m),re.I):models=["openai-fast"];break
+              emit(stage="catalog",http=status,listed=models,retry_after=retry)
+              if status!=200 or not models:raise SystemExit
+              url="https://text.pollinations.ai/openai"
+          for model in models:
+              start=time.monotonic()
+              body={"model":model,"messages":[{"role":"user","content":"Return only a JSON object with keys product, median, logic. product is 37*19-23; median is the median of 11,2,9,21,5; logic is true if all A are B and x is A implies x is B."}],"max_tokens":900,"temperature":0,"stream":False}
+              if route=="kilo":body["reasoning"]={"effort":"low"}
+              status,b,retry=call(url,body)
+              c=(b.get("choices") or [{}])[0]
+              msg=c.get("message",{})
+              answer=msg.get("content") or ""
+              try:
+                  obj=json.loads(answer)
+                  score=sum([obj.get("product")==680,obj.get("median")==9,obj.get("logic") is True])
+              except Exception:score=0
+              emit(stage="inference",model=model,returned=b.get("model"),http=status,latency_ms=round((time.monotonic()-start)*1000),answer=answer[:350],score=score,finish=c.get("finish_reason"),retry_after=retry,status="candidate" if status==200 and score==3 and c.get("finish_reason")=="stop" else "hold")
+              if status in (401,403,429):break
+          PY
