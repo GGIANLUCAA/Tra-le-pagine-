@@ -1110,10 +1110,14 @@ export class Council {
       const system = base + instructions[round.action] + ' ' + perspectives[index % perspectives.length] +
         ' Inizia con una risposta concreta e concisa. Se la prospettiva non è adatta, rispondi direttamente senza forzare divergenze.';
       const instruction = recovering ? system + ' Fornisci subito la risposta finale, in poche frasi.' : system;
+      if (!this.running(round.id) || signal.aborted) return;
+      const startedAt=Date.now();
+      replies[model]={...(recovering?replies[model]:{}),running:true,startedAt,...(backup?{backup:true}:{}),...(recovering?{recovering:true}:{})};
+      this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'",JSON.stringify(replies),round.id);
       const result = await this.completion(model, instruction, input, signal, 1, recovering);
       if (!this.running(round.id)) return;
       replies[model] = {
-        ...result,
+        ...result, elapsedMs:Date.now()-startedAt,
         ...(backup ? { backup: true } : {}),
         ...(recovering ? (result.text ? { recovered: true } : { retried: true }) : {}),
       };
