@@ -7,3 +7,9 @@ Confirmed by Gianluca on 11 December 2026 for Universal AI Council.
 - Respect provider terms, quotas, authentication and access controls. No circumvention or undocumented private endpoints; public chat interfaces are not automatically authorized for external automation.
 - Research chats and Work should prioritize new anonymous providers rather than asking owner to register for every service. Optional authenticated free routes remain useful, but not the foundation.
 - This is a shared policy record, not a production deployment or a claim that code has already changed. No spending.
+
+## UI clarification from owner
+- Separate access catalogs: "Senza API personali", "Con API personali gratuite", plus explicit "Tutti i modelli". Fresh page opens anonymous mode by default; never implicitly select API-key routes.
+- Search model/provider inside chosen catalog, and select all only for matching available rows. Distinguish access mode on each entry. Empty authenticated catalog until verified routes are active, never populate it with untested options.
+- API modes require backend access-policy enforcement including synthesis/continue/retry once authenticated providers are implemented; anonymous mode must never trigger key-based inference. Existing backend is anonymous only.
+- Implementation candidate: branch council/access-mode-ui-20261211. UI and catalog metadata implemented, mobile CI run 48843888218; no production merge or deploy. Coordinate with Work before integrating.
