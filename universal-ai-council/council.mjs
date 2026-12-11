@@ -633,6 +633,8 @@ export class Council {
     this.sql.exec('CREATE TABLE IF NOT EXISTS workers_ai_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS openrouter_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_pauses (id TEXT PRIMARY KEY, retry_at INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS route_events (seq INTEGER PRIMARY KEY, at INTEGER NOT NULL, model TEXT NOT NULL, provider TEXT NOT NULL, outcome TEXT NOT NULL, code TEXT NOT NULL, latency INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS route_stats (model TEXT NOT NULL, provider TEXT NOT NULL, successes INTEGER NOT NULL, errors INTEGER NOT NULL, blocked INTEGER NOT NULL, last_ok INTEGER, last_error INTEGER, PRIMARY KEY(model,provider))');
     // Import long cooldowns from the previous per-model implementation.
     // The deployed version recorded OVH monthly limits on individual models.
     for (const row of this.sql.exec('SELECT id,retry_at FROM model_pauses WHERE retry_at>?', Date.now()+86400000).toArray()) {
@@ -644,6 +646,46 @@ export class Council {
 
   catalog() {
     return [...anonymousModels.map(item=>this.openrouterToken&&verifiedAlternates.has(item.id)?{...item,name:item.name.replace(' · Kilo',''),providers:['Kilo','OpenRouter']}:item),...(this.openrouterToken?[{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false,providers:['OpenRouter']},{id:ultraId,family:'nemotron',name:'Nemotron 3 Ultra 550B · OpenRouter',experimental:false,providers:['OpenRouter']},{id:lightningId,family:'nemotron',name:'Nemotron Lightning · OpenRouter',experimental:true,providers:['OpenRouter']}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
+  }
+
+  providerFor(model,alternate=false) {
+    if(alternate||directOpenrouterIds.has(model))return 'OpenRouter';
+    const endpoint=modelsById.get(model)?.endpoint;
+    return endpoint===ovh?'OVHcloud':endpoint===horde?'AI Horde':endpoint===kilo?'Kilo':endpoint===cfAiEndpoint?'Workers AI':'Altro';
+  }
+
+  providerQuotas() {
+    const day=UTCday(),resetAt=Date.parse(day+'T00:00:00Z')+86400000;
+    const quota=(table,limit)=>{const used=this.first('SELECT used FROM '+table+' WHERE day=?',day)?.used||0;return {used,limit,remaining:Math.max(0,limit-used),resetAt,kind:'local'};};
+    return {workspace:quota('quota',dailyCalls),OpenRouter:{...quota('openrouter_quota',45),configured:Boolean(this.openrouterToken),remoteLimit:null,retryAt:this.openrouterRetryAt()},'Workers AI':{...quota('workers_ai_quota',20),configured:Boolean(this.workersAi),remoteLimit:null},OVHcloud:{remoteLimit:null},'AI Horde':{remoteLimit:null},Kilo:{remoteLimit:null}};
+  }
+
+  healthCatalog() {
+    const rows=this.sql.exec('SELECT * FROM route_stats').toArray();
+    const q=this.providerQuotas();
+    return this.catalog().map(item=>{
+      const providers=item.providers??[this.providerFor(item.id)];
+      const stats=rows.filter(x=>x.model===item.id);
+      const successes=stats.reduce((n,x)=>n+x.successes,0),errors=stats.reduce((n,x)=>n+x.errors,0);
+      const blocked=stats.reduce((n,x)=>n+x.blocked,0);
+      const lastSuccess=Math.max(0,...stats.map(x=>x.last_ok||0))||null;
+      const lastError=Math.max(0,...stats.map(x=>x.last_error||0))||null;
+      const retryAt=this.retryAt(item.id);
+      const quotaExhausted=q.workspace.remaining<3||providers.every(p=>q[p]?.kind==='local'&&q[p].remaining===0);
+      return {...item,providers,retryAt,selectable:!retryAt&&!quotaExhausted,health:{successes,errors,blocked,lastSuccess,lastError,everAnswered:successes>0,successRate:successes+errors?Math.round(successes/(successes+errors)*100):null}};
+    });
+  }
+
+  recordRoute(model,provider,result,latency) {
+    const at=Date.now();
+    const blocked=result.skipped===true;
+    const outcome=result.text?'success':blocked?'blocked':'error';
+    const code=result.text?'ok':Number.isInteger(result.httpStatus)&&result.httpStatus>=400&&result.httpStatus<=599?'http_'+result.httpStatus:blocked?'not_sent':['capacity','connection','empty','length'].includes(result.recovery)?result.recovery:'unavailable';
+    this.storage.transactionSync(()=>{
+      this.sql.exec('INSERT INTO route_stats VALUES (?,?,?,?,?,?,?) ON CONFLICT(model,provider) DO UPDATE SET successes=successes+excluded.successes,errors=errors+excluded.errors,blocked=blocked+excluded.blocked,last_ok=coalesce(excluded.last_ok,last_ok),last_error=coalesce(excluded.last_error,last_error)',model,provider,Number(outcome==='success'),Number(outcome==='error'),Number(blocked),outcome==='success'?at:null,outcome==='error'?at:null);
+      this.sql.exec('INSERT INTO route_events (at,model,provider,outcome,code,latency) VALUES (?,?,?,?,?,?)',at,model,provider,outcome,code,Math.max(0,latency));
+      this.sql.exec('DELETE FROM route_events WHERE seq <= (SELECT max(seq)-200 FROM route_events)');
+    });
   }
 
   availableModel(id) { return freeModel(id) || (directOpenrouterIds.has(id) && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
@@ -700,8 +742,9 @@ export class Council {
         });
       }
       if (path === '/api/quality') return json(qualityReport());
+      if (path === '/api/health') return json({quotas:this.providerQuotas(),models:this.healthCatalog(),events:this.sql.exec('SELECT at,model,provider,outcome,code,latency FROM route_events ORDER BY seq DESC LIMIT 50').toArray(),scope:'since_monitoring_enabled',logLimit:200});
       if (path === '/api/models') {
-        return json({ models: this.catalog().map(item => ({ ...item, retryAt: this.retryAt(item.id) })) });
+        return json({ models: this.healthCatalog() });
       }
       if (path === '/api/discussions') {
         const before = url.searchParams.get('before');
@@ -818,9 +861,16 @@ export class Council {
   }
 
   async completionRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
-    if (signal.aborted) return { error: 'Interrotto.' };
+    const start=Date.now();
+    const result=await this.performRoute(model,system,prompt,signal,reserveForSummary,recovering,alternate);
+    if(this.availableModel(model))this.recordRoute(model,this.providerFor(model,alternate),result,Date.now()-start);
+    return result;
+  }
+
+  async performRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
+    if (signal.aborted) return { error: 'Interrotto.', skipped:true };
     const retryAt = alternate?this.openrouterRetryAt():this.primaryRetryAt(model);
-    if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity' };
+    if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity', skipped:true };
     const accepted = this.storage.transactionSync(() => {
       const day = UTCday();
       if ((this.first('SELECT used FROM quota WHERE day=?', day)?.used || 0) >= dailyCalls - reserveForSummary) return false;
@@ -828,7 +878,7 @@ export class Council {
       return true;
     });
     if (!accepted) return {
-      error: reserveForSummary ? 'Non interrogato: quota restante riservata alla sintesi.' : 'Limite giornaliero raggiunto.',
+      skipped:true,error: reserveForSummary ? 'Non interrogato: quota restante riservata alla sintesi.' : 'Limite giornaliero raggiunto.',
     };
 
     if(model===cfAiId){
@@ -846,7 +896,7 @@ export class Council {
       return result;
     }
     if(directOpenrouterIds.has(model)||alternate){
-      if(this.openrouterInFlight>=2)return {error:'OpenRouter: due richieste in corso.',recovery:'capacity'};
+      if(this.openrouterInFlight>=2)return {error:'OpenRouter: due richieste in corso.',recovery:'capacity',skipped:true};
       this.openrouterInFlight++;
       let result;
       try{result=await openrouterFreeCompletion(this.openrouterToken,system,prompt,signal,()=>this.storage.transactionSync(()=>{
