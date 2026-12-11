@@ -5,7 +5,7 @@ import worker, { Council } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
-const models = ['ovh/mistral-small', 'kilo/nemotron-lightning', 'horde/apertus-8b'];
+const models = ['ovh/deepseek-v4-flash', 'horde/apertus-8b', 'ovh/gpt-oss-20b'];
 const base = 'https://council.example';
 
 function harness() {
@@ -61,6 +61,15 @@ test('autorizza solo i modelli anonimi del catalogo, senza chiave di inferenza',
   assert.equal(catalog.status, 200);
   const { models: available } = await catalog.json();
   assert.ok(models.every(model => available.some(item => item.id === model)));
+  assert.equal(available.length, 11);
+  const counts = {};
+  for (const model of available) counts[model.family] = (counts[model.family] || 0) + 1;
+  assert.ok(Object.values(counts).every(n => n <= 2));
+  assert.ok(available.slice(0,3).every(m => !m.experimental));
+  for (const retired of ['horde/llama-3b','horde/qwen-1-5b','horde/nanbeige43-3b','pollinations/classic','huggingface/llama2-13b','ovh/llama-70b']) {
+    assert.ok(!available.some(m => m.id === retired));
+    assert.equal((await request('/api/discussions', { prompt:'A', models:[retired,models[0]] })).status, 400);
+  }
   assert.equal((await request('/api/discussions', { prompt: 'A', models: ['vendor/paid', models[0]] })).status, 400);
   assert.equal((await request('/api/discussions', { prompt: 'A', models: [models[0], models[0]] })).status, 400);
   const start = await request('/api/discussions', { prompt: 'A', models });
@@ -88,6 +97,48 @@ test('la quota locale blocca l’avvio prima di interrogare il fornitore', async
   const selected = catalog.models.map(model => model.id);
   const limited = await h.request('/api/discussions', { prompt: 'Dati sintetici', models: selected });
   assert.equal(limited.status, 202);
+});
+
+test('pausa 429 persistente per provider, riserva indipendente, nessun invio sperimentale implicito', async t => {
+  const h = harness();
+  const calls = [];
+  let limited = false;
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    const endpoint = String(url);
+    const model = JSON.parse(opts.body).model;
+    calls.push({ endpoint, model, afterLimit: limited });
+    if (model === 'gpt-oss-120b') {
+      limited = true;
+      return new Response('', { status: 429, headers: { 'Retry-After':'120' } });
+    }
+    return Response.json({ choices: [{ message: { content: 'Test simulato: ' + model } }] });
+  });
+  const start = await h.request('/api/discussions', { prompt:'Dati sintetici', models:['ovh/deepseek-v4-flash','ovh/laguna-xs'] });
+  assert.equal(start.status, 202);
+  const {id} = await start.json();
+  await h.alarm();
+  h.restart();
+  const {rounds} = await (await h.request('/api/discussions/' + id)).json();
+  assert.equal(rounds[0].status,'complete');
+  assert.match(rounds[0].summary,/Apertus/);
+  assert.ok(!calls.some(x => x.afterLimit && x.endpoint.includes('ovh.net')));
+  assert.ok(!calls.some(x => x.endpoint.includes('kilo.ai')));
+  const {models:catalog} = await (await h.request('/api/models')).json();
+  assert.ok(catalog.filter(x=>x.id.startsWith('ovh/')).every(x=>x.retryAt>Date.now()));
+  assert.ok(!catalog.find(x=>x.id==='horde/apertus-8b').retryAt);
+});
+
+test('Qwen 3.8 usa formato user-only compatibile con il probe reale', async t => {
+  const h = harness();
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    const payload=JSON.parse(opts.body);
+    assert.equal(payload.messages.length,1);
+    assert.equal(payload.messages[0].role,'user');
+    assert.match(payload.messages[0].content,/Istruzione/);
+    return Response.json({choices:[{message:{content:'Risposta simulata'}}]});
+  });
+  const r=await h.completion('ovh/qwen3-8-27b','Istruzione','Domanda',new AbortController().signal);
+  assert.equal(r.text,'Risposta simulata');
 });
 
 if (process.env.COUNCIL_TEST_LIVE === '1') {
@@ -126,7 +177,7 @@ if (process.env.COUNCIL_TEST_LIVE === '1') {
 
   test('IA anonime reali: recuperi OVH e accessi sperimentali', { timeout: 50000 }, async () => {
     const h = harness();
-    const candidates = ['ovh/olala-mini', 'ovh/gpt-oss-20b', 'pollinations/classic', 'huggingface/llama2-13b'];
+    const candidates = ['ovh/qwen3-8-27b', 'horde/apertus-8b'];
     const results = await Promise.all(candidates.map(async model => [model, await h.completion(
       model, 'Rispondi brevemente in italiano.', 'Dai due consigli per ridurre la condensa in una roulotte.',
       new AbortController().signal,
