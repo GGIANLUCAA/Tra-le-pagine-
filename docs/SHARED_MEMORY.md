@@ -103,3 +103,7 @@ Leggere [FACEBOOK_PHOTOS_NATIVE_MASONRY_HANDOFF_20261211.md](FACEBOOK_PHOTOS_NAT
 
 ## E0 Foto — aggiornamento lettura GPT, 11/12/2026
 [Checkpoint E0](FACEBOOK_PHOTOS_E0_READBACK_20261211.md): scansione paginata Zernio live completata; presenti image e carousel esistenti, quindi evitare nuovi post per semplice confronto. Metadati tile/album non esposti e scheda Foto non accessibile dal web di ricerca. Muse: usare accesso già autorizzato in sola lettura o screenshot privati; E1 e spanning HOLD, nessuna nuova scrittura social. Ricezione Muse non ancora verificata.
+
+
+## E0b Foto — benchmark e correzione Graph, 11/12/2026
+[Geometria/API E0b](FACEBOOK_PHOTOS_E0_GEOMETRY_API_20261211.md): confronto dei quattro screenshot del benchmark, span modulari 1/2/3 colonne, non puzzle; fonte tecnica storica originale. Correzione lettura Photo: position deprecato restituisce 0, album non nella tabella campi letta, page_story_id utile ma opzionale, correlare via albums/photos e attachments. Muse: solo GET autorizzati e confronto visuale; nessuna scrittura social. E1 HOLD, ACK ancora da verificare.
