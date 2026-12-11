@@ -170,6 +170,32 @@ function addArchive(data, append) {
   show('more', Boolean(state.next));
 }
 
+
+function evidenceLines(evidence) {
+  if (!evidence) return [];
+  const lines=[];
+  const a=evidence.arithmetic;
+  if(a)lines.push(a.status==='verified_expression_only'?'Calcolo: '+a.expression+' = '+a.result:'Calcolo non verificato: '+a.reason);
+  const s=evidence.statistics;
+  if(s) {
+    if(s.status==='verified_explicit_input_only'){
+      const r=s.result;
+      lines.push('Statistica — quantità: '+r.count+'; somma: '+r.sum+'; media: '+r.mean+'; mediana: '+r.median+'; minimo: '+r.min+'; massimo: '+r.max+'; intervallo: '+r.range+'; moda: '+(r.modes.join(', ')||'nessun valore ripetuto'));
+    } else lines.push('Statistica non verificata: '+s.reason);
+  }
+  const l=evidence.logic;
+  if(l) {
+    if(l.status==='verified_explicit_input_only'){
+      const r=l.result;
+      const labels={entailed:'dimostrata',contradicted:'contraddetta',undetermined:'indeterminata',inconsistent:'premesse incoerenti'};
+      lines.push('Logica — '+labels[r.verdict]+'; '+r.satisfying+'/'+r.valuations+' assegnazioni compatibili con le premesse; conclusione vera: '+r.trueCount+', falsa: '+r.falseCount);
+      if(r.falseExample)lines.push('Controesempio: '+Object.entries(r.falseExample).map(([k,v])=>k+'='+ (v?'vero':'falso')).join(', '));
+    }else lines.push('Logica non verificata: '+l.reason);
+  }
+  if(lines.length)lines.push('Controlli sui soli dati o formule espliciti, non certificazione della risposta AI.');
+  return lines;
+}
+
 function render(value) {
   if (JSON.stringify(value) === JSON.stringify(state.discussion)) return;
   state.discussion = value;
@@ -197,6 +223,12 @@ function render(value) {
     if (round !== latest) heading.append(create('p', states[round.status], 'muted'));
     panel.append(heading);
     if (round.note) panel.append(create('p', round.note, 'round-note'));
+    const evidence = evidenceLines(round.evidence);
+    if(evidence.length){
+      const panelEvidence=create('section',null,'panel');
+      panelEvidence.append(create('h3','Controlli indipendenti'),...evidence.map(line=>create('p',line,'answer')));
+      panel.append(panelEvidence);
+    }
     if (round.summary) {
       const summary = create('section', null, 'synthesis');
       summary.append(create('h3', 'Sintesi collettiva'), create('p', round.summary, 'answer'));
@@ -264,6 +296,7 @@ function markdown() {
   return ['# Universal AI Council', d.prompt, ...d.rounds.flatMap(round => [
     '## ' + stages[round.action] + ' · ' + states[round.status],
     round.note ? 'Intervento: ' + round.note : '',
+    ...evidenceLines(round.evidence).map(line=>'Verifica: '+line),
     round.summary ? '### Sintesi collettiva\n\n' + round.summary : '',
     round.error || '',
     ...round.models.map(model => '### ' + model + '\n\n' + (round.replies[model]?.text || round.replies[model]?.error || 'Senza risposta')),
