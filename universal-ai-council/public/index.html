@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#122d29">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+  <title>Universal AI Council</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><img src="/icon-192.png" width="36" height="36" alt=""><h1>Universal AI Council</h1></div>
+      <details id="account-menu" class="account-menu" hidden>
+        <summary>Menu</summary>
+        <div class="menu-items">
+          <button id="install" class="quiet" type="button" hidden>Installa app</button>
+          <button id="logout" class="quiet" type="button">Esci</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main>
+    <p id="status" role="status">Apertura del Council…</p>
+    <form id="login" class="panel login-panel" hidden>
+      <h2>Accedi al Council</h2>
+      <label for="key">Chiave del Council</label>
+      <input id="key" type="password" maxlength="512" required autocomplete="current-password">
+      <label class="remember-login"><input id="remember" type="checkbox"> Resta connesso su questo dispositivo</label>
+      <button id="enter" class="primary">Entra</button>
+    </form>
+    <div id="workspace" hidden>
+      <p id="install-help" class="panel" hidden>In Chrome apri il menu ⋮, scegli “Aggiungi alla schermata Home” e poi “Installa”, se disponibile.</p>
+      <section id="archive" class="screen" hidden>
+        <h2>Storico</h2>
+        <ul id="items"></ul>
+        <button id="more" class="quiet" type="button" hidden>Carica altre discussioni</button>
+      </section>
+      <div id="start-screen" class="screen">
+        <h2>Chiedi al Council</h2>
+        <form id="start" class="panel composer">
+          <label for="prompt">La tua domanda</label>
+          <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Che cosa vuoi confrontare o approfondire?"></textarea>
+          <details class="panel">
+            <summary>Verifiche indipendenti (facoltative)</summary>
+            <p class="muted">Aggiungi alla domanda una riga di questo tipo, sostituendo i dati con i tuoi:</p>
+            <p><code>Calcolo verificabile: 6800-(4800+350+250)</code></p>
+            <p><code>Statistica verificabile: 18;2;11;7;9</code></p>
+            <p><code>Logica verificabile: A -&gt; B; A; ? B</code></p>
+            <p><code>Fonte DOI verificabile: 10.1038/171737a0</code></p>
+            <p><code>Fonte biomedica verificabile: 10.1038/171737a0</code></p>
+            <p><code>Fonte PMID verificabile: 13054692</code></p>
+            <p class="muted">PubMed è un'alternativa per i record con identificativo PMID. Le segnalazioni di ritrattazione sono limitate ai metadati ricevuti.</p>
+            <p class="muted">Usa entrambe le righe per confrontare Crossref ed Europe PMC. Un articolo senza segnalazioni nei metadati non è necessariamente privo di ritrattazioni.</p>
+            <p class="muted">Per un DOI pubblico, Crossref controlla solo i metadati bibliografici, non il testo completo né le conclusioni.</p>
+            <p class="muted">I controlli non consumano richieste AI. Verificano soltanto i dati, le formule o i metadati indicati, non l'intera risposta. Per i decimali usa punto o virgola, senza separatori delle migliaia.</p>
+          </details>
+          <button id="start-button" class="primary" disabled>Avvia confronto <span class="launch-icon" aria-hidden="true"></span></button>
+          <p id="setup-help" role="status" hidden></p>
+          <details id="model-settings">
+            <summary><span id="model-count">Caricamento dei modelli gratuiti…</span></summary>
+            <div class="buttons model-tools">
+              <button id="select-all" type="button" class="quiet">Seleziona tutti</button>
+              <button id="select-defaults" type="button" class="quiet">Selezione consigliata</button>
+            </div>
+            <fieldset><legend>Scegli almeno due modelli</legend><div id="models"></div></fieldset>
+            <button id="reload" type="button" class="quiet">Aggiorna modelli</button>
+            <p id="quota" class="muted"></p><p class="muted">I servizi pubblici ricevono le domande. Usa contenuti non riservati.</p>
+          </details>
+        </form>
+      </div>
+      <section id="discussion" class="screen" hidden>
+        <div class="question-bubble"><span class="question-label">Tu</span><h2 id="question" tabindex="-1"></h2></div>
+        <div class="run-status">
+          <p id="progress" role="status"></p>
+          <progress id="progress-bar" aria-label="Risposte ricevute" max="1" value="0" hidden></progress>
+        </div>
+        <div id="rounds"></div>
+        <div id="discussion-toolbar" class="discussion-toolbar">
+          <div class="quick-actions">
+            <button type="button" id="continue" class="primary">Continua</button>
+            <button type="button" id="stop" class="warning" hidden>Interrompi</button>
+            <details id="action-menu" class="action-menu">
+              <summary>Azioni</summary>
+              <div class="action-sheet panel">
+                <label for="note">Il tuo intervento</label>
+                <textarea id="note" rows="2" maxlength="1600" placeholder="Indica un punto da approfondire o correggere"></textarea>
+                <div class="buttons" id="actions">
+                  <button type="button" data-action="deep">Approfondisci</button>
+                  <button type="button" data-action="correct">Correggi</button>
+                  <button type="button" data-action="repeat" class="quiet">Ripeti</button>
+                </div>
+                <div class="buttons outputs">
+                  <button id="share" type="button" class="quiet">Condividi</button>
+                  <button id="export" type="button" class="quiet">Scarica Markdown</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+      <nav class="tabs" aria-label="Area di lavoro">
+        <div class="tabs-inner">
+          <button id="new" type="button" aria-current="page"><span class="tab-icon tab-add" aria-hidden="true"></span>Nuova</button>
+          <button id="resume" type="button" disabled><span class="tab-icon tab-chat" aria-hidden="true"></span>Ultima</button>
+          <button id="history" type="button"><span class="tab-icon tab-list" aria-hidden="true"></span>Storico</button>
+        </div>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>
