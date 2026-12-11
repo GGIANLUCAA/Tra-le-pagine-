@@ -24,8 +24,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          command -v ffmpeg
-          command -v ffprobe
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+          ffmpeg -version | sed -n '1p'
+          ffprobe -version | sed -n '1p'
+          echo PRECHECK_OK
           python - <<'PY'
           import os, sys, json, hashlib, subprocess, tempfile
           from pathlib import Path
@@ -50,10 +55,10 @@ jobs:
           ending=title(1440,'The Last Day of Pompeii',64,b)+','+title(1525,'Karl Bryullov - 1833',42,b)
           # Maintain original timing so a later verified voice can be reused.
           # 20 fps, frame-aligned; whole-painting reveal at the ASR request.
-          filt="[0:v]split=5[o][body][detail][whole][end];"
+          filt="[0:v]split=4[o][body][detail][end];"
           filt+="[o]trim=end_frame=1,setpts=PTS-STARTPTS,zoompan=z='1+0.035*on/84':x='iw/2-iw/zoom/2':y='ih*0.58-ih/zoom*0.58':d=85:s=1080x1920:fps=20,"+opening+",setsar=1,format=yuv420p[o1];"
           filt+="[body]trim=start=4.25:end=87.1,setpts=PTS-STARTPTS,fps=20,setsar=1,format=yuv420p[b1];"
-          filt+="[whole]trim=start=99:end=99.1,setpts=PTS-STARTPTS,trim=end_frame=1,tpad=stop_mode=clone:stop_duration=3.2,fps=20,trim=end_frame=64,setpts=PTS-STARTPTS,setsar=1,format=yuv420p[w1];"
+          filt+="[1:v]trim=end_frame=64,setpts=PTS-STARTPTS,fps=20,setsar=1,format=yuv420p[w1];"
           filt+="[detail]trim=start=90.3:end=96.4,setpts=PTS-STARTPTS,fps=20,setsar=1,format=yuv420p[d1];"
           filt+="[end]trim=start=96.4:end=106,setpts=PTS-STARTPTS,fps=20,"+ending+",setsar=1,format=yuv420p[e1];"
           filt+="[o1][b1][w1][d1][e1]concat=n=5:v=1:a=0[v]"
@@ -62,10 +67,15 @@ jobs:
               if p.returncode:
                   print('LOCAL_PROCESS_FAILED',p.stderr.decode(errors='replace')[-2500:]);raise SystemExit(1)
               return p.stdout
-          run(['ffmpeg','-hide_banner','-nostdin','-v','error','-i',str(src),'-filter_complex_threads','1','-filter_complex',filt,'-map','[v]','-an','-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-movflags','+faststart',str(out)],480)
+          still=root/'whole.png'
+          run(['ffmpeg','-hide_banner','-nostdin','-v','error','-ss','99','-i',str(src),'-frames:v','1','-threads','1',str(still)],60)
+          require(still.is_file(),'WHOLE_FRAME_MISSING')
+          print('SOURCE_AND_STILL_OK',flush=True)
+          run(['ffmpeg','-hide_banner','-nostdin','-v','error','-i',str(src),'-loop','1','-framerate','20','-t','3.2','-i',str(still),'-filter_complex_threads','1','-filter_complex',filt,'-map','[v]','-an','-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-movflags','+faststart',str(out)],480)
+          print('RENDER_OK',flush=True)
           probe=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(out)],30))
           vs=probe['streams'];duration=float(probe['format']['duration'])
-          require(len(vs)==1 and vs[0]['codec_type']=='video' and vs[0]['width']==1080 and vs[0]['height']==1920 and abs(duration-106)<0.16,'OUTPUT_FORMAT')
+          require(len(vs)==1 and vs[0]['codec_type']=='video' and vs[0]['width']==1080 and vs[0]['height']==1920 and abs(duration-106)<0.06 and int(vs[0]['nb_frames'])==2120,'OUTPUT_FORMAT')
           run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(out),'-f','null','-'],120)
           data=out.read_bytes();digest=sha(data);require(len(data)<90*1024*1024,'OUTPUT_TOO_LARGE')
           prefix='artvision/audit-review/pompei/visual-v1/'+digest+'/'
