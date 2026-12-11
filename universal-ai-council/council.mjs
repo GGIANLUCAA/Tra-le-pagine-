@@ -6,6 +6,7 @@ export const failure = (error, status) => json({ error }, status);
 // or inference of operands from prose. Limits prevent computationally expensive inputs.
 export function exactArithmetic(source) {
   if (typeof source !== 'string' || source.length > 160) throw new Error('Espressione troppo lunga o non valida.');
+  if (/[\d.,][ \t]+[\d.,]/.test(source)) throw new Error('Non usare separatori delle migliaia.');
   const s = source.replace(/[ \t]/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.');
   if (!s || !/^[0-9.+*/()-]+$/.test(s)) throw new Error('Usa solo numeri, parentesi e + - * /.');
   let i = 0, tokens = 0;
