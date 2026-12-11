@@ -1,7 +1,7 @@
-name: Council dual source verification QA
+name: Council release candidate QA
 on:
   push:
-    branches: ['council/dual-source-20261211']
+    branches: ['council/release-candidate-20261211']
     paths: ['universal-ai-council/**', '.github/workflows/council-blind-review-qa.yml']
   workflow_dispatch:
     inputs:
@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: '24'
       - run: node build.mjs
-      - run: node --test council.test.mjs
+      - run: node --check public/app.mjs && node --check deploy.mjs && node --check check-cloudflare-plan.mjs && node --test council.test.mjs
       - name: One real public Crossref metadata lookup (no AI)
         if: github.event_name == 'workflow_dispatch' && inputs.live
         run: node --test --test-name-pattern 'Crossref pubblico' council.test.mjs
