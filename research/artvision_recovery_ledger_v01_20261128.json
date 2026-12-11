@@ -3902,5 +3902,86 @@
     "new_render": false,
     "paid_calls": 0,
     "main_modified": false
+  },
+  "boecklin_v100_exact_recovery_and_performance_handoff_20261211": {
+    "status": "EXACT_APPROVED_V100_RECOVERED_AND_LOCALLY_VERIFIED_RELEASE_HOLD",
+    "date": "2026-12-11",
+    "source_refs": [
+      "queue/visionevideo-exact-two-owner-approved-20261207.json",
+      "queue/artvision-photo-extraction-batch-34-20261211.json",
+      "docs/productions/2026-10-31-artvision-bocklin-v101-two-cinema-real-mp4-readback.md",
+      "research/visionevideo-owner-five-editorial-review-20261206.md"
+    ],
+    "canonical_blobs": {
+      "agents": "ee64f7af016b430e3ba568e839859e984da117f4",
+      "start": "607ab4a088ea17383bcd82aa4aefcde3700bfbc5",
+      "rules": "79412ef6d00bdec474794359eb0f679c26c3367e",
+      "editorial": "9714a558511151479949eb656b11136b781b5336",
+      "audio": "6a7bc69f46c7bf09e608bad2bcde9964040fdf9a",
+      "v2": "adbf4031c900b10e4e76bfa8267b094541119954",
+      "adaptive": "b63bedad466fa88bff8ca279c32a99b71bce747c",
+      "guard": "308089c7af308e85a86c7ff8a0f3a5a39864784d",
+      "state": "RULE_SOURCE_REVIEW_REQUIRED; diagnostic evidence collection only; no repin or complete semantic clearance"
+    },
+    "master": {
+      "filename": "Boecklin_1883_cinema_standard_V100_REVIEW.mp4",
+      "sha256": "b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26",
+      "bytes": 5169480,
+      "duration_s": 44,
+      "width": 720,
+      "height": 1280,
+      "fps": 20,
+      "codec": "H264/AAC mono",
+      "zip_crc": "PASS",
+      "full_decode": "PASS_LOCAL",
+      "audio_stream_adts_sha256": "2d0d358d7124937065ff27421ef5fec544520b6a772b893c796fe84b871c0d6e",
+      "audio_provenance": "Original synthesis per embedded QA dossier; exact AAC fingerprint computed locally, not independently matched to an approved isolated music asset",
+      "historical_owner_listening": "Documented exact export approval and listening in queue reference; no request to repeat",
+      "storage_reconciliation": "Current Dec11 batch34 records exact same SHA and size in archived object; private original ZIP payload verified locally. No new upload."
+    },
+    "visual": {
+      "sample_times_s": [
+        0,
+        1,
+        3,
+        5,
+        7,
+        12,
+        20,
+        28,
+        32,
+        37,
+        39,
+        41,
+        43,
+        43.9
+      ],
+      "observations": [
+        "0–3s: immediately visible white figure and boat against dark rocks; no opening title card in sampled images.",
+        "5–7s and 39–43.9s: whole horizontal painting about 30% of vertical frame height with blurred matte; preserve approved composition rather than remake.",
+        "12–37s: distinct rock, cypress and boat details, with boat reprise at 28–32s; no black frame at last sampled point."
+      ],
+      "continuous_motion": "NON VALUTATO",
+      "new_full_listening": "NON VALUTATO",
+      "cover": "Current exact social cover not recovered; historical evaluation only"
+    },
+    "release": {
+      "prior_scan": "46711844610 NO_MATCH historical; not newly run",
+      "rights": "HOLD; dossier identifies original synthesis, PD painting and licensed frame source; final scope and source reconciliation not newly completed",
+      "current_native_calendar": "NON VALUTATO",
+      "photo_reel_lock": "NON VALUTATO",
+      "decision": "Preserve exact approved file, no duplicate render. Private original package exists; Muse access to same bytes not independently demonstrated. Current release HOLD, old slot expired."
+    },
+    "performance_handoff_documentary": {
+      "source": "communication/messages/claude-performance-masters-20261211-01.json; shared revision 29",
+      "ophelia": "Historical clean mix exact hash in Dec8 checkpoint; no new AV or transfer confirmation.",
+      "fuseli": "Dec11 binary audit confirms 86s original V3 SHA 191827b8… distinct from clean mix and 70s V22; do not substitute.",
+      "flaming_june": "Dec11 batch34 SHA 0eab5b04… matches Oct23 legacy Cinema V24 production audit (54s); incomplete legacy package, not an approved performance master. Local direct fetch failed DNS; no bytes recovered in current cycle.",
+      "status": "No publication approved; no mailbox or main mutation by this audit."
+    },
+    "new_render": false,
+    "paid_calls": 0,
+    "main_modified": false,
+    "published": false
   }
 }
