@@ -1,0 +1,72 @@
+name: Council independent candidate probe
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-independent-candidates.yml']
+permissions:
+  contents: read
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm independent provider and strong coding candidates
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,concurrent.futures,time,secrets
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          def request(base,path,body=None,header=None):
+              headers={'Content-Type':'application/json','User-Agent':'CouncilSyntheticProbe/1.0'}
+              headers.update(header or {})
+              req=urllib.request.Request(base+path,data=json.dumps(body).encode() if body is not None else None,headers=headers)
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=45) as r: return json.loads(r.read(2_000_000))
+          def probe(base,provider,model,header=None):
+              start=time.monotonic(); token='C-'+secrets.token_hex(4)
+              prompt=f'''Rispondi SOLTANTO con un oggetto JSON con queste 7 chiavi (nessun markdown): nonce, calcolo, logica, codice, dati, traduzione, sintesi. nonce deve essere {token}.
+          calcolo: prezzo 250 euro, sconto 20%, poi aumento 10% sul prezzo scontato. Scrivi il numero finale.
+          logica: tutti i D sono E, nessun E e F, x e un D. x puo essere F? Scrivi "no" oppure "si".
+          codice: quale valore restituisce Python sum(i*i for i in range(5) if i%2==0)? Scrivi un numero.
+          dati: trova la mediana dei valori 9, 2, 4, 17, 7. Scrivi un numero.
+          traduzione: traduci in italiano "The delivery was postponed, not cancelled."
+          sintesi: riassumi in una frase italiana questo testo: "Il treno delle 9 e stato cancellato. I passeggeri possono prendere quello delle 10 senza sovrapprezzo. Il rimborso e disponibile solo per chi rinuncia al viaggio." Non inventare altre informazioni.'''
+              r={'provider':provider,'model':model}
+              try:
+                  d=request(base,'/chat/completions',{'model':model,'messages':[{'role':'user','content':prompt}],'max_tokens':1800,'stream':False},header)
+                  c=d['choices'][0]; s=(c.get('message',{}).get('content') or '').strip()
+                  r.update(returned=d.get('model'),sample=s[:1800],finish=c.get('finish_reason'),status='answered' if s else 'empty')
+                  try: obj=json.loads(s); strict=True
+                  except Exception:
+                      strict=False
+                      try: obj=json.loads(s[s.index('{'):s.rindex('}')+1])
+                      except Exception: obj={}
+                  checks=[obj.get('nonce')==token,str(obj.get('calcolo')) in ['220','220.0'],str(obj.get('logica')).lower()=='no',str(obj.get('codice'))=='20',str(obj.get('dati'))=='7',strict]
+                  r['score']=sum(checks)
+              except urllib.error.HTTPError as e: r['status']='http_'+str(e.code)
+              except Exception as e: r.update(status='error',detail=str(e)[:160])
+              r['ms']=round((time.monotonic()-start)*1000);print('CANDIDATE '+json.dumps(r,ensure_ascii=False),flush=True)
+          def kilo():
+              base='https://ai-gateway.kilo.ai/api/v1'
+              try:
+                  rows=request(base,'/models').get('data',[])
+                  free={m['id'] for m in rows if m.get('isFree') is True and str(m.get('pricing',{}).get('prompt'))=='0' and str(m.get('pricing',{}).get('completion'))=='0'}
+                  for model in ['recursive/flint-v1.1:free','google/gemma-4-31b-it:free']:
+                      if model in free: probe(base,'kilo',model)
+                      else: print('NOT_LISTED '+model,flush=True)
+              except Exception as e: print('CATALOG_ERROR kilo '+str(e),flush=True)
+          def unclose():
+              base='https://qwen.ai.unturf.com/v1'
+              header={'Authorization':'Bearer choose-any-value'}
+              # Public placeholder explicitly documented in provider Python examples.
+              try:
+                  rows=request(base,'/models',header=header).get('data',[])
+                  ids=[m['id'] for m in rows]
+                  print('UNCLOSE_CATALOG '+json.dumps(ids),flush=True)
+                  candidates=[m for m in ids if 'qwen' in m.lower() and '27b' in m.lower()]
+                  if candidates: probe(base,'unclose',candidates[0],header)
+              except urllib.error.HTTPError as e: print('UNCLOSE_HTTP '+str(e.code),flush=True)
+              except Exception as e: print('UNCLOSE_ERROR '+str(e),flush=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              fs=[pool.submit(kilo),pool.submit(unclose)]
+              for f in fs:f.result()
+          PY
