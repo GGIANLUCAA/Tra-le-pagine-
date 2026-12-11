@@ -974,3 +974,30 @@ test('Lightning restored under stable historical ID, only when OpenRouter config
   assert.equal((await(await harness().request('/api/models')).json()).models.some(x=>x.id===model),false);
   assert.equal((await h.completion(model,'Test','Test',new AbortController().signal)).reportedModel,id);
 });
+
+test('control center: private, historical and measured success separated, logs redact contents, quotas and pause persist',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  assert.equal((await h.request('/api/control-center',undefined,{headers:{}})).status,401);
+  const model='ovh/deepseek-v4-flash',sig=new AbortController().signal;
+  let call=0;
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    if(String(u).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:7}}});
+    call++;
+    return call===1?Response.json({choices:[{message:{content:'PRIVATE RESPONSE'}}]}):new Response('PRIVATE UPSTREAM BODY',{status:429,headers:{'Retry-After':'120'}});
+  });
+  await h.completion(model,'PRIVATE SYSTEM','PRIVATE QUESTION',sig);
+  await h.completion(model,'PRIVATE SYSTEM','PRIVATE QUESTION',sig);
+  h.restart();
+  const data=await(await h.request('/api/control-center?live=1')).json();
+  assert.equal(data.remoteOpenRouter.remaining,7);
+  const m=data.models.find(x=>x.id===model);
+  assert.equal(m.successes,1);assert.equal(m.failures,1);assert.equal(m.everWorked,true);assert.equal(m.selectable,false);
+  assert.equal(data.quotas.global.used,2);
+  assert.equal(data.models.find(x=>x.id==='openrouter/nemotron-ultra').verifiedRun,48839197990);
+  assert.equal(data.models.find(x=>x.id==='horde/llama-3b').selectable,false);
+  assert.equal(data.events.length,2);assert.equal(data.events[0].category,'HTTP 429');
+  assert.doesNotMatch(JSON.stringify(data),/PRIVATE|synthetic-key/);
+  h.db.prepare('INSERT INTO openrouter_quota VALUES (?,?)').run(new Date().toISOString().slice(0,10),45);
+  const models=(await(await h.request('/api/models')).json()).models;
+  assert.equal(models.find(x=>x.id==='openrouter/nemotron-ultra').selectable,false);
+});
