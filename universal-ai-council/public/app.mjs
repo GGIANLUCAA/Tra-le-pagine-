@@ -117,13 +117,15 @@ function buttons() {
   byId('model-count').textContent = count
     ? count + (count === 1 ? ' modello gratuito' : ' modelli gratuiti') + ' · Modifica'
     : state.busy && !state.modelsLoaded ? 'Caricamento dei modelli gratuiti…' : 'Modelli gratuiti · Apri';
-  const exceedsQuota = state.settings && state.settings.used + count + 1 > state.settings.limit;
-  byId('start-button').disabled = state.busy || !state.settings || count < 2 || exceedsQuota;
+  const remaining = state.settings ? Math.max(0, state.settings.limit - state.settings.used) : 0;
+  byId('start-button').disabled = state.busy || count < 2 || remaining < 3;
   byId('select-all').disabled = byId('select-defaults').disabled = state.busy || !state.modelsLoaded;
   const setup = byId('setup-help');
-  const message = count >= 2 && exceedsQuota
-    ? 'Quota insufficiente per questo confronto. Riduci i modelli o riprova dopo il ripristino.'
-    : '';
+  let message = '';
+  if (state.settings && count >= 2) {
+    if (remaining < 3) message = 'Servono almeno 3 chiamate disponibili. La quota riparte a mezzanotte UTC.';
+    else if (count + 1 > remaining) message = 'Con la quota di oggi posso interrogare fino a ' + (remaining - 1) + ' dei modelli scelti e tenere una chiamata per la sintesi.';
+  }
   setup.textContent = message;
   setup.hidden = !message;
   const active = activeRound();
@@ -316,7 +318,7 @@ byId('login').addEventListener('submit', event => {
   event.preventDefault();
   submit(async () => {
     const input = byId('key');
-    try { await api('login', { key: input.value }); }
+    try { await api('login', { key: input.value, remember: byId('remember').checked }); }
     finally { input.value = ''; }
     await unlock();
   });

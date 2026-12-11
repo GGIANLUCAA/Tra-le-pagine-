@@ -43,7 +43,11 @@ test('accesso, sessione, isolamento, PWA e origine', async () => {
   assert.equal((await request('/api/login', { key: 'wrong' })).status, 401);
   const auth = await request('/api/login', { key });
   const cookie = auth.headers.get('Set-Cookie');
+  assert.match(cookie, /Max-Age=28800/);
   assert.match(cookie, /HttpOnly; SameSite=Strict/);
+  const remembered = await request('/api/login', { key, remember: true });
+  assert.match(remembered.headers.get('Set-Cookie'), /Max-Age=2592000; Path=\/; Secure; HttpOnly/);
+  assert.match((await request('/api/logout', {})).headers.get('Set-Cookie'), /Max-Age=0/);
   const status = await request('/api/status', undefined, { headers: { Cookie: cookie.split(';')[0] } });
   assert.equal((await status.json()).signedIn, true);
   assert.equal((await request('/')).status, 200);
@@ -79,6 +83,11 @@ test('la quota locale blocca l’avvio prima di interrogare il fornitore', async
   const h = harness();
   h.db.prepare('INSERT INTO quota VALUES (?, ?)').run(new Date().toISOString().slice(0, 10), 44);
   assert.equal((await h.request('/api/discussions', { prompt: 'Dati sintetici', models })).status, 429);
+  h.db.prepare('UPDATE quota SET used=42').run();
+  const catalog = await (await h.request('/api/models')).json();
+  const selected = catalog.models.map(model => model.id);
+  const limited = await h.request('/api/discussions', { prompt: 'Dati sintetici', models: selected });
+  assert.equal(limited.status, 202);
 });
 
 if (process.env.COUNCIL_TEST_LIVE === '1') {

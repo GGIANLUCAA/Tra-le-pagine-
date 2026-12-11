@@ -3,6 +3,7 @@ export const json = (body, status = 200, extra = {}) => Response.json(body, { st
 export const failure = (error, status) => json({ error }, status);
 const concurrentModels = 5;
 const dailyCalls = 45;
+const minimumRoundCalls = 3;
 const maxRounds = 12;
 const ovh = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
 const horde = 'https://oai.aihorde.net/v1/chat/completions';
@@ -18,7 +19,7 @@ const modelsById = new Map([
   ['ovh/llama-70b', { name: 'Llama 3.3 70B · OVHcloud', model: 'Meta-Llama-3_3-70B-Instruct', endpoint: ovh }],
   ['horde/llama-3b', { name: 'Llama 3.2 3B · AI Horde', model: 'koboldcpp/Llama-3.2-3B-Instruct', endpoint: horde }],
   ['horde/qwen-1-5b', { name: 'Qwen 2.5 1.5B · AI Horde', model: 'koboldcpp/Qwen2.5-1.5B-Instruct', endpoint: horde }],
-  ['kilo/muse-ember', { name: 'Muse Ember · Kilo', model: 'meta/muse-ember-1.1:free', endpoint: kilo }],
+  ['kilo/muse-ember', { name: 'Muse Ember · Kilo', model: 'meta/muse-ember-1.1:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
   ['horde/qwen4-35b', { name: 'Qwen 4 35B · AI Horde', model: 'Qwen/Qwen4-35B-A3B', endpoint: horde }],
   ['horde/qwen-38-flash', { name: 'Qwen 3.8 Flash Next · AI Horde', model: 'Qwen/Qwen3.8-Flash-Next', endpoint: horde }],
   ['horde/gemma-4-e4b', { name: 'Gemma 4 E4B · AI Horde', model: 'koboldcpp/gemma-4-E4B-it', endpoint: horde }],
@@ -107,9 +108,10 @@ export function makeWorker(assets) {
           if (typeof input.key !== 'string' || input.key.length > 512 || !await secureEqual(input.key, env.COUNCIL_KEY)) {
             return failure('Chiave di accesso non valida.', 401);
           }
-          const expires = String(Date.now() + 8 * 3600000);
+          const maxAge = input.remember === true ? 30 * 24 * 3600 : 8 * 3600;
+          const expires = String(Date.now() + maxAge * 1000);
           return json({}, 200, { 'Set-Cookie': '__Host-council=' + expires + '.' + await signature(env.COUNCIL_KEY, expires) +
-            '; Max-Age=28800; Path=/; Secure; HttpOnly; SameSite=Strict' });
+            '; Max-Age=' + maxAge + '; Path=/; Secure; HttpOnly; SameSite=Strict' });
         }
         if (!await signedIn(request, env)) return failure('Accedi al Council.', 401);
 
@@ -315,7 +317,7 @@ export class Council {
     const created = Date.now();
     const roundID = crypto.randomUUID();
     const writes = this.storage.transactionSync(() => {
-      if ((this.first('SELECT used FROM quota WHERE day=?', UTCday())?.used || 0) + models.length + 1 > dailyCalls) return 429;
+      if ((this.first('SELECT used FROM quota WHERE day=?', UTCday())?.used || 0) + minimumRoundCalls > dailyCalls) return 429;
       if (id === target && this.first('SELECT count(*) AS total FROM rounds WHERE discussion=?', id).total >= maxRounds) return 409;
       if (active) this.sql.exec("UPDATE rounds SET status='stopped' WHERE id=?", active.id);
       if (target !== id) this.sql.exec('INSERT INTO discussions VALUES (?,?,?,?)', target, prompt, created, created);
@@ -323,7 +325,7 @@ export class Council {
       this.sql.exec('UPDATE discussions SET updated=? WHERE id=?', created, target);
       return 202;
     });
-    if (writes === 429) return failure('Limite giornaliero del Council raggiunto. Riparte a mezzanotte UTC.', 429);
+    if (writes === 429) return failure('Restano meno di tre chiamate per un nuovo confronto. La quota riparte a mezzanotte UTC.', 429);
     if (writes === 409) return failure('Limite dei turni raggiunto. Usa Ripeti per creare una nuova discussione.', 409);
     if (active) this.controllers.get(active.id)?.abort();
     try {
@@ -365,17 +367,19 @@ export class Council {
     }
   }
 
-  async completion(model, system, prompt, signal) {
+  async completion(model, system, prompt, signal, reserveForSummary = 0) {
     if (signal.aborted) return { error: 'Interrotto.' };
     const retryAt = this.retryAt(model);
     if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt };
     const accepted = this.storage.transactionSync(() => {
       const day = UTCday();
-      if ((this.first('SELECT used FROM quota WHERE day=?', day)?.used || 0) >= dailyCalls) return false;
+      if ((this.first('SELECT used FROM quota WHERE day=?', day)?.used || 0) >= dailyCalls - reserveForSummary) return false;
       this.sql.exec('INSERT INTO quota VALUES (?,1) ON CONFLICT(day) DO UPDATE SET used=used+1', day);
       return true;
     });
-    if (!accepted) return { error: 'Limite giornaliero raggiunto.' };
+    if (!accepted) return {
+      error: reserveForSummary ? 'Non interrogato: quota restante riservata alla sintesi.' : 'Limite giornaliero raggiunto.',
+    };
 
     try {
       const route = modelsById.get(model);
@@ -385,7 +389,7 @@ export class Council {
       const data = isDemo
         ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
         : {
-          model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : route.params ? 2000 : 1100, stream: false,
+          model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : route.params ? 2200 : 1100, stream: false,
           messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
           ...route.params,
         };
@@ -444,7 +448,7 @@ export class Council {
     const receive = async (model, index, backup = false) => {
       const system = base + instructions[round.action] + ' ' + perspectives[index % perspectives.length] +
         ' Inizia con una risposta concreta e concisa. Se la prospettiva non è adatta, rispondi direttamente senza forzare divergenze.';
-      const result = await this.completion(model, system, input, signal);
+      const result = await this.completion(model, system, input, signal, 1);
       if (!this.running(round.id)) return;
       replies[model] = backup ? { ...result, backup: true } : result;
       this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'", JSON.stringify(replies), round.id);
