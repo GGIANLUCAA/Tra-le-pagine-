@@ -1023,3 +1023,29 @@ test('control center: blocked requests are not inference failures and survive re
   assert.equal(flint.failures,0);assert.equal(flint.blocked,1);
   assert.deepEqual(data.events.map(e=>e.outcome),['blocked','blocked','error']);
 });
+
+
+test('Horde Qwen verified alias: one model, counted attempts, no fallback on provider limit',async t=>{
+  const h=harness(), model='horde/qwen4-35b',alias='koboldcpp/Qwen4-35B-A3B';
+  let sent=[],status=404,reported=alias;
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const requested=JSON.parse(o.body).model;sent.push(requested);
+    if(requested!==alias)return new Response('',{status});
+    return Response.json({model:reported,choices:[{message:{content:'703'},finish_reason:'stop'}]});
+  });
+  const sig=new AbortController().signal;
+  const result=await h.completion(model,'Test','Test',sig);
+  assert.equal(result.text,'703');assert.equal(result.reportedModel,alias);
+  assert.equal(result.routeFallback,true);assert.equal(result.provider,'AI Horde');
+  assert.deepEqual(sent,['Qwen/Qwen4-35B-A3B',alias]);
+  assert.equal(h.db.prepare('SELECT used FROM quota').get().used,2);
+  assert.equal((await(await h.request('/api/models')).json()).models.filter(x=>x.id===model).length,1);
+  reported='different-model';
+  assert.equal((await h.completion(model,'Test','Test',sig)).text,undefined);
+  status=429;sent=[];
+  assert.ok((await h.completion(model,'Test','Test',sig)).error);
+  assert.deepEqual(sent,['Qwen/Qwen4-35B-A3B']);
+  h.restart();sent=[];
+  assert.ok((await h.completion(model,'Test','Test',sig)).error);
+  assert.equal(sent.length,0);
+});
