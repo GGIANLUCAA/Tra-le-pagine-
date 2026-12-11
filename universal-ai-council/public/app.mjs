@@ -192,7 +192,18 @@ function evidenceLines(evidence) {
       if(r.falseExample)lines.push('Controesempio: '+Object.entries(r.falseExample).map(([k,v])=>k+'='+ (v?'vero':'falso')).join(', '));
     }else lines.push('Logica non verificata: '+l.reason);
   }
-  if(lines.length)lines.push('Controlli sui soli dati o formule espliciti, non certificazione della risposta AI.');
+
+  const source=evidence.source;
+  if(source){
+    if(source.status==='metadata_found'){
+      lines.push('Fonte bibliografica — '+source.title+'; DOI: '+source.doi+'; '+(source.year||'anno non disponibile')+'; '+(source.journal||source.publisher||'pubblicazione non indicata'));
+      if(source.authors?.length)lines.push('Autori: '+source.authors.join(', '));
+      lines.push('Crossref: '+source.endpoint+' · consultato il '+source.observedAt+(source.cached?' (cache)':''));
+      lines.push(source.limitation);
+    }else if(source.status==='pending')lines.push('Consultazione Crossref in attesa.');
+    else lines.push('Fonte DOI — '+source.reason+(source.doi?' ('+source.doi+')':''));
+  }
+  if(lines.length)lines.push('Controlli limitati ai dati, formule o metadati espliciti, non certificazione della risposta AI.');
   return lines;
 }
 
