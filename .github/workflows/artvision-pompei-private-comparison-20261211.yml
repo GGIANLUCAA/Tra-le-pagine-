@@ -1,0 +1,99 @@
+name: ArtVision | Pompeii private comparison and narration diagnostic
+on:
+  push:
+    branches: ['diagnostics/pompei-restauro-20261211']
+    paths: ['.github/workflows/artvision-pompei-private-comparison-20261211.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-pompei-private-visual-review
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artvision_private_r2_stage_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Compare exact visual export and original; private voice diagnostic only
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+          python - <<'PY'
+          import sys,os,json,tempfile,subprocess
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from artvision_private_r2_stage_v1 import API,require,sha
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'PRIVATE_BUCKET_REQUIRED')
+          root=Path(tempfile.mkdtemp())
+          h='c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7'
+          v='a9385277d112870c0674679d3599ad3cc18829699c46f0b07af2c6b825f4ce83'
+          voice='16679cd3d2b9b82e5e1106bed6ba453db85f8152cbe4e40ab90a8c5f26ccfb4b'
+          base='artvision/audit-review/pompei/visual-v1/'+v+'/'
+          def fetch(key,name,size,digest):
+              status,data=api.request('objects/'+key,limit=size)
+              require(status==200 and len(data)==size and sha(data)==digest,'INPUT_IDENTITY')
+              p=root/name;p.write_bytes(data);return p
+          def run(args,t=120):
+              p=subprocess.run(args,capture_output=True,timeout=t)
+              if p.returncode:
+                  print('PROCESS_FAILED',p.stderr.decode(errors='replace')[-2500:]);raise SystemExit(1)
+              return p.stdout
+          def ff(*args):return run(['ffmpeg','-nostdin','-hide_banner','-v','error',*map(str,args)])
+          def probe(p):return json.loads(run(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(p)]))
+          src=fetch('facebook-staging/verified/bryullov-last-day-pompeii-critico/'+h+'.mp4','before.mp4',42928639,h)
+          rev=fetch(base+'VISUAL_REVIEW.mp4','after.mp4',18702966,v)
+          flac=fetch('facebook-staging/kits/20261206/owner-five/pompei/'+h+'/voice-diagnostic-v1/d9432bfa9cc93e67b8ba675f03a209fea9f94614742cb82fe3927e8d33515834/VOICE_DIAGNOSTIC.flac','original-voice-diagnostic.flac',4977191,voice)
+          duration=float(probe(flac)['format']['duration'])
+          require(abs(duration-106)<0.2,'VOICE_LENGTH_REVIEW_REQUIRED')
+          print('THREE_EXACT_INPUTS_OK',flush=True)
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          files=[]
+          for group,times in enumerate([[0.5,2,4,25.44],[87.5,89.5,99,105.5]],1):
+              frames=[]
+              for i,t in enumerate(times):
+                  for j,p in enumerate([src,rev]):
+                      f=root/f'frame-{group}-{i}-{j}.png'
+                      label=('BEFORE' if j==0 else 'AFTER')+' '+str(t)+'s'
+                      vf=f"scale=270:480,setsar=1,drawbox=x=0:y=0:w=iw:h=25:color=black@0.8:t=fill,drawtext=fontfile={font}:text='{label}':fontcolor=white:fontsize=14:x=7:y=5"
+                      ff('-ss',t,'-i',p,'-vf',vf,'-frames:v',1,'-threads',1,f)
+                      frames.append(f)
+              sheet=root/f'comparison-{group}.jpg'
+              args=[]
+              for f in frames:args+=['-i',f]
+              filt=''.join(f'[{i}:v]' for i in range(8))+'xstack=inputs=8:layout=0_0|270_0|540_0|810_0|0_480|270_480|540_480|810_480[v]'
+              ff(*args,'-filter_complex_threads',1,'-filter_complex',filt,'-map','[v]','-frames:v',1,'-q:v',2,sheet)
+              files.append(sheet)
+          # Diagnostic only. Do not mix or normalize unverified old soundtrack.
+          out=root/'VOICE_DIAGNOSTIC_REVIEW.mp4'
+          ff('-i',rev,'-i',flac,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','160k','-af','apad,atrim=duration=106','-t',106,'-movflags','+faststart',out)
+          def vh(p):return ff('-i',p,'-map','0:v:0','-c:v','copy','-f','hash','-hash','sha256','-').decode().strip()
+          require(vh(rev)==vh(out),'PICTURE_STREAM_CHANGED')
+          pr=probe(out);require(abs(float(pr['format']['duration'])-106)<0.1 and len(pr['streams'])==2,'DIAGNOSTIC_FORMAT')
+          ff('-xerror','-i',out,'-f','null','-')
+          files.append(out)
+          prefix=base+'comparison-v1/'
+          records={}
+          for p in files:
+              data=p.read_bytes();digest=sha(data);key='objects/'+prefix+digest+'/'+p.name
+              status,old=api.request(key,limit=len(data))
+              if status==200:require(old==data,'EXISTING_MISMATCH')
+              elif status==404:
+                  status,resp=api.request(key,'PUT',data)
+                  require(status==200 and json.loads(resp).get('success') is True,'PUT_UNCONFIRMED')
+              else:require(False,'OBJECT_READ_UNCONFIRMED')
+              status,actual=api.request(key,limit=len(data))
+              require(status==200 and actual==data,'READBACK_MISMATCH')
+              records[p.name]=dict(sha256=digest,bytes=len(data))
+          print('POMPEII_COMPARISON_PROOF',json.dumps(dict(files=records,source_sha256=h,visual_sha256=v,voice_sha256=voice,voice_duration=duration,unchanged_picture_stream=True,full_decode=True,voice_residual_music_clearance=False,voice_rights_verified=False,full_listening=False,release_eligible=False,new_tts_calls=0,meta_writes=0),sort_keys=True))
+          PY
