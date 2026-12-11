@@ -1,0 +1,41 @@
+name: Council Aurora desktop mobile release
+on:
+  push:
+    branches: ['council/aurora-home-20261211']
+    paths: ['universal-ai-council/**','.github/workflows/council-aurora.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: universal-ai-council-cloudflare
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs && node --check public/app.mjs && node --check release-aurora.mjs && node --test council.test.mjs
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: node mobile-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-real-browser-screens
+          path: universal-ai-council/aurora-*.png
+          retention-days: 7
+      - name: Publish verified Aurora homepage
+        if: github.event.head_commit.message == 'Release Aurora responsive Council'
+        env:
+          COUNCIL_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COUNCIL_PLAN_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          COUNCIL_WRITE_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          COUNCIL_LOGIN_KEY: ${{ secrets.COUNCIL_KEY }}
+        run: node release-aurora.mjs
