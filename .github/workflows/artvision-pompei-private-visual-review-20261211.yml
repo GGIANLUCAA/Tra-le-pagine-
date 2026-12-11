@@ -1,0 +1,86 @@
+name: ArtVision | Pompeii private visual review V1
+on:
+  push:
+    branches: ['diagnostics/pompei-restauro-20261211']
+    paths: ['.github/workflows/artvision-pompei-private-visual-review-20261211.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-pompei-private-visual-review
+  cancel-in-progress: false
+jobs:
+  visual-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artvision_private_r2_stage_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Build private silent picture-only proof and verify readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          python - <<'PY'
+          import os, sys, json, hashlib, subprocess, tempfile
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from artvision_private_r2_stage_v1 import API, require, sha
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[], 'PRIVATE_BUCKET_REQUIRED')
+          h='c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7'
+          n=42928639
+          status,raw=api.request('objects/facebook-staging/verified/bryullov-last-day-pompeii-critico/'+h+'.mp4',limit=n)
+          require(status==200 and len(raw)==n and sha(raw)==h,'SOURCE_IDENTITY')
+          root=Path(tempfile.mkdtemp())
+          src=root/'source.mp4';src.write_bytes(raw);del raw
+          out=root/'VISUAL_REVIEW.mp4'
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          require(Path(font).is_file(),'FONT_UNAVAILABLE')
+          def title(y,txt,size,alpha):
+              return f"drawtext=fontfile={font}:text='{txt}':fontsize={size}:fontcolor=0xfff1d8:x=(w-tw)/2:y={y}:shadowcolor=black@0.8:shadowx=2:shadowy=2:alpha='{alpha}'"
+          a="if(lt(t,0.5),t/0.5,if(gt(t,3.55),max(0,(4.25-t)/0.7),1))"
+          b="if(lt(t,0.7),t/0.7,1)"
+          opening=title(1425,'The Last Day of Pompeii',64,a)+','+title(1510,'Karl Bryullov - 1833',42,a)
+          ending=title(1440,'The Last Day of Pompeii',64,b)+','+title(1525,'Karl Bryullov - 1833',42,b)
+          # Maintain original timing so a later verified voice can be reused.
+          # 20 fps, frame-aligned; whole-painting reveal at the ASR request.
+          filt="[0:v]split=5[o][body][detail][whole][end];"
+          filt+="[o]trim=end_frame=1,setpts=PTS-STARTPTS,zoompan=z='1+0.035*on/84':x='iw/2-iw/zoom/2':y='ih*0.58-ih/zoom*0.58':d=85:s=1080x1920:fps=20,"+opening+",setsar=1,format=yuv420p[o1];"
+          filt+="[body]trim=start=4.25:end=87.1,setpts=PTS-STARTPTS,fps=20,setsar=1,format=yuv420p[b1];"
+          filt+="[whole]trim=start=99:end=99.1,setpts=PTS-STARTPTS,trim=end_frame=1,tpad=stop_mode=clone:stop_duration=3.2,fps=20,trim=end_frame=64,setpts=PTS-STARTPTS,setsar=1,format=yuv420p[w1];"
+          filt+="[detail]trim=start=90.3:end=96.4,setpts=PTS-STARTPTS,fps=20,setsar=1,format=yuv420p[d1];"
+          filt+="[end]trim=start=96.4:end=106,setpts=PTS-STARTPTS,fps=20,"+ending+",setsar=1,format=yuv420p[e1];"
+          filt+="[o1][b1][w1][d1][e1]concat=n=5:v=1:a=0[v]"
+          def run(args,timeout):
+              p=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout)
+              if p.returncode:
+                  print('LOCAL_PROCESS_FAILED',p.stderr.decode(errors='replace')[-2500:]);raise SystemExit(1)
+              return p.stdout
+          run(['ffmpeg','-hide_banner','-nostdin','-v','error','-i',str(src),'-filter_complex_threads','1','-filter_complex',filt,'-map','[v]','-an','-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-movflags','+faststart',str(out)],480)
+          probe=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(out)],30))
+          vs=probe['streams'];duration=float(probe['format']['duration'])
+          require(len(vs)==1 and vs[0]['codec_type']=='video' and vs[0]['width']==1080 and vs[0]['height']==1920 and abs(duration-106)<0.16,'OUTPUT_FORMAT')
+          run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(out),'-f','null','-'],120)
+          data=out.read_bytes();digest=sha(data);require(len(data)<90*1024*1024,'OUTPUT_TOO_LARGE')
+          prefix='artvision/audit-review/pompei/visual-v1/'+digest+'/'
+          def store(name,data):
+              key='objects/'+prefix+name
+              status,old=api.request(key,limit=len(data))
+              if status==200: require(old==data,'EXISTING_MISMATCH')
+              elif status==404:
+                  status,resp=api.request(key,'PUT',data)
+                  require(status==200 and json.loads(resp).get('success') is True,'PUT_UNCONFIRMED')
+              else: require(False,'OBJECT_READ_UNCONFIRMED')
+              status,actual=api.request(key,limit=len(data))
+              require(status==200 and actual==data,'READBACK_MISMATCH')
+          store('VISUAL_REVIEW.mp4',data)
+          receipt=dict(stage='PRIVATE_SILENT_VISUAL_PROOF_ONLY',source_sha256=h,review_sha256=digest,bytes=len(data),duration=duration,width=1080,height=1920,full_decode=True,readback=True,opening_title=True,whole_painting_reveal_seconds=87.1,ending_title=True,source_audio_used=False,new_tts_calls=0,music_used=False,master_unchanged=True,full_av_review=False,release_eligible=False,meta_writes=0)
+          store('RECEIPT.json',json.dumps(receipt,sort_keys=True).encode())
+          print('POMPEII_VISUAL_PROOF',json.dumps(receipt,sort_keys=True))
+          PY
