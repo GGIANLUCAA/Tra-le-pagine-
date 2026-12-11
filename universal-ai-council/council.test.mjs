@@ -1049,3 +1049,13 @@ test('Horde Qwen verified alias: one model, counted attempts, no fallback on pro
   assert.ok((await h.completion(model,'Test','Test',sig)).error);
   assert.equal(sent.length,0);
 });
+
+test('without an explicit selection the default includes every selectable catalog model',async()=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  const catalog=(await(await h.request('/api/models')).json()).models.filter(m=>m.selectable);
+  const response=await h.request('/api/discussions',{prompt:'Synthetic default selection'});
+  assert.equal(response.status,202);
+  const {id}=await response.json();
+  const data=await(await h.request('/api/discussions/'+id)).json();
+  assert.deepEqual(new Set(data.rounds[0].models),new Set(catalog.map(m=>m.id)));
+});
