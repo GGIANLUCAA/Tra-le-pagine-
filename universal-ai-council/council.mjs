@@ -321,6 +321,8 @@ const openrouterModels=new Set([flintModel,ultraModel,...openrouterRecoveryModel
 const lightningId='kilo/nemotron-lightning';
 const verifiedAlternates=new Map([['kilo/nemotron-super','nvidia/nemotron-3.5-super-vl:free'],['kilo/muse-ember','meta/muse-ember-1.1:free']]);
 const directOpenrouterIds=new Set([flintId,ultraId,lightningId]);
+const accessModes=new Set(['anonymous','api_key','all']);
+const keyedOnly=id=>directOpenrouterIds.has(id)||id===cfAiId;
 const hordeQwenId='horde/qwen4-35b';
 const hordeQwenAlias='koboldcpp/Qwen4-35B-A3B';
 const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
@@ -646,6 +648,7 @@ export class Council {
     this.sql.exec('CREATE TABLE IF NOT EXISTS source_cache (doi TEXT PRIMARY KEY, evidence TEXT NOT NULL, expires INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS source_limits (id TEXT PRIMARY KEY, until_ms INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS round_evidence (round_id TEXT PRIMARY KEY, evidence TEXT NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS round_access (round_id TEXT PRIMARY KEY, mode TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS workers_ai_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS openrouter_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
@@ -667,6 +670,21 @@ export class Council {
   }
 
   availableModel(id) { return freeModel(id) || (directOpenrouterIds.has(id) && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
+  accessAllowed(id,mode='all'){
+    if(!this.availableModel(id))return false;
+    if(mode==='anonymous')return !keyedOnly(id);
+    if(mode==='api_key')return keyedOnly(id)||Boolean(this.openrouterToken&&verifiedAlternates.has(id));
+    return mode==='all';
+  }
+  accessCatalog(mode='all'){
+    return this.catalog().filter(m=>this.accessAllowed(m.id,mode)).map(m=>{
+      const hybrid=Boolean(this.openrouterToken&&verifiedAlternates.has(m.id));
+      const accessMode=keyedOnly(m.id)?'api_key':hybrid?'both':'anonymous';
+      const providers=mode==='anonymous'&&hybrid?['Kilo']:mode==='api_key'&&hybrid?['OpenRouter']:m.providers;
+      return {...m,accessMode,...(providers?{providers}:{})};
+    });
+  }
+  roundAccess(id){return this.first('SELECT mode FROM round_access WHERE round_id=?',id)?.mode??'all';}
 
   first(query, ...values) {
     return this.sql.exec(query, ...values).toArray()[0];
@@ -703,7 +721,7 @@ export class Council {
   discussion(id) {
     const item = this.first('SELECT * FROM discussions WHERE id = ?', id);
     if (!item) return failure('Discussione non trovata.', 404);
-    const rounds = this.sql.exec('SELECT rounds.*, round_evidence.evidence AS evidence_json FROM rounds LEFT JOIN round_evidence ON rounds.id=round_evidence.round_id WHERE discussion = ? ORDER BY rounds.created, rounds.rowid', id).toArray().map(row => { const {evidence_json,...rest}=row; return {...roundRow(rest),evidence:evidence_json?JSON.parse(evidence_json):null}; });
+    const rounds = this.sql.exec('SELECT rounds.*, round_evidence.evidence AS evidence_json FROM rounds LEFT JOIN round_evidence ON rounds.id=round_evidence.round_id WHERE discussion = ? ORDER BY rounds.created, rounds.rowid', id).toArray().map(row => { const {evidence_json,...rest}=row; return {...roundRow(rest),accessMode:this.roundAccess(rest.id),evidence:evidence_json?JSON.parse(evidence_json):null}; });
     return json({ ...item, rounds });
   }
 
@@ -722,7 +740,9 @@ export class Council {
       if (path === '/api/quality') return json(qualityReport());
       if (path === '/api/control-center') return json(await this.controlCenter(url.searchParams.get('live')==='1'));
       if (path === '/api/models') {
-        return json({ models: this.catalog().map(item => ({ ...item, priority:rankOf(item.id), ...this.modelAvailability(item.id) })) });
+        const mode=url.searchParams.get('access')??'all';
+        if(!accessModes.has(mode))return failure('Modalità di accesso non valida.',400);
+        return json({mode,models:this.accessCatalog(mode).map(item=>({...item,priority:rankOf(item.id),...this.modelAvailability(item.id,this.quotaSnapshot(),mode)}))});
       }
       if (path === '/api/discussions') {
         const before = url.searchParams.get('before');
@@ -760,17 +780,19 @@ export class Council {
     if (!Object.hasOwn(stages, action) || (id && action === 'start')) return failure('Azione non valida.', 400);
     const prompt = id ? item.prompt : typeof input.prompt === 'string' ? input.prompt.trim() : '';
     const note = typeof input.note === 'string' ? input.note.trim() : '';
-    const saved = previous ? JSON.parse(previous.models).filter(model => this.availableModel(model) && this.modelAvailability(model).selectable) : [];
-    const ready = this.catalog().filter(item => this.modelAvailability(item.id).selectable).sort((a,b)=>rankOf(a.id)-rankOf(b.id)).map(item => item.id);
+    const mode=previous?this.roundAccess(previous.id):(input.accessMode??'anonymous');
+    if(!accessModes.has(mode)||(previous&&input.accessMode!==undefined&&input.accessMode!==mode))return failure('Modalità di accesso non valida o diversa dalla discussione originale.',400);
+    const saved = previous ? JSON.parse(previous.models).filter(model => this.accessAllowed(model,mode) && this.modelAvailability(model,this.quotaSnapshot(),mode).selectable) : [];
+    const ready = this.accessCatalog(mode).filter(item => this.modelAvailability(item.id,this.quotaSnapshot(),mode).selectable).sort((a,b)=>Number(a.experimental)-Number(b.experimental)||rankOf(a.id)-rankOf(b.id)).map(item => item.id);
     const models = input.models ?? (saved.length >= 2 ? saved : ready);
     if (!prompt || prompt.length > 4000 || note.length > 1600 || (action === 'correct' && !note)) {
       return failure('Inserisci una domanda valida e, per la correzione, indica cosa cambiare.', 400);
     }
     if (!Array.isArray(models) || models.length < 2 || models.length > this.catalog().length ||
-        new Set(models).size !== models.length || models.some(model => !this.availableModel(model))) {
+        new Set(models).size !== models.length || models.some(model => !this.accessAllowed(model,mode))) {
       return failure('Seleziona almeno due modelli gratuiti distinti del catalogo.', 400);
     }
-    if (models.filter(model => this.modelAvailability(model,{...this.quotaSnapshot(),global:{used:0,limit:dailyCalls}}).selectable).length < 2) return failure('Meno di due modelli selezionati sono disponibili: aggiorna la selezione. I fornitori in pausa non vengono interrogati.', 409);
+    if (models.filter(model => this.modelAvailability(model,{...this.quotaSnapshot(),global:{used:0,limit:dailyCalls}},mode).selectable).length < 2) return failure('Meno di due modelli selezionati sono disponibili: aggiorna la selezione. I fornitori in pausa non vengono interrogati.', 409);
     const active = this.first("SELECT id, discussion FROM rounds WHERE status IN ('queued', 'running') LIMIT 1");
     if (active && (active.discussion !== id || action !== 'correct')) {
       return failure('È già in corso una discussione. Puoi correggerla o interromperla.', 409);
@@ -784,6 +806,7 @@ export class Council {
       if (active) this.sql.exec("UPDATE rounds SET status='stopped' WHERE id=?", active.id);
       if (target !== id) this.sql.exec('INSERT INTO discussions VALUES (?,?,?,?)', target, prompt, created, created);
       this.sql.exec("INSERT INTO rounds VALUES (?,?,?,?,?,?,?,NULL,NULL,'queued')", roundID, target, created, action, note, JSON.stringify(models), '{}');
+      this.sql.exec('INSERT INTO round_access VALUES (?,?)',roundID,mode);
       this.sql.exec('UPDATE discussions SET updated=? WHERE id=?', created, target);
       return 202;
     });
@@ -829,8 +852,10 @@ export class Council {
     }
   }
 
-  async completion(model, system, prompt, signal, reserveForSummary = 0, recovering = false) {
-    const alternate=this.openrouterToken&&verifiedAlternates.has(model);
+  async completion(model, system, prompt, signal, reserveForSummary = 0, recovering = false, mode='all') {
+    if(!this.accessAllowed(model,mode))return {error:'Modello non consentito dalla modalità di accesso.',skipped:true};
+    if(mode==='api_key'&&verifiedAlternates.has(model))return this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering,true);
+    const alternate=mode==='all'&&this.openrouterToken&&verifiedAlternates.has(model);
     const first=await this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering);
     // Same provider and same logical model; never switch on quota, timeout or auth failure.
     if(model===hordeQwenId&&first.httpStatus===404&&!first.retryAt&&!signal.aborted&&!this.primaryRetryAt(model)){
@@ -864,16 +889,17 @@ export class Council {
     const day=UTCday(), used=t=>this.first('SELECT used FROM '+t+' WHERE day=?',day)?.used||0;
     return {global:{used:used('quota'),limit:dailyCalls},OpenRouter:{used:used('openrouter_quota'),limit:45},'Workers AI':{used:used('workers_ai_quota'),limit:20}};
   }
-  modelAvailability(id,quotas=this.quotaSnapshot()){
-    const item=this.catalog().find(m=>m.id===id);
-    const retryAt=item?this.retryAt(id):null;
+  modelAvailability(id,quotas=this.quotaSnapshot(),mode='all'){
+    const item=this.accessCatalog(mode).find(m=>m.id===id);
+    const hybrid=Boolean(this.openrouterToken&&verifiedAlternates.has(id));
+    const retryAt=item?(mode==='anonymous'?this.primaryRetryAt(id):mode==='api_key'&&hybrid?this.openrouterRetryAt():this.retryAt(id)):null;
     const provider=providerName(directOpenrouterIds.has(id)?openrouter:modelsById.get(id)?.endpoint);
     const primaryFull=Boolean(quotas[provider]&&quotas[provider].used>=quotas[provider].limit);
-    const alternate=Boolean(this.openrouterToken&&verifiedAlternates.has(id));
+    const alternate=mode!=='anonymous'&&hybrid;
     const remoteFull=Boolean(this.remoteOpenRouter?.remaining===0&&Date.now()-this.remoteOpenRouter.checkedAt<60000);
-    const primaryReady=!this.primaryRetryAt(id)&&!primaryFull&&!(provider==='OpenRouter'&&remoteFull);
+    const primaryReady=!(mode==='api_key'&&hybrid)&&!this.primaryRetryAt(id)&&!primaryFull&&!(provider==='OpenRouter'&&remoteFull);
     const alternateReady=alternate&&!this.openrouterRetryAt()&&quotas.OpenRouter.used<quotas.OpenRouter.limit&&!remoteFull;
-    const globalFull=quotas.global.used>=quotas.global.limit-1;
+    const globalFull=quotas.global.used>=quotas.global.limit-2;
     const selectable=Boolean(item)&&!globalFull&&(primaryReady||alternateReady);
     return {retryAt,selectable,reason:!item?'Non attivo / non configurato':globalFull?'Quota Council insufficiente':retryAt?'Pausa fornitore':!selectable?'Quota o rotta del fornitore non disponibile':'Selezionabile (risposta non garantita)'};
   }
@@ -1053,6 +1079,7 @@ export class Council {
   }
 
   async run(round, signal) {
+    const mode=this.roundAccess(round.id);
     const { prompt } = this.first('SELECT prompt FROM discussions WHERE id=?', round.discussion);
     const arithmetic = explicitArithmetic(prompt, round.note);
     const statistics = explicitStructuredCheck(prompt, round.note, 'statistics');
@@ -1120,7 +1147,7 @@ export class Council {
       const startedAt=Date.now();
       replies[model]={...(recovering?replies[model]:{}),running:true,startedAt,...(backup?{backup:true}:{}),...(recovering?{recovering:true}:{})};
       this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'",JSON.stringify(replies),round.id);
-      const result = await this.completion(model, instruction, input, signal, 1, recovering);
+      const result = await this.completion(model, instruction, input, signal, 1, recovering,mode);
       if (!this.running(round.id)) return;
       replies[model] = {
         ...result, elapsedMs:Date.now()-startedAt,
@@ -1139,7 +1166,7 @@ export class Council {
 
     const recoverable = round.models.filter(model => {
       const result = replies[model];
-      return result?.error && result.recovery && !this.retryAt(model);
+      return result?.error && result.recovery && this.modelAvailability(model,this.quotaSnapshot(),mode).selectable;
     });
     while (recoverable.length && this.running(round.id)) {
       const batch = takeBatch(recoverable, recoveryConcurrency, 1);
@@ -1153,7 +1180,7 @@ export class Council {
     // Fill missing seats without exceeding the workspace budget or retrying paused providers.
     // Backups are visible separately in the history and never impersonate selected models.
     const target = round.models.length;
-    const familyById = new Map(this.catalog().map(item => [item.id, item.family]));
+    const familyById = new Map(this.accessCatalog(mode).map(item => [item.id, item.family]));
     const allowExperimental = round.models.some(id => id.startsWith('kilo/'));
     for (let attempt = 0; attempt < 3 && received().length < target && this.running(round.id) && !signal.aborted; attempt++) {
       const remaining = dailyCalls - (this.first('SELECT used FROM quota WHERE day=?', UTCday())?.used || 0);
@@ -1161,10 +1188,10 @@ export class Council {
       const answered = received();
       const families = new Set(answered.map(id => familyById.get(id)));
       const endpoints = new Set(answered.map(id => modelsById.get(id).endpoint));
-      const candidates = this.catalog().filter(item =>
+      const candidates = this.accessCatalog(mode).filter(item =>
         !round.models.includes(item.id) && !Object.hasOwn(replies,item.id) &&
-        !this.retryAt(item.id) && !families.has(item.family) &&
-        (!item.experimental || allowExperimental));
+        this.modelAvailability(item.id,this.quotaSnapshot(),mode).selectable && !families.has(item.family) &&
+        (!item.experimental || allowExperimental || mode==='api_key'));
       candidates.sort((a,b) => Number(endpoints.has(modelsById.get(a.id).endpoint)) -
         Number(endpoints.has(modelsById.get(b.id).endpoint)) ||
         Number(a.experimental) - Number(b.experimental));
@@ -1188,9 +1215,10 @@ export class Council {
     if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
     if(this.openrouterToken)judges.push(ultraId,flintId);
     if(this.workersAi)judges.push(cfAiId);
+    if(mode==='api_key')for(const item of this.accessCatalog(mode))if(!judges.includes(item.id))judges.push(item.id);
     // Prefer a separately available judge first, then a proven responder on this very round.
     const judgeQuota=this.quotaSnapshot();
-    const eligible=id=>judgeQuota.global.used<judgeQuota.global.limit&&this.modelAvailability(id,{...judgeQuota,global:{...judgeQuota.global,used:0}}).selectable&&!this.retryAt(id);
+    const eligible=id=>judgeQuota.global.used<judgeQuota.global.limit&&this.accessAllowed(id,mode)&&this.modelAvailability(id,{...judgeQuota,global:{...judgeQuota.global,used:0}},mode).selectable;
     const independent=judges.filter(id=>!answered.includes(id)&&eligible(id));
     const successful=[...answered].filter(eligible).sort((a,b)=>rankOf(a)-rankOf(b));
     const candidates=[...new Set([independent[0],...successful,...independent.slice(1),...judges.filter(eligible)].filter(Boolean))];
@@ -1198,9 +1226,9 @@ export class Council {
     let attempts = 0;
     for (const id of candidates) {
       if (attempts >= 3 || !this.running(round.id) || signal.aborted) break;
-      if (this.retryAt(id)) continue;
+      if (!this.accessAllowed(id,mode)||!this.modelAvailability(id,{...this.quotaSnapshot(),global:{used:0,limit:dailyCalls}},mode).selectable) continue;
       attempts++;
-      summary = await this.completion(id, summaryInstruction, inputForSummary, signal);
+      summary = await this.completion(id, summaryInstruction, inputForSummary, signal,0,false,mode);
       if (summary.text) break;
     }
     const extraChecks = [['Statistica', statistics], ['Logica proposizionale', logic]].filter(([,v])=>v).map(([name,v])=>name+' — '+(v.status==='verified_explicit_input_only'?'controllo indipendente dei soli dati/formule indicati: '+JSON.stringify(v.result):'non verificata: '+v.reason)+'.\n').join('');
