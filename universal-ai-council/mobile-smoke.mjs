@@ -58,6 +58,14 @@ try{
   await visible('#prompt');
   await page.waitForFunction(()=>!document.querySelector('#start-button').disabled);
   await page.locator('#model-settings summary').click();
+  assert.equal(await page.locator('#access-mode').inputValue(),'anonymous');
+  assert.equal(await page.locator('#models input').count(),12);
+  assert.equal(await page.locator('#models input[value="openrouter/flint"]').count(),0);
+  await page.locator('#access-mode').selectOption('api_key');
+  await page.waitForFunction(()=>document.querySelectorAll('#models input').length===5);
+  assert.equal(await page.locator('#models input[value="ovh/deepseek-v4-flash"]').count(),0);
+  await page.locator('#access-mode').selectOption('all');
+  await page.waitForFunction(()=>document.querySelectorAll('#models input').length===15);
   const tile=page.locator('#models input[value="kilo/nemotron-super"]');
   assert.equal(await tile.count(),1);
   assert.match(await tile.locator('..').innerText(),/Kilo → OpenRouter/);
@@ -76,6 +84,7 @@ try{
   await page.locator('#start-button').click();
   await page.getByText('Sintesi di prova: 42',{exact:false}).first().waitFor({timeout:15000});
   assert.match(await page.locator('#rounds').innerText(),/Calcolo: 17\+25 = 42/);
+  assert.match(await page.locator('#discussion-access').innerText(),/Universale/);
   const providerCard=page.locator('details.model-response[data-key$="/kilo/nemotron-super"]').first();
   assert.match(await providerCard.locator('summary').innerText(),/Fornitore: OpenRouter · riserva automatica/);
   await providerCard.locator('summary').click();
