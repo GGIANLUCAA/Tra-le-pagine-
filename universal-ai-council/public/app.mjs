@@ -393,6 +393,7 @@ function renderControl(){
       create('p',m.everWorked?'✓ Almeno un successo documentato':'Nessun successo documentato','muted'),
       create('p',m.successes+' successi / '+m.failures+' errori o rifiuti registrati · '+(reliability(m)<0?'Affidabilità non misurata':Math.round(reliability(m)*100)+'% esiti positivi'),'muted'),
       create('p','Ultimo successo: '+controlTime(m.lastSuccess)+' · Ultimo errore: '+controlTime(m.lastError),'muted'));
+    for(const provider of m.providers){const q=quotas[provider];card.append(create('p',provider+': '+(q?Math.max(0,q.limit-q.used)+' chiamate locali residue (condivise)':'limite esterno non noto'),'muted'));}
     if(m.retryAt)card.append(create('p',retryLabel(m.retryAt),'failure'));
     if(m.verifiedRun){const a=create('a','Evidenza del test gratuito');a.href='https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/'+m.verifiedRun;a.target='_blank';a.rel='noopener noreferrer';card.append(a);}
     if(m.benchmark)card.append(create('p','Benchmark storico: '+m.benchmark.correct+'/'+m.benchmark.total+' · '+m.benchmark.format,'muted'));
@@ -410,6 +411,7 @@ function renderControl(){
   byId('control-scope').textContent=scope+' Le priorità sono stime editoriali, non una graduatoria scientifica. Non vengono salvati prompt, risposte o segreti nei log.';
 }
 byId('control-tab').addEventListener('click',()=>submit(async()=>{view('control');await loadControl();window.scrollTo(0,0);}));
+for(const [id,max] of [['control-top',5],['control-all',Infinity]])byId(id).addEventListener('click',()=>submit(async()=>{view('start');await loadModels();selectModels(Array.from(byId('models').querySelectorAll('input:not(:disabled)')).slice(0,max).map(x=>x.value));byId('model-settings').open=true;window.scrollTo(0,0);}));
 byId('control-refresh').addEventListener('click',()=>submit(()=>loadControl(true)));
 for(const id of ['control-search','control-filter','control-sort','control-events-filter'])byId(id).addEventListener(id==='control-search'?'input':'change',renderControl);
 byId('control-export').addEventListener('click',()=>{
