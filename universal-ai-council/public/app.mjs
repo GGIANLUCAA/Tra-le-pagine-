@@ -1,5 +1,5 @@
 // Recover a tab that retained the old HTML after a deployment.
-if(!document.getElementById('home-orbit')||!document.getElementById('theme-toggle')||!document.getElementById('rail-models')||!document.getElementById('access-mode')){
+if(!document.getElementById('home-orbit')||!document.getElementById('theme-toggle')||!document.getElementById('rail-models')||!document.getElementById('access-mode')||!document.getElementById('availability-note')){
  const url=new URL(location.href);
  if(url.pathname!=='/aurora'){
    location.replace('/aurora?fresh='+Date.now());
@@ -256,9 +256,17 @@ function buttons() {
   refreshHome();
   const count = selected().length;
   const available=byId('models').querySelectorAll('input:not(:disabled)').length;
-  byId('model-count').textContent = count
-    ? count + ' / '+available+' disponibili · Modifica'
+  const total=catalogModels.length;
+  const blocked=Math.max(0,total-available);
+  byId('model-count').textContent = total
+    ? count+' selezionati · '+available+'/'+total+' disponibili · Modifica'
     : state.busy && !state.modelsLoaded ? 'Caricamento dei modelli gratuiti…' : 'Modelli gratuiti · Apri';
+  byId('availability-note').hidden=!total||!blocked;
+  if(total&&blocked){
+    const paused=catalogModels.filter(m=>m.retryAt&&m.selectable===false);
+    byId('availability-detail').textContent=blocked+' modelli non selezionabili in questa modalità.'+(paused.length?' '+paused.length+' in pausa per i limiti dei fornitori.':'')+' Apri Modifica per i dettagli e gli orari.';
+    byId('availability-universal').hidden=byId('access-mode').value==='all';
+  }
   const remaining = state.settings ? Math.max(0, state.settings.limit - state.settings.used) : 0;
   byId('start-button').disabled = state.busy || count < 2 || remaining < 3;
   byId('access-mode').disabled=state.busy;
@@ -645,6 +653,7 @@ byId('models').addEventListener('change', () => { selectMode='manual';wantedMode
 byId('reload').addEventListener('click', () => submit(loadModels));
 byId('access-mode').addEventListener('change',()=>submit(async()=>{selectMode='all';wantedModels=new Set();byId('models').replaceChildren();state.modelsLoaded=false;await loadModels();}));
 byId('model-search').addEventListener('input',filterModels);
+byId('availability-universal').addEventListener('click',()=>submit(async()=>{byId('access-mode').value='all';selectMode='all';wantedModels=new Set();byId('models').replaceChildren();state.modelsLoaded=false;await loadModels();byId('model-settings').open=true;}));
 function runAction(action) {
   if (!action || !state.discussion) return;
   submit(async () => {
