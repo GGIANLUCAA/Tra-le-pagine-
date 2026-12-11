@@ -713,9 +713,9 @@ export class Council {
         });
       }
       if (path === '/api/quality') return json(qualityReport());
-      if (path === '/api/control-center') return json(this.controlCenter());
+      if (path === '/api/control-center') return json(await this.controlCenter(url.searchParams.get('live')==='1'));
       if (path === '/api/models') {
-        return json({ models: this.catalog().map(item => ({ ...item, retryAt: this.retryAt(item.id) })) });
+        return json({ models: this.catalog().map(item => ({ ...item, priority:rankOf(item.id), ...this.modelAvailability(item.id) })) });
       }
       if (path === '/api/discussions') {
         const before = url.searchParams.get('before');
@@ -753,8 +753,8 @@ export class Council {
     if (!Object.hasOwn(stages, action) || (id && action === 'start')) return failure('Azione non valida.', 400);
     const prompt = id ? item.prompt : typeof input.prompt === 'string' ? input.prompt.trim() : '';
     const note = typeof input.note === 'string' ? input.note.trim() : '';
-    const saved = previous ? JSON.parse(previous.models).filter(model => this.availableModel(model) && !this.retryAt(model)) : [];
-    const ready = this.catalog().filter(item => !item.experimental && !this.retryAt(item.id)).map(item => item.id);
+    const saved = previous ? JSON.parse(previous.models).filter(model => this.availableModel(model) && this.modelAvailability(model).selectable) : [];
+    const ready = this.catalog().filter(item => !item.experimental && this.modelAvailability(item.id).selectable).sort((a,b)=>rankOf(a.id)-rankOf(b.id)).map(item => item.id);
     const models = input.models ?? (saved.length >= 2 ? saved : ready.slice(0, 3));
     if (!prompt || prompt.length > 4000 || note.length > 1600 || (action === 'correct' && !note)) {
       return failure('Inserisci una domanda valida e, per la correzione, indica cosa cambiare.', 400);
@@ -763,7 +763,7 @@ export class Council {
         new Set(models).size !== models.length || models.some(model => !this.availableModel(model))) {
       return failure('Seleziona almeno due modelli gratuiti distinti del catalogo.', 400);
     }
-    if (models.filter(model => !this.retryAt(model)).length < 2) return failure('Meno di due modelli selezionati sono disponibili: aggiorna la selezione. I fornitori in pausa non vengono interrogati.', 409);
+    if (models.filter(model => this.modelAvailability(model,{...this.quotaSnapshot(),global:{used:0,limit:dailyCalls}}).selectable).length < 2) return failure('Meno di due modelli selezionati sono disponibili: aggiorna la selezione. I fornitori in pausa non vengono interrogati.', 409);
     const active = this.first("SELECT id, discussion FROM rounds WHERE status IN ('queued', 'running') LIMIT 1");
     if (active && (active.discussion !== id || action !== 'correct')) {
       return failure('È già in corso una discussione. Puoi correggerla o interromperla.', 409);
@@ -846,9 +846,34 @@ export class Council {
     return result;
   }
 
-  controlCenter() {
+  quotaSnapshot(){
     const day=UTCday(), used=t=>this.first('SELECT used FROM '+t+' WHERE day=?',day)?.used||0;
-    const quotas={global:{used:used('quota'),limit:dailyCalls},OpenRouter:{used:used('openrouter_quota'),limit:45},'Workers AI':{used:used('workers_ai_quota'),limit:20}};
+    return {global:{used:used('quota'),limit:dailyCalls},OpenRouter:{used:used('openrouter_quota'),limit:45},'Workers AI':{used:used('workers_ai_quota'),limit:20}};
+  }
+  modelAvailability(id,quotas=this.quotaSnapshot()){
+    const item=this.catalog().find(m=>m.id===id);
+    const retryAt=item?this.retryAt(id):null;
+    const provider=providerName(directOpenrouterIds.has(id)?openrouter:modelsById.get(id)?.endpoint);
+    const primaryFull=Boolean(quotas[provider]&&quotas[provider].used>=quotas[provider].limit);
+    const alternate=Boolean(this.openrouterToken&&verifiedAlternates.has(id));
+    const remoteFull=Boolean(this.remoteOpenRouter?.remaining===0&&Date.now()-this.remoteOpenRouter.checkedAt<60000);
+    const primaryReady=!this.primaryRetryAt(id)&&!primaryFull&&!(provider==='OpenRouter'&&remoteFull);
+    const alternateReady=alternate&&!this.openrouterRetryAt()&&quotas.OpenRouter.used<quotas.OpenRouter.limit&&!remoteFull;
+    const globalFull=quotas.global.used>=quotas.global.limit-1;
+    const selectable=Boolean(item)&&!globalFull&&(primaryReady||alternateReady);
+    return {retryAt,selectable,reason:!item?'Non attivo / non configurato':globalFull?'Quota Council insufficiente':retryAt?'Pausa fornitore':!selectable?'Quota o rotta del fornitore non disponibile':'Selezionabile (risposta non garantita)'};
+  }
+  async controlCenter(refresh=false) {
+    const quotas=this.quotaSnapshot();
+    if(refresh&&this.openrouterToken&&(!this.remoteOpenRouter||Date.now()-this.remoteOpenRouter.checkedAt>=60000)){
+      // GET only; never submit inference for diagnostics.
+      const checkedAt=Date.now();this.remoteOpenRouter={checkedAt,remaining:null};
+      try{
+        const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+this.openrouterToken},redirect:'error',signal:AbortSignal.timeout(6000)});
+        const d=await r.json();const remaining=d?.data?.free_model_daily_requests?.remaining;
+        if(r.ok&&d.data.is_free_tier===true&&Number.isInteger(remaining)&&remaining>=0)this.remoteOpenRouter={checkedAt,remaining};
+      }catch{}
+    }
     const stats=new Map(this.sql.exec('SELECT * FROM model_stats').toArray().map(x=>[x.model,x]));
     // Earlier rounds are a separate historical sample, not added to new counters.
     const historical=new Map();
@@ -861,17 +886,12 @@ export class Council {
     const all=[...modelsById].map(([id,route])=>{
       const item=active.get(id), provider=providerName(directOpenrouterIds.has(id)?openrouter:route.endpoint);
       const providers=item?.providers??[provider], stat=stats.get(id), run=verifiedRuns.get(id);
-      const retryAt=item?this.retryAt(id):null;
-      const globalFull=quotas.global.used>=quotas.global.limit-1;
-      const providerFull=providers.every(p=>quotas[p]&&quotas[p].used>=quotas[p].limit);
-      const selectable=Boolean(item)&&!retryAt&&!globalFull&&!providerFull;
-      return {id,name:item?.name??route.name,providers,priority:rankOf(id),active:Boolean(item),selectable,retryAt,
-        reason:!item?'Non attivo / non configurato':retryAt?'Pausa fornitore':globalFull?'Quota Council insufficiente':providerFull?'Quota locale del fornitore esaurita':'Selezionabile (risposta non garantita)',
+      return {id,name:item?.name??route.name,providers,priority:rankOf(id),active:Boolean(item),...this.modelAvailability(id,quotas),
         successes:stat?.successes??0,failures:stat?.failures??0,lastSuccess:stat?.last_ok??historical.get(id)??null,lastError:stat?.last_error??null,
         everWorked:Boolean(stat?.successes||historical.has(id)||run),verifiedRun:run??null,
         benchmark:qualityEvidence.find(x=>x.model===id)??null};
     }).sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name));
-    return {models:all,quotas,events:this.sql.exec('SELECT * FROM model_events ORDER BY id DESC LIMIT 100').toArray(),scope:'Ultimi 100 eventi su 500 conservati; conteggi da questa versione, storico precedente: ultimi 200 turni; priorità editoriale, non benchmark globale.',reset:'00:00 UTC'};
+    return {models:all,quotas,remoteOpenRouter:this.remoteOpenRouter??null,events:this.sql.exec('SELECT * FROM model_events ORDER BY id DESC LIMIT 100').toArray(),scope:'Ultimi 100 eventi su 500 conservati; conteggi da questa versione, storico precedente: ultimi 200 turni; priorità editoriale, non benchmark globale.',reset:'00:00 UTC'};
   }
 
   async completionRouteRaw(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
