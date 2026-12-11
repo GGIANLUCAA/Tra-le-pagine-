@@ -1,0 +1,93 @@
+name: Council DeepSeek extra free chat checks
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-deepseek-extra-chats.yml']
+permissions:
+  contents: read
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: UsingOpen
+            url: https://usingopen.com/m/deepseek-v4-pro-0813/
+          - site: Deep AI demo
+            url: https://deepseek.deep-ai.chat/chat/
+          - site: Felo Playground
+            url: https://playground.felo.ai/
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Test one public free question when Pro is explicitly selected
+        env:
+          SITE: ${{ matrix.site }}
+          URL: ${{ matrix.url }}
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import os,re,json
+          result={"site":os.environ["SITE"],"submitted":False}
+          pro=re.compile(r"deepseek[ -]*v4[ -]*pro",re.I)
+          q="A shop has 43 boxes, each containing 29 items. It sells 117 items. How many items remain? Reply with only the integer."
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              res=page.goto(os.environ["URL"],wait_until="domcontentloaded",timeout=18000)
+              page.wait_for_timeout(3000)
+              result["http"]=res.status if res else None
+              body=page.locator("body").inner_text(timeout=5000)
+              result["mentionsPro"]=bool(pro.search(body))
+              result["freeLabel"]=bool(re.search(r"free|no sign.up|no login",body,re.I))
+              if result["http"]!=200 or re.search(r"verify you are human|access denied|captcha|too many requests",body,re.I):
+                result["status"]="hold_access"
+              else:
+                selected=False
+                for sel in page.locator("select:visible").all():
+                  opts=sel.locator("option").all()
+                  matches=[o for o in opts if pro.search(o.inner_text()) and not re.search(r"paid|uncensored",o.inner_text(),re.I)]
+                  if len(matches)==1:
+                    sel.select_option(value=matches[0].get_attribute("value"))
+                    selected=True
+                    break
+                if not selected:
+                  candidates=page.get_by_role("button",name=pro)
+                  if candidates.count()==1 and candidates.first.is_visible() and candidates.first.is_enabled():
+                    candidates.first.click(timeout=3000)
+                    selected=True
+                if os.environ["SITE"]=="UsingOpen" and "deepseek-v4-pro-0813" in page.url and result["mentionsPro"]:
+                  selected=True
+                result["selectedPro"]=selected
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                if not selected or not result["freeLabel"] or fields.count()!=1:
+                  result["status"]="hold_selection_or_free_offer"
+                  result["inputCount"]=fields.count()
+                  result["buttons"]=[x[:100] for x in page.get_by_role("button").all_inner_texts() if x.strip()][:18]
+                else:
+                  baseline=page.locator("body").inner_text()
+                  if re.search(r"\b1[,. ]?130\b",baseline):
+                    result["status"]="hold_baseline"
+                  else:
+                    field=fields.first
+                    field.fill(q,timeout=5000)
+                    send=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask)$",re.I))
+                    if send.count()==1 and send.first.is_enabled():send.first.click(timeout=5000)
+                    else:field.press("Enter",timeout=5000)
+                    result["submitted"]=True
+                    for i in range(25):
+                      page.wait_for_timeout(2000)
+                      current=page.locator("body").inner_text(timeout=5000)
+                      if re.search(r"rate limit|too many requests|sign in to continue|insufficient credits|payment required|captcha",current,re.I):
+                        result["status"]="hold_limit_or_auth";break
+                      if re.search(r"\b1[,. ]?130\b",current):
+                        result["status"]="correct_answer_visible";result["answer"]="1130";break
+                    else:result["status"]="no_verified_answer"
+                    result["identity"]="UI selection only"
+              b.close()
+          except Exception as e:
+            result["status"]="hold_browser_error";result["error"]=type(e).__name__
+          print("EXTRA_CHAT "+json.dumps(result),flush=True)
+          PY
