@@ -174,9 +174,11 @@ function render(value) {
   const latest = value.rounds.at(-1);
   const responses = latest ? Object.keys(latest.replies).length : 0;
   const answered = latest ? Object.values(latest.replies).filter(reply => reply.text).length : 0;
-  const phase = latest?.status === 'running' && responses === latest.models.length && answered >= 2
-    ? 'Preparazione della sintesi collettiva'
-    : latest && states[latest.status];
+  let phase = latest && states[latest.status];
+  if (latest?.status === 'running' && responses === latest.models.length) {
+    if (Object.values(latest.replies).some(reply => reply.recovering)) phase = 'Recupero delle risposte mancanti';
+    else if (answered >= 2) phase = 'Preparazione della sintesi collettiva';
+  }
   byId('progress').textContent = latest
     ? phase + ' · ' + answered + '/' + latest.models.length + ' risposte'
     : '';
@@ -209,7 +211,10 @@ function render(value) {
       const answer = create('p', reply?.text || reply?.error || waiting, reply?.error ? 'answer failure' : 'answer');
       if (reply?.reportedModel) answer.prepend(create('span', 'Modello dichiarato: ' + reply.reportedModel, 'model-note'));
       if (reply?.retryAt) answer.append(create('span', retryLabel(reply.retryAt), 'model-note'));
-      details.append(create('summary', name + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)), answer);
+      const result = reply?.recovering && round.status === 'running'
+        ? 'Nuovo tentativo'
+        : reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting;
+      details.append(create('summary', name + ' · ' + result), answer);
       panel.append(details);
     }
     return panel;

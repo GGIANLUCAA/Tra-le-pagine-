@@ -496,6 +496,8 @@ export class Council {
     });
     while (recoverable.length && this.running(round.id)) {
       const batch = takeBatch(recoverable, recoveryConcurrency, 1);
+      for (const model of batch) replies[model].recovering = true;
+      this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'", JSON.stringify(replies), round.id);
       await Promise.all(batch.map(model => receive(model, positions.get(model), false, true)));
     }
     if (!this.running(round.id)) return;
