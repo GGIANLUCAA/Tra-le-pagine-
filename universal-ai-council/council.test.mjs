@@ -5,7 +5,7 @@ import worker, { Council } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
-const models = process.env.COUNCIL_TEST_NEW === '1' ? ['ovh/gpt-oss-20b', 'ovh/qwen3-vl-30b', 'ovh/olala-mini'] : ['ovh/mistral-small', 'kilo/nemotron-lightning', 'horde/apertus-8b'];
+const models = ['ovh/deepseek-v4-flash', 'ovh/qwen3-8-27b', 'ovh/laguna-xs'];
 const base = 'https://council.example';
 
 function harness() {
@@ -57,6 +57,15 @@ test('autorizza solo i modelli anonimi del catalogo, senza chiave di inferenza',
   assert.equal(catalog.status, 200);
   const { models: available } = await catalog.json();
   assert.ok(models.every(model => available.some(item => item.id === model)));
+  assert.equal(available.length, 11);
+  const familyCounts = {};
+  for (const model of available) familyCounts[model.family] = (familyCounts[model.family] || 0) + 1;
+  assert.ok(Object.values(familyCounts).every(n => n <= 2));
+  assert.ok(available.slice(0,3).every(m => !m.experimental));
+  for (const retired of ['horde/llama-3b','horde/qwen-1-5b','ovh/llama-70b','ovh/mistral-small']) {
+    assert.ok(!available.some(m => m.id === retired));
+    assert.equal((await request('/api/discussions', { prompt:'A', models:[retired,models[0]] })).status, 400);
+  }
   assert.equal((await request('/api/discussions', { prompt: 'A', models: ['vendor/paid', models[0]] })).status, 400);
   assert.equal((await request('/api/discussions', { prompt: 'A', models: [models[0], models[0]] })).status, 400);
   const start = await request('/api/discussions', { prompt: 'A', models });
