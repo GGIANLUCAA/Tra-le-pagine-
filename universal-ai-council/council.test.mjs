@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources, explicitPMID, fetchPubMedMetadata } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources, explicitPMID, fetchPubMedMetadata, openrouterFreeCompletion } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
 const models = ['ovh/deepseek-v4-flash', 'horde/apertus-8b', 'ovh/gpt-oss-20b'];
 const base = 'https://council.example';
 
-function harness() {
+function harness(extraEnv = {}) {
   const db = new DatabaseSync(':memory:');
   const storage = {
     sql: { exec(query, ...values) {
@@ -23,9 +23,9 @@ function harness() {
     setAlarm(timestamp) { this.alarm = timestamp; },
     deleteAlarm() { this.alarm = null; },
   };
-  const env = { COUNCIL_KEY: key, COUNCIL_AGENT_KEY: agent };
+  const env = { COUNCIL_KEY: key, COUNCIL_AGENT_KEY: agent, ...extraEnv };
   let object;
-  const restart = () => { object = new Council({ storage }); };
+  const restart = () => { object = new Council({ storage },env); };
   restart();
   env.COUNCIL = { getByName: () => ({ fetch: (url, options) => object.fetch(new Request(url, options)) }) };
   const request = (path, body, options = {}) => worker.fetch(new Request(base + path, {
@@ -747,4 +747,84 @@ test('riserva una chiamata al giudice anche quando mancano risposte',async t=>{
   assert.equal(calls,3);
   assert.equal((await(await h.request('/api/settings')).json()).used,180);
   assert.equal(Object.values(rounds[0].replies).filter(r=>r.backup).length,0);
+});
+
+const flintFixture='recursive/flint-v1.1:free';
+const freeCatalog=()=>({data:[{id:flintFixture,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+test('OpenRouter opzionale: catalogo e selezione dipendono dalla chiave',async()=>{
+  for(const enabled of [false,true]){
+    const h=harness(enabled?{COUNCIL_OPENROUTER_KEY:'synthetic-fixture-key'}:{});
+    const {models}=await(await h.request('/api/models')).json();
+    assert.equal(models.some(m=>m.id==='openrouter/flint'),enabled);
+    const r=await h.request('/api/discussions',{prompt:'Test sintetico',models:['openrouter/flint','horde/apertus-8b']});
+    assert.equal(r.status,enabled?202:400);
+  }
+});
+test('OpenRouter: prezzi e identità verificati, POST vincolato a zero, costo effettivo controllato',async t=>{
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    calls.push({url:String(url),opts});
+    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true}});
+    if(String(url).endsWith('/models'))return Response.json(freeCatalog());
+    return Response.json({model:flintFixture,usage:{cost:0},choices:[{message:{content:'1400'},finish_reason:'stop'}]});
+  });
+  const result=await openrouterFreeCompletion('synthetic-key','Test','Calcola',new AbortController().signal,()=>true);
+  assert.equal(result.text,'1400');
+  assert.equal(result.costVerifiedZero,true);
+  assert.equal(calls.length,3);
+  const post=JSON.parse(calls[2].opts.body);
+  assert.equal(post.model,flintFixture);
+  assert.deepEqual(post.provider.max_price,{prompt:0,completion:0,request:0});
+  assert.equal(calls[2].opts.redirect,'error');
+});
+test('OpenRouter: nessuna inferenza con piano, prezzo o quota non confermati',async t=>{
+  for(const mode of ['paid','price','missingPrice','quota']){
+    let posts=0,reserved=0;
+    const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
+      if(opts.method==='POST')posts++;
+      if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:mode!=='paid'}});
+      const c=freeCatalog();
+      if(mode==='price')c.data[0].pricing.request='0.001';
+      if(mode==='missingPrice')delete c.data[0].pricing.completion;
+      return Response.json(c);
+    });
+    const result=await openrouterFreeCompletion('synthetic-key','Test','Test',new AbortController().signal,()=>{reserved++;return false;});
+    assert.ok(result.error);
+    assert.equal(posts,0);
+    assert.equal(reserved,mode==='quota'?1:0);
+    mock.mock.restore();
+  }
+});
+test('OpenRouter: rifiuta output con costo mancante, costo positivo, modello diverso o troncamento',async t=>{
+  for(const mode of ['missing','cost','model','length']){
+    const mock=t.mock.method(globalThis,'fetch',async(url)=>{
+      if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true}});
+      if(String(url).endsWith('/models'))return Response.json(freeCatalog());
+      return Response.json({model:mode==='model'?'other':flintFixture,usage:mode==='missing'?{}:{cost:mode==='cost'?0.01:0},choices:[{message:{content:'Answer'},finish_reason:mode==='length'?'length':'stop'}]});
+    });
+    const r=await openrouterFreeCompletion('synthetic-key','Test','Test',new AbortController().signal,()=>true);
+    assert.ok(r.error);
+    assert.equal(r.text,undefined);
+    mock.mock.restore();
+  }
+});
+test('OpenRouter: quota locale e pausa 429 persistono senza aggiramento',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  let posts=0;
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true}});
+    if(String(url).endsWith('/models'))return Response.json(freeCatalog());
+    posts++;
+    return new Response('',{status:429,headers:{'Retry-After':'7200'}});
+  });
+  const sig=new AbortController().signal;
+  const r=await h.completion('openrouter/flint','Test','Test',sig);
+  assert.equal(r.httpStatus,429);
+  h.restart();
+  assert.equal((await h.completion('openrouter/flint','Test','Test',sig)).retryAt,r.retryAt);
+  assert.equal(posts,1);
+  h.db.prepare('DELETE FROM model_pauses').run();
+  h.db.prepare('UPDATE openrouter_quota SET used=45').run();
+  assert.match((await h.completion('openrouter/flint','Test','Test',sig)).error,/quota locale/);
+  assert.equal(posts,1);
 });
