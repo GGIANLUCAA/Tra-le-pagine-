@@ -617,7 +617,7 @@ export class Council {
       }
       if (path === '/api/quality') return json(qualityReport());
       if (path === '/api/models') {
-        return json({ models: anonymousModels.map(item => ({ ...item, retryAt: this.retryAt(item.id) })) });
+        return json({ models: anonymousModels.map(item => ({ ...item, accessMode: 'anonymous', retryAt: this.retryAt(item.id) })) });
       }
       if (path === '/api/discussions') {
         const before = url.searchParams.get('before');
