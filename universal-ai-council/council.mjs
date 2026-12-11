@@ -433,6 +433,9 @@ const maxModels = anonymousModels.length;
  ['kilo/nemotron-super',48839441692],['kilo/muse-ember',48839441692],
  ['kilo/nemotron-lightning',48839441692],['ovh/mistral-small',48764135960],['horde/apertus-8b',48764135960],['horde/qwen4-35b',48847495499]
  ]);
+ // Historical real greeting audit, not a live availability guarantee or quality benchmark.
+ const greetingAudit=[["openrouter/nemotron-ultra","OpenRouter","api_key",1409],["kilo/nemotron-super","Kilo","anonymous",1585],["kilo/muse-ember","Kilo","anonymous",2357],["kilo/nemotron-lightning","OpenRouter","api_key",2701],["horde/qwen4-35b","AI Horde","anonymous",5982],["kilo/reflection-beam","Kilo","anonymous",2402],["horde/apertus-8b","AI Horde","anonymous",2785],["openrouter/flint","OpenRouter","api_key",9216],["kilo/nemotron-super","OpenRouter","api_key",1540],["kilo/muse-ember","OpenRouter","api_key",3771]].map(([model,provider,mode,latencyMs])=>({model,provider,mode,latencyMs,run:48878947411,at:'2026-12-11T21:25:21Z',status:'response'}));
+ const greetingFor=(id,mode='all')=>greetingAudit.filter(r=>r.model===id&&(mode==='all'||r.mode===mode));
  const providerName = endpoint => ({[ovh]:'OVHcloud',[horde]:'AI Horde',[kilo]:'Kilo',[openrouter]:'OpenRouter',[cfAiEndpoint]:'Workers AI',[pollinations]:'Pollinations',[huggingFace]:'Hugging Face'})[endpoint]||'Sconosciuto';
  const rankOf = id => modelPriority.includes(id)?modelPriority.indexOf(id)+1:modelPriority.length+1;
  const errorCategory = result => result.text?'ok':result.httpStatus?'HTTP '+result.httpStatus:result.recovery==='length'?'Risposta troncata':result.recovery==='empty'?'Risposta vuota':result.recovery==='connection'?'Connessione / timeout':result.retryAt?'Fornitore in pausa':/quota|limite giornaliero/i.test(result.error||'')?'Quota / limite':/interrott/i.test(result.error||'')?'Interrotto':/prezzo|costo|identità|piano/i.test(result.error||'')?'Verifica gratuita / identità fallita':'Servizio non disponibile';
@@ -681,7 +684,7 @@ export class Council {
       const hybrid=Boolean(this.openrouterToken&&verifiedAlternates.has(m.id));
       const accessMode=keyedOnly(m.id)?'api_key':hybrid?'both':'anonymous';
       const providers=mode==='anonymous'&&hybrid?['Kilo']:mode==='api_key'&&hybrid?['OpenRouter']:m.providers;
-      return {...m,accessMode,...(providers?{providers}:{})};
+      return {...m,accessMode,greetingTests:greetingFor(m.id,mode),...(providers?{providers}:{})};
     });
   }
   roundAccess(id){return this.first('SELECT mode FROM round_access WHERE round_id=?',id)?.mode??'all';}
@@ -930,7 +933,7 @@ export class Council {
       return {id,name:item?.name??route.name,providers,priority:rankOf(id),active:Boolean(item),...this.modelAvailability(id,quotas),
         successes:stat?.successes??0,failures:stat?.failures??0,blocked:blocked.get(id)??0,lastSuccess:stat?.last_ok??historical.get(id)??null,lastError:stat?.last_error??null,
         everWorked:Boolean(stat?.successes||historical.has(id)||run),verifiedRun:run??null,
-        benchmark:qualityEvidence.find(x=>x.model===id)??null};
+        greetingTests:greetingFor(id),benchmark:qualityEvidence.find(x=>x.model===id)??null};
     }).sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name));
     return {models:all,quotas,remoteOpenRouter:this.remoteOpenRouter??null,events:this.sql.exec('SELECT * FROM model_events ORDER BY id DESC LIMIT 100').toArray(),scope:'Ultimi 100 eventi su 500 conservati; conteggi da questa versione, storico precedente: ultimi 200 turni; priorità editoriale, non benchmark globale; i nuovi rifiuti prima dell’invio sono separati dagli errori; i conteggi precedenti possono includerli.',reset:'00:00 UTC'};
   }
