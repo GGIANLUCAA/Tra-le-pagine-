@@ -90,6 +90,33 @@ test('la quota locale blocca l’avvio prima di interrogare il fornitore', async
   assert.equal((await h.request('/api/discussions', { prompt: 'Dati sintetici', models })).status, 429);
 });
 
+test('rispetta HTTP 429: nessun retry sul provider limitato, sintesi da una riserva distinta', async t => {
+  const h = harness();
+  const calls = [];
+  let blocked = false;
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    const endpoint = String(url);
+    const model = JSON.parse(opts.body).model;
+    calls.push({ endpoint, model, afterLimit: blocked });
+    if (model === 'gpt-oss-120b') {
+      blocked = true;
+      return new Response('', { status: 429 });
+    }
+    const text = model.includes('Apertus') ? 'Sintesi simulata per il test offline.' : 'Risposta simulata: ' + model;
+    return Response.json({ choices: [{ message: { content: text } }] });
+  });
+  const start = await h.request('/api/discussions', { prompt: 'Dati sintetici', models: ['ovh/deepseek-v4-flash', 'ovh/laguna-xs'] });
+  assert.equal(start.status, 202);
+  const { id } = await start.json();
+  await h.alarm();
+  const { rounds } = await (await h.request('/api/discussions/' + id)).json();
+  assert.equal(rounds[0].status, 'complete');
+  assert.match(rounds[0].summary, /simulata/);
+  assert.ok(calls.some(x => x.model.includes('Apertus')));
+  assert.ok(!calls.some(x => x.afterLimit && x.endpoint.includes('ovh.net')));
+  assert.ok(!calls.some(x => x.endpoint.includes('kilo.ai')));
+});
+
 if (process.env.COUNCIL_TEST_LIVE === '1') {
   test('IA anonime reali: risposte parallele e sintesi collettiva', { timeout: 145000 }, async () => {
     const h = harness();
