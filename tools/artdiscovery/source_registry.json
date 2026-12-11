@@ -41,7 +41,18 @@
     {
       "name": "Wikimedia Commons",
       "status": "METADATA_VALIDATED",
-      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED",
+      "thematic_census_20261211": {
+        "category": "Portrait paintings of old women",
+        "source": "https://commons.wikimedia.org/wiki/Category:Portrait_paintings_of_old_women",
+        "direct_files": 248,
+        "subcategories_excluded": 28,
+        "method": "Both public category pages opened; count from category header, not API enumeration",
+        "api_status": "HOLD_LOCAL_DNS_AND_WEB_API_UNAVAILABLE",
+        "downloaded": 0,
+        "visual_reviews": 0,
+        "archived": 0
+      }
     },
     {
       "name": "Openverse",
@@ -61,7 +72,28 @@
     {
       "name": "Rijksmuseum",
       "status": "METADATA_VALIDATED",
-      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED"
+      "asset_acquisition": "PER_ITEM_CHECK_REQUIRED",
+      "thematic_reference_probe_20261211": {
+        "category": "donne_anziane",
+        "records": [
+          {
+            "title": "Old Woman Meditating",
+            "artist": "Gabriël Metsu",
+            "object_number": "SK-A-672",
+            "source": "https://id.rijksmuseum.nl/200109479"
+          },
+          {
+            "title": "Study of an old woman",
+            "artist": "Matthijs Maris",
+            "object_number": "SK-A-3727",
+            "source": "https://id.rijksmuseum.nl/20028575"
+          }
+        ],
+        "rights_evidence": "Official item pages label Public domain and painting, oil medium; actual asset rights and bytes still require verification",
+        "downloaded": 0,
+        "visual_reviews": 0,
+        "publication_authorized": false
+      }
     },
     {
       "name": "Wellcome Collection",
@@ -376,7 +408,13 @@
       "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
       "access": "VERIFY_OFFICIAL_METHOD",
       "download_allowed": false,
-      "documentation": "https://data.getty.edu/museum/collection/docs/"
+      "documentation": "https://data.getty.edu/museum/collection/docs/",
+      "documentation_review_20261211": {
+        "source": "https://data.getty.edu/museum/collection/docs/",
+        "access_method": "Official Linked Art API and activity stream",
+        "rights_gate": "Inspect image-level subject_to[0].classified_as[0].id for CC0; do not assume all images are Open Content",
+        "live_adapter_test": false
+      }
     },
     {
       "name": "Harvard Art Museums",
