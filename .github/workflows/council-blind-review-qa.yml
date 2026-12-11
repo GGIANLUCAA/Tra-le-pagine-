@@ -1,7 +1,7 @@
-name: Council blind review offline QA
+name: Council exact arithmetic and review QA
 on:
   push:
-    branches: ['council/blind-review-20261211']
+    branches: ['council/exact-check-20261211']
     paths: ['universal-ai-council/**', '.github/workflows/council-blind-review-qa.yml']
 permissions:
   contents: read
