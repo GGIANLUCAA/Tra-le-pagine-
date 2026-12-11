@@ -1,0 +1,28 @@
+name: Council expanded catalog integration
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-expanded-integration.yml']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node --check public/app.mjs && node --check deploy.mjs && node --test council.test.mjs
+      - name: Three new models and real synthesis
+        run: node --test --test-name-pattern 'IA anonime reali' council.test.mjs
+        env:
+          COUNCIL_TEST_LIVE: '1'
+          COUNCIL_TEST_NEW: '1'
