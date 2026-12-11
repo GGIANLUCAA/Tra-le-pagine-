@@ -51,8 +51,16 @@ try{
     const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
     assert.ok(size.scroll<=size.width+2,JSON.stringify(size));
   };
+  // Simulate the exact mixed-version failure reported on Android: old HTML + new stable JS.
+  const currentHTML=await (await page.request.get(url)).text();
+  assert.match(currentHTML,/\/boot-[a-f0-9]{16}\.js/);
+  const oldHTML=currentHTML.replace(/<script defer src="[^"]+"><\/script>/,'<script type="module" src="/app.mjs"></script>').replace('id="home-orbit"','id="old-home"').replace('id="theme-toggle"','id="old-theme"');
+  await page.route(url+'/',route=>route.fulfill({contentType:'text/html',body:oldHTML}),{times:1});
   await page.goto(url);
+  await page.waitForURL('**/aurora?fresh=*');
   await visible('#login');
+  errors.length=0; // the deliberate legacy module abort is not a fresh-page error
+  assert.equal(await page.locator('html').getAttribute('data-boot'),'ready');
   await page.locator('#key').fill(key);
   await page.locator('#enter').click();
   await visible('#prompt');
@@ -142,6 +150,15 @@ try{
   assert.ok(await desk.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
   await desk.screenshot({path:'aurora-desktop.png',fullPage:true});
   await desktop.close();
+  const fresh=await browser.newContext({...devices['Pixel 7']});
+  const recovery=await fresh.newPage();
+  await recovery.route('**/api/status',route=>route.abort(),{times:1});
+  await recovery.goto(url+'/aurora');
+  await recovery.getByRole('button',{name:'Riprova',exact:true}).waitFor();
+  await recovery.getByRole('button',{name:'Riprova',exact:true}).click();
+  await recovery.locator('#login').waitFor();
+  assert.equal(await recovery.locator('html').getAttribute('data-boot'),'ready');
+  await fresh.close();
   const denied=await page.request.get(url+'/api/discussions');
   assert.equal(denied.status(),401);
   assert.deepEqual(errors,[]);
