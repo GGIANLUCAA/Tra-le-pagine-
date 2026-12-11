@@ -3983,5 +3983,115 @@
     "paid_calls": 0,
     "main_modified": false,
     "published": false
+  },
+  "simberg_v213_v218_exact_critico_comparison_20261212": {
+    "status": "EXACT_TWO_EXISTING_CRITICO_MUSEUM_EXPORTS_COMPARED_SAMPLED_VISUAL_ONLY",
+    "date": "2026-12-12",
+    "source": "docs/productions/2026-11-08-artvision-simberg-garden-v218-critico-phrase-sync.md",
+    "source_blob": "6aeb5cccbe850eb7e0d8275211c3dd4d0d50a76d",
+    "rule_sources": {
+      "agents": "ee64f7af016b430e3ba568e839859e984da117f4",
+      "start": "607ab4a088ea17383bcd82aa4aefcde3700bfbc5",
+      "rules": "79412ef6d00bdec474794359eb0f679c26c3367e",
+      "editorial": "9714a558511151479949eb656b11136b781b5336",
+      "audio": "6a7bc69f46c7bf09e608bad2bcde9964040fdf9a",
+      "status": "READ_ONLY; semantic rule baseline review remains required; no repin"
+    },
+    "versions": [
+      {
+        "version": "V213",
+        "filename": "SIMBERG_THE_GARDEN_OF_DEATH_V213_CRITICO_ANDROID_FINAL.mp4",
+        "sha256": "e1e3041e80d3d53e664a0310a7f266bd9393539a88bc27de0d64c84f7b5149d9",
+        "bytes": 13758021,
+        "full_decode": "PASS_LOCAL"
+      },
+      {
+        "version": "V218",
+        "filename": "SIMBERG_THE_GARDEN_OF_DEATH_CRITICO_MUSEUM_V218_REVIEW.mp4",
+        "sha256": "7fe48f41f5da136fdfead63a0067bddc21863121eec25551fbe795443e2313aa",
+        "bytes": 20998049,
+        "full_decode": "PASS_LOCAL",
+        "package_sha256": "7b1a184b9591f8571880d4112a35fa767397a8f70ca8bbbfd0b6d65810080650",
+        "package_crc": "PASS",
+        "embedded_mp4_sha_match": true
+      }
+    ],
+    "shared": {
+      "seconds": 118.85,
+      "width": 720,
+      "height": 1280,
+      "fps": 20,
+      "codec": "H264/AAC mono",
+      "aac_adts_sha256": "b1c960d3eda235bddf824bb84a0126a8a324423a003247697876e5c4219d13f6",
+      "audio_exact_match": "PASS_LOCAL",
+      "lufs": -26.5,
+      "true_peak_dbtp": -6.9,
+      "lra": 5.3,
+      "voice": "Google Gemini Gacrux documented in embedded VOICE_CACHE_V13.json; actual naturalness and pronunciation NON VALUTATO",
+      "music_identity": "NON VALUTATO"
+    },
+    "source_assets": {
+      "artwork_sha256": "514bf455d7cdc3543e3ee8ff49f206370ef34121c72e49e04353e3e902f530a5",
+      "gallery_sha256": "ea95335ef66afa225351e1dd423c49d5e84aeb15574e97b965fa25c1d5b91db2",
+      "artwork_dimensions_px": [
+        4001,
+        3609
+      ],
+      "gallery_photo": "Museum Barberini Daniel Naber CC BY 4.0 per dossier; illustrative room, not actual Ateneum; frame and physical scale unapproved",
+      "rights": "HOLD; documentary source only, commercial/territorial and music rights not verified"
+    },
+    "visual": {
+      "v218_sample_times": [
+        0,
+        1,
+        3,
+        5,
+        7,
+        12,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        106.85,
+        111.85,
+        113.85,
+        115.85,
+        117.85,
+        118.75
+      ],
+      "paired_sample_times": [
+        0,
+        3,
+        7,
+        20,
+        40,
+        50,
+        70,
+        90,
+        110,
+        118.75
+      ],
+      "observations": [
+        "Both 0–3s: virtual gallery, initially tiny framed work, approaching by 3s; a social opening limitation, not universal Museum defect.",
+        "At 7,20,90,110s V218 restores more complete composition with more blurred matte; V213 fills screen but excludes parts of side figures. Different visual intent, not automatic improvement.",
+        "At 40/50/70s both show relevant details of left skeleton, middle skeleton and plants, with differing crop; no evidence here of a wholesale new visual sequence.",
+        "Both 118.75s return to distant room; no legible final title in samples. No black tail observed at sampled endpoint.",
+        "Source image directly inspected; sampled figures and motifs consistent with archived source. Full-speed transitions, exact fidelity across every frame and semantic voice timing NON VALUTATO."
+      ],
+      "cover": "No separate cover member in V218 ten-file ZIP; external cover NON VALUTATO",
+      "subtitles": "No SRT in V218 ZIP; external subtitle status NON VALUTATO",
+      "script": "Read embedded Italian copione; interpretation explicitly conditional at ending; source fact verification and actual narration match incomplete"
+    },
+    "decision": "Preserve both existing drafts. Prioritize shared audio identity and intelligibility before considering any common minimal correction; do not make a new video on filename or loudness alone. V218 is not an approved Museum slot. No aggregate score, no release, no replacement.",
+    "publication": "Historical dossier says unpublished; current native status unverified. Do not treat absence of match as permission.",
+    "new_render": false,
+    "paid_calls": 0,
+    "main_modified": false,
+    "published": false
   }
 }
