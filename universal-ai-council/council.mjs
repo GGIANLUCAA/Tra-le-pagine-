@@ -317,6 +317,10 @@ const ultraId='openrouter/nemotron-ultra';
 const ultraModel='nvidia/nemotron-3-ultra-550b-a55b:free';
 const openrouterRecoveryModels=new Set(['nvidia/nemotron-3.5-lightning:free','nvidia/nemotron-3.5-super-vl:free','meta/muse-ember-1.1:free','google/gemma-4-26b-a4b-it:free']);
 const openrouterModels=new Set([flintModel,ultraModel,...openrouterRecoveryModels]);
+// Only these routes passed live checks 48839441692. Gemma remains held.
+const lightningId='kilo/nemotron-lightning';
+const verifiedAlternates=new Map([['kilo/nemotron-super','nvidia/nemotron-3.5-super-vl:free'],['kilo/muse-ember','meta/muse-ember-1.1:free']]);
+const directOpenrouterIds=new Set([flintId,ultraId,lightningId]);
 const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
 export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve,model=flintModel){
   const fail=(reason,httpStatus)=>({error:reason,...(httpStatus?{httpStatus}:{})});
@@ -613,6 +617,7 @@ export class Council {
   constructor(ctx, env = {}) {
     this.workersAi = env.COUNCIL_WORKERS_AI_ENABLED === 'free-verified' && typeof env.COUNCIL_AI?.run === 'function' ? env.COUNCIL_AI : null;
     this.openrouterToken = typeof env.COUNCIL_OPENROUTER_KEY === 'string' ? env.COUNCIL_OPENROUTER_KEY.trim() : '';
+    this.openrouterInFlight=0;
     this.storage = ctx.storage;
     this.sql = ctx.storage.sql;
     this.controllers = new Map();
@@ -638,18 +643,29 @@ export class Council {
   }
 
   catalog() {
-    return [...anonymousModels,...(this.openrouterToken?[{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false},{id:ultraId,family:'nemotron',name:'Nemotron 3 Ultra 550B · OpenRouter',experimental:false}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
+    return [...anonymousModels.map(item=>this.openrouterToken&&verifiedAlternates.has(item.id)?{...item,name:item.name.replace(' · Kilo',''),providers:['Kilo','OpenRouter']}:item),...(this.openrouterToken?[{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false,providers:['OpenRouter']},{id:ultraId,family:'nemotron',name:'Nemotron 3 Ultra 550B · OpenRouter',experimental:false,providers:['OpenRouter']},{id:lightningId,family:'nemotron',name:'Nemotron Lightning · OpenRouter',experimental:true,providers:['OpenRouter']}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
   }
 
-  availableModel(id) { return freeModel(id) || ([flintId,ultraId].includes(id) && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
+  availableModel(id) { return freeModel(id) || (directOpenrouterIds.has(id) && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
 
   first(query, ...values) {
     return this.sql.exec(query, ...values).toArray()[0];
   }
 
-  retryAt(model) {
-    const endpoint = modelsById.get(model)?.endpoint;
+  primaryRetryAt(model) {
+    const endpoint = directOpenrouterIds.has(model)?openrouter:modelsById.get(model)?.endpoint;
     return this.first('SELECT max(retry_at) AS retry_at FROM model_pauses WHERE id IN (?,?) AND retry_at>?', model, 'provider:' + endpoint, Date.now())?.retry_at ?? null;
+  }
+
+  openrouterRetryAt() {
+    return this.first('SELECT retry_at FROM model_pauses WHERE id=? AND retry_at>?','provider:'+openrouter,Date.now())?.retry_at ?? null;
+  }
+
+  retryAt(model) {
+    const primary=this.primaryRetryAt(model);
+    if(!this.openrouterToken||!verifiedAlternates.has(model))return primary;
+    const alternate=this.openrouterRetryAt();
+    return primary&&alternate?Math.min(primary,alternate):null;
   }
 
   upstreamError(model, response) {
@@ -793,8 +809,17 @@ export class Council {
   }
 
   async completion(model, system, prompt, signal, reserveForSummary = 0, recovering = false) {
+    const alternate=this.openrouterToken&&verifiedAlternates.has(model);
+    const first=await this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering);
+    if(!alternate||first.text||signal.aborted||!['capacity','connection','empty','length'].includes(first.recovery)||this.openrouterRetryAt())return first;
+    const second=await this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering,true);
+    if(second.text)return {...second,routeFallback:true,previousProvider:'Kilo'};
+    return {...first,error:first.error+' · Riserva OpenRouter: '+second.error,alternateAttempted:true,retryAt:this.retryAt(model)};
+  }
+
+  async completionRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
     if (signal.aborted) return { error: 'Interrotto.' };
-    const retryAt = this.retryAt(model);
+    const retryAt = alternate?this.openrouterRetryAt():this.primaryRetryAt(model);
     if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity' };
     const accepted = this.storage.transactionSync(() => {
       const day = UTCday();
@@ -820,19 +845,23 @@ export class Council {
       }
       return result;
     }
-    if([flintId,ultraId].includes(model)){
-      const result=await openrouterFreeCompletion(this.openrouterToken,system,prompt,signal,()=>this.storage.transactionSync(()=>{
+    if(directOpenrouterIds.has(model)||alternate){
+      if(this.openrouterInFlight>=2)return {error:'OpenRouter: due richieste in corso.',recovery:'capacity'};
+      this.openrouterInFlight++;
+      let result;
+      try{result=await openrouterFreeCompletion(this.openrouterToken,system,prompt,signal,()=>this.storage.transactionSync(()=>{
         const day=UTCday();
         if((this.first('SELECT used FROM openrouter_quota WHERE day=?',day)?.used||0)>=45)return false;
         this.sql.exec('INSERT INTO openrouter_quota VALUES (?,1) ON CONFLICT(day) DO UPDATE SET used=used+1',day);
         return true;
-      }),modelsById.get(model).model);
+      }),alternate?verifiedAlternates.get(model):modelsById.get(model).model);
+      }finally{this.openrouterInFlight--;}
       if([401,402,403,429].includes(result.httpStatus)){
         const until=retryTime(result.retryAfter,3600000);
         this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)','provider:'+openrouter,until);
         return {...result,retryAt:until};
       }
-      return result;
+      return result.text?{...result,provider:'OpenRouter'}:result;
     }
     try {
       const route = modelsById.get(model);
@@ -868,7 +897,7 @@ export class Council {
       const answer = choice?.message?.content;
       const reportedModel = route.endpoint === pollinations && typeof payload.model === 'string' ? payload.model.slice(0, 100) : null;
       return typeof answer === 'string' && answer.trim() && choice?.finish_reason !== 'length'
-        ? { text: answer.trim().slice(0, 8000), ...(reportedModel ? { reportedModel } : {}) }
+        ? { text: answer.trim().slice(0, 8000), ...(route.endpoint===kilo?{provider:'Kilo'}:{}), ...(reportedModel ? { reportedModel } : {}) }
         : choice?.finish_reason === 'length'
           ? { error: 'Risposta non disponibile entro il limite di lunghezza.', recovery: 'length' }
           : { error: 'Nessuna risposta testuale ricevuta.', recovery: 'empty' };
