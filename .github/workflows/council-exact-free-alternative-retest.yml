@@ -1,0 +1,57 @@
+name: Council exact free alternative retest
+on:
+  push:
+    branches: ['council/free-alternative-retest-20261211']
+    paths: ['.github/workflows/council-exact-free-alternative-retest.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Catalog and exact zero-priced models only
+        env:
+          OR_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,time,re
+          from decimal import Decimal
+          BASE="https://openrouter.ai/api/v1"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          op=urllib.request.build_opener(NoRedirect())
+          def call(path,body=None,key=None):
+              headers={"Content-Type":"application/json","User-Agent":"Council-free-research/1.0"}
+              if key: headers["Authorization"]="Bearer "+key
+              req=urllib.request.Request(BASE+path, data=json.dumps(body).encode() if body else None,headers=headers)
+              try:
+                  with op.open(req,timeout=22) as r: return r.status,json.load(r),r.headers.get("Retry-After")
+              except urllib.error.HTTPError as e: return e.code,{},e.headers.get("Retry-After")
+              except Exception: return 0,{},None
+          def emit(**kw): print("COUNCIL_FREE_RETEST "+json.dumps(kw),flush=True)
+          def zero(p):
+              try:
+                  return p and "prompt" in p and "completion" in p and all(Decimal(str(v))==0 for v in p.values())
+              except Exception: return False
+          code,cat,_=call("/models")
+          if code!=200: emit(stage="catalog",http=code);raise SystemExit
+          ids=["openai/gpt-oss-120b:free","openai/gpt-oss-20b:free","qwen/qwen3.8-27b:free","google/gemma-4-26b-a4b-it:free","deepseek/deepseek-v4.1-flash:free","nvidia/nemotron-3.5-lightning:free","nvidia/nemotron-3-super-120b-a12b:free"]
+          entries={m["id"]:m for m in cat.get("data",[]) if "id" in m}
+          free=[m for m in ids if m in entries and zero(entries[m].get("pricing"))]
+          related=[m for m,v in entries.items() if m.endswith(":free") and zero(v.get("pricing")) and re.search("gpt-oss|deepseek|qwen|gemma|nemotron|laguna",m,re.I)]
+          emit(stage="catalog",http=code,exact_zero_price=free,related_free_ids=related[:30])
+          key=os.environ.get("OR_KEY","").strip()
+          if not key: emit(stage="inference",status="missing_key");raise SystemExit
+          # Never use the automatic router, non-free model IDs, fallback models, tools or plugins.
+          for model in free[:4]:
+              start=time.monotonic()
+              code,b,retry=call("/chat/completions",{"model":model,"messages":[{"role":"user","content":"Calculate 137*29-48. Reply with the integer only."}],"max_tokens":500,"temperature":0,"provider":{"allow_fallbacks":False,"max_price":{"prompt":0,"completion":0,"request":0}}},key)
+              choices=b.get("choices") or [{}]
+              c=choices[0];answer=c.get("message",{}).get("content") or ""
+              correct=bool(re.fullmatch(r"3925[.!]?",answer.strip()))
+              ret=b.get("model");exact=ret in [model,model.removesuffix(":free")]
+              usage=b.get("usage") or {}
+              emit(stage="inference",model=model,returned=ret,http=code,latency_ms=round((time.monotonic()-start)*1000),answer=answer[:100],correct=correct,finish=c.get("finish_reason"),cost=usage.get("cost"),status="pass" if code==200 and correct and exact and c.get("finish_reason")=="stop" and usage.get("cost",0)==0 else "hold",retry_after=retry)
+              if code in (401,403,429): break
+          PY
