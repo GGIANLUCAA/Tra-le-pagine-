@@ -389,7 +389,7 @@ const modelsById = new Map([
   ['horde/qwen-1-5b', { name: 'Qwen 2.5 1.5B · AI Horde', model: 'koboldcpp/Qwen2.5-1.5B-Instruct', endpoint: horde }],
   ['kilo/muse-ember', { name: 'Muse Ember · Kilo', model: 'meta/muse-ember-1.1:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
   ['horde/qwen4-35b', { name: 'Qwen 4 35B · AI Horde', model: 'Qwen/Qwen4-35B-A3B', endpoint: horde }],
-  ['horde/qwen-38-flash', { name: 'Qwen 3.8 Flash Next · AI Horde', model: 'Qwen/Qwen3.8-Flash-Next', endpoint: horde }],
+  ['horde/qwen-38-flash', { name: 'Qwen 3.8 Flash Next · AI Horde', model: 'Qwen/Qwen3.8-Flash-Next', endpoint: horde, userOnly:true }],
   ['horde/gemma-4-e4b', { name: 'Gemma 4 E4B · AI Horde', model: 'koboldcpp/gemma-4-E4B-it', endpoint: horde }],
   ['horde/nanbeige43-3b', { name: 'Nanbeige 4.3 3B · AI Horde · Sperimentale', model: 'Nanbeige/Nanbeige4.3-3B', endpoint: horde, experimental: true }],
   ['kilo/nemotron-nano', { name: 'Nemotron Nano Omni · Kilo', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
@@ -411,6 +411,7 @@ const curated = [
   ['ovh/gpt-oss-20b','gpt-oss'],
   ['ovh/laguna-xs','laguna'],
   ['horde/qwen4-35b','qwen'],
+  ['horde/qwen-38-flash','qwen'], // distinct Flash Next model; keep existing paused OVH 27B and Qwen4 IDs
   ['ovh/qwen3-8-27b','qwen'],
   ['ovh/gpt-oss-120b','gpt-oss'],
   ['ovh/gemma-4-26b','gemma'],
@@ -426,8 +427,9 @@ const anonymousModels = curated.map(([id, family]) => {
 });
 const maxModels = anonymousModels.length;
  // Editorial priority, NOT a measured universal intelligence ranking.
- const modelPriority = ['openrouter/nemotron-ultra','ovh/deepseek-v4-flash','ovh/gpt-oss-120b','kilo/nemotron-super','ovh/qwen3-8-27b','horde/qwen4-35b','cloudflare/glm-4.7-flash','ovh/gemma-4-26b','kilo/nemotron-lightning','openrouter/flint','kilo/muse-ember','kilo/reflection-beam','ovh/llama-70b','ovh/laguna-xs','ovh/mistral-small','ovh/gpt-oss-20b','horde/apertus-8b','ovh/olala-mini'];
+ const modelPriority = ['openrouter/nemotron-ultra','ovh/deepseek-v4-flash','ovh/gpt-oss-120b','kilo/nemotron-super','ovh/qwen3-8-27b','horde/qwen4-35b','horde/qwen-38-flash','cloudflare/glm-4.7-flash','ovh/gemma-4-26b','kilo/nemotron-lightning','openrouter/flint','kilo/muse-ember','kilo/reflection-beam','ovh/llama-70b','ovh/laguna-xs','ovh/mistral-small','ovh/gpt-oss-20b','horde/apertus-8b','ovh/olala-mini'];
  const verifiedRuns = new Map([
+ ['horde/qwen-38-flash',48898209673],
  ['ovh/deepseek-v4-flash',48850357061],['ovh/gpt-oss-120b',48850357061],['ovh/qwen3-8-27b',48850357061],['ovh/gemma-4-26b',48850357061],['ovh/gpt-oss-20b',48850357061],['ovh/olala-mini',48850357061],['kilo/reflection-beam',48850357061],
  ['openrouter/nemotron-ultra',48839197990],['openrouter/flint',48839197990],
  ['kilo/nemotron-super',48839441692],['kilo/muse-ember',48839441692],
@@ -435,6 +437,7 @@ const maxModels = anonymousModels.length;
  ]);
  // Historical real greeting audit, not a live availability guarantee or quality benchmark.
  const greetingAudit=[["openrouter/nemotron-ultra","OpenRouter","api_key",1409],["kilo/nemotron-super","Kilo","anonymous",1585],["kilo/muse-ember","Kilo","anonymous",2357],["kilo/nemotron-lightning","OpenRouter","api_key",2701],["horde/qwen4-35b","AI Horde","anonymous",5982],["kilo/reflection-beam","Kilo","anonymous",2402],["horde/apertus-8b","AI Horde","anonymous",2785],["openrouter/flint","OpenRouter","api_key",9216],["kilo/nemotron-super","OpenRouter","api_key",1540],["kilo/muse-ember","OpenRouter","api_key",3771]].map(([model,provider,mode,latencyMs])=>({model,provider,mode,latencyMs,run:48878947411,at:'2026-12-11T21:25:21Z',status:'response'}));
+ greetingAudit.push({model:'horde/qwen-38-flash',provider:'AI Horde',mode:'anonymous',latencyMs:3943,run:48898209673,at:'2026-12-11T23:29:15Z',status:'response'});
  const greetingFor=(id,mode='all')=>greetingAudit.filter(r=>r.model===id&&(mode==='all'||r.mode===mode));
  const providerName = endpoint => ({[ovh]:'OVHcloud',[horde]:'AI Horde',[kilo]:'Kilo',[openrouter]:'OpenRouter',[cfAiEndpoint]:'Workers AI',[pollinations]:'Pollinations',[huggingFace]:'Hugging Face'})[endpoint]||'Sconosciuto';
  const rankOf = id => modelPriority.includes(id)?modelPriority.indexOf(id)+1:modelPriority.length+1;
@@ -989,7 +992,7 @@ export class Council {
       const route = modelsById.get(model);
       const community = route.endpoint === horde;
       const isDemo = route.endpoint === huggingFace;
-      const timeout = route.endpoint === ovh ? 26000 : model===hordeQwenId ? 65000 : 42000;
+      const timeout = route.endpoint === ovh ? 26000 : (model===hordeQwenId||model==='horde/qwen-38-flash') ? 65000 : 42000;
       const options = { redirect: 'manual', signal: AbortSignal.any([signal, AbortSignal.timeout(timeout + (recovering ? 8000 : 0))]) };
       const data = isDemo
         ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
@@ -1017,10 +1020,11 @@ export class Council {
       const payload = await response.json();
       const choice = payload.choices?.[0];
       const answer = choice?.message?.content;
+      if(model==='horde/qwen-38-flash'&&(payload.model!==route.model||choice?.finish_reason!=='stop'))return {error:'Qwen Flash Next: identità o completamento non verificati.'};
       if(hordeAlias&&payload.model!==hordeQwenAlias)return {error:'Identità della rotta Qwen alternativa non verificata.'};
-      const reportedModel = (route.endpoint === pollinations||hordeAlias) && typeof payload.model === 'string' ? payload.model.slice(0, 100) : null;
+      const reportedModel = (route.endpoint === pollinations||hordeAlias||model==='horde/qwen-38-flash') && typeof payload.model === 'string' ? payload.model.slice(0, 100) : null;
       return typeof answer === 'string' && answer.trim() && choice?.finish_reason !== 'length'
-        ? { text: answer.trim().slice(0, 8000), ...(route.endpoint===kilo?{provider:'Kilo'}:hordeAlias?{provider:'AI Horde'}:{}), ...(reportedModel ? { reportedModel } : {}) }
+        ? { text: answer.trim().slice(0, 8000), ...(route.endpoint===kilo?{provider:'Kilo'}:(hordeAlias||model==='horde/qwen-38-flash')?{provider:'AI Horde'}:{}), ...(reportedModel ? { reportedModel } : {}) }
         : choice?.finish_reason === 'length'
           ? { error: 'Risposta non disponibile entro il limite di lunghezza.', recovery: 'length' }
           : { error: 'Nessuna risposta testuale ricevuta.', recovery: 'empty' };
