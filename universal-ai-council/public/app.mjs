@@ -1,5 +1,5 @@
 // Recover a tab that retained the old HTML after a deployment.
-if(!document.getElementById('home-orbit')||!document.getElementById('theme-toggle')||!document.getElementById('rail-models')){
+if(!document.getElementById('home-orbit')||!document.getElementById('theme-toggle')||!document.getElementById('rail-models')||!document.getElementById('access-mode')){
  const url=new URL(location.href);
  if(url.pathname!=='/aurora'){
    location.replace('/aurora?fresh='+Date.now());
@@ -20,6 +20,7 @@ let recommended = [];
 let selectMode='all';
 let wantedModels=new Set();
 const modelNames = new Map();
+const accessLabels={anonymous:'Senza API personali',api_key:'API gratuite autorizzate',all:'Universale'};
 let catalogModels=[];
 let orbitSignature='';
 let liveSignature='';
@@ -180,6 +181,7 @@ function lock() {
   byId('rounds').replaceChildren();
   byId('question').textContent = '';
   byId('prompt').value = byId('note').value = '';
+  byId('access-mode').value='anonymous';byId('model-search').value='';byId('models').replaceChildren();state.modelsLoaded=false;selectMode='all';wantedModels=new Set();catalogModels=[];
 }
 
 async function updateSettings() {
@@ -193,17 +195,18 @@ async function loadModels() {
   try {
     await updateSettings();
     const previous = new Set(wantedModels);
-    const { models } = await api('models');
+    const mode=byId('access-mode').value;
+    const { models } = await api('models?access='+encodeURIComponent(mode));
     catalogModels=models;
     models.sort((a,b)=>(a.priority??999)-(b.priority??999));
     const ready = models.filter(model => !model.retryAt && model.selectable!==false);
     const available = new Set(ready.map(model => model.id));
     const preferred = ready.filter(model => !model.experimental);
-    recommended = preferred.slice(0, 3).map(model => model.id);
+    recommended = (preferred.length>=2?preferred:ready).slice(0,3).map(model=>model.id);
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
     const selectedIds = new Set(selectMode==='all'?ready.map(m=>m.id):selectMode==='top'?ready.slice(0,5).map(m=>m.id):selectMode==='recommended'?recommended:kept);
-    const choices = models.map(({ id, name, retryAt, providers, priority, selectable, reason }) => {
+    const choices = models.map(({ id, name, retryAt, providers, priority, selectable, reason, accessMode }) => {
       const row = create('label');
       const check = document.createElement('input');
       check.type = 'checkbox';
@@ -211,6 +214,7 @@ async function loadModels() {
       check.disabled = Boolean(retryAt)||selectable===false;
       check.checked = !check.disabled && selectedIds.has(id);
       const label = create('span', (priority?'#'+priority+' · ':'')+name);
+      label.append(create('small',accessMode==='both'&&mode==='all'?'Anonimo + riserva API gratuita':accessLabels[mode==='all'?accessMode:mode]||'Accesso gratuito','model-note'));
       if(selectable===false&&!retryAt)label.append(create('small',reason,'model-note'));
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       if (providers?.length>1) label.append(create('small', 'Fornitori: '+providers.join(' → '), 'model-note'));
@@ -219,6 +223,8 @@ async function loadModels() {
       return row;
     });
     byId('models').replaceChildren(...choices);
+    byId('access-note').textContent=mode==='anonymous'?'Nessuna chiave personale usata, nemmeno per riserve e sintesi.':mode==='api_key'?'Solo rotte gratuite con credenziali autorizzate. Nessun fallback anonimo.':'Entrambi i tipi di accesso; le riserve gratuite sono consentite.';
+    filterModels();
     state.modelsLoaded = choices.length > 0;
     if (ready.length < 2) {
       byId('model-settings').open = true;
@@ -233,6 +239,10 @@ async function loadModels() {
   }
 }
 
+function filterModels(){
+  const query=byId('model-search').value.trim().toLocaleLowerCase('it');
+  for(const row of byId('models').querySelectorAll('label'))row.hidden=!row.textContent.toLocaleLowerCase('it').includes(query);
+}
 function selected() {
   return Array.from(byId('models').querySelectorAll('input:checked'), value => value.value);
 }
@@ -250,6 +260,7 @@ function buttons() {
     : state.busy && !state.modelsLoaded ? 'Caricamento dei modelli gratuiti…' : 'Modelli gratuiti · Apri';
   const remaining = state.settings ? Math.max(0, state.settings.limit - state.settings.used) : 0;
   byId('start-button').disabled = state.busy || count < 2 || remaining < 3;
+  byId('access-mode').disabled=state.busy;
   byId('select-all').disabled = byId('select-defaults').disabled = byId('select-top').disabled = byId('select-none').disabled = state.busy || !state.modelsLoaded;
   const setup = byId('setup-help');
   let message = '';
@@ -369,6 +380,7 @@ function render(value) {
   state.discussion = value;
   byId('question').textContent = value.prompt;
   const latest = value.rounds.at(-1);
+  byId('discussion-access').textContent=latest?'Modalità: '+(accessLabels[latest.accessMode]||'Universale')+' · invariata nei turni successivi':'';
   const responses = latest ? latest.models.filter(id=>{const r=latest.replies[id];return r&&!r.running&&(r.text||r.error);}).length : 0;
   const answered = latest ? latest.models.filter(id=>latest.replies[id]?.text).length : 0;
   if(latest)renderOrbit('live-orbit',[...new Set([...latest.models,...Object.keys(latest.replies)])],latest);
@@ -609,7 +621,7 @@ byId('more').addEventListener('click', () => submit(async () => addArchive(await
 byId('start').addEventListener('submit', event => {
   event.preventDefault();
   submit(async () => {
-    const result = await api('discussions', { prompt: byId('prompt').value, models: selected() });
+    const result = await api('discussions', { prompt: byId('prompt').value, models: selected(),accessMode:byId('access-mode').value });
     byId('prompt').value = '';
     await open(result.id);
   });
@@ -629,6 +641,8 @@ byId('select-top').addEventListener('click',()=>selectModels(Array.from(byId('mo
 byId('select-defaults').addEventListener('click', () => selectModels(recommended,'recommended'));
 byId('models').addEventListener('change', () => { selectMode='manual';wantedModels=new Set(selected());status(''); buttons(); });
 byId('reload').addEventListener('click', () => submit(loadModels));
+byId('access-mode').addEventListener('change',()=>submit(async()=>{selectMode='all';wantedModels=new Set();byId('models').replaceChildren();state.modelsLoaded=false;await loadModels();}));
+byId('model-search').addEventListener('input',filterModels);
 function runAction(action) {
   if (!action || !state.discussion) return;
   submit(async () => {

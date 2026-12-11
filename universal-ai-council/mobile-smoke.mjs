@@ -66,11 +66,17 @@ try{
   await visible('#prompt');
   await page.waitForFunction(()=>!document.querySelector('#start-button').disabled);
   assert.equal(await page.locator('#home-orbit .orbit-agent').count(),6);
-  assert.equal(await page.locator('#home-orbit .extra-agent').count(),9);
+  assert.equal(await page.locator('#home-orbit .extra-agent').count(),6);
   await page.locator('#theme-toggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.locator('#theme-toggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await page.locator('#model-settings summary').click();
-  assert.equal(await page.locator('#models input:checked').count(),15,'All available models selected on first login');
+  assert.equal(await page.locator('#access-mode').inputValue(),'anonymous');
+  assert.equal(await page.locator('#models input:checked').count(),12,'Anonymous available models selected on first login');
+  await page.locator('#access-mode').selectOption('api_key');
+  await page.waitForFunction(()=>document.querySelectorAll('#models input').length===5&&!document.querySelector('#access-mode').disabled);
+  assert.equal(await page.locator('#models input[value="ovh/deepseek-v4-flash"]').count(),0);
+  await page.locator('#access-mode').selectOption('all');
+  await page.waitForFunction(()=>document.querySelectorAll('#models input').length===15&&!document.querySelector('#access-mode').disabled);
   await page.locator('#reload').click();
   await page.waitForFunction(()=>!document.querySelector('#reload').disabled);
   assert.equal(await page.locator('#models input:checked').count(),15);
@@ -97,6 +103,7 @@ try{
   assert.equal(await page.locator('#live-orbit.is-working').count(),1);
   await page.getByText('Sintesi di prova: 42',{exact:false}).first().waitFor({timeout:15000});
   assert.match(await page.locator('#rounds').innerText(),/Calcolo: 17\+25 = 42/);
+  assert.match(await page.locator('#discussion-access').innerText(),/Universale/);
   const providerCard=page.locator('details.model-response[data-key$="/kilo/nemotron-super"]').first();
   assert.match(await providerCard.locator('summary').innerText(),/Recuperata/);
   await providerCard.locator('summary').click();
