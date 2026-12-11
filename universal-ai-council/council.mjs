@@ -1189,7 +1189,8 @@ export class Council {
     if(this.openrouterToken)judges.push(ultraId,flintId);
     if(this.workersAi)judges.push(cfAiId);
     // Prefer a separately available judge first, then a proven responder on this very round.
-    const eligible=id=>this.modelAvailability(id).selectable&&!this.retryAt(id);
+    const judgeQuota=this.quotaSnapshot();
+    const eligible=id=>judgeQuota.global.used<judgeQuota.global.limit&&this.modelAvailability(id,{...judgeQuota,global:{...judgeQuota.global,used:0}}).selectable&&!this.retryAt(id);
     const independent=judges.filter(id=>!answered.includes(id)&&eligible(id));
     const successful=[...answered].filter(eligible).sort((a,b)=>rankOf(a)-rankOf(b));
     const candidates=[...new Set([independent[0],...successful,...independent.slice(1),...judges.filter(eligible)].filter(Boolean))];
