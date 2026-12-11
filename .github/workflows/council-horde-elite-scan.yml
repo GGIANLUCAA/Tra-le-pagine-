@@ -1,0 +1,55 @@
+name: Council anonymous Horde elite scan
+on:
+  push:
+    branches: ['council/anonymous-elite-scan-20261211']
+    paths: ['.github/workflows/council-horde-elite-scan.yml']
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Catalog and bounded free inference
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error, re, time
+          BASE="https://oai.aihorde.net/v1"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kw): return None
+          op=urllib.request.build_opener(NoRedirect())
+          def call(path,body=None):
+              req=urllib.request.Request(BASE+path,data=json.dumps(body).encode() if body else None,headers={"Authorization":"Bearer 0000000000","Content-Type":"application/json","User-Agent":"Council research/1.0"})
+              try:
+                  with op.open(req,timeout=75 if body else 20) as r:
+                      return r.status,json.load(r),r.headers.get("Retry-After")
+              except urllib.error.HTTPError as e: return e.code,{},e.headers.get("Retry-After")
+              except Exception: return 0,{},None
+          def emit(**kw): print("HORDE_SCAN "+json.dumps(kw,ensure_ascii=True),flush=True)
+          http,cat,retry=call("/models")
+          if http!=200:
+              emit(stage="catalog",http=http,retry=retry);raise SystemExit
+          ids=[x["id"] for x in cat.get("data",[]) if isinstance(x.get("id"),str)]
+          def priority(m):
+              s=m.lower()
+              if re.search(r'deepseek.v4.*pro|kimi.k3|glm.5.[23]|qwen3.8.*max|qwen4.*max',s): return 0
+              if re.search(r'deepseek.v4|kimi.k2|glm.5|qwen3.8|qwen4',s): return 1
+              if re.search(r'gemma.4.*31b|qwen.*(?:397b|122b|235b)|minimax.m[23]|gpt.oss.120b|nemotron.*(?:ultra|super)',s): return 2
+              return 99
+          elite=sorted([m for m in ids if priority(m)<99],key=lambda m:(priority(m),m.lower()))
+          known={"Qwen/Qwen4-35B-A3B","Qwen/Qwen3.8-Flash-Next"}
+          candidates=[m for m in elite if m not in known and not re.search(r'(?i)uncensored|abliterated|roleplay|erp|nsfw|merge|distill',m)]
+          emit(stage="catalog",http=http,total=len(ids),elite=elite[:45],candidates=candidates[:20])
+          for m in candidates[:2]:
+              start=time.monotonic()
+              http,d,retry=call("/chat/completions",{"model":m,"messages":[{"role":"user","content":"Rispondi con il solo JSON a tre campi: prodotto = 37*19, mediana di [2,17,5,11,9], logica = se tutti A sono B e nessun B è C, nessun A è C (true/false). Chiavi: prodotto, mediana, logica."}],"max_tokens":900,"stream":False,"temperature":0.1})
+              c=(d.get("choices") or [{}])[0]
+              answer=c.get("message",{}).get("content") or ""
+              score=0
+              try:
+                  j=json.loads(re.sub(r'^\s*```(?:json)?\s*|\s*```\s*$','',answer))
+                  score=sum([j.get("prodotto")==703,j.get("mediana")==9,j.get("logica") is True])
+              except Exception: pass
+              emit(stage="inference",model=m,returned=d.get("model"),http=http,ms=round((time.monotonic()-start)*1000),finish=c.get("finish_reason"),score=score,exact=d.get("model")==m,answer=answer[:350],retry=retry)
+              if http in (401,402,403,429,503,0): break
+          PY
