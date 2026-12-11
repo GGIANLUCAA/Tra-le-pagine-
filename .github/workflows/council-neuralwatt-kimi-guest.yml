@@ -1,0 +1,57 @@
+name: Council Neuralwatt Kimi guest inference
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-neuralwatt-kimi-guest.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: One ordinary free trial message using the observed chat field
+        run: |
+          python - <<'PY'
+          import re,json,time
+          from playwright.sync_api import sync_playwright
+          r={"site":"Neuralwatt","submitted":False}
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit exceeded|insufficient credits|payment required|trial limit reached|trial exhausted",re.I)
+          q="Multiply 73 by 41 and subtract 193. Reply with just the integer."
+          expected=re.compile(r"(?<![0-9])2[,. ]?800(?![0-9])")
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              response=page.goto("https://portal.neuralwatt.com/playground/kimi-k3.1-pro",wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(1200)
+              body=page.locator("body").inner_text(timeout=5000)
+              r["http"]=response.status if response else None
+              r["modelLabel"]=bool(re.search(r"kimi.{0,12}k?3[._]1.{0,8}pro",body,re.I))
+              field=page.get_by_placeholder("Type your message...",exact=True)
+              if r["http"]!=200 or not r["modelLabel"] or "Trial usage" not in body or block.search(body) or expected.search(body) or field.count()!=1:
+                r["status"]="hold_offer_or_input"
+              else:
+                field.fill(q,timeout=5000)
+                send=page.get_by_role("button",name="Send message",exact=True)
+                if send.count()==1 and send.first.is_enabled():
+                  start=time.monotonic()
+                  send.first.click(timeout=5000);r["submitted"]=True
+                  for i in range(35):
+                    page.wait_for_timeout(2000)
+                    current=page.locator("body").inner_text(timeout=5000)
+                    if block.search(current) or re.search(r"sign in to continue|enter your api key|add a payment method",current,re.I):
+                      r["status"]="hold_limit_or_auth";break
+                    if expected.search(current):
+                      r["status"]="correct_answer_visible";r["answer"]="2800";break
+                  else:
+                    r["status"]="no_verified_answer"
+                    r["diagnosticLines"]=[x.strip()[:160] for x in current.splitlines() if re.search(r"error|failed|trial|remaining|unavailable|busy",x,re.I)][:12]
+                  r["ms"]=round((time.monotonic()-start)*1000)
+                else:r["status"]="hold_send"
+                r["identity"]="provider hosted UI, no independent API attestation"
+              b.close()
+          except Exception as e:r["status"]="hold_browser_error";r["error"]=type(e).__name__
+          print("NEURAL_KIMI "+json.dumps(r,ensure_ascii=True),flush=True)
+          PY
