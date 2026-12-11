@@ -1,4 +1,4 @@
-name: Council expanded catalog integration
+name: Council curated catalog integration
 on:
   push:
     branches: ['council/anonymous-probe-20261211']
@@ -21,8 +21,7 @@ jobs:
           node-version: '24'
       - run: node build.mjs
       - run: node --check public/app.mjs && node --check deploy.mjs && node --test council.test.mjs
-      - name: Three new models and real synthesis
+      - name: Three quality-selected families and real synthesis
         run: node --test --test-name-pattern 'IA anonime reali' council.test.mjs
         env:
           COUNCIL_TEST_LIVE: '1'
-          COUNCIL_TEST_NEW: '1'
