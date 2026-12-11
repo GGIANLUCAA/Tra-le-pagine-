@@ -19,6 +19,12 @@ const modelsById = new Map([
   ['horde/llama-3b', { name: 'Llama 3.2 3B · AI Horde', model: 'koboldcpp/Llama-3.2-3B-Instruct', endpoint: horde }],
   ['horde/qwen-1-5b', { name: 'Qwen 2.5 1.5B · AI Horde', model: 'koboldcpp/Qwen2.5-1.5B-Instruct', endpoint: horde }],
   ['kilo/muse-ember', { name: 'Muse Ember · Kilo', model: 'meta/muse-ember-1.1:free', endpoint: kilo }],
+  ['horde/qwen4-35b', { name: 'Qwen 4 35B · AI Horde', model: 'Qwen/Qwen4-35B-A3B', endpoint: horde }],
+  ['horde/qwen-38-flash', { name: 'Qwen 3.8 Flash Next · AI Horde', model: 'Qwen/Qwen3.8-Flash-Next', endpoint: horde }],
+  ['horde/gemma-4-e4b', { name: 'Gemma 4 E4B · AI Horde', model: 'koboldcpp/gemma-4-E4B-it', endpoint: horde }],
+  ['horde/nanbeige43-3b', { name: 'Nanbeige 4.3 3B · AI Horde · Sperimentale', model: 'Nanbeige/Nanbeige4.3-3B', endpoint: horde, experimental: true }],
+  ['kilo/nemotron-nano', { name: 'Nemotron Nano Omni · Kilo', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
+  ['kilo/nemotron-super', { name: 'Nemotron Super VL · Kilo', model: 'nvidia/nemotron-3.5-super-vl:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
   ['pollinations/classic', { name: 'Pollinations Classic · Sperimentale', model: 'openai-fast', endpoint: pollinations, experimental: true }],
   ['huggingface/llama2-13b', { name: 'Llama 2 13B · Hugging Face · Sperimentale', endpoint: huggingFace, experimental: true }],
 ]);
