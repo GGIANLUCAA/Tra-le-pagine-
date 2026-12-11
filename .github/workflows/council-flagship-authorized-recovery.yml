@@ -1,0 +1,73 @@
+name: Council exact flagship authorized recovery
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-flagship-authorized-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Correct Numes endpoint, NVIDIA authenticated catalog and OpenRouter free-only gate
+        env:
+          NV_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OR_KEY: ${{ secrets.OPENRUTER3 }}
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,json,os,re,time,concurrent.futures
+          pat=re.compile(r"kimi.*k3[.1-]*.*pro|deepseek.*v4.*pro",re.I)
+          emit=lambda x:print("FLAGSHIP_RECOVERY "+json.dumps(x,ensure_ascii=True),flush=True)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def call(url,key=None,body=None):
+            h={"Accept":"application/json","User-Agent":"Council model verification/1.0"}
+            if key:h["Authorization"]="Bearer "+key
+            if body is not None:h["Content-Type"]="application/json"
+            req=urllib.request.Request(url,headers=h,data=json.dumps(body).encode() if body is not None else None)
+            try:
+              with opener.open(req,timeout=80 if body is not None else 12) as res:
+                return res.status,json.loads(res.read(8000000))
+            except urllib.error.HTTPError as e:return e.code,{}
+            except Exception as e:return 0,{"error":type(e).__name__}
+          def rows(data):
+            if isinstance(data,list):return data
+            return data.get("data",[]) if isinstance(data,dict) else []
+          def zero(x):
+            try:return x is not None and not isinstance(x,bool) and str(x).strip()!="" and float(x)==0
+            except:return False
+          def numes():
+            code,d=call("https://api.numes.ai/api/v1/models")
+            matches=[{k:x[k] for k in ["id","pricing","name"] if k in x} for x in rows(d) if isinstance(x,dict) and pat.search(str(x.get("id","")))]
+            emit({"provider":"Numes","http":code,"matches":matches[:20],"inferenceAttempts":0})
+          def nvidia():
+            key=os.environ.get("NV_KEY","").strip()
+            if not key:return emit({"provider":"NVIDIA","status":"missing_key"})
+            code,d=call("https://integrate.api.nvidia.com/v1/models",key)
+            emit({"provider":"NVIDIA","authenticatedRequestHTTP":code,"exactModel":any(x.get("id")=="moonshotai/kimi-k3.1-pro" for x in rows(d) if isinstance(x,dict)),"quotaVerified":False,"status":"hold_trial_entitlement","inferenceAttempts":0})
+          def openrouter():
+            key=os.environ.get("OR_KEY","").strip()
+            if not key:return emit({"provider":"OpenRouter","status":"missing_key"})
+            base="https://openrouter.ai/api/v1"
+            kc,k=call(base+"/key",key)
+            cc,c=call(base+"/models",key)
+            acct=k.get("data",{})
+            q=acct.get("free_model_daily_requests",{})
+            remaining=q.get("remaining")
+            candidates=[x for x in rows(c) if isinstance(x,dict) and pat.search(str(x.get("id",""))) and str(x.get("id","")).endswith(":free") and x.get("pricing") and zero(x["pricing"].get("prompt")) and zero(x["pricing"].get("completion")) and all(zero(v) for v in x["pricing"].values()) and "text" in x.get("architecture",{}).get("output_modalities",[])]
+            eligible=[x["id"] for x in candidates]
+            emit({"provider":"OpenRouter","keyHTTP":kc,"catalogHTTP":cc,"freeTier":acct.get("is_free_tier") is True,"quotaAvailable":isinstance(remaining,int) and remaining>0,"eligibleExactFlagships":eligible,"inferenceAttempts":0})
+            if kc!=200 or cc!=200 or acct.get("is_free_tier") is not True or not isinstance(remaining,int) or remaining<=0 or not eligible:return
+            model=eligible[0]
+            start=time.monotonic()
+            code,a=call(base+"/chat/completions",key,{"model":model,"messages":[{"role":"user","content":"Compute 83 times 47 minus 129. Reply with just the integer."}],"max_tokens":4096,"stream":False,"provider":{"max_price":{"prompt":0,"completion":0,"request":0}}})
+            choices=a.get("choices") or [{}]
+            text=choices[0].get("message",{}).get("content")
+            cost=zero(a.get("usage",{}).get("cost"))
+            identity=a.get("model")==model
+            correct=isinstance(text,str) and text.strip()=="3772"
+            emit({"provider":"OpenRouter","model":model,"http":code,"identity":identity,"costZero":cost,"correct":correct,"ms":round((time.monotonic()-start)*1000),"inferenceAttempts":1,"status":"pass_real" if code==200 and identity and cost and correct else "hold_response"})
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as p:list(p.map(lambda f:f(),[numes,nvidia,openrouter]))
+          PY
