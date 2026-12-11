@@ -1,0 +1,55 @@
+{
+  "scope": "Visual storyboard review only; not a new paid request",
+  "family_id": "cot-romantic-narrative-v1",
+  "artifact": {
+    "run_id": 48878175224,
+    "id": 16569669567,
+    "sha256": "44038a3c9e5c593521c964401f6535b24d63f00c32ffeb9f827e5d71aaa95989",
+    "download_and_both_image_hashes_verified": true
+  },
+  "refs": [
+    {
+      "title": "Dionysia",
+      "sha256": "df091615123a619014266c918c694ebb31381d27364c620bdd91389c8a060373",
+      "source": "https://commons.wikimedia.org/wiki/File:Pierre_Auguste_Cot-Dionisa-1870.jpg",
+      "identity": "https://collections.culture.tw/chimei_collectionsweb/Collection?GID=MYMIMXM2",
+      "review": "Strong compatible reference: warm academic flesh tones, dark woodland, natural foliage, pale fabric, diagonal arm. Intermediate calm cut after swing, before storm. Existing basket and flower grip must remain stable if later approved.",
+      "status": "REFERENCE_ONLY",
+      "rights": "Commons public-domain tag; original reproduction provenance weak, not approved for production"
+    },
+    {
+      "title": "Ophelia / Pause for Thought",
+      "sha256": "a5814a71e5b9673bbfaad2f18c2dcf7fb2c34e90aa2ee007f8fb973a98bb5b23",
+      "source": "https://commons.wikimedia.org/wiki/File:Ophelia_(Pierre_Auguste_Cot).jpg",
+      "identity": "https://www.artrenewal.org/artworks/pause-for-thought/pierre-auguste-cot/4513",
+      "review": "Same academic handling, youthful figure and soft contours, but dark interior and frontal gaze are a weaker visual match. Use only as contemplative transition, not a continuous spatial raccord.",
+      "status": "REFERENCE_ONLY",
+      "rights": "Commons public-domain tag; exact reproduction source uncertain"
+    }
+  ],
+  "sequence": [
+    {
+      "title": "Springtime",
+      "role": "Opening: joy, gentle swing, stable grip",
+      "neighbors": [
+        "Dionysia",
+        "The Storm"
+      ]
+    },
+    {
+      "title": "Dionysia",
+      "role": "Storyboard-only insert: quiet floral contemplation"
+    },
+    {
+      "title": "The Storm",
+      "role": "Climax: shared movement, diagonal fabric, wind",
+      "neighbors": [
+        "Springtime",
+        "Dionysia"
+      ]
+    }
+  ],
+  "assessment": "Authentic file previews inspected. Two approved Met sources are distinct from live queue IDs and original hashes; complete cross-project dedupe and final reference rights gate remain unverified. No animation for reference-only works.",
+  "production_changed": false,
+  "paid_posts": 0
+}
