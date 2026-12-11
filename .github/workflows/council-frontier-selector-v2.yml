@@ -1,0 +1,100 @@
+name: Council frontier catalog and free selector
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-frontier-selector-v2.yml']
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public catalogs and check dedicated key presence only
+        env:
+          AIHUBMIX: ${{ secrets.COUNCIL_AIHUBMIX_API_KEY }}
+          NVIDIA: ${{ secrets.COUNCIL_NVIDIA_API_KEY }}
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,json,re,os,concurrent.futures
+          targets=[("AIHubMix","https://aihubmix.com/api/v1/models"),("UplinkSwitch","https://api.uplinkswitch.com/v1/catalog"),("NVIDIA","https://integrate.api.nvidia.com/v1/models")]
+          pat=re.compile(r"deepseek.*v4.*pro|qwen4.*max|qwen3\.8.*max|glm.?5\.4|kimi.*k3\.1.*pro|minimax.*m4|mistral.*large.*4|claude.*fable|claude.*opus|grok.*4\.7|gpt.*6\.2|gemini.*4.*neon",re.I)
+          def probe(t):
+            name,url=t;r={"provider":name}
+            try:
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Council public catalog audit/1.0"}),timeout=15) as res:
+                r["http"]=res.status
+                data=json.loads(res.read(8000000))
+              rows=data if isinstance(data,list) else next((data[k] for k in ["data","models","catalog"] if isinstance(data.get(k),list)),[])
+              r["count"]=len(rows)
+              r["flagships"]=[{k:x[k] for k in ["id","model","name","pricing","is_free","free","status"] if k in x} for x in rows if isinstance(x,dict) and pat.search(str(x.get("id") or x.get("model") or x.get("name") or ""))][:25]
+              r["schema"]=list(data.keys())[:12] if isinstance(data,dict) else "array"
+            except urllib.error.HTTPError as e:r["http"]=e.code
+            except Exception as e:r["error"]=type(e).__name__
+            return r
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as p:
+            for r in p.map(probe,targets):print("CATALOG_V2 "+json.dumps(r,ensure_ascii=True),flush=True)
+          print("CATALOG_V2 "+json.dumps({"dedicatedKeys":{x:bool(os.environ.get(x)) for x in ["AIHUBMIX","NVIDIA"]}}))
+          PY
+  playground:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Use normal free playground controls only
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re,json
+          r={"site":"UplinkSwitch","submitted":False}
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit exceeded|insufficient credits|payment required",re.I)
+          pro=re.compile(r"DeepSeek V4 Pro 0813|Qwen3\.8 Max|Qwen4 Max|Kimi K3\.1 Pro|GLM 5\.4|Claude Fable 5\.2|Claude Opus 5\.5|Grok 4\.7|MiniMax M4|Gemini 4 Neon|GPT-6\.2 Astra",re.I)
+          question="Calculate 61 multiplied by 47 minus 79. Reply with the integer alone."
+          expected=re.compile(r"(?<![0-9])2[,. ]?788(?![0-9])")
+          try:
+            with sync_playwright() as p:
+              browser=p.chromium.launch(channel="chrome",headless=True)
+              page=browser.new_page()
+              response=page.goto("https://uplinkswitch.ai/playground",wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(2000)
+              r["http"]=response.status if response else None
+              body=page.locator("body").inner_text(timeout=5000)
+              if r["http"]!=200 or block.search(body):r["status"]="hold_access"
+              else:
+                selector=page.get_by_role("button",name=re.compile(r"GPT-6\.1 Sol",re.I))
+                if selector.count()==1:selector.first.click(timeout=5000)
+                page.wait_for_timeout(800)
+                r["controls"]=page.locator("input:visible,select:visible,[role=combobox]:visible,[role=option]:visible,[role=listbox]:visible,[role=dialog]:visible").evaluate_all("(els)=>els.map(e=>({tag:e.tagName,role:e.getAttribute('role'),placeholder:e.getAttribute('placeholder'),text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,600)})).slice(0,30)")
+                # Candidate must be a public, clickable model option with a free-turn label.
+                chosen=None
+                for c in page.locator("button:visible,[role=option]:visible,[role=menuitem]:visible").all():
+                  label=c.inner_text(timeout=2000).strip()
+                  if len(label)>350 or not pro.search(label) or not re.search(r"free turns|free trial|free chat",label,re.I):continue
+                  if c.is_enabled():
+                    c.click(timeout=4000);chosen=pro.search(label).group(0);break
+                r["chosen"]=chosen
+                if not chosen:r["status"]="hold_no_explicit_free_option"
+                else:
+                  page.wait_for_timeout(500)
+                  current=page.locator("body").inner_text(timeout=5000)
+                  # Use only ordinary chat input, never a key field.
+                  fields=page.locator("textarea:visible,[contenteditable=true]:visible").filter(visible=True)
+                  r["inputCount"]=fields.count()
+                  if fields.count()!=1 or block.search(current) or expected.search(current):r["status"]="hold_input_or_baseline"
+                  else:
+                    fields.first.fill(question,timeout=5000)
+                    send=page.get_by_role("button",name="Send",exact=True)
+                    if send.count()==1 and send.first.is_enabled():
+                      send.first.click(timeout=5000);r["submitted"]=True
+                      for i in range(20):
+                        page.wait_for_timeout(2000)
+                        current=page.locator("body").inner_text(timeout=5000)
+                        if block.search(current) or re.search(r"sign in to continue",current,re.I):r["status"]="hold_limit_or_auth";break
+                        if expected.search(current):r["status"]="candidate_answer";r["answer"]="2788";break
+                      else:r["status"]="no_verified_answer"
+                    else:r["status"]="hold_send"
+                    r["identity"]="UI selection only"
+              browser.close()
+          except Exception as e:r["status"]="hold_browser_error";r["error"]=type(e).__name__
+          print("SELECTOR_V2 "+json.dumps(r,ensure_ascii=True),flush=True)
+          PY
