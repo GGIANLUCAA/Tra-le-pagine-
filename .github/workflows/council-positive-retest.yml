@@ -1,0 +1,60 @@
+name: Council previously positive routes retest
+on:
+  push:
+    branches: ['council/provider-runtime-fix-20261211']
+    paths: ['.github/workflows/council-positive-retest.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: council-live-provider-audit
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - name: One bounded synthetic request per eligible model; stop provider on rate limit
+        env:
+          COUNCIL_OPENROUTER_KEY: ${{ secrets.COUNCIL_OPENROUTER_KEY || secrets.OPENRUTER3 }}
+        run: |
+          node --input-type=module <<'JS'
+          import {DatabaseSync} from 'node:sqlite';
+          import {Council} from './dist/worker.mjs';
+          const db=new DatabaseSync(':memory:');
+          const storage={sql:{exec(q,...v){const rows=db.prepare(q).all(...v);return {toArray:()=>rows};}},transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}},setAlarm(){},deleteAlarm(){}};
+          const council=new Council({storage},{COUNCIL_OPENROUTER_KEY:process.env.COUNCIL_OPENROUTER_KEY});
+          const out=x=>console.log('CATALOG_AUDIT '+JSON.stringify(x));
+          const snapshot=await council.controlCenter(true);
+          out({stage:'catalog',active:snapshot.models.filter(m=>m.active).length,openrouterRemaining:snapshot.remoteOpenRouter?.remaining??null});
+          const previouslyPositive=new Set(['ovh/deepseek-v4-flash','ovh/gpt-oss-120b','ovh/qwen3-8-27b','ovh/gemma-4-26b','ovh/gpt-oss-20b','ovh/olala-mini','openrouter/nemotron-ultra','openrouter/flint','kilo/nemotron-lightning','horde/qwen4-35b','kilo/reflection-beam','horde/apertus-8b','kilo/muse-ember','kilo/nemotron-super']);
+          const groups=new Map();
+          for(const m of snapshot.models.filter(m=>m.active&&previouslyPositive.has(m.id))){
+            const group=m.providers[0];if(!groups.has(group))groups.set(group,[]);groups.get(group).push(m);
+          }
+          // Sequential per provider, no retries on quota, no account switching.
+          // Disable secondary OpenRouter inference for Kilo in this audit: direct routes have their own bounded group.
+          await Promise.all([...groups.entries()].map(async([provider,models])=>{
+            for(const m of models){
+              const avail=council.modelAvailability(m.id);
+              if(!avail.selectable||council.primaryRetryAt(m.id)){
+                out({model:m.id,provider,status:'held',retryAt:avail.retryAt,reason:avail.reason});continue;
+              }
+              const start=Date.now();
+              const r=await council.completionRoute(m.id,'Rispondi soltanto con il numero intero richiesto.','Calcola 23 * 19 - 12. Scrivi solo il numero.',AbortSignal.timeout(85000));
+              const correct=/^425[.!]?$/.test(r.text?.trim()||'');
+              out({model:m.id,provider:r.provider||provider,status:r.text?(correct?'pass':'response_incorrect'):'hold',correct,latencyMs:Date.now()-start,http:r.httpStatus??null,retryAt:r.retryAt??null,reason:r.error?String(r.error).slice(0,200):null,reportedModel:r.reportedModel??null,costVerifiedZero:r.costVerifiedZero??null});
+            }
+          }));
+          out({stage:'total',calls:council.quotaSnapshot().global.used});
+          JS
