@@ -1,0 +1,73 @@
+name: Council specialist capabilities
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-specialist-capabilities.yml']
+permissions:
+  contents: read
+jobs:
+  specialist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Synthetic vision and function calling tests
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,struct,zlib,base64,time,concurrent.futures
+          base='https://oai.endpoints.kepler.ai.cloud.ovh.net/v1'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          def request(path,body=None):
+              req=urllib.request.Request(base+path,data=json.dumps(body).encode() if body is not None else None,headers={'Content-Type':'application/json','User-Agent':'CouncilSyntheticCapability/1.0'})
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=45) as r: return json.loads(r.read(2_000_000))
+          def chunk(t,d):
+              return struct.pack('!I',len(d))+t+d+struct.pack('!I',zlib.crc32(t+d)&0xffffffff)
+          w,h=160,100
+          rows=[]
+          for y in range(h):
+              row=bytearray([0])
+              for x in range(w):
+                  color=(255,255,255)
+                  if 12<=x<46 and 30<=y<64: color=(255,0,0)
+                  if 62<=x<96 and 30<=y<64: color=(0,0,255)
+                  if 112<=x<146 and 30<=y<64: color=(0,0,255)
+                  row.extend(color)
+              rows.append(bytes(row))
+          png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!2I5B',w,h,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(rows)))+chunk(b'IEND',b'')
+          uri='data:image/png;base64,'+base64.b64encode(png).decode()
+          specs=[('vision','Qwen3.8-27B'),('vision','DeepSeek-V4.1-Flash-1017'),('vision','Qwen3.5-397B-A17B'),('tool','gpt-oss-120b'),('tool','gemma-4-26b-a4b'),('tool','laguna-xs-2.1')]
+          try: listed={m['id'] for m in request('/models').get('data',[])}
+          except Exception as e: print('CATALOG_ERROR '+str(e)); listed=set()
+          def run(spec):
+              capability,model=spec; start=time.monotonic(); result={'model':model,'capability':capability}
+              if model not in listed: return dict(result,status='not_listed')
+              if capability=='vision':
+                  body={'messages':[{'role':'user','content':[{'type':'text','text':'Quanti quadrati blu e quanti rossi ci sono? Rispondi solo in JSON con blu e rossi come numeri.'},{'type':'image_url','image_url':{'url':uri}}]}]}
+              else:
+                  body={'messages':[{'role':'user','content':'Usa la funzione quote_test per controllare il costo di 3 oggetti codice ZX-42. Non inventare il costo.'}],'tools':[{'type':'function','function':{'name':'quote_test','description':'Get synthetic item cost','parameters':{'type':'object','properties':{'sku':{'type':'string'},'quantity':{'type':'integer'}},'required':['sku','quantity'],'additionalProperties':False}}}],'tool_choice':'auto'}
+              body.update(model=model,max_tokens=1200,stream=False)
+              try:
+                  d=request('/chat/completions',body); m=d['choices'][0]['message']
+                  result.update(status='answered',returned=d.get('model'))
+                  if capability=='vision':
+                      s=m.get('content') or ''; result['sample']=s[:500]
+                      try:
+                          obj=json.loads(s[s.index('{'):s.rindex('}')+1]); result['pass']=obj.get('blu')==2 and obj.get('rossi')==1
+                      except Exception: result['pass']=False
+                  else:
+                      calls=m.get('tool_calls') or [];result['tool_calls']=calls
+                      result['pass']=False
+                      for call in calls:
+                          f=call.get('function',{})
+                          try: args=json.loads(f.get('arguments','{}'))
+                          except Exception: continue
+                          if f.get('name')=='quote_test' and args.get('sku')=='ZX-42' and args.get('quantity')==3: result['pass']=True
+              except urllib.error.HTTPError as e: result['status']='http_'+str(e.code)
+              except Exception as e: result.update(status='error',detail=str(e)[:160])
+              return dict(result,ms=round((time.monotonic()-start)*1000))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              results=[]
+              for f in concurrent.futures.as_completed([pool.submit(run,s) for s in specs]):
+                  r=f.result();results.append(r);print('CAPABILITY '+json.dumps(r,ensure_ascii=False),flush=True)
+          print('CAP_SUMMARY '+json.dumps({'tested':len(results),'passed':sum(r.get('pass',False) for r in results)}))
+          PY
