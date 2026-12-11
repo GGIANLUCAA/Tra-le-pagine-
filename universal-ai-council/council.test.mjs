@@ -141,6 +141,28 @@ test('Qwen 3.8 usa formato user-only compatibile con il probe reale', async t =>
   assert.equal(r.text,'Risposta simulata');
 });
 
+if (process.env.COUNCIL_TEST_FOCUSED === '1') {
+  test('IA anonime reali: tre famiglie curate, sintesi e storico', { timeout: 170000 }, async () => {
+    const h = harness();
+    const selected = ['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b'];
+    const start = await h.request('/api/discussions', {
+      prompt:'Una roulotte costa 4800 euro. Trasporto 350 euro. Riparazioni 250 euro. Se la rivendo a 6800 euro, quanto margine lordo resta? Mostra il calcolo e segnala eventuali costi esclusi.',
+      models:selected,
+    });
+    assert.equal(start.status,202);
+    const {id} = await start.json();
+    await h.alarm();
+    h.restart();
+    const {rounds}=await (await h.request('/api/discussions/'+id)).json();
+    const round=rounds[0];
+    const good=Object.entries(round.replies).filter(([,r])=>r.text);
+    console.log(JSON.stringify({status:round.status,risposte:good.map(([id,r])=>({id,sample:r.text.slice(0,600)})),errori:Object.entries(round.replies).filter(([,r])=>!r.text).map(([id,r])=>({id,error:r.error,retryAt:r.retryAt})),sintesi:round.summary?.slice(0,1400),errore_sintesi:round.error}));
+    assert.ok(good.length>=2,'Occorrono almeno due risposte autentiche');
+    assert.equal(round.status,'complete',round.error);
+    assert.ok(round.summary?.trim());
+  });
+}
+
 if (process.env.COUNCIL_TEST_LIVE === '1') {
   test('IA anonime reali: tutto il catalogo e sintesi collettiva', { timeout: 650000 }, async () => {
     const h = harness();
