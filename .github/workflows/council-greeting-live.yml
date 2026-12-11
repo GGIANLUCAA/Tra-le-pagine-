@@ -1,0 +1,57 @@
+name: Council real Italian greeting audit
+on:
+  push:
+    branches: ['council/greeting-live-20261211']
+    paths: ['.github/workflows/council-greeting-live.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: council-live-provider-audit
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - name: Real greeting on previously verified routes, no OVH before reset
+        env:
+          COUNCIL_OPENROUTER_KEY: ${{ secrets.COUNCIL_OPENROUTER_KEY || secrets.OPENRUTER3 }}
+        run: |
+          node --input-type=module <<'JS'
+          import {DatabaseSync} from 'node:sqlite';
+          import {Council} from './dist/worker.mjs';
+          const db=new DatabaseSync(':memory:');
+          const storage={sql:{exec(q,...v){const rows=db.prepare(q).all(...v);return {toArray:()=>rows};}},transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}},setAlarm(){},deleteAlarm(){}};
+          const council=new Council({storage},{COUNCIL_OPENROUTER_KEY:process.env.COUNCIL_OPENROUTER_KEY});
+          const out=x=>console.log('GREETING_AUDIT '+JSON.stringify(x));
+          const snapshot=await council.controlCenter(true);
+          out({stage:'catalog',configured:snapshot.models.filter(m=>m.active).length,openrouterRemaining:snapshot.remoteOpenRouter?.remaining??null,prompt:'Ciao, come stai?'});
+          const groups=[
+            {provider:'AI Horde',mode:'anonymous',ids:['horde/qwen4-35b','horde/apertus-8b']},
+            {provider:'Kilo',mode:'anonymous',ids:['kilo/nemotron-super','kilo/muse-ember','kilo/reflection-beam']},
+            {provider:'OpenRouter',mode:'api_key',ids:['openrouter/nemotron-ultra','kilo/nemotron-lightning','openrouter/flint','kilo/nemotron-super','kilo/muse-ember']}
+          ];
+          const records=[];
+          await Promise.all(groups.map(async({provider,mode,ids})=>{
+            for(const model of ids){
+              const a=council.modelAvailability(model,undefined,mode);
+              if(!a.selectable){const row={model,provider,mode,status:'held',reason:a.reason,retryAt:a.retryAt};records.push(row);out(row);continue;}
+              const started=Date.now();
+              const r=await council.completion(model,'Rispondi naturalmente in italiano, in modo breve e pertinente. Non inventare azioni o accessi al web.','Ciao, come stai?',AbortSignal.timeout(85000),0,false,mode);
+              const row={model,provider:r.provider||provider,mode,status:r.text?'response':'hold',reply:r.text?.slice(0,800)??null,latencyMs:Date.now()-started,http:r.httpStatus??null,reason:r.error??null,retryAt:r.retryAt??null,reportedModel:r.reportedModel??null,costVerifiedZero:r.costVerifiedZero??null};
+              records.push(row);out(row);
+            }
+          }));
+          out({stage:'total',routesWithResponse:records.filter(r=>r.status==='response').length,distinctModelsWithResponse:new Set(records.filter(r=>r.status==='response').map(r=>r.model)).size,calls:council.quotaSnapshot().global.used,ovh:'held until 2027-01-01T00:00:00Z per earlier HTTP 429'});
+          JS
