@@ -1059,3 +1059,20 @@ test('without an explicit selection the default includes every selectable catalo
   const data=await(await h.request('/api/discussions/'+id)).json();
   assert.deepEqual(new Set(data.rounds[0].models),new Set(catalog.map(m=>m.id)));
 });
+
+test('live agent state is persisted before provider returns and final duration is measured',async t=>{
+  const h=harness();
+  let unblock,entered;
+  const gate=new Promise(r=>unblock=r), called=new Promise(r=>entered=r);
+  t.mock.method(globalThis,'fetch',async()=>{entered();await gate;return Response.json({choices:[{message:{content:'Synthetic reply'}}]});});
+  const response=await h.request('/api/discussions',{prompt:'Synthetic live state',models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(response.status,202);
+  const {id}=await response.json();const work=h.alarm();
+  try{
+    await called;
+    const d=await(await h.request('/api/discussions/'+id)).json();
+    assert.ok(Object.values(d.rounds[0].replies).some(r=>r.running===true&&!r.text&&Number.isFinite(r.startedAt)));
+  }finally{unblock();await work;}
+  const result=await(await h.request('/api/discussions/'+id)).json();
+  assert.ok(Object.values(result.rounds[0].replies).every(r=>r.text&&!r.running&&Number.isFinite(r.elapsedMs)));
+});
