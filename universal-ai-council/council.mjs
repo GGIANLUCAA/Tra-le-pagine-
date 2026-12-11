@@ -309,7 +309,64 @@ const horde = 'https://oai.aihorde.net/v1/chat/completions';
 const kilo = 'https://ai-gateway.kilo.ai/api/v1/chat/completions';
 const pollinations = 'https://text.pollinations.ai/openai';
 const huggingFace = 'https://huggingface-projects-llama-2-13b-chat.hf.space/gradio_api/call/generate';
+
+const openrouter = 'https://openrouter.ai/api/v1/chat/completions';
+const flintId = 'openrouter/flint';
+const flintModel = 'recursive/flint-v1.1:free';
+const ultraId='openrouter/nemotron-ultra';
+const ultraModel='nvidia/nemotron-3-ultra-550b-a55b:free';
+const openrouterModels=new Set([flintModel,ultraModel]);
+const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
+export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve,model=flintModel){
+  const fail=(reason,httpStatus)=>({error:reason,...(httpStatus?{httpStatus}:{})});
+  const get=async(path,body)=>{
+    const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(body?(model===ultraModel?65000:40000):10000)]),...(body?{body:JSON.stringify(body)}:{})});
+    return {r,data:await r.json().catch(()=>null)};
+  };
+  if(!openrouterModels.has(model))return fail('OpenRouter: modello non autorizzato.');
+  if(!token||signal.aborted)return fail('OpenRouter non configurato o interrotto.');
+  try{
+    const k=await get('/key');
+    if(!k.r.ok||k.data?.data?.is_free_tier!==true)return fail('OpenRouter: piano gratuito non confermato.',k.r.status);
+    const q=k.data?.data?.free_model_daily_requests;
+    if(!Number.isInteger(q?.remaining)||q.remaining<=0)return fail('OpenRouter: quota gratuita residua non verificata o esaurita.');
+    const c=await get('/models');
+    const m=Array.isArray(c.data?.data)?c.data.data.find(x=>x.id===model):null;
+    if(!c.r.ok||!m?.architecture?.input_modalities?.includes('text')||!m?.architecture?.output_modalities?.includes('text')||!zeroPrice(m?.pricing?.prompt)||!zeroPrice(m?.pricing?.completion)||!Object.values(m.pricing).every(zeroPrice))return fail('OpenRouter: prezzo zero non verificato.',c.r.status);
+    if(signal.aborted||!onReserve())return fail('OpenRouter: quota locale esaurita o richiesta interrotta.');
+    const a=await get('/chat/completions',{model,messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:model===ultraModel?4096:1200,...(model===ultraModel?{reasoning:{effort:'low'}}:{}),stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
+    if(!a.r.ok)return {...fail('OpenRouter: richiesta gratuita non disponibile.',a.r.status),retryAfter:a.r.headers.get('Retry-After')};
+    const choice=a.data?.choices?.[0],answer=choice?.message?.content;
+    if(a.data?.model!==model||!zeroPrice(a.data?.usage?.cost))return fail('OpenRouter: identità o costo della risposta non verificati.');
+    if(typeof answer!=='string'||!answer.trim()||choice?.finish_reason==='length')return fail('OpenRouter: risposta incompleta.');
+    return {text:answer.trim().slice(0,8000),reportedModel:model,costVerifiedZero:true};
+  }catch{return fail('OpenRouter: connessione o verifica interrotta.');}
+}
+
+
+const cfAiId='cloudflare/glm-4.7-flash';
+const cfAiModel='@cf/zai-org/glm-4.7-flash';
+const cfAiEndpoint='binding:workers-ai';
+export async function workersAiFreeCompletion(binding,system,prompt,signal,reserve){
+  if(typeof binding?.run!=='function'||signal.aborted)return {error:'Workers AI non configurato o interrotto.'};
+  if(typeof system!=='string'||typeof prompt!=='string'||system.length+prompt.length>18000)return {error:'Workers AI: input oltre il limite locale.'};
+  if(!reserve())return {error:'Workers AI: quota locale esaurita.'};
+  try{
+    const result=await binding.run(cfAiModel,{messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:512,stream:false});
+    if(signal.aborted)return {error:'Workers AI: interrotto.'};
+    const choice=result?.choices?.[0];
+    const answer=choice?.message?.content??result?.response;
+    const finish=choice?.finish_reason??result?.finish_reason;
+    if(result?.model&&result.model!==cfAiModel)return {error:'Workers AI: identità inattesa.'};
+    if(typeof answer!=='string'||!answer.trim()||finish==='length'||finish==='max_tokens')return {error:'Workers AI: risposta incompleta.'};
+    return {text:answer.trim().slice(0,8000),requestedModel:cfAiModel};
+  }catch{return {error:'Workers AI: richiesta non disponibile.',pauseProvider:true};}
+}
+
 const modelsById = new Map([
+  [cfAiId,{name:'GLM 4.7 Flash · Workers AI',model:cfAiModel,endpoint:cfAiEndpoint}],
+  [flintId,{name:'Flint V1.1 · OpenRouter',model:flintModel,endpoint:openrouter}],
+  [ultraId,{name:'Nemotron 3 Ultra 550B · OpenRouter',model:ultraModel,endpoint:openrouter}],
   ['ovh/mistral-small', { name: 'Mistral Small · OVHcloud', model: 'Mistral-Small-3.2-24B-Instruct-2506', endpoint: ovh }],
   ['kilo/nemotron-lightning', { name: 'Nemotron Lightning · Kilo', model: 'nvidia/nemotron-3.5-lightning:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
   ['horde/apertus-8b', { name: 'Apertus 8B · AI Horde', model: 'koboldcpp/Apertus-v1.5-8B', endpoint: horde }],
@@ -552,7 +609,9 @@ const roundRow = row => {
 };
 
 export class Council {
-  constructor(ctx) {
+  constructor(ctx, env = {}) {
+    this.workersAi = env.COUNCIL_WORKERS_AI_ENABLED === 'free-verified' && typeof env.COUNCIL_AI?.run === 'function' ? env.COUNCIL_AI : null;
+    this.openrouterToken = typeof env.COUNCIL_OPENROUTER_KEY === 'string' ? env.COUNCIL_OPENROUTER_KEY.trim() : '';
     this.storage = ctx.storage;
     this.sql = ctx.storage.sql;
     this.controllers = new Map();
@@ -565,6 +624,8 @@ export class Council {
     this.sql.exec('CREATE TABLE IF NOT EXISTS source_limits (id TEXT PRIMARY KEY, until_ms INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS round_evidence (round_id TEXT PRIMARY KEY, evidence TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS workers_ai_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS openrouter_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_pauses (id TEXT PRIMARY KEY, retry_at INTEGER NOT NULL)');
     // Import long cooldowns from the previous per-model implementation.
     // The deployed version recorded OVH monthly limits on individual models.
@@ -574,6 +635,12 @@ export class Council {
       }
     }
   }
+
+  catalog() {
+    return [...anonymousModels,...(this.openrouterToken?[{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false},{id:ultraId,family:'nemotron',name:'Nemotron 3 Ultra 550B · OpenRouter',experimental:false}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
+  }
+
+  availableModel(id) { return freeModel(id) || ([flintId,ultraId].includes(id) && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
 
   first(query, ...values) {
     return this.sql.exec(query, ...values).toArray()[0];
@@ -612,12 +679,12 @@ export class Council {
       if (path === '/api/settings') {
         return json({
           used: this.first('SELECT used FROM quota WHERE day=?', UTCday())?.used || 0,
-          limit: dailyCalls, resets: UTCday() + ' UTC', maxModels, concurrentModels, maxRounds,
+          limit: dailyCalls, resets: UTCday() + ' UTC', maxModels:this.catalog().length, concurrentModels, maxRounds,
         });
       }
       if (path === '/api/quality') return json(qualityReport());
       if (path === '/api/models') {
-        return json({ models: anonymousModels.map(item => ({ ...item, retryAt: this.retryAt(item.id) })) });
+        return json({ models: this.catalog().map(item => ({ ...item, retryAt: this.retryAt(item.id) })) });
       }
       if (path === '/api/discussions') {
         const before = url.searchParams.get('before');
@@ -655,14 +722,14 @@ export class Council {
     if (!Object.hasOwn(stages, action) || (id && action === 'start')) return failure('Azione non valida.', 400);
     const prompt = id ? item.prompt : typeof input.prompt === 'string' ? input.prompt.trim() : '';
     const note = typeof input.note === 'string' ? input.note.trim() : '';
-    const saved = previous ? JSON.parse(previous.models).filter(model => freeModel(model) && !this.retryAt(model)) : [];
-    const ready = anonymousModels.filter(item => !item.experimental && !this.retryAt(item.id)).map(item => item.id);
+    const saved = previous ? JSON.parse(previous.models).filter(model => this.availableModel(model) && !this.retryAt(model)) : [];
+    const ready = this.catalog().filter(item => !item.experimental && !this.retryAt(item.id)).map(item => item.id);
     const models = input.models ?? (saved.length >= 2 ? saved : ready.slice(0, 3));
     if (!prompt || prompt.length > 4000 || note.length > 1600 || (action === 'correct' && !note)) {
       return failure('Inserisci una domanda valida e, per la correzione, indica cosa cambiare.', 400);
     }
-    if (!Array.isArray(models) || models.length < 2 || models.length > maxModels ||
-        new Set(models).size !== models.length || models.some(model => !freeModel(model))) {
+    if (!Array.isArray(models) || models.length < 2 || models.length > this.catalog().length ||
+        new Set(models).size !== models.length || models.some(model => !this.availableModel(model))) {
       return failure('Seleziona almeno due modelli gratuiti distinti del catalogo.', 400);
     }
     if (models.filter(model => !this.retryAt(model)).length < 2) return failure('Meno di due modelli selezionati sono disponibili: aggiorna la selezione. I fornitori in pausa non vengono interrogati.', 409);
@@ -738,6 +805,34 @@ export class Council {
       error: reserveForSummary ? 'Non interrogato: quota restante riservata alla sintesi.' : 'Limite giornaliero raggiunto.',
     };
 
+    if(model===cfAiId){
+      const result=await workersAiFreeCompletion(this.workersAi,system,prompt,signal,()=>this.storage.transactionSync(()=>{
+        const day=UTCday();
+        if((this.first('SELECT used FROM workers_ai_quota WHERE day=?',day)?.used||0)>=20)return false;
+        this.sql.exec('INSERT INTO workers_ai_quota VALUES (?,1) ON CONFLICT(day) DO UPDATE SET used=used+1',day);
+        return true;
+      }));
+      if(result.pauseProvider){
+        const until=Date.now()+3600000;
+        this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)','provider:'+cfAiEndpoint,until);
+        return {...result,retryAt:until};
+      }
+      return result;
+    }
+    if([flintId,ultraId].includes(model)){
+      const result=await openrouterFreeCompletion(this.openrouterToken,system,prompt,signal,()=>this.storage.transactionSync(()=>{
+        const day=UTCday();
+        if((this.first('SELECT used FROM openrouter_quota WHERE day=?',day)?.used||0)>=45)return false;
+        this.sql.exec('INSERT INTO openrouter_quota VALUES (?,1) ON CONFLICT(day) DO UPDATE SET used=used+1',day);
+        return true;
+      }),modelsById.get(model).model);
+      if([401,402,403,429].includes(result.httpStatus)){
+        const until=retryTime(result.retryAfter,3600000);
+        this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)','provider:'+openrouter,until);
+        return {...result,retryAt:until};
+      }
+      return result;
+    }
     try {
       const route = modelsById.get(model);
       const community = route.endpoint === horde;
@@ -925,22 +1020,26 @@ export class Council {
     if (!this.running(round.id)) return;
 
     const received = () => Object.keys(replies).filter(model => replies[model]?.text);
-    if (received().length < 2 && round.models.length < concurrentModels) {
-      const candidates = anonymousModels.filter(item => !round.models.includes(item.id) && !this.retryAt(item.id) && (!item.experimental || round.models.some(id => id.startsWith('kilo/'))));
-      const workingEndpoints = new Set(received().map(model => modelsById.get(model).endpoint));
-      const reserve = [];
-      const usedEndpoints = new Set();
-      for (let i = round.models.length; i < concurrentModels && candidates.length; i++) {
-        const score = item => {
-          const endpoint = modelsById.get(item.id).endpoint;
-          return Number(workingEndpoints.has(endpoint)) * 2 - Number(usedEndpoints.has(endpoint)) * 3 - Number(item.experimental);
-        };
-        candidates.sort((a, b) => score(b) - score(a));
-        const { id } = candidates.shift();
-        reserve.push(id);
-        usedEndpoints.add(modelsById.get(id).endpoint);
-      }
-      await Promise.all(reserve.map((model, index) => receive(model, round.models.length + index, true)));
+    // Fill missing seats without exceeding the workspace budget or retrying paused providers.
+    // Backups are visible separately in the history and never impersonate selected models.
+    const target = round.models.length;
+    const familyById = new Map(this.catalog().map(item => [item.id, item.family]));
+    const allowExperimental = round.models.some(id => id.startsWith('kilo/'));
+    for (let attempt = 0; attempt < 3 && received().length < target && this.running(round.id) && !signal.aborted; attempt++) {
+      const remaining = dailyCalls - (this.first('SELECT used FROM quota WHERE day=?', UTCday())?.used || 0);
+      if (remaining <= 1) break;
+      const answered = received();
+      const families = new Set(answered.map(id => familyById.get(id)));
+      const endpoints = new Set(answered.map(id => modelsById.get(id).endpoint));
+      const candidates = this.catalog().filter(item =>
+        !round.models.includes(item.id) && !Object.hasOwn(replies,item.id) &&
+        !this.retryAt(item.id) && !families.has(item.family) &&
+        (!item.experimental || allowExperimental));
+      candidates.sort((a,b) => Number(endpoints.has(modelsById.get(a.id).endpoint)) -
+        Number(endpoints.has(modelsById.get(b.id).endpoint)) ||
+        Number(a.experimental) - Number(b.experimental));
+      if (!candidates.length) break;
+      await receive(candidates[0].id, round.models.length + attempt, true);
     }
     if (!this.running(round.id)) return;
     const answered = received();
@@ -957,6 +1056,8 @@ export class Council {
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
     const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/qwen4-35b', 'horde/apertus-8b'];
     if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
+    if(this.openrouterToken)judges.push(ultraId,flintId);
+    if(this.workersAi)judges.push(cfAiId);
     judges.sort((a,b) => Number(answered.includes(a)) - Number(answered.includes(b)));
     let summary = { error: 'Sintesi non disponibile: capacità dei fornitori esaurita. Le risposte individuali restano consultabili.' };
     let attempts = 0;
