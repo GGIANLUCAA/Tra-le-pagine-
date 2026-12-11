@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-11",
+  "scope": "read-only cross-check of existing repository audit data and historical workflow source; no private media copied",
+  "source_audits": [
+    "research/artvision-archive-r2-binary-consolidated-20261211.json",
+    "research/artvision-cover-original-visual-audit-consolidated-20261211.json",
+    "research/artvision-alternative-cover-recovery-20261211.json"
+  ],
+  "summary": {
+    "joined_exact_catalog_keys": 42,
+    "historical_workflow_filename_pairs_confirmed": 5,
+    "exact_recovered_binary_package_associations_confirmed": 0,
+    "release_ready": 0,
+    "horizontal_without_recovered_candidate": 23
+  },
+  "rows": [
+    {
+      "cover": "COPERTINA_DALI_CRITICO.jpg",
+      "master": "ARTVISION_DALI_SOGNO_DELL_APE_CRITICO_V1.mp4",
+      "source": "a0a08d88b6206ba1e09ea712e7505a3396780221",
+      "evidence": "Original workflow lists both as same artifact outputs.",
+      "next": "Retrieve exact original package and compare hashes; avoid whole-file connector memory limit."
+    },
+    {
+      "cover": "COPERTINA_DALI_CRITICO.jpg",
+      "master": "ARTVISION_DALI_CRITICO_V1_1_CON_MUSICA.mp4",
+      "source": ".github/workflows/artvision-critico-dali-music-v1_1.yml",
+      "evidence": "Remix takes original MP4 and copies original cover into output; deliberate cover reuse, not proof of recovered byte identity.",
+      "next": "Retrieve original and remix package, compare video/audio and cover SHA; select only after full review."
+    },
+    {
+      "cover": "COPERTINA_GUERNICA_PICASSO.jpg",
+      "master": "ARTVISION_PICASSO_GUERNICA_CRITICO_V1.mp4",
+      "source": "2012ab78e3a8ad1c1b2ad59fbf7e2c02812011c3",
+      "evidence": "Both filenames in same workflow artifact; renderer source 1c688fa3c5bdbeb2b83b397c414ac0ff70ca265c writes both.",
+      "seconds": 568,
+      "tail_track_delta": 4.6,
+      "next": "Editorial duration and actual ending review before any cover redesign; rights and exact music unresolved."
+    },
+    {
+      "cover": "COPERTINA_MUNCH_URLO.jpg",
+      "master": "ARTVISION_MUNCH_L_URLO_CRITICO_BREVE_V1.mp4",
+      "source": ".github/workflows/artvision-critico-munch-breve-v1.yml",
+      "evidence": "Both filenames listed in the same artifact.",
+      "seconds": 267,
+      "next": "Review long-form vs social edit, actual narration, rights."
+    },
+    {
+      "cover": "COPERTINA_VERMEER_PERLA.jpg",
+      "master": "ARTVISION_VERMEER_PERLA_CRITICO_BREVE_V1.mp4",
+      "source": "e2656d977a6902ac43b9bc041200315971d77725",
+      "evidence": "Both filenames in the same artifact; renderer 8b37cef6dc32873f04b15f69e55c0c5b6a9d4669 writes both.",
+      "seconds": 214,
+      "next": "Review narration, duration and rights before redesign."
+    }
+  ],
+  "additional_priorities": [
+    {
+      "key": "IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4",
+      "evidence": "Historical exact-hash audio audit peak +1.36; inspect measurement and actual clipping before correction."
+    },
+    {
+      "key": "BRUEGEL_1559_CRITICO_QWEN_V3.mp4",
+      "evidence": "Filename suggests non-approved provider; actual voice provenance unverified. Google V4 alternatives exist; inspect before new TTS."
+    }
+  ],
+  "limitations": "Workflow association is design-level provenance, not proof of matching actual recovered R2 bytes, current native Facebook cover, actual voice performance or rights. No playback performed. Preserve all masters. No media or external social changes, no paid calls."
+}
