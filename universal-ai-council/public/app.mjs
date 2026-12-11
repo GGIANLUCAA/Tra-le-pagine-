@@ -391,7 +391,7 @@ function renderControl(){
     const availability=create('p',(m.selectable?'● Selezionabile · ':'● Non selezionabile · ')+m.reason,m.selectable?'control-ok':'failure');
     card.append(title,availability,create('p','Fornitori: '+m.providers.join(' → '),'muted'),
       create('p',m.everWorked?'✓ Almeno un successo documentato':'Nessun successo documentato','muted'),
-      create('p',m.successes+' successi / '+m.failures+' errori o rifiuti registrati · '+(reliability(m)<0?'Affidabilità non misurata':Math.round(reliability(m)*100)+'% esiti positivi'),'muted'),
+      create('p',m.successes+' successi / '+m.failures+' errori / '+(m.blocked??0)+' bloccate prima dell’invio · '+(reliability(m)<0?'Affidabilità non misurata':Math.round(reliability(m)*100)+'% esiti positivi'),'muted'),
       create('p','Ultimo successo: '+controlTime(m.lastSuccess)+' · Ultimo errore: '+controlTime(m.lastError),'muted'));
     for(const provider of m.providers){const q=quotas[provider];card.append(create('p',provider+': '+(q?Math.max(0,q.limit-q.used)+' chiamate locali residue (condivise)':'limite esterno non noto'),'muted'));}
     if(m.retryAt)card.append(create('p',retryLabel(m.retryAt),'failure'));
@@ -403,7 +403,7 @@ function renderControl(){
   const ev=events.filter(e=>ef==='all'||e.outcome===ef);
   byId('control-events').replaceChildren(...(ev.length?ev.map(e=>{
     const card=create('article',null,'panel control-card');
-    card.append(create('h3',(e.outcome==='ok'?'✓ ':e.outcome==='error'?'! ':'– ')+e.category),
+    card.append(create('h3',(e.outcome==='ok'?'✓ ':e.outcome==='error'?'! ':e.outcome==='blocked'?'⏸ ':'– ')+e.category),
       create('p',(models.find(m=>m.id===e.model)?.name||e.model)+' · '+e.provider),
       create('p',controlTime(e.ts)+' · '+e.latency+' ms'+(e.retry_at?' · '+retryLabel(e.retry_at):''),'muted'));
     return card;
