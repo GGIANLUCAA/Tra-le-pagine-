@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources, explicitPMID, fetchPubMedMetadata } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
@@ -242,3 +242,463 @@ if (process.env.COUNCIL_TEST_LIVE === '1') {
     }
   });
 }
+
+
+test('revisione anonima: niente identità o verdetto precedente nei prompt, storico integro', async t => {
+  const h = harness();
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    const data = JSON.parse(opts.body);
+    const system = data.messages[0].content;
+    const prompt = data.messages.at(-1).content;
+    calls.push({system,prompt,model:data.model});
+    return Response.json({choices:[{message:{content: system.includes('Produci una sola risposta collettiva') ? 'VERDETTO_RICONOSCIBILE' : 'Risposta sintetica di prova'}}]});
+  });
+  const selected=['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b'];
+  const start=await h.request('/api/discussions',{prompt:'Dati sintetici: quanto fa 17+25?',models:selected});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  const path='/api/discussions/'+id;
+  const before=await (await h.request(path)).json();
+  assert.equal(before.rounds[0].status,'complete');
+  assert.equal(before.rounds[0].summary,'VERDETTO_RICONOSCIBILE');
+  assert.ok(selected.every(m=>before.rounds[0].replies[m].text));
+  assert.equal((await h.request(path+'/action',{action:'continue'})).status,202);
+  const offset=calls.length;
+  await h.alarm();
+  const later=calls.slice(offset);
+  const review=later.filter(c=>c.system.includes('Confronta le risposte anonime'));
+  assert.equal(review.length,3);
+  for(const c of review){
+    const p=JSON.parse(c.prompt);
+    assert.deepEqual(Object.keys(p.turni[0].replies),['Risposta 1','Risposta 2','Risposta 3']);
+    assert.ok(!('summary' in p.turni[0]));
+    assert.ok(!c.prompt.includes('VERDETTO_RICONOSCIBILE'));
+    assert.ok(selected.every(m=>!c.prompt.includes(m)));
+    assert.match(c.system,/non assumere che la maggioranza abbia ragione/);
+  }
+  const judge=later.find(c=>c.system.includes('Produci una sola risposta collettiva'));
+  assert.ok(judge);
+  assert.match(judge.system,/non è prova di correttezza/);
+  const after=await (await h.request(path)).json();
+  assert.equal(after.rounds[1].status,'complete');
+  assert.deepEqual(after.rounds[0],before.rounds[0]);
+});
+
+
+test('aritmetica esatta: precedenze, decimali, frazioni e margine',()=>{
+  const examples=[
+    ['6800-(4800+350+250)','1400'],
+    ['360*0,75*1,10','297'],
+    ['0.1+0.2','0.3'],
+    ['1/3','1/3'],
+    ['-1/8','-0.125'],
+    ['2+3*4','14'],
+    ['(2+3)*4','20'],
+    ['2/3+1/3','1'],
+    ['8÷(2×2)','2']
+  ];
+  for(const [input,expected] of examples)assert.equal(exactArithmetic(input),expected,input);
+});
+test('aritmetica rifiuta input ambiguo, codice, divisione zero e limiti',()=>{
+  for(const input of ['1/0','1 2+3','alert(1)','2**3','1e9','2+','(2+3','9'.repeat(19),'('.repeat(18)+'1'+')'.repeat(18),'1+'.repeat(100)+'1']){
+    assert.throws(()=>exactArithmetic(input),undefined,input);
+  }
+  assert.equal(explicitArithmetic('Una roulotte costa 4800 euro'),null);
+  assert.equal(explicitArithmetic('Calcolo verificabile: 2+3\nCalcolo verificabile: 4+5').status,'not_verified');
+  assert.equal(explicitArithmetic('Calcolo verificabile: 2+3','Cambio i costi'),null);
+  assert.equal(explicitArithmetic('Calcolo verificabile: 2+3','Calcolo verificabile: 4+5').result,'9');
+});
+test('verificatore indipendente compare nella sintesi e non consuma chiamate extra',async t=>{
+  const h=harness();
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const data=JSON.parse(opts.body);
+    const system=data.messages[0].content;
+    const prompt=JSON.parse(data.messages.at(-1).content);
+    calls.push({system,prompt});
+    return Response.json({choices:[{message:{content:'Risposta simulata: 1401 euro'}}]});
+  });
+  const start=await h.request('/api/discussions',{prompt:'Margine lordo?\nCalcolo verificabile: 6800-(4800+350+250)',models:['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  const round=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(round.status,'complete');
+  assert.equal(calls.length,4);
+  const judge=calls.find(c=>c.system.includes('Produci una sola risposta collettiva'));
+  assert.equal(judge.prompt.verifica_aritmetica.result,'1400');
+  assert.ok(calls.filter(c=>c!==judge).every(c=>!c.prompt.verifica_aritmetica));
+  assert.match(round.summary,/6800-\(4800\+350\+250\) = 1400/);
+  assert.match(round.summary,/Non verifica la correttezza degli operandi/);
+  assert.match(round.summary,/1401 euro/); // preserve model output; do not falsely certify it
+});
+
+
+test('statistica esatta: ordinamento numerico, moda multipla, media e mediana',()=>{
+  assert.deepEqual(exactStatistics('18;2;11;7;9'),{count:5,sum:'47',mean:'9.4',median:'9',min:'2',max:'18',range:'16',modes:[]});
+  assert.deepEqual(exactStatistics('-1;0,2;0.2;1;1;9'),{count:6,sum:'10.4',mean:'26/15',median:'0.6',min:'-1',max:'9',range:'10',modes:['0.2','1']});
+  assert.equal(exactStatistics('0.1;0.2').mean,'0.15');
+  assert.equal(exactStatistics('42').median,'42');
+  for(const s of ['','1;','1,2,3','1e9','1 000;2','1234567','0.1234567',Array(13).fill('1').join(';')])assert.throws(()=>exactStatistics(s),undefined,s);
+});
+test('logica: implicazione, contraddizione, controesempio e premesse incoerenti',()=>{
+  assert.equal(exactLogic('A -> B; A; ? B').verdict,'entailed');
+  assert.equal(exactLogic('A -> B; !B; ? A').verdict,'contradicted');
+  const unknown=exactLogic('A -> B; ? A');
+  assert.equal(unknown.verdict,'undetermined');
+  assert.deepEqual(unknown.trueExample,{A:true,B:true});
+  assert.equal(unknown.falseExample.A,false);
+  assert.equal(exactLogic('A; !A; ? B').verdict,'inconsistent');
+  assert.equal(exactLogic('? A | !A').verdict,'entailed');
+  assert.equal(exactLogic('A; B; ? A & B | C').verdict,'entailed');
+  assert.equal(exactLogic('? A -> B -> A').verdict,'entailed');
+  for(const s of ['A','A;;? B','? A &','? (A','? A => B','? A&B&C&D&E&F&G','? alert(1)'])assert.throws(()=>exactLogic(s),undefined,s);
+});
+test('verifiche esplicite: non interpretano prosa, distinguono dati non validi',()=>{
+  assert.equal(explicitStructuredCheck('Calcola mediana di 1 2 3','','statistics'),null);
+  assert.equal(explicitStructuredCheck('Statistica verificabile: 1;2;3','','statistics').result.median,'2');
+  assert.equal(explicitStructuredCheck('Logica verificabile: A; ? A','','logic').result.verdict,'entailed');
+  assert.equal(explicitStructuredCheck('Logica verificabile: A; ? A','Correggi il quesito','logic'),null);
+  assert.equal(explicitStructuredCheck('Logica verificabile: A; ? A\nLogica verificabile: ? B','','logic').status,'not_verified');
+  assert.equal(explicitStructuredCheck('Statistica verificabile: 1;male','','statistics').status,'not_verified');
+});
+test('statistica e logica entrano nel giudice ma non consumano altre chiamate',async t=>{
+  const h=harness(),calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const data=JSON.parse(opts.body);
+    const system=data.messages[0].content;
+    const prompt=JSON.parse(data.messages.at(-1).content);
+    calls.push({system,prompt});
+    return Response.json({choices:[{message:{content:'Sintesi simulata, non certificata'}}]});
+  });
+  const start=await h.request('/api/discussions',{prompt:'Verifica.\nStatistica verificabile: 18;2;11;7;9\nLogica verificabile: A -> B; A; ? B',models:['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/gpt-oss-20b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  const round=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(round.status,'complete');
+  assert.equal(calls.length,4);
+  const judge=calls.find(c=>c.system.includes('Produci una sola risposta collettiva'));
+  assert.equal(judge.prompt.verifica_statistica.result.median,'9');
+  assert.equal(judge.prompt.verifica_logica.result.verdict,'entailed');
+  assert.ok(calls.filter(c=>c!==judge).every(c=>!c.prompt.verifica_statistica&&!c.prompt.verifica_logica));
+  assert.match(round.summary,/Statistica/);
+  assert.match(round.summary,/Logica proposizionale/);
+  assert.match(round.summary,/non certificano l’intera risposta/);
+});
+
+
+test('prove indipendenti persistono quando nessuna AI risponde e dopo il riavvio',async t=>{
+  const h=harness();
+  t.mock.method(globalThis,'fetch',async()=>new Response('',{status:403}));
+  const start=await h.request('/api/discussions',{prompt:'Calcolo verificabile: 2+3\nStatistica verificabile: 1;2;3\nLogica verificabile: A; ? A',models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  h.restart();
+  const r=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(r.status,'failed');
+  assert.equal(r.summary,null);
+  assert.equal(r.evidence.arithmetic.result,'5');
+  assert.equal(r.evidence.statistics.result.median,'2');
+  assert.equal(r.evidence.logic.result.verdict,'entailed');
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM round_evidence').get().n,1);
+});
+test('storico precedente senza prove resta leggibile',async()=>{
+  const h=harness();
+  const id='00000000-0000-4000-8000-000000000001',rid='00000000-0000-4000-8000-000000000002';
+  h.db.prepare('INSERT INTO discussions VALUES (?,?,?,?)').run(id,'vecchia discussione',1,1);
+  h.db.prepare("INSERT INTO rounds VALUES (?,?,?,?,?,?,?,NULL,NULL,'failed')").run(rid,id,1,'start','','[]','{}');
+  h.restart();
+  const r=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(r.evidence,null);
+  assert.equal(r.id,rid);
+});
+
+
+test('registro qualità storico: fonte, campione limitato, nessuna classifica implicita',async()=>{
+  const h=harness();
+  const denied=await h.request('/api/quality',undefined,{headers:{}});
+  assert.equal(denied.status,401);
+  const response=await h.request('/api/quality');
+  assert.equal(response.status,200);
+  const report=await response.json();
+  assert.equal(report.scope,'historical_single_benchmark');
+  assert.equal(report.review,'incomplete');
+  assert.equal(report.judge,null);
+  assert.deepEqual(report.rows.map(r=>r.correct),[5,2,0]);
+  assert.ok(report.rows.every(r=>r.total===5&&r.source.endsWith('/48774349040')));
+  assert.equal(report.rows[2].format,'invalid_json');
+  assert.ok(report.rows.every(r=>typeof r.active==='boolean'));
+});
+
+
+test('DOI esplicito, rifiuto URL arbitrari e identificativi multipli',()=>{
+  assert.equal(explicitDOI('Cerca un articolo'),null);
+  assert.equal(explicitDOI('Fonte DOI verificabile: 10.1038/171737A0').doi,'10.1038/171737a0');
+  for(const s of ['https://localhost/a','10.1234/../../secrets','10.1234/a?x=1','10.1234/a#fragment','10.1234/a%2f','10.1234/a b'])
+    assert.equal(explicitDOI('Fonte DOI verificabile: '+s).status,'not_verified');
+  assert.equal(explicitDOI('Fonte DOI verificabile: 10.1038/171737a0\nFonte DOI verificabile: 10.1234/b').status,'not_verified');
+  assert.equal(explicitDOI('Fonte DOI verificabile: 10.1038/171737a0','Cambia argomento'),null);
+});
+test('Crossref: risultato identificato, limite esplicito e nessun redirect',async t=>{
+  const doi='10.1038/171737a0';
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    assert.equal(url,'https://api.crossref.org/works/'+encodeURIComponent(doi));
+    assert.equal(opts.redirect,'error');
+    assert.equal(opts.method,'GET');
+    return Response.json({message:{DOI:doi,title:['Titolo di prova'],author:[{given:'Ada',family:'Test'}],published:{'date-parts':[[1953]]},publisher:'Editore di prova','container-title':['Rivista di prova'],type:'journal-article'}});
+  });
+  const result=await fetchDOIMetadata(doi,new AbortController().signal);
+  assert.equal(result.status,'metadata_found');
+  assert.equal(result.title,'Titolo di prova');
+  assert.equal(result.year,1953);
+  assert.deepEqual(result.authors,['Ada Test']);
+  assert.match(result.limitation,/affermazioni non verificati/);
+});
+test('Crossref: 404 limitato al registro, DOI diverso, errore e redirect',async t=>{
+  let reply=()=>new Response('',{status:404});
+  t.mock.method(globalThis,'fetch',async()=>reply());
+  const doi='10.1038/171737a0',signal=new AbortController().signal;
+  assert.equal((await fetchDOIMetadata(doi,signal)).status,'not_found_in_crossref');
+  reply=()=>Response.json({message:{DOI:'10.1234/wrong',title:['Test']}});
+  assert.equal((await fetchDOIMetadata(doi,signal)).status,'not_verified');
+  reply=()=>new Response('',{status:302,headers:{Location:'https://example.com/'}});
+  assert.equal((await fetchDOIMetadata(doi,signal)).status,'not_verified');
+  reply=()=>new Response('x'.repeat(524289));
+  assert.equal((await fetchDOIMetadata(doi,signal)).status,'not_verified');
+});
+test('metadati DOI persistono, cache e giudice, senza ulteriori chiamate AI',async t=>{
+  const h=harness(),calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(String(url).startsWith('https://api.crossref.org/')){
+      calls.push({type:'source'});
+      return Response.json({message:{DOI:'10.1038/171737a0',title:['Prova bibliografica']}});
+    }
+    const data=JSON.parse(opts.body);
+    calls.push({type:'ai',system:data.messages[0].content,input:JSON.parse(data.messages.at(-1).content)});
+    return Response.json({choices:[{message:{content:'Sintesi simulata'}}]});
+  });
+  const p='Fonte DOI verificabile: 10.1038/171737a0';
+  const start=await h.request('/api/discussions',{prompt:p,models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();h.restart();
+  const path='/api/discussions/'+id;
+  let r=(await (await h.request(path)).json()).rounds[0];
+  assert.equal(r.evidence.source.status,'metadata_found');
+  assert.equal(calls.filter(c=>c.type==='ai').length,3);
+  const judge=calls.find(c=>c.system?.includes('Produci una sola risposta collettiva'));
+  assert.equal(judge.input.metadati_fonte.title,'Prova bibliografica');
+  assert.equal((await h.request(path+'/action',{action:'continue'})).status,202);
+  await h.alarm();
+  r=(await (await h.request(path)).json()).rounds[1];
+  assert.equal(r.evidence.source.cached,true);
+  assert.equal(calls.filter(c=>c.type==='source').length,1);
+});
+test('Crossref 429: pausa persistente anche per DOI diverso, prove ancora accessibili',async t=>{
+  const h=harness();let sources=0;
+  t.mock.method(globalThis,'fetch',async(url)=>{
+    if(String(url).startsWith('https://api.crossref.org/')){sources++;return new Response('',{status:429});}
+    return new Response('',{status:403});
+  });
+  const models=['ovh/deepseek-v4-flash','horde/apertus-8b'];
+  const s=await h.request('/api/discussions',{prompt:'Fonte DOI verificabile: 10.1038/171737a0\nCalcolo verificabile: 2+3',models});
+  const {id}=await s.json();
+  await h.alarm();h.restart();
+  let r=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(r.status,'failed');
+  assert.equal(r.evidence.source.httpStatus,429);
+  assert.equal(r.evidence.arithmetic.result,'5');
+  const next=await h.request('/api/discussions',{prompt:'Fonte DOI verificabile: 10.1234/other',models});
+  const id2=(await next.json()).id;
+  await h.alarm();
+  r=(await (await h.request('/api/discussions/'+id2)).json()).rounds[0];
+  assert.match(r.evidence.source.reason,/in pausa/);
+  assert.equal(sources,1);
+});
+if(process.env.COUNCIL_CROSSREF_LIVE==='1'){
+  test('Crossref pubblico: recupero reale di un DOI noto, senza AI',{timeout:15000},async()=>{
+    const r=await fetchDOIMetadata('10.1038/171737a0',new AbortController().signal);
+    console.log('CROSSREF_REAL '+JSON.stringify(r));
+    assert.equal(r.status,'metadata_found');
+    assert.match(r.title,/nucleic acids/i);
+    assert.equal(r.year,1953);
+  });
+}
+
+
+test('Europe PMC: DOI esplicito, endpoint fisso, metadati e segnalazione circoscritta',async t=>{
+  const doi='10.1038/171737a0';
+  assert.equal(explicitBiomedicalDOI('Fonte biomedica verificabile: '+doi).doi,doi);
+  assert.equal(explicitBiomedicalDOI('Fonte biomedica verificabile: https://localhost/').status,'not_verified');
+  assert.equal(explicitBiomedicalDOI('Fonte biomedica verificabile: '+doi+'\nFonte biomedica verificabile: '+doi).status,'not_verified');
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=new URL(u);
+    assert.equal(url.origin,'https://www.ebi.ac.uk');
+    assert.equal(url.searchParams.get('query'),'DOI:"'+doi+'"');
+    assert.equal(o.redirect,'error');
+    return Response.json({hitCount:1,resultList:{result:[{doi,title:'Titolo',pubYear:'1953',pubTypeList:{pubType:['Retracted Publication']}}]}});
+  });
+  const result=await fetchBiomedicalMetadata(doi,new AbortController().signal);
+  assert.equal(result.status,'metadata_found');
+  assert.equal(result.retractionSignal,'retracted_publication_listed');
+  assert.equal(result.year,1953);
+});
+test('Europe PMC: non confonde avviso, assenza di flag e record mancante',async t=>{
+  let payload={hitCount:1,resultList:{result:[{doi:'10.1038/171737a0',title:'Titolo',pubTypeList:{pubType:['Retraction of Publication']}}]}};
+  t.mock.method(globalThis,'fetch',async()=>Response.json(payload));
+  const run=()=>fetchBiomedicalMetadata('10.1038/171737a0',new AbortController().signal);
+  assert.equal((await run()).retractionSignal,'retraction_notice_listed');
+  delete payload.resultList.result[0].pubTypeList;
+  assert.equal((await run()).retractionSignal,'no_explicit_flag_in_returned_types');
+  payload={hitCount:0,resultList:{result:[]}};
+  assert.equal((await run()).status,'not_found_in_europe_pmc');
+  payload={hitCount:1,resultList:{result:[{doi:'10.1234/other',title:'Altro'}]}};
+  assert.equal((await run()).status,'not_verified');
+});
+test('confronto limitato al medesimo DOI, titolo normalizzato e anno',()=>{
+  const a={status:'metadata_found',doi:'10.1038/171737a0',title:'Titolo: Esempio.',year:1953};
+  const b={...a,title:'titolo esempio'};
+  assert.equal(compareBibliographicSources(a,b).titleAgreement,true);
+  assert.equal(compareBibliographicSources(a,b).yearAgreement,true);
+  assert.equal(compareBibliographicSources(a,{...b,year:null}).yearAgreement,null);
+  assert.equal(compareBibliographicSources(a,{...b,year:1954}).yearAgreement,false);
+  assert.equal(compareBibliographicSources(a,{...b,doi:'10.1234/other'}),null);
+});
+test('doppia fonte persistente, cache separata, nessuna chiamata AI extra',async t=>{
+  const h=harness(),calls=[];
+  const doi='10.1038/171737a0';
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    if(String(u).startsWith('https://api.crossref.org/')){
+      calls.push({type:'crossref'});
+      return Response.json({message:{DOI:doi,title:['Titolo: Esempio.'],published:{'date-parts':[[1953]]}}});
+    }
+    if(String(u).startsWith('https://www.ebi.ac.uk/')){
+      calls.push({type:'europepmc'});
+      return Response.json({hitCount:1,resultList:{result:[{doi,title:'titolo esempio',pubYear:'1953'}]}});
+    }
+    const p=JSON.parse(o.body);
+    calls.push({type:'ai',system:p.messages[0].content,input:JSON.parse(p.messages.at(-1).content)});
+    return Response.json({choices:[{message:{content:'Sintesi simulata'}}]});
+  });
+  const prompt='Fonte DOI verificabile: '+doi+'\nFonte biomedica verificabile: '+doi;
+  const start=await h.request('/api/discussions',{prompt,models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();h.restart();
+  const path='/api/discussions/'+id;
+  let r=(await (await h.request(path)).json()).rounds[0];
+  assert.equal(r.evidence.sourceComparison.titleAgreement,true);
+  assert.equal(calls.filter(c=>c.type==='ai').length,3);
+  assert.equal(calls.find(c=>c.system?.includes('Produci una sola risposta collettiva')).input.confronto_fonti.yearAgreement,true);
+  assert.equal((await h.request(path+'/action',{action:'continue'})).status,202);
+  await h.alarm();
+  r=(await (await h.request(path)).json()).rounds[1];
+  assert.equal(r.evidence.biomedical.cached,true);
+  assert.equal(calls.filter(c=>c.type==='europepmc').length,1);
+  assert.equal(calls.filter(c=>c.type==='crossref').length,1);
+});
+test('Europe PMC 429: pausa indipendente e prove conservate',async t=>{
+  const h=harness();let sources=0;
+  t.mock.method(globalThis,'fetch',async u=>{
+    if(String(u).startsWith('https://www.ebi.ac.uk/')){sources++;return new Response('',{status:429});}
+    return new Response('',{status:403});
+  });
+  const models=['ovh/deepseek-v4-flash','horde/apertus-8b'];
+  for(const doi of ['10.1038/171737a0','10.1234/other']){
+    const s=await h.request('/api/discussions',{prompt:'Fonte biomedica verificabile: '+doi+'\nCalcolo verificabile: 2+3',models});
+    const {id}=await s.json();
+    await h.alarm();h.restart();
+    const r=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+    assert.equal(r.evidence.arithmetic.result,'5');
+    assert.equal(r.evidence.biomedical.status,'not_verified');
+  }
+  assert.equal(sources,1);
+});
+if(process.env.COUNCIL_EPMC_LIVE==='1'){
+  test('Europe PMC pubblico: confronto DOI noto e segnalazione reale',{timeout:25000},async()=>{
+    const signal=new AbortController().signal;
+    const a=await fetchBiomedicalMetadata('10.1038/171737a0',signal);
+    console.log('EPMC_REAL '+JSON.stringify(a));
+    assert.equal(a.status,'metadata_found');
+    assert.equal(a.year,1953);
+    const b=await fetchBiomedicalMetadata('10.1016/s0140-6736(97)11096-0',signal);
+    console.log('EPMC_RETRACTED_REAL '+JSON.stringify(b));
+    assert.equal(b.status,'metadata_found');
+    assert.equal(b.retractionSignal,'retracted_publication_listed');
+  });
+}
+
+
+test('PubMed: PMID esplicito, solo endpoint ufficiale, ritrattazione indicizzata',async t=>{
+  const id='9500320';
+  assert.equal(explicitPMID('Fonte PMID verificabile: '+id).pmid,id);
+  assert.equal(explicitPMID('Fonte PMID verificabile: https://localhost/').status,'not_verified');
+  assert.equal(explicitPMID('Fonte PMID verificabile: 1\nFonte PMID verificabile: 2').status,'not_verified');
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=new URL(u);
+    assert.equal(url.origin,'https://eutils.ncbi.nlm.nih.gov');
+    assert.equal(url.searchParams.get('id'),id);
+    assert.equal(o.redirect,'error');
+    return Response.json({result:{[id]:{uid:id,title:'Titolo di prova',pubdate:'1998 Feb 28',pubtype:['Journal Article','Retracted Publication'],articleids:[{idtype:'doi',value:'10.1234/example'}]}}});
+  });
+  const result=await fetchPubMedMetadata(id,new AbortController().signal);
+  assert.equal(result.status,'metadata_found');
+  assert.equal(result.retractionSignal,'retracted_publication_listed');
+  assert.equal(result.year,1998);
+  assert.equal(result.doi,'10.1234/example');
+});
+test('PubMed: nessuna falsa conferma per PMID diverso o record mancante',async t=>{
+  let payload={result:{'9500320':{uid:'1',title:'Titolo'}}};
+  t.mock.method(globalThis,'fetch',async()=>Response.json(payload));
+  const run=()=>fetchPubMedMetadata('9500320',new AbortController().signal);
+  assert.equal((await run()).status,'not_verified');
+  payload={result:{}};
+  assert.equal((await run()).status,'not_verified');
+  payload={result:{'9500320':{uid:'9500320',title:'Titolo',pubtype:[]}}};
+  assert.equal((await run()).retractionSignal,'no_explicit_flag_in_returned_types');
+});
+test('PubMed: prova persistente e cache senza ulteriori chiamate AI',async t=>{
+  const h=harness(),calls=[];
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    if(String(u).startsWith('https://eutils.ncbi.nlm.nih.gov/')){
+      calls.push({type:'pubmed'});
+      return Response.json({result:{'9500320':{uid:'9500320',title:'Titolo',pubtype:['Retracted Publication']}}});
+    }
+    const p=JSON.parse(o.body);
+    calls.push({type:'ai',system:p.messages[0].content,input:JSON.parse(p.messages.at(-1).content)});
+    return Response.json({choices:[{message:{content:'Sintesi simulata'}}]});
+  });
+  const s=await h.request('/api/discussions',{prompt:'Fonte PMID verificabile: 9500320',models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(s.status,202);
+  const {id}=await s.json(),path='/api/discussions/'+id;
+  await h.alarm();h.restart();
+  let r=(await (await h.request(path)).json()).rounds[0];
+  assert.equal(r.evidence.pubmed.retractionSignal,'retracted_publication_listed');
+  assert.equal(calls.filter(c=>c.type==='ai').length,3);
+  assert.equal(calls.find(c=>c.system?.includes('Produci una sola risposta collettiva')).input.metadati_pubmed.pmid,'9500320');
+  assert.equal((await h.request(path+'/action',{action:'continue'})).status,202);
+  await h.alarm();
+  r=(await (await h.request(path)).json()).rounds[1];
+  assert.equal(r.evidence.pubmed.cached,true);
+  assert.equal(calls.filter(c=>c.type==='pubmed').length,1);
+});
+test('PubMed 429: sospensione persistente e controllo aritmetico conservato',async t=>{
+  const h=harness();let sources=0;
+  t.mock.method(globalThis,'fetch',async u=>{
+    if(String(u).startsWith('https://eutils.ncbi.nlm.nih.gov/')){sources++;return new Response('',{status:429});}
+    return new Response('',{status:403});
+  });
+  for(const id of ['9500320','13054692']){
+    const s=await h.request('/api/discussions',{prompt:'Fonte PMID verificabile: '+id+'\nCalcolo verificabile: 2+3',models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+    const result=await s.json();
+    await h.alarm();h.restart();
+    const r=(await (await h.request('/api/discussions/'+result.id)).json()).rounds[0];
+    assert.equal(r.evidence.arithmetic.result,'5');
+    assert.equal(r.evidence.pubmed.status,'not_verified');
+  }
+  assert.equal(sources,1);
+});

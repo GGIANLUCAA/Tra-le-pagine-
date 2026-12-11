@@ -170,6 +170,71 @@ function addArchive(data, append) {
   show('more', Boolean(state.next));
 }
 
+
+function evidenceLines(evidence) {
+  if (!evidence) return [];
+  const lines=[];
+  const a=evidence.arithmetic;
+  if(a)lines.push(a.status==='verified_expression_only'?'Calcolo: '+a.expression+' = '+a.result:'Calcolo non verificato: '+a.reason);
+  const s=evidence.statistics;
+  if(s) {
+    if(s.status==='verified_explicit_input_only'){
+      const r=s.result;
+      lines.push('Statistica — quantità: '+r.count+'; somma: '+r.sum+'; media: '+r.mean+'; mediana: '+r.median+'; minimo: '+r.min+'; massimo: '+r.max+'; intervallo: '+r.range+'; moda: '+(r.modes.join(', ')||'nessun valore ripetuto'));
+    } else lines.push('Statistica non verificata: '+s.reason);
+  }
+  const l=evidence.logic;
+  if(l) {
+    if(l.status==='verified_explicit_input_only'){
+      const r=l.result;
+      const labels={entailed:'dimostrata',contradicted:'contraddetta',undetermined:'indeterminata',inconsistent:'premesse incoerenti'};
+      lines.push('Logica — '+labels[r.verdict]+'; '+r.satisfying+'/'+r.valuations+' assegnazioni compatibili con le premesse; conclusione vera: '+r.trueCount+', falsa: '+r.falseCount);
+      if(r.falseExample)lines.push('Controesempio: '+Object.entries(r.falseExample).map(([k,v])=>k+'='+ (v?'vero':'falso')).join(', '));
+    }else lines.push('Logica non verificata: '+l.reason);
+  }
+
+  const source=evidence.source;
+  if(source){
+    if(source.status==='metadata_found'){
+      lines.push('Fonte bibliografica — '+source.title+'; DOI: '+source.doi+'; '+(source.year||'anno non disponibile')+'; '+(source.journal||source.publisher||'pubblicazione non indicata'));
+      if(source.authors?.length)lines.push('Autori: '+source.authors.join(', '));
+      lines.push('Crossref: '+source.endpoint+' · consultato il '+source.observedAt+(source.cached?' (cache)':''));
+      lines.push(source.limitation);
+    }else if(source.status==='pending')lines.push('Consultazione Crossref in attesa.');
+    else lines.push('Fonte DOI — '+source.reason+(source.doi?' ('+source.doi+')':''));
+  }
+
+  const biomedical=evidence.biomedical;
+  if(biomedical){
+    if(biomedical.status==='metadata_found'){
+      lines.push('Europe PMC — '+biomedical.title+'; DOI: '+biomedical.doi+'; '+(biomedical.year||'anno non disponibile'));
+      const flags={retracted_publication_listed:'Pubblicazione indicizzata come ritrattata',retraction_notice_listed:'Avviso di ritrattazione indicizzato',no_explicit_flag_in_returned_types:'Nessuna segnalazione esplicita nei tipi restituiti (non è una garanzia)'};
+      lines.push(flags[biomedical.retractionSignal]||'Segnalazioni non determinate');
+      lines.push('Europe PMC: '+biomedical.endpoint+' · consultato il '+biomedical.observedAt+(biomedical.cached?' (cache)':''));
+      lines.push(biomedical.limitation);
+    }else if(biomedical.status==='pending')lines.push('Consultazione Europe PMC in attesa.');
+    else lines.push('Europe PMC — '+biomedical.reason);
+  }
+  const comparison=evidence.sourceComparison;
+  if(comparison)lines.push('Confronto Crossref / Europe PMC: titolo '+(comparison.titleAgreement?'concordante':'differente')+'; anno '+(comparison.yearAgreement===null?'non confrontabile':comparison.yearAgreement?'concordante':'differente')+'. '+comparison.limitation);
+
+  const pubmed=evidence.pubmed;
+  if(pubmed){
+    if(pubmed.status==='metadata_found'){
+      lines.push('PubMed — '+pubmed.title+'; PMID: '+pubmed.pmid+'; '+(pubmed.year||'anno non disponibile')+(pubmed.doi?'; DOI: '+pubmed.doi:''));
+      const flags={retracted_publication_listed:'Pubblicazione indicizzata come ritrattata',retraction_notice_listed:'Avviso di ritrattazione indicizzato',no_explicit_flag_in_returned_types:'Nessuna segnalazione esplicita nei tipi restituiti (non è una garanzia)'};
+      lines.push(flags[pubmed.retractionSignal]||'Segnalazioni non determinate');
+      lines.push('PubMed: '+pubmed.endpoint+' · consultato il '+pubmed.observedAt+(pubmed.cached?' (cache)':''));
+      lines.push(pubmed.limitation);
+    }else if(pubmed.status==='pending')lines.push('Consultazione PubMed in attesa.');
+    else lines.push('PubMed — '+pubmed.reason);
+  }
+  const pubmedComparison=evidence.pubmedComparison;
+  if(pubmedComparison)lines.push('Confronto Crossref / PubMed: titolo '+(pubmedComparison.titleAgreement?'concordante':'differente')+'; anno '+(pubmedComparison.yearAgreement===null?'non confrontabile':pubmedComparison.yearAgreement?'concordante':'differente')+'. '+pubmedComparison.limitation);
+  if(lines.length)lines.push('Controlli limitati ai dati, formule o metadati espliciti, non certificazione della risposta AI.');
+  return lines;
+}
+
 function render(value) {
   if (JSON.stringify(value) === JSON.stringify(state.discussion)) return;
   state.discussion = value;
@@ -197,6 +262,12 @@ function render(value) {
     if (round !== latest) heading.append(create('p', states[round.status], 'muted'));
     panel.append(heading);
     if (round.note) panel.append(create('p', round.note, 'round-note'));
+    const evidence = evidenceLines(round.evidence);
+    if(evidence.length){
+      const panelEvidence=create('section',null,'panel');
+      panelEvidence.append(create('h3','Controlli indipendenti'),...evidence.map(line=>create('p',line,'answer')));
+      panel.append(panelEvidence);
+    }
     if (round.summary) {
       const summary = create('section', null, 'synthesis');
       summary.append(create('h3', 'Sintesi collettiva'), create('p', round.summary, 'answer'));
@@ -264,6 +335,7 @@ function markdown() {
   return ['# Universal AI Council', d.prompt, ...d.rounds.flatMap(round => [
     '## ' + stages[round.action] + ' · ' + states[round.status],
     round.note ? 'Intervento: ' + round.note : '',
+    ...evidenceLines(round.evidence).map(line=>'Verifica: '+line),
     round.summary ? '### Sintesi collettiva\n\n' + round.summary : '',
     round.error || '',
     ...round.models.map(model => '### ' + model + '\n\n' + (round.replies[model]?.text || round.replies[model]?.error || 'Senza risposta')),

@@ -55,3 +55,18 @@ Usa una domanda sintetica. Annota modello dello smartphone, versione Chrome, com
 - [ ] Controllare da Android un run Actions, i segreti Cloudflare e le versioni del Worker. Verificare un client API/MCP compatibile.
 
 I test di accesso e quota usano SQLite. Per il confronto con inferenza reale esegui il workflow con **live** selezionato. Il requisito Android rimane aperto fino alla prova del deploy sul dispositivo.
+
+
+## Verifiche indipendenti e qualità
+La versione candidata riunisce revisione anonima nei turni Continua/Approfondisci, prove strutturate salvate prima delle chiamate AI e consultabili anche quando la sintesi fallisce, e registro storico autenticato GET /api/quality.
+Per i controlli facoltativi aggiungi una riga esplicita alla domanda:
+- Calcolo verificabile: 6800-(4800+350+250)
+- Statistica verificabile: 18;2;11;7;9
+- Logica verificabile: A -> B; A; ? B
+- Fonte DOI verificabile: 10.1038/171737a0
+- Fonte biomedica verificabile: 10.1038/171737a0
+- Fonte PMID verificabile: 13054692
+I controlli certificano soltanto i dati/formule o i metadati recuperati, non la verità dell'intera risposta. Le fonti esterne non ricevono l'intera domanda, ma soltanto il DOI/PMID esplicito; i fornitori AI ricevono le domande, quindi non inserire dati riservati. Europe PMC ha restituito metadati reali per il DOI noto, ma due timeout per l'articolo ritrattato; PubMed ha restituito la classificazione esplicita in un test reale. L'assenza di un flag non garantisce assenza di ritrattazione.
+
+## Checkpoint di rilascio (11 dicembre 2026)
+Il candidato consolida le modifiche di Work e le verifiche sperimentali, con 33/33 test offline nel run 48796173131. Il preflight del piano in sola lettura (run 48785916993) ha confermato Workers Free sull'account osservato. Il preflight dedicato (run 48796223051) ha però rilevato assenza di COUNCIL_FREE_ACCOUNT_ID e COUNCIL_CLOUDFLARE_API_TOKEN. Non effettuare deploy senza queste configurazioni e un controllo del piano aggiornato. Nessun segreto va scritto nel repository pubblico; il token letto per il piano non è prova di permesso di scrittura del Worker. Il deploy resta manuale; niente merge a main o pubblicazione implicita. Il collaudo effettivo su Android rimane aperto.
