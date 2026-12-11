@@ -47,7 +47,7 @@ const curated = [
 ];
 const activeModels = new Set(curated.map(([id]) => id));
 const anonymousModels = curated.map(([id,family]) => ({
-  id, family, name: modelsById.get(id).name, experimental: id.startsWith('kilo/'),
+  id, family, name: modelsById.get(id).name + (id === 'kilo/muse-ember' ? ' (sperimentale)' : ''), experimental: id.startsWith('kilo/'),
 }));
 const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
 const minKey = key => typeof key === 'string' && key.length >= 24;
@@ -419,7 +419,7 @@ export class Council {
     if (received().length < 2 && round.models.length < concurrentModels) {
       // Prefer models on a service that is currently returning text for this turn.
       const workingEndpoints = new Set(received().map(model => modelsById.get(model).endpoint));
-      const reserve = anonymousModels.map(item => item.id).filter(model => !round.models.includes(model))
+      const reserve = anonymousModels.map(item => item.id).filter(model => !round.models.includes(model) && (!model.startsWith('kilo/') || round.models.some(id => id.startsWith('kilo/'))))
         .sort((a, b) => Number(workingEndpoints.has(modelsById.get(b).endpoint)) - Number(workingEndpoints.has(modelsById.get(a).endpoint)))
         .slice(0, concurrentModels - round.models.length);
       await Promise.all(reserve.map((model, index) => receive(model, round.models.length + index, true)));
