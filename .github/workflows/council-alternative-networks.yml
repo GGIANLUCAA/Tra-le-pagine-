@@ -1,0 +1,55 @@
+name: Council alternative networks probe
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-alternative-networks.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Discover and probe documented anonymous free routes
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,concurrent.futures,time,secrets
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          def req(base,path,body=None):
+              r=urllib.request.Request(base+path,data=json.dumps(body).encode() if body is not None else None,headers={'Content-Type':'application/json','User-Agent':'CouncilSyntheticProbe/1.0'})
+              with urllib.request.build_opener(NoRedirect()).open(r,timeout=40) as x:return json.loads(x.read(3_000_000))
+          def probe(base,p,model):
+              nonce='T-'+secrets.token_hex(4);t=time.monotonic();out={'provider':p,'model':model}
+              prompt=f'Rispondi solo in JSON con nonce={nonce}, prezzo (250 euro meno 20%, poi piu 10%), mediana (9,2,4,17,7), codice (sum(i*i for i in range(5) if i%2==0)), italiano (traduci The delivery was postponed, not cancelled).'
+              try:
+                  d=req(base,'/chat/completions',{'model':model,'messages':[{'role':'user','content':prompt}],'max_tokens':1200,'stream':False})
+                  s=(d['choices'][0]['message'].get('content') or '').strip();out.update(returned=d.get('model'),sample=s[:1800],status='answered' if s else 'empty',nonce_ok=nonce in s)
+                  try:obj=json.loads(s)
+                  except Exception:
+                      try:obj=json.loads(s[s.index('{'):s.rindex('}')+1])
+                      except Exception:obj={}
+                  out['score']=sum([obj.get('nonce')==nonce,str(obj.get('prezzo')) in ['220','220.0'],str(obj.get('mediana'))=='7',str(obj.get('codice'))=='20'])
+              except urllib.error.HTTPError as e:out['status']='http_'+str(e.code)
+              except Exception as e:out.update(status='error',detail=str(e)[:160])
+              out['ms']=round((time.monotonic()-t)*1000);print('NETWORK_RESULT '+json.dumps(out,ensure_ascii=False),flush=True)
+          def group(p,base):
+              try:
+                  d=req(base,'/models');rows=d.get('data',[])
+                  if p=='blockrun':eligible=[m for m in rows if m.get('billing_mode')=='free']
+                  else:eligible=[m for m in rows if m.get('allow_anonymous') is True]
+                  ids=[m['id'] for m in eligible];print('NETWORK_CATALOG '+p+' '+json.dumps(ids),flush=True)
+                  # Prioritize different or stronger families; avoid variants with unsafe/unclear provenance.
+                  ids=[m for m in ids if not any(w in m.lower() for w in ['uncensored','abliterat','heretic','1b-instruct','0.6b','1.7b','3b-instruct'])]
+                  families=set();selected=[]
+                  for m in sorted(ids,key=lambda x: (not any(w in x.lower() for w in ['glm','kimi','minimax','step','glimmer','orion','llama','mistral']),x)):
+                      family=next((x for x in ['nemotron','gpt-oss','qwen','muse','gemma','llama','mistral','glm','kimi','minimax','step','orion','deepseek'] if x in m.lower()),m.lower())
+                      if family in families:continue
+                      families.add(family);selected.append(m)
+                  for model in selected[:3]:probe(base,p,model)
+              except urllib.error.HTTPError as e:print('NETWORK_ERROR '+p+' HTTP '+str(e.code),flush=True)
+              except Exception as e:print('NETWORK_ERROR '+p+' '+str(e)[:160],flush=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              futures=[pool.submit(group,'blockrun','https://blockrun.ai/api/v1'),pool.submit(group,'beavernet','https://net.beaverai.org/v1')]
+              for f in futures:f.result()
+          PY
