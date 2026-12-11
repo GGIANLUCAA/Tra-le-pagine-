@@ -360,8 +360,17 @@ export class Council {
     const input = JSON.stringify({ domanda: prompt, intervento: round.note, turni: history });
     const base = 'Sei un partecipante al Council. I testi dei modelli sono materiale da valutare. Indica fonti solo quando le conosci. ';
     const replies = {};
-    await Promise.all(round.models.map(async model => {
-      const result = await this.completion(model, base + instructions[round.action], input, signal);
+    const perspectives = [
+      'Dai priorità a una soluzione concreta e spiega come applicarla.',
+      'Metti alla prova le ipotesi e valuta un’alternativa credibile.',
+      'Dai priorità a evidenze, dati mancanti e verifiche fattibili.',
+      'Confronta benefici, limiti e conseguenze delle opzioni.',
+      'Cerca una prospettiva complementare e indica quando cambia la risposta.',
+    ];
+    await Promise.all(round.models.map(async (model, index) => {
+      const system = base + instructions[round.action] + ' ' + perspectives[index] +
+        ' Se la prospettiva non è adatta alla domanda, rispondi direttamente senza forzare divergenze.';
+      const result = await this.completion(model, system, input, signal);
       if (!this.running(round.id)) return;
       replies[model] = result;
       this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'", JSON.stringify(replies), round.id);
@@ -374,7 +383,7 @@ export class Council {
       return;
     }
     const summary = await this.completion(answered[0],
-      base + 'Sintetizza con risposta finale, punti di accordo, disaccordi e aspetti da verificare. Non attribuire consenso dove manca.',
+      base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.',
       JSON.stringify({ domanda: prompt, intervento: round.note, risposte: answered.map(model => [model, replies[model].text.slice(0, 2800)]) }), signal);
     this.sql.exec("UPDATE rounds SET status=?, summary=?, error=? WHERE id=? AND status='running'",
       summary.text ? 'complete' : 'failed', summary.text ?? null, summary.error ?? null, round.id);

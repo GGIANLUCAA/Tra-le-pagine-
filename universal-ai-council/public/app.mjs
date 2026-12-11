@@ -28,7 +28,13 @@ async function api(path, body) {
 }
 
 function view(page) {
-  for (const id of ['start', 'archive', 'discussion']) show(id, id === page);
+  const panels = { start: ['start-screen', 'new'], archive: ['archive', 'history'], discussion: ['discussion', 'resume'] };
+  for (const [viewName, [panel, tab]] of Object.entries(panels)) {
+    show(panel, viewName === page);
+    if (viewName === page) byId(tab).setAttribute('aria-current', 'page');
+    else byId(tab).removeAttribute('aria-current');
+  }
+  byId('account-menu').open = byId('action-menu').open = false;
   if (page !== 'discussion') {
     state.target = null;
     clearTimeout(state.timer);
@@ -39,7 +45,7 @@ function view(page) {
 function lock() {
   view('start');
   show('workspace', false);
-  show('logout', false);
+  show('account-menu', false);
   show('login', true);
   show('install-help', false);
   state.discussion = null;
@@ -118,9 +124,12 @@ function buttons() {
     : state.settings ? 'Per iniziare, il gestore deve collegare OpenRouter in Cloudflare.' : '';
   setup.textContent = message;
   setup.hidden = !message;
+  const active = activeRound();
+  show('stop', active);
+  show('continue', !active);
+  byId('continue').disabled = byId('stop').disabled = state.busy || !state.discussion;
   for (const button of byId('actions').querySelectorAll('button')) {
-    const action = button.dataset.action;
-    button.disabled = state.busy || (action === 'stop' ? !activeRound() : activeRound() && action !== 'correct');
+    button.disabled = state.busy || !state.discussion || (active && button.dataset.action !== 'correct');
   }
 }
 
@@ -141,6 +150,10 @@ function addArchive(data, append) {
     const title = item.prompt.length > 140 ? item.prompt.slice(0, 137) + '…' : item.prompt;
     const link = create('button', title, 'quiet');
     link.type = 'button';
+    const date = new Date(item.updated);
+    const time = create('time', new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium', timeStyle: 'short' }).format(date));
+    time.dateTime = date.toISOString();
+    link.append(time);
     link.addEventListener('click', () => submit(() => open(item.id)));
     node.append(link);
     byId('items').append(node);
@@ -155,23 +168,37 @@ function render(value) {
   state.discussion = value;
   byId('question').textContent = value.prompt;
   const latest = value.rounds.at(-1);
-  byId('progress').textContent = latest ? states[latest.status] + ' · ' + Object.keys(latest.replies).length + '/' + latest.models.length + ' modelli' : '';
+  const responses = latest ? Object.keys(latest.replies).length : 0;
+  const answered = latest ? Object.values(latest.replies).filter(reply => reply.text).length : 0;
+  const phase = latest?.status === 'running' && responses === latest.models.length && answered >= 2
+    ? 'Preparazione della sintesi collettiva'
+    : latest && states[latest.status];
+  byId('progress').textContent = latest
+    ? phase + ' · ' + answered + '/' + latest.models.length + ' risposte'
+    : '';
+  const progressBar = byId('progress-bar');
+  progressBar.max = latest?.models.length || 1;
+  progressBar.value = responses;
+  progressBar.hidden = !activeRound();
   const expanded = new Map(Array.from(byId('rounds').querySelectorAll('details'), node => [node.dataset.key, node.open]));
   const sections = value.rounds.slice().reverse().map(round => {
-    const panel = create('article', null, 'panel');
-    panel.append(create('h3', stages[round.action]), create('p', states[round.status], 'muted'));
-    if (round.note) panel.append(create('p', round.note));
+    const panel = create('article', null, 'round');
+    const heading = create('div', null, 'round-head');
+    heading.append(create('h3', stages[round.action]));
+    if (round !== latest) heading.append(create('p', states[round.status], 'muted'));
+    panel.append(heading);
+    if (round.note) panel.append(create('p', round.note, 'round-note'));
     if (round.summary) {
       const summary = create('section', null, 'synthesis');
-      summary.append(create('h3', 'Sintesi'), create('p', round.summary, 'answer'));
+      summary.append(create('h3', 'Sintesi collettiva'), create('p', round.summary, 'answer'));
       panel.append(summary);
     }
     if (round.error) panel.append(create('p', round.error, 'failure'));
     for (const model of round.models) {
       const reply = round.replies[model];
-      const details = create('details');
+      const details = create('details', null, 'model-response');
       details.dataset.key = round.id + '/' + model;
-      details.open = expanded.get(details.dataset.key) ?? Boolean(reply && value.rounds.at(-1).id === round.id);
+      details.open = expanded.get(details.dataset.key) ?? false;
       const waiting = ['queued', 'running'].includes(round.status) ? 'In attesa' : 'Senza risposta';
       details.append(create('summary', model + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)),
         create('p', reply?.text || reply?.error || waiting, reply?.error ? 'failure' : 'answer'));
@@ -191,7 +218,7 @@ async function poll(id) {
     render(value);
     try { localStorage.setItem(lastKey, value.id); }
     catch { /* Il Council resta accessibile dallo storico. */ }
-    show('resume', true);
+    byId('resume').disabled = !lastDiscussion();
     if (activeRound()) state.timer = setTimeout(() => poll(id), 1800);
   } catch (error) {
     if (state.target !== id) return;
@@ -205,10 +232,15 @@ async function open(id) {
   state.target = id;
   state.discussion = null;
   byId('question').textContent = 'Caricamento…';
+  byId('progress').textContent = '';
+  show('progress-bar', false);
   byId('rounds').replaceChildren();
   byId('note').value = '';
   await poll(id);
-  if (state.discussion) byId('question').focus();
+  if (state.discussion) {
+    window.scrollTo(0, 0);
+    byId('question').focus({ preventScroll: true });
+  }
 }
 
 function markdown() {
@@ -216,7 +248,7 @@ function markdown() {
   return ['# Universal AI Council', d.prompt, ...d.rounds.flatMap(round => [
     '## ' + stages[round.action] + ' · ' + states[round.status],
     round.note ? 'Intervento: ' + round.note : '',
-    round.summary ? '### Sintesi\n\n' + round.summary : '',
+    round.summary ? '### Sintesi collettiva\n\n' + round.summary : '',
     round.error || '',
     ...round.models.map(model => '### ' + model + '\n\n' + (round.replies[model]?.text || round.replies[model]?.error || 'Senza risposta')),
   ])].filter(Boolean).join('\n\n');
@@ -236,10 +268,10 @@ function download() {
 async function unlock() {
   show('login', false);
   show('workspace', true);
-  show('logout', true);
+  show('account-menu', true);
   view('start');
   show('install', !matchMedia('(display-mode: standalone)').matches);
-  show('resume', Boolean(lastDiscussion()));
+  byId('resume').disabled = !lastDiscussion();
   await loadModels();
 }
 
@@ -260,6 +292,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 byId('install').addEventListener('click', async () => {
+  byId('account-menu').open = false;
   if (!installPrompt) {
     show('install-help', byId('install-help').hidden);
     return;
@@ -305,13 +338,22 @@ byId('models').addEventListener('change', event => {
   buttons();
 });
 byId('reload').addEventListener('click', () => submit(loadModels));
-byId('actions').addEventListener('click', event => {
-  const action = event.target.dataset.action;
+function runAction(action) {
   if (!action || !state.discussion) return;
   submit(async () => {
     const result = await api('discussions/' + state.discussion.id + '/action', { action, note: byId('note').value });
     await open(result.id);
   });
+}
+
+byId('continue').addEventListener('click', () => runAction('continue'));
+byId('stop').addEventListener('click', () => runAction('stop'));
+byId('actions').addEventListener('click', event => runAction(event.target.dataset.action));
+document.addEventListener('click', event => {
+  for (const id of ['account-menu', 'action-menu']) {
+    const menu = byId(id);
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  }
 });
 byId('export').addEventListener('click', download);
 byId('share').addEventListener('click', () => {

@@ -8,7 +8,7 @@ Il Council avvia da 2 a 5 modelli nello stesso turno e salva ciascuna risposta a
 
 ## Uso quotidiano da Android
 
-Apri il Council, scrivi una domanda e tocca **Avvia confronto**. Il Council preseleziona fino a tre modelli gratuiti disponibili, dando precedenza a famiglie diverse. Tocca **Modifica** per scegliere altri modelli o consultare la quota. Per tornare rapidamente all'ultima discussione aperta su questo dispositivo, usa **Riapri l’ultima discussione**. Trovi tutte le altre in **Storico**. Con **Installa** puoi aggiungere il Council alla schermata Home.
+Apri il Council, scrivi una domanda e tocca **Avvia confronto**. Il Council preseleziona fino a tre modelli gratuiti disponibili, dando precedenza a famiglie diverse. Tocca **Modifica** per scegliere altri modelli o consultare la quota. La barra in basso porta a **Nuova**, **Ultima** e **Storico**. Durante il confronto trovi **Continua** o **Interrompi** in basso e gli altri comandi in **Azioni**. Tocca una scheda per leggere la risposta del singolo modello. Da **Menu → Installa app** puoi aggiungere il Council alla schermata Home.
 
 ## Attivazione da Android
 

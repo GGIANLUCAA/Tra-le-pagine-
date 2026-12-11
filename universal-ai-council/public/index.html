@@ -2,8 +2,8 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#172d28">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#122d29">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png">
   <link rel="stylesheet" href="/style.css">
@@ -11,56 +11,85 @@
   <title>Universal AI Council</title>
 </head>
 <body>
-  <header><div class="brand"><img src="/icon-192.png" width="38" height="38" alt=""><h1>Universal AI Council</h1></div><button id="logout" class="quiet" hidden>Esci</button></header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><img src="/icon-192.png" width="36" height="36" alt=""><h1>Universal AI Council</h1></div>
+      <details id="account-menu" class="account-menu" hidden>
+        <summary>Menu</summary>
+        <div class="menu-items">
+          <button id="install" class="quiet" type="button" hidden>Installa app</button>
+          <button id="logout" class="quiet" type="button">Esci</button>
+        </div>
+      </details>
+    </div>
+  </header>
   <main>
     <p id="status" role="status">Apertura del Council…</p>
-    <form id="login" class="panel" hidden>
-      <h2>Accedi</h2>
+    <form id="login" class="panel login-panel" hidden>
+      <h2>Accedi al Council</h2>
       <label for="key">Chiave del Council</label>
       <input id="key" type="password" maxlength="512" required autocomplete="current-password">
-      <button id="enter">Entra</button>
+      <button id="enter" class="primary">Entra</button>
     </form>
     <div id="workspace" hidden>
-      <nav aria-label="Area di lavoro">
-        <button id="new" class="quiet" type="button">Nuova</button>
-        <button id="history" class="quiet" type="button">Storico</button>
-        <button id="install" class="quiet" type="button" hidden>Installa</button>
-      </nav>
       <p id="install-help" class="panel" hidden>In Chrome apri il menu ⋮, scegli “Aggiungi alla schermata Home” e poi “Installa”, se disponibile.</p>
-      <section id="archive" class="panel" hidden>
-        <h2>Storico</h2><ul id="items"></ul><button id="more" class="quiet" type="button" hidden>Carica altre discussioni</button>
+      <section id="archive" class="screen" hidden>
+        <h2>Storico</h2>
+        <ul id="items"></ul>
+        <button id="more" class="quiet" type="button" hidden>Carica altre discussioni</button>
       </section>
-      <form id="start" class="panel">
+      <div id="start-screen" class="screen">
         <h2>Chiedi al Council</h2>
-        <label for="prompt" class="sr-only">Domanda per il Council</label>
-        <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Quale problema vuoi far valutare?"></textarea>
-        <button id="start-button" disabled>Avvia confronto</button>
-        <p id="setup-help" role="status" hidden></p>
-        <details id="model-settings">
-          <summary id="model-count">Caricamento dei modelli gratuiti…</summary>
-          <fieldset><legend>Modelli gratuiti</legend><p class="muted">Scegli da 2 a 5 modelli.</p><div id="models"></div></fieldset>
-          <button id="reload" type="button" class="quiet">Aggiorna modelli</button>
-          <p id="quota" class="muted"></p>
-        </details>
-        <button id="resume" class="quiet" type="button" hidden>Riapri l’ultima discussione</button>
-      </form>
-      <section id="discussion" hidden>
-        <div class="panel">
-          <h2 id="question" tabindex="-1"></h2>
+        <form id="start" class="panel composer">
+          <label for="prompt">La tua domanda</label>
+          <textarea id="prompt" rows="4" maxlength="4000" required placeholder="Che cosa vuoi confrontare o approfondire?"></textarea>
+          <button id="start-button" class="primary" disabled>Avvia confronto <span class="launch-icon" aria-hidden="true"></span></button>
+          <p id="setup-help" role="status" hidden></p>
+          <details id="model-settings">
+            <summary><span id="model-count">Caricamento dei modelli gratuiti…</span></summary>
+            <fieldset><legend>Scegli da 2 a 5 modelli</legend><div id="models"></div></fieldset>
+            <button id="reload" type="button" class="quiet">Aggiorna modelli</button>
+            <p id="quota" class="muted"></p>
+          </details>
+        </form>
+      </div>
+      <section id="discussion" class="screen" hidden>
+        <div class="question-bubble"><span class="question-label">Tu</span><h2 id="question" tabindex="-1"></h2></div>
+        <div class="run-status">
           <p id="progress" role="status"></p>
-          <label for="note">Intervento nel confronto</label>
-          <textarea id="note" rows="2" maxlength="1600" placeholder="Indica un punto da approfondire o correggere"></textarea>
-          <div class="buttons" id="actions">
-            <button type="button" data-action="continue">Continua</button>
-            <button type="button" data-action="deep">Approfondisci</button>
-            <button type="button" data-action="correct">Correggi</button>
-            <button type="button" data-action="stop" class="warning">Interrompi</button>
-            <button type="button" data-action="repeat" class="quiet">Ripeti</button>
-          </div>
-          <div class="buttons outputs"><button id="export" class="quiet" type="button">Scarica Markdown</button><button id="share" class="quiet" type="button">Condividi</button></div>
+          <progress id="progress-bar" aria-label="Risposte ricevute" max="1" value="0" hidden></progress>
         </div>
         <div id="rounds"></div>
+        <div id="discussion-toolbar" class="discussion-toolbar">
+          <div class="quick-actions">
+            <button type="button" id="continue" class="primary">Continua</button>
+            <button type="button" id="stop" class="warning" hidden>Interrompi</button>
+            <details id="action-menu" class="action-menu">
+              <summary>Azioni</summary>
+              <div class="action-sheet panel">
+                <label for="note">Il tuo intervento</label>
+                <textarea id="note" rows="2" maxlength="1600" placeholder="Indica un punto da approfondire o correggere"></textarea>
+                <div class="buttons" id="actions">
+                  <button type="button" data-action="deep">Approfondisci</button>
+                  <button type="button" data-action="correct">Correggi</button>
+                  <button type="button" data-action="repeat" class="quiet">Ripeti</button>
+                </div>
+                <div class="buttons outputs">
+                  <button id="share" type="button" class="quiet">Condividi</button>
+                  <button id="export" type="button" class="quiet">Scarica Markdown</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
       </section>
+      <nav class="tabs" aria-label="Area di lavoro">
+        <div class="tabs-inner">
+          <button id="new" type="button" aria-current="page"><span class="tab-icon tab-add" aria-hidden="true"></span>Nuova</button>
+          <button id="resume" type="button" disabled><span class="tab-icon tab-chat" aria-hidden="true"></span>Ultima</button>
+          <button id="history" type="button"><span class="tab-icon tab-list" aria-hidden="true"></span>Storico</button>
+        </div>
+      </nav>
     </div>
   </main>
 </body>

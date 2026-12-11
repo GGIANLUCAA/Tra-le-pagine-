@@ -8,6 +8,10 @@ on:
       - '.github/workflows/universal-ai-council.yml'
   workflow_dispatch:
     inputs:
+      live:
+        description: 'Verifica tre modelli gratuiti e la sintesi con un esempio sintetico'
+        type: boolean
+        default: false
       deploy:
         description: 'Distribuisci sul Worker Council dell’account Workers Free verificato'
         type: boolean
@@ -32,6 +36,28 @@ jobs:
           node-version: '24'
       - run: node build.mjs
       - run: node --check public/app.mjs && node --check deploy.mjs && node --test council.test.mjs
+
+  live:
+    needs: test
+    if: (github.event_name == 'workflow_dispatch' && inputs.live) || (github.event_name == 'push' && github.ref == 'refs/heads/council/android-only' && github.event.head_commit.message == 'Test Council mobile and free models')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node --test --test-name-pattern 'OpenRouter reale' council.test.mjs
+        env:
+          COUNCIL_TEST_LIVE: '1'
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER2: ${{ secrets.OPENROUTER2 }}
 
   deploy:
     needs: test

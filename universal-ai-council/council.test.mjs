@@ -10,7 +10,7 @@ const base = 'https://council.example';
 const providerURL = 'https://openrouter.ai/api/v1/chat/completions';
 const realFetch = globalThis.fetch;
 
-function harness(provider = true) {
+function harness(apiKey = 'test') {
   const db = new DatabaseSync(':memory:');
   const storage = {
     sql: { exec(query, ...values) {
@@ -25,7 +25,7 @@ function harness(provider = true) {
     setAlarm(timestamp) { this.alarm = timestamp; },
     deleteAlarm() { this.alarm = null; },
   };
-  const env = { COUNCIL_KEY: key, COUNCIL_AGENT_KEY: agent, OPENROUTER_API_KEY: provider ? 'test' : undefined };
+  const env = { COUNCIL_KEY: key, COUNCIL_AGENT_KEY: agent, OPENROUTER_API_KEY: apiKey };
   let object;
   const restart = () => { object = new Council({ storage }, env); };
   restart();
@@ -54,7 +54,7 @@ test('accesso, sessione, isolamento, PWA e origine', async () => {
 });
 
 test('ammette esclusivamente varianti gratuite e rifiuta avvio senza chiave', async () => {
-  assert.equal((await harness(false).request('/api/discussions', { prompt: 'A', models })).status, 503);
+  assert.equal((await harness(null).request('/api/discussions', { prompt: 'A', models })).status, 503);
   const { request } = harness();
   assert.equal((await request('/api/discussions', { prompt: 'A', models: ['vendor/paid', models[0]] })).status, 400);
   assert.equal((await request('/api/discussions', { prompt: 'A', models: [models[0], models[0]] })).status, 400);
@@ -63,11 +63,13 @@ test('ammette esclusivamente varianti gratuite e rifiuta avvio senza chiave', as
 test('risposte parallele, stato in tempo reale, sintesi, archivio e nuovo turno', async () => {
   const h = harness();
   const pending = [];
+  const messages = [];
   globalThis.fetch = (url, options) => {
     assert.equal(url, providerURL);
     const body = JSON.parse(options.body);
     assert.deepEqual(body.provider, { max_price: { prompt: 0, completion: 0, request: 0 }, allow_fallbacks: false });
     assert.ok(models.includes(body.model));
+    messages.push(body.messages);
     return new Promise(resolve => pending.push(text => resolve(Response.json({ choices: [{ message: { content: text } }] }))));
   };
   try {
@@ -78,6 +80,8 @@ test('risposte parallele, stato in tempo reale, sintesi, archivio e nuovo turno'
     const job = h.alarm();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(pending.length, 2);
+    assert.notEqual(messages[0][0].content, messages[1][0].content);
+    assert.equal(messages[0][1].content, messages[1][1].content);
     pending[0]('Prima risposta');
     await new Promise(resolve => setImmediate(resolve));
     const progress = (await (await h.request(path)).json()).rounds[0];
@@ -86,6 +90,7 @@ test('risposte parallele, stato in tempo reale, sintesi, archivio e nuovo turno'
     pending[1]('Seconda risposta');
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(pending.length, 3);
+    assert.deepEqual(JSON.parse(messages[2][1].content).risposte, [[models[0], 'Prima risposta'], [models[1], 'Seconda risposta']]);
     pending[2]('Sintesi');
     await job;
     h.restart();
@@ -145,3 +150,33 @@ test('la quota locale blocca l’avvio prima di interrogare il fornitore', async
   h.db.prepare('INSERT INTO quota VALUES (?, ?)').run(new Date().toISOString().slice(0, 10), 44);
   assert.equal((await h.request('/api/discussions', { prompt: 'Dati sintetici', models })).status, 429);
 });
+
+if (process.env.COUNCIL_TEST_LIVE === '1') {
+  const credential = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER2;
+  test('OpenRouter reale: 3 risposte gratuite e sintesi', { skip: !credential && 'Nessuna chiave OpenRouter disponibile nel runner' }, async () => {
+    const h = harness(credential);
+    const catalog = await h.request('/api/models');
+    assert.equal(catalog.status, 200);
+    const { models: available } = await catalog.json();
+    const distinct = new Map();
+    for (const { id } of available) {
+      const publisher = id.split('/')[0];
+      if (!distinct.has(publisher)) distinct.set(publisher, id);
+    }
+    const selected = [...distinct.values()].slice(0, 3);
+    assert.equal(selected.length, 3, 'Servono tre famiglie di modelli gratuiti disponibili');
+    const start = await h.request('/api/discussions', {
+      prompt: 'In italiano, indica una scelta pratica per proteggere un telefono dalla pioggia durante una breve passeggiata.',
+      models: selected,
+    });
+    assert.equal(start.status, 202);
+    const { id } = await start.json();
+    await h.alarm();
+    const { rounds } = await (await h.request('/api/discussions/' + id)).json();
+    const { replies, status, summary, error } = rounds[0];
+    const failures = selected.filter(model => !replies[model]?.text).map(model => replies[model]?.error || 'Senza risposta');
+    assert.deepEqual(failures, [], 'Esito dei tre modelli');
+    assert.equal(status, 'complete', error || 'Sintesi collettiva completata');
+    assert.ok(summary?.trim());
+  });
+}
