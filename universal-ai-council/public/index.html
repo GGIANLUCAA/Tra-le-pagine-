@@ -7,7 +7,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png">
   <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.mjs"></script>
+  <script defer src="/boot.js"></script>
   <title>Universal AI Council</title>
 </head>
 <body>
@@ -24,7 +24,7 @@
     </div>
   </header>
   <main>
-    <p id="status" role="status">Apertura del Council…</p>
+    <p id="status" role="status">Apertura del Council…</p><noscript>Attiva JavaScript nel browser per usare il Council.</noscript>
     <form id="login" class="panel login-panel" hidden>
       <h2>Accedi al Council</h2>
       <label for="key">Chiave del Council</label>
