@@ -1,0 +1,65 @@
+{
+  "schema": "artvision-extraction-reserve-v1",
+  "date": "2026-12-11",
+  "state": "RESERVE_NOT_QUEUED",
+  "scope": "Produced through 2026-12-02 Europe/Rome. No private object locators in this repository record. No extraction trigger.",
+  "archive": {
+    "source_indices": 174,
+    "jpg_unique": 2255,
+    "source_manifests_read": 174,
+    "source_manifest_read_errors": 0
+  },
+  "previous_run": 48849561747,
+  "candidates": [
+    {
+      "work": "Antiochus and Stratonice",
+      "artist": "Jean-Auguste-Dominique Ingres",
+      "bytes": 14579229,
+      "sha256": "d1550b4e54e927b356dfc178efaad0744f9cfc6f91e439a622b0b12b21e5d881",
+      "status": "VERIFIED_PRIVATE_MASTER_HOLD_LOCATOR_HANDLING",
+      "evidence": "tools/artvision_finalize_batch_20261201.py; original exact archived bytes re-read and SHA verified; no manifest for source hash"
+    },
+    {
+      "work": "Glaucus and Nydia",
+      "artist": "Lawrence Alma-Tadema",
+      "bytes": 10576480,
+      "sha256": "6f1bd6725d8fec9aa2ba6f15488ba681c46a907f025bedb065b0dfc4fecaeef6",
+      "status": "VERIFIED_PRIVATE_MASTER_HOLD_LOCATOR_HANDLING",
+      "evidence": "tools/artvision_finalize_batch_20261201.py; original exact archived bytes re-read and SHA verified; no manifest for source hash"
+    },
+    {
+      "work": "Stokes gallery",
+      "bytes": 3649141,
+      "sha256": "5e7d08e996596dc73a2cf6da32c652d9fb2b3524198d66b1aa543c4e21472625",
+      "status": "HOLD_GALLERY_REVIEW_ATTRIBUTION_AND_FINALITY",
+      "evidence": "docs/ARCHIVIO_SITO_COMPLETO.md; archived bytes re-read and SHA verified; no manifest for source hash"
+    },
+    {
+      "work": "The Night Watch",
+      "artist": "Rembrandt van Rijn",
+      "bytes": 11751268,
+      "sha256": "2448e5ba7bf4db51fd8efad07546522468ffd2c85d6eb023a55256e359b9cf07",
+      "status": "HOLD_COMPARE_EXISTING_REMBRANDT_COMPILATION",
+      "evidence": "docs/ARCHIVIO_OPERE_E_VERSIONI.md; archived bytes re-read and SHA verified; no manifest for source hash"
+    }
+  ],
+  "excluded_or_hold": [
+    {
+      "work": "Diefenbach",
+      "reason": "Android version already indexed, six candidates; FullHD version potentially same visual content."
+    },
+    {
+      "work": "Thomas Cole Manhood",
+      "reason": "FullHD already indexed, 21 candidates."
+    },
+    {
+      "work": "Thomas Cole Titan's Goblet",
+      "reason": "Reel already indexed; compare compositions before considering larger master."
+    },
+    {
+      "work": "Canal in Autumn",
+      "reason": "Existing Le Sidaner source indexed, audio revision not proof of distinct visual content."
+    }
+  ],
+  "next": "Implement and test privacy-safe private source resolution and redaction of source locators from receipts/manifest, compare potential overlaps visually, identify fifth distinct eligible source; do not lower thresholds or force queue. Gallery display not verified."
+}
