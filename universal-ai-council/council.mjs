@@ -23,8 +23,32 @@ const modelsById = new Map([
   ['ovh/nemotron3-nano', { name: 'Nemotron 3 Nano · OVHcloud', model: 'nemotron3-nano-30b', endpoint: ovh }],
   ['ovh/laguna-xs', { name: 'Laguna XS 2.1 · OVHcloud', model: 'laguna-xs-2.1', endpoint: ovh }],
   ['ovh/olala-summary', { name: 'Olala Summarise (specialista) · OVHcloud', model: 'Olala-v1.0-summarise', endpoint: ovh }],
+  ['ovh/deepseek-v4-flash', { name: 'DeepSeek V4.1 Flash · OVHcloud', model: 'DeepSeek-V4.1-Flash-1017', endpoint: ovh }],
+  ['ovh/gemma-4-26b', { name: 'Gemma 4 26B · OVHcloud', model: 'gemma-4-26b-a4b', endpoint: ovh }],
+  ['ovh/qwen3-8-27b', { name: 'Qwen3.8 27B · OVHcloud', model: 'Qwen3.8-27B', endpoint: ovh }],
+  ['kilo/reflection-beam', { name: 'Reflection Beam · Kilo (sperimentale)', model: 'reflection/beam-contributor', endpoint: kilo }],
+  ['kilo/nemotron-super-vl', { name: 'Nemotron Super VL · Kilo (sperimentale)', model: 'nvidia/nemotron-3.5-super-vl:free', endpoint: kilo }],
 ]);
-const anonymousModels = [...modelsById].map(([id, { name }]) => ({ id, name }));
+// Quality-ranked routes, max two variants of each family. Historical routes remain
+// readable but are not accepted as new selections. Experimental providers are kept
+// outside the default list, for synthetic/non-sensitive prompts only.
+const curated = [
+  ['ovh/deepseek-v4-flash','deepseek'],
+  ['ovh/gpt-oss-20b','gpt-oss'],
+  ['ovh/laguna-xs','laguna'],
+  ['ovh/qwen3-8-27b','qwen'],
+  ['ovh/gpt-oss-120b','gpt-oss'],
+  ['ovh/gemma-4-26b','gemma'],
+  ['ovh/olala-mini','olala'],
+  ['horde/apertus-8b','apertus'],
+  ['kilo/reflection-beam','reflection'],
+  ['kilo/nemotron-super-vl','nemotron'],
+  ['kilo/muse-ember','muse'],
+];
+const activeModels = new Set(curated.map(([id]) => id));
+const anonymousModels = curated.map(([id,family]) => ({
+  id, family, name: modelsById.get(id).name, experimental: id.startsWith('kilo/'),
+}));
 const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
 const minKey = key => typeof key === 'string' && key.length >= 24;
 const hex = data => Array.from(new Uint8Array(data), n => n.toString(16).padStart(2, '0')).join('');
@@ -163,7 +187,7 @@ async function mcp(message, workspace) {
 }
 
 export function freeModel(model) {
-  return modelsById.has(model);
+  return activeModels.has(model);
 }
 
 function providerMessage(status) {
@@ -411,9 +435,11 @@ export class Council {
     });
     const summaryInstruction = base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
-    const fallback = answered.find(model => modelsById.get(model).endpoint === kilo) ||
-      answered.find(model => model !== 'ovh/llama-70b');
-    const candidates = ['ovh/llama-70b', fallback];
+    const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs'];
+    const primary = judges.find(model => !answered.includes(model)) || judges[0];
+    const fallback = judges.find(model => model !== primary && !answered.includes(model)) ||
+      judges.find(model => model !== primary);
+    const candidates = [primary, fallback];
     let summary = await this.completion(candidates[0], summaryInstruction, inputForSummary, signal);
     if (!summary.text && this.running(round.id)) {
       summary = await this.completion(candidates[1], summaryInstruction, inputForSummary, signal);
