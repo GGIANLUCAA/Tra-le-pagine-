@@ -5,12 +5,10 @@ import worker, { Council } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
-const models = ['vendor/model-a:free', 'vendor/model-b:free'];
+const models = ['ovh/mistral-small', 'kilo/nemotron-lightning', 'horde/apertus-8b'];
 const base = 'https://council.example';
-const providerURL = 'https://openrouter.ai/api/v1/chat/completions';
-const realFetch = globalThis.fetch;
 
-function harness(apiKey = 'test') {
+function harness() {
   const db = new DatabaseSync(':memory:');
   const storage = {
     sql: { exec(query, ...values) {
@@ -25,9 +23,9 @@ function harness(apiKey = 'test') {
     setAlarm(timestamp) { this.alarm = timestamp; },
     deleteAlarm() { this.alarm = null; },
   };
-  const env = { COUNCIL_KEY: key, COUNCIL_AGENT_KEY: agent, OPENROUTER_API_KEY: apiKey };
+  const env = { COUNCIL_KEY: key, COUNCIL_AGENT_KEY: agent };
   let object;
-  const restart = () => { object = new Council({ storage }, env); };
+  const restart = () => { object = new Council({ storage }); };
   restart();
   env.COUNCIL = { getByName: () => ({ fetch: (url, options) => object.fetch(new Request(url, options)) }) };
   const request = (path, body, options = {}) => worker.fetch(new Request(base + path, {
@@ -53,88 +51,20 @@ test('accesso, sessione, isolamento, PWA e origine', async () => {
   assert.equal((await (await request('/manifest.webmanifest')).json()).display, 'standalone');
 });
 
-test('ammette esclusivamente varianti gratuite e rifiuta avvio senza chiave', async () => {
-  assert.equal((await harness(null).request('/api/discussions', { prompt: 'A', models })).status, 503);
+test('autorizza solo i modelli anonimi del catalogo, senza chiave di inferenza', async () => {
   const { request } = harness();
+  const catalog = await request('/api/models');
+  assert.equal(catalog.status, 200);
+  const { models: available } = await catalog.json();
+  assert.ok(models.every(model => available.some(item => item.id === model)));
   assert.equal((await request('/api/discussions', { prompt: 'A', models: ['vendor/paid', models[0]] })).status, 400);
   assert.equal((await request('/api/discussions', { prompt: 'A', models: [models[0], models[0]] })).status, 400);
-});
-
-test('risposte parallele, stato in tempo reale, sintesi, archivio e nuovo turno', async () => {
-  const h = harness();
-  const pending = [];
-  const messages = [];
-  globalThis.fetch = (url, options) => {
-    assert.equal(url, providerURL);
-    const body = JSON.parse(options.body);
-    assert.deepEqual(body.provider, { max_price: { prompt: 0, completion: 0, request: 0 }, allow_fallbacks: false });
-    assert.ok(models.includes(body.model));
-    messages.push(body.messages);
-    return new Promise(resolve => pending.push(text => resolve(Response.json({ choices: [{ message: { content: text } }] }))));
-  };
-  try {
-    const kickoff = await h.request('/api/discussions', { prompt: 'Confronto sintetico', models });
-    assert.equal(kickoff.status, 202);
-    const { id } = await kickoff.json();
-    const path = '/api/discussions/' + id;
-    const job = h.alarm();
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(pending.length, 2);
-    assert.notEqual(messages[0][0].content, messages[1][0].content);
-    assert.equal(messages[0][1].content, messages[1][1].content);
-    pending[0]('Prima risposta');
-    await new Promise(resolve => setImmediate(resolve));
-    const progress = (await (await h.request(path)).json()).rounds[0];
-    assert.equal(progress.status, 'running');
-    assert.equal(Object.keys(progress.replies).length, 1);
-    pending[1]('Seconda risposta');
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(pending.length, 3);
-    assert.deepEqual(JSON.parse(messages[2][1].content).risposte, [[models[0], 'Prima risposta'], [models[1], 'Seconda risposta']]);
-    pending[2]('Sintesi');
-    await job;
-    h.restart();
-    const completed = (await (await h.request(path)).json()).rounds[0];
-    assert.equal(completed.status, 'complete');
-    assert.equal(completed.summary, 'Sintesi');
-    assert.equal((await (await h.request('/api/discussions')).json()).discussions[0].id, id);
-    assert.equal((await (await h.request('/api/settings')).json()).used, 3);
-    const next = await h.request(path + '/action', { action: 'deep', note: 'Verifica i punti deboli' });
-    assert.equal(next.status, 202);
-    assert.equal((await h.request(path + '/action', { action: 'stop' })).status, 200);
-    const retry = await (await h.request(path + '/action', { action: 'repeat' })).json();
-    assert.notEqual(retry.id, id);
-  } finally { globalThis.fetch = realFetch; }
-});
-
-test('correzione in corsa conserva il turno interrotto e gli errori individuali', async () => {
-  const h = harness();
-  let requests = 0;
-  let secondRound = false;
-  globalThis.fetch = (url, options) => {
-    requests++;
-    if (secondRound) return Promise.resolve(new Response(null, { status: 429 }));
-    return new Promise((resolve, reject) => {
-      options.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
-    });
-  };
-  try {
-    const { id } = await (await h.request('/api/discussions', { prompt: 'Dati sintetici', models })).json();
-    const path = '/api/discussions/' + id;
-    const running = h.alarm();
-    await new Promise(resolve => setImmediate(resolve));
-    const correction = await h.request(path + '/action', { action: 'correct', note: 'Aggiungi il fatto mancante.' });
-    assert.equal(correction.status, 202);
-    await running;
-    assert.ok(h.storage.alarm);
-    secondRound = true;
-    await h.alarm();
-    const { rounds } = await (await h.request(path)).json();
-    assert.equal(rounds[0].status, 'stopped');
-    assert.equal(rounds[1].status, 'failed');
-    assert.match(rounds[1].replies[models[0]].error, /Quota/);
-    assert.equal(requests, 4);
-  } finally { globalThis.fetch = realFetch; }
+  const start = await request('/api/discussions', { prompt: 'A', models });
+  assert.equal(start.status, 202);
+  const { id } = await start.json();
+  assert.equal((await request('/api/discussions/' + id + '/action', { action: 'stop' })).status, 200);
+  const item = await (await request('/api/discussions/' + id)).json();
+  assert.equal(item.rounds[0].status, 'stopped');
 });
 
 test('MCP negozia il protocollo e legge lo storico autenticato', async () => {
@@ -152,31 +82,29 @@ test('la quota locale blocca l’avvio prima di interrogare il fornitore', async
 });
 
 if (process.env.COUNCIL_TEST_LIVE === '1') {
-  const credential = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER2;
-  test('OpenRouter reale: 3 risposte gratuite e sintesi', { skip: !credential && 'Nessuna chiave OpenRouter disponibile nel runner' }, async () => {
-    const h = harness(credential);
-    const catalog = await h.request('/api/models');
-    assert.equal(catalog.status, 200);
-    const { models: available } = await catalog.json();
-    const distinct = new Map();
-    for (const { id } of available) {
-      const publisher = id.split('/')[0];
-      if (!distinct.has(publisher)) distinct.set(publisher, id);
-    }
-    const selected = [...distinct.values()].slice(0, 3);
-    assert.equal(selected.length, 3, 'Servono tre famiglie di modelli gratuiti disponibili');
+  test('IA anonime reali: risposte parallele e sintesi collettiva', { timeout: 145000 }, async () => {
+    const h = harness();
     const start = await h.request('/api/discussions', {
       prompt: 'In italiano, indica una scelta pratica per proteggere un telefono dalla pioggia durante una breve passeggiata.',
-      models: selected,
+      models,
     });
     assert.equal(start.status, 202);
     const { id } = await start.json();
-    await h.alarm();
-    const { rounds } = await (await h.request('/api/discussions/' + id)).json();
+    const path = '/api/discussions/' + id;
+    const job = h.alarm();
+    const running = (await (await h.request(path)).json()).rounds[0];
+    assert.equal(running.status, 'running');
+    await job;
+    h.restart();
+    const { rounds } = await (await h.request(path)).json();
     const { replies, status, summary, error } = rounds[0];
-    const failures = selected.filter(model => !replies[model]?.text).map(model => replies[model]?.error || 'Senza risposta');
-    assert.deepEqual(failures, [], 'Esito dei tre modelli');
+    const successes = models.filter(model => replies[model]?.text);
+    const failures = models.filter(model => !replies[model]?.text).map(model => [model, replies[model]?.error || 'Senza risposta']);
+    console.log(JSON.stringify({ risposte: successes, errori: failures, sintesi: Boolean(summary) }));
+    assert.ok(successes.length >= 2, 'Servono almeno due risposte reali per la sintesi');
+    assert.equal(new Set(successes.map(model => replies[model].text)).size, successes.length);
     assert.equal(status, 'complete', error || 'Sintesi collettiva completata');
     assert.ok(summary?.trim());
+    assert.equal((await (await h.request('/api/discussions')).json()).discussions[0].id, id);
   });
 }

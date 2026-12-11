@@ -5,6 +5,7 @@ const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'A
 const states = { queued: 'In coda', running: 'In corso', complete: 'Completato', stopped: 'Interrotto', failed: 'Da riprendere' };
 const lastKey = 'council-last-discussion';
 let installPrompt;
+const modelNames = new Map();
 const state = { discussion: null, target: null, next: null, timer: null, busy: false, modelsLoaded: false, settings: null };
 
 function create(tag, label, style) {
@@ -57,9 +58,7 @@ function lock() {
 
 async function updateSettings() {
   state.settings = await api('settings');
-  byId('quota').textContent = state.settings.provider
-    ? state.settings.used + ' / ' + state.settings.limit + ' chiamate oggi. Ripristino a mezzanotte UTC.'
-    : 'OpenRouter da collegare.';
+  byId('quota').textContent = state.settings.used + ' / ' + state.settings.limit + ' chiamate oggi. Ripristino a mezzanotte UTC.';
   buttons();
 }
 
@@ -70,12 +69,8 @@ async function loadModels() {
     const previous = new Set(selected());
     const { models } = await api('models');
     const available = new Set(models.map(model => model.id));
-    const byPublisher = new Map();
-    for (const { id } of models) {
-      const publisher = id.split('/')[0];
-      if (!byPublisher.has(publisher)) byPublisher.set(publisher, id);
-    }
-    const defaults = [...new Set([...byPublisher.values(), ...available])].slice(0, 3);
+    const defaults = models.slice(0, 3).map(model => model.id);
+    for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
     const selectedIds = new Set(kept.length >= 2 ? kept : defaults);
     const choices = models.map(({ id, name }) => {
@@ -116,12 +111,11 @@ function buttons() {
     ? count + (count === 1 ? ' modello gratuito' : ' modelli gratuiti') + ' · Modifica'
     : state.busy && !state.modelsLoaded ? 'Caricamento dei modelli gratuiti…' : 'Modelli gratuiti · Apri';
   const exceedsQuota = state.settings && state.settings.used + count + 1 > state.settings.limit;
-  byId('start-button').disabled = state.busy || !state.settings?.provider || count < 2 || exceedsQuota;
+  byId('start-button').disabled = state.busy || !state.settings || count < 2 || exceedsQuota;
   const setup = byId('setup-help');
-  const message = state.settings?.provider
-    ? (count >= 2 && exceedsQuota
-      ? 'Quota insufficiente per questo confronto. Riduci i modelli o riprova dopo il ripristino.' : '')
-    : state.settings ? 'Per iniziare, il gestore deve collegare OpenRouter in Cloudflare.' : '';
+  const message = count >= 2 && exceedsQuota
+    ? 'Quota insufficiente per questo confronto. Riduci i modelli o riprova dopo il ripristino.'
+    : '';
   setup.textContent = message;
   setup.hidden = !message;
   const active = activeRound();
@@ -200,7 +194,7 @@ function render(value) {
       details.dataset.key = round.id + '/' + model;
       details.open = expanded.get(details.dataset.key) ?? false;
       const waiting = ['queued', 'running'].includes(round.status) ? 'In attesa' : 'Senza risposta';
-      details.append(create('summary', model + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)),
+      details.append(create('summary', (modelNames.get(model) || model) + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)),
         create('p', reply?.text || reply?.error || waiting, reply?.error ? 'failure' : 'answer'));
       panel.append(details);
     }

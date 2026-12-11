@@ -4,7 +4,19 @@ export const failure = (error, status) => json({ error }, status);
 const concurrentModels = 5;
 const dailyCalls = 45;
 const maxRounds = 12;
-const aiURL = 'https://openrouter.ai/api/v1';
+const ovh = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
+const horde = 'https://oai.aihorde.net/v1/chat/completions';
+const kilo = 'https://ai-gateway.kilo.ai/api/v1/chat/completions';
+const modelsById = new Map([
+  ['ovh/mistral-small', { name: 'Mistral Small · OVHcloud', model: 'Mistral-Small-3.2-24B-Instruct-2506', endpoint: ovh }],
+  ['kilo/nemotron-lightning', { name: 'Nemotron Lightning · Kilo', model: 'nvidia/nemotron-3.5-lightning:free', endpoint: kilo }],
+  ['horde/apertus-8b', { name: 'Apertus 8B · AI Horde', model: 'koboldcpp/Apertus-v1.5-8B', endpoint: horde }],
+  ['ovh/llama-70b', { name: 'Llama 3.3 70B · OVHcloud', model: 'Meta-Llama-3_3-70B-Instruct', endpoint: ovh }],
+  ['horde/llama-3b', { name: 'Llama 3.2 3B · AI Horde', model: 'koboldcpp/Llama-3.2-3B-Instruct', endpoint: horde }],
+  ['horde/qwen-1-5b', { name: 'Qwen 2.5 1.5B · AI Horde', model: 'koboldcpp/Qwen2.5-1.5B-Instruct', endpoint: horde }],
+  ['kilo/muse-ember', { name: 'Muse Ember · Kilo', model: 'meta/muse-ember-1.1:free', endpoint: kilo }],
+]);
+const anonymousModels = [...modelsById].map(([id, { name }]) => ({ id, name }));
 const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
 const minKey = key => typeof key === 'string' && key.length >= 24;
 const hex = data => Array.from(new Uint8Array(data), n => n.toString(16).padStart(2, '0')).join('');
@@ -104,7 +116,7 @@ export function makeWorker(assets) {
 const mcpTools = [
   { name: 'list_discussions', description: 'Elenca le discussioni recenti del Council.', inputSchema: { type: 'object', properties: {} } },
   { name: 'get_discussion', description: 'Legge una discussione e i risultati.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
-  { name: 'start_discussion', description: 'Avvia un confronto usando solo modelli gratuiti selezionati dal proprietario.', inputSchema: { type: 'object', properties: {
+  { name: 'start_discussion', description: 'Avvia un confronto usando modelli gratuiti del catalogo, accessibili senza registrazione.', inputSchema: { type: 'object', properties: {
     prompt: { type: 'string' }, models: { type: 'array', minItems: 2, maxItems: 5, items: { type: 'string' } },
   }, required: ['prompt', 'models'] } },
 ];
@@ -143,13 +155,13 @@ async function mcp(message, workspace) {
 }
 
 export function freeModel(model) {
-  return typeof model === 'string' && /^[a-z0-9_.-]+\/[a-z0-9_.-]+:free$/i.test(model);
+  return modelsById.has(model);
 }
 
 function providerMessage(status) {
   if (status === 429) return 'Quota o capacità del fornitore esaurita.';
-  if (status === 401 || status === 403) return 'Chiave OpenRouter rifiutata.';
-  if (status === 402) return 'Richiesta rifiutata dal fornitore. Nessun fallback a pagamento.';
+  if (status === 401 || status === 403) return 'Il fornitore ha rifiutato l’accesso anonimo.';
+  if (status === 402) return 'Il fornitore non accetta altre richieste gratuite.';
   if (status === 404) return 'Modello gratuito non disponibile.';
   return 'Fornitore non disponibile (HTTP ' + status + ').';
 }
@@ -158,10 +170,9 @@ const UTCday = () => new Date().toISOString().slice(0, 10);
 const roundRow = row => ({ ...row, models: JSON.parse(row.models), replies: JSON.parse(row.replies) });
 
 export class Council {
-  constructor(ctx, env) {
+  constructor(ctx) {
     this.storage = ctx.storage;
     this.sql = ctx.storage.sql;
-    this.env = env;
     this.controllers = new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS discussions (id TEXT PRIMARY KEY, prompt TEXT NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS discussions_updated ON discussions (updated DESC, id DESC)');
@@ -190,12 +201,11 @@ export class Council {
     if (method === 'GET') {
       if (path === '/api/settings') {
         return json({
-          provider: Boolean(this.env.OPENROUTER_API_KEY),
           used: this.first('SELECT used FROM quota WHERE day=?', UTCday())?.used || 0,
           limit: dailyCalls, resets: UTCday() + ' UTC', maxModels: concurrentModels, maxRounds,
         });
       }
-      if (path === '/api/models') return this.models();
+      if (path === '/api/models') return json({ models: anonymousModels });
       if (path === '/api/discussions') {
         const before = url.searchParams.get('before');
         const match = before?.match(/^(\d+):([\da-f-]{36})$/i);
@@ -218,19 +228,6 @@ export class Council {
     return failure('Operazione non disponibile.', 404);
   }
 
-  async models() {
-    try {
-      const response = await fetch(aiURL + '/models', { signal: AbortSignal.timeout(8000), redirect: 'error' });
-      if (!response.ok) return failure(providerMessage(response.status), 502);
-      const { data } = await response.json();
-      return json({ models: data.filter(m => freeModel(m.id) && m.pricing?.prompt != null && m.pricing?.completion != null &&
-        Number(m.pricing.prompt) === 0 && Number(m.pricing.completion) === 0 && (m.architecture?.output_modalities ?? ['text']).includes('text'))
-        .map(m => ({ id: m.id, name: m.name })).sort((a, b) => a.name.localeCompare(b.name)) });
-    } catch {
-      return failure('Catalogo gratuito temporaneamente indisponibile.', 503);
-    }
-  }
-
   async action(id, input) {
     const item = id && this.first('SELECT * FROM discussions WHERE id=?', id);
     if (id && !item) return failure('Discussione non trovata.', 404);
@@ -243,16 +240,16 @@ export class Council {
       return json({ id });
     }
     if (!Object.hasOwn(stages, action) || (id && action === 'start')) return failure('Azione non valida.', 400);
-    if (!this.env.OPENROUTER_API_KEY) return failure('Configura OPENROUTER_API_KEY nei segreti del Worker.', 503);
     const prompt = id ? item.prompt : typeof input.prompt === 'string' ? input.prompt.trim() : '';
     const note = typeof input.note === 'string' ? input.note.trim() : '';
-    const models = input.models ?? (previous && JSON.parse(previous.models));
+    const saved = previous ? JSON.parse(previous.models).filter(freeModel) : [];
+    const models = input.models ?? (saved.length >= 2 ? saved : anonymousModels.slice(0, 3).map(item => item.id));
     if (!prompt || prompt.length > 4000 || note.length > 1600 || (action === 'correct' && !note)) {
       return failure('Inserisci una domanda valida e, per la correzione, indica cosa cambiare.', 400);
     }
     if (!Array.isArray(models) || models.length < 2 || models.length > concurrentModels ||
         new Set(models).size !== models.length || models.some(model => !freeModel(model))) {
-      return failure('Seleziona da 2 a 5 modelli distinti con variante gratuita.', 400);
+      return failure('Seleziona da 2 a 5 modelli gratuiti distinti del catalogo.', 400);
     }
     const active = this.first("SELECT id, discussion FROM rounds WHERE status IN ('queued', 'running') LIMIT 1");
     if (active && (active.discussion !== id || action !== 'correct')) {
@@ -287,7 +284,7 @@ export class Council {
   }
 
   async alarm() {
-    await this.storage.setAlarm(Date.now() + 65000);
+    await this.storage.setAlarm(Date.now() + 135000);
     const job = this.first("SELECT * FROM rounds WHERE status IN ('queued','running') LIMIT 1");
     if (!job) {
       await this.storage.deleteAlarm();
@@ -323,21 +320,24 @@ export class Council {
     if (!accepted) return { error: 'Limite giornaliero raggiunto.' };
 
     try {
-      const response = await fetch(aiURL + '/chat/completions', {
+      const route = modelsById.get(model);
+      const community = route.endpoint === horde;
+      const response = await fetch(route.endpoint, {
         method: 'POST', redirect: 'error',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(27000)]),
-        headers: { Authorization: 'Bearer ' + this.env.OPENROUTER_API_KEY, 'Content-Type': 'application/json' },
+        signal: AbortSignal.any([signal, AbortSignal.timeout(route.endpoint === ovh ? 26000 : 42000)]),
+        headers: { 'Content-Type': 'application/json', ...(community ? { Authorization: 'Bearer 0000000000' } : {}) },
         body: JSON.stringify({
-          model, max_tokens: 1100, provider: { max_price: { prompt: 0, completion: 0, request: 0 }, allow_fallbacks: false },
+          model: route.model, max_tokens: community ? 220 : 1000, stream: false,
           messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
         }),
       });
       if (!response.ok) return { error: providerMessage(response.status) };
       const data = await response.json();
-      const text = data.choices?.[0]?.message?.content;
+      const choice = data.choices?.[0];
+      const text = choice?.message?.content;
       return typeof text === 'string' && text.trim()
         ? { text: text.trim().slice(0, 8000) }
-        : { error: 'Nessuna risposta testuale ricevuta.' };
+        : { error: choice?.finish_reason === 'length' ? 'Risposta non disponibile entro il limite di lunghezza.' : 'Nessuna risposta testuale ricevuta.' };
     } catch {
       return { error: signal.aborted ? 'Interrotto.' : 'Connessione interrotta o tempo scaduto.' };
     }
@@ -382,9 +382,18 @@ export class Council {
       this.sql.exec("UPDATE rounds SET status='failed',error=? WHERE id=? AND status='running'", 'Per la sintesi servono almeno due risposte. Controlla gli errori dei modelli e riprova.', round.id);
       return;
     }
-    const summary = await this.completion(answered[0],
-      base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.',
-      JSON.stringify({ domanda: prompt, intervento: round.note, risposte: answered.map(model => [model, replies[model].text.slice(0, 2800)]) }), signal);
+    const inputForSummary = JSON.stringify({
+      domanda: prompt, intervento: round.note, risposte: answered.map(model => [model, replies[model].text.slice(0, 2100)]),
+    });
+    const summaryInstruction = base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
+    // Use a separate model for synthesis to avoid a second request to a participating model by default.
+    const fallback = answered.find(model => model !== 'ovh/llama-70b' && modelsById.get(model).endpoint === ovh) ||
+      answered.find(model => model !== 'ovh/llama-70b');
+    const candidates = ['ovh/llama-70b', fallback];
+    let summary = await this.completion(candidates[0], summaryInstruction, inputForSummary, signal);
+    if (!summary.text && this.running(round.id)) {
+      summary = await this.completion(candidates[1], summaryInstruction, inputForSummary, signal);
+    }
     this.sql.exec("UPDATE rounds SET status=?, summary=?, error=? WHERE id=? AND status='running'",
       summary.text ? 'complete' : 'failed', summary.text ?? null, summary.error ?? null, round.id);
   }

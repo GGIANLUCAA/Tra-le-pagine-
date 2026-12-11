@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       live:
-        description: 'Verifica tre modelli gratuiti e la sintesi con un esempio sintetico'
+        description: 'Verifica i fornitori anonimi e la sintesi con un esempio'
         type: boolean
         default: false
       deploy:
@@ -39,7 +39,7 @@ jobs:
 
   live:
     needs: test
-    if: (github.event_name == 'workflow_dispatch' && inputs.live) || (github.event_name == 'push' && github.ref == 'refs/heads/council/android-only' && github.event.head_commit.message == 'Test Council mobile and free models')
+    if: (github.event_name == 'workflow_dispatch' && inputs.live) || (github.event_name == 'push' && github.ref == 'refs/heads/council/android-only' && github.event.head_commit.message == 'Verify Council with anonymous AI providers')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     defaults:
@@ -53,11 +53,9 @@ jobs:
         with:
           node-version: '24'
       - run: node build.mjs
-      - run: node --test --test-name-pattern 'OpenRouter reale' council.test.mjs
+      - run: node --test --test-name-pattern 'IA anonime reali' council.test.mjs
         env:
           COUNCIL_TEST_LIVE: '1'
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER2: ${{ secrets.OPENROUTER2 }}
 
   deploy:
     needs: test
