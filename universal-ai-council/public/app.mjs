@@ -290,7 +290,7 @@ function render(value) {
       const result = reply?.recovering && round.status === 'running'
         ? 'Nuovo tentativo'
         : reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting;
-      details.append(create('summary', name + ' · ' + result), answer);
+      details.append(create('summary', name + ' · ' + result + (reply?.provider ? ' · Fornitore: '+reply.provider+(reply.routeFallback?' · riserva automatica':'') : '')), answer);
       panel.append(details);
     }
     return panel;
