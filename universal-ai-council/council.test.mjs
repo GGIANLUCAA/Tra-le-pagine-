@@ -1138,3 +1138,15 @@ test('strict access: keyed mode uses only authorised routes including hybrid and
   assert.equal(d.rounds[0].replies['kilo/nemotron-super'].provider,'OpenRouter');
   assert.ok(calls.length>=9);
 });
+
+test('greeting audit: eight distinct models and ten observed routes; mode-aware, historical, no inference',async()=>{
+ const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+ for(const [mode,expected] of [['anonymous',5],['api_key',5],['all',8]]){
+  const {models}=await(await h.request('/api/models?access='+mode)).json();
+  const tested=models.filter(m=>m.greetingTests.length);
+  assert.equal(tested.length,expected);
+  assert.equal(tested.flatMap(m=>m.greetingTests).length,mode==='all'?10:5);
+  assert.ok(tested.every(m=>m.greetingTests.every(r=>r.run===48878947411&&(mode==='all'||r.mode===mode))));
+ }
+ assert.equal((await(await h.request('/api/settings')).json()).used,0);
+});
