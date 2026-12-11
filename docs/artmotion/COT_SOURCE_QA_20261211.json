@@ -1,0 +1,43 @@
+{
+  "scope": "Source QA, not animation approval",
+  "artifact": {
+    "run_id": 48855843916,
+    "id": 16558819883,
+    "name": "ARTMOTION_OWNER_COT_SOURCE_PREFLIGHT",
+    "sha256": "383730284e9d37d0d919a14cba85f59a26ef6b90d5c546348d15e95db335ce6b",
+    "local_download_sha_verified": true
+  },
+  "entries": [
+    {
+      "id": 438158,
+      "title": "Springtime",
+      "original_sha256": "be5222f3e68e4f3410fecf0c038b2b8b8c6005cadfc9126bcad86df82c5317fe",
+      "crop_box": [
+        130,
+        85,
+        2272,
+        3893
+      ],
+      "review_crop_sha256": "0d8a0b41f1891ade571572a41ff417b3e03dcdaff3ac518ab1caa5dd69c37769",
+      "visual_review": "Original and corrected 9:16 crop inspected; removed dark border, preserved couple and both rope grips",
+      "prompt": "The swing moves gently in a single progressive arc; the couple shares a natural glance and their fabric and foliage respond softly. Preserve original rope grips and anatomy, painterly contours and pigment."
+    },
+    {
+      "id": 435997,
+      "title": "The Storm",
+      "original_sha256": "a7423d26059451c1eb6b9879794755db8447956b887f6e4608e54fc19184de3c",
+      "crop_box": [
+        290,
+        45,
+        2342,
+        3693
+      ],
+      "review_crop_sha256": "97f8c9cdb4282b4545ac416aa830955af8837d5883f320b2962bc24e51446472",
+      "visual_review": "Original and corrected 9:16 crop inspected; preserves running couple and visible right foot near edge, no added content",
+      "prompt": "The couple takes a coordinated forward step beneath the billowing cloth; wind moves the drapery and leaves. Maintain existing grips, limbs, relative positions and painterly texture; no additional people or objects."
+    }
+  ],
+  "render_recipe": "Pillow RGB crop, resize 720x1280 LANCZOS, JPEG quality97 subsampling0",
+  "gate": "HOLD: third compatible reviewed storyboard source and full dedupe required before live queue. No paid POST. Corrected crops are local; original source artifact is verified; reproducible coordinates recorded.",
+  "paid_posts": 0
+}
