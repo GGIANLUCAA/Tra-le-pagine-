@@ -1,0 +1,43 @@
+name: Meta | Magic Circle exact scheduled cover once
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry_run reads only; apply performs one thumbnail POST
+        required: true
+        default: dry_run
+        type: choice
+        options: [dry_run, apply]
+permissions:
+  contents: read
+concurrency:
+  group: meta-magic-circle-cover-1804434531690447
+  cancel-in-progress: false
+jobs:
+  cover:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact Magic Circle cover dry-run or single apply
+        run: |
+          python3 -m pip install --quiet requests pillow
+          python3 -m py_compile tools/meta_magic_circle_cover_once.py
+          if [ "${{ inputs.mode }}" = "apply" ]; then
+            python3 -u tools/meta_magic_circle_cover_once.py --apply
+          else
+            python3 -u tools/meta_magic_circle_cover_once.py
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MAGIC_CIRCLE_COVER_RECEIPT_${{ inputs.mode }}
+          path: stage/magic_circle_cover_receipt.json
+          if-no-files-found: ignore
