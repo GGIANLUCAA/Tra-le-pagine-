@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
@@ -526,5 +526,108 @@ if(process.env.COUNCIL_CROSSREF_LIVE==='1'){
     assert.equal(r.status,'metadata_found');
     assert.match(r.title,/nucleic acids/i);
     assert.equal(r.year,1953);
+  });
+}
+
+
+test('Europe PMC: DOI esplicito, endpoint fisso, metadati e segnalazione circoscritta',async t=>{
+  const doi='10.1038/171737a0';
+  assert.equal(explicitBiomedicalDOI('Fonte biomedica verificabile: '+doi).doi,doi);
+  assert.equal(explicitBiomedicalDOI('Fonte biomedica verificabile: https://localhost/').status,'not_verified');
+  assert.equal(explicitBiomedicalDOI('Fonte biomedica verificabile: '+doi+'\nFonte biomedica verificabile: '+doi).status,'not_verified');
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=new URL(u);
+    assert.equal(url.origin,'https://www.ebi.ac.uk');
+    assert.equal(url.searchParams.get('query'),'DOI:"'+doi+'"');
+    assert.equal(o.redirect,'error');
+    return Response.json({hitCount:1,resultList:{result:[{doi,title:'Titolo',pubYear:'1953',pubTypeList:{pubType:['Retracted Publication']}}]}});
+  });
+  const result=await fetchBiomedicalMetadata(doi,new AbortController().signal);
+  assert.equal(result.status,'metadata_found');
+  assert.equal(result.retractionSignal,'retracted_publication_listed');
+  assert.equal(result.year,1953);
+});
+test('Europe PMC: non confonde avviso, assenza di flag e record mancante',async t=>{
+  let payload={hitCount:1,resultList:{result:[{doi:'10.1038/171737a0',title:'Titolo',pubTypeList:{pubType:['Retraction of Publication']}}]}};
+  t.mock.method(globalThis,'fetch',async()=>Response.json(payload));
+  const run=()=>fetchBiomedicalMetadata('10.1038/171737a0',new AbortController().signal);
+  assert.equal((await run()).retractionSignal,'retraction_notice_listed');
+  delete payload.resultList.result[0].pubTypeList;
+  assert.equal((await run()).retractionSignal,'no_explicit_flag_in_returned_types');
+  payload={hitCount:0,resultList:{result:[]}};
+  assert.equal((await run()).status,'not_found_in_europe_pmc');
+  payload={hitCount:1,resultList:{result:[{doi:'10.1234/other',title:'Altro'}]}};
+  assert.equal((await run()).status,'not_verified');
+});
+test('confronto limitato al medesimo DOI, titolo normalizzato e anno',()=>{
+  const a={status:'metadata_found',doi:'10.1038/171737a0',title:'Titolo: Esempio.',year:1953};
+  const b={...a,title:'titolo esempio'};
+  assert.equal(compareBibliographicSources(a,b).titleAgreement,true);
+  assert.equal(compareBibliographicSources(a,b).yearAgreement,true);
+  assert.equal(compareBibliographicSources(a,{...b,year:null}).yearAgreement,null);
+  assert.equal(compareBibliographicSources(a,{...b,year:1954}).yearAgreement,false);
+  assert.equal(compareBibliographicSources(a,{...b,doi:'10.1234/other'}),null);
+});
+test('doppia fonte persistente, cache separata, nessuna chiamata AI extra',async t=>{
+  const h=harness(),calls=[];
+  const doi='10.1038/171737a0';
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    if(String(u).startsWith('https://api.crossref.org/')){
+      calls.push({type:'crossref'});
+      return Response.json({message:{DOI:doi,title:['Titolo: Esempio.'],published:{'date-parts':[[1953]]}}});
+    }
+    if(String(u).startsWith('https://www.ebi.ac.uk/')){
+      calls.push({type:'europepmc'});
+      return Response.json({hitCount:1,resultList:{result:[{doi,title:'titolo esempio',pubYear:'1953'}]}});
+    }
+    const p=JSON.parse(o.body);
+    calls.push({type:'ai',system:p.messages[0].content,input:JSON.parse(p.messages.at(-1).content)});
+    return Response.json({choices:[{message:{content:'Sintesi simulata'}}]});
+  });
+  const prompt='Fonte DOI verificabile: '+doi+'\nFonte biomedica verificabile: '+doi;
+  const start=await h.request('/api/discussions',{prompt,models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();h.restart();
+  const path='/api/discussions/'+id;
+  let r=(await (await h.request(path)).json()).rounds[0];
+  assert.equal(r.evidence.sourceComparison.titleAgreement,true);
+  assert.equal(calls.filter(c=>c.type==='ai').length,3);
+  assert.equal(calls.find(c=>c.system?.includes('Produci una sola risposta collettiva')).input.confronto_fonti.yearAgreement,true);
+  assert.equal((await h.request(path+'/action',{action:'continue'})).status,202);
+  await h.alarm();
+  r=(await (await h.request(path)).json()).rounds[1];
+  assert.equal(r.evidence.biomedical.cached,true);
+  assert.equal(calls.filter(c=>c.type==='europepmc').length,1);
+  assert.equal(calls.filter(c=>c.type==='crossref').length,1);
+});
+test('Europe PMC 429: pausa indipendente e prove conservate',async t=>{
+  const h=harness();let sources=0;
+  t.mock.method(globalThis,'fetch',async u=>{
+    if(String(u).startsWith('https://www.ebi.ac.uk/')){sources++;return new Response('',{status:429});}
+    return new Response('',{status:403});
+  });
+  const models=['ovh/deepseek-v4-flash','horde/apertus-8b'];
+  for(const doi of ['10.1038/171737a0','10.1234/other']){
+    const s=await h.request('/api/discussions',{prompt:'Fonte biomedica verificabile: '+doi+'\nCalcolo verificabile: 2+3',models});
+    const {id}=await s.json();
+    await h.alarm();h.restart();
+    const r=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+    assert.equal(r.evidence.arithmetic.result,'5');
+    assert.equal(r.evidence.biomedical.status,'not_verified');
+  }
+  assert.equal(sources,1);
+});
+if(process.env.COUNCIL_EPMC_LIVE==='1'){
+  test('Europe PMC pubblico: confronto DOI noto e segnalazione reale',{timeout:25000},async()=>{
+    const signal=new AbortController().signal;
+    const a=await fetchBiomedicalMetadata('10.1038/171737a0',signal);
+    console.log('EPMC_REAL '+JSON.stringify(a));
+    assert.equal(a.status,'metadata_found');
+    assert.equal(a.year,1953);
+    const b=await fetchBiomedicalMetadata('10.1016/s0140-6736(97)11096-0',signal);
+    console.log('EPMC_RETRACTED_REAL '+JSON.stringify(b));
+    assert.equal(b.status,'metadata_found');
+    assert.equal(b.retractionSignal,'retracted_publication_listed');
   });
 }
