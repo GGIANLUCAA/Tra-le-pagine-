@@ -757,8 +757,8 @@ export class Council {
     const prompt = id ? item.prompt : typeof input.prompt === 'string' ? input.prompt.trim() : '';
     const note = typeof input.note === 'string' ? input.note.trim() : '';
     const saved = previous ? JSON.parse(previous.models).filter(model => this.availableModel(model) && this.modelAvailability(model).selectable) : [];
-    const ready = this.catalog().filter(item => !item.experimental && this.modelAvailability(item.id).selectable).sort((a,b)=>rankOf(a.id)-rankOf(b.id)).map(item => item.id);
-    const models = input.models ?? (saved.length >= 2 ? saved : ready.slice(0, 3));
+    const ready = this.catalog().filter(item => this.modelAvailability(item.id).selectable).sort((a,b)=>rankOf(a.id)-rankOf(b.id)).map(item => item.id);
+    const models = input.models ?? (saved.length >= 2 ? saved : ready);
     if (!prompt || prompt.length > 4000 || note.length > 1600 || (action === 'correct' && !note)) {
       return failure('Inserisci una domanda valida e, per la correzione, indica cosa cambiare.', 400);
     }
