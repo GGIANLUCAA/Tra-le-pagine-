@@ -205,8 +205,8 @@ async function loadModels() {
     recommended = (preferred.length>=2?preferred:ready).slice(0,3).map(model=>model.id);
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
-    const selectedIds = new Set(selectMode==='all'?ready.map(m=>m.id):selectMode==='top'?ready.slice(0,5).map(m=>m.id):selectMode==='recommended'?recommended:kept);
-    const choices = models.map(({ id, name, retryAt, providers, priority, selectable, reason, accessMode }) => {
+    const selectedIds = new Set(selectMode==='all'?ready.map(m=>m.id):selectMode==='top'?ready.slice(0,5).map(m=>m.id):selectMode==='recommended'?recommended:selectMode==='verified'?ready.filter(m=>m.greetingTests?.length).map(m=>m.id):kept);
+    const choices = models.map(({ id, name, retryAt, providers, priority, selectable, reason, accessMode, greetingTests }) => {
       const row = create('label');
       const check = document.createElement('input');
       check.type = 'checkbox';
@@ -215,6 +215,7 @@ async function loadModels() {
       check.checked = !check.disabled && selectedIds.has(id);
       const label = create('span', (priority?'#'+priority+' · ':'')+name);
       label.append(create('small',accessMode==='both'&&mode==='all'?'Anonimo + riserva API gratuita':accessLabels[mode==='all'?accessMode:mode]||'Accesso gratuito','model-note'));
+      if(greetingTests?.length)label.append(create('small','✓ Test saluto 11/12 · '+greetingTests.map(t=>t.provider+' '+(t.latencyMs/1000).toFixed(2).replace('.',',')+' s').join(' / ')+' · esito storico','model-note'));
       if(selectable===false&&!retryAt)label.append(create('small',reason,'model-note'));
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       if (providers?.length>1) label.append(create('small', 'Fornitori: '+providers.join(' → '), 'model-note'));
@@ -261,7 +262,7 @@ function buttons() {
   const remaining = state.settings ? Math.max(0, state.settings.limit - state.settings.used) : 0;
   byId('start-button').disabled = state.busy || count < 2 || remaining < 3;
   byId('access-mode').disabled=state.busy;
-  byId('select-all').disabled = byId('select-defaults').disabled = byId('select-top').disabled = byId('select-none').disabled = state.busy || !state.modelsLoaded;
+  byId('select-all').disabled = byId('select-verified').disabled = byId('select-defaults').disabled = byId('select-top').disabled = byId('select-none').disabled = state.busy || !state.modelsLoaded;
   const setup = byId('setup-help');
   let message = '';
   if (state.settings && count >= 2) {
@@ -636,6 +637,7 @@ function selectModels(ids, mode=ids?'manual':'all') {
 }
 
 byId('select-all').addEventListener('click', () => selectModels());
+byId('select-verified').addEventListener('click',()=>selectModels(catalogModels.filter(m=>m.greetingTests?.length&&!m.retryAt&&m.selectable!==false).map(m=>m.id),'verified'));
 byId('select-none').addEventListener('click',()=>selectModels([]));
 byId('select-top').addEventListener('click',()=>selectModels(Array.from(byId('models').querySelectorAll('input:not(:disabled)')).slice(0,5).map(x=>x.value),'top'));
 byId('select-defaults').addEventListener('click', () => selectModels(recommended,'recommended'));
