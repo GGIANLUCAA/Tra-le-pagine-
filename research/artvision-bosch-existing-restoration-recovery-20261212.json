@@ -1,0 +1,41 @@
+{
+  "schema": "artvision-bosch-existing-restoration-recovery-v1",
+  "date": "2026-12-12",
+  "original": {
+    "key": "IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4",
+    "sha256": "2c59c58185ed3d7c51d280bf9c8442414cddf163a231fef08fd7a37d657b0ded",
+    "bytes": 82328457,
+    "voice": "Google Gemini Gacrux documented as preserved from V21",
+    "music": "Night on the Docks – Piano, Kevin MacLeod, quarantined under current policy",
+    "source_evidence": "R2 production/files/IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4/FONTI_E_CREDITI.md and CONTROLLO_QUALITA_V22.json"
+  },
+  "recovered": {
+    "key": "BOSCH_GIARDINO_DELLE_DELIZIE_AUDIO_HEADROOM_TEST.mp4",
+    "sha256": "aa99c3a173c6d2ebcdf87e6f840418d322b1c5b33a5ec13e90c2c72e56ed22b4",
+    "bytes": 82314690,
+    "actual_r2_bytes_and_sha_verified": true,
+    "historical_run": 46582437454,
+    "historical_audio_test": {
+      "before_lufs": -17.13,
+      "before_peak_dbtp": 1.36,
+      "after_lufs": -20.62,
+      "after_peak_dbtp": -2.04,
+      "gain_db": -3.46,
+      "encoded_picture_identical": true,
+      "full_decode": true
+    },
+    "decision": "Preserve existing correction; no new gain-only export. Quarantined music remains; no release."
+  },
+  "alternate": {
+    "key": "BOSCH_CRITICO_GACRUX_REGIA_V4_CONFRONTO.mp4",
+    "sha256": "dda4022090ae393fe073888469952945ec89f291f9c433402a1d1dab6e132251",
+    "bytes": 86560986,
+    "actual_r2_bytes_and_sha_verified": true,
+    "voice_and_music_provenance_unverified": true
+  },
+  "full_av_review": false,
+  "full_artistic_score": null,
+  "release_eligible": false,
+  "new_ai_calls": 0,
+  "meta_writes": 0
+}
