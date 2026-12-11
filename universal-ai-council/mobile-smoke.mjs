@@ -20,10 +20,11 @@ const env={COUNCIL_KEY:key,COUNCIL_AGENT_KEY:'local-test-agent-fixture-key',COUN
 globalThis.fetch=async (url,opts)=>{
   const endpoint=String(url);
   const mid='nvidia/nemotron-3.5-super-vl:free';
+  const ultra='nvidia/nemotron-3-ultra-550b-a55b:free';
   if(endpoint.endsWith('openrouter.ai/api/v1/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
-  if(endpoint.endsWith('openrouter.ai/api/v1/models'))return Response.json({data:[{id:mid,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+  if(endpoint.endsWith('openrouter.ai/api/v1/models'))return Response.json({data:[mid,ultra].map(id=>({id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}))});
   const data=JSON.parse(opts.body);
-  if(data.model===mid&&endpoint.includes('openrouter.ai'))return Response.json({model:mid,usage:{cost:0},choices:[{message:{content:'Risposta di prova: 42'},finish_reason:'stop'}]});
+  if([mid,ultra].includes(data.model)&&endpoint.includes('openrouter.ai'))return Response.json({model:data.model,usage:{cost:0},choices:[{message:{content:'Risposta di prova: 42'},finish_reason:'stop'}]});
   if(data.model===mid)return new Response('',{status:429,headers:{'Retry-After':'60'}});
   const system=data.messages[0].content;
   await new Promise(resolve=>setTimeout(resolve,300));
@@ -62,6 +63,9 @@ try{
   assert.equal(await tile.count(),1);
   assert.match(await tile.locator('..').innerText(),/Kilo → OpenRouter/);
   assert.equal(await page.locator('#models input[value="kilo/nemotron-lightning"]').count(),1);
+  assert.match(await page.locator('#models label').first().innerText(),/Nemotron 3 Ultra/);
+  await page.getByText('Quote e registro degli errori',{exact:true}).click();
+  assert.match(await page.locator('#provider-quotas').innerText(),/OpenRouter: 45 \/ 45/);
   await page.locator('#select-all').click();
   assert.equal(await page.locator('#models input:checked').count(),15);
   await page.locator('#select-defaults').click();
@@ -91,6 +95,10 @@ try{
   await page.waitForFunction(()=>document.querySelectorAll('.round').length===2);
   await page.reload();
   await visible('#prompt');
+  await page.locator('#model-settings summary').click();
+  await page.getByText('Quote e registro degli errori',{exact:true}).click();
+  assert.match(await page.locator('#health-events').innerText(),/http_429/);
+  assert.match(await page.locator('#health-summary').innerText(),/hanno risposto almeno una volta/);
   await page.locator('#resume').click();
   await page.waitForFunction(()=>document.querySelectorAll('.round').length===2);
   await page.locator('#account-menu summary').click();
