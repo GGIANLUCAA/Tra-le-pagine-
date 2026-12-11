@@ -109,6 +109,7 @@ async function loadModels() {
       const label = create('span', (index+1)+'. '+name);
       label.append(create('small',selectable?'Selezionabile':retryAt?'In pausa':'Quota interna esaurita','model-note'));
       label.append(create('small',health.everAnswered?'Ha risposto · '+health.successes+' OK / '+health.errors+' errori · ultimo OK '+healthDate(health.lastSuccess):'Nessuna risposta registrata dal nuovo monitoraggio'+(health.errors?' · '+health.errors+' errori':''),'model-note'));
+      if (health.priorProbe) label.append(create('small','Collaudo reale precedente superato · '+health.priorProbe,'model-note'));
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       if (providers?.length>1) label.append(create('small', 'Fornitori: '+providers.join(' → '), 'model-note'));
       if (experimental) label.append(create('small', 'Solo prove non riservate · servizio esterno', 'model-note'));
