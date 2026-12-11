@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-11",
+  "work": "The Last Day of Pompeii",
+  "key": "ARTVISION_CRITICO_BRJULLOV_POMPEI_V23.mp4",
+  "master_sha256": "c3edae48e34b36e4bfba38d5029c30a87f08d2382ed642c6501539ceaf379eb7",
+  "scope": "Read-only inspection of 24 actual sampled frames, two exact-master cover JPEGs, existing ASR and freeze/silence diagnostics. No continuous playback or listening.",
+  "observations": [
+    {
+      "time": "0–3.85",
+      "evidence": "Strong artwork crop; sampled frames 0,0.5,1,2,3 essentially unchanged. No visible opening title/artist in samples.",
+      "proposal": "Retain dramatic authentic image, add approved English title and artist, subtle motivated movement only if justified."
+    },
+    {
+      "time": "0–8.64",
+      "evidence": "ASR asks viewer to look at child in foreground; framing first emphasizes dark clothed standing figure and prone woman, switches to left crop around 4.25s. Child not consistently prominent.",
+      "proposal": "Match visual emphasis to narrated child and woman; confirm full playback before exact edit."
+    },
+    {
+      "time": "20.35–29.75",
+      "evidence": "Existing FFmpeg near-freeze detection 9.4s; sampled 25.44s shows small whole painting.",
+      "proposal": "Evaluate whether whole painting can be held more briefly while preserving speech and contextual meaning."
+    },
+    {
+      "time": "38–95",
+      "evidence": "Distinct relevant crops of figures, fire and gestures; 89.04 and 95.40 remain detail even though ASR at 87.1–89.44 requests looking at full painting.",
+      "proposal": "Synchronize reveal with narrator's explicit request; retain strong detail crops."
+    },
+    {
+      "time": "99–106",
+      "evidence": "All 8 ending samples show small centered whole painting with large dark areas, no visible title/artist, near identical late frames; archived silence 102.73–106.03.",
+      "proposal": "Retain whole composition (do not distort/crop to fill); improve size/framing where possible, title/artist and sound resolution; check actual playback first."
+    }
+  ],
+  "cover_review": [
+    {
+      "variant": "original",
+      "sha256": "fab4dd20b10f5220f6a76510b9659add723994469c0258ceedea9ffadbc4155b",
+      "visual": "Compelling human tragedy, no title or artist, large dark top/bottom margins."
+    },
+    {
+      "variant": "v2",
+      "sha256": "ac60f2e1e83dd49559309d0b70b792947b54e7cbf85fcd9041d0cd3beae5f0c8",
+      "visual": "Striking fire/figures, readable serif Italian title and artist/year; dark margins and top title conflict with preferred English immersive layout.",
+      "recommendation": "Better starting composition, refine existing asset without changing master, English title and safe areas. No visual approval."
+    }
+  ],
+  "audio": {
+    "archived_lufs": -20.55,
+    "peak_db": -1.47,
+    "source_receipt": "Original soundtrack quarantined; no release.",
+    "isolated_voice_receipt": "Demucs isolation, 224/224 ASR words and reported agreement 1, picture stream unchanged; residual music and voice rights unverified.",
+    "asr_flags": "Multiple spellings of Bryullov and Pliny; could be ASR errors, not proof of mispronunciation.",
+    "voice_action": "Listen and identify provider before replacement; preserve original voice if approved and clean, do not synthesize by default."
+  },
+  "decision": "Targeted editorial correction proposed; full AV, rights, benchmark, subtitle synchronization and owner gates remain unverified. No numerical grade.",
+  "cost": "No new AI generation, no render, no master alteration or publication."
+}
