@@ -337,7 +337,28 @@ export async function openrouterFreeCompletion(token,system,prompt,signal,onRese
   }catch{return fail('OpenRouter: connessione o verifica interrotta.');}
 }
 
+
+const cfAiId='cloudflare/glm-4.7-flash';
+const cfAiModel='@cf/zai-org/glm-4.7-flash';
+const cfAiEndpoint='binding:workers-ai';
+export async function workersAiFreeCompletion(binding,system,prompt,signal,reserve){
+  if(typeof binding?.run!=='function'||signal.aborted)return {error:'Workers AI non configurato o interrotto.'};
+  if(typeof system!=='string'||typeof prompt!=='string'||system.length+prompt.length>18000)return {error:'Workers AI: input oltre il limite locale.'};
+  if(!reserve())return {error:'Workers AI: quota locale esaurita.'};
+  try{
+    const result=await binding.run(cfAiModel,{messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:512,stream:false});
+    if(signal.aborted)return {error:'Workers AI: interrotto.'};
+    const choice=result?.choices?.[0];
+    const answer=choice?.message?.content??result?.response;
+    const finish=choice?.finish_reason??result?.finish_reason;
+    if(result?.model&&result.model!==cfAiModel)return {error:'Workers AI: identità inattesa.'};
+    if(typeof answer!=='string'||!answer.trim()||finish==='length'||finish==='max_tokens')return {error:'Workers AI: risposta incompleta.'};
+    return {text:answer.trim().slice(0,8000),requestedModel:cfAiModel};
+  }catch{return {error:'Workers AI: richiesta non disponibile.',pauseProvider:true};}
+}
+
 const modelsById = new Map([
+  [cfAiId,{name:'GLM 4.7 Flash · Workers AI',model:cfAiModel,endpoint:cfAiEndpoint}],
   [flintId,{name:'Flint V1.1 · OpenRouter',model:flintModel,endpoint:openrouter}],
   ['ovh/mistral-small', { name: 'Mistral Small · OVHcloud', model: 'Mistral-Small-3.2-24B-Instruct-2506', endpoint: ovh }],
   ['kilo/nemotron-lightning', { name: 'Nemotron Lightning · Kilo', model: 'nvidia/nemotron-3.5-lightning:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
@@ -582,6 +603,7 @@ const roundRow = row => {
 
 export class Council {
   constructor(ctx, env = {}) {
+    this.workersAi = env.COUNCIL_WORKERS_AI_ENABLED === 'free-verified' && typeof env.COUNCIL_AI?.run === 'function' ? env.COUNCIL_AI : null;
     this.openrouterToken = typeof env.COUNCIL_OPENROUTER_KEY === 'string' ? env.COUNCIL_OPENROUTER_KEY.trim() : '';
     this.storage = ctx.storage;
     this.sql = ctx.storage.sql;
@@ -595,6 +617,7 @@ export class Council {
     this.sql.exec('CREATE TABLE IF NOT EXISTS source_limits (id TEXT PRIMARY KEY, until_ms INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS round_evidence (round_id TEXT PRIMARY KEY, evidence TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS workers_ai_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS openrouter_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_pauses (id TEXT PRIMARY KEY, retry_at INTEGER NOT NULL)');
     // Import long cooldowns from the previous per-model implementation.
@@ -607,10 +630,10 @@ export class Council {
   }
 
   catalog() {
-    return this.openrouterToken ? [...anonymousModels,{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false}] : anonymousModels;
+    return [...anonymousModels,...(this.openrouterToken?[{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
   }
 
-  availableModel(id) { return freeModel(id) || (id===flintId && Boolean(this.openrouterToken)); }
+  availableModel(id) { return freeModel(id) || (id===flintId && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
 
   first(query, ...values) {
     return this.sql.exec(query, ...values).toArray()[0];
@@ -775,6 +798,20 @@ export class Council {
       error: reserveForSummary ? 'Non interrogato: quota restante riservata alla sintesi.' : 'Limite giornaliero raggiunto.',
     };
 
+    if(model===cfAiId){
+      const result=await workersAiFreeCompletion(this.workersAi,system,prompt,signal,()=>this.storage.transactionSync(()=>{
+        const day=UTCday();
+        if((this.first('SELECT used FROM workers_ai_quota WHERE day=?',day)?.used||0)>=20)return false;
+        this.sql.exec('INSERT INTO workers_ai_quota VALUES (?,1) ON CONFLICT(day) DO UPDATE SET used=used+1',day);
+        return true;
+      }));
+      if(result.pauseProvider){
+        const until=Date.now()+3600000;
+        this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)','provider:'+cfAiEndpoint,until);
+        return {...result,retryAt:until};
+      }
+      return result;
+    }
     if(model===flintId){
       const result=await openrouterFreeCompletion(this.openrouterToken,system,prompt,signal,()=>this.storage.transactionSync(()=>{
         const day=UTCday();
@@ -1013,6 +1050,7 @@ export class Council {
     const judges = ['ovh/gpt-oss-120b', 'ovh/deepseek-v4-flash', 'ovh/laguna-xs', 'horde/qwen4-35b', 'horde/apertus-8b'];
     if (round.models.some(id => id.startsWith('kilo/'))) judges.push('kilo/reflection-beam', 'kilo/muse-ember');
     if(this.openrouterToken)judges.push(flintId);
+    if(this.workersAi)judges.push(cfAiId);
     judges.sort((a,b) => Number(answered.includes(a)) - Number(answered.includes(b)));
     let summary = { error: 'Sintesi non disponibile: capacità dei fornitori esaurita. Le risposte individuali restano consultabili.' };
     let attempts = 0;
