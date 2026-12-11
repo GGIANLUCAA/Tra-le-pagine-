@@ -1,0 +1,55 @@
+name: Council Flash Chat independent repeat
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-flash-chat-repeat.yml']
+permissions:
+  contents: read
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: One public UI question with distinct expected answer
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re,json
+          result={"site":"Flash Chat","submitted":False}
+          question="A rectangle has sides 37 and 23 centimetres. What is its area? Respond with just the integer."
+          try:
+            with sync_playwright() as p:
+              browser=p.chromium.launch(channel="chrome",headless=True)
+              page=browser.new_page()
+              r=page.goto("https://dsllm.org/",wait_until="domcontentloaded",timeout=20000)
+              result["http"]=r.status if r else None
+              page.wait_for_timeout(2000)
+              initial=page.locator("body").inner_text(timeout=5000)
+              result["labelPro"]=bool(re.search(r"deepseek.{0,30}v4.{0,12}pro",initial,re.I))
+              result["labelMax"]=bool(re.search(r"max effort",initial,re.I))
+              fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+              if result["http"]!=200 or re.search(r"verify you are human|access denied|too many requests|captcha",initial,re.I):
+                result["status"]="hold_access"
+              elif fields.count()!=1 or not result["labelPro"] or re.search(r"\b851\b",initial):
+                result["status"]="hold_input_or_baseline"
+              else:
+                field=fields.first
+                field.fill(question,timeout=5000)
+                buttons=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask)$",re.I))
+                if buttons.count()==1 and buttons.first.is_enabled():buttons.first.click(timeout=5000)
+                else:field.press("Enter",timeout=5000)
+                result["submitted"]=True
+                for i in range(25):
+                  page.wait_for_timeout(2000)
+                  current=page.locator("body").inner_text(timeout=5000)
+                  if re.search(r"rate limit|too many requests|sign in to continue|insufficient|captcha|payment required",current,re.I):
+                    result["status"]="hold_limit_or_auth";break
+                  if re.search(r"\b851\b",current):
+                    result["status"]="repeat_correct_visible";result["answer"]="851";break
+                else:result["status"]="no_verified_answer"
+                result["identity"]="UI declaration only"
+              browser.close()
+          except Exception as e:result["status"]="hold_browser_error";result["error"]=type(e).__name__
+          print("FLASH_REPEAT "+json.dumps(result),flush=True)
+          PY
