@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
@@ -433,3 +433,98 @@ test('registro qualità storico: fonte, campione limitato, nessuna classifica im
   assert.equal(report.rows[2].format,'invalid_json');
   assert.ok(report.rows.every(r=>typeof r.active==='boolean'));
 });
+
+
+test('DOI esplicito, rifiuto URL arbitrari e identificativi multipli',()=>{
+  assert.equal(explicitDOI('Cerca un articolo'),null);
+  assert.equal(explicitDOI('Fonte DOI verificabile: 10.1038/171737A0').doi,'10.1038/171737a0');
+  for(const s of ['https://localhost/a','10.1234/../../secrets','10.1234/a?x=1','10.1234/a#fragment','10.1234/a%2f','10.1234/a b'])
+    assert.equal(explicitDOI('Fonte DOI verificabile: '+s).status,'not_verified');
+  assert.equal(explicitDOI('Fonte DOI verificabile: 10.1038/171737a0\nFonte DOI verificabile: 10.1234/b').status,'not_verified');
+  assert.equal(explicitDOI('Fonte DOI verificabile: 10.1038/171737a0','Cambia argomento'),null);
+});
+test('Crossref: risultato identificato, limite esplicito e nessun redirect',async t=>{
+  const doi='10.1038/171737a0';
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    assert.equal(url,'https://api.crossref.org/works/'+encodeURIComponent(doi));
+    assert.equal(opts.redirect,'error');
+    assert.equal(opts.method,'GET');
+    return Response.json({message:{DOI:doi,title:['Titolo di prova'],author:[{given:'Ada',family:'Test'}],published:{'date-parts':[[1953]]},publisher:'Editore di prova','container-title':['Rivista di prova'],type:'journal-article'}});
+  });
+  const result=await fetchDOIMetadata(doi,new AbortController().signal);
+  assert.equal(result.status,'metadata_found');
+  assert.equal(result.title,'Titolo di prova');
+  assert.equal(result.year,1953);
+  assert.deepEqual(result.authors,['Ada Test']);
+  assert.match(result.limitation,/affermazioni non verificati/);
+});
+test('Crossref: 404 limitato al registro, DOI diverso, errore e redirect',async t=>{
+  let reply=()=>new Response('',{status:404});
+  t.mock.method(globalThis,'fetch',async()=>reply());
+  const doi='10.1038/171737a0',signal=new AbortController().signal;
+  assert.equal((await fetchDOIMetadata(doi,signal)).status,'not_found_in_crossref');
+  reply=()=>Response.json({message:{DOI:'10.1234/wrong',title:['Test']}});
+  assert.equal((await fetchDOIMetadata(doi,signal)).status,'not_verified');
+  reply=()=>new Response('',{status:302,headers:{Location:'https://example.com/'}});
+  assert.equal((await fetchDOIMetadata(doi,signal)).status,'not_verified');
+  reply=()=>new Response('x'.repeat(524289));
+  assert.equal((await fetchDOIMetadata(doi,signal)).status,'not_verified');
+});
+test('metadati DOI persistono, cache e giudice, senza ulteriori chiamate AI',async t=>{
+  const h=harness(),calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(String(url).startsWith('https://api.crossref.org/')){
+      calls.push({type:'source'});
+      return Response.json({message:{DOI:'10.1038/171737a0',title:['Prova bibliografica']}});
+    }
+    const data=JSON.parse(opts.body);
+    calls.push({type:'ai',system:data.messages[0].content,input:JSON.parse(data.messages.at(-1).content)});
+    return Response.json({choices:[{message:{content:'Sintesi simulata'}}]});
+  });
+  const p='Fonte DOI verificabile: 10.1038/171737a0';
+  const start=await h.request('/api/discussions',{prompt:p,models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();h.restart();
+  const path='/api/discussions/'+id;
+  let r=(await (await h.request(path)).json()).rounds[0];
+  assert.equal(r.evidence.source.status,'metadata_found');
+  assert.equal(calls.filter(c=>c.type==='ai').length,3);
+  const judge=calls.find(c=>c.system?.includes('Produci una sola risposta collettiva'));
+  assert.equal(judge.input.metadati_fonte.title,'Prova bibliografica');
+  assert.equal((await h.request(path+'/action',{action:'continue'})).status,202);
+  await h.alarm();
+  r=(await (await h.request(path)).json()).rounds[1];
+  assert.equal(r.evidence.source.cached,true);
+  assert.equal(calls.filter(c=>c.type==='source').length,1);
+});
+test('Crossref 429: pausa persistente anche per DOI diverso, prove ancora accessibili',async t=>{
+  const h=harness();let sources=0;
+  t.mock.method(globalThis,'fetch',async(url)=>{
+    if(String(url).startsWith('https://api.crossref.org/')){sources++;return new Response('',{status:429});}
+    return new Response('',{status:403});
+  });
+  const models=['ovh/deepseek-v4-flash','horde/apertus-8b'];
+  const s=await h.request('/api/discussions',{prompt:'Fonte DOI verificabile: 10.1038/171737a0\nCalcolo verificabile: 2+3',models});
+  const {id}=await s.json();
+  await h.alarm();h.restart();
+  let r=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(r.status,'failed');
+  assert.equal(r.evidence.source.httpStatus,429);
+  assert.equal(r.evidence.arithmetic.result,'5');
+  const next=await h.request('/api/discussions',{prompt:'Fonte DOI verificabile: 10.1234/other',models});
+  const id2=(await next.json()).id;
+  await h.alarm();
+  r=(await (await h.request('/api/discussions/'+id2)).json()).rounds[0];
+  assert.match(r.evidence.source.reason,/in pausa/);
+  assert.equal(sources,1);
+});
+if(process.env.COUNCIL_CROSSREF_LIVE==='1'){
+  test('Crossref pubblico: recupero reale di un DOI noto, senza AI',{timeout:15000},async()=>{
+    const r=await fetchDOIMetadata('10.1038/171737a0',new AbortController().signal);
+    console.log('CROSSREF_REAL '+JSON.stringify(r));
+    assert.equal(r.status,'metadata_found');
+    assert.match(r.title,/nucleic acids/i);
+    assert.equal(r.year,1953);
+  });
+}
