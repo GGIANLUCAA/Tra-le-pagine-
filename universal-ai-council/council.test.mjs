@@ -1001,3 +1001,25 @@ test('control center: private, historical and measured success separated, logs r
   const models=(await(await h.request('/api/models')).json()).models;
   assert.equal(models.find(x=>x.id==='openrouter/nemotron-ultra').selectable,false);
 });
+
+
+test('control center: blocked requests are not inference failures and survive restart',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  let sent=0;
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    if(String(u).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:0}}});
+    sent++;return new Response('',{status:429,headers:{'Retry-After':'120'}});
+  });
+  const sig=new AbortController().signal, model='ovh/deepseek-v4-flash';
+  await h.completion(model,'Test','Test',sig);
+  await h.completion(model,'Test','Test',sig);
+  await h.completion('openrouter/flint','Test','Test',sig);
+  h.restart();
+  const data=await(await h.request('/api/control-center')).json();
+  assert.equal(sent,1);
+  const ovh=data.models.find(m=>m.id===model);
+  assert.equal(ovh.failures,1);assert.equal(ovh.blocked,1);
+  const flint=data.models.find(m=>m.id==='openrouter/flint');
+  assert.equal(flint.failures,0);assert.equal(flint.blocked,1);
+  assert.deepEqual(data.events.map(e=>e.outcome),['blocked','blocked','error']);
+});

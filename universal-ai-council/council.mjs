@@ -323,22 +323,22 @@ const verifiedAlternates=new Map([['kilo/nemotron-super','nvidia/nemotron-3.5-su
 const directOpenrouterIds=new Set([flintId,ultraId,lightningId]);
 const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
 export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve,model=flintModel){
-  const fail=(reason,httpStatus)=>({error:reason,...(httpStatus?{httpStatus}:{})});
+  const fail=(reason,httpStatus,skipped=false)=>({error:reason,...(httpStatus?{httpStatus}:{}),...(skipped?{skipped:true}:{})});
   const get=async(path,body)=>{
     const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(body?(model===ultraModel||openrouterRecoveryModels.has(model)?65000:40000):10000)]),...(body?{body:JSON.stringify(body)}:{})});
     return {r,data:await r.json().catch(()=>null)};
   };
-  if(!openrouterModels.has(model))return fail('OpenRouter: modello non autorizzato.');
-  if(!token||signal.aborted)return fail('OpenRouter non configurato o interrotto.');
+  if(!openrouterModels.has(model))return fail('OpenRouter: modello non autorizzato.',undefined,true);
+  if(!token||signal.aborted)return fail('OpenRouter non configurato o interrotto.',undefined,true);
   try{
     const k=await get('/key');
-    if(!k.r.ok||k.data?.data?.is_free_tier!==true)return fail('OpenRouter: piano gratuito non confermato.',k.r.status);
+    if(!k.r.ok||k.data?.data?.is_free_tier!==true)return fail('OpenRouter: piano gratuito non confermato.',k.r.status,true);
     const q=k.data?.data?.free_model_daily_requests;
-    if(!Number.isInteger(q?.remaining)||q.remaining<=0)return fail('OpenRouter: quota gratuita residua non verificata o esaurita.');
+    if(!Number.isInteger(q?.remaining)||q.remaining<=0)return fail('OpenRouter: quota gratuita residua non verificata o esaurita.',undefined,true);
     const c=await get('/models');
     const m=Array.isArray(c.data?.data)?c.data.data.find(x=>x.id===model):null;
-    if(!c.r.ok||!m?.architecture?.input_modalities?.includes('text')||!m?.architecture?.output_modalities?.includes('text')||!zeroPrice(m?.pricing?.prompt)||!zeroPrice(m?.pricing?.completion)||!Object.values(m.pricing).every(zeroPrice))return fail('OpenRouter: prezzo zero non verificato.',c.r.status);
-    if(signal.aborted||!onReserve())return fail('OpenRouter: quota locale esaurita o richiesta interrotta.');
+    if(!c.r.ok||!m?.architecture?.input_modalities?.includes('text')||!m?.architecture?.output_modalities?.includes('text')||!zeroPrice(m?.pricing?.prompt)||!zeroPrice(m?.pricing?.completion)||!Object.values(m.pricing).every(zeroPrice))return fail('OpenRouter: prezzo zero non verificato.',c.r.status,true);
+    if(signal.aborted||!onReserve())return fail('OpenRouter: quota locale esaurita o richiesta interrotta.',undefined,true);
     const a=await get('/chat/completions',{model,messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:model===ultraModel||openrouterRecoveryModels.has(model)?4096:1200,...(model===ultraModel?{reasoning:{effort:'low'}}:{}),stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
     if(!a.r.ok)return {...fail('OpenRouter: richiesta gratuita non disponibile.',a.r.status),retryAfter:a.r.headers.get('Retry-After')};
     const choice=a.data?.choices?.[0],answer=choice?.message?.content;
@@ -646,6 +646,7 @@ export class Council {
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_pauses (id TEXT PRIMARY KEY, retry_at INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_events (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, model TEXT NOT NULL, provider TEXT NOT NULL, outcome TEXT NOT NULL, category TEXT NOT NULL, latency INTEGER NOT NULL, retry_at INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS model_stats (model TEXT PRIMARY KEY, successes INTEGER NOT NULL, failures INTEGER NOT NULL, last_ok INTEGER, last_error INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS model_blocked_stats (model TEXT PRIMARY KEY, blocked INTEGER NOT NULL)');
     // Import long cooldowns from the previous per-model implementation.
     // The deployed version recorded OVH monthly limits on individual models.
     for (const row of this.sql.exec('SELECT id,retry_at FROM model_pauses WHERE retry_at>?', Date.now()+86400000).toArray()) {
@@ -836,10 +837,11 @@ export class Council {
     const result=await this.completionRouteRaw(model,system,prompt,signal,reserveForSummary,recovering,alternate);
     try {
       const provider=providerName(alternate||directOpenrouterIds.has(model)?openrouter:modelsById.get(model)?.endpoint);
-      const category=errorCategory(result), outcome=result.text?'ok':signal.aborted||category==='Interrotto'?'interrupted':'error';
+      const category=errorCategory(result), outcome=result.text?'ok':signal.aborted||category==='Interrotto'?'interrupted':result.skipped?'blocked':'error';
       this.storage.transactionSync(()=>{
         this.sql.exec('INSERT INTO model_events(ts,model,provider,outcome,category,latency,retry_at) VALUES (?,?,?,?,?,?,?)',Date.now(),model,provider,outcome,category,Date.now()-started,result.retryAt??null);
-        if(outcome!=='interrupted')this.sql.exec('INSERT INTO model_stats VALUES (?,?,?,?,?) ON CONFLICT(model) DO UPDATE SET successes=successes+excluded.successes,failures=failures+excluded.failures,last_ok=coalesce(excluded.last_ok,last_ok),last_error=coalesce(excluded.last_error,last_error)',model,Number(outcome==='ok'),Number(outcome==='error'),outcome==='ok'?Date.now():null,outcome==='error'?Date.now():null);
+        if(outcome==='blocked')this.sql.exec('INSERT INTO model_blocked_stats VALUES (?,1) ON CONFLICT(model) DO UPDATE SET blocked=blocked+1',model);
+        if(outcome==='ok'||outcome==='error')this.sql.exec('INSERT INTO model_stats VALUES (?,?,?,?,?) ON CONFLICT(model) DO UPDATE SET successes=successes+excluded.successes,failures=failures+excluded.failures,last_ok=coalesce(excluded.last_ok,last_ok),last_error=coalesce(excluded.last_error,last_error)',model,Number(outcome==='ok'),Number(outcome==='error'),outcome==='ok'?Date.now():null,outcome==='error'?Date.now():null);
         this.sql.exec('DELETE FROM model_events WHERE id <= (SELECT coalesce(max(id),0)-500 FROM model_events)');
       });
     } catch { /* Diagnostics never interrupt a reply. */ }
@@ -875,6 +877,7 @@ export class Council {
       }catch{}
     }
     const stats=new Map(this.sql.exec('SELECT * FROM model_stats').toArray().map(x=>[x.model,x]));
+    const blocked=new Map(this.sql.exec('SELECT * FROM model_blocked_stats').toArray().map(x=>[x.model,x.blocked]));
     // Earlier rounds are a separate historical sample, not added to new counters.
     const historical=new Map();
     for(const row of this.sql.exec('SELECT created,replies FROM rounds ORDER BY created DESC,rowid DESC LIMIT 200').toArray()){
@@ -887,17 +890,17 @@ export class Council {
       const item=active.get(id), provider=providerName(directOpenrouterIds.has(id)?openrouter:route.endpoint);
       const providers=item?.providers??[provider], stat=stats.get(id), run=verifiedRuns.get(id);
       return {id,name:item?.name??route.name,providers,priority:rankOf(id),active:Boolean(item),...this.modelAvailability(id,quotas),
-        successes:stat?.successes??0,failures:stat?.failures??0,lastSuccess:stat?.last_ok??historical.get(id)??null,lastError:stat?.last_error??null,
+        successes:stat?.successes??0,failures:stat?.failures??0,blocked:blocked.get(id)??0,lastSuccess:stat?.last_ok??historical.get(id)??null,lastError:stat?.last_error??null,
         everWorked:Boolean(stat?.successes||historical.has(id)||run),verifiedRun:run??null,
         benchmark:qualityEvidence.find(x=>x.model===id)??null};
     }).sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name));
-    return {models:all,quotas,remoteOpenRouter:this.remoteOpenRouter??null,events:this.sql.exec('SELECT * FROM model_events ORDER BY id DESC LIMIT 100').toArray(),scope:'Ultimi 100 eventi su 500 conservati; conteggi da questa versione, storico precedente: ultimi 200 turni; priorità editoriale, non benchmark globale.',reset:'00:00 UTC'};
+    return {models:all,quotas,remoteOpenRouter:this.remoteOpenRouter??null,events:this.sql.exec('SELECT * FROM model_events ORDER BY id DESC LIMIT 100').toArray(),scope:'Ultimi 100 eventi su 500 conservati; conteggi da questa versione, storico precedente: ultimi 200 turni; priorità editoriale, non benchmark globale; i nuovi rifiuti prima dell’invio sono separati dagli errori; i conteggi precedenti possono includerli.',reset:'00:00 UTC'};
   }
 
   async completionRouteRaw(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
-    if (signal.aborted) return { error: 'Interrotto.' };
+    if (signal.aborted) return { error: 'Interrotto.', skipped:true };
     const retryAt = alternate?this.openrouterRetryAt():this.primaryRetryAt(model);
-    if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity' };
+    if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity',skipped:true };
     const accepted = this.storage.transactionSync(() => {
       const day = UTCday();
       if ((this.first('SELECT used FROM quota WHERE day=?', day)?.used || 0) >= dailyCalls - reserveForSummary) return false;
@@ -905,7 +908,7 @@ export class Council {
       return true;
     });
     if (!accepted) return {
-      error: reserveForSummary ? 'Non interrogato: quota restante riservata alla sintesi.' : 'Limite giornaliero raggiunto.',
+      skipped:true,error: reserveForSummary ? 'Non interrogato: quota restante riservata alla sintesi.' : 'Limite giornaliero raggiunto.',
     };
 
     if(model===cfAiId){
@@ -923,7 +926,7 @@ export class Council {
       return result;
     }
     if(directOpenrouterIds.has(model)||alternate){
-      if(this.openrouterInFlight>=2)return {error:'OpenRouter: due richieste in corso.',recovery:'capacity'};
+      if(this.openrouterInFlight>=2)return {error:'OpenRouter: due richieste in corso.',recovery:'capacity',skipped:true};
       this.openrouterInFlight++;
       let result;
       try{result=await openrouterFreeCompletion(this.openrouterToken,system,prompt,signal,()=>this.storage.transactionSync(()=>{
