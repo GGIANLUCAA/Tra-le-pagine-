@@ -1,0 +1,64 @@
+name: Public domain artwork source portability test
+on:
+  push:
+    branches: [pilot/public-domain-source-transfer-20261211]
+    paths: ['.github/workflows/public-domain-source-transfer-20261211.yml']
+permissions:
+  contents: read
+jobs:
+  source-portability:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'Pillow>=10,<13'
+      - name: Acquire only exact public-domain source files; no private media
+        run: |
+          python - <<'PY'
+          import hashlib, io, json
+          from pathlib import Path
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import Request, urlopen
+          from PIL import Image
+          targets=json.loads("[{\"name\":\"soul-of-the-rose\",\"file\":\"John William Waterhouse - The Soul of the Rose, 1903.jpg\",\"sha256\":\"c86c5de5a24cd788d682c9e87aa87e71b190b0c912f50d5fdfb004dd954bb140\",\"bytes\":9880084},{\"name\":\"windflowers\",\"file\":\"Windswept by John William Waterhouse.jpg\",\"sha256\":\"56e97efed29c6c3c6da94bf16cc797c00000394e4dfdb379fd0c07fda2d42183\",\"bytes\":116219},{\"name\":\"boreas\",\"file\":\"John William Waterhouse - Boreas (1903).jpg\",\"sha256\":\"51517bb1406b7c9e2d63ed028a13591e0223282f1d1fd69d10b2cdd4fe18ecab\",\"bytes\":257159},{\"name\":\"rosebuds-1909\",\"file\":\"Waterhouse-gather ye rosebuds-1909.jpg\",\"sha256\":\"6ddfcb88ebf5badb3377b8f628e913f37204c0a03946f482675043cc0ca9a8a6\",\"bytes\":2363404},{\"name\":\"bouquet\",\"file\":\"Godward-The Bouquet-1899.jpg\",\"sha256\":\"f4b81a6e629d1136c7b8cba5fa98846b64cf1b3c65e4d17381b90167fd784f1f\",\"bytes\":2041540},{\"name\":\"loves-messenger\",\"file\":\"Loves Messenger Stillman DAM.jpg\",\"sha256\":\"f4c55f2f24dafb66f1bca62d2586526d423cb9360ae2b5922a057b4db739058f\",\"bytes\":6986496},{\"name\":\"music-lesson\",\"file\":\"Music Lesson, 1877 by Frederic Leighton.jpg\",\"sha256\":\"11ff6b9a4af8875d0180c9982c9c6169c878a5cb091258f3026de6e5f1f5c901\",\"bytes\":2447342},{\"name\":\"april-love\",\"file\":\"Arthur Hughes - April Love - Google Art Project.jpg\",\"sha256\":\"4ea6f603aa3b1b1df9a9e827df1b158e485b5f1cd316bf7f613c07086850915d\",\"bytes\":22351664}]")
+          out=Path('public-sources');out.mkdir()
+          def get(url,limit):
+              if urlsplit(url).scheme!='https' or urlsplit(url).hostname not in {'commons.wikimedia.org','upload.wikimedia.org'}:raise ValueError('host')
+              with urlopen(Request(url,headers={'User-Agent':'ArtDiscoveryPublicSourcePortability/1.0 (https://github.com/GGIANLUCAA/Tra-le-pagine-)'}),timeout=25) as r:
+                  if urlsplit(r.geturl()).hostname not in {'commons.wikimedia.org','upload.wikimedia.org'}:raise ValueError('redirect')
+                  b=r.read(limit+1)
+              if len(b)>limit:raise ValueError('size')
+              return b
+          q=urlencode({'action':'query','format':'json','formatversion':2,'prop':'imageinfo','iiprop':'url|mime|size|extmetadata','titles':'|'.join('File:'+t['file'] for t in targets),'redirects':1})
+          pages={p['title']:p for p in json.loads(get('https://commons.wikimedia.org/w/api.php?'+q,5_000_000))['query']['pages']}
+          results=[]
+          for t in targets:
+              i=pages['File:'+t['file']]['imageinfo'][0]
+              e=i['extmetadata']
+              assert e['LicenseShortName']['value'].lower()=='public domain' and e['Copyrighted']['value'].lower()=='false' and not e.get('Restrictions',{}).get('value','')
+              assert i['mime'] in ('image/jpeg','image/png')
+              b=get(i['url'],25_000_000)
+              assert len(b)==t['bytes'] and hashlib.sha256(b).hexdigest()==t['sha256']
+              with Image.open(io.BytesIO(b)) as im:
+                  w,h=im.size
+                  fmt=im.format
+                  im.verify()
+              with Image.open(io.BytesIO(b)) as im: im.load()
+              dest=out/(t['name']+('.jpg' if fmt=='JPEG' else '.png'))
+              dest.write_bytes(b)
+              assert hashlib.sha256(dest.read_bytes()).hexdigest()==t['sha256']
+              results.append(dict(filename=dest.name,sha256=t['sha256'],bytes=len(b),width=w,height=h,source=i['descriptionurl'],license='Public domain'))
+          assert len(results)==8 and sum(x['bytes'] for x in results)<=47_000_000
+          (out/'SOURCES.json').write_text(json.dumps(results,indent=2))
+          print('PORTABILITY_VERIFIED',len(results),sum(x['bytes'] for x in results))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-domain-source-portability
+          path: public-sources/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
