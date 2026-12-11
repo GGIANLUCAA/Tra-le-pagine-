@@ -1,0 +1,53 @@
+name: Council dual flagship credential readiness
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-dual-flagship-readiness.yml']
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check alternative secret names without exposing credentials and read public catalogs
+        env:
+          MS_DEDICATED: ${{ secrets.COUNCIL_MODELSCOPE_TOKEN }}
+          MS_API_KEY: ${{ secrets.MODELSCOPE_API_KEY }}
+          MS_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
+          MS_ALT: ${{ secrets.MODELSCOPE_ACCESS_TOKEN }}
+          LL_DEDICATED: ${{ secrets.COUNCIL_LLMTR_API_KEY }}
+          LL_ALT: ${{ secrets.LLMTR_API_KEY }}
+          INF_DEDICATED: ${{ secrets.COUNCIL_INFRON_API_KEY }}
+          INF_ALT: ${{ secrets.INFRON_API_KEY }}
+          NV_DEDICATED: ${{ secrets.COUNCIL_NVIDIA_API_KEY }}
+          NV_ALT: ${{ secrets.NVIDIA_API_KEY }}
+          NV_BUILD: ${{ secrets.NVIDIABUILDAUTOGEN36 }}
+          BASE_ALT: ${{ secrets.BASETEN_API_KEY }}
+          BASE_DEDICATED: ${{ secrets.COUNCIL_BASETEN_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,concurrent.futures
+          groups={"ModelScope":["MS_DEDICATED","MS_API_KEY","MS_TOKEN","MS_ALT"],"LLMTR":["LL_DEDICATED","LL_ALT"],"Infron":["INF_DEDICATED","INF_ALT"],"NVIDIA":["NV_DEDICATED","NV_ALT","NV_BUILD"],"Baseten":["BASE_ALT","BASE_DEDICATED"]}
+          print("DUAL_READY "+json.dumps({"secretPresence":{k:[x for x in v if bool(os.environ.get(x))] for k,v in groups.items()}}),flush=True)
+          targets=[
+            ("ModelScope","https://api-inference.modelscope.cn/v1/models",["deepseek-ai/DeepSeek-V4-Pro-0813","moonshotai/Kimi-K3.1-Pro"]),
+            ("LLMTR","https://llmtr.com/v1/models",["moonshot/kimi-k3.1-pro-free"]),
+            ("Infron","https://llm.onerouter.pro/v1/models",["moonshotai/kimi-k3.1-pro:free"]),
+            ("NVIDIA","https://integrate.api.nvidia.com/v1/models",["moonshotai/kimi-k3.1-pro"])
+          ]
+          def check(item):
+            name,url,ids=item;r={"provider":name,"inferenceAttempts":0}
+            try:
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Council public catalog audit/1.0"}),timeout=12) as res:
+                r["http"]=res.status
+                data=json.loads(res.read(8000000))
+              rows=data.get("data",[]) if isinstance(data,dict) else data
+              r["exactModels"]=[{"id":x["id"],"pricing":x.get("pricing")} for x in rows if isinstance(x,dict) and x.get("id") in ids]
+              r["missing"]=[i for i in ids if not any(x["id"]==i for x in r["exactModels"])]
+            except urllib.error.HTTPError as e:r["http"]=e.code
+            except Exception as e:r["error"]=type(e).__name__
+            return r
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as p:
+            for r in p.map(check,targets):print("DUAL_READY "+json.dumps(r),flush=True)
+          PY
