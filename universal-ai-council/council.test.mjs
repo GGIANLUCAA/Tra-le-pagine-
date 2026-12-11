@@ -447,7 +447,7 @@ test('Crossref: risultato identificato, limite esplicito e nessun redirect',asyn
   const doi='10.1038/171737a0';
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
     assert.equal(url,'https://api.crossref.org/works/'+encodeURIComponent(doi));
-    assert.equal(opts.redirect,'error');
+    assert.equal(opts.redirect,'manual');
     assert.equal(opts.method,'GET');
     return Response.json({message:{DOI:doi,title:['Titolo di prova'],author:[{given:'Ada',family:'Test'}],published:{'date-parts':[[1953]]},publisher:'Editore di prova','container-title':['Rivista di prova'],type:'journal-article'}});
   });
@@ -539,7 +539,7 @@ test('Europe PMC: DOI esplicito, endpoint fisso, metadati e segnalazione circosc
     const url=new URL(u);
     assert.equal(url.origin,'https://www.ebi.ac.uk');
     assert.equal(url.searchParams.get('query'),'DOI:"'+doi+'"');
-    assert.equal(o.redirect,'error');
+    assert.equal(o.redirect,'manual');
     return Response.json({hitCount:1,resultList:{result:[{doi,title:'Titolo',pubYear:'1953',pubTypeList:{pubType:['Retracted Publication']}}]}});
   });
   const result=await fetchBiomedicalMetadata(doi,new AbortController().signal);
@@ -642,7 +642,7 @@ test('PubMed: PMID esplicito, solo endpoint ufficiale, ritrattazione indicizzata
     const url=new URL(u);
     assert.equal(url.origin,'https://eutils.ncbi.nlm.nih.gov');
     assert.equal(url.searchParams.get('id'),id);
-    assert.equal(o.redirect,'error');
+    assert.equal(o.redirect,'manual');
     return Response.json({result:{[id]:{uid:id,title:'Titolo di prova',pubdate:'1998 Feb 28',pubtype:['Journal Article','Retracted Publication'],articleids:[{idtype:'doi',value:'10.1234/example'}]}}});
   });
   const result=await fetchPubMedMetadata(id,new AbortController().signal);
@@ -775,7 +775,7 @@ test('OpenRouter: prezzi e identità verificati, POST vincolato a zero, costo ef
   const post=JSON.parse(calls[2].opts.body);
   assert.equal(post.model,flintFixture);
   assert.deepEqual(post.provider.max_price,{prompt:0,completion:0,request:0});
-  assert.equal(calls[2].opts.redirect,'error');
+  assert.equal(calls[2].opts.redirect,'manual');
 });
 test('OpenRouter: nessuna inferenza con piano, prezzo o quota non confermati',async t=>{
   for(const mode of ['paid','price','missingPrice','quota']){
@@ -1075,4 +1075,19 @@ test('live agent state is persisted before provider returns and final duration i
   }finally{unblock();await work;}
   const result=await(await h.request('/api/discussions/'+id)).json();
   assert.ok(Object.values(result.rounds[0].replies).every(r=>r.text&&!r.running&&Number.isFinite(r.elapsedMs)));
+});
+
+test('Cloudflare runtime compatibility: redirect error unsupported; manual rejection preserves zero-cost guard',async t=>{
+  const paths=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    assert.equal(opts.redirect,'manual');
+    paths.push(new URL(url).pathname);
+    if(url.endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:5}}});
+    if(url.endsWith('/models'))return new Response('',{status:302,headers:{Location:'https://example.invalid'}});
+    assert.fail('Unexpected inference after redirect');
+  });
+  const result=await openrouterFreeCompletion('synthetic-key','Test','Test',new AbortController().signal,()=>{assert.fail('No quota reservation');});
+  assert.equal(result.httpStatus,302);
+  assert.equal(paths.length,2);
+  assert.equal(result.skipped,true);
 });
