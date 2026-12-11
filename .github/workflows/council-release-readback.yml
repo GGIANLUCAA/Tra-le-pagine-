@@ -1,0 +1,35 @@
+name: Council published version readback
+on:
+  push:
+    branches: ['council/release-quota-20261211']
+    paths: ['.github/workflows/council-release-readback.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5695d049cbef0dca58446334f06c663653570a13
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read current public assets without mutation
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          const hash=s=>createHash('sha256').update(s).digest('hex');
+          const expected=await readFile('universal-ai-council/public/app.mjs','utf8');
+          const root='https://universal-ai-council.600led.workers.dev';
+          const [app, status, history] = await Promise.all([fetch(root+'/app.mjs?verify='+Date.now(),{cache:'no-store'}),fetch(root+'/api/status',{cache:'no-store'}),fetch(root+'/api/discussions',{cache:'no-store'})]);
+          const body=await app.text();
+          const s=await status.json();
+          const out={appStatus:app.status,expectedHash:hash(expected),liveHash:hash(body),assetMatches:body===expected,newQuotaText:body.includes('chiamate interne oggi'),disabledPaused:body.includes('check.disabled = Boolean(retryAt)'),configured:s.configured,signedIn:s.signedIn,historyStatus:history.status};
+          console.log('READBACK '+JSON.stringify(out));
+          assert.ok(out.assetMatches && out.configured && !out.signedIn && out.historyStatus===401);
+          JS
