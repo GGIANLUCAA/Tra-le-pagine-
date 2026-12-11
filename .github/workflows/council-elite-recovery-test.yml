@@ -1,0 +1,23 @@
+name: Council Elite recovery tests
+on:
+  push:
+    branches: ['council/elite-recovery-20261211']
+    paths: ['universal-ai-council/**','.github/workflows/council-elite-recovery-test.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node --test --test-reporter=tap council.test.mjs
