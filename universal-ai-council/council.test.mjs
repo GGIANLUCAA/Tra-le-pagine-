@@ -61,10 +61,10 @@ test('autorizza solo i modelli anonimi del catalogo, senza chiave di inferenza',
   assert.equal(catalog.status, 200);
   const { models: available } = await catalog.json();
   assert.ok(models.every(model => available.some(item => item.id === model)));
-  assert.equal(available.length, 12);
+  assert.equal(available.length, 13);
   const counts = {};
   for (const model of available) counts[model.family] = (counts[model.family] || 0) + 1;
-  assert.ok(Object.values(counts).every(n => n <= 2));
+  assert.ok(Object.entries(counts).every(([family,n]) => n <= (family==='qwen'?3:2)));
   assert.ok(available.slice(0,3).every(m => !m.experimental));
   for (const retired of ['horde/llama-3b','horde/qwen-1-5b','horde/nanbeige43-3b','pollinations/classic','huggingface/llama2-13b','ovh/llama-70b']) {
     assert.ok(!available.some(m => m.id === retired));
@@ -1105,7 +1105,7 @@ test('strict access: anonymous default persists through restart, recovery, synth
     return Response.json({choices:[{message:{content:'Synthetic answer'},finish_reason:'stop'}]});
   });
   const a=await(await h.request('/api/models?access=anonymous')).json();
-  assert.equal(a.models.length,12);assert.ok(!a.models.some(m=>m.id==='openrouter/flint'));
+  assert.equal(a.models.length,13);assert.ok(!a.models.some(m=>m.id==='openrouter/flint'));
   assert.deepEqual(a.models.find(m=>m.id==='kilo/nemotron-super').providers,['Kilo']);
   assert.equal((await h.request('/api/discussions',{prompt:'Test',models:['openrouter/flint','horde/apertus-8b']})).status,400);
   const started=await h.request('/api/discussions',{prompt:'Test',models:['ovh/deepseek-v4-flash','horde/apertus-8b','kilo/nemotron-super']});
@@ -1139,14 +1139,29 @@ test('strict access: keyed mode uses only authorised routes including hybrid and
   assert.ok(calls.length>=9);
 });
 
-test('greeting audit: eight distinct models and ten observed routes; mode-aware, historical, no inference',async()=>{
+test('greeting audit: nine distinct models and eleven observed routes; mode-aware, historical, no inference',async()=>{
  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
- for(const [mode,expected] of [['anonymous',5],['api_key',5],['all',8]]){
+ for(const [mode,expected] of [['anonymous',6],['api_key',5],['all',9]]){
   const {models}=await(await h.request('/api/models?access='+mode)).json();
   const tested=models.filter(m=>m.greetingTests.length);
   assert.equal(tested.length,expected);
-  assert.equal(tested.flatMap(m=>m.greetingTests).length,mode==='all'?10:5);
-  assert.ok(tested.every(m=>m.greetingTests.every(r=>r.run===48878947411&&(mode==='all'||r.mode===mode))));
+  assert.equal(tested.flatMap(m=>m.greetingTests).length,mode==='all'?11:mode==='anonymous'?6:5);
+  assert.ok(tested.every(m=>m.greetingTests.every(r=>(r.run===48878947411||r.run===48898209673)&&(mode==='all'||r.mode===mode))));
  }
  assert.equal((await(await h.request('/api/settings')).json()).used,0);
+});
+
+test('Qwen Flash Next: exact identity, stop, anonymous mode and shared provider pause',async t=>{
+ const h=harness();let calls=0;let exact=true;
+ t.mock.method(globalThis,'fetch',async(u,o)=>{
+  calls++;assert.match(String(u),/oai\.aihorde\.net/);
+  assert.equal(JSON.parse(o.body).model,'Qwen/Qwen3.8-Flash-Next');
+  return Response.json({model:exact?'Qwen/Qwen3.8-Flash-Next':'wrong',choices:[{message:{content:'Synthetic test'},finish_reason:'stop'}]});
+ });
+ const sig=new AbortController().signal;
+ const result=await h.completion('horde/qwen-38-flash','Test','Test',sig,0,false,'anonymous');
+ assert.equal(result.reportedModel,'Qwen/Qwen3.8-Flash-Next');assert.ok(result.text);
+ exact=false;assert.ok(!(await h.completion('horde/qwen-38-flash','Test','Test',sig,0,false,'anonymous')).text);
+ h.db.prepare('INSERT INTO model_pauses VALUES (?,?)').run('provider:https://oai.aihorde.net/v1/chat/completions',Date.now()+60000);
+ assert.ok((await h.completion('horde/qwen-38-flash','Test','Test',sig,0,false,'anonymous')).skipped);assert.equal(calls,2);
 });
