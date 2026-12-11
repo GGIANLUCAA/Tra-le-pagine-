@@ -1,0 +1,71 @@
+name: ArtVision | Pompeii V2 exact audio diagnostic
+on:
+  push:
+    branches: ['diagnostics/pompei-restauro-20261211']
+    paths: ['.github/workflows/artvision-pompei-v2-audio-qa-20261212.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-pompei-private-visual-review
+  cancel-in-progress: false
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/artvision_private_r2_stage_v1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Measure exact diagnostic audio and video, no new media
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python - <<'PY'
+          import sys,os,json,tempfile,subprocess,re
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from artvision_private_r2_stage_v1 import API,require,sha
+          api=API(os.environ['ARTVISION_CLOUDFLARE_API_TOKEN'].strip())
+          require(api.metadata('domains/managed').get('enabled') is False and api.metadata('domains/custom').get('domains')==[],'PRIVATE_BUCKET_REQUIRED')
+          v='e7edb791466f4e834ebc535ca2709214f12f2c4f400c281ce98f1bbe51467e6e'
+          base='artvision/audit-review/pompei/visual-v1/a9385277d112870c0674679d3599ad3cc18829699c46f0b07af2c6b825f4ce83/rhythm-v2/'+v+'/'
+          status,raw=api.request('objects/'+base+'RHYTHM_V2_DIAGNOSTIC.mp4',limit=21585813)
+          require(status==200 and len(raw)==21585813 and sha(raw)==v,'EXACT_INPUT_REQUIRED')
+          with tempfile.TemporaryDirectory() as td:
+              p=Path(td)/'review.mp4';p.write_bytes(raw);del raw
+              def run(args):
+                  r=subprocess.run(args,capture_output=True,timeout=150)
+                  require(r.returncode==0,'MEASUREMENT_FAILED')
+                  return r.stdout.decode(),r.stderr.decode()
+              a,_=run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)])
+              pr=json.loads(a);video=next(s for s in pr['streams'] if s['codec_type']=='video');audio=next(s for s in pr['streams'] if s['codec_type']=='audio')
+              _,log=run(['ffmpeg','-nostdin','-hide_banner','-i',str(p),'-vn','-af','loudnorm=I=-16:TP=-2:LRA=11:print_format=json','-f','null','-'])
+              norm=json.loads(re.findall(r'\{[^{}]*"input_i"[^{}]*\}',log,re.S)[-1])
+              _,log=run(['ffmpeg','-nostdin','-hide_banner','-i',str(p),'-vn','-af','silencedetect=noise=-45dB:d=0.4','-f','null','-'])
+              starts=[float(x) for x in re.findall(r'silence_start: ([0-9.]+)',log)]
+              ends=[float(x) for x in re.findall(r'silence_end: ([0-9.]+)',log)]
+              _,log=run(['ffmpeg','-nostdin','-hide_banner','-i',str(p),'-an','-vf','blackdetect=d=0.10:pix_th=0.10:pic_th=0.98,freezedetect=n=-60dB:d=2','-f','null','-'])
+              blacks=[dict(start=float(a),end=float(b),duration=float(c)) for a,b,c in re.findall(r'black_start:([0-9.]+) black_end:([0-9.]+) black_duration:([0-9.]+)',log)]
+              fs=[float(x) for x in re.findall(r'freeze_start: ([0-9.]+)',log)]
+              fe=[float(x) for x in re.findall(r'freeze_end: ([0-9.]+)',log)]
+              run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(p),'-f','null','-'])
+              result=dict(sha256=v,stage='PRIVATE_DIAGNOSTIC_MEASUREMENT_ONLY',duration=float(pr['format']['duration']),frames=int(video['nb_frames']),video_duration=video.get('duration'),audio_duration=audio.get('duration'),sample_rate=audio['sample_rate'],channels=audio['channels'],integrated_lufs=norm['input_i'],true_peak_dbtp=norm['input_tp'],lra=norm['input_lra'],silence_threshold_db=-45,silence_intervals=list(zip(starts,ends)),near_static_threshold_db=-60,static_intervals=list(zip(fs,fe)),unclosed_static_starts=fs[len(fe):],black_intervals=blacks,full_decode=True,voice_listened=False,voice_residual_music_cleared=False,rights_cleared=False,release_eligible=False,new_ai_calls=0,new_media=0,meta_writes=0)
+              payload=(json.dumps(result,sort_keys=True)+'\n').encode()
+              key='objects/'+base+'qa-audio-visual/'+sha(payload)+'.json'
+              status,old=api.request(key,limit=len(payload))
+              if status==404:
+                  status,reply=api.request(key,'PUT',payload)
+                  require(status==200 and json.loads(reply).get('success') is True,'WRITE_UNCONFIRMED')
+              else:require(status==200 and old==payload,'EXISTING_CONFLICT')
+              status,actual=api.request(key,limit=len(payload))
+              require(status==200 and actual==payload,'READBACK_MISMATCH')
+              print('POMPEII_V2_QA',json.dumps(result,sort_keys=True))
+          PY
