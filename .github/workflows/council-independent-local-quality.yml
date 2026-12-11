@@ -1,0 +1,46 @@
+name: Council independent local quality
+on:
+  push:
+    branches: ['council/anonymous-probe-20261211']
+    paths: ['.github/workflows/council-independent-local-quality.yml']
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        model: ['onnx-community/Phi-4-mini-instruct-ONNX-MHA','onnx-community/granite-4.0-micro-ONNX']
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund @huggingface/transformers@4.3.2
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      - name: Run real inference CPU q4
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        run: |
+          cat > test.mjs <<'EOF'
+          import {pipeline,env} from '@huggingface/transformers';
+          import {randomBytes} from 'node:crypto';
+          env.allowLocalModels=false;
+          const id=process.env.MODEL_ID, nonce=randomBytes(4).toString('hex');
+          const start=Date.now();
+          const gen=await pipeline('text-generation',id,{dtype:'q4',device:'cpu'});
+          const load_ms=Date.now()-start;
+          const prompt='Rispondi SOLTANTO con un oggetto JSON con chiavi nonce, calcolo, logica, codice, dati, traduzione, sintesi. nonce deve essere C-'+nonce+'. Calcolo: 250 euro, sconto 20%, poi aumento 10% sul prezzo scontato, numero finale. Logica: tutti i D sono E, nessun E e F, x e un D. x puo essere F? Scrivi no o si. Codice: quale valore restituisce Python sum(i*i for i in range(5) if i%2==0)? Dati: mediana di 9,2,4,17,7. Traduzione: The delivery was postponed, not cancelled. Sintesi in italiano: Il treno delle 9 e stato cancellato. I passeggeri possono prendere quello delle 10 senza sovrapprezzo. Il rimborso e disponibile solo per chi rinuncia al viaggio.';
+          const t=Date.now();
+          const result=await gen([{role:'user',content:prompt}],{max_new_tokens:220,do_sample:false});
+          const d=result[0].generated_text;const s=Array.isArray(d)?d.at(-1)?.content:d;
+          let parsed={},strict=false;
+          try{parsed=JSON.parse(s);strict=true}catch{try{parsed=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch{}}
+          const checks={nonce:parsed.nonce==='C-'+nonce,calcolo:Number(parsed.calcolo)===220,logica:String(parsed.logica).toLowerCase()==='no',codice:Number(parsed.codice)===20,dati:Number(parsed.dati)===7,strict};
+          console.log('LOCAL_QUALITY '+JSON.stringify({id,load_ms,ms:Date.now()-t,score:Object.values(checks).filter(Boolean).length,checks,sample:s,translation:parsed.traduzione,summary:parsed.sintesi}));
+          await gen.dispose();
+          EOF
+          node test.mjs
