@@ -1,0 +1,26 @@
+name: Council LLMTR free catalog
+on:
+  push:
+    branches: ['council/free-alternative-retest-20261211']
+    paths: ['.github/workflows/council-llmtr-free-catalog.yml']
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read public catalog and list zero-price chat candidates
+        run: |
+          python - <<'PY'
+          import json,urllib.request,re
+          from decimal import Decimal
+          with urllib.request.urlopen("https://llmtr.com/v1/models",timeout=20) as r:
+              data=json.load(r)["data"]
+          def free(m):
+              p=m.get("pricing") or {}
+              try:return "prompt" in p and "completion" in p and all(Decimal(str(v))==0 for v in p.values())
+              except Exception:return False
+          rows=[dict(id=m["id"],name=m.get("name"),pricing=m.get("pricing"),context=m.get("context_length"),architecture=m.get("architecture"),status=m.get("status"),available=m.get("available")) for m in data if free(m)]
+          print("LLMTR_FREE "+json.dumps({"total":len(data),"zero_price":len(rows),"rows":rows},ensure_ascii=False),flush=True)
+          PY
