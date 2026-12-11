@@ -1,0 +1,124 @@
+name: Council DeepSeek alternative public checks
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-deepseek-alternatives.yml']
+permissions:
+  contents: read
+jobs:
+  public-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Public catalog checks
+        run: |
+          python - <<'PY'
+          import concurrent.futures, urllib.request, urllib.error, json, time, socket, urllib.parse
+          targets=[
+            ("LiteRouter API","https://api.literouter.com/v1/models"),
+            ("LiteRouter free plan","https://literouter.com/pricing"),
+            ("APInex API","https://api.apinex.bond/v1/models"),
+            ("Baseten API","https://inference.baseten.co/v1/models"),
+            ("SiliconFlow API","https://api.siliconflow.com/v1/models"),
+            ("Hugging Face model","https://huggingface.co/api/models/deepseek-ai/DeepSeek-V4-Pro-0813"),
+            ("SCNet API","https://api.scnet.cn/api/llm/v1/models"),
+            ("LLM7 API","https://api.llm7.io/v1/models"),
+            ("AIFreeForever","https://aifreeforever.com/chat/deepseek-v4-pro-0813"),
+            ("Flash Chat","https://dsllm.org/"),
+          ]
+          def check(item):
+            name,url=item; r={"target":name}; start=time.monotonic()
+            try:
+              socket.getaddrinfo(urllib.parse.urlparse(url).hostname,443)
+              r["dns"]="ok"
+              req=urllib.request.Request(url,headers={"User-Agent":"Council public model audit/1.0"})
+              with urllib.request.urlopen(req,timeout=12) as res:
+                r["http"]=res.status
+                if "json" in res.headers.get("Content-Type",""):
+                  obj=json.loads(res.read(4000000))
+                  rows=obj.get("data",[]) if isinstance(obj,dict) else obj
+                  if isinstance(rows,list):
+                    r["proModels"]=[str(x.get("id")) for x in rows if isinstance(x,dict) and "deepseek" in str(x.get("id","")).lower() and "pro" in str(x.get("id","")).lower()][:12]
+                  if name=="Hugging Face model" and isinstance(obj,dict):
+                    r["modelId"]=obj.get("id"); r["gated"]=obj.get("gated"); r["pipelineTag"]=obj.get("pipeline_tag")
+            except urllib.error.HTTPError as e:r["http"]=e.code
+            except Exception as e:r["error"]=type(e).__name__
+            r["ms"]=round((time.monotonic()-start)*1000)
+            return r
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            for r in pool.map(check,targets):print("ALT_RESULT "+json.dumps(r),flush=True)
+          PY
+      - name: Check presence of dedicated credentials without revealing values
+        env:
+          LITEROUTER: ${{ secrets.COUNCIL_LITEROUTER_API_KEY }}
+          MODELSCOPE: ${{ secrets.COUNCIL_MODELSCOPE_TOKEN }}
+          BASETEN: ${{ secrets.COUNCIL_BASETEN_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json
+          print("ALT_RESULT "+json.dumps({"dedicatedKeys":{k:bool(os.environ.get(k)) for k in ["LITEROUTER","MODELSCOPE","BASETEN"]}}))
+          PY
+  public-chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: Flash Chat
+            url: https://dsllm.org/
+          - site: AIFreeForever
+            url: https://aifreeforever.com/chat/deepseek-v4-pro-0813
+    steps:
+      - name: Install browser control
+        run: python -m pip install playwright==1.56.0
+      - name: One ordinary anonymous chat test; stop on authentication or quota
+        env:
+          SITE_NAME: ${{ matrix.site }}
+          SITE_URL: ${{ matrix.url }}
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import os,re,json,time
+          name=os.environ["SITE_NAME"]
+          result={"site":name,"submitted":False}
+          question="Calculate 6800 minus 4800 minus 350 minus 250. Reply with the result as a number only."
+          try:
+            with sync_playwright() as p:
+              browser=p.chromium.launch(channel="chrome",headless=True)
+              page=browser.new_page()
+              res=page.goto(os.environ["SITE_URL"],wait_until="domcontentloaded",timeout=20000)
+              result["http"]=res.status if res else None
+              page.wait_for_timeout(2500)
+              initial=page.locator("body").inner_text(timeout=5000)
+              result["advertisedPro"]=bool(re.search(r"deepseek.{0,30}v4.{0,12}pro",initial,re.I))
+              if result["http"]!=200 or re.search(r"verify you are human|access denied|too many requests|captcha",initial,re.I):
+                result["status"]="hold_access"
+              else:
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                if fields.count()!=1 or not result["advertisedPro"]:
+                  result["status"]="hold_input_or_identity"
+                else:
+                  field=fields.first
+                  field.fill(question,timeout=5000)
+                  buttons=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask)$",re.I))
+                  if buttons.count()==1 and buttons.first.is_enabled():
+                    buttons.first.click(timeout=5000)
+                  else:
+                    field.press("Enter",timeout=5000)
+                  result["submitted"]=True
+                  for i in range(24):
+                    page.wait_for_timeout(2000)
+                    current=page.locator("body").inner_text(timeout=5000)
+                    new=current.replace(initial,"",1) if initial in current else current
+                    if re.search(r"rate limit|too many requests|sign in to continue|insufficient|captcha|payment required",new,re.I):
+                      result["status"]="hold_limit_or_auth";break
+                    if re.search(r"(?<![0-9])1[,. ]?400(?![0-9])",new):
+                      result["status"]="candidate_answer";result["expectedAnswerVisible"]=True;break
+                  else: result["status"]="no_verified_answer"
+                  result["identity"]="UI label only; backend not independently attested"
+              browser.close()
+          except Exception as e:
+            result["status"]="hold_browser_error";result["error"]=type(e).__name__
+          print("ALT_CHAT "+json.dumps(result),flush=True)
+          PY
