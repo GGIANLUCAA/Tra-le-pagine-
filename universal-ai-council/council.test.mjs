@@ -1050,14 +1050,17 @@ test('Horde Qwen verified alias: one model, counted attempts, no fallback on pro
   assert.equal(sent.length,0);
 });
 
-test('without an explicit selection the default includes every selectable catalog model',async()=>{
-  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
-  const catalog=(await(await h.request('/api/models')).json()).models.filter(m=>m.selectable);
-  const response=await h.request('/api/discussions',{prompt:'Synthetic default selection'});
-  assert.equal(response.status,202);
-  const {id}=await response.json();
-  const data=await(await h.request('/api/discussions/'+id)).json();
-  assert.deepEqual(new Set(data.rounds[0].models),new Set(catalog.map(m=>m.id)));
+test('without explicit selection all available models in the permitted mode are selected',async()=>{
+  for(const mode of ['anonymous','api_key','all']){
+    const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+    const catalog=(await(await h.request('/api/models?access='+mode)).json()).models.filter(m=>m.selectable);
+    const response=await h.request('/api/discussions',{prompt:'Synthetic default selection',...(mode==='anonymous'?{}:{accessMode:mode})});
+    assert.equal(response.status,202);
+    const {id}=await response.json();
+    const data=await(await h.request('/api/discussions/'+id)).json();
+    assert.equal(data.rounds[0].accessMode,mode);
+    assert.deepEqual(new Set(data.rounds[0].models),new Set(catalog.map(m=>m.id)));
+  }
 });
 
 test('live agent state is persisted before provider returns and final duration is measured',async t=>{
