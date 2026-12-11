@@ -914,3 +914,63 @@ test('OpenRouter remaining quota must be known and positive, paid models denied'
     mock.mock.restore();
   }
 });
+
+
+test('same-model fallback: one existing tile, exact OpenRouter model, paused Kilo respected',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  const model='kilo/nemotron-super',id='nvidia/nemotron-3.5-super-vl:free';
+  let primary=0,secondary=0;
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=String(u);
+    if(url.endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(url.endsWith('/models'))return Response.json({data:[{id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+    if(url.includes('openrouter.ai')){
+      secondary++;assert.equal(JSON.parse(o.body).model,id);
+      return Response.json({model:id,usage:{cost:0},choices:[{message:{content:'1362'},finish_reason:'stop'}]});
+    }
+    primary++;return new Response('',{status:429,headers:{'Retry-After':'7200'}});
+  });
+  const sig=new AbortController().signal;
+  const first=await h.completion(model,'Test','Test',sig);
+  assert.equal(first.text,'1362');assert.equal(first.provider,'OpenRouter');assert.equal(first.routeFallback,true);
+  assert.equal(first.reportedModel,id);assert.equal(primary,1);assert.equal(secondary,1);
+  h.restart();
+  const catalog=(await(await h.request('/api/models')).json()).models;
+  assert.equal(catalog.filter(x=>x.id===model).length,1);
+  assert.deepEqual(catalog.find(x=>x.id===model).providers,['Kilo','OpenRouter']);
+  assert.equal(catalog.find(x=>x.id===model).retryAt,null);
+  assert.equal((await h.completion(model,'Test','Test',sig)).text,'1362');
+  assert.equal(primary,1);assert.equal(secondary,2);
+  assert.equal(h.db.prepare('SELECT used FROM quota').get().used,3);
+  assert.equal(h.db.prepare('SELECT used FROM openrouter_quota').get().used,2);
+});
+
+test('same-model fallback: never call paused OpenRouter or unverified Gemma route',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async(url)=>{
+    assert.ok(!String(url).includes('openrouter.ai'));calls++;
+    return new Response('',{status:429,headers:{'Retry-After':'7200'}});
+  });
+  h.db.prepare('INSERT INTO model_pauses VALUES (?,?)').run('provider:https://openrouter.ai/api/v1/chat/completions',Date.now()+3600000);
+  const sig=new AbortController().signal;
+  assert.ok((await h.completion('kilo/muse-ember','Test','Test',sig)).error);
+  assert.ok((await h.completion('ovh/gemma-4-26b','Test','Test',sig)).error);
+  assert.equal(calls,2);
+  assert.ok((await(await h.request('/api/models')).json()).models.find(x=>x.id==='kilo/muse-ember').retryAt>Date.now());
+});
+
+test('Lightning restored under stable historical ID, only when OpenRouter configured',async t=>{
+  const id='nvidia/nemotron-3.5-lightning:free',model='kilo/nemotron-lightning';
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=String(u);assert.ok(url.includes('openrouter.ai'));
+    if(url.endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(url.endsWith('/models'))return Response.json({data:[{id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+    assert.equal(JSON.parse(o.body).model,id);
+    return Response.json({model:id,usage:{cost:0},choices:[{message:{content:'Synthetic answer'},finish_reason:'stop'}]});
+  });
+  assert.equal((await(await h.request('/api/models')).json()).models.filter(x=>x.id===model).length,1);
+  assert.equal((await(await harness().request('/api/models')).json()).models.some(x=>x.id===model),false);
+  assert.equal((await h.completion(model,'Test','Test',new AbortController().signal)).reportedModel,id);
+});
