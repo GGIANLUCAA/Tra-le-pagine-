@@ -1,0 +1,51 @@
+name: Council independent fallback validation
+on:
+  push:
+    branches: ['council/android-only']
+    paths: ['.github/workflows/council-fallback-validation.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate three independent fallback families
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,urllib.error,concurrent.futures,secrets,time
+          providers={
+            'horde':('https://oai.aihorde.net/v1',['Qwen/Qwen4-35B-A3B']),
+            'kilo':('https://ai-gateway.kilo.ai/api/v1',['reflection/beam-contributor','meta/muse-ember-1.1:free'])
+          }
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          def req(base,p,path,body=None):
+              h={'Content-Type':'application/json','User-Agent':'CouncilSyntheticProbe/1.0'}
+              if p=='horde':h['Authorization']='Bearer 0000000000'
+              r=urllib.request.Request(base+path,data=json.dumps(body).encode() if body is not None else None,headers=h)
+              with urllib.request.build_opener(NoRedirect()).open(r,timeout=40) as x:return json.loads(x.read(2_000_000))
+          def group(p,base,models):
+              try:
+                  rows=req(base,p,'/models').get('data',[])
+                  eligible={m['id'] for m in rows if p!='kilo' or (m.get('isFree') is True and str(m.get('pricing',{}).get('prompt'))=='0' and str(m.get('pricing',{}).get('completion'))=='0')}
+                  for model in models:
+                      r={'provider':p,'model':model};t=time.monotonic()
+                      if model not in eligible:
+                          print('FALLBACK '+json.dumps(dict(r,status='not_listed')),flush=True);continue
+                      nonce='X-'+secrets.token_hex(4)
+                      prompt=f'Rispondi in italiano con JSON: nonce={nonce}, margine lordo (ricavo 6800, acquisto 4800, trasporto 350, riparazioni 250), mediana (9,2,4,17,7), logica (tutti D sono E, nessun E e F, x e D, x puo essere F? si/no), nota (una breve frase sui costi esclusi).'
+                      try:
+                          d=req(base,p,'/chat/completions',{'model':model,'messages':[{'role':'user','content':prompt}],'max_tokens':1800 if p=='kilo' else 500,'stream':False})
+                          c=d['choices'][0];s=(c['message'].get('content') or '').strip()
+                          r.update(status='answered' if s else 'empty',returned=d.get('model'),sample=s[:1200],nonce_ok=nonce in s)
+                      except urllib.error.HTTPError as e:
+                          r.update(status='http_'+str(e.code),retry_after=e.headers.get('Retry-After'))
+                      except Exception as e:r.update(status='error',detail=str(e)[:160])
+                      r['ms']=round((time.monotonic()-t)*1000);print('FALLBACK '+json.dumps(r,ensure_ascii=False),flush=True)
+                      if r['status']=='http_429':break
+              except Exception as e:print('CATALOG_ERROR '+p+' '+str(e)[:160],flush=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              fs=[pool.submit(group,p,b,m) for p,(b,m) in providers.items()]
+              for f in fs:f.result()
+          PY
