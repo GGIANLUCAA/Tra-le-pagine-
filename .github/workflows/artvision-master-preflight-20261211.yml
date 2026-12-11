@@ -1,0 +1,72 @@
+name: ArtVision | Read-only large master preflight 20261211
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/artvision-master-preflight-20261211.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-master-preflight-20261211
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import hashlib, json, os, urllib.request, urllib.parse, tempfile, subprocess, time, sys
+          # Existing extractor constants; no mutation or media upload.
+          import re
+          source=open('tools/artvision_photo_extract_private_v1.py').read()
+          root=re.search(r'^ROOT="([^"]+)"',source,re.M).group(1)
+          bucket=re.search(r'^VIDEO="([^"]+)"',source,re.M).group(1)
+          private=re.search(r'^PRIVATE="([^"]+)"',source,re.M).group(1)
+          token=os.environ.get('ARTVISION_CLOUDFLARE_API_TOKEN','').strip()
+          if not token: raise SystemExit('HOLD_TOKEN')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(path):
+              return opener.open(urllib.request.Request(root+path,headers={'Authorization':'Bearer '+token,'User-Agent':'ArtVision-Master-Preflight'}),timeout=30)
+          for suffix in ('managed','custom'):
+              with get(private+'/domains/'+suffix) as f: r=json.load(f)['result']
+              if (suffix=='managed' and r.get('enabled') is not False) or (suffix=='custom' and r.get('domains')!=[]): raise SystemExit('HOLD_PRIVACY')
+          rows=[
+            ('ARTVISION_DALI_SOGNO_DELL_APE_CRITICO_V1.mp4',227791139),
+            ('ARTVISION_MONET_CINEMA_V6.mp4',158771240),
+            ('ARTVISION_CARAVAGGIO_CINEMA_V6.mp4',151815442),
+            ('ARTVISION_KLIMT_BACIO.mp4',150894036),
+            ('BIERSTADT_BUFFALO_CRITICO_V382_BB_FULLHD.mp4',553768501)]
+          for name,expected in rows:
+              result={'name':name,'expected_bytes':expected,'status':'HOLD'}
+              try:
+                  with tempfile.TemporaryDirectory() as td:
+                      fn=os.path.join(td,'source.mp4')
+                      h=hashlib.sha256(); n=0; deadline=time.monotonic()+180
+                      with get(bucket+'/objects/'+urllib.parse.quote(name,safe='/')) as f,open(fn,'wb') as out:
+                          while True:
+                              if time.monotonic()>deadline: raise TimeoutError('transfer deadline')
+                              b=f.read(1048576)
+                              if not b: break
+                              n+=len(b)
+                              if n>expected: raise ValueError('size exceeds inventory')
+                              h.update(b);out.write(b)
+                      if n!=expected: raise ValueError('size mismatch')
+                      sha=h.hexdigest()
+                      try:
+                          with get(private+'/objects/image-studio/v1/details-index/video-'+sha+'.json') as f: manifest=json.load(f)
+                          if manifest.get('source_sha256')!=sha: raise ValueError('index conflict')
+                          result.update(status='ALREADY_INDEXED',bytes=n,sha256=sha)
+                      except urllib.error.HTTPError as e:
+                          if e.code!=404: raise
+                          probe=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,duration','-of','json',fn],capture_output=True,check=True,timeout=30)
+                          stream=json.loads(probe.stdout)['streams'][0]
+                          result.update(status='VERIFIED_BYTES_SHA',bytes=n,sha256=sha,width=stream['width'],height=stream['height'])
+              except Exception as e:
+                  result.update(error=type(e).__name__,http_status=getattr(e,'code',None))
+              print('MASTER_PREFLIGHT '+json.dumps(result),flush=True)
+          PY
