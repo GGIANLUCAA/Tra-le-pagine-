@@ -16,11 +16,15 @@ jobs:
       ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check 'opencv-python-headless==4.11.0.86' 'numpy==2.2.6'
       - run: |
           python - <<'PY'
           import hashlib, json, os, urllib.request, urllib.parse, tempfile, subprocess, time, sys
           # Existing extractor constants; no mutation or media upload.
-          import re
+          import re, cv2
           source=open('tools/artvision_photo_extract_private_v1.py').read()
           root=re.search(r'^ROOT="([^"]+)"',source,re.M).group(1)
           bucket=re.search(r'^VIDEO="([^"]+)"',source,re.M).group(1)
@@ -41,6 +45,7 @@ jobs:
             ('ARTVISION_CARAVAGGIO_CINEMA_V6.mp4',151815442),
             ('ARTVISION_KLIMT_BACIO.mp4',150894036),
             ('BIERSTADT_BUFFALO_CRITICO_V382_BB_FULLHD.mp4',553768501)]
+          failed=0
           for name,expected in rows:
               result={'name':name,'expected_bytes':expected,'status':'HOLD'}
               try:
@@ -57,16 +62,24 @@ jobs:
                               h.update(b);out.write(b)
                       if n!=expected: raise ValueError('size mismatch')
                       sha=h.hexdigest()
+                      result.update(bytes=n,sha256=sha,byte_integrity='VERIFIED')
                       try:
                           with get(private+'/objects/image-studio/v1/details-index/video-'+sha+'.json') as f: manifest=json.load(f)
                           if manifest.get('source_sha256')!=sha: raise ValueError('index conflict')
                           result.update(status='ALREADY_INDEXED',bytes=n,sha256=sha)
                       except urllib.error.HTTPError as e:
                           if e.code!=404: raise
-                          probe=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,duration','-of','json',fn],capture_output=True,check=True,timeout=30)
-                          stream=json.loads(probe.stdout)['streams'][0]
-                          result.update(status='VERIFIED_BYTES_SHA',bytes=n,sha256=sha,width=stream['width'],height=stream['height'])
+                          cap=cv2.VideoCapture(fn)
+                          try:
+                              if not cap.isOpened(): raise ValueError('video open failed')
+                              ok,frame=cap.read()
+                              if not ok or frame is None: raise ValueError('video decode failed')
+                              height,width=frame.shape[:2]
+                              result.update(status='VERIFIED_BYTES_SHA',width=width,height=height)
+                          finally: cap.release()
               except Exception as e:
+                  failed+=1
                   result.update(error=type(e).__name__,http_status=getattr(e,'code',None))
               print('MASTER_PREFLIGHT '+json.dumps(result),flush=True)
+          if failed: raise SystemExit(1)
           PY
