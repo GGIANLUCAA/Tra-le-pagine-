@@ -3,6 +3,12 @@ on:
   push:
     branches: ['council/dual-source-20261211']
     paths: ['universal-ai-council/**', '.github/workflows/council-blind-review-qa.yml']
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'Opt-in live registry probes; do not retry paused services'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -22,10 +28,12 @@ jobs:
       - run: node build.mjs
       - run: node --test council.test.mjs
       - name: One real public Crossref metadata lookup (no AI)
+        if: github.event_name == 'workflow_dispatch' && inputs.live
         run: node --test --test-name-pattern 'Crossref pubblico' council.test.mjs
         env:
           COUNCIL_CROSSREF_LIVE: '1'
       - name: Real public Europe PMC metadata and retraction lookup (no AI)
+        if: github.event_name == 'workflow_dispatch' && inputs.live
         run: node --test --test-name-pattern 'Europe PMC pubblico' council.test.mjs
         env:
           COUNCIL_EPMC_LIVE: '1'
