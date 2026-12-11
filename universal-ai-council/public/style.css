@@ -122,3 +122,14 @@ legend { padding-inline: 5px; font-size: .9rem; }
 
 .remember-login { display: flex; gap: 8px; align-items: center; min-height: 44px; margin-bottom: 10px; font-size: .92rem; color: var(--muted); }
 .remember-login input { width: 18px; height: 18px; accent-color: #285447; }
+
+.tabs-inner { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.tab-control { border: 2px solid currentColor; border-radius: 4px; }
+.tab-control::before { content:''; position:absolute; bottom:3px; left:3px; width:2px; height:5px; background:currentColor; box-shadow:4px -4px currentColor,8px -1px currentColor; }
+.control-block,.control-card { margin: 12px 0; }
+.control-card { padding: 14px; overflow-wrap:anywhere; }
+.control-card p { margin: 7px 0 0; }
+.control-ok { color:#236843; font-weight:650; }
+#control-center select,#control-center input { font:inherit; width:100%; min-height:44px; margin:4px 0 12px; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--white); color:var(--ink); }
+#control-quotas progress { width:100%; accent-color:#285447; margin-bottom:10px; }
+#control-center h3 { margin-top:8px; }
