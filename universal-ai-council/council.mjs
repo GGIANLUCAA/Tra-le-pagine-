@@ -315,12 +315,13 @@ const flintId = 'openrouter/flint';
 const flintModel = 'recursive/flint-v1.1:free';
 const ultraId='openrouter/nemotron-ultra';
 const ultraModel='nvidia/nemotron-3-ultra-550b-a55b:free';
-const openrouterModels=new Set([flintModel,ultraModel]);
+const openrouterRecoveryModels=new Set(['nvidia/nemotron-3.5-lightning:free','nvidia/nemotron-3.5-super-vl:free','meta/muse-ember-1.1:free','google/gemma-4-26b-a4b-it:free']);
+const openrouterModels=new Set([flintModel,ultraModel,...openrouterRecoveryModels]);
 const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
 export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve,model=flintModel){
   const fail=(reason,httpStatus)=>({error:reason,...(httpStatus?{httpStatus}:{})});
   const get=async(path,body)=>{
-    const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(body?(model===ultraModel?65000:40000):10000)]),...(body?{body:JSON.stringify(body)}:{})});
+    const r=await fetch('https://openrouter.ai/api/v1'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(body?(model===ultraModel||openrouterRecoveryModels.has(model)?65000:40000):10000)]),...(body?{body:JSON.stringify(body)}:{})});
     return {r,data:await r.json().catch(()=>null)};
   };
   if(!openrouterModels.has(model))return fail('OpenRouter: modello non autorizzato.');
@@ -334,7 +335,7 @@ export async function openrouterFreeCompletion(token,system,prompt,signal,onRese
     const m=Array.isArray(c.data?.data)?c.data.data.find(x=>x.id===model):null;
     if(!c.r.ok||!m?.architecture?.input_modalities?.includes('text')||!m?.architecture?.output_modalities?.includes('text')||!zeroPrice(m?.pricing?.prompt)||!zeroPrice(m?.pricing?.completion)||!Object.values(m.pricing).every(zeroPrice))return fail('OpenRouter: prezzo zero non verificato.',c.r.status);
     if(signal.aborted||!onReserve())return fail('OpenRouter: quota locale esaurita o richiesta interrotta.');
-    const a=await get('/chat/completions',{model,messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:model===ultraModel?4096:1200,...(model===ultraModel?{reasoning:{effort:'low'}}:{}),stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
+    const a=await get('/chat/completions',{model,messages:[{role:'system',content:system},{role:'user',content:prompt}],max_tokens:model===ultraModel||openrouterRecoveryModels.has(model)?4096:1200,...(model===ultraModel?{reasoning:{effort:'low'}}:{}),stream:false,provider:{max_price:{prompt:0,completion:0,request:0}}});
     if(!a.r.ok)return {...fail('OpenRouter: richiesta gratuita non disponibile.',a.r.status),retryAfter:a.r.headers.get('Retry-After')};
     const choice=a.data?.choices?.[0],answer=choice?.message?.content;
     if(a.data?.model!==model||!zeroPrice(a.data?.usage?.cost))return fail('OpenRouter: identità o costo della risposta non verificati.');
