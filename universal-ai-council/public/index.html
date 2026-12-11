@@ -76,7 +76,7 @@
           <p id="setup-help" role="status" hidden></p>
           <details id="model-settings">
             <summary><span id="model-count">Caricamento dei modelli gratuiti…</span></summary>
-            <div class="buttons model-tools">
+            <label for="access-mode">Tipo di accesso</label><select id="access-mode"><option value="anonymous" selected>Senza API personali (predefinito)</option><option value="api_key">API gratuite autorizzate</option><option value="all">Universale</option></select><p id="access-note" class="muted"></p><label for="model-search">Cerca modello o fornitore</label><input id="model-search" type="search" placeholder="DeepSeek, Qwen, Nemotron…"><div class="buttons model-tools">
               <button id="select-all" type="button" class="quiet">Seleziona tutti</button>
               <button id="select-defaults" type="button" class="quiet">Selezione consigliata</button><button id="select-none" type="button" class="quiet">Deseleziona</button><button id="select-top" type="button" class="quiet">Top 5 disponibili</button>
             </div>
@@ -88,7 +88,7 @@
       </div>
       <section id="discussion" class="screen" hidden>
         <div class="question-bubble"><span class="question-label">Tu</span><h2 id="question" tabindex="-1"></h2></div>
-        <div class="run-status">
+        <p id="discussion-access" class="muted"></p><div class="run-status">
           <p id="progress" role="status"></p>
           <progress id="progress-bar" aria-label="Risposte ricevute" max="1" value="0" hidden></progress>
         </div>
