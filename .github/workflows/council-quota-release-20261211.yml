@@ -1,0 +1,64 @@
+name: Council verified quota recovery release
+on:
+  push:
+    branches: ['council/release-quota-20261211']
+    paths: ['.github/workflows/council-quota-release-20261211.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.event.head_commit.message == 'Release verified Council quota recovery once'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: universal-ai-council-cloudflare
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5695d049cbef0dca58446334f06c663653570a13
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs && node --check public/app.mjs && node --test council.test.mjs
+      - name: Require existing dedicated release credential and verified free plan
+        env:
+          COUNCIL_PLAN_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
+          COUNCIL_PLAN_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$COUNCIL_PLAN_ACCOUNT" && test -n "$COUNCIL_PLAN_TOKEN" || { echo "Dedicated Council release configuration unavailable"; exit 1; }
+          plan="$(node check-cloudflare-plan.mjs)"
+          printf '%s\n' "$plan"
+          printf '%s\n' "$plan" | grep -q '"status":"default_workers_free_confirmed"'
+      - name: Deploy only the existing Council, preserve its storage and secrets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
+          COUNCIL_FREE_ACCOUNT_ID: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID+'/workers/scripts',{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},redirect:'error'});
+          const d=await r.json();
+          if(!r.ok||!d.success||!d.result.some(x=>x.id==='universal-ai-council'&&x.migration_tag==='v1')) throw Error('Existing Council v1 not verified');
+          console.log('Existing Council verified; no new Worker or migration.');
+          JS
+          node deploy.mjs
+      - name: Verify published assets and login protection
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const root='https://universal-ai-council.600led.workers.dev';
+          const [app, status, history] = await Promise.all([fetch(root+'/app.mjs',{cache:'no-store'}),fetch(root+'/api/status',{cache:'no-store'}),fetch(root+'/api/discussions',{cache:'no-store'})]);
+          assert.equal(app.status,200);
+          assert.match(await app.text(),/chiamate interne oggi/);
+          assert.equal(status.status,200);
+          const s=await status.json();
+          assert.equal(s.configured,true);
+          assert.equal(s.signedIn,false);
+          assert.equal(history.status,401);
+          console.log('Updated assets, retained login configuration and private history verified.');
+          JS
