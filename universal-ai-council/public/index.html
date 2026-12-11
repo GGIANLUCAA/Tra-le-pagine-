@@ -47,7 +47,11 @@
           <p id="setup-help" role="status" hidden></p>
           <details id="model-settings">
             <summary><span id="model-count">Caricamento dei modelli gratuiti…</span></summary>
-            <fieldset><legend>Scegli da 2 a 5 modelli</legend><div id="models"></div></fieldset>
+            <div class="buttons model-tools">
+              <button id="select-all" type="button" class="quiet">Seleziona tutti</button>
+              <button id="select-defaults" type="button" class="quiet">Selezione consigliata</button>
+            </div>
+            <fieldset><legend>Scegli almeno due modelli</legend><div id="models"></div></fieldset>
             <button id="reload" type="button" class="quiet">Aggiorna modelli</button>
             <p id="quota" class="muted"></p><p class="muted">I servizi pubblici ricevono le domande. Usa contenuti non riservati.</p>
           </details>

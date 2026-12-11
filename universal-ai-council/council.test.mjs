@@ -82,11 +82,13 @@ test('la quota locale blocca l’avvio prima di interrogare il fornitore', async
 });
 
 if (process.env.COUNCIL_TEST_LIVE === '1') {
-  test('IA anonime reali: risposte parallele e sintesi collettiva', { timeout: 145000 }, async () => {
+  test('IA anonime reali: tutto il catalogo e sintesi collettiva', { timeout: 275000 }, async () => {
     const h = harness();
+    const catalog = await (await h.request('/api/models')).json();
+    const selected = catalog.models.map(model => model.id);
     const start = await h.request('/api/discussions', {
       prompt: 'In italiano, indica una scelta pratica per proteggere un telefono dalla pioggia durante una breve passeggiata.',
-      models,
+      models: selected,
     });
     assert.equal(start.status, 202);
     const { id } = await start.json();
@@ -98,8 +100,8 @@ if (process.env.COUNCIL_TEST_LIVE === '1') {
     h.restart();
     const { rounds } = await (await h.request(path)).json();
     const { models: tried, replies, status, summary, error } = rounds[0];
-    assert.deepEqual(tried.slice(0, models.length), models);
-    assert.ok(tried.length <= 5 && models.every(model => replies[model]));
+    assert.deepEqual(tried, selected);
+    assert.ok(selected.every(model => replies[model]));
     const successes = tried.filter(model => replies[model]?.text);
     const failures = tried.filter(model => !replies[model]?.text).map(model => [model, replies[model]?.error || 'Senza risposta']);
     const backups = tried.filter(model => replies[model]?.backup);

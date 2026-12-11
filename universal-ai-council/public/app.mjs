@@ -5,6 +5,7 @@ const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'A
 const states = { queued: 'In coda', running: 'In corso', complete: 'Completato', stopped: 'Interrotto', failed: 'Da riprendere' };
 const lastKey = 'council-last-discussion';
 let installPrompt;
+let recommended = [];
 const modelNames = new Map();
 const retryFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 const retryLabel = timestamp => 'Riprova dopo il ' + retryFormat.format(timestamp);
@@ -71,19 +72,18 @@ async function loadModels() {
     const previous = new Set(selected());
     const { models } = await api('models');
     const ready = models.filter(model => !model.retryAt);
-    const available = new Set(ready.map(model => model.id));
+    const available = new Set(models.map(model => model.id));
     const preferred = ready.filter(model => !model.experimental);
-    const defaults = (preferred.length >= 2 ? preferred : ready).slice(0, 3).map(model => model.id);
+    recommended = (preferred.length >= 2 ? preferred : ready).slice(0, 3).map(model => model.id);
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
-    const selectedIds = new Set(kept.length >= 2 ? kept : defaults);
+    const selectedIds = new Set(kept.length >= 2 ? kept : recommended);
     const choices = models.map(({ id, name, retryAt }) => {
       const row = create('label');
       const check = document.createElement('input');
       check.type = 'checkbox';
       check.value = id;
       check.checked = selectedIds.has(id);
-      check.disabled = Boolean(retryAt);
       const label = create('span', name);
       if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
       row.append(check, label);
@@ -119,6 +119,7 @@ function buttons() {
     : state.busy && !state.modelsLoaded ? 'Caricamento dei modelli gratuiti…' : 'Modelli gratuiti · Apri';
   const exceedsQuota = state.settings && state.settings.used + count + 1 > state.settings.limit;
   byId('start-button').disabled = state.busy || !state.settings || count < 2 || exceedsQuota;
+  byId('select-all').disabled = byId('select-defaults').disabled = state.busy || !state.modelsLoaded;
   const setup = byId('setup-help');
   const message = count >= 2 && exceedsQuota
     ? 'Quota insufficiente per questo confronto. Riduci i modelli o riprova dopo il ripristino.'
@@ -335,11 +336,17 @@ byId('start').addEventListener('submit', event => {
     await open(result.id);
   });
 });
-byId('models').addEventListener('change', event => {
-  if (selected().length > 5) { event.target.checked = false; status('Puoi selezionare fino a cinque modelli.'); }
-  else status('');
+function selectModels(ids) {
+  for (const input of byId('models').querySelectorAll('input')) {
+    input.checked = !ids || ids.includes(input.value);
+  }
+  status('');
   buttons();
-});
+}
+
+byId('select-all').addEventListener('click', () => selectModels());
+byId('select-defaults').addEventListener('click', () => selectModels(recommended));
+byId('models').addEventListener('change', () => { status(''); buttons(); });
 byId('reload').addEventListener('click', () => submit(loadModels));
 function runAction(action) {
   if (!action || !state.discussion) return;

@@ -29,6 +29,7 @@ const modelsById = new Map([
   ['huggingface/llama2-13b', { name: 'Llama 2 13B · Hugging Face · Sperimentale', endpoint: huggingFace, experimental: true }],
 ]);
 const anonymousModels = [...modelsById].map(([id, { name, experimental = false }]) => ({ id, name, experimental }));
+const maxModels = anonymousModels.length;
 const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
 const minKey = key => typeof key === 'string' && key.length >= 24;
 const hex = data => Array.from(new Uint8Array(data), n => n.toString(16).padStart(2, '0')).join('');
@@ -129,7 +130,7 @@ const mcpTools = [
   { name: 'list_discussions', description: 'Elenca le discussioni recenti del Council.', inputSchema: { type: 'object', properties: {} } },
   { name: 'get_discussion', description: 'Legge una discussione e i risultati.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'start_discussion', description: 'Avvia un confronto usando modelli gratuiti del catalogo, accessibili senza registrazione.', inputSchema: { type: 'object', properties: {
-    prompt: { type: 'string' }, models: { type: 'array', minItems: 2, maxItems: 5, items: { type: 'string' } },
+    prompt: { type: 'string' }, models: { type: 'array', minItems: 2, maxItems: maxModels, items: { type: 'string' } },
   }, required: ['prompt', 'models'] } },
 ];
 
@@ -253,7 +254,7 @@ export class Council {
       if (path === '/api/settings') {
         return json({
           used: this.first('SELECT used FROM quota WHERE day=?', UTCday())?.used || 0,
-          limit: dailyCalls, resets: UTCday() + ' UTC', maxModels: concurrentModels, maxRounds,
+          limit: dailyCalls, resets: UTCday() + ' UTC', maxModels, concurrentModels, maxRounds,
         });
       }
       if (path === '/api/models') {
@@ -302,9 +303,9 @@ export class Council {
     if (!prompt || prompt.length > 4000 || note.length > 1600 || (action === 'correct' && !note)) {
       return failure('Inserisci una domanda valida e, per la correzione, indica cosa cambiare.', 400);
     }
-    if (!Array.isArray(models) || models.length < 2 || models.length > concurrentModels ||
+    if (!Array.isArray(models) || models.length < 2 || models.length > maxModels ||
         new Set(models).size !== models.length || models.some(model => !freeModel(model))) {
-      return failure('Seleziona da 2 a 5 modelli gratuiti distinti del catalogo.', 400);
+      return failure('Seleziona almeno due modelli gratuiti distinti del catalogo.', 400);
     }
     const active = this.first("SELECT id, discussion FROM rounds WHERE status IN ('queued', 'running') LIMIT 1");
     if (active && (active.discussion !== id || action !== 'correct')) {
@@ -339,7 +340,7 @@ export class Council {
   }
 
   async alarm() {
-    await this.storage.setAlarm(Date.now() + 168000);
+    await this.storage.setAlarm(Date.now() + Math.ceil(maxModels / concurrentModels) * 45000 + 100000);
     const job = this.first("SELECT * FROM rounds WHERE status IN ('queued','running') LIMIT 1");
     if (!job) {
       await this.storage.deleteAlarm();
@@ -384,7 +385,7 @@ export class Council {
       const data = isDemo
         ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
         : {
-          model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : 1100, stream: false,
+          model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : route.params ? 2000 : 1100, stream: false,
           messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
           ...route.params,
         };
@@ -441,14 +442,17 @@ export class Council {
       'Cerca una prospettiva complementare e indica quando cambia la risposta.',
     ];
     const receive = async (model, index, backup = false) => {
-      const system = base + instructions[round.action] + ' ' + perspectives[index] +
-        ' Se la prospettiva non è adatta alla domanda, rispondi direttamente senza forzare divergenze.';
+      const system = base + instructions[round.action] + ' ' + perspectives[index % perspectives.length] +
+        ' Inizia con una risposta concreta e concisa. Se la prospettiva non è adatta, rispondi direttamente senza forzare divergenze.';
       const result = await this.completion(model, system, input, signal);
       if (!this.running(round.id)) return;
       replies[model] = backup ? { ...result, backup: true } : result;
       this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'", JSON.stringify(replies), round.id);
     };
-    await Promise.all(round.models.map((model, index) => receive(model, index)));
+    for (let start = 0; start < round.models.length && this.running(round.id); start += concurrentModels) {
+      const group = round.models.slice(start, start + concurrentModels);
+      await Promise.all(group.map((model, offset) => receive(model, start + offset)));
+    }
     if (!this.running(round.id)) return;
 
     const received = () => Object.keys(replies).filter(model => replies[model]?.text);
@@ -475,8 +479,9 @@ export class Council {
       this.sql.exec("UPDATE rounds SET status='failed',error=? WHERE id=? AND status='running'", 'Per la sintesi servono almeno due risposte. Controlla gli errori dei modelli e riprova.', round.id);
       return;
     }
+    const excerptLimit = Math.min(2100, Math.floor(10000 / answered.length));
     const inputForSummary = JSON.stringify({
-      domanda: prompt, intervento: round.note, risposte: answered.map(model => [model, replies[model].text.slice(0, 2100)]),
+      domanda: prompt, intervento: round.note, risposte: answered.map(model => [model, replies[model].text.slice(0, excerptLimit)]),
     });
     const summaryInstruction = base + 'Produci una sola risposta collettiva. Apri con la risposta diretta, poi indica accordi, disaccordi rilevanti e verifiche. Attribuisci divergenze ai modelli che le hanno espresse. Non contare gli errori o le risposte mancanti come consenso. Per domande semplici usa solo le sezioni utili.';
     // Use a separate model for synthesis to avoid a second request to a participating model by default.
