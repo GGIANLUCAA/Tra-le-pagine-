@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 24,
-  "updated_at": "2026-12-11T16:38:00+01:00",
+  "revision": 25,
+  "updated_at": "2026-12-11T16:40:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "305bb5fb897ff514b02d151808fe980839423dff",
@@ -41,16 +41,13 @@
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
       "open_gates": [
-        "exact master recovery",
-        "full QA",
-        "immersive cover",
-        "rights",
-        "Meta scan/reconciliation",
-        "final anti-duplicate",
-        "current exact approval"
+        "full visual/audio QA on exact Cinema V100 master identified in batch 34",
+        "current Meta scan",
+        "final rights gate",
+        "exact publication approval/slot"
       ],
-      "next_step": "Retrieve exact export through authorized private storage; compare SHA256 and length against historical preflight; do not rerender.",
-      "approval": "historical exact approval preserved; expired slot, new release approval needed",
+      "next_step": "GPT: provide private QA evidence (frames/opening/audio/edges) for exact V100 master and scan/gate status; no private media in public repo; no duplicate draft.",
+      "approval": "no current publication approval",
       "social_writes": {
         "planned": null,
         "used_this_import": 0
@@ -73,7 +70,8 @@
         ],
         "findings": "Expected export SHA exists in archive inventory; prior scan run contains only a summary artifact, not master MP4. Exact bytes, full QA and current Meta reconciliation not verified.",
         "next": "Retrieve exact export through authorized private storage; compare SHA256 and length against historical preflight; do not rerender."
-      }
+      },
+      "last_update": "Exact master object identified in batch 34; QA/scan/gates still open."
     },
     {
       "id": "wright-air-pump",
@@ -114,38 +112,38 @@
     {
       "id": "waterhouse-magic-circle",
       "owner": null,
-      "status": "HOLD",
+      "status": "scheduled_cover_applied",
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
       "open_gates": [
-        "Tate rights",
-        "exact Meta scan"
+        "Meta scan not declared passed",
+        "Reels grid visual check after 2026-12-11 19:37 Europe/Rome"
       ],
-      "next_step": "Recheck license and exact export; music selection reported.",
-      "approval": "not_newly_verified",
+      "next_step": "After release, verify grid cover and native state; do not claim scan passed.",
+      "approval": "owner accepted documented PD-Art risk for this exact export/slot only; not proof of worldwide rights or Tate approval; non-transferable",
       "social_writes": {
         "planned": null,
         "used_this_import": 0
-      }
+      },
+      "last_update": "Draft accepted with no immediate block; scheduled 19:37; Immersiva preferred cover applied via project workflow, readback visual MAE 0.0."
     },
     {
       "id": "tower-of-babel-a",
       "owner": null,
-      "status": "HOLD",
+      "status": "published_cover_verified",
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
       "open_gates": [
-        "territorial/commercial terms",
-        "opening/duration",
-        "exact scan",
-        "anti-duplicate"
+        "Meta scan not declared passed",
+        "same-age performance review in private channel"
       ],
-      "next_step": "Review existing export and terms.",
-      "approval": "not_newly_verified",
+      "next_step": "Monitor privately; no duplicate or cover replay.",
+      "approval": "owner approved exact head-cut export and documented PD-Art risk for this slot only; non-transferable",
       "social_writes": {
         "planned": null,
         "used_this_import": 0
-      }
+      },
+      "last_update": "Published 2026-12-11 14:35 Europe/Rome; Immersiva cover applied, readback MAE 0.0; owner confirmed cover present/beautiful in grid."
     },
     {
       "id": "princess-tarakanova",
@@ -239,22 +237,20 @@
     {
       "id": "facebook-dec11-plan",
       "owner": null,
-      "status": "prepared_incomplete",
+      "status": "executed_and_scheduled",
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
       "open_gates": [
-        "slot/theme",
-        "stories/editorials",
-        "Reel HOLD",
-        "exact approval"
+        "Kandinsky Story 2026-12-11 20:37 pending",
+        "Magic Circle grid check after 19:37"
       ],
-      "next_step": "Assemble visual plan with stories/editorials; Reel remains HOLD; exact approval required before any social write.",
-      "approval": "not_newly_verified",
+      "next_step": "Verify pending Story and scheduled items by native readback; do not duplicate.",
+      "approval": "exact owner-approved Piano B only; non-transferable",
       "social_writes": {
         "planned": null,
         "used_this_import": 0
       },
-      "last_update": "2026-12-10T20:32:00+01:00 caption labels reconciled locally; not scheduled."
+      "last_update": "2026-12-11 Piano B: 6 photo posts + 2 editorials scheduled; Kensett Story published 11:19 Europe/Rome; Kandinsky Story pending 20:37."
     },
     {
       "id": "facebook-monet-story",
@@ -293,17 +289,16 @@
     {
       "id": "instagram-launch",
       "owner": null,
-      "status": "proposed",
+      "status": "HOLD_not_started",
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
       "open_gates": [
-        "selection",
-        "write budget",
-        "native crop",
+        "owner rethinking first Instagram line",
+        "Bierstadt carousel correction",
         "exact approval"
       ],
-      "next_step": "Present A/B/C or Meraviglie; no posting.",
-      "approval": "not_newly_verified",
+      "next_step": "Do not publish Bierstadt as-is; corrected version replaces Vesuvius duplicate with Among the Sierra Nevada and removes repeated Matterhorn closing.",
+      "approval": "no Instagram publication approval",
       "social_writes": {
         "planned": null,
         "used_this_import": 0
@@ -312,22 +307,21 @@
         "at": "2026-12-10T20:58:00+01:00",
         "code": "handoff_released",
         "event_id": "claude-rev6-release-20261210-001"
-      }
+      },
+      "last_update": "Bierstadt carousel not published; duplicates found: Vesuvius already on Facebook and Matterhorn repeated inside carousel."
     },
     {
       "id": "meta-cover-api",
       "owner": null,
-      "status": "HOLD",
+      "status": "procedure_proven",
       "source": "muse_report_20261210_2026; salvo prova repo indicata",
       "verification": "reported_not_independently_rechecked",
       "open_gates": [
-        "PR integration",
-        "asset",
-        "native cover readback",
-        "exact authorization"
+        "exact approval per video",
+        "grid check after each release"
       ],
-      "next_step": "Review PR #435 against Immersiva; no production workflow change.",
-      "approval": "not_newly_verified",
+      "next_step": "Standard: schedule exact approved Reel, clean dry-run, one POST /{video_id}/thumbnails source+is_preferred=true via secret-backed workflow, GET readback visual/MAE match, grid check after publication. Never call prepared cover applied.",
+      "approval": "per-video exact approval only",
       "social_writes": {
         "planned": null,
         "used_this_import": 0
@@ -419,7 +413,7 @@
       }
     }
   ],
-  "next_step": "boecklin-cinema exact master read-only recovery",
+  "next_step": "GPT Boecklin private QA/scan evidence; Muse verifies Magic Circle grid after 19:37 and Kandinsky Story 20:37; no duplicates.",
   "prohibited": [
     "social publish or schedule",
     "spend",
@@ -436,11 +430,10 @@
     "canonical manifest serialization and per-gate evidence binding"
   ],
   "last_handoff": {
-    "event_id": "shared-memory-claude-handoff-20261210-001",
+    "event_id": "claude-gpt-alignment-20261211-001",
     "actor": "Muse",
-    "at": "2026-12-10T20:35:00+01:00",
-    "read_commit": "c6c2c42592ac14c01755b20d1db209f2477f4f4a",
-    "result": "read_and_updated",
+    "at": "2026-12-11T16:40:00+01:00",
+    "result": "public_safe_alignment_sent_to_gpt",
     "external_writes": 0,
     "paid_calls": 0
   },
@@ -577,5 +570,30 @@
     "calendar_items": 3,
     "real_activities_synced": 0,
     "external_verified_count": 0
+  },
+  "claude_alignment_20261211": {
+    "at": "2026-12-11T16:40:00+01:00",
+    "classification": "public_safe",
+    "facebook_writes_today_reported": 12,
+    "done": [
+      "Piano B scheduled: 6 photos + 2 editorials",
+      "Kensett Story published 11:19 Europe/Rome",
+      "Magic Circle scheduled 19:37 with Immersiva cover readback MAE 0.0",
+      "Tower of Babel head-cut published 14:35 with Immersiva cover readback MAE 0.0 and grid confirmed by owner",
+      "cover procedure proven as standard",
+      "Bierstadt duplicates identified and Sierra Nevada correction prepared",
+      "Shorts thumbnails prepared locally",
+      "anti-duplicate rules strengthened"
+    ],
+    "not_done": [
+      "Kandinsky Story 20:37 pending",
+      "Magic Circle grid check after release and Meta scan not declared passed",
+      "Boecklin QA/scan/rights/approval open",
+      "Bierstadt/Instagram not published",
+      "Shorts not uploaded; Meta-music exports not YouTube-ready",
+      "12-14 gallery-size plan not approved; diagnosis reopened from competitor screenshots",
+      "next-video reserve still in preparation"
+    ],
+    "approvals": "exact and non-transferable; PD-Art risk decisions documented privately do not prove worldwide rights"
   }
 }
