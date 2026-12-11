@@ -26,7 +26,7 @@ globalThis.fetch=async (url,opts)=>{
   if(data.model===mid&&endpoint.includes('openrouter.ai'))return Response.json({model:mid,usage:{cost:0},choices:[{message:{content:'Risposta di prova: 42'},finish_reason:'stop'}]});
   if(data.model===mid)return new Response('',{status:429,headers:{'Retry-After':'60'}});
   const system=data.messages[0].content;
-  await new Promise(resolve=>setTimeout(resolve,300));
+  await new Promise(resolve=>setTimeout(resolve,2300));
   return Response.json({choices:[{message:{content:system.includes('Produci una sola risposta collettiva')?'Sintesi di prova: 42':'Risposta di prova: 42'}}]});
 };
 const server=createServer(async(req,res)=>{
@@ -57,6 +57,10 @@ try{
   await page.locator('#enter').click();
   await visible('#prompt');
   await page.waitForFunction(()=>!document.querySelector('#start-button').disabled);
+  assert.equal(await page.locator('#home-orbit .orbit-agent').count(),6);
+  assert.equal(await page.locator('#home-orbit .extra-agent').count(),9);
+  await page.locator('#theme-toggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await page.locator('#theme-toggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await page.locator('#model-settings summary').click();
   assert.equal(await page.locator('#models input:checked').count(),15,'All available models selected on first login');
   await page.locator('#reload').click();
@@ -78,8 +82,11 @@ try{
   await tile.check();
   await page.locator('#model-settings summary').click();
   await checkWidth();
+  await page.screenshot({path:'aurora-mobile.png',fullPage:true});
   await page.locator('#prompt').fill('Quanto fa 17+25?\nCalcolo verificabile: 17+25');
   await page.locator('#start-button').click();
+  await page.locator('#live-orbit .agent-running').first().waitFor({timeout:10000});
+  assert.equal(await page.locator('#live-orbit.is-working').count(),1);
   await page.getByText('Sintesi di prova: 42',{exact:false}).first().waitFor({timeout:15000});
   assert.match(await page.locator('#rounds').innerText(),/Calcolo: 17\+25 = 42/);
   const providerCard=page.locator('details.model-response[data-key$="/kilo/nemotron-super"]').first();
@@ -125,6 +132,16 @@ try{
   await page.locator('#account-menu summary').click();
   await page.locator('#logout').click();
   await visible('#login');
+  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+  const desk=await desktop.newPage();
+  await desk.goto(url);await desk.locator('#login').waitFor();
+  await desk.locator('#key').fill(key);await desk.locator('#enter').click();
+  await desk.locator('#home-orbit .orbit-agent').first().waitFor();
+  assert.ok(await desk.locator('#desktop-rail').isVisible());
+  assert.equal(await desk.locator('#home-orbit .orbit-agent').count(),6);
+  assert.ok(await desk.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+  await desk.screenshot({path:'aurora-desktop.png',fullPage:true});
+  await desktop.close();
   const denied=await page.request.get(url+'/api/discussions');
   assert.equal(denied.status(),401);
   assert.deepEqual(errors,[]);
