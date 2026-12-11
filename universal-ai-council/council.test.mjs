@@ -756,7 +756,7 @@ test('OpenRouter opzionale: catalogo e selezione dipendono dalla chiave',async()
     const h=harness(enabled?{COUNCIL_OPENROUTER_KEY:'synthetic-fixture-key'}:{});
     const {models}=await(await h.request('/api/models')).json();
     assert.equal(models.some(m=>m.id==='openrouter/flint'),enabled);
-    const r=await h.request('/api/discussions',{prompt:'Test sintetico',models:['openrouter/flint','horde/apertus-8b']});
+    const r=await h.request('/api/discussions',{prompt:'Test sintetico',accessMode:'all',models:['openrouter/flint','horde/apertus-8b']});
     assert.equal(r.status,enabled?202:400);
   }
 });
@@ -835,7 +835,7 @@ test('Workers AI: hidden unless explicit free-plan enablement and binding are bo
     const enabled=Boolean(env.COUNCIL_WORKERS_AI_ENABLED&&env.COUNCIL_AI);
     const {models}=await(await h.request('/api/models')).json();
     assert.equal(models.some(m=>m.id==='cloudflare/glm-4.7-flash'),enabled);
-    const r=await h.request('/api/discussions',{prompt:'Test sintetico',models:['cloudflare/glm-4.7-flash','horde/apertus-8b']});
+    const r=await h.request('/api/discussions',{prompt:'Test sintetico',accessMode:'all',models:['cloudflare/glm-4.7-flash','horde/apertus-8b']});
     assert.equal(r.status,enabled?202:400);
   }
 });
@@ -1048,4 +1048,49 @@ test('Horde Qwen verified alias: one model, counted attempts, no fallback on pro
   h.restart();sent=[];
   assert.ok((await h.completion(model,'Test','Test',sig)).error);
   assert.equal(sent.length,0);
+});
+
+
+test('strict access: anonymous default persists through restart, recovery, synthesis and continuation',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key',COUNCIL_WORKERS_AI_ENABLED:'free-verified',COUNCIL_AI:{run(){throw Error('forbidden binding');}}});
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    calls.push(String(u));assert.ok(!String(u).includes('openrouter.ai'));
+    const m=JSON.parse(o.body).model;
+    if(m==='nvidia/nemotron-3.5-super-vl:free')return new Response('',{status:404});
+    return Response.json({choices:[{message:{content:'Synthetic answer'},finish_reason:'stop'}]});
+  });
+  const a=await(await h.request('/api/models?access=anonymous')).json();
+  assert.equal(a.models.length,12);assert.ok(!a.models.some(m=>m.id==='openrouter/flint'));
+  assert.deepEqual(a.models.find(m=>m.id==='kilo/nemotron-super').providers,['Kilo']);
+  assert.equal((await h.request('/api/discussions',{prompt:'Test',models:['openrouter/flint','horde/apertus-8b']})).status,400);
+  const started=await h.request('/api/discussions',{prompt:'Test',models:['ovh/deepseek-v4-flash','horde/apertus-8b','kilo/nemotron-super']});
+  assert.equal(started.status,202);const {id}=await started.json();h.restart();await h.alarm();
+  let d=await(await h.request('/api/discussions/'+id)).json();
+  assert.equal(d.rounds[0].accessMode,'anonymous');assert.equal(d.rounds[0].status,'complete');
+  assert.equal((await h.request('/api/discussions/'+id+'/action',{action:'continue',accessMode:'all'})).status,400);
+  assert.equal((await h.request('/api/discussions/'+id+'/action',{action:'continue'})).status,202);
+  h.restart();await h.alarm();d=await(await h.request('/api/discussions/'+id)).json();
+  assert.equal(d.rounds[1].accessMode,'anonymous');assert.equal(d.rounds[1].status,'complete');
+  assert.ok(calls.length>4);assert.equal(calls.filter(u=>u.includes('openrouter.ai')).length,0);
+});
+test('strict access: keyed mode uses only authorised routes including hybrid and synthesis',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  const calls=[];
+  const ids=['recursive/flint-v1.1:free','nvidia/nemotron-3-ultra-550b-a55b:free','nvidia/nemotron-3.5-super-vl:free','meta/muse-ember-1.1:free','nvidia/nemotron-3.5-lightning:free'];
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=String(u);calls.push(url);assert.ok(url.includes('openrouter.ai'));
+    if(url.endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(url.endsWith('/models'))return Response.json({data:ids.map(id=>({id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}))});
+    const model=JSON.parse(o.body).model;return Response.json({model,usage:{cost:0},choices:[{message:{content:'Synthetic answer'},finish_reason:'stop'}]});
+  });
+  const a=await(await h.request('/api/models?access=api_key')).json();
+  assert.equal(a.models.length,5);assert.deepEqual(a.models.find(m=>m.id==='kilo/nemotron-super').providers,['OpenRouter']);
+  assert.equal((await h.request('/api/discussions',{prompt:'Test',accessMode:'api_key',models:['openrouter/flint','horde/apertus-8b']})).status,400);
+  const started=await h.request('/api/discussions',{prompt:'Test',accessMode:'api_key',models:['openrouter/flint','kilo/nemotron-super']});
+  assert.equal(started.status,202);const {id}=await started.json();h.restart();await h.alarm();
+  const d=await(await h.request('/api/discussions/'+id)).json();
+  assert.equal(d.rounds[0].accessMode,'api_key');assert.equal(d.rounds[0].status,'complete');
+  assert.equal(d.rounds[0].replies['kilo/nemotron-super'].provider,'OpenRouter');
+  assert.ok(calls.length>=9);
 });
