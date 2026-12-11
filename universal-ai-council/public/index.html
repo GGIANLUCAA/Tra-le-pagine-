@@ -74,7 +74,7 @@
           </details>
           <button id="start-button" class="primary" disabled>Invia al Council <span class="launch-icon" aria-hidden="true"></span></button>
           <p id="setup-help" role="status" hidden></p>
-          <details id="model-settings">
+          <div id="availability-note" class="muted" hidden><p id="availability-detail"></p><button id="availability-universal" type="button" class="quiet">Vedi anche le AI con API gratuite</button></div><details id="model-settings">
             <summary><span id="model-count">Caricamento dei modelli gratuiti…</span></summary>
             <label for="access-mode">Tipo di accesso</label><select id="access-mode"><option value="anonymous" selected>Senza API personali (predefinito)</option><option value="api_key">API gratuite autorizzate</option><option value="all">Universale</option></select><p id="access-note" class="muted"></p><label for="model-search">Cerca modello o fornitore</label><input id="model-search" type="search" placeholder="DeepSeek, Qwen, Nemotron…"><div class="buttons model-tools">
               <button id="select-all" type="button" class="quiet">Tutte</button><button id="select-verified" type="button" class="quiet">Test positivo</button>
