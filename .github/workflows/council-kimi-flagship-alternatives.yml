@@ -1,0 +1,80 @@
+name: Council Kimi flagship alternatives
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-kimi-flagship-alternatives.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Public model catalog and dedicated credential presence checks
+        env:
+          LLMTR: ${{ secrets.COUNCIL_LLMTR_API_KEY }}
+          NUMES: ${{ secrets.COUNCIL_NUMES_API_KEY }}
+          INFRON: ${{ secrets.COUNCIL_INFRON_API_KEY }}
+          SCNET: ${{ secrets.COUNCIL_SCNET_API_KEY }}
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,json,os,concurrent.futures,re
+          urls=[("LLMTR","https://llmtr.com/v1/models"),("Numes","https://numes.ai/api/v1/models"),("Infron","https://llm.onerouter.pro/v1/models"),("Kimi public playground","https://k31.pro/")]
+          def check(item):
+            name,url=item;r={"provider":name}
+            try:
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"Accept":"application/json, text/html","User-Agent":"Council public catalog audit/1.0"}),timeout=12) as res:
+                r["http"]=res.status
+                if "json" in res.headers.get("Content-Type",""):
+                  obj=json.loads(res.read(8000000))
+                  rows=obj if isinstance(obj,list) else obj.get("data",[])
+                  r["count"]=len(rows)
+                  r["matches"]=[{k:x[k] for k in ["id","pricing","is_free"] if k in x} for x in rows if isinstance(x,dict) and re.search(r"kimi.*k3[.1-]*.*pro|qwen4.*max|glm.?5\.4|deepseek.*v4.*pro",str(x.get("id","")),re.I)][:20]
+            except urllib.error.HTTPError as e:r["http"]=e.code
+            except Exception as e:r["error"]=type(e).__name__
+            return r
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as p:
+            for r in p.map(check,urls):print("KIMI_CHECK "+json.dumps(r),flush=True)
+          print("KIMI_CHECK "+json.dumps({"dedicatedKeys":{x:bool(os.environ.get(x)) for x in ["LLMTR","NUMES","INFRON","SCNET"]}}))
+          PY
+      - run: python -m pip install playwright==1.56.0
+      - name: Inspect independent public Kimi playground and send only one explicit free guest turn
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re,json
+          result={"site":"k31.pro","submitted":False}
+          block=re.compile(r"captcha|verify you are human|access denied|rate limit exceeded|too many requests|insufficient credits|payment required",re.I)
+          q="Calculate 83 times 47 minus 129. Reply with the integer alone."
+          expect=re.compile(r"(?<![0-9])3[,. ]?772(?![0-9])")
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              res=page.goto("https://k31.pro/",wait_until="domcontentloaded",timeout=18000)
+              page.wait_for_timeout(2000)
+              result["http"]=res.status if res else None
+              body=page.locator("body").inner_text(timeout=5000)
+              result["modelLabel"]=bool(re.search(r"kimi.{0,12}k?3\.1.{0,8}pro",body,re.I))
+              result["freeClaim"]=bool(re.search(r"free|no sign.up|no login",body,re.I))
+              fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+              result["inputCount"]=fields.count()
+              if result["http"]!=200 or block.search(body):result["status"]="hold_access"
+              elif not result["modelLabel"] or not result["freeClaim"] or fields.count()!=1 or expect.search(body):result["status"]="hold_input_or_offer"
+              else:
+                fields.first.fill(q,timeout=5000)
+                send=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask)$",re.I))
+                if send.count()==1 and send.first.is_enabled():send.first.click(timeout=5000)
+                else:fields.first.press("Enter",timeout=5000)
+                result["submitted"]=True
+                for i in range(20):
+                  page.wait_for_timeout(2000)
+                  current=page.locator("body").inner_text(timeout=5000)
+                  if block.search(current) or re.search(r"sign in to continue|enter your api key",current,re.I):result["status"]="hold_limit_or_auth";break
+                  if expect.search(current):result["status"]="candidate_answer";result["answer"]="3772";break
+                else:result["status"]="no_verified_answer"
+                result["identity"]="UI declaration only"
+              b.close()
+          except Exception as e:result["status"]="hold_browser_error";result["error"]=type(e).__name__
+          print("KIMI_CHECK "+json.dumps(result),flush=True)
+          PY
