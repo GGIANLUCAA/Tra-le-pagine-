@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources, explicitPMID, fetchPubMedMetadata } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
@@ -631,3 +631,74 @@ if(process.env.COUNCIL_EPMC_LIVE==='1'){
     assert.equal(b.retractionSignal,'retracted_publication_listed');
   });
 }
+
+
+test('PubMed: PMID esplicito, solo endpoint ufficiale, ritrattazione indicizzata',async t=>{
+  const id='9500320';
+  assert.equal(explicitPMID('Fonte PMID verificabile: '+id).pmid,id);
+  assert.equal(explicitPMID('Fonte PMID verificabile: https://localhost/').status,'not_verified');
+  assert.equal(explicitPMID('Fonte PMID verificabile: 1\nFonte PMID verificabile: 2').status,'not_verified');
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=new URL(u);
+    assert.equal(url.origin,'https://eutils.ncbi.nlm.nih.gov');
+    assert.equal(url.searchParams.get('id'),id);
+    assert.equal(o.redirect,'error');
+    return Response.json({result:{[id]:{uid:id,title:'Titolo di prova',pubdate:'1998 Feb 28',pubtype:['Journal Article','Retracted Publication'],articleids:[{idtype:'doi',value:'10.1234/example'}]}}});
+  });
+  const result=await fetchPubMedMetadata(id,new AbortController().signal);
+  assert.equal(result.status,'metadata_found');
+  assert.equal(result.retractionSignal,'retracted_publication_listed');
+  assert.equal(result.year,1998);
+  assert.equal(result.doi,'10.1234/example');
+});
+test('PubMed: nessuna falsa conferma per PMID diverso o record mancante',async t=>{
+  let payload={result:{'9500320':{uid:'1',title:'Titolo'}}};
+  t.mock.method(globalThis,'fetch',async()=>Response.json(payload));
+  const run=()=>fetchPubMedMetadata('9500320',new AbortController().signal);
+  assert.equal((await run()).status,'not_verified');
+  payload={result:{}};
+  assert.equal((await run()).status,'not_verified');
+  payload={result:{'9500320':{uid:'9500320',title:'Titolo',pubtype:[]}}};
+  assert.equal((await run()).retractionSignal,'no_explicit_flag_in_returned_types');
+});
+test('PubMed: prova persistente e cache senza ulteriori chiamate AI',async t=>{
+  const h=harness(),calls=[];
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    if(String(u).startsWith('https://eutils.ncbi.nlm.nih.gov/')){
+      calls.push({type:'pubmed'});
+      return Response.json({result:{'9500320':{uid:'9500320',title:'Titolo',pubtype:['Retracted Publication']}}});
+    }
+    const p=JSON.parse(o.body);
+    calls.push({type:'ai',system:p.messages[0].content,input:JSON.parse(p.messages.at(-1).content)});
+    return Response.json({choices:[{message:{content:'Sintesi simulata'}}]});
+  });
+  const s=await h.request('/api/discussions',{prompt:'Fonte PMID verificabile: 9500320',models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(s.status,202);
+  const {id}=await s.json(),path='/api/discussions/'+id;
+  await h.alarm();h.restart();
+  let r=(await (await h.request(path)).json()).rounds[0];
+  assert.equal(r.evidence.pubmed.retractionSignal,'retracted_publication_listed');
+  assert.equal(calls.filter(c=>c.type==='ai').length,3);
+  assert.equal(calls.find(c=>c.system?.includes('Produci una sola risposta collettiva')).input.metadati_pubmed.pmid,'9500320');
+  assert.equal((await h.request(path+'/action',{action:'continue'})).status,202);
+  await h.alarm();
+  r=(await (await h.request(path)).json()).rounds[1];
+  assert.equal(r.evidence.pubmed.cached,true);
+  assert.equal(calls.filter(c=>c.type==='pubmed').length,1);
+});
+test('PubMed 429: sospensione persistente e controllo aritmetico conservato',async t=>{
+  const h=harness();let sources=0;
+  t.mock.method(globalThis,'fetch',async u=>{
+    if(String(u).startsWith('https://eutils.ncbi.nlm.nih.gov/')){sources++;return new Response('',{status:429});}
+    return new Response('',{status:403});
+  });
+  for(const id of ['9500320','13054692']){
+    const s=await h.request('/api/discussions',{prompt:'Fonte PMID verificabile: '+id+'\nCalcolo verificabile: 2+3',models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+    const result=await s.json();
+    await h.alarm();h.restart();
+    const r=(await (await h.request('/api/discussions/'+result.id)).json()).rounds[0];
+    assert.equal(r.evidence.arithmetic.result,'5');
+    assert.equal(r.evidence.pubmed.status,'not_verified');
+  }
+  assert.equal(sources,1);
+});
