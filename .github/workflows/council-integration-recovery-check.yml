@@ -1,0 +1,27 @@
+name: Council alternative route acceptance
+on:
+  push:
+    branches: ['council/integration-staging-20261211']
+    paths: ['.github/workflows/council-integration-recovery-check.yml']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check integration-live-check.mjs
+      - name: At most four strictly free synthetic requests
+        env:
+          COUNCIL_TEST_KEY: ${{ secrets.COUNCIL_OPENROUTER_KEY || secrets.OPENRUTER3 }}
+          COUNCIL_RECOVERY_TEST: '1'
+        run: node integration-live-check.mjs

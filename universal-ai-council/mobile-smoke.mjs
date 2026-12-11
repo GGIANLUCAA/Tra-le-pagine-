@@ -13,12 +13,19 @@ const storage={
   setAlarm(at){clearTimeout(timer);if(at-Date.now()<5000)timer=setTimeout(()=>council.alarm().catch(console.error),150);},
   deleteAlarm(){clearTimeout(timer);}
 };
-council=new Council({storage});
+council=new Council({storage},{COUNCIL_OPENROUTER_KEY:'local-synthetic-openrouter-fixture'});
 const key='local-browser-fixture-not-a-production-secret';
 const env={COUNCIL_KEY:key,COUNCIL_AGENT_KEY:'local-test-agent-fixture-key',COUNCIL:{getByName:()=>({fetch:(url,opts)=>council.fetch(new Request(url,opts))})}};
 // No real provider requests. Every upstream completion is a labeled fixture.
 globalThis.fetch=async (url,opts)=>{
+  const endpoint=String(url);
+  const mid='nvidia/nemotron-3.5-super-vl:free';
+  const ultra='nvidia/nemotron-3-ultra-550b-a55b:free';
+  if(endpoint.endsWith('openrouter.ai/api/v1/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+  if(endpoint.endsWith('openrouter.ai/api/v1/models'))return Response.json({data:[mid,ultra].map(id=>({id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}))});
   const data=JSON.parse(opts.body);
+  if([mid,ultra].includes(data.model)&&endpoint.includes('openrouter.ai'))return Response.json({model:data.model,usage:{cost:0},choices:[{message:{content:'Risposta di prova: 42'},finish_reason:'stop'}]});
+  if(data.model===mid)return new Response('',{status:429,headers:{'Retry-After':'60'}});
   const system=data.messages[0].content;
   await new Promise(resolve=>setTimeout(resolve,300));
   return Response.json({choices:[{message:{content:system.includes('Produci una sola risposta collettiva')?'Sintesi di prova: 42':'Risposta di prova: 42'}}]});
@@ -51,11 +58,28 @@ try{
   await page.locator('#enter').click();
   await visible('#prompt');
   await page.waitForFunction(()=>!document.querySelector('#start-button').disabled);
+  await page.locator('#model-settings > summary').click();
+  const tile=page.locator('#models input[value="kilo/nemotron-super"]');
+  assert.equal(await tile.count(),1);
+  assert.match(await tile.locator('..').innerText(),/Kilo → OpenRouter/);
+  assert.equal(await page.locator('#models input[value="kilo/nemotron-lightning"]').count(),1);
+  assert.match(await page.locator('#models label').first().innerText(),/Nemotron 3 Ultra/);
+  await page.getByText('Quote e registro degli errori',{exact:true}).click();
+  assert.match(await page.locator('#provider-quotas').innerText(),/OpenRouter: 45 \/ 45/);
+  await page.locator('#select-all').click();
+  assert.equal(await page.locator('#models input:checked').count(),15);
+  await page.locator('#select-defaults').click();
+  await tile.check();
+  await page.locator('#model-settings > summary').click();
   await checkWidth();
   await page.locator('#prompt').fill('Quanto fa 17+25?\nCalcolo verificabile: 17+25');
   await page.locator('#start-button').click();
   await page.getByText('Sintesi di prova: 42',{exact:false}).first().waitFor({timeout:15000});
   assert.match(await page.locator('#rounds').innerText(),/Calcolo: 17\+25 = 42/);
+  const providerCard=page.locator('details.model-response[data-key$="/kilo/nemotron-super"]').first();
+  assert.match(await providerCard.locator('summary').innerText(),/Fornitore: OpenRouter · riserva automatica/);
+  await providerCard.locator('summary').click();
+  await page.getByText('Fornitore: OpenRouter · riserva automatica',{exact:true}).first().waitFor({state:'visible',timeout:5000});
   await checkWidth();
   await page.locator('#continue').click();
   await page.waitForFunction(()=>document.querySelectorAll('.round').length===2&&document.querySelector('#progress').textContent.includes('Completato'));
@@ -71,6 +95,10 @@ try{
   await page.waitForFunction(()=>document.querySelectorAll('.round').length===2);
   await page.reload();
   await visible('#prompt');
+  await page.locator('#model-settings > summary').click();
+  await page.getByText('Quote e registro degli errori',{exact:true}).click();
+  assert.match(await page.locator('#health-events').innerText(),/http_429/);
+  assert.match(await page.locator('#health-summary').innerText(),/hanno risposto almeno una volta/);
   await page.locator('#resume').click();
   await page.waitForFunction(()=>document.querySelectorAll('.round').length===2);
   await page.locator('#account-menu summary').click();

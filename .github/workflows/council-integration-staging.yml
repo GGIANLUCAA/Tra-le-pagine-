@@ -1,0 +1,22 @@
+name: Council integration staging
+on:
+  push:
+    branches: ['council/integration-staging-20261211']
+    paths: ['universal-ai-council/**', '.github/workflows/council-integration-staging.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs && node --check public/app.mjs && node --check deploy.mjs && node --test council.test.mjs
