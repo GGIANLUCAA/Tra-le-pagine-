@@ -1,0 +1,37 @@
+name: Council verified release package
+on:
+  push:
+    branches: ['council/release-quota-20261211']
+    paths: ['.github/workflows/council-release-package.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5695d049cbef0dca58446334f06c663653570a13
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs && node --check public/app.mjs && node --test council.test.mjs
+      - name: Package exact verified module and checksum
+        run: |
+          mkdir -p release
+          cp dist/worker.mjs release/
+          printf '%s\n' 'Source commit: 5695d049cbef0dca58446334f06c663653570a13' 'Existing Worker: universal-ai-council' 'Existing Durable Object binding: COUNCIL, class Council, migration v1' 'Preserve all existing secrets and storage. No new resource or migration. Do not deploy to paid account.' > release/README.txt
+          cd release
+          sha256sum worker.mjs > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: council-verified-worker-20261211
+          path: universal-ai-council/release/
+          retention-days: 7
+          if-no-files-found: error
