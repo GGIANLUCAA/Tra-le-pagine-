@@ -1,0 +1,202 @@
+{
+  "schema": "artvision-bruegel-archive-comparison-v1",
+  "date": "2026-12-12",
+  "run": 48899422988,
+  "job": 150386301577,
+  "meta_writes": 0,
+  "new_ai_calls": 0,
+  "new_media": 0,
+  "rows": [
+    {
+      "encoded_audio_hash": "SHA256=ca677ae98b9626c57a13f039be54f60695f99fe428c5fc5ead27cbe4cc375fec",
+      "encoded_video_hash": "SHA256=746f96ab6ae1691af9d1d0e45ca440ddb88373135c0c379ce510a124e8c1ab10",
+      "full_listening": false,
+      "key": "BRUEGEL_1559_CRITICO_QWEN_V3.mp4",
+      "master_sha256": "6204280b851fa67c538efea2aee4f7e2e90f069c3f41b6739abb877c2537c687",
+      "provider_verified": false,
+      "release_eligible": false,
+      "technical": {
+        "audio_codec": "aac",
+        "audio_present": true,
+        "channels": 2,
+        "duration": 84.88,
+        "full_decode": true,
+        "height": 1920,
+        "longest_quiet_seconds": 1.404,
+        "lra": 4.1,
+        "lufs": -27.32,
+        "opening_quiet_seconds": 0.669,
+        "peak": -9.25,
+        "quiet_intervals": [
+          [
+            0,
+            0.669
+          ],
+          [
+            6.653,
+            7.303
+          ],
+          [
+            9.567,
+            10.413
+          ],
+          [
+            12.364,
+            12.983
+          ],
+          [
+            15.017,
+            16.297
+          ],
+          [
+            28.027,
+            29.432
+          ],
+          [
+            39.197,
+            40.407
+          ],
+          [
+            43.77,
+            44.36
+          ],
+          [
+            53.003,
+            54.279
+          ],
+          [
+            60.488,
+            60.994
+          ],
+          [
+            64.256,
+            64.78
+          ],
+          [
+            67.741,
+            69.008
+          ],
+          [
+            78.394,
+            78.917
+          ],
+          [
+            84.303,
+            84.869
+          ]
+        ],
+        "video_codec": "h264",
+        "width": 1080
+      }
+    },
+    {
+      "encoded_audio_hash": "SHA256=6a6c76cd74a93947fb97211a55c3a462a1f83e725fc3b40264b14835085b0313",
+      "encoded_video_hash": "SHA256=8d7509e6fb4ceb0b796ea4b9b59a671e0390c289092be6d01134b962d6d264c5",
+      "full_listening": false,
+      "key": "BRUEGEL_GOOGLE_ITALIANO_CRITICO_V4.mp4",
+      "master_sha256": "05f18645dbad7ae20fc2a0fde41098f1faf8b310dbaf3e2991824786b79b27cd",
+      "provider_verified": false,
+      "release_eligible": false,
+      "technical": {
+        "audio_codec": "aac",
+        "audio_present": true,
+        "channels": 2,
+        "duration": 82.4,
+        "full_decode": true,
+        "height": 1920,
+        "longest_quiet_seconds": 1.049,
+        "lra": 3.4,
+        "lufs": -23.51,
+        "opening_quiet_seconds": 0,
+        "peak": -7.29,
+        "quiet_intervals": [
+          [
+            10.957,
+            12.006
+          ],
+          [
+            26.102,
+            26.984
+          ],
+          [
+            37.419,
+            38.3
+          ],
+          [
+            51.05,
+            52.042
+          ],
+          [
+            66.548,
+            67.416
+          ],
+          [
+            79.185,
+            79.693
+          ]
+        ],
+        "video_codec": "h264",
+        "width": 1080
+      }
+    },
+    {
+      "encoded_audio_hash": "SHA256=c22fd73c8294762af596d5b2d8830fd73c84ff34bc50a749c3bb53a7c9b06cf3",
+      "encoded_video_hash": "SHA256=8d7509e6fb4ceb0b796ea4b9b59a671e0390c289092be6d01134b962d6d264c5",
+      "full_listening": false,
+      "key": "BRUEGEL_GOOGLE_ITALIANO_CRITICO_V4__11442053.mp4",
+      "master_sha256": "68cb3e9f050b6e7564a9f53841b0239873d5546a7302667c5812b3be06eb4279",
+      "provider_verified": false,
+      "release_eligible": false,
+      "technical": {
+        "audio_codec": "aac",
+        "audio_present": true,
+        "channels": 2,
+        "duration": 82.4,
+        "full_decode": true,
+        "height": 1920,
+        "longest_quiet_seconds": 1.049,
+        "lra": 3.5,
+        "lufs": -23.51,
+        "opening_quiet_seconds": 0,
+        "peak": -7.29,
+        "quiet_intervals": [
+          [
+            10.957,
+            12.006
+          ],
+          [
+            26.102,
+            26.984
+          ],
+          [
+            37.419,
+            38.3
+          ],
+          [
+            51.049,
+            52.042
+          ],
+          [
+            66.548,
+            67.416
+          ],
+          [
+            79.185,
+            79.693
+          ]
+        ],
+        "video_codec": "h264",
+        "width": 1080
+      }
+    }
+  ],
+  "findings": {
+    "video_stream_v4_identical": true,
+    "audio_stream_v4_identical": false,
+    "preferred_next_review": "BRUEGEL_GOOGLE_ITALIANO_CRITICO_V4.mp4",
+    "reason": "Immediate audio onset, fewer measured quiet intervals, higher loudness. No evidence that either V4 has better perceptual sound than the other. Provider not verified.",
+    "decision": "Preserve all originals; prioritize one V4 for actual listening, compare V4 audio before any replacement or normalization.",
+    "full_artistic_score": null,
+    "release_eligible": false
+  }
+}
