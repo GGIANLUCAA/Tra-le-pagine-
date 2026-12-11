@@ -671,8 +671,11 @@ export class Council {
       const lastSuccess=Math.max(0,...stats.map(x=>x.last_ok||0))||null;
       const lastError=Math.max(0,...stats.map(x=>x.last_error||0))||null;
       const retryAt=this.retryAt(item.id);
-      const quotaExhausted=q.workspace.remaining<3||providers.every(p=>q[p]?.kind==='local'&&q[p].remaining===0);
-      return {...item,providers,retryAt,selectable:!retryAt&&!quotaExhausted,health:{successes,errors,blocked,lastSuccess,lastError,everAnswered:successes>0,successRate:successes+errors?Math.round(successes/(successes+errors)*100):null}};
+      const primary=this.providerFor(item.id);
+      const hasCapacity=p=>q[p]?.kind!=='local'||q[p].remaining>0;
+      const availableRoute=(!this.primaryRetryAt(item.id)&&hasCapacity(primary))||(Boolean(this.openrouterToken)&&verifiedAlternates.has(item.id)&&!this.openrouterRetryAt()&&hasCapacity('OpenRouter'));
+      const priorProbe=[flintId,ultraId].includes(item.id)?48839197990:[lightningId,'kilo/nemotron-super','kilo/muse-ember'].includes(item.id)?48839441692:null;
+      return {...item,providers,retryAt,selectable:q.workspace.remaining>=3&&availableRoute,health:{successes,errors,blocked,lastSuccess,lastError,everAnswered:successes>0,priorProbe,successRate:successes+errors?Math.round(successes/(successes+errors)*100):null}};
     });
   }
 
