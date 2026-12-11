@@ -217,6 +217,20 @@ function evidenceLines(evidence) {
   }
   const comparison=evidence.sourceComparison;
   if(comparison)lines.push('Confronto Crossref / Europe PMC: titolo '+(comparison.titleAgreement?'concordante':'differente')+'; anno '+(comparison.yearAgreement===null?'non confrontabile':comparison.yearAgreement?'concordante':'differente')+'. '+comparison.limitation);
+
+  const pubmed=evidence.pubmed;
+  if(pubmed){
+    if(pubmed.status==='metadata_found'){
+      lines.push('PubMed — '+pubmed.title+'; PMID: '+pubmed.pmid+'; '+(pubmed.year||'anno non disponibile')+(pubmed.doi?'; DOI: '+pubmed.doi:''));
+      const flags={retracted_publication_listed:'Pubblicazione indicizzata come ritrattata',retraction_notice_listed:'Avviso di ritrattazione indicizzato',no_explicit_flag_in_returned_types:'Nessuna segnalazione esplicita nei tipi restituiti (non è una garanzia)'};
+      lines.push(flags[pubmed.retractionSignal]||'Segnalazioni non determinate');
+      lines.push('PubMed: '+pubmed.endpoint+' · consultato il '+pubmed.observedAt+(pubmed.cached?' (cache)':''));
+      lines.push(pubmed.limitation);
+    }else if(pubmed.status==='pending')lines.push('Consultazione PubMed in attesa.');
+    else lines.push('PubMed — '+pubmed.reason);
+  }
+  const pubmedComparison=evidence.pubmedComparison;
+  if(pubmedComparison)lines.push('Confronto Crossref / PubMed: titolo '+(pubmedComparison.titleAgreement?'concordante':'differente')+'; anno '+(pubmedComparison.yearAgreement===null?'non confrontabile':pubmedComparison.yearAgreement?'concordante':'differente')+'. '+pubmedComparison.limitation);
   if(lines.length)lines.push('Controlli limitati ai dati, formule o metadati espliciti, non certificazione della risposta AI.');
   return lines;
 }
