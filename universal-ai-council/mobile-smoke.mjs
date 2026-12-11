@@ -72,7 +72,8 @@ try{
   await page.locator('#start-button').click();
   await page.getByText('Sintesi di prova: 42',{exact:false}).first().waitFor({timeout:15000});
   assert.match(await page.locator('#rounds').innerText(),/Calcolo: 17\+25 = 42/);
-  assert.match(await page.locator('#rounds').innerText(),/Fornitore: OpenRouter · riserva automatica/);
+  await page.locator('details.model-response[data-key$="/kilo/nemotron-super"] summary').first().click();
+  await page.getByText('Fornitore: OpenRouter · riserva automatica',{exact:true}).first().waitFor({state:'visible',timeout:5000});
   await checkWidth();
   await page.locator('#continue').click();
   await page.waitForFunction(()=>document.querySelectorAll('.round').length===2&&document.querySelector('#progress').textContent.includes('Completato'));
