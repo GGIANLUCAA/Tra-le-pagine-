@@ -83,7 +83,7 @@ try{
   await page.getByText('Sintesi di prova: 42',{exact:false}).first().waitFor({timeout:15000});
   assert.match(await page.locator('#rounds').innerText(),/Calcolo: 17\+25 = 42/);
   const providerCard=page.locator('details.model-response[data-key$="/kilo/nemotron-super"]').first();
-  assert.match(await providerCard.locator('summary').innerText(),/Fornitore: OpenRouter · riserva automatica/);
+  assert.match(await providerCard.locator('summary').innerText(),/Recuperata/);
   await providerCard.locator('summary').click();
   await page.getByText('Fornitore: OpenRouter · riserva automatica',{exact:true}).first().waitFor({state:'visible',timeout:5000});
   await checkWidth();
@@ -94,6 +94,7 @@ try{
   await page.locator('#export').click();
   const download=await pending;
   assert.match(await readFile(await download.path(),'utf8'),/17\+25 = 42/);
+  await page.locator('#account-menu summary').click();
   await page.locator('#control-tab').click();
   await visible('#control-center');
   await page.locator('#control-models article').first().waitFor();
@@ -105,6 +106,8 @@ try{
   await page.locator('#control-search').fill('');
   await page.locator('#control-filter').selectOption('worked');
   assert.match(await page.locator('#control-models').innerText(),/Almeno un successo documentato/);
+  assert.equal(await page.locator('#control-events').isVisible(),false);
+  await page.locator('#diagnostic-logs summary').click();
   assert.match(await page.locator('#control-events').innerText(),/HTTP 429/);
   const logPending=page.waitForEvent('download');await page.locator('#control-export').click();
   const log=await logPending;
