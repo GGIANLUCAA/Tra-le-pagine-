@@ -321,6 +321,8 @@ const openrouterModels=new Set([flintModel,ultraModel,...openrouterRecoveryModel
 const lightningId='kilo/nemotron-lightning';
 const verifiedAlternates=new Map([['kilo/nemotron-super','nvidia/nemotron-3.5-super-vl:free'],['kilo/muse-ember','meta/muse-ember-1.1:free']]);
 const directOpenrouterIds=new Set([flintId,ultraId,lightningId]);
+const hordeQwenId='horde/qwen4-35b';
+const hordeQwenAlias='koboldcpp/Qwen4-35B-A3B';
 const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
 export async function openrouterFreeCompletion(token,system,prompt,signal,onReserve,model=flintModel){
   const fail=(reason,httpStatus,skipped=false)=>({error:reason,...(httpStatus?{httpStatus}:{}),...(skipped?{skipped:true}:{})});
@@ -423,7 +425,7 @@ const maxModels = anonymousModels.length;
  const verifiedRuns = new Map([
  ['openrouter/nemotron-ultra',48839197990],['openrouter/flint',48839197990],
  ['kilo/nemotron-super',48839441692],['kilo/muse-ember',48839441692],
- ['kilo/nemotron-lightning',48839441692],['ovh/mistral-small',48764135960],['horde/apertus-8b',48764135960]
+ ['kilo/nemotron-lightning',48839441692],['ovh/mistral-small',48764135960],['horde/apertus-8b',48764135960],['horde/qwen4-35b',48847495499]
  ]);
  const providerName = endpoint => ({[ovh]:'OVHcloud',[horde]:'AI Horde',[kilo]:'Kilo',[openrouter]:'OpenRouter',[cfAiEndpoint]:'Workers AI',[pollinations]:'Pollinations',[huggingFace]:'Hugging Face'})[endpoint]||'Sconosciuto';
  const rankOf = id => modelPriority.includes(id)?modelPriority.indexOf(id)+1:modelPriority.length+1;
@@ -826,15 +828,21 @@ export class Council {
   async completion(model, system, prompt, signal, reserveForSummary = 0, recovering = false) {
     const alternate=this.openrouterToken&&verifiedAlternates.has(model);
     const first=await this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering);
+    // Same provider and same logical model; never switch on quota, timeout or auth failure.
+    if(model===hordeQwenId&&first.httpStatus===404&&!first.retryAt&&!signal.aborted&&!this.primaryRetryAt(model)){
+      const second=await this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering,false,true);
+      if(second.text)return {...second,routeFallback:true,previousProvider:'AI Horde'};
+      return {...first,error:first.error+' · Rotta alternativa AI Horde: '+second.error,alternateAttempted:true,retryAt:this.retryAt(model)};
+    }
     if(!alternate||first.text||signal.aborted||!['capacity','connection','empty','length'].includes(first.recovery)||this.openrouterRetryAt())return first;
     const second=await this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering,true);
     if(second.text)return {...second,routeFallback:true,previousProvider:'Kilo'};
     return {...first,error:first.error+' · Riserva OpenRouter: '+second.error,alternateAttempted:true,retryAt:this.retryAt(model)};
   }
 
-  async completionRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
+  async completionRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false, hordeAlias = false) {
     const started=Date.now();
-    const result=await this.completionRouteRaw(model,system,prompt,signal,reserveForSummary,recovering,alternate);
+    const result=await this.completionRouteRaw(model,system,prompt,signal,reserveForSummary,recovering,alternate,hordeAlias);
     try {
       const provider=providerName(alternate||directOpenrouterIds.has(model)?openrouter:modelsById.get(model)?.endpoint);
       const category=errorCategory(result), outcome=result.text?'ok':signal.aborted||category==='Interrotto'?'interrupted':result.skipped?'blocked':'error';
@@ -897,7 +905,8 @@ export class Council {
     return {models:all,quotas,remoteOpenRouter:this.remoteOpenRouter??null,events:this.sql.exec('SELECT * FROM model_events ORDER BY id DESC LIMIT 100').toArray(),scope:'Ultimi 100 eventi su 500 conservati; conteggi da questa versione, storico precedente: ultimi 200 turni; priorità editoriale, non benchmark globale; i nuovi rifiuti prima dell’invio sono separati dagli errori; i conteggi precedenti possono includerli.',reset:'00:00 UTC'};
   }
 
-  async completionRouteRaw(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false) {
+  async completionRouteRaw(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false, hordeAlias = false) {
+    if(hordeAlias&&(model!==hordeQwenId||alternate))return {error:'Rotta alternativa non autorizzata.',skipped:true};
     if (signal.aborted) return { error: 'Interrotto.', skipped:true };
     const retryAt = alternate?this.openrouterRetryAt():this.primaryRetryAt(model);
     if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity',skipped:true };
@@ -947,12 +956,12 @@ export class Council {
       const route = modelsById.get(model);
       const community = route.endpoint === horde;
       const isDemo = route.endpoint === huggingFace;
-      const timeout = route.endpoint === ovh ? 26000 : 42000;
+      const timeout = route.endpoint === ovh ? 26000 : model===hordeQwenId ? 65000 : 42000;
       const options = { redirect: 'manual', signal: AbortSignal.any([signal, AbortSignal.timeout(timeout + (recovering ? 8000 : 0))]) };
       const data = isDemo
         ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
         : {
-          model: route.model, max_tokens: community ? (recovering ? 700 : 500) : route.endpoint === pollinations ? 550 : route.params ? (recovering ? 3000 : 2200) : (recovering ? 1800 : 1200), stream: false,
+          model: hordeAlias ? hordeQwenAlias : route.model, max_tokens: community ? (recovering ? 700 : 500) : route.endpoint === pollinations ? 550 : route.params ? (recovering ? 3000 : 2200) : (recovering ? 1800 : 1200), stream: false,
           messages: route.userOnly ? [{ role: 'user', content: system + '\n\n' + prompt }] : [{ role: 'system', content: system }, { role: 'user', content: prompt }],
           ...route.params,
         };
@@ -975,9 +984,10 @@ export class Council {
       const payload = await response.json();
       const choice = payload.choices?.[0];
       const answer = choice?.message?.content;
-      const reportedModel = route.endpoint === pollinations && typeof payload.model === 'string' ? payload.model.slice(0, 100) : null;
+      if(hordeAlias&&payload.model!==hordeQwenAlias)return {error:'Identità della rotta Qwen alternativa non verificata.'};
+      const reportedModel = (route.endpoint === pollinations||hordeAlias) && typeof payload.model === 'string' ? payload.model.slice(0, 100) : null;
       return typeof answer === 'string' && answer.trim() && choice?.finish_reason !== 'length'
-        ? { text: answer.trim().slice(0, 8000), ...(route.endpoint===kilo?{provider:'Kilo'}:{}), ...(reportedModel ? { reportedModel } : {}) }
+        ? { text: answer.trim().slice(0, 8000), ...(route.endpoint===kilo?{provider:'Kilo'}:hordeAlias?{provider:'AI Horde'}:{}), ...(reportedModel ? { reportedModel } : {}) }
         : choice?.finish_reason === 'length'
           ? { error: 'Risposta non disponibile entro il limite di lunghezza.', recovery: 'length' }
           : { error: 'Nessuna risposta testuale ricevuta.', recovery: 'empty' };
