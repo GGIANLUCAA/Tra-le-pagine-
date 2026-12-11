@@ -1408,6 +1408,37 @@
       "discovery_priority": "LOW",
       "discovery_notes": "Official image-sharing form required; discovery references only unless explicit access/copy authorization is verified; contemporary works.",
       "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Royal Museum of Fine Arts Antwerp (KMSKA)",
+      "documentation": "https://datahub.kmska.be/",
+      "rights_documentation": "https://kmska.be/en/disclaimer",
+      "evidence": "REST and OAI-PMH documented; official painting record https://kmska.be/en/masterpiece/portrait-of-a-woman-2 exposes IIIF manifest https://iiif.kmska.be/iiif/3/236/manifest.json. Manifest and API unavailable through web fetch; no bytes verified.",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Flemish Art Collection DataHub",
+      "documentation": "https://datahub.vlaamsekunstcollectie.be/docs/oai",
+      "evidence": "Landing page reports 32572 metadata records, not paintings or images. OAI-PMH endpoint https://datahub.vlaamsekunstcollectie.be/oai/ supports resumptionToken; Identify fetch unavailable. Aggregator; do not count holdings independently.",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "asset_acquisition": "REFERENCE_ONLY"
+    },
+    {
+      "name": "Art in Flanders",
+      "documentation": "https://artinflanders.be/en",
+      "evidence": "Item https://artinflanders.be/nl/kunst/oude-vrouw-met-haar-katten labels public domain; Auguste Joseph Marie De Mersseman, Musea Brugge, inventory 0000.GRO0046.I, photographer Dominique Provost, image 0043608000. Medium and bytes not independently verified. Professional use terms to check.",
+      "group": "museums_and_art_collections",
+      "status": "DOCUMENTATION_LOCATED_NOT_VALIDATED",
+      "access": "VERIFY_OFFICIAL_METHOD",
+      "download_allowed": false,
+      "asset_acquisition": "REFERENCE_ONLY"
     }
   ]
 }
