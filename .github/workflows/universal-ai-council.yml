@@ -59,7 +59,8 @@ jobs:
       - run: node build.mjs
       - run: node --test --test-name-pattern 'IA anonime reali' council.test.mjs
         env:
-          COUNCIL_TEST_LIVE: '1'
+          COUNCIL_TEST_LIVE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          COUNCIL_TEST_FOCUSED: ${{ github.event_name == 'push' && '1' || '0' }}
 
   plan:
     needs: test
