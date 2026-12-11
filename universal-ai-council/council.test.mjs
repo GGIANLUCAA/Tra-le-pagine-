@@ -974,3 +974,44 @@ test('Lightning restored under stable historical ID, only when OpenRouter config
   assert.equal((await(await harness().request('/api/models')).json()).models.some(x=>x.id===model),false);
   assert.equal((await h.completion(model,'Test','Test',new AbortController().signal)).reportedModel,id);
 });
+
+
+test('health: authenticated bounded metadata-only log, persistent counters and honest quotas',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-fixture'});
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async()=>{
+    calls++;
+    return calls===1?Response.json({choices:[{message:{content:'Private answer must not enter telemetry'}}]}):new Response('Private raw provider error',{status:429,headers:{'Retry-After':'60'}});
+  });
+  const sig=new AbortController().signal;
+  assert.equal((await h.request('/api/health',undefined,{headers:{}})).status,401);
+  assert.equal((await h.completion('ovh/deepseek-v4-flash','private system','private question',sig)).text,'Private answer must not enter telemetry');
+  await h.completion('ovh/deepseek-v4-flash','private system','private question',sig);
+  await h.completion('ovh/deepseek-v4-flash','private system','private question',sig);
+  assert.equal(calls,2);
+  h.restart();
+  const data=await(await h.request('/api/health')).json();
+  assert.equal(data.quotas.OpenRouter.limit,45);
+  assert.equal(data.quotas.OVHcloud.remoteLimit,null);
+  assert.equal(data.quotas.workspace.remaining,178);
+  const model=data.models.find(x=>x.id==='ovh/deepseek-v4-flash');
+  assert.equal(model.health.successes,1);
+  assert.equal(model.health.errors,1);
+  assert.equal(model.health.blocked,1);
+  assert.equal(model.health.everAnswered,true);
+  assert.equal(model.selectable,false);
+  assert.equal(model.health.successRate,50);
+  assert.deepEqual(data.events.map(e=>e.outcome),['blocked','error','success']);
+  assert.ok(!JSON.stringify(data).toLowerCase().includes('private'));
+  for(let i=0;i<205;i++)await h.completion('ovh/deepseek-v4-flash','X','X',sig);
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM route_events').get().n,200);
+  assert.equal((await(await h.request('/api/health')).json()).events.length,50);
+});
+test('health: exhausted local OpenRouter allowance disables direct model only',async()=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  h.db.prepare('INSERT INTO openrouter_quota VALUES (?,?)').run(new Date().toISOString().slice(0,10),45);
+  const data=await(await h.request('/api/health')).json();
+  assert.equal(data.models.find(m=>m.id==='openrouter/flint').selectable,false);
+  assert.equal(data.models.find(m=>m.id==='kilo/nemotron-super').selectable,true);
+  assert.equal(data.quotas.OpenRouter.remaining,0);
+});
