@@ -36,8 +36,45 @@ jobs:
         run: |
           python3 -m py_compile tools/artmotion_gallery_historical_backfill_v1.py
           python3 -m unittest discover -s tests -p 'test_artmotion_private_archive_v1.py' -v
-      - name: Recover historical bank clips into existing private archive
-        run: python3 -m tools.artmotion_gallery_historical_backfill_v1
+      - name: Recover only the two previously byte-capped Pissarro archives
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, tempfile
+          from pathlib import Path
+          root = Path("queue/vidu_api_attempts")
+          remains = {
+              "pissarro-washerwoman-eragny-v1": (
+                  "47225345443", "cd55e5b926a7d680bf73d2bdc4f73c42f8041499854646e929d26bf173dee862"),
+              "pissarro-washerwoman-study-v1": (
+                  "47267793322", "a1fd9b38f9f50292dc538ddb3c2ef315cc77f5df9c14174ad738b83de4f57b76"),
+          }
+          exact = {}
+          for key, (run, preview) in remains.items():
+              name = "CHAT_GATEWAY_V1_artmotion-bank-" + key + ".json"
+              obj = root / name
+              assert obj.is_file() and not obj.is_symlink()
+              data = obj.read_bytes()
+              row = json.loads(data)
+              assert row.get("status") == "video_collected" and row.get("technical_decode") == "PASS"
+              assert row.get("run_id") == run and row.get("artifact_name") == "ARTMOTION_BANK_" + run
+              assert row.get("preview_sha256") == preview and row.get("paid_post_count") == 1
+              exact[name] = data
+          # Runner-only staging: the canonical repository ledger is never changed.
+          tmp = Path(tempfile.mkdtemp(prefix="artmotion-backfill-", dir="queue"))
+          root.rename(tmp / "vidu_api_attempts")
+          root.mkdir()
+          for name, data in exact.items():
+              (root / name).write_bytes(data)
+          PY
+          python3 -m tools.artmotion_gallery_historical_backfill_v1
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          outcomes = json.loads(Path("artmotion-gallery-backfill-report.json").read_text())["rows"]
+          assert {r["key"] for r in outcomes} == {"pissarro-washerwoman-eragny-v1", "pissarro-washerwoman-study-v1"}
+          assert len(outcomes) == 2 and all(r["status"] in {"ALREADY_ARCHIVED", "PRIVATE_ARCHIVE_VERIFIED"} for r in outcomes)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
