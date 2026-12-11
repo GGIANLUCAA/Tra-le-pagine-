@@ -1,0 +1,80 @@
+name: Council Rewind elite guest probe
+on:
+  push:
+    branches: ['council/deepseek-pro-network-20261211']
+    paths: ['.github/workflows/council-rewind-elite-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: Kimi K3.1 Pro
+            url: https://rewind.ai/apps/moonshotai-kimi-k3-1-pro/
+          - model: DeepSeek V4 Pro
+            url: https://rewind.ai/apps/deepseek-deepseek-v4-pro/
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: One public guest question if exact model and free access are shown
+        env:
+          MODEL: ${{ matrix.model }}
+          URL: ${{ matrix.url }}
+        run: |
+          python - <<'PY'
+          import os,re,json
+          from playwright.sync_api import sync_playwright
+          r={"model":os.environ["MODEL"],"submitted":False}
+          block=re.compile(r"verify you are human|access denied|too many requests|captcha|rate limit exceeded|insufficient credits|payment required",re.I)
+          q="What is 67 times 43 minus 117? Reply with just the integer."
+          expected=re.compile(r"(?<![0-9])2[,. ]?764(?![0-9])")
+          try:
+            with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome",headless=True)
+              page=b.new_page()
+              res=page.goto(os.environ["URL"],wait_until="domcontentloaded",timeout=20000)
+              page.wait_for_timeout(1800)
+              r["http"]=res.status if res else None
+              body=page.locator("body").inner_text(timeout=5000)
+              r["freeLabel"]=bool(re.search(r"free|no signup|no sign.up",body,re.I))
+              r["modelLabel"]=r["model"].lower() in body.lower()
+              if r["http"]!=200 or block.search(body) or not r["freeLabel"] or not r["modelLabel"]:
+                r["status"]="hold_access_or_offer"
+              else:
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                if fields.count()==0:
+                  for name in [r"^try (it )?(now|free)$",r"^start chatting$",r"^chat (now|for free)$",r"^open chat$"]:
+                    for role in ["button","link"]:
+                      c=page.get_by_role(role,name=re.compile(name,re.I))
+                      if c.count()==1 and c.first.is_visible() and c.first.is_enabled():
+                        c.first.click(timeout=5000)
+                        page.wait_for_timeout(1000)
+                        break
+                    if page.locator("textarea:visible,[contenteditable=true]:visible").count():break
+                fields=page.locator("textarea:visible,[contenteditable=true]:visible")
+                current=page.locator("body").inner_text(timeout=5000)
+                r["inputs"]=fields.count()
+                r["controls"]=page.locator("button:visible,a:visible").evaluate_all("(els)=>els.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100)).filter(Boolean).slice(0,35)")
+                if fields.count()!=1 or block.search(current) or expected.search(current) or r["model"].lower() not in current.lower():
+                  r["status"]="hold_input_or_identity"
+                else:
+                  f=fields.first
+                  f.fill(q,timeout=5000)
+                  send=page.get_by_role("button",name=re.compile(r"^(send|send message|submit|ask)$",re.I))
+                  if send.count()==1 and send.first.is_enabled():send.first.click(timeout=5000)
+                  else:f.press("Enter",timeout=5000)
+                  r["submitted"]=True
+                  for i in range(20):
+                    page.wait_for_timeout(2000)
+                    current=page.locator("body").inner_text(timeout=5000)
+                    if block.search(current) or re.search(r"sign in to continue|enter your api key",current,re.I):r["status"]="hold_limit_or_auth";break
+                    if expected.search(current):r["status"]="correct_answer_visible";r["answer"]="2764";break
+                  else:r["status"]="no_verified_answer"
+                  r["identity"]="UI declaration only"
+              b.close()
+          except Exception as e:r["status"]="hold_browser_error";r["error"]=type(e).__name__
+          print("REWIND_ELITE "+json.dumps(r,ensure_ascii=True),flush=True)
+          PY
