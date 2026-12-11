@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-const oldVersion='a4bcfa2e-3ef2-4402-84cc-53d4060f59ac';
+const oldVersion='72a7f35c-f192-4efa-bcee-fe4c15e3fb21';
 const planToken=process.env.COUNCIL_PLAN_TOKEN?.trim();
 const writeToken=process.env.COUNCIL_WRITE_TOKEN?.trim();
 if(!planToken||!writeToken)throw Error('Required existing credentials missing.');
@@ -38,7 +38,7 @@ assert.ok(!settings.tail_consumers?.length&&!settings.logpush);
 emit('free_plan_and_existing_version_verified');
 const source=await readFile(new URL('dist/worker.mjs',import.meta.url));
 const app=await readFile(new URL('public/app.mjs',import.meta.url),'utf8');
-const metadata={main_module:'worker.mjs',compatibility_date:settings.compatibility_date,compatibility_flags:settings.compatibility_flags??[],usage_model:settings.usage_model??'standard',annotations:{'workers/message':'Aurora homepage and genuine parallel agent status'},bindings:[{name:'COUNCIL',type:'inherit',version_id:'latest'},{name:'COUNCIL_KEY',type:'inherit',version_id:'latest'},{name:'COUNCIL_OPENROUTER_KEY',type:'inherit',version_id:'latest'}]};
+const metadata={main_module:'worker.mjs',compatibility_date:settings.compatibility_date,compatibility_flags:settings.compatibility_flags??[],usage_model:settings.usage_model??'standard',annotations:{'workers/message':'Aurora startup recovery and versioned assets'},bindings:[{name:'COUNCIL',type:'inherit',version_id:'latest'},{name:'COUNCIL_KEY',type:'inherit',version_id:'latest'},{name:'COUNCIL_OPENROUTER_KEY',type:'inherit',version_id:'latest'}]};
 const form=new FormData();form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));form.append('worker.mjs',new Blob([source],{type:'application/javascript+module'}),'worker.mjs');
 const uploaded=(await api(w+'/versions?bindings_inherit=strict',{method:'POST',body:form})).result;
 const next=uploaded.id;assert.match(next,/^[a-f0-9-]{36}$/i);assert.notEqual(next,oldVersion);
@@ -54,7 +54,7 @@ try{
   for(let i=0;i<4;i++){
     try{
       const [asset,status,history,control,home]=await Promise.all([get('/app.mjs?release='+Date.now()),get('/api/status'),get('/api/discussions'),get('/api/control-center'),get('/')]);
-      assert.equal(control.status,401);assert.equal(home.status,200);const html=await home.text();assert.match(html,/id="home-orbit"/);assert.match(html,/id="live-orbit"/);assert.match(html,/id="control-center"/);
+      assert.equal(control.status,401);assert.equal(home.status,200);const html=await home.text();assert.match(html,/id="home-orbit"/);assert.match(html,/id="live-orbit"/);assert.match(html,/id="control-center"/);const bootPath=html.match(/src="(\/boot-[a-f0-9]{16}\.js)"/)[1];const cssPath=html.match(/href="(\/style-[a-f0-9]{16}\.css)"/)[1];const [boot,css,fresh]=await Promise.all([get(bootPath),get(cssPath),get('/aurora')]);assert.equal(boot.status,200);assert.equal(css.status,200);assert.equal(await fresh.text(),html);const bootCode=await boot.text();const appPath=bootCode.match(/import\('(\/app-[a-f0-9]{16}\.mjs)'\)/)[1];assert.equal(await(await get(appPath)).text(),app);
       assert.equal(asset.status,200);assert.equal(await asset.text(),app);assert.equal(status.status,200);
       const st=await status.json();assert.equal(st.configured,true);assert.equal(st.signedIn,false);assert.equal(history.status,401);
       assert.equal(await current(),next);
