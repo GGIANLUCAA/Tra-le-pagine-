@@ -34,7 +34,7 @@ async function api(path, body) {
 }
 
 function view(page) {
-  const panels = { control: ['control-center', 'control-tab'], start: ['start-screen', 'new'], archive: ['archive', 'history'], discussion: ['discussion', 'resume'] };
+  const panels = { control: ['control-center', 'models-tab'], start: ['start-screen', 'new'], archive: ['archive', 'history'], discussion: ['discussion', 'resume'] };
   for (const [viewName, [panel, tab]] of Object.entries(panels)) {
     show(panel, viewName === page);
     if (viewName === page) byId(tab).setAttribute('aria-current', 'page');
@@ -66,7 +66,7 @@ function lock() {
 
 async function updateSettings() {
   state.settings = await api('settings');
-  byId('quota').textContent = state.settings.used + ' / ' + state.settings.limit + ' chiamate interne oggi. Le quote dei fornitori sono separate. Ripristino alle 01:00 italiane in inverno (mezzanotte UTC).';
+  byId('quota').textContent = state.settings.used + ' / ' + state.settings.limit + ' richieste Council oggi · Reset 00:00 UTC.';
   buttons();
 }
 
@@ -292,13 +292,13 @@ function render(value) {
       const name = (modelNames.get(model) || model) + (reply?.backup ? ' · Riserva' : '') +
         (reply?.recovered ? ' · Recuperato' : '');
       const answer = create('p', reply?.text || reply?.error || waiting, reply?.error ? 'answer failure' : 'answer');
-      if (reply?.provider) answer.prepend(create('span', 'Fornitore: '+reply.provider+(reply.routeFallback?' · riserva automatica':''), 'model-note'));
-      if (reply?.reportedModel) answer.prepend(create('span', 'Modello dichiarato: ' + reply.reportedModel, 'model-note'));
+      if (reply?.provider) answer.append(create('span', 'Fornitore: '+reply.provider+(reply.routeFallback?' · riserva automatica':''), 'model-note response-meta'));
+      if (reply?.reportedModel) answer.append(create('span', 'Modello dichiarato: ' + reply.reportedModel, 'model-note response-meta'));
       if (reply?.retryAt) answer.append(create('span', retryLabel(reply.retryAt), 'model-note'));
       const result = reply?.recovering && round.status === 'running'
         ? 'Nuovo tentativo'
         : reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting;
-      details.append(create('summary', name + ' · ' + result + (reply?.provider ? ' · Fornitore: '+reply.provider+(reply.routeFallback?' · riserva automatica':'') : '')), answer);
+      details.append(create('summary', name + ' · ' + result + (reply?.routeFallback ? ' · Recuperata' : '')), answer);
       panel.append(details);
     }
     return panel;
@@ -415,6 +415,7 @@ function renderControl(){
   byId('control-scope').textContent=scope+' Le priorità sono stime editoriali, non una graduatoria scientifica. Non vengono salvati prompt, risposte o segreti nei log.';
 }
 byId('control-tab').addEventListener('click',()=>submit(async()=>{view('control');await loadControl();window.scrollTo(0,0);}));
+byId('models-tab').addEventListener('click',()=>submit(async()=>{view('start');await loadModels();byId('model-settings').open=true;byId('model-settings').scrollIntoView({block:'start',behavior:'smooth'});}));
 for(const [id,max] of [['control-top',5],['control-all',Infinity]])byId(id).addEventListener('click',()=>submit(async()=>{view('start');await loadModels();selectModels(Array.from(byId('models').querySelectorAll('input:not(:disabled)')).slice(0,max).map(x=>x.value),max===Infinity?'all':'top');byId('model-settings').open=true;window.scrollTo(0,0);}));
 byId('control-refresh').addEventListener('click',()=>submit(()=>loadControl(true)));
 for(const id of ['control-search','control-filter','control-sort','control-events-filter'])byId(id).addEventListener(id==='control-search'?'input':'change',renderControl);
