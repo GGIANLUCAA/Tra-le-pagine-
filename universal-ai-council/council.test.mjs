@@ -33,7 +33,7 @@ function harness() {
     headers: options.headers || { Authorization: 'Bearer ' + agent },
     body: body === undefined ? null : JSON.stringify(body),
   }), env);
-  return { request, restart, alarm: () => object.alarm(), storage, db };
+  return { request, restart, alarm: () => object.alarm(), completion: (...args) => object.completion(...args), storage, db };
 }
 
 test('accesso, sessione, isolamento, PWA e origine', async () => {
@@ -109,5 +109,23 @@ if (process.env.COUNCIL_TEST_LIVE === '1') {
     assert.equal(status, 'complete', error || 'Sintesi collettiva completata');
     assert.ok(summary?.trim());
     assert.equal((await (await h.request('/api/discussions')).json()).discussions[0].id, id);
+  });
+
+  test('IA anonime reali: recuperi OVH e accessi sperimentali', { timeout: 50000 }, async () => {
+    const h = harness();
+    const candidates = ['ovh/olala-mini', 'ovh/gpt-oss-20b', 'pollinations/classic', 'huggingface/llama2-13b'];
+    const results = await Promise.all(candidates.map(async model => [model, await h.completion(
+      model, 'Rispondi brevemente in italiano.', 'Dai due consigli per ridurre la condensa in una roulotte.',
+      new AbortController().signal,
+    )]));
+    const outcomes = results.map(([model, reply]) => [model, reply.text ? 'risposta reale' : reply.error]);
+    console.log(JSON.stringify({ recuperi: outcomes }));
+    assert.ok(results.some(([, reply]) => reply.text), 'Almeno un percorso recuperato deve rispondere');
+    for (const [model, reply] of results) {
+      if (!reply.retryAt) continue;
+      h.restart();
+      const quiet = await h.completion(model, 'Rispondi in italiano.', 'Riprova.', new AbortController().signal);
+      assert.equal(quiet.retryAt, reply.retryAt);
+    }
   });
 }

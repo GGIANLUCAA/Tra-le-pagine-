@@ -7,16 +7,22 @@ const maxRounds = 12;
 const ovh = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
 const horde = 'https://oai.aihorde.net/v1/chat/completions';
 const kilo = 'https://ai-gateway.kilo.ai/api/v1/chat/completions';
+const pollinations = 'https://text.pollinations.ai/openai';
+const huggingFace = 'https://huggingface-projects-llama-2-13b-chat.hf.space/gradio_api/call/generate';
 const modelsById = new Map([
   ['ovh/mistral-small', { name: 'Mistral Small · OVHcloud', model: 'Mistral-Small-3.2-24B-Instruct-2506', endpoint: ovh }],
-  ['kilo/nemotron-lightning', { name: 'Nemotron Lightning · Kilo', model: 'nvidia/nemotron-3.5-lightning:free', endpoint: kilo }],
+  ['kilo/nemotron-lightning', { name: 'Nemotron Lightning · Kilo', model: 'nvidia/nemotron-3.5-lightning:free', endpoint: kilo, params: { reasoning: { effort: 'low' } } }],
   ['horde/apertus-8b', { name: 'Apertus 8B · AI Horde', model: 'koboldcpp/Apertus-v1.5-8B', endpoint: horde }],
+  ['ovh/olala-mini', { name: 'Olala Mini · OVHcloud', model: 'Olala-v1.0-mini-7A1B', endpoint: ovh }],
+  ['ovh/gpt-oss-20b', { name: 'GPT-OSS 20B · OVHcloud', model: 'gpt-oss-20b', endpoint: ovh, params: { reasoning_effort: 'low' } }],
   ['ovh/llama-70b', { name: 'Llama 3.3 70B · OVHcloud', model: 'Meta-Llama-3_3-70B-Instruct', endpoint: ovh }],
   ['horde/llama-3b', { name: 'Llama 3.2 3B · AI Horde', model: 'koboldcpp/Llama-3.2-3B-Instruct', endpoint: horde }],
   ['horde/qwen-1-5b', { name: 'Qwen 2.5 1.5B · AI Horde', model: 'koboldcpp/Qwen2.5-1.5B-Instruct', endpoint: horde }],
   ['kilo/muse-ember', { name: 'Muse Ember · Kilo', model: 'meta/muse-ember-1.1:free', endpoint: kilo }],
+  ['pollinations/classic', { name: 'Pollinations Classic · Sperimentale', model: 'openai-fast', endpoint: pollinations, experimental: true }],
+  ['huggingface/llama2-13b', { name: 'Llama 2 13B · Hugging Face · Sperimentale', endpoint: huggingFace, experimental: true }],
 ]);
-const anonymousModels = [...modelsById].map(([id, { name }]) => ({ id, name }));
+const anonymousModels = [...modelsById].map(([id, { name, experimental = false }]) => ({ id, name, experimental }));
 const stages = { start: 'Risposte indipendenti', continue: 'Confronto', deep: 'Approfondimento', correct: 'Correzione', repeat: 'Ripetizione' };
 const minKey = key => typeof key === 'string' && key.length >= 24;
 const hex = data => Array.from(new Uint8Array(data), n => n.toString(16).padStart(2, '0')).join('');
@@ -166,6 +172,25 @@ function providerMessage(status) {
   return 'Fornitore non disponibile (HTTP ' + status + ').';
 }
 
+function retryTime(value, minimum, now = Date.now()) {
+  const valid = value?.trim();
+  const candidate = /^\d+$/.test(valid || '') ? now + Number(valid) * 1000 : Date.parse(valid || '');
+  return Number.isSafeInteger(candidate) && candidate > now && candidate <= 8.64e15 ? Math.max(now + minimum, candidate) : now + minimum;
+}
+
+async function gradioResult(response, options, endpoint) {
+  const { event_id: event } = await response.json();
+  if (typeof event !== 'string' || !/^[a-f0-9]{32}$/i.test(event)) return { error: 'La demo non ha accettato la generazione.' };
+  const stream = await fetch(endpoint + '/' + event, { ...options, headers: { Accept: 'text/event-stream' } });
+  if (!stream.ok) return { response: stream };
+  const events = (await stream.text()).replace(/\r\n/g, '\n');
+  const complete = events.lastIndexOf('event: complete\n');
+  if (complete < 0) return { error: 'La demo non ha completato la risposta.' };
+  const data = events.slice(complete).split('\n').find(line => line.startsWith('data: '));
+  const result = data ? JSON.parse(data.slice(6)) : [];
+  return { text: typeof result[0] === 'string' ? result[0] : '' };
+}
+
 const UTCday = () => new Date().toISOString().slice(0, 10);
 const roundRow = row => {
   const replies = JSON.parse(row.replies);
@@ -185,10 +210,25 @@ export class Council {
     this.sql.exec('CREATE INDEX IF NOT EXISTS rounds_discussion ON rounds (discussion, created)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS rounds_status ON rounds (status)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS model_pauses (id TEXT PRIMARY KEY, retry_at INTEGER NOT NULL)');
   }
 
   first(query, ...values) {
     return this.sql.exec(query, ...values).toArray()[0];
+  }
+
+  retryAt(model) {
+    return this.first('SELECT retry_at FROM model_pauses WHERE id=? AND retry_at>?', model, Date.now())?.retry_at ?? null;
+  }
+
+  upstreamError(model, response) {
+    const { status, headers } = response;
+    const rateLimited = status === 429 || (status === 402 && model === 'pollinations/classic');
+    const retryAfter = headers.get('Retry-After');
+    if (!rateLimited && status !== 503 && !retryAfter) return { error: providerMessage(status) };
+    const retryAt = retryTime(retryAfter, model === 'pollinations/classic' ? 45000 : rateLimited ? 60000 : 20000);
+    this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)', model, retryAt);
+    return { error: providerMessage(status), retryAt };
   }
 
   discussion(id) {
@@ -210,7 +250,11 @@ export class Council {
           limit: dailyCalls, resets: UTCday() + ' UTC', maxModels: concurrentModels, maxRounds,
         });
       }
-      if (path === '/api/models') return json({ models: anonymousModels });
+      if (path === '/api/models') {
+        const pauses = new Map(this.sql.exec('SELECT id,retry_at FROM model_pauses WHERE retry_at>?', Date.now()).toArray()
+          .map(({ id, retry_at }) => [id, retry_at]));
+        return json({ models: anonymousModels.map(item => ({ ...item, retryAt: pauses.get(item.id) ?? null })) });
+      }
       if (path === '/api/discussions') {
         const before = url.searchParams.get('before');
         const match = before?.match(/^(\d+):([\da-f-]{36})$/i);
@@ -316,6 +360,8 @@ export class Council {
 
   async completion(model, system, prompt, signal) {
     if (signal.aborted) return { error: 'Interrotto.' };
+    const retryAt = this.retryAt(model);
+    if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt };
     const accepted = this.storage.transactionSync(() => {
       const day = UTCday();
       if ((this.first('SELECT used FROM quota WHERE day=?', day)?.used || 0) >= dailyCalls) return false;
@@ -327,21 +373,37 @@ export class Council {
     try {
       const route = modelsById.get(model);
       const community = route.endpoint === horde;
-      const response = await fetch(route.endpoint, {
-        method: 'POST', redirect: 'error',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(route.endpoint === ovh ? 26000 : 42000)]),
-        headers: { 'Content-Type': 'application/json', ...(community ? { Authorization: 'Bearer 0000000000' } : {}) },
-        body: JSON.stringify({
-          model: route.model, max_tokens: community ? 220 : 1000, stream: false,
+      const isDemo = route.endpoint === huggingFace;
+      const options = { redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(route.endpoint === ovh ? 26000 : 42000)]) };
+      const data = isDemo
+        ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
+        : {
+          model: route.model, max_tokens: community ? 220 : route.endpoint === pollinations ? 550 : 1100, stream: false,
           messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
-        }),
+          ...route.params,
+        };
+      if (route.endpoint === pollinations) {
+        this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)', model, Date.now() + 45000);
+      }
+      const response = await fetch(route.endpoint, {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(community ? { Authorization: 'Bearer 0000000000' } : {}) },
+        body: JSON.stringify(data),
       });
-      if (!response.ok) return { error: providerMessage(response.status) };
-      const data = await response.json();
-      const choice = data.choices?.[0];
-      const text = choice?.message?.content;
-      return typeof text === 'string' && text.trim()
-        ? { text: text.trim().slice(0, 8000) }
+      if (!response.ok) return this.upstreamError(model, response);
+      if (isDemo) {
+        const result = await gradioResult(response, options, route.endpoint);
+        if (result.response) return this.upstreamError(model, result.response);
+        if (result.text?.trim()) return { text: result.text.trim().slice(0, 8000) };
+        return { error: result.error || 'Nessuna risposta testuale ricevuta.' };
+      }
+      const payload = await response.json();
+      const choice = payload.choices?.[0];
+      const answer = choice?.message?.content;
+      const reportedModel = route.endpoint === pollinations && typeof payload.model === 'string' ? payload.model.slice(0, 100) : null;
+      return typeof answer === 'string' && answer.trim()
+        ? { text: answer.trim().slice(0, 8000), ...(reportedModel ? { reportedModel } : {}) }
         : { error: choice?.finish_reason === 'length' ? 'Risposta non disponibile entro il limite di lunghezza.' : 'Nessuna risposta testuale ricevuta.' };
     } catch {
       return { error: signal.aborted ? 'Interrotto.' : 'Connessione interrotta o tempo scaduto.' };
@@ -385,11 +447,20 @@ export class Council {
 
     const received = () => Object.keys(replies).filter(model => replies[model]?.text);
     if (received().length < 2 && round.models.length < concurrentModels) {
-      // Prefer models on a service that is currently returning text for this turn.
+      const candidates = anonymousModels.filter(item => !round.models.includes(item.id) && !this.retryAt(item.id));
       const workingEndpoints = new Set(received().map(model => modelsById.get(model).endpoint));
-      const reserve = anonymousModels.map(item => item.id).filter(model => !round.models.includes(model))
-        .sort((a, b) => Number(workingEndpoints.has(modelsById.get(b).endpoint)) - Number(workingEndpoints.has(modelsById.get(a).endpoint)))
-        .slice(0, concurrentModels - round.models.length);
+      const reserve = [];
+      const usedEndpoints = new Set();
+      for (let i = round.models.length; i < concurrentModels && candidates.length; i++) {
+        const score = item => {
+          const endpoint = modelsById.get(item.id).endpoint;
+          return Number(workingEndpoints.has(endpoint)) * 2 - Number(usedEndpoints.has(endpoint)) * 3 - Number(item.experimental);
+        };
+        candidates.sort((a, b) => score(b) - score(a));
+        const { id } = candidates.shift();
+        reserve.push(id);
+        usedEndpoints.add(modelsById.get(id).endpoint);
+      }
       await Promise.all(reserve.map((model, index) => receive(model, round.models.length + index, true)));
     }
     if (!this.running(round.id)) return;

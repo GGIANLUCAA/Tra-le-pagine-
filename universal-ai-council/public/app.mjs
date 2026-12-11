@@ -6,6 +6,8 @@ const states = { queued: 'In coda', running: 'In corso', complete: 'Completato',
 const lastKey = 'council-last-discussion';
 let installPrompt;
 const modelNames = new Map();
+const retryFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+const retryLabel = timestamp => 'Riprova dopo il ' + retryFormat.format(timestamp);
 const state = { discussion: null, target: null, next: null, timer: null, busy: false, modelsLoaded: false, settings: null };
 
 function create(tag, label, style) {
@@ -68,23 +70,28 @@ async function loadModels() {
     await updateSettings();
     const previous = new Set(selected());
     const { models } = await api('models');
-    const available = new Set(models.map(model => model.id));
-    const defaults = models.slice(0, 3).map(model => model.id);
+    const ready = models.filter(model => !model.retryAt);
+    const available = new Set(ready.map(model => model.id));
+    const preferred = ready.filter(model => !model.experimental);
+    const defaults = (preferred.length >= 2 ? preferred : ready).slice(0, 3).map(model => model.id);
     for (const { id, name } of models) modelNames.set(id, name);
     const kept = [...previous].filter(id => available.has(id));
     const selectedIds = new Set(kept.length >= 2 ? kept : defaults);
-    const choices = models.map(({ id, name }) => {
+    const choices = models.map(({ id, name, retryAt }) => {
       const row = create('label');
       const check = document.createElement('input');
       check.type = 'checkbox';
       check.value = id;
       check.checked = selectedIds.has(id);
-      row.append(check, create('span', name));
+      check.disabled = Boolean(retryAt);
+      const label = create('span', name);
+      if (retryAt) label.append(create('small', retryLabel(retryAt), 'model-note'));
+      row.append(check, label);
       return row;
     });
     byId('models').replaceChildren(...choices);
     state.modelsLoaded = choices.length > 0;
-    if (choices.length < 2) {
+    if (ready.length < 2) {
       byId('model-settings').open = true;
       status('Servono almeno due modelli gratuiti disponibili. Tocca Aggiorna modelli per riprovare.');
     }
@@ -195,8 +202,10 @@ function render(value) {
       details.open = expanded.get(details.dataset.key) ?? false;
       const waiting = ['queued', 'running'].includes(round.status) ? 'In attesa' : 'Senza risposta';
       const name = (modelNames.get(model) || model) + (reply?.backup ? ' · Riserva' : '');
-      details.append(create('summary', name + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)),
-        create('p', reply?.text || reply?.error || waiting, reply?.error ? 'failure' : 'answer'));
+      const answer = create('p', reply?.text || reply?.error || waiting, reply?.error ? 'answer failure' : 'answer');
+      if (reply?.reportedModel) answer.prepend(create('span', 'Modello dichiarato: ' + reply.reportedModel, 'model-note'));
+      if (reply?.retryAt) answer.append(create('span', retryLabel(reply.retryAt), 'model-note'));
+      details.append(create('summary', name + ' · ' + (reply?.text ? 'Risposta' : reply?.error ? 'Errore' : waiting)), answer);
       panel.append(details);
     }
     return panel;
