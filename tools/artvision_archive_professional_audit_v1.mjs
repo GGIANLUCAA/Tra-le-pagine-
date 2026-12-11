@@ -26,13 +26,20 @@ export function buildAudit(catalog,audit){
  return {schema:"artvision-archive-professional-review-v1",catalog_checked_at:catalog.checked_at,history_date:audit.date,dimensions,summary:{catalog:items.length,available:items.filter(x=>x.available).length,art_candidates:items.filter(x=>x.scope==="ART_REVIEW").length,critico_candidates:items.filter(x=>x.format==="CRITICO_CANDIDATE").length,visible_available_critico:items.filter(x=>x.format==="CRITICO_CANDIDATE"&&x.available&&!x.hidden).length,historical_audio_art:items.filter(x=>x.scope==="ART_REVIEW"&&x.history?.audio_present).length,art_missing_cover_catalog:items.filter(x=>x.scope==="ART_REVIEW"&&!x.cover).length,art_missing_description_catalog:items.filter(x=>x.scope==="ART_REVIEW"&&x.issues.includes("DESCRIPTION_NOT_IN_CATALOG")).length,art_p1:items.filter(x=>x.scope==="ART_REVIEW"&&x.priority==="P1").length,fully_reviewed:0,release_ready:0},items};
 }
 export function assessReview(row,dimensions){
- const gates=["identity","authenticity","rights","technical","full_av_review","owner_approval","publication_duplicate_check"];
- if(row.format==="CRITICO_CANDIDATE")gates.push("voice_authorized","voice_natural","subtitles_verified");
- const valid=Object.entries(dimensions).filter(([k])=>row.review?.[k]?.state==="VERIFIED"&&Number.isFinite(row.review[k].score)&&row.review[k].score>=0&&row.review[k].score<=100&&Array.isArray(row.review[k].evidence)&&row.review[k].evidence.length>0);
- const weight=valid.reduce((s,[,w])=>s+w,0);
- const score=weight===100?valid.reduce((s,[k,w])=>s+row.review[k].score*w/100,0):null;
- const blocked=gates.filter(k=>row.gates?.[k]?.state!=="PASS"||!Array.isArray(row.gates[k].evidence)||!row.gates[k].evidence.length);
- return {score,verified_weight:weight,blocked,release:score!==null&&score>=85&&!blocked.length?"ELIGIBLE_FOR_SEPARATE_RELEASE_REVIEW":"HOLD"};
+ const gates=["identity","format_confirmed","authenticity","rights","technical","full_av_review","owner_approval","publication_duplicate_check","facebook_package_verified"];
+ const format=row.confirmed_format;
+ if(format==="CRITICO")gates.push("voice_authorized","voice_natural","subtitles_verified");
+ const allowedNA=format==="CINEMA"?new Set(["voice","story","subtitles"]):new Set();
+ const hasEvidence=x=>Array.isArray(x?.evidence)&&x.evidence.some(e=>typeof e==="string"&&e.trim().length>0);
+ const applicable=Object.entries(dimensions).filter(([k])=>!(allowedNA.has(k)&&row.review?.[k]?.state==="NOT_APPLICABLE"&&hasEvidence(row.review[k])));
+ const valid=applicable.filter(([k])=>row.review?.[k]?.state==="VERIFIED"&&Number.isFinite(row.review[k].score)&&row.review[k].score>=0&&row.review[k].score<=100&&hasEvidence(row.review[k]));
+ const total=applicable.reduce((s,[,w])=>s+w,0),weight=valid.reduce((s,[,w])=>s+w,0);
+ const score=weight===total&&total>0?Math.round(valid.reduce((s,[k,w])=>s+row.review[k].score*w,0)/total*10)/10:null;
+ const blocked=gates.filter(k=>row.gates?.[k]?.state!=="PASS"||!hasEvidence(row.gates[k]));
+ if(!["CRITICO","CINEMA","OTHER_ART_FORMAT"].includes(format))blocked.push("format_unresolved");
+ if(row.format==="CRITICO_CANDIDATE"&&format!=="CRITICO"&&!hasEvidence(row.format_override))blocked.push("critico_reclassification_unproven");
+ if(row.available!==true||row.hidden===true)blocked.push("media_not_available_for_review");
+ return {score,verified_weight:weight,applicable_weight:total,coverage_pct:total?Math.round(100*weight/total):0,blocked,release:score!==null&&score>=85&&!blocked.length?"ELIGIBLE_FOR_SEPARATE_RELEASE_REVIEW":"HOLD"};
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 const [catalog='data/archivio-generale/catalogo_sito.json',history='research/artvision-top30-audit-20261201.json',out]=process.argv.slice(2);
