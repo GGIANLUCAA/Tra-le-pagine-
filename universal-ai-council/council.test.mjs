@@ -388,3 +388,31 @@ test('statistica e logica entrano nel giudice ma non consumano altre chiamate',a
   assert.match(round.summary,/Logica proposizionale/);
   assert.match(round.summary,/non certificano l’intera risposta/);
 });
+
+
+test('prove indipendenti persistono quando nessuna AI risponde e dopo il riavvio',async t=>{
+  const h=harness();
+  t.mock.method(globalThis,'fetch',async()=>new Response('',{status:403}));
+  const start=await h.request('/api/discussions',{prompt:'Calcolo verificabile: 2+3\nStatistica verificabile: 1;2;3\nLogica verificabile: A; ? A',models:['ovh/deepseek-v4-flash','horde/apertus-8b']});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  h.restart();
+  const r=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(r.status,'failed');
+  assert.equal(r.summary,null);
+  assert.equal(r.evidence.arithmetic.result,'5');
+  assert.equal(r.evidence.statistics.result.median,'2');
+  assert.equal(r.evidence.logic.result.verdict,'entailed');
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM round_evidence').get().n,1);
+});
+test('storico precedente senza prove resta leggibile',async()=>{
+  const h=harness();
+  const id='00000000-0000-4000-8000-000000000001',rid='00000000-0000-4000-8000-000000000002';
+  h.db.prepare('INSERT INTO discussions VALUES (?,?,?,?)').run(id,'vecchia discussione',1,1);
+  h.db.prepare("INSERT INTO rounds VALUES (?,?,?,?,?,?,?,NULL,NULL,'failed')").run(rid,id,1,'start','','[]','{}');
+  h.restart();
+  const r=(await (await h.request('/api/discussions/'+id)).json()).rounds[0];
+  assert.equal(r.evidence,null);
+  assert.equal(r.id,rid);
+});
