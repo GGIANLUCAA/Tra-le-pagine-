@@ -1,0 +1,65 @@
+name: Council new anonymous frontier greeting
+on:
+  push:
+    branches: ['council/new-free-greeting-20261212']
+    paths: ['.github/workflows/council-new-free-greeting.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: council-live-provider-audit
+      cancel-in-progress: false
+    steps:
+      - name: Discover and test only new documented free text models
+        run: |
+          python - <<'PY'
+          import json,urllib.request,urllib.error,time,re
+          from decimal import Decimal
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          op=urllib.request.build_opener(NoRedirect())
+          def emit(**kw): print("NEW_GREETING "+json.dumps(kw,ensure_ascii=False),flush=True)
+          def call(url,body=None,anonymous_horde=False):
+              headers={"Content-Type":"application/json","User-Agent":"Council-free-research/1.0"}
+              if anonymous_horde:headers["Authorization"]="Bearer 0000000000"
+              req=urllib.request.Request(url,data=json.dumps(body).encode() if body else None,headers=headers)
+              try:
+                  with op.open(req,timeout=60 if body else 15) as r:return r.status,json.load(r),r.headers.get("Retry-After")
+              except urllib.error.HTTPError as e:return e.code,{},e.headers.get("Retry-After")
+              except Exception as e:return 0,{"error":type(e).__name__},None
+          def zero(p):
+              try:return isinstance(p,dict) and "prompt" in p and "completion" in p and all(Decimal(str(v))==0 for v in p.values())
+              except Exception:return False
+          base="https://ai-gateway.kilo.ai/api/v1"
+          status,data,retry=call(base+"/models")
+          rows=data.get("data",[])
+          free=[m for m in rows if isinstance(m,dict) and isinstance(m.get("id"),str) and m["id"].endswith(":free") and zero(m.get("pricing"))]
+          emit(provider="Kilo",stage="catalog",http=status,free_ids=[m["id"] for m in free],retry=retry)
+          # Only new high-capability families, no tests of already validated models, no paid routing.
+          priority=[r"^moonshotai?/.*kimi",r"^deepseek/",r"^z-ai/.*glm",r"^qwen/",r"^baidu/.*ernie",r"^minimax/"]
+          candidates=[]
+          for pattern in priority:
+              match=next((m["id"] for m in free if re.search(pattern,m["id"],re.I) and not re.search(r"embed|image|audio|rerank|guard",m["id"],re.I)),None)
+              if match and match not in candidates:candidates.append(match)
+          for model in candidates[:4]:
+              start=time.monotonic()
+              code,d,retry=call(base+"/chat/completions",{"model":model,"messages":[{"role":"user","content":"Ciao, come stai? Rispondi in italiano con una breve frase."}],"max_tokens":900,"stream":False})
+              c=(d.get("choices") or [{}])[0]
+              answer=c.get("message",{}).get("content") or ""
+              identity=d.get("model")==model
+              emit(provider="Kilo",stage="inference",model=model,returned=d.get("model"),http=code,answer=answer[:500],identity=identity,finish=c.get("finish_reason"),latency_ms=round((time.monotonic()-start)*1000),retry=retry,status="candidate" if code==200 and identity and answer.strip() and c.get("finish_reason")=="stop" else "hold")
+              if code in (401,402,403,429):break
+          base="https://oai.aihorde.net/v1"
+          code,d,retry=call(base+"/models",anonymous_horde=True)
+          wanted="Qwen/Qwen3.8-Flash-Next"
+          ids=[m.get("id") for m in d.get("data",[]) if isinstance(m,dict)]
+          emit(provider="AI Horde",stage="catalog",http=code,listed=wanted in ids,retry=retry)
+          if code==200 and wanted in ids:
+              start=time.monotonic()
+              code,d,retry=call(base+"/chat/completions",{"model":wanted,"messages":[{"role":"user","content":"Ciao, come stai? Rispondi in italiano con una breve frase."}],"max_tokens":700,"stream":False},anonymous_horde=True)
+              c=(d.get("choices") or [{}])[0];answer=c.get("message",{}).get("content") or ""
+              emit(provider="AI Horde",stage="inference",model=wanted,returned=d.get("model"),http=code,answer=answer[:500],identity=d.get("model")==wanted,finish=c.get("finish_reason"),latency_ms=round((time.monotonic()-start)*1000),retry=retry,status="candidate" if code==200 and d.get("model")==wanted and answer.strip() and c.get("finish_reason")=="stop" else "hold")
+          PY
