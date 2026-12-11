@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-11",
+  "scope": "Public-safe summary of read-only private archive recovery; no private paths, media or credentials reproduced.",
+  "inventory": {
+    "public_library_objects": 8083,
+    "private_archive_objects": 3675,
+    "other_studio_archive_objects": 0
+  },
+  "covers": [
+    {
+      "work": "Pompeii",
+      "variant": "original candidate",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 498532,
+      "association": "exact catalog master hash in archive namespace"
+    },
+    {
+      "work": "Pompeii",
+      "variant": "candidate v2",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 457911,
+      "association": "exact catalog master hash in archive namespace"
+    },
+    {
+      "work": "Boecklin",
+      "variant": "original candidate",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 369147,
+      "association": "different master hash; title candidate only"
+    },
+    {
+      "work": "Boecklin",
+      "variant": "candidate v2",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 301686,
+      "association": "different master hash; title candidate only"
+    },
+    {
+      "work": "Malczewski",
+      "variant": "final candidate",
+      "width": 720,
+      "height": 1280,
+      "bytes": 154005,
+      "association": "different repaired master hash; not transferable automatically"
+    }
+  ],
+  "cover_readback": "Five distinct JPEG binaries retrieved; dimensions and SHA256 computed; no visual acceptance in this cycle.",
+  "recovered_review_exports": [
+    {
+      "work": "Fuseli The Nightmare",
+      "bytes": 11213431,
+      "sha256_matches_archived_key": true,
+      "voice_provider_receipt": "ElevenLabs",
+      "voice_receipt": "Marco Romeo",
+      "voice_exact_verified_in_receipt": true,
+      "full_listening": false,
+      "release_eligible": false,
+      "subtitle_files": 6,
+      "cues_per_file": 21,
+      "last_end_seconds": 82.3,
+      "positive_nonoverlapping_intervals": true
+    },
+    {
+      "work": "Millais Ophelia",
+      "bytes": 44463998,
+      "sha256_matches_archived_key": true,
+      "voice_provider_receipt": "ElevenLabs",
+      "voice_receipt": "Marco Romeo",
+      "voice_exact_verified_in_receipt": true,
+      "full_listening": false,
+      "release_eligible": false,
+      "subtitle_files": 6,
+      "cues_per_file": 19,
+      "last_end_seconds": 68.55,
+      "positive_nonoverlapping_intervals": true
+    }
+  ],
+  "languages": [
+    "de_DE",
+    "en_US",
+    "es_ES",
+    "fr_FR",
+    "it_IT",
+    "pt_BR"
+  ],
+  "additional_findings": "Malczewski has two distinct six-language subtitle sets; not checked here. Pompeii has existing opening/progression/ending diagnostics and isolated voice review. No cover for Fuseli or Ophelia confirmed here beyond previous low-resolution previews.",
+  "limits": "Subtitle syntax and temporal ordering are not evidence of speech alignment or translation accuracy. Voice receipt is documentary provenance, not a new audition. Prior five master associations still lack original exact package byte comparison. All items HOLD for required editorial, listening and rights gates. No new TTS, renders, master changes, external social writes or paid model calls.",
+  "next": "Reuse verified review exports rather than synthesize again; inspect exact playback and cover visuals, reconcile rights and approvals; keep original masters unchanged."
+}
