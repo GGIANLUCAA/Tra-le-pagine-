@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-11",
+  "network_run": 48773615566,
+  "local_run": 48773519353,
+  "prior_run": 48767930543,
+  "remote": [
+    {
+      "provider": "blockrun",
+      "model": "nvidia/minimax-m3.1-flash",
+      "status": "http_429",
+      "ms": 151
+    },
+    {
+      "provider": "blockrun",
+      "model": "stepfun/step-5-preview",
+      "status": "http_429",
+      "ms": 158
+    },
+    {
+      "provider": "blockrun",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "status": "http_429",
+      "ms": 141
+    },
+    {
+      "provider": "beavernet",
+      "model": "MaoTiger/orion-26b-a4b-v1.1",
+      "returned": "orion-26b-a4b-v1.1",
+      "sample": "",
+      "status": "empty",
+      "nonce_ok": false,
+      "score": 0,
+      "ms": 36429
+    },
+    {
+      "provider": "beavernet",
+      "model": "Cgg507/Ornith-1.5-35B-A3B-REAP20-GM-RP-v3-FP8 (alias)",
+      "returned": "Cgg507/Ornith-1.5-35B-A3B-REAP20-GM-RP-v3-FP8 (alias)",
+      "sample": "{\n  \"nonce\": \"T-3cf0d058\",\n  \"prezzo\": 220,\n  \"mediana\": 7,\n  \"codice\": 4,\n  \"italiano\": \"La consegna fu posponata, non cancellata.\"\n}",
+      "status": "answered",
+      "nonce_ok": true,
+      "score": 3,
+      "ms": 4879
+    },
+    {
+      "provider": "beavernet",
+      "model": "Cgg507/cydonia-24b",
+      "status": "http_429",
+      "ms": 181
+    }
+  ],
+  "catalogs": [
+    "blockrun [\"nvidia/nemotron-3-super-120b\", \"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning\", \"nvidia/nemotron-3.5-lightning\", \"nvidia/nemotron-3-ultra-550b\", \"poolside/laguna-xs-2.1\", \"nvidia/nemotron-3.5-bolt\", \"nvidia/minimax-m3.1-flash\", \"stepfun/step-5-preview\", \"thinkingmachines/inkling-2-small\"]",
+    "beavernet [\"Cgg507/cydonia-24b\", \"Cgg507/ornith-1.5-35b-a3b-reap20-v3\", \"Cgg507/Ornith-1.5-35B-A3B-REAP20-GM-RP-v3-FP8 (alias)\", \"Cgg507/inkling-2-mini-uncensored\", \"MaoTiger/orion-26b-a4b-v1.1\", \"bgg1996/melirrhoe_qwen4_35b_with_logging_enabled\", \"blue/DeepSeek-V4.1-Flash\", \"Meus Artis/koboldcpp/Gemma-4-E4B-it-Ultra-Uncensored-Heretic\", \"Meus Artis/Gemma-4-E4B-it-Ultra-Uncensored-Heretic (alias)\", \"Meus Artis/Gemma 4 E4B it Ultra Uncensored Heretic\", \"Maya Eary/koboldcpp/Qwen4-35B-A3B\", \"pixel.dust/Qwen3.5-0.8B-Weight-Space-Programming\", \"pixel.dust/Qwen3.5-0.8B-Space-Programming (alias)\", \"Shizukani/koboldcpp/debug-Gemma-4-E2B-it-ARA-Abliterated.i1\", \"Davizig10jojo/mradermacher/S5-nano-uncensored-GGUF:IQ4_XS\", \"toynbeeidea/koboldcpp/debug-Vesper-26B-A4B-Nocturne.i1-Q4_K_M_hb16\", \"toynbeeidea/Vesper-26B-A4B-Nocturne.i1-Q4_K_M_hb16 (alias)\", \"Kinoman/qwen3.8-flash-next-nvfp4-nvfp4\"]"
+  ],
+  "local": [
+    {
+      "id": "onnx-community/Phi-4-mini-instruct-ONNX-MHA",
+      "load_ms": 24475,
+      "ms": 46363,
+      "score": 3,
+      "checks": {
+        "nonce": true,
+        "calcolo": false,
+        "logica": false,
+        "codice": true,
+        "dati": false,
+        "strict": true
+      },
+      "sample": "{\n  \"nonce\": \"C-1875223f\",\n  \"calcolo\": 27,\n  \"logica\": \"si\",\n  \"codice\": 20,\n  \"dati\": 11.2,\n  \"traduzione\": \"La livraison a été reportée, pas annulée.\",\n  \"sintesi\": \"Il treno delle 9 è stato cancellato. I passeggeri possono prendere quello delle 10 senza sovrapprezzo. Il rimborso e disponibile solo per chi rinuncia al viaggio.\"\n}",
+      "translation": "La livraison a été reportée, pas annulée.",
+      "summary": "Il treno delle 9 è stato cancellato. I passeggeri possono prendere quello delle 10 senza sovrapprezzo. Il rimborso e disponibile solo per chi rinuncia al viaggio."
+    }
+  ],
+  "blocked": [
+    {
+      "model": "IBM Granite 4.0 micro",
+      "reason": "config.json inaccessible; no inference result"
+    },
+    {
+      "model": "Recursive Flint 1.1",
+      "reason": "timeout"
+    },
+    {
+      "model": "Gemma 4 31B Kilo",
+      "reason": "timeout"
+    },
+    {
+      "provider": "UncloseAI",
+      "reason": "HTTP 401"
+    }
+  ],
+  "decision": "No additions to curated catalog. BlockRun and BeaverNet are documented anonymous candidates, but no new model passed quality/availability. Do not retry rate-limited provider in this cycle. Phi failed Italian, math, logic and median. Ornith failed code and has poor Italian. DG AI beta catalog has 18 IDs but provenance unclear; not certified. MiniCPM5 official demo explicitly requires HF token for agent requests; no anonymous test. Alternative local EuroLLM-9B-Instruct GGUF 5.58GB candidate only.",
+  "sources": [
+    "https://blockrun.ai/free",
+    "https://blockrun.ai/docs/api-reference/rate-limits",
+    "https://net.beaverai.org/docs/consumers/quickstart",
+    "https://freellmarena.com/free-ai-api",
+    "https://freeinference.dev",
+    "https://huggingface.co/spaces/openbmb/MiniCPM5-15B-A2.5B-Demo/agents.md",
+    "https://huggingface.co/bartowski/EuroLLM-9B-Instruct-GGUF",
+    "https://dg-ai.scriptsnsenses.workers.dev/v1/models"
+  ]
+}
