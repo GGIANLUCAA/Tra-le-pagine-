@@ -764,7 +764,7 @@ test('OpenRouter: prezzi e identità verificati, POST vincolato a zero, costo ef
   const calls=[];
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
     calls.push({url:String(url),opts});
-    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true}});
+    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
     if(String(url).endsWith('/models'))return Response.json(freeCatalog());
     return Response.json({model:flintFixture,usage:{cost:0},choices:[{message:{content:'1400'},finish_reason:'stop'}]});
   });
@@ -782,7 +782,7 @@ test('OpenRouter: nessuna inferenza con piano, prezzo o quota non confermati',as
     let posts=0,reserved=0;
     const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
       if(opts.method==='POST')posts++;
-      if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:mode!=='paid'}});
+      if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:mode!=='paid',free_model_daily_requests:{remaining:20}}});
       const c=freeCatalog();
       if(mode==='price')c.data[0].pricing.request='0.001';
       if(mode==='missingPrice')delete c.data[0].pricing.completion;
@@ -798,7 +798,7 @@ test('OpenRouter: nessuna inferenza con piano, prezzo o quota non confermati',as
 test('OpenRouter: rifiuta output con costo mancante, costo positivo, modello diverso o troncamento',async t=>{
   for(const mode of ['missing','cost','model','length']){
     const mock=t.mock.method(globalThis,'fetch',async(url)=>{
-      if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true}});
+      if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
       if(String(url).endsWith('/models'))return Response.json(freeCatalog());
       return Response.json({model:mode==='model'?'other':flintFixture,usage:mode==='missing'?{}:{cost:mode==='cost'?0.01:0},choices:[{message:{content:'Answer'},finish_reason:mode==='length'?'length':'stop'}]});
     });
@@ -812,7 +812,7 @@ test('OpenRouter: quota locale e pausa 429 persistono senza aggiramento',async t
   const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
   let posts=0;
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
-    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true}});
+    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
     if(String(url).endsWith('/models'))return Response.json(freeCatalog());
     posts++;
     return new Response('',{status:429,headers:{'Retry-After':'7200'}});
@@ -875,4 +875,42 @@ test('Workers AI: binding error pauses provider, daily cap survives restart',asy
   h.db.prepare('UPDATE workers_ai_quota SET used=20').run();
   assert.match((await h.completion('cloudflare/glm-4.7-flash','Test','Test',sig)).error,/quota locale/);
   assert.equal(calls,1);
+});
+
+test('Nemotron Ultra shares OpenRouter cap and requires exact free model',async t=>{
+  const id='nvidia/nemotron-3-ultra-550b-a55b:free';
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(String(url).endsWith('/models'))return Response.json({data:[{id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+    calls++;
+    const p=JSON.parse(opts.body);
+    assert.equal(p.model,id);
+    assert.equal(p.max_tokens,4096);
+    assert.deepEqual(p.provider.max_price,{prompt:0,completion:0,request:0});
+    return Response.json({model:id,usage:{cost:0},choices:[{message:{content:'Synthetic answer'},finish_reason:'stop'}]});
+  });
+  const catalog=await(await h.request('/api/models')).json();
+  assert.ok(catalog.models.some(m=>m.id==='openrouter/nemotron-ultra'));
+  const signal=new AbortController().signal;
+  assert.equal((await h.completion('openrouter/nemotron-ultra','Test','Test',signal)).reportedModel,id);
+  assert.equal(h.db.prepare('SELECT used FROM openrouter_quota').get().used,1);
+  h.db.prepare('UPDATE openrouter_quota SET used=45').run();
+  assert.match((await h.completion('openrouter/nemotron-ultra','Test','Test',signal)).error,/quota locale/);
+  assert.equal(calls,1);
+});
+test('OpenRouter remaining quota must be known and positive, paid models denied',async t=>{
+  for(const remaining of [undefined,0]){
+    let posts=0;
+    const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
+      if(opts.method==='POST')posts++;
+      return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining}}});
+    });
+    const signal=new AbortController().signal;
+    assert.match((await openrouterFreeCompletion('synthetic-key','Test','Test',signal,()=>true)).error,/quota gratuita/);
+    assert.match((await openrouterFreeCompletion('synthetic-key','Test','Test',signal,()=>true,'paid/model')).error,/non autorizzato/);
+    assert.equal(posts,0);
+    mock.mock.restore();
+  }
 });
