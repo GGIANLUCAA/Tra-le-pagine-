@@ -28,6 +28,7 @@ if (existing && existing.migration_tag !== 'v1') throw new Error('Worker omonimo
 const metadata = {
   main_module: 'worker.mjs',
   compatibility_date: '2026-12-10',
+  code_update_strategy: { mode: 'immediate' },
   keep_bindings: ['secret_text'],
   observability: { enabled: false },
   bindings: [{ type: 'durable_object_namespace', name: 'COUNCIL', class_name: 'Council' }],

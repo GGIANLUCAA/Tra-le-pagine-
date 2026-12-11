@@ -95,7 +95,7 @@ export function makeWorker(assets) {
 
       try {
         if (pathname === '/api/status' && request.method === 'GET') {
-          return json({ configured: minKey(env.COUNCIL_KEY), signedIn: await signedIn(request, env) });
+          return json({ configured: minKey(env.COUNCIL_KEY), signedIn: await signedIn(request, env), anonymousInference: true });
         }
         if (pathname === '/api/logout' && request.method === 'POST') return json({}, 200, {
           'Set-Cookie': '__Host-council=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict',
@@ -380,7 +380,7 @@ export class Council {
       const route = modelsById.get(model);
       const community = route.endpoint === horde;
       const isDemo = route.endpoint === huggingFace;
-      const options = { redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(route.endpoint === ovh ? 26000 : 42000)]) };
+      const options = { redirect: 'manual', signal: AbortSignal.any([signal, AbortSignal.timeout(route.endpoint === ovh ? 26000 : 42000)]) };
       const data = isDemo
         ? { data: [prompt.slice(0, 3200), system, 155, 0.55, 0.9, 40, 1.08] }
         : {
