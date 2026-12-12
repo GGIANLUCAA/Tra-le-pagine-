@@ -69,24 +69,24 @@ try{
   db.prepare('INSERT INTO model_pauses VALUES (?,?)').run('provider:https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',Date.now()+3600000);
   await page.locator('#model-settings summary').click();
   await page.locator('#reload').click();
-  await page.waitForFunction(()=>!document.querySelector('#reload').disabled&&document.querySelector('#model-count').textContent.includes('6/13'));
+  await page.waitForFunction(()=>!document.querySelector('#reload').disabled&&document.querySelector('#model-count').textContent.includes('8/15'));
   assert.match(await page.locator('#availability-detail').innerText(),/7 modelli non selezionabili/);
   await page.locator('#availability-universal').click();
   await page.waitForFunction(()=>!document.querySelector('#access-mode').disabled&&document.querySelector('#model-count').textContent.includes('9/16'));
   assert.equal(await page.locator('#models input:checked').count(),9);
   db.prepare('DELETE FROM model_pauses WHERE id=?').run('provider:https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions');
   await page.locator('#access-mode').selectOption('anonymous');
-  await page.waitForFunction(()=>!document.querySelector('#access-mode').disabled&&document.querySelector('#model-count').textContent.includes('13/13'));
+  await page.waitForFunction(()=>!document.querySelector('#access-mode').disabled&&document.querySelector('#model-count').textContent.includes('15/15'));
   await page.locator('#model-settings summary').click();
 
 
   assert.equal(await page.locator('#home-orbit .orbit-agent').count(),6);
-  assert.equal(await page.locator('#home-orbit .extra-agent').count(),7);
+  assert.equal(await page.locator('#home-orbit .extra-agent').count(),9);
   await page.locator('#theme-toggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.locator('#theme-toggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await page.locator('#model-settings summary').click();
   assert.equal(await page.locator('#access-mode').inputValue(),'anonymous');
-  assert.equal(await page.locator('#models input:checked').count(),13,'Anonymous available models selected on first login');
+  assert.equal(await page.locator('#models input:checked').count(),15,'Anonymous available models selected on first login');
   await page.locator('#access-mode').selectOption('api_key');
   await page.waitForFunction(()=>document.querySelectorAll('#models input').length===5&&!document.querySelector('#access-mode').disabled);
   assert.equal(await page.locator('#models input[value="ovh/deepseek-v4-flash"]').count(),0);
