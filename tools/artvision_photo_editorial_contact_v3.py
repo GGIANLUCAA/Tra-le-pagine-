@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Private editorial contact sheets; no changes to source photos or manifests."""
-import io, json, re
+import io, json, re, time
 from PIL import Image, ImageOps, ImageDraw
 from artvision_photo_extract_private_v1 import PRIVATE, PREFIX, meta, list_prefix, get, digest, write_verified
 
-PRIORITY=("274e6445e96b7bf83acf3ff27d3e59349a0227894a7fe96f13e1ed530aae2bcb","ec6743e06b3500a2c36ee9fa6b65ee1b0b30427da59c05cfe9d818867293ab9e","fffe087c5af105da5b41ad02c0844946e6542ddcbf1ae6fa6cffb45256cfc52c")
+PRIORITY=("fca5276b358c75c0b9ab08a01f97b6066f0172e8118f488f0bab5c33a11db271","fd49346bb830556ff5a3b97c8c50d7d9fde08f62def33553d2b15232b6cd79b0","1ff6aeac548bd17245781da5d18f5bd31e8466e911e49444f90fb03a318a3d9d","1d6f535829f60050c6167548fe674f664bdc2011abd4ce3ef217fcd10e44488d","f6c77d4df18e99aa0620bdaa117e209cfe067bf72422925f038f18d208d79ed9","002d9ad58bb5038773aa5b48679126f9d061b284950f1470dfc7429f910de3a8","5b60f33e617343df9f76c587499dc6751a8db679d964fc3a5095dd42ed988801")
 def sheet(rows):
     canvas=Image.new("RGB",(480, 176*((len(rows)+2)//3)),(24,24,24))
     draw=ImageDraw.Draw(canvas)
@@ -60,8 +60,9 @@ def main():
             candidates.append((m.group(1),obj.get("last_modified","")))
     candidates.sort(key=lambda x:(PRIORITY.index(x[0]) if x[0] in PRIORITY else len(PRIORITY),x[1],x[0]))
     attempts=0; successes=0; failures=[]
+    started=time.monotonic()
     for target,_ in candidates:
-        if attempts>=6 or successes>=3: break
+        if attempts>=30 or successes>=20 or time.monotonic()-started>=23*60: break
         attempts+=1
         try:
             # Empty manifests intentionally get an empty contact index: not an approval.
