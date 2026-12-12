@@ -1,0 +1,81 @@
+name: Council Kilo elite live runtime
+on:
+  push:
+    branches: [council/kilo-elite-live-runtime-20261212]
+    paths: [.github/workflows/council-kilo-elite-live-runtime.yml]
+permissions:
+  contents: read
+concurrency:
+  group: council-kilo-elite-live-runtime
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - name: Exercise actual Council runtime, two bounded anonymous probes
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { DatabaseSync } from 'node:sqlite';
+          import { Council } from './dist/worker.mjs';
+          const ids = new Map([
+            ['openrouter/nemotron-ultra','nvidia/nemotron-3-ultra-550b-a55b:free'],
+            ['openrouter/flint','recursive/flint-v1.1:free']
+          ]);
+          const allowed = new Set(ids.values());
+          const db = new DatabaseSync(':memory:');
+          const storage = {
+            sql: { exec(query,...values) { const rows=db.prepare(query).all(...values);return {toArray:()=>rows}; } },
+            transactionSync(fn){db.exec('BEGIN');try{const result=fn();db.exec('COMMIT');return result;}catch(e){db.exec('ROLLBACK');throw e;}},
+            setAlarm(){},deleteAlarm(){}
+          };
+          const council = new Council({storage},{COUNCIL_KEY:'synthetic-local-owner-key'});
+          const originalFetch=globalThis.fetch;
+          const attempted=new Set();
+          const transport=[];
+          let denied=false;
+          globalThis.fetch=async (url,options={})=>{
+            const u=String(url);
+            const method=options.method||'GET';
+            if(new Headers(options.headers).has('Authorization'))throw Error('Unexpected credential');
+            if(u==='https://ai-gateway.kilo.ai/api/v1/models'&&method==='GET'){
+              const r=await originalFetch(url,options);transport.push({method,status:r.status});
+              if([401,402,403,429,503].includes(r.status))denied=true;
+              return r;
+            }
+            if(u!=='https://ai-gateway.kilo.ai/api/v1/chat/completions'||method!=='POST'||denied)throw Error('Unexpected or paused route');
+            const body=JSON.parse(options.body),m=body.model;
+            if(!allowed.has(m)||attempted.has(m)||attempted.size>=2||body.max_tokens>1600)throw Error('Unexpected model or probe budget');
+            attempted.add(m);
+            const r=await originalFetch(url,options);transport.push({method,model:m,status:r.status,retryAfter:r.headers.get('Retry-After')});
+            if([401,402,403,429,503].includes(r.status)||r.headers.has('Retry-After'))denied=true;
+            return r;
+          };
+          const outcomes=[];
+          try{
+            const catalog=council.accessCatalog('anonymous');
+            assert.ok([...ids.keys()].every(id=>catalog.some(x=>x.id===id)));
+            for(const [id,expectedModel] of ids){
+              if(denied){outcomes.push({id,status:'held_due_to_provider_limit'});break;}
+              const t=Date.now();
+              const r=await council.completion(id,'Rispondi in italiano. Segui il formato richiesto.','Calcola 83 x 17 - 49. Scrivi solamente il risultato numerico.',new AbortController().signal,0,false,'anonymous');
+              const transportOK=r.reportedModel===expectedModel&&r.provider==='Kilo'&&r.costVerifiedZero===true&&typeof r.text==='string'&&r.text.trim().length>0;
+              const answerOK=transportOK&&r.text.trim()==='1362';
+              const row={id,transportOK,answerOK,model:r.reportedModel??null,costVerifiedZero:r.costVerifiedZero===true,elapsedMs:Date.now()-t,httpStatus:r.httpStatus??null,answer:r.text?.slice(0,120)??null,error:r.error??null};
+              outcomes.push(row);
+              console.log('LIVE_RUNTIME_RESULT '+JSON.stringify(row));
+              if(r.retryAt||r.httpStatus===429)break;
+            }
+          }finally{globalThis.fetch=originalFetch;db.close();}
+          console.log('LIVE_RUNTIME_SUMMARY '+JSON.stringify({outcomes,transport,attempted:attempted.size,scope:'local actual Council runtime; not authenticated production; no retries'}));
+          if(outcomes.length!==2||outcomes.some(x=>!x.transportOK||!x.answerOK))process.exitCode=1;
+          JS
