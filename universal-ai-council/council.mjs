@@ -322,7 +322,9 @@ const lightningId='kilo/nemotron-lightning';
 const verifiedAlternates=new Map([['kilo/nemotron-super','nvidia/nemotron-3.5-super-vl:free'],['kilo/muse-ember','meta/muse-ember-1.1:free']]);
 const directOpenrouterIds=new Set([flintId,ultraId,lightningId]);
 const accessModes=new Set(['anonymous','api_key','all']);
-const keyedOnly=id=>directOpenrouterIds.has(id)||id===cfAiId;
+const kiloEliteIds=new Set([flintId,ultraId]);
+const keyedOnly=id=>(directOpenrouterIds.has(id)&&!kiloEliteIds.has(id))||id===cfAiId;
+const useKiloElite=(id,mode,hasKey)=>kiloEliteIds.has(id)&&(mode==='anonymous'||(mode==='all'&&!hasKey));
 const hordeQwenId='horde/qwen4-35b';
 const hordeQwenAlias='koboldcpp/Qwen4-35B-A3B';
 const zeroPrice = v => (typeof v==='string' && v.trim()!=='' && Number.isFinite(Number(v)) && Number(v)===0) || (typeof v==='number' && v===0);
@@ -438,18 +440,19 @@ const maxModels = anonymousModels.length;
  // Historical real greeting audit, not a live availability guarantee or quality benchmark.
  const greetingAudit=[["openrouter/nemotron-ultra","OpenRouter","api_key",1409],["kilo/nemotron-super","Kilo","anonymous",1585],["kilo/muse-ember","Kilo","anonymous",2357],["kilo/nemotron-lightning","OpenRouter","api_key",2701],["horde/qwen4-35b","AI Horde","anonymous",5982],["kilo/reflection-beam","Kilo","anonymous",2402],["horde/apertus-8b","AI Horde","anonymous",2785],["openrouter/flint","OpenRouter","api_key",9216],["kilo/nemotron-super","OpenRouter","api_key",1540],["kilo/muse-ember","OpenRouter","api_key",3771]].map(([model,provider,mode,latencyMs])=>({model,provider,mode,latencyMs,run:48878947411,at:'2026-12-11T21:25:21Z',status:'response'}));
  greetingAudit.push({model:'horde/qwen-38-flash',provider:'AI Horde',mode:'anonymous',latencyMs:3943,run:48898209673,at:'2026-12-11T23:29:15Z',status:'response'});
+ greetingAudit.push(...[[ultraId,40554],[flintId,56737]].map(([model,latencyMs])=>({model,provider:'Kilo',mode:'anonymous',latencyMs,run:48899929770,at:'2026-12-11T23:43:04Z',status:'response'})));
  const greetingFor=(id,mode='all')=>greetingAudit.filter(r=>r.model===id&&(mode==='all'||r.mode===mode));
  const providerName = endpoint => ({[ovh]:'OVHcloud',[horde]:'AI Horde',[kilo]:'Kilo',[openrouter]:'OpenRouter',[cfAiEndpoint]:'Workers AI',[pollinations]:'Pollinations',[huggingFace]:'Hugging Face'})[endpoint]||'Sconosciuto';
  const rankOf = id => modelPriority.includes(id)?modelPriority.indexOf(id)+1:modelPriority.length+1;
  const errorCategory = result => result.text?'ok':result.httpStatus?'HTTP '+result.httpStatus:result.recovery==='length'?'Risposta troncata':result.recovery==='empty'?'Risposta vuota':result.recovery==='connection'?'Connessione / timeout':result.retryAt?'Fornitore in pausa':/quota|limite giornaliero/i.test(result.error||'')?'Quota / limite':/interrott/i.test(result.error||'')?'Interrotto':/prezzo|costo|identità|piano/i.test(result.error||'')?'Verifica gratuita / identità fallita':'Servizio non disponibile';
 
-function takeBatch(pending, limit, perProvider, mode='all') {
+function takeBatch(pending, limit, perProvider, mode='all', hasKey=true) {
   const count = new Map();
   const batch = [];
   for (let i = 0; i < pending.length && batch.length < limit;) {
     const model = pending[i];
     // Reserve capacity for the actual route, including a possible authorized fallback.
-    const endpoints = directOpenrouterIds.has(model)||(mode==='api_key'&&verifiedAlternates.has(model)) ? [openrouter] : mode==='all'&&verifiedAlternates.has(model) ? [modelsById.get(model).endpoint,openrouter] : [modelsById.get(model).endpoint];
+    const endpoints = useKiloElite(model,mode,hasKey) ? [kilo] : directOpenrouterIds.has(model)||(mode==='api_key'&&verifiedAlternates.has(model)) ? [openrouter] : mode==='all'&&verifiedAlternates.has(model) ? [modelsById.get(model).endpoint,openrouter] : [modelsById.get(model).endpoint];
     if (endpoints.some(endpoint=>(count.get(endpoint)??0)>=perProvider)) {
       i++;
       continue;
@@ -672,21 +675,22 @@ export class Council {
   }
 
   catalog() {
-    return [...anonymousModels.map(item=>this.openrouterToken&&verifiedAlternates.has(item.id)?{...item,name:item.name.replace(' · Kilo',''),providers:['Kilo','OpenRouter']}:item),...(this.openrouterToken?[{id:flintId,family:'flint',name:'Flint V1.1 · OpenRouter',experimental:false,providers:['OpenRouter']},{id:ultraId,family:'nemotron',name:'Nemotron 3 Ultra 550B · OpenRouter',experimental:false,providers:['OpenRouter']},{id:lightningId,family:'nemotron',name:'Nemotron Lightning · OpenRouter',experimental:true,providers:['OpenRouter']}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
+    const elite=[{id:flintId,family:'flint',name:'Flint V1.1',experimental:false},{id:ultraId,family:'nemotron',name:'Nemotron 3 Ultra 550B',experimental:false}].map(m=>({...m,providers:this.openrouterToken?['OpenRouter','Kilo']:['Kilo']}));
+    return [...anonymousModels.map(item=>this.openrouterToken&&verifiedAlternates.has(item.id)?{...item,name:item.name.replace(' · Kilo',''),providers:['Kilo','OpenRouter']}:item),...elite,...(this.openrouterToken?[{id:lightningId,family:'nemotron',name:'Nemotron Lightning · OpenRouter',experimental:true,providers:['OpenRouter']}]:[]),...(this.workersAi?[{id:cfAiId,family:'glm',name:'GLM 4.7 Flash · Workers AI',experimental:false}]:[])];
   }
 
-  availableModel(id) { return freeModel(id) || (directOpenrouterIds.has(id) && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
+  availableModel(id) { return freeModel(id) || kiloEliteIds.has(id) || (directOpenrouterIds.has(id) && Boolean(this.openrouterToken)) || (id===cfAiId && Boolean(this.workersAi)); }
   accessAllowed(id,mode='all'){
     if(!this.availableModel(id))return false;
     if(mode==='anonymous')return !keyedOnly(id);
-    if(mode==='api_key')return keyedOnly(id)||Boolean(this.openrouterToken&&verifiedAlternates.has(id));
+    if(mode==='api_key')return keyedOnly(id)||Boolean(this.openrouterToken&&(verifiedAlternates.has(id)||kiloEliteIds.has(id)));
     return mode==='all';
   }
   accessCatalog(mode='all'){
     return this.catalog().filter(m=>this.accessAllowed(m.id,mode)).map(m=>{
-      const hybrid=Boolean(this.openrouterToken&&verifiedAlternates.has(m.id));
+      const hybrid=Boolean(this.openrouterToken&&(verifiedAlternates.has(m.id)||kiloEliteIds.has(m.id)));
       const accessMode=keyedOnly(m.id)?'api_key':hybrid?'both':'anonymous';
-      const providers=mode==='anonymous'&&hybrid?['Kilo']:mode==='api_key'&&hybrid?['OpenRouter']:m.providers;
+      const providers=kiloEliteIds.has(m.id)?(useKiloElite(m.id,mode,Boolean(this.openrouterToken))?['Kilo']:['OpenRouter']):mode==='anonymous'&&hybrid?['Kilo']:mode==='api_key'&&hybrid?['OpenRouter']:m.providers;
       return {...m,accessMode,greetingTests:greetingFor(m.id,mode),...(providers?{providers}:{})};
     });
   }
@@ -700,6 +704,8 @@ export class Council {
     const endpoint = directOpenrouterIds.has(model)?openrouter:modelsById.get(model)?.endpoint;
     return this.first('SELECT max(retry_at) AS retry_at FROM model_pauses WHERE id IN (?,?) AND retry_at>?', model, 'provider:' + endpoint, Date.now())?.retry_at ?? null;
   }
+
+  kiloEliteRetryAt(){return this.first('SELECT retry_at FROM model_pauses WHERE id=? AND retry_at>?','provider:'+kilo,Date.now())?.retry_at??null;}
 
   openrouterRetryAt() {
     return this.first('SELECT retry_at FROM model_pauses WHERE id=? AND retry_at>?','provider:'+openrouter,Date.now())?.retry_at ?? null;
@@ -860,6 +866,7 @@ export class Council {
 
   async completion(model, system, prompt, signal, reserveForSummary = 0, recovering = false, mode='all') {
     if(!this.accessAllowed(model,mode))return {error:'Modello non consentito dalla modalità di accesso.',skipped:true};
+    if(useKiloElite(model,mode,Boolean(this.openrouterToken)))return this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering,false,false,true);
     if(mode==='api_key'&&verifiedAlternates.has(model))return this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering,true);
     const alternate=mode==='all'&&this.openrouterToken&&verifiedAlternates.has(model);
     const first=await this.completionRoute(model,system,prompt,signal,reserveForSummary,recovering);
@@ -875,11 +882,11 @@ export class Council {
     return {...first,error:first.error+' · Riserva OpenRouter: '+second.error,alternateAttempted:true,retryAt:this.retryAt(model)};
   }
 
-  async completionRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false, hordeAlias = false) {
+  async completionRoute(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false, hordeAlias = false, eliteKilo = false) {
     const started=Date.now();
-    const result=await this.completionRouteRaw(model,system,prompt,signal,reserveForSummary,recovering,alternate,hordeAlias);
+    const result=await this.completionRouteRaw(model,system,prompt,signal,reserveForSummary,recovering,alternate,hordeAlias,eliteKilo);
     try {
-      const provider=providerName(alternate||directOpenrouterIds.has(model)?openrouter:modelsById.get(model)?.endpoint);
+      const provider=providerName(eliteKilo?kilo:alternate||directOpenrouterIds.has(model)?openrouter:modelsById.get(model)?.endpoint);
       const category=errorCategory(result), outcome=result.text?'ok':signal.aborted||category==='Interrotto'?'interrupted':result.skipped?'blocked':'error';
       this.storage.transactionSync(()=>{
         this.sql.exec('INSERT INTO model_events(ts,model,provider,outcome,category,latency,retry_at) VALUES (?,?,?,?,?,?,?)',Date.now(),model,provider,outcome,category,Date.now()-started,result.retryAt??null);
@@ -898,12 +905,13 @@ export class Council {
   modelAvailability(id,quotas=this.quotaSnapshot(),mode='all'){
     const item=this.accessCatalog(mode).find(m=>m.id===id);
     const hybrid=Boolean(this.openrouterToken&&verifiedAlternates.has(id));
-    const retryAt=item?(mode==='anonymous'?this.primaryRetryAt(id):mode==='api_key'&&hybrid?this.openrouterRetryAt():this.retryAt(id)):null;
-    const provider=providerName(directOpenrouterIds.has(id)?openrouter:modelsById.get(id)?.endpoint);
+    const elite=useKiloElite(id,mode,Boolean(this.openrouterToken));
+    const retryAt=item?(elite?this.kiloEliteRetryAt():mode==='anonymous'?this.primaryRetryAt(id):mode==='api_key'&&hybrid?this.openrouterRetryAt():this.retryAt(id)):null;
+    const provider=providerName(elite?kilo:directOpenrouterIds.has(id)?openrouter:modelsById.get(id)?.endpoint);
     const primaryFull=Boolean(quotas[provider]&&quotas[provider].used>=quotas[provider].limit);
     const alternate=mode!=='anonymous'&&hybrid;
     const remoteFull=Boolean(this.remoteOpenRouter?.remaining===0&&Date.now()-this.remoteOpenRouter.checkedAt<60000);
-    const primaryReady=!(mode==='api_key'&&hybrid)&&!this.primaryRetryAt(id)&&!primaryFull&&!(provider==='OpenRouter'&&remoteFull);
+    const primaryReady=!(mode==='api_key'&&hybrid)&&!(elite?this.kiloEliteRetryAt():this.primaryRetryAt(id))&&!primaryFull&&!(provider==='OpenRouter'&&remoteFull);
     const alternateReady=alternate&&!this.openrouterRetryAt()&&quotas.OpenRouter.used<quotas.OpenRouter.limit&&!remoteFull;
     const globalFull=quotas.global.used>=quotas.global.limit-2;
     const selectable=Boolean(item)&&!globalFull&&(primaryReady||alternateReady);
@@ -941,10 +949,10 @@ export class Council {
     return {models:all,quotas,remoteOpenRouter:this.remoteOpenRouter??null,events:this.sql.exec('SELECT * FROM model_events ORDER BY id DESC LIMIT 100').toArray(),scope:'Ultimi 100 eventi su 500 conservati; conteggi da questa versione, storico precedente: ultimi 200 turni; priorità editoriale, non benchmark globale; i nuovi rifiuti prima dell’invio sono separati dagli errori; i conteggi precedenti possono includerli.',reset:'00:00 UTC'};
   }
 
-  async completionRouteRaw(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false, hordeAlias = false) {
+  async completionRouteRaw(model, system, prompt, signal, reserveForSummary = 0, recovering = false, alternate = false, hordeAlias = false, eliteKilo = false) {
     if(hordeAlias&&(model!==hordeQwenId||alternate))return {error:'Rotta alternativa non autorizzata.',skipped:true};
     if (signal.aborted) return { error: 'Interrotto.', skipped:true };
-    const retryAt = alternate?this.openrouterRetryAt():this.primaryRetryAt(model);
+    const retryAt = eliteKilo?this.kiloEliteRetryAt():alternate?this.openrouterRetryAt():this.primaryRetryAt(model);
     if (retryAt) return { error: 'Modello in pausa secondo il limite del fornitore.', retryAt, recovery: 'capacity',skipped:true };
     const accepted = this.storage.transactionSync(() => {
       const day = UTCday();
@@ -956,6 +964,34 @@ export class Council {
       skipped:true,error: reserveForSummary ? 'Non interrogato: quota restante riservata alla sintesi.' : 'Limite giornaliero raggiunto.',
     };
 
+    if(eliteKilo){
+      if(!kiloEliteIds.has(model))return {error:'Rotta anonima non autorizzata.',skipped:true};
+      const mid=modelsById.get(model).model;
+      const pause=(response)=>{
+        const status=response.status;
+        const retryAfter=response.headers.get('Retry-After');
+        if([401,402,403,429,503].includes(status)||retryAfter){
+          const until=retryTime(retryAfter,3600000);
+          this.sql.exec('INSERT INTO model_pauses VALUES (?,?) ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)','provider:'+kilo,until);
+          return {error:providerMessage(status),httpStatus:status,retryAt:until};
+        }
+        return {error:providerMessage(status),httpStatus:status};
+      };
+      try{
+        const catalog=await fetch('https://ai-gateway.kilo.ai/api/v1/models',{redirect:'manual',signal:AbortSignal.any([signal,AbortSignal.timeout(10000)])});
+        if(!catalog.ok)return {...pause(catalog),skipped:true};
+        const rows=(await catalog.json())?.data;
+        const matches=Array.isArray(rows)?rows.filter(r=>r?.id===mid):[];
+        const p=matches[0]?.pricing;
+        if(matches.length!==1||!p||!zeroPrice(p.prompt)||!zeroPrice(p.completion)||!Object.values(p).every(zeroPrice))return {error:'Kilo: prezzo zero non verificato.',skipped:true};
+        if(signal.aborted||this.kiloEliteRetryAt())return {error:'Interrotto o fornitore in pausa.',skipped:true};
+        const response=await fetch(kilo,{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(75000)]),body:JSON.stringify({model:mid,messages:[{role:'user',content:system+'\\n\\n'+prompt}],max_tokens:1600,stream:false})});
+        if(!response.ok)return pause(response);
+        const data=await response.json(),choice=data?.choices?.[0];
+        if(data?.model!==mid||choice?.finish_reason!=='stop'||!zeroPrice(data?.usage?.cost)||typeof choice.message?.content!=='string'||!choice.message.content.trim())return {error:'Kilo: identità, costo zero o completamento non verificati.'};
+        return {text:choice.message.content.trim().slice(0,8000),reportedModel:mid,provider:'Kilo',costVerifiedZero:true};
+      }catch{return {error:signal.aborted?'Interrotto.':'Connessione interrotta o tempo scaduto.'};}
+    }
     if(model===cfAiId){
       const result=await workersAiFreeCompletion(this.workersAi,system,prompt,signal,()=>this.storage.transactionSync(()=>{
         const day=UTCday();
@@ -1166,7 +1202,7 @@ export class Council {
     const pending = [...round.models];
     const positions = new Map(round.models.map((model, index) => [model, index]));
     while (pending.length && this.running(round.id)) {
-      const batch = takeBatch(pending, concurrentModels, maxPerProvider, mode);
+      const batch = takeBatch(pending, concurrentModels, maxPerProvider, mode,Boolean(this.openrouterToken));
       await Promise.all(batch.map(model => receive(model, positions.get(model))));
     }
     if (!this.running(round.id)) return;
@@ -1176,7 +1212,7 @@ export class Council {
       return result?.error && result.recovery && this.modelAvailability(model,this.quotaSnapshot(),mode).selectable;
     });
     while (recoverable.length && this.running(round.id)) {
-      const batch = takeBatch(recoverable, recoveryConcurrency, 1, mode);
+      const batch = takeBatch(recoverable, recoveryConcurrency, 1, mode,Boolean(this.openrouterToken));
       for (const model of batch) replies[model].recovering = true;
       this.sql.exec("UPDATE rounds SET replies=? WHERE id=? AND status='running'", JSON.stringify(replies), round.id);
       await Promise.all(batch.map(model => receive(model, positions.get(model), false, true)));
