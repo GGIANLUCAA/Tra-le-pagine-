@@ -1,0 +1,38 @@
+name: ArtVision | Targeted private Bierstadt review
+on:
+  push:
+    branches: [artvision/private-thumbnail-pilot-20261212]
+    paths: ['.github/workflows/artvision-bierstadt-review-v5.yml']
+permissions:
+  contents: read
+concurrency:
+  group: artvision-private-editorial-contact-v3
+  cancel-in-progress: false
+jobs:
+  contact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check 'opencv-python-headless==4.11.0.86' 'numpy==2.2.6' 'Pillow==11.3.0'
+      - name: Create contact sheets for the owner-reported Buffalo group
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          import json,re
+          from artvision_photo_editorial_contact_v3 import review_source,PRIVATE,PREFIX,meta,list_prefix,get
+          if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]: raise RuntimeError("privacy not confirmed")
+          matches=[]
+          for obj in list_prefix(PRIVATE,PREFIX+"details-index/video-"):
+              k=obj["key"]
+              m=re.fullmatch(re.escape(PREFIX)+r"details-index/video-([a-f0-9]{64})\.json",k)
+              if not m: continue
+              d=json.loads(get(PRIVATE,k,limit=4*1024*1024))
+              if any("bierstadt" in str(x.get("artist","")).lower() and "buffalo" in str(x.get("work","")).lower() for x in d.get("items",[])): matches.append(m.group(1))
+          if len(matches)!=1: raise RuntimeError("ambiguous target group")
+          review_source(matches[0])
+          PY
