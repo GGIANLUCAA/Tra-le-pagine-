@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "ruleset_id": "artvision-modular-router-v1",
+  "state": "CANDIDATE",
+  "owner_approval_required_for_activation": true,
+  "authored_date": "2026-11-21",
+  "origin_main_sha": "a9c3276a0ca569257e3acadd5da3bf1e1db0be23",
+  "invariant_module": "01_CORE.md",
+  "qa_module": "07_QA_DELIVERY.md",
+  "format_modules": {
+    "critico_standard": [
+      "02_CRITICO.md"
+    ],
+    "critico_museum": [
+      "02_CRITICO.md",
+      "04_MUSEUM.md"
+    ],
+    "cinema_standard": [
+      "03_CINEMA.md"
+    ],
+    "cinema_museum": [
+      "03_CINEMA.md",
+      "04_MUSEUM.md"
+    ],
+    "reel_cromatica": [
+      "05_CROMATICA.md"
+    ],
+    "la_storia_rivive": [
+      "06_STORIA_RIVIVE.md"
+    ]
+  },
+  "all_modules_to_read_per_job": [
+    "00_START_HERE.md",
+    "01_CORE.md",
+    "<format_modules>",
+    "07_QA_DELIVERY.md"
+  ],
+  "excluded_from_automatic_per_job_read": [
+    "08_GOVERNANCE.md",
+    "09_RUN_CARD.md",
+    "10_CHANGE_TEMPLATE.md",
+    "11_BACKUP_ROLLBACK.md",
+    "12_REGRESSION_TESTS.md",
+    "REGOLE_ATTIVE.md:FULL_UNLESS_CONFLICT"
+  ],
+  "governance_module": "08_GOVERNANCE.md",
+  "change_states": [
+    "IDEA",
+    "PROPOSED",
+    "TRIAL_APPROVED",
+    "TESTED",
+    "APPROVED",
+    "REJECTED",
+    "SUPERSEDED"
+  ],
+  "rules_applied_to_new_productions": "only approved owner decisions and authoritative source docs, never state CANDIDATE changes by themselves",
+  "preserved_core_contracts": [
+    "V25 anti-ghosting/authenticity",
+    "V54 four-slot distinction",
+    "V55 verified delivery",
+    "V343–V345 new Critico ElevenLabs/bookend",
+    "V334 documented or disclosed Museum frames",
+    "V340 truthful 8K",
+    "V320 natural regia"
+  ],
+  "boundary_conditions": [
+    "Critico voice not Cinema",
+    "Critico title-end not Cinema",
+    "AI restored historic freeze not painting",
+    "Cromatica not one of 4x1 slots"
+  ],
+  "code_integration_status": "NOT_CONNECTED_TO_RENDERERS",
+  "social_autopublish": false,
+  "paid_api_autoretry": false
+}
