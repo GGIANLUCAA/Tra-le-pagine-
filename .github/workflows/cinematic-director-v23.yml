@@ -1,12 +1,20 @@
 name: "ArtVision Cinema V23 — libreria regia, tests e piano Android"
+run-name: ${{ startsWith(inputs.brief_path, 'studio-job:') && format('Studio {0}', inputs.brief_path) || 'Cinema V23 · piano regia' }}
 on:
   pull_request:
     paths:
       - "src/cinematic_director_v23.py"
       - "src/creative_director_v21.py"
+      - "src/narrative_variation_v38.py"
+      - "tests/test_adaptive_direction_v1.py"
+      - "proposals/artist_portrait_morisot_regia_adattiva_v1.json"
       - "config/cinematic_techniques_v23.json"
       - "tests/test_cinematic_director_v23.py"
       - ".github/workflows/cinematic-director-v23.yml"
+      - "site/production-*"
+      - "site/control-center-preview.*"
+      - "src/studio_actions_runner.py"
+      - "tests/studio-production-*.test.mjs"
   workflow_dispatch:
     inputs:
       brief_path:
@@ -18,6 +26,7 @@ permissions:
   contents: read
 jobs:
   cinema-preflight:
+    if: startsWith(inputs.brief_path, 'studio-job:') == false || github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -27,9 +36,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: "Centro privato: sessioni, OIDC, deduplica e consegna senza rete"
+        run: node --test tests/studio-production-cloud.test.mjs tests/studio-production-bridge.test.mjs tests/control-center-preview.test.mjs
       - name: "117 tecniche, selezione diversa per genere, controlli no-nausea"
         run: |
           python -m unittest discover -s tests -p 'test_cinematic_director_v23.py' -v
+          python -m unittest discover -s tests -p 'test_adaptive_direction_v1.py' -v
           python -m py_compile src/cinematic_director_v23.py src/creative_director_v21.py
       - name: "Crea il piano regia da un episodio esistente, solo workflow manuale"
         if: github.event_name == 'workflow_dispatch'
@@ -41,7 +56,7 @@ jobs:
           choice=(root/val).resolve()
           if not choice.is_relative_to(root) or choice.suffix!=".json" or not choice.is_file() or choice.is_symlink():
             raise ValueError("Brief JSON locale inesistente/non consentito")
-          if not (choice.relative_to(root).parts[0] in ("modules","episodes","queue","config")):
+          if not (choice.relative_to(root).parts[0] in ("modules","episodes","queue","config","proposals")):
             raise ValueError("Selezionare un JSON di progetto, non file arbitrari")
           subprocess.run(["python","src/cinematic_director_v23.py","--brief",str(choice),"--out","output/cinematic-director-v23"],check=True)
           PY
@@ -52,3 +67,37 @@ jobs:
           path: output/cinematic-director-v23/
           retention-days: 14
           if-no-files-found: error
+  private-studio-render:
+    if: github.event_name == 'workflow_dispatch' && startsWith(inputs.brief_path, 'studio-job:') && github.ref == 'refs/heads/feature/artvision-curated-agent-skills-20261112' && github.repository == 'GGIANLUCAA/Tra-le-pagine-' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: private-studio-${{ inputs.brief_path }}
+      cancel-in-progress: false
+    env:
+      STUDIO_REQUEST: ${{ inputs.brief_path }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate one job identifier before installing render tools
+        run: |
+          python - <<'PY'
+          import os,re
+          request=re.fullmatch('studio-job:([a-f0-9]{32})',os.environ['STUDIO_REQUEST'])
+          assert request, 'Invalid private studio job'
+          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('STUDIO_JOB='+request.group(1)+'\n')
+          PY
+      - name: Install only offline rendering tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install -r integrations/studio-production/requirements.txt
+      - name: Render and verify one private delivery; no providers or publication
+        run: python src/studio_actions_runner.py --job "$STUDIO_JOB"
