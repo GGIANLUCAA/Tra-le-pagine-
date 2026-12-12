@@ -19,55 +19,65 @@ def sheet(rows):
     canvas.save(buf,"JPEG",quality=75,optimize=True)
     return buf.getvalue()
 
-def review_source(TARGET):
+def review_source(target,key,doc):
     if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]:
         raise RuntimeError("privacy not confirmed")
-    key=PREFIX+"details-index/video-"+TARGET+".json"
-    doc=json.loads(get(PRIVATE,key,limit=4*1024*1024))
-    if doc.get("source_sha256")!=TARGET or doc.get("publish_enabled") is not False:
-        raise RuntimeError("source mismatch or unexpected publication state")
-    rows=[]; mapping=[]
-    items=sorted(doc["items"],key=lambda x:x["timestamp_seconds"])
+    if doc.get("publish_enabled") is not False:
+        raise RuntimeError("unexpected publication state")
+    if key.endswith("/video-"+target+".json") and doc.get("source_sha256")!=target:
+        raise RuntimeError("source mismatch")
+    rows=[]; mapping=[]; pages=[]
+    items=sorted(doc["items"],key=lambda x: (x.get("timestamp_seconds") is None,x.get("timestamp_seconds") or 0))
+    base=PREFIX+"editorial-v3/contact-sheets/"+target+"/"
+    def flush():
+        if not rows:return
+        b=sheet(rows); k=base+f"page-{len(pages)+1:02d}-"+digest(b)+".jpg"
+        write_verified(k,b); pages.append({"key":k,"sha256":digest(b),"numbers":[len(mapping)-len(rows)+1,len(mapping)]});rows.clear()
     for i,item in enumerate(items,1):
         k=item["key"]
-        if not k.startswith(PREFIX+"details/video/"): raise RuntimeError("unexpected photo location")
+        if not k.startswith(PREFIX+"details/") or not k.endswith(".jpg") or ".." in k.split("/"):
+            raise RuntimeError("unexpected photo location")
         b=get(PRIVATE,k,limit=16*1024*1024)
         if digest(b)!=item["sha256"]: raise RuntimeError("photo checksum mismatch")
-        rows.append((f'{i:02d} / {item["timestamp_seconds"]:.1f}s',b))
-        mapping.append({"number":i,"sha256":item["sha256"],"timestamp_seconds":item["timestamp_seconds"],"key":k})
-    base=PREFIX+"editorial-v3/contact-sheets/"+TARGET+"/"
-    pages=[]
-    for start in range(0,len(rows),6):
-        b=sheet(rows[start:start+6])
-        k=base+f"page-{start//6+1:02d}-"+digest(b)+".jpg"
-        write_verified(k,b); pages.append({"key":k,"sha256":digest(b),"numbers":[start+1,min(start+6,len(rows))]})
-    manifest={"source_sha256":TARGET,"source_video":doc["source_video"],"publish_enabled":False,"state":"HOLD_VISUAL_QA","pages":pages,"items":mapping}
+        t=item.get("timestamp_seconds")
+        label=f"{i:02d} / {t:.1f}s" if isinstance(t,(int,float)) else f"{i:02d} / source"
+        rows.append((label,b))
+        mapping.append({"number":i,"sha256":item["sha256"],"timestamp_seconds":t,"key":k})
+        if len(rows)==6:flush()
+    flush()
+    manifest={"source_sha256":doc.get("source_sha256"),"source_video":doc.get("source_video"),"manifest_ref":key,"group_id":target,"publish_enabled":False,"state":"HOLD_VISUAL_QA","pages":pages,"items":mapping}
     b=json.dumps(manifest,sort_keys=True).encode()
     write_verified(base+"contact-index-"+digest(b)+".json",b)
-    print(f"CONTACT_SHEETS={len(pages)} CANDIDATES={len(rows)}",flush=True)
+    print(f"CONTACT_SHEETS={len(pages)} CANDIDATES={len(mapping)} GROUP={target}",flush=True)
+
 def main():
     if meta(PRIVATE,"domains/managed").get("enabled") is not False or meta(PRIVATE,"domains/custom").get("domains")!=[]:
         raise RuntimeError("privacy not confirmed")
     prefix=PREFIX+"editorial-v3/contact-sheets/"
     completed=set()
     for obj in list_prefix(PRIVATE,prefix):
-        m=re.fullmatch(re.escape(prefix)+r"([0-9a-f]{64})/contact-index-[0-9a-f]{64}\.json",obj["key"])
+        m=re.fullmatch(re.escape(prefix)+r"((?:recovery-)?[0-9a-f]{64})/contact-index-[0-9a-f]{64}\.json",obj["key"])
         if m: completed.add(m.group(1))
-    candidates=[]
-    for obj in list_prefix(PRIVATE,PREFIX+"details-index/video-"):
-        m=re.fullmatch(re.escape(PREFIX)+r"details-index/video-([0-9a-f]{64})\.json",obj["key"])
-        if m and m.group(1) not in completed:
-            candidates.append((m.group(1),obj.get("last_modified","")))
-    candidates.sort(key=lambda x:(PRIORITY.index(x[0]) if x[0] in PRIORITY else len(PRIORITY),x[1],x[0]))
-    attempts=0; successes=0; failures=[]
-    started=time.monotonic()
-    for target,_ in candidates:
-        if attempts>=30 or successes>=20 or time.monotonic()-started>=23*60: break
+    candidates=[];failures=[];started=time.monotonic()
+    for obj in list_prefix(PRIVATE,PREFIX+"details-index/"):
+        key=obj["key"]
+        m=re.fullmatch(re.escape(PREFIX)+r"details-index/(?:video-)?((?:recovery-)?[0-9a-f]{64})\.json",key)
+        if not m or m.group(1) in completed:continue
+        target=m.group(1)
+        try:
+            doc=json.loads(get(PRIVATE,key,limit=4*1024*1024))
+            if not isinstance(doc.get("items"),list) or doc.get("publish_enabled") is not False:
+                raise RuntimeError("unrecognized manifest")
+            candidates.append((target,key,doc))
+        except Exception as e:
+            failures.append({"source_sha256":target,"error":str(e)[:300]})
+    candidates.sort(key=lambda x:(-len(x[2]["items"]),x[0]))
+    attempts=0;successes=0
+    for target,key,doc in candidates:
+        if time.monotonic()-started>=25*60:break
         attempts+=1
         try:
-            # Empty manifests intentionally get an empty contact index: not an approval.
-            review_source(target)
-            successes+=1
+            review_source(target,key,doc);successes+=1
         except Exception as e:
             failures.append({"source_sha256":target,"error":str(e)[:300]})
             print("CONTACT_SOURCE_HOLD "+json.dumps(failures[-1]),flush=True)
