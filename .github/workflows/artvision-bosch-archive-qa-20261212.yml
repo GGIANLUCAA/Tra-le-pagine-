@@ -1,0 +1,55 @@
+name: ArtVision | Bosch compare four existing Critico masters
+on:
+  push:
+    branches: ['diagnostics/pompei-restauro-20261211']
+    paths: ['.github/workflows/artvision-bosch-archive-qa-20261212.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            research/artvision-archive-r2-binary-consolidated-20261211.json
+          persist-credentials: false
+      - name: Read-only exact archive comparison
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -u - <<'PY'
+          import json,hashlib,subprocess,tempfile
+          from pathlib import Path
+          from urllib.request import Request,build_opener
+          from urllib.parse import quote
+          from tools.meta_page_auth_v3 import NoRedirect
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          keys=['BOSCH_GIARDINO_DELLE_DELIZIE_CRITICO_V21.mp4','IL_GIARDINO_DELLE_DELIZIE_CRITICO_REGIA_V22.mp4','BOSCH_CRITICO_GACRUX_REGIA_V4_CONFRONTO.mp4','BOSCH_GIARDINO_DELLE_DELIZIE_AUDIO_HEADROOM_TEST.mp4']
+          rows={x['key']:x for x in json.load(open('research/artvision-archive-r2-binary-consolidated-20261211.json'))['rows']}
+          rows['BOSCH_GIARDINO_DELLE_DELIZIE_AUDIO_HEADROOM_TEST.mp4']={'bytes':82314690,'sha256':'aa99c3a173c6d2ebcdf87e6f840418d322b1c5b33a5ec13e90c2c72e56ed22b4'}
+          results=[]
+          for key in keys:
+              row=rows[key];n=row['bytes'];h=row['sha256']
+              assert 0<n<100_000_000 and len(h)==64
+              try:
+                  with tempfile.TemporaryDirectory() as td:
+                      p=Path(td)/'source.mp4'
+                      url='https://video-library-studio.600led.workers.dev/download/'+quote(key,safe='')
+                      with build_opener(NoRedirect()).open(Request(url,headers={'User-Agent':'ArtVisionAudit/1.0'}),timeout=90) as r:data=r.read(n+1)
+                      assert len(data)==n and hashlib.sha256(data).hexdigest()==h
+                      p.write_bytes(data);del data
+                      a=analyze_media(p)
+                      def stream_hash(stream):
+                          return subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-map',stream,'-c','copy','-f','hash','-hash','sha256','-'],timeout=60).decode().strip()
+                      results.append(dict(key=key,master_sha256=h,technical=a,encoded_audio_hash=stream_hash('0:a:0'),encoded_video_hash=stream_hash('0:v:0'),provider_verified=False,full_listening=False,release_eligible=False))
+              except Exception as e:
+                  results.append(dict(key=key,status='HOLD',error_type=type(e).__name__))
+          print('BOSCH_ARCHIVE_QA',json.dumps(dict(rows=results,new_media=0,new_ai_calls=0,meta_writes=0),sort_keys=True))
+          if not any(x.get('technical') for x in results):raise SystemExit(1)
+          PY
