@@ -125,6 +125,7 @@ Le versioni già rese devono essere verificate prima di ogni possibile rigeneraz
 | [queue/artvision-photo-extraction-batch-35-20261211.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-35-20261211.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-36-20261211.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-36-20261211.json) | supporto | n.d. |
 | [queue/artvision-photo-extraction-batch-37-20261212.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-37-20261212.json) | supporto | n.d. |
+| [queue/artvision-photo-extraction-batch-38-20261212.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-photo-extraction-batch-38-20261212.json) | supporto | n.d. |
 | [queue/artvision-pompei-six-language-asr-draft-20261206.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-pompei-six-language-asr-draft-20261206.json) | supporto | n.d. |
 | [queue/artvision-pompei-six-language-isolated-voice-draft-20261207.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-pompei-six-language-isolated-voice-draft-20261207.json) | supporto | n.d. |
 | [queue/artvision-priority-multilingual-draft-20261204.json](https://github.com/GGIANLUCAA/Tra-le-pagine-/blob/main/queue/artvision-priority-multilingual-draft-20261204.json) | supporto | n.d. |
