@@ -29,7 +29,7 @@ jobs:
           q=json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())
           seen={e.get('object_id') for e in q['entries']}
           hashes={e.get('original_sha256') for e in q['entries']}
-          artists=['Joaquín Sorolla','John Singer Sargent','Mary Cassatt','John William Waterhouse','Edouard Manet','Berthe Morisot','Camille Pissarro','Claude Monet']
+          artists=['Georges Seurat','Pierre-Auguste Cot','John Singer Sargent','Mary Cassatt','Joaquín Sorolla','John William Waterhouse','Edouard Manet','Berthe Morisot','Camille Pissarro','Claude Monet']
           base='https://collectionapi.metmuseum.org/public/collection/v1/'
           records=[]; errors=[]; checked=0; deadline=time.monotonic()+720
           def get(url,limit):
@@ -59,7 +59,8 @@ jobs:
                   ids=json.loads(get(base+'search?'+urllib.parse.urlencode({'q':artist,'artistOrCulture':'true','hasImages':'true'}),2000000)).get('objectIDs') or []
               except Exception as e:
                   errors.append({'artist':artist,'error':type(e).__name__,'http':getattr(e,'code',None)});ids=[]
-              ids=list(dict.fromkeys(ids+catalog.get(artist,[])))
+              priority={'Georges Seurat':[437654,437658], 'Pierre-Auguste Cot':[438158,435997]}
+              ids=list(dict.fromkeys(priority.get(artist,[])+ids+catalog.get(artist,[])))
               accepted=0
               for oid in ids[:60]:
                   if len(records)>=12 or accepted>=3 or checked>=96 or time.monotonic()>deadline:break
