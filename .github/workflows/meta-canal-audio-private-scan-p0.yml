@@ -1,0 +1,147 @@
+name: P0 Canal in Autumn — native identity and private copyright
+on:
+  push:
+    branches: [fix/music-rights-p0-395]
+    paths: ['.github/workflows/meta-canal-audio-private-scan-p0.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: meta-canal-audio-private-scan-p0
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      META_USER_ACCESS_TOKEN2: ${{ secrets.META_USER_ACCESS_TOKEN2 }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION || secrets.META_GRAPH_API_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: CANAL_AUDIO_REPAIR_PRIVATE_REVIEW
+          run-id: 46550125694
+          github-token: ${{ github.token }}
+          path: repair
+      - name: Verify FFmpeg
+        run: |
+          set -e
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Read current public Reel; conditionally scan exact repaired MP4 as DRAFT
+        run: |
+          python -u - <<'PY'
+          import hashlib,json,re,subprocess,tempfile,time
+          from pathlib import Path
+          from urllib.parse import urlparse
+          import requests
+          from tools.meta_page_auth_v3 import resolve_page_token,PAGE_ID
+          from tools.meta_reels_native_read_v3 import NativeRead
+          from tools.meta_reels_live_quality_v3 import fetch_cdn,analyze_media
+          out=Path("native-audit");out.mkdir()
+          receipt=dict(state="HOLD",public_write=False,scheduled=False,private_draft_id=None,artistic_review="PENDING",territory_restrictions="UNKNOWN",exact_export_sha256="b0ca722154682aaca57e32429b52a8abfb28b3ab2b848544361d74ed1d125abd")
+          def save():
+              (out/"receipt.json").write_text(json.dumps(receipt,indent=2))
+              print("CANAL_RECEIPT",json.dumps(receipt),flush=True)
+          def stop(reason):
+              receipt["blocker"]=reason;save();raise SystemExit(1)
+          save()
+          files=list(Path("repair").rglob("*.mp4"))
+          if len(files)!=1:stop("REPAIR_FILE_MISSING")
+          f=files[0]
+          if hashlib.sha256(f.read_bytes()).hexdigest()!=receipt["exact_export_sha256"]:stop("EXPORT_HASH_MISMATCH")
+          try:
+              v,p,_=resolve_page_token();reader=NativeRead(v,p)
+              inv=reader.inventory()
+              work=dict(artist="Henri Le Sidaner",title_aliases=["Canal in Autumn","Canal in Autumn (Gisors)"],known_ids=["1642054364075951","1510949542095441_122106105405557976"])
+              matches=reader.reconcile(work,inv)
+              receipt["inventory_matches"]={k:x["matching_ids"] for k,x in matches.items()}
+              save()
+              if matches["published_posts"]["matching_ids"]!=["1510949542095441_122106105405557976"] or matches["scheduled_posts"]["matching_ids"]:stop("LIVE_IDENTITY_OR_CALENDAR_UNCERTAIN")
+              vid="1642054364075951"
+              marker="P0-CANAL-REPAIR-B0CA7221"
+              if any(marker in str(x.get("description","")) or marker in str(x.get("title","")) for x in inv["video_reels"]):stop("EXISTING_PRIVATE_SCAN")
+              current=reader.published_identity(vid,"1510949542095441_122106105405557976")
+              receipt["live"]={k:current.get(k) for k in ("video_id","post_id","native_published","owner_page","copyright_no_match","duration","privacy","hidden","expired")}
+              if current["owner_page"]!=PAGE_ID or current["native_published"] is not True:stop("LIVE_OWNER_OR_STATUS_HOLD")
+              source=reader.get(vid,"source").get("source")
+              if not source:stop("LIVE_SOURCE_UNAVAILABLE")
+              def frame(path,t):
+                  return subprocess.check_output(["ffmpeg","-v","error","-ss",str(t),"-i",str(path),"-frames:v","1","-vf","scale=64:112:flags=area","-f","rawvideo","-pix_fmt","rgb24","-"])
+              with tempfile.TemporaryDirectory() as d:
+                  served=Path(d)/"served.mp4";served.write_bytes(fetch_cdn(source,100000000))
+                  # Match visual sequence even if Facebook has re-encoded the source.
+                  diffs=[]
+                  for t in (1,7,15,23,31,40,44):
+                      a,c=frame(f,t),frame(served,t)
+                      if len(a)!=64*112*3 or len(c)!=len(a):stop("LIVE_FRAME_UNAVAILABLE")
+                      diffs.append(round(sum(abs(x-y) for x,y in zip(a,c))/len(a),3))
+                  receipt["visual_sample_differences"]=diffs
+                  receipt["visual_samples_match"]=max(diffs)<=20 and sum(diffs)/len(diffs)<=10
+                  try:
+                      tech=analyze_media(served)
+                      receipt["live_audio"]={k:tech[k] for k in ("audio_present","lufs","peak","duration","full_decode")}
+                  except Exception as exc:
+                      receipt["live_audio"]={"status":"UNVERIFIED","error":type(exc).__name__}
+              save()
+              if not receipt["visual_samples_match"]:stop("LIVE_VISUAL_VARIANT_MISMATCH")
+              # Explicit repair request covers this one private scan only. Never schedule or publish.
+              base="https://graph.facebook.com/"+v+"/"
+              def post(path,data):
+                  resp=requests.post(base+path,data=data,headers={"Authorization":"Bearer "+p},timeout=30,allow_redirects=False)
+                  if resp.status_code!=200:return {}
+                  ans=resp.json()
+                  return ans if isinstance(ans,dict) and "error" not in ans else {}
+              start=post(PAGE_ID+"/video_reels",{"upload_phase":"start"})
+              sid=str(start.get("video_id",""));url=start.get("upload_url","")
+              if not sid.isdecimal():stop("PRIVATE_START_UNCONFIRMED")
+              receipt["private_draft_id"]=sid;save()
+              if urlparse(url).scheme!="https" or urlparse(url).hostname!="rupload.facebook.com":stop("PRIVATE_UPLOAD_HOST_HOLD")
+              with f.open("rb") as stream:
+                  resp=requests.post(url,headers={"Authorization":"OAuth "+p,"offset":"0","file_size":str(f.stat().st_size),"Content-Type":"application/octet-stream"},data=stream,timeout=120,allow_redirects=False)
+              if resp.status_code!=200 or resp.json().get("success") is not True:stop("PRIVATE_UPLOAD_UNCONFIRMED")
+              receipt["upload_accepted"]=True;save()
+              text=list(Path("repair").rglob("SOCIAL_DRAFT.txt"))
+              if len(text)!=1:stop("CAPTION_MISSING")
+              finish=post(PAGE_ID+"/video_reels",{"upload_phase":"finish","video_id":sid,"video_state":"DRAFT","title":"Canal in Autumn — Henri Le Sidaner | "+marker,"description":text[0].read_text()+"\nPrivate scan "+marker})
+              if finish.get("success") is not True:stop("PRIVATE_FINISH_UNCONFIRMED")
+              receipt["draft_finish_accepted"]=True;save()
+              for i in range(10):
+                  try:
+                      row=reader.get(sid,"id,published,status,copyright_check_information")
+                      info=row.get("copyright_check_information") or {}
+                      status=info.get("status")
+                      found=info.get("matches_found")
+                      if isinstance(status,dict):
+                          found=status.get("matches_found");status=status.get("status")
+                      fallback=(row.get("status") or {}).get("copyright_check_status") or {}
+                      if not isinstance(status,str):status=fallback.get("status")
+                      if type(found) is not bool:found=fallback.get("matches_found")
+                      receipt["published_readback"]=row.get("published")
+                      receipt["copyright_status"]=status if status in ("complete","completed","in_progress","not_started","error") else "UNKNOWN"
+                      receipt["matches_found"]=found if type(found) is bool else None
+                      save()
+                      if row.get("published") is False and receipt["copyright_status"] in ("complete","completed") and found is False:
+                          receipt["state"]="PRIVATE_SCAN_NO_MATCH_ARTISTIC_AND_RELEASE_REVIEW_PENDING";save();break
+                      if found is True:stop("COPYRIGHT_MATCH_HOLD")
+                  except SystemExit:raise
+                  except Exception:pass
+                  if i<9:time.sleep(5)
+              else:stop("COPYRIGHT_INCONCLUSIVE")
+          except SystemExit:raise
+          except Exception as exc:stop("NATIVE_ERROR_"+type(exc).__name__)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CANAL_P0_NATIVE_PRIVATE_SCAN_RECEIPT
+          path: native-audit/receipt.json
+          retention-days: 7
+          if-no-files-found: warn

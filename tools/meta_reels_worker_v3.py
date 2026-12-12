@@ -96,7 +96,7 @@ IMMUTABLE=("page_id","platform","work_id","version","format","master_sha256",
 def immutable_values(m):
     # Preserve the fingerprint of legacy non-subtitled jobs. Bind new captions.
     values={k:m.get(k) for k in IMMUTABLE}
-    for k in ("subtitle_sha256","subtitle_default_locale","subtitle_translation_reviewed"):
+    for k in ("subtitle_sha256","subtitle_default_locale","subtitle_translation_reviewed","music_tracks"):
         if k in m:values[k]=m[k]
     return values
 
