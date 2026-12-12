@@ -29,7 +29,6 @@ jobs:
           q=json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())
           seen={e.get('object_id') for e in q['entries']}
           hashes={e.get('original_sha256') for e in q['entries']}
-          artists=['Georges Seurat','Pierre-Auguste Cot','John Singer Sargent','Mary Cassatt','Joaquín Sorolla','John William Waterhouse','Edouard Manet','Berthe Morisot','Camille Pissarro','Claude Monet']
           base='https://collectionapi.metmuseum.org/public/collection/v1/'
           records=[]; errors=[]; checked=0; deadline=time.monotonic()+720
           def get(url,limit):
@@ -37,39 +36,20 @@ jobs:
               with urllib.request.urlopen(req,timeout=45) as f:b=f.read(limit+1)
               if len(b)>limit:raise ValueError('SIZE_LIMIT')
               return b
-          # Local museum open-data catalogue is an independent discovery route.
-          import csv, gzip
-          catalog={}
-          try:
-              raw=get('https://raw.githubusercontent.com/metmuseum/openaccess/master/MetObjects.csv',350000000)
-              import sys
-              csv.field_size_limit(10000000)
-              for row in csv.DictReader(io.TextIOWrapper(io.BytesIO(raw),encoding='utf-8-sig',errors='replace')):
-                  artist=row.get('Artist Display Name','')
-                  if artist not in artists or row.get('Is Public Domain','').lower()!='true':continue
-                  if row.get('Classification','').lower()!='paintings' and not any(k in row.get('Medium','').lower() for k in ('oil on','watercolor','gouache','pastel')):continue
-                  try:oid=int(row['Object ID'])
-                  except (ValueError,KeyError):continue
-                  if oid not in seen:catalog.setdefault(artist,[]).append(oid)
-          except Exception as e:
-              errors.append({'stage':'catalogue','error':type(e).__name__,'http':getattr(e,'code',None)})
-          for artist in artists:
+          # Exact museum catalogue IDs independently checked on the official collection pages.
+          # Avoid failing broad search and a 350 MB catalogue fetch for a known shortlist.
+          priority={'Mary Cassatt':[10400,10401,10425,10402,10404,10388], 'Auguste Renoir':[438815,438014,437437,459112]}
+          for artist,ids in priority.items():
               if len(records)>=12 or checked>=96 or time.monotonic()>deadline:break
-              try:
-                  ids=json.loads(get(base+'search?'+urllib.parse.urlencode({'q':artist,'artistOrCulture':'true','hasImages':'true'}),2000000)).get('objectIDs') or []
-              except Exception as e:
-                  errors.append({'artist':artist,'error':type(e).__name__,'http':getattr(e,'code',None)});ids=[]
-              priority={'Georges Seurat':[437654,437658], 'Pierre-Auguste Cot':[438158,435997]}
-              ids=list(dict.fromkeys(priority.get(artist,[])+ids+catalog.get(artist,[])))
               accepted=0
               for oid in ids[:60]:
-                  if len(records)>=12 or accepted>=3 or checked>=96 or time.monotonic()>deadline:break
+                  if len(records)>=12 or accepted>=6 or checked>=96 or time.monotonic()>deadline:break
                   if oid in seen:continue
                   seen.add(oid);checked+=1
                   try:
                       d=json.loads(get(base+'objects/'+str(oid),2000000))
                       assert d['objectID']==oid and d['isPublicDomain'] is True
-                      assert d['artistDisplayName'].casefold()==artist.casefold()
+                      assert d['artistDisplayName'].casefold() in ({'auguste renoir','pierre-auguste renoir','pierre auguste renoir'} if artist=='Auguste Renoir' else {artist.casefold()})
                       assert d.get('classification','').lower()=='paintings' or any(k in d['medium'].lower() for k in ('oil on','watercolor','gouache','pastel'))
                       url=d['primaryImage'];assert url.startswith('https://images.metmuseum.org/')
                       b=get(url,30000000); digest=hashlib.sha256(b).hexdigest()
@@ -81,7 +61,7 @@ jobs:
                   except Exception as e:
                       errors.append({'id':oid,'error':type(e).__name__,'http':getattr(e,'code',None)})
           # Independent museum fallback. Namespace identities; do not promote to production here.
-          if len(records)<8:
+          if not records:
               known_titles={(str(e.get('title','')).casefold().strip()) for e in q['entries']}
               chicago_seen=set()
               for artist in ['John Singer Sargent','Mary Cassatt','Claude Monet','Camille Pissarro','Joaquin Sorolla','Berthe Morisot','Edouard Manet','Winslow Homer']:
