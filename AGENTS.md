@@ -1,3 +1,9 @@
+## AntiGem — onboarding e protocollo condiviso (pilot 12/12/2026)
+
+Per una nuova sessione AntiGem leggere `docs/ANTIGEM_PROTOCOL_PILOT_20261212.md` dopo i documenti d'ingresso, poi riconciliare stato, ledger e checkpoint specifici prima di un claim. L'estensione del laboratorio pubblico ammette AntiGem solo come attore sintetico; non dà nuove autorizzazioni, accesso ai media, attivazione automatica o poteri di approvazione. Le regole owner e i gate specifici restano prevalenti.
+
+---
+
 ## ABC MUSICA — integrazione editoriale 10/12/2026
 
 Prima di ogni nuovo video o rimontaggio VisioneVideo/ArtVision leggere `docs/MUSIC_ABC_VISIONEVIDEO.md` insieme ai gate audio e pubblicazione già attivi. Confrontare **almeno tre** candidati distinti, pertinenti, con prove di autorizzazione, segmento e confronto sul montaggio; niente riuso automatico, niente librerie in quarantena. Meta Sound Collection è prioritaria per export destinati ai Prodotti Meta; la vecchia ipotesi 75/25 non è un vincolo. Non assumere diritti di monetizzazione, territorio, sync o modifiche: mantenere tutti i gate più restrittivi e HOLD se mancano evidenze. Per Critico conservare Marco Romeo e intelligibilità della voce; non modificare master approvati. Nessuna pubblicazione o spesa implicita. Se manca accesso ai file, registrare blocco locale e non simulare ascolti. Questa è integrazione documentale, non certificazione di enforcement dei renderer.
