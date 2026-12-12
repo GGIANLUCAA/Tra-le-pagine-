@@ -1,0 +1,38 @@
+name: Council Puter lab public readback
+on:
+  push:
+    branches: ['council/puter-catalog-preflight-20261212']
+    paths: ['.github/workflows/council-puter-lab-readback.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council/puter-lab
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,hashlib
+          from pathlib import Path
+          import json
+          root='https://council-puter-lab.600led.workers.dev'
+          good=True
+          for p,name in [('/','index.html'),('/lab.js','lab.js')]:
+              try:
+                  req=urllib.request.Request(root+p,headers={'Cache-Control':'no-cache','User-Agent':'Council lab readback'})
+                  with urllib.request.urlopen(req,timeout=15) as r:
+                      body=r.read()
+                      expected=Path('universal-ai-council/puter-lab/'+name).read_bytes()
+                      ok=body==expected
+                      print('LAB_READBACK '+json.dumps({'path':p,'status':r.status,'matches':ok,'bytes':len(body),'final_url':r.url}),flush=True)
+                      good=good and ok
+              except urllib.error.HTTPError as e:
+                  print('LAB_READBACK '+json.dumps({'path':p,'status':e.code,'body_prefix':e.read(400).decode(errors='replace')}),flush=True);good=False
+              except Exception as e:
+                  print('LAB_READBACK '+json.dumps({'path':p,'error':str(e)[:300]}),flush=True);good=False
+          if not good:raise SystemExit(1)
+          PY
