@@ -1,0 +1,27 @@
+import { validateMailbox, runTests as mailboxTests } from './shared_mailbox_v1.mjs';
+import { validateMailboxV2 } from './shared_mailbox_v2.mjs';
+import { projectActivities } from './shared_activity_v1.mjs';
+import { transition, runTests as coordinatorTests } from './shared_coordinator_v1.mjs';
+
+let n = mailboxTests() + coordinatorTests();
+const ok = (condition) => { if (!condition) throw Error('AntiGem assertion ' + (n + 1)); n++; };
+const reject = (fn) => { let failed = false; try { fn(); } catch { failed = true; } ok(failed); };
+const request = { v: 1, id: 'antigem-demo-001', thread: 'antigem-demo-001', kind: 'request', from: 'AntiGem', to: 'GPT', topic: 'demo', at: '2026-12-12T10:00:00+01:00', reply_to: null, classification: 'synthetic_public', body: 'Synthetic request' };
+const ack = { ...request, id: 'antigem-demo-002', kind: 'ack', from: 'GPT', to: 'AntiGem', reply_to: request.id };
+const result = { ...ack, id: 'antigem-demo-003', kind: 'result' };
+const receipt = { ...result, id: 'antigem-demo-004', kind: 'receipt', from: 'AntiGem', to: 'GPT', reply_to: result.id };
+ok(validateMailbox([request, ack, result])[0].status === 'closed');
+ok(validateMailboxV2([request, ack, result, receipt]).receipts.length === 1);
+reject(() => validateMailbox([request, { ...ack, from: 'AntiGem', to: 'GPT' }]));
+const activity = { v: 1, event_id: 'antigem-task-01', item_id: 'antigem-task', project: 'demo', kind: 'task', title: 'Synthetic task', actor: 'AntiGem', at: '2026-12-12T10:00:00+01:00', classification: 'synthetic_public', revision: 1, previous: null, status: 'proposed', scheduled_at: null };
+ok(projectActivities([activity]).activities[0].actor === 'AntiGem');
+reject(() => projectActivities([{ ...activity, actor: 'unknown' }]));
+const state = { revision: 1, updated_at: '2026-12-12T09:00:00+01:00', global_publication_hold: true, tasks: [{ id: 'antigem-task', owner: null, status: 'HOLD' }] };
+const claim = { operation: 'claim', actor: 'AntiGem', task_id: 'antigem-task', expected_revision: 1, event_id: 'antigem-claim-001', at: '2026-12-12T10:00:00+01:00', code: 'read_only_started' };
+const claimed = transition(state, [], claim);
+ok(claimed.state.tasks[0].owner === 'AntiGem');
+ok(claimed.state.global_publication_hold === true);
+reject(() => transition(claimed.state, [claimed.event], { ...claim, actor: 'Muse', expected_revision: 2, event_id: 'muse-claim-001' }));
+const released = transition(claimed.state, [claimed.event], { ...claim, operation: 'release', expected_revision: 2, event_id: 'antigem-release-001', code: 'handoff_released' });
+ok(released.state.tasks[0].owner === null);
+console.log('PASS assertions:', n);
