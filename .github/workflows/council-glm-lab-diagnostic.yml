@@ -1,0 +1,65 @@
+name: Council GLM lab diagnostic acceptance
+on:
+  push:
+    branches: [council/glm-private-lab-20261212]
+    paths: [.github/workflows/council-glm-lab-diagnostic.yml]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: council-glm-private-lab
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check universal-ai-council/glm-lab/worker.mjs
+      - name: Create isolated test Worker and verify real response
+        env:
+          PLAN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          WRITE: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NVIDIA: ${{ secrets.COUNCIL_NVIDIA_KEY || secrets.NVIDIA_API_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {randomBytes,createHash} from 'node:crypto';
+          const {PLAN,WRITE,NVIDIA}=process.env;
+          assert.ok(PLAN&&WRITE&&NVIDIA,'Existing credentials required.');
+          const root='https://api.cloudflare.com/client/v4';
+          const api=async(path,{method='GET',token=WRITE,body,allow404=false}={})=>{
+            const r=await fetch(root+path,{method,headers:{Authorization:'Bearer '+token,...(typeof body==='string'?{'Content-Type':'application/json'}:{})},...(body?{body}:{}),redirect:'error',signal:AbortSignal.timeout(30000)});
+            if(allow404&&r.status===404)return null;
+            const d=await r.json().catch(()=>null);
+            if(!r.ok||!d?.success)throw Error(method+' HTTP '+r.status+' codes '+(d?.errors??[]).map(x=>x.code).join(','));
+            return d;
+          };
+          let account=process.env.ACCOUNT?.trim();
+          if(!account){const a=await api('/accounts?per_page=5',{token:PLAN});assert.equal(a.result.length,1);assert.equal(a.result_info?.total_count??1,1);account=a.result[0].id;}
+          assert.match(account,/^[a-f0-9]{32}$/i);
+          const p='/accounts/'+account;
+          const [profile,sub,plans]=await Promise.all([api(p,{token:PLAN}),api(p+'/workers/subdomain',{token:PLAN}),api(p+'/subscriptions',{token:PLAN})]);
+          assert.equal(profile.result.type,'standard');assert.equal(sub.result.subdomain,'600led');
+          const rows=plans.result;assert.ok(Array.isArray(rows));assert.equal(plans.result_info?.total_count??rows.length,rows.length);assert.ok((plans.result_info?.total_pages??1)<=1);
+          assert.ok(rows.every(x=>typeof x.rate_plan?.id==='string'&&!/workers?|ai.gateway/i.test(x.rate_plan.id)&&x.rate_plan.is_contract!==true&&x.rate_plan.externally_managed!==true));
+          const name='council-glm-lab',w=p+'/workers/scripts/'+name;
+          const active=(await api(w+'/deployments')).result.deployments[0].versions;assert.equal(active.length,1);assert.equal(active[0].percentage,100);assert.equal(active[0].version_id,'9a9a06c6-915d-4c9c-83d5-6280f4e5a4e7');const existing=(await api(w+'/settings')).result;assert.deepEqual(existing.bindings.map(x=>x.name).sort(),['CI_HASH','NVIDIA_KEY','OWNER_HASH','TESTS']);assert.equal(existing.bindings.find(x=>x.name==='TESTS').class_name,'TestBudget');
+          const ci=randomBytes(32).toString('base64url');
+          const metadata={main_module:'worker.mjs',compatibility_date:'2026-12-10',bindings:[{name:'OWNER_HASH',type:'plain_text',text:'0b78b7b2cabe775ecd9c3ed5f608238d97f857024a6649837ade6abf6462d501'},{name:'CI_HASH',type:'plain_text',text:createHash('sha256').update(ci).digest('hex')},{name:'NVIDIA_KEY',type:'secret_text',text:NVIDIA},{name:'TESTS',type:'durable_object_namespace',class_name:'TestBudget',namespace_id:existing.bindings.find(x=>x.name==='TESTS').namespace_id}]};
+          const form=new FormData();form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));form.append('worker.mjs',new Blob([await readFile('universal-ai-council/glm-lab/worker.mjs')],{type:'application/javascript+module'}),'worker.mjs');
+          await api(w,{method:'PUT',body:form});await api(w+'/subdomain',{method:'POST',body:JSON.stringify({enabled:true,previews_enabled:false})});
+          const url='https://council-glm-lab.600led.workers.dev';
+          const call=async(key,question)=>fetch(url+'/test',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({key,question}),redirect:'error',signal:AbortSignal.timeout(85000)});
+          let home;for(let i=0;i<5;i++){home=await fetch(url+'/?check='+Date.now(),{redirect:'error',signal:AbortSignal.timeout(10000)});if(home.status===200)break;console.log('GLM_LAB_READBACK HTTP '+home.status);if(i<4)await new Promise(r=>setTimeout(r,4000));}assert.equal(home.status,200);assert.match(await home.text(),/GLM 5.3 Flash/);
+          assert.equal((await call('invalid','hello')).status,401);
+          const r=await call(ci,'hello');const d=await r.json();
+          console.log('GLM_LAB_RESULT '+JSON.stringify({url,http:r.status,model:d.model??null,answer:d.answer??null,latencyMs:d.latencyMs??null,error:d.error??null,upstreamStatus:d.upstreamStatus??null,category:d.category??null,freePlan:true,scope:'private development test only',mainWorkerUntouched:true}));
+          assert.equal(r.status,200);assert.equal(d.model,'z-ai/glm-5.3-flash');assert.ok(d.answer);
+          JS
