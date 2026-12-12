@@ -36,8 +36,18 @@ jobs:
           ledger=json.loads(pathlib.Path('discovery/tools/artdiscovery/collections/nga-verified-receipts.json').read_text())
           records=[];errors=[];attempts=0;total=0
           rows=ledger['records']
-          # First favour portrait-format imagery; this is only a technical shortlist.
-          rows=sorted(rows,key=lambda r: (r.get('pixels',[0,0])[0]>r.get('pixels',[0,0])[1],str(r.get('id'))))
+          # Prioritize coherent storyboard families over unrelated portrait-format works.
+          # These are NGA catalogue identities, not paid requests or artistic approvals.
+          families={
+              'catlin-griffin-v1':['nga:50627','nga:50629','nga:50630','nga:50631'],
+              'catlin-horses-v1':['nga:50374','nga:50347','nga:50586'],
+              'cassatt-childhood-v1':['nga:97663','nga:52163'],
+              'canaletto-landscape-v1':['nga:47179','nga:47180'],
+              'renoir-intimate-v1':['nga:37637'],
+          }
+          priority={k:i for i,k in enumerate(k for group in families.values() for k in group)}
+          family_by_id={k:group for group,ids in families.items() for k in ids}
+          rows=sorted(rows,key=lambda r: (priority.get(r['id'],9999),r.get('pixels',[0,0])[0]>r.get('pixels',[0,0])[1],str(r.get('id'))))
           for r in rows:
               if len(records)>=12 or attempts>=48 or total>=60000000:break
               if r.get('status')!='PREVIEW_VERIFIED' or r.get('rights_evidence')!='NGA official published_images.csv openaccess=1':continue
@@ -62,6 +72,12 @@ jobs:
                   if getattr(e,'code',None)==429:break
               time.sleep(1)
           (root/'INDEX.json').write_text(json.dumps(records,indent=2))
+          # Separate manifest compatible with the existing producer's integer ID and rights fields.
+          # NGA namespace avoids collisions with Met IDs. No rows enter the live queue here.
+          producer_index=[{**r,'museum_object_id':r['id'],'id':1000000000+int(r['id'].split(':')[1]),'family_hint':family_by_id.get(r['id']),'rights':'NGA Open Access public domain; https://www.nga.gov/artworks/free-images-and-open-access'} for r in records]
+          assert len({r['id'] for r in producer_index})==len(producer_index)
+          assert not ({r['id'] for r in producer_index}&{e.get('object_id') for e in q['entries']})
+          (root/'PRODUCER_INDEX.json').write_text(json.dumps(producer_index,indent=2))
           (root/'REPORT.json').write_text(json.dumps({'historical_receipts':len(rows),'attempts':attempts,'verified':len(records),'bytes':total,'errors':errors,'paid_posts':0},indent=2))
           if records:
               sheet=Image.new('RGB',(1440,480*((len(records)+2)//3)),(24,24,24));draw=ImageDraw.Draw(sheet)
