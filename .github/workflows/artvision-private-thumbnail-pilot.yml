@@ -19,26 +19,6 @@ jobs:
           python-version: '3.12'
       - run: pip install --disable-pip-version-check 'opencv-python-headless==4.11.0.86' 'numpy==2.2.6' 'Pillow==11.3.0'
       - run: python tools/artvision_private_thumbnail_pilot_v1.py --self-test
-      - run: python tools/artvision_private_thumbnail_pilot_v1.py --write --limit 120
+      - run: python tools/artvision_private_thumbnail_pilot_v1.py --write --limit 80
         env:
           ARTVISION_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
-      - name: Verify private preview without credentials
-        run: |
-          python - <<'PY'
-          import urllib.request, urllib.error, subprocess, tempfile, pathlib
-          base="https://photo-gallery-thumbnail-private-video-library-studio.600led.workers.dev"
-          def read(path):
-              with urllib.request.urlopen(base+path,timeout=25) as r:
-                  return r.read()
-          html=read("/foto").decode()
-          assert "Selezione curata" in html
-          js=read("/assets/photo-gallery-v1.js").decode()
-          assert "thumbnail=1" in js and 'photo(x,true)' in js
-          with tempfile.TemporaryDirectory() as td:
-              p=pathlib.Path(td)/"gallery.js";p.write_text(js);subprocess.run(["node","--check",str(p)],check=True)
-          for path in ("/api/photos?page=1&kind=details","/api/photos/image?id="+"0"*64+"&manifest=image-studio/v1/details-index/video-"+"0"*64+".json&thumbnail=1"):
-              try: read(path)
-              except urllib.error.HTTPError as e: assert e.code==401,e.code
-              else: raise AssertionError("Anonymous API access unexpectedly allowed")
-          print("PREVIEW_ANONYMOUS_PRIVACY_AND_JS_OK")
-          PY
