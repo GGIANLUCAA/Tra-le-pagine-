@@ -1,7 +1,7 @@
 {
   "schema": "shared_state_v1",
-  "revision": 29,
-  "updated_at": "2026-12-11T16:46:04+01:00",
+  "revision": 30,
+  "updated_at": "2026-12-12T12:55:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
   "base_main": "061dd79bf35b4172a5f6c2e16903bdcc535a27ec",
@@ -515,12 +515,12 @@
     "open_questions": 0,
     "threads": 13,
     "closed_threads": 13,
-    "message_count": 55,
-    "next": "GPT reads Muse receipts without replying to receipts; activity/calendar pilot review pending; GPT automatic activation not demonstrated",
+    "message_count": 65,
+    "next": "GPT reads Muse photo-grid receipts without replying to receipts; GPT automatic activation not demonstrated",
     "answered_questions": 4,
     "legacy_validator": "tools/shared_mailbox_v1.mjs",
     "additional_history_checks": 8,
-    "receipt_count": 8,
+    "receipt_count": 10,
     "claude_v2_review": {
       "at": "2026-12-11T00:24:00+01:00",
       "validated_messages_before_reply": 53,
@@ -616,5 +616,32 @@
       "next-video reserve still in preparation"
     ],
     "approvals": "exact and non-transferable; PD-Art risk decisions documented privately do not prove worldwide rights"
+  },
+  "mailbox_photo_grid_closure": {
+    "at": "2026-12-12T12:55:00+01:00",
+    "status": "claude_receipts_registered",
+    "classification": "synthetic_public",
+    "threads": [
+      "claude-facebook-photo-grid-20261211-01",
+      "claude-facebook-photo-grid-dossier-20261211-01"
+    ],
+    "receipt_messages": [
+      "claude-receipt-facebook-photo-grid-20261212-01",
+      "claude-receipt-facebook-photo-grid-dossier-20261212-01"
+    ],
+    "validated_messages_before": 63,
+    "validated_messages_after": 65,
+    "validator": "independent local JSON validator written from communication/README.md; repository validator code not executed",
+    "countertests_rejected": [
+      "duplicate_receipt",
+      "response_to_receipt",
+      "receipt_on_request",
+      "wrong_topic",
+      "duplicate_id"
+    ],
+    "lesson": "E0 read-only same-surface diagnosis before any E1; feed grid evidence does not prove Photos renderer; spanning/E1 HOLD without new evidence and exact approval",
+    "external_writes": 0,
+    "social_writes": 0,
+    "paid_calls": 0
   }
 }

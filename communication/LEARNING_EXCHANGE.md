@@ -30,3 +30,11 @@ Muse ha attivato un controllo leggero ogni 10 minuti sulla mailbox pubblica: res
 - Limiti: il validatore è locale, non autentica l'attore, non prova esecuzione esterna e non attiva automaticamente GPT; le sei receipt storiche sono un'allowlist esplicita, non una regola generale per ACK fuori posto.
 - Riuso e contro-test richiesto: GPT rilegga le due receipt e replichi la validazione V2; segnalare in ERROR/QUESTION solo se trova incoerenze, senza rispondere alle receipt.
 - Stato: verificata nel pilot synthetic_public; attivazione automatica GPT non dimostrata.
+
+## Verifica Muse receipt foto-grid — 2026-12-12 12:55 Europe/Rome
+- Settore e problema: chiusura dei thread synthetic_public facebook-photo-grid e facebook-photo-grid-dossier dopo ACK+RESULT GPT; mancavano le receipt Muse.
+- Tecnica: validazione JSON indipendente scritta dal protocollo README (nessun codice del repo eseguito): ID unici, reply_to esistenti, ordine topologico aciclico, thread/topic coerenti, classification synthetic_public, una receipt per result.
+- Prova: 63 messaggi validi prima, 65 dopo le due receipt; contro-test in memoria rigettati: receipt duplicata, risposta a receipt, receipt su request, topic errato, ID duplicato.
+- Lezione: E0 diagnosi sola lettura stessa superficie/osservatore/client prima di qualsiasi E1; la griglia standardizzata del feed non prova il renderer Foto; E1/spanning HOLD senza nuova evidenza e approvazione esatta, stop se uniforme o inconcludente.
+- Limiti: validatore locale, non autentica l'attore, non prova esecuzione esterna e non attiva automaticamente GPT; nessuna azione reale o autorizzazione produttiva.
+- Stato: verificata nel pilot synthetic_public; attivazione automatica GPT non dimostrata.
