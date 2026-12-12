@@ -70,3 +70,48 @@ for(const path of ['/api/files','/api/catalog','/api/metadata','/media/PUBLIC.mp
  assert.equal(bad.status,503,path);
 }
 console.log('PASS VLS guest catalog, direct media, download, watch and Range privacy');
+
+ 
+// Owner-only playback regression: freshly imported MP4 has no public info yet.
+const ownerKey='test-owner-token-not-a-real-secret-1234567890';
+const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ownerKey))),x=>x.toString(16).padStart(2,'0')).join('');
+const ownerEnv={...makeEnv(),ADMIN_KEY_SHA256:digest};
+const session=(headers={},method='POST')=>worker.fetch(new Request('https://vls.example/api/owner-playback-session',{method,headers}),ownerEnv);
+assert.equal((await session()).status,401);
+assert.equal((await session({Authorization:'Bearer '+ownerKey,Origin:'https://other.example'})).status,403);
+const issued=await session({Authorization:'Bearer '+ownerKey,Origin:'https://vls.example'});
+assert.equal(issued.status,200);
+const setCookie=issued.headers.get('set-cookie');
+assert.match(setCookie,/HttpOnly/);assert.match(setCookie,/Secure/);assert.match(setCookie,/SameSite=Strict/);
+assert(!setCookie.includes(ownerKey));
+const cookie=setCookie.split(';')[0];
+const privateRange=await test('/media/UNREGISTERED.mp4',ownerEnv,{Cookie:cookie,Range:'bytes=0-7'});
+assert.equal(privateRange.status,206);
+assert.equal(privateRange.headers.get('cache-control'),'private, no-store');
+assert.equal(privateRange.headers.get('content-range'),'bytes 0-7/8');
+assert.deepEqual([...new Uint8Array(await privateRange.arrayBuffer())],[...mediaBytes]);
+assert.equal((await test('/download/UNREGISTERED.mp4',ownerEnv,{Cookie:cookie,Range:'bytes=0-7'})).status,206);
+assert.equal((await test('/media/UNREGISTERED.mp4',ownerEnv)).status,404);
+const forged=cookie.slice(0,-1)+(cookie.endsWith('a')?'b':'a');
+assert.equal((await test('/media/UNREGISTERED.mp4',ownerEnv,{Cookie:forged})).status,404);
+for(const k of ['HIDDEN.mp4','DELETED.mp4',spill,pending])assert.equal((await test('/media/'+k,ownerEnv,{Cookie:cookie})).status,404,k);
+const expired='__Host-vls-owner-play='+String(Date.now()-1000)+'.'+'a'.repeat(64);
+assert.equal((await test('/media/UNREGISTERED.mp4',ownerEnv,{Cookie:expired})).status,404);
+assert.equal((await test('/media/UNREGISTERED.mp4',{...makeEnv({get:async()=>null}),ADMIN_KEY_SHA256:digest},{Cookie:cookie})).status,503);
+const ownerCatalog=await test('/api/catalog',ownerEnv,{Authorization:'Bearer '+ownerKey});
+assert((await ownerCatalog.json()).items.some(x=>x.key==='UNREGISTERED.mp4'));
+const guestCatalog=await test('/api/catalog',ownerEnv,{Cookie:cookie});
+assert(!(await guestCatalog.json()).items.some(x=>x.key==='UNREGISTERED.mp4'));
+assert.match((await session({Origin:'https://vls.example'},'DELETE')).headers.get('set-cookie'),/Max-Age=0/);
+console.log('PASS owner playback: authenticated range, no guest release, no cache, hidden/deleted/private quarantine intact');
+
+// The Worker serves R2's HTML, which can lag behind the canonical source.
+const playerPatches=[["function play(x){if(x.available===false){log('Video presente solo in ChatGPT: trasferimento non ancora disponibile');return}g.selected=x;$('#playerTitle').textContent=x.viewTitle;$('#playerInfo').textContent=dur(x.duration)+' · '+size(x.size)+' · '+x.viewCategory;$('#video').src=mediaURL(x);if(x.cover)$('#video').poster=x.cover;else $('#video').removeAttribute('poster');if(!$('#player').open)$('#player').showModal();$('#video').play().catch(()=>{});}","let vlsPlaybackExpiry=0;\nasync function vlsEnsureOwnerPlayback(){\n if(!g.admin||!g.token)return;\n if(vlsPlaybackExpiry>Date.now()+60000)return;\n const r=await fetch('/api/owner-playback-session',{method:'POST',headers:{Authorization:'Bearer '+g.token},credentials:'same-origin',cache:'no-store'});\n if(!r.ok)throw Error('Accesso player HTTP '+r.status);\n const data=await r.json();if(!data.ok||!Number.isFinite(data.expiresAt))throw Error('Sessione player non valida');vlsPlaybackExpiry=data.expiresAt;\n}\nasync function play(x){\n if(x.available===false){log('Video presente solo in ChatGPT: trasferimento non ancora disponibile');return}\n g.selected=x;const video=$('#video'),info=$('#playerInfo');\n const summary=dur(x.duration)+' · '+size(x.size)+' · '+x.viewCategory;\n $('#playerTitle').textContent=x.viewTitle;info.textContent=summary;\n video.pause();video.removeAttribute('src');if(g.admin&&g.token)video.load();\n if(x.cover)video.poster=x.cover;else video.removeAttribute('poster');\n if(!$('#player').open)$('#player').showModal();\n video.onerror=()=>{if(g.selected===x)info.textContent=summary+' · Riproduzione non riuscita. Riprova o segnala il video.'};\n try{if(g.admin&&g.token)await vlsEnsureOwnerPlayback();if(g.selected!==x||!$('#player').open)return;video.src=mediaURL(x);await video.play().catch(()=>{});}\n catch(e){if(g.selected===x)info.textContent=summary+' · '+e.message}\n}"],["$('#adminLogout').onclick=()=>{closeControlCenter();g.token='';g.admin=false;g.studio=false;g.selectionMode=false;g.selectedKeys.clear();localStorage.removeItem('vlsAdmin');$('#includeArchived').checked=false;applyStudioVisibility();load(true)};","$('#adminLogout').onclick=()=>{closeControlCenter();vlsPlaybackExpiry=0;fetch('/api/owner-playback-session',{method:'DELETE',credentials:'same-origin',cache:'no-store'}).catch(()=>{});g.token='';g.admin=false;g.studio=false;g.selectionMode=false;g.selectedKeys.clear();localStorage.removeItem('vlsAdmin');$('#includeArchived').checked=false;applyStudioVisibility();load(true)};"],["function socialActivate(index){","async function socialActivate(index){"],[" socialVideo.muted=social.muted;socialVideo.src=mediaURL(x);"," socialVideo.muted=social.muted;socialVideo.removeAttribute('src');if(g.admin&&g.token)socialVideo.load();try{if(g.admin&&g.token)await vlsEnsureOwnerPlayback()}catch(e){log(e.message);return}if(social.index!==index||!$('#socialViewer').open)return;socialVideo.src=mediaURL(x);"]];
+const oldShell='<html><script>\n'+playerPatches.map(p=>p[0]).join('\n')+'\n</script></html>';
+const newShell='<html><script>\n'+playerPatches.map(p=>p[1]).join('\n')+'\n</script></html>';
+const rootWithShell=async html=>(await test('/',makeEnv({get:async key=>key==='site/index.html'?{size:html.length,text:async()=>html}:null}))).text();
+assert.equal(await rootWithShell(oldShell),newShell);
+assert.equal(await rootWithShell(newShell),newShell);
+const mismatched=oldShell.replace(playerPatches[1][0],'// unknown logout implementation');
+assert.equal(await rootWithShell(mismatched),mismatched);
+console.log('PASS legacy R2 HTML upgrade, idempotence and unknown-shell guard');
