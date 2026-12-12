@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-12",
+  "archive": {
+    "canonical_video_jpg_unique": 2271,
+    "indices": 176,
+    "missing": 0,
+    "orphans": 0,
+    "privacy_verified": true,
+    "note": "Do not add batch 37's sixteen again; 2300 from earlier logs used another scope, not the canonical video inventory."
+  },
+  "last_completed": {
+    "run": 48914100040,
+    "result": "QUEUE_EMPTY"
+  },
+  "active": {
+    "batch": 38,
+    "run": 48963002674,
+    "commit": "4235a23b961be72192cdd5b34d93e9e3dc71d5b4",
+    "sources": 2,
+    "verified_new_jpg_at_checkpoint": 0
+  },
+  "editorial_observation": {
+    "work": "Ingres — Antiochus and Stratonice",
+    "sha256": "d86b996a50db38e448ee92481169dc4924aadb3a7b73431988008a093ffe3a44",
+    "timestamp_seconds": 3.51,
+    "bytes": 548322,
+    "sha_verified": true,
+    "decision": "EXCLUDED_EDITORIAL_KEEP_ARCHIVE",
+    "reason": "Large title and artist overlay across subject; no publication."
+  },
+  "automation": {
+    "existing_supervisor_not_modified": true,
+    "reason": "get returned HTTP 404 action not found; no competing schedule created"
+  },
+  "next": [
+    "Verify run 48963002674 and exact new R2 objects before adding sources.",
+    "If queue empty, do not repeat inventory-only reports; use documented unindexed masters or bounded read-only sequential/adaptive re-scan pilot on already indexed rich paintings, comparing with verified prior JPGs. Preserve immutable indices; separate review and rights.",
+    "No padding with duplicate variants. If fewer than five distinct verified sources remain, record reason and run smaller eligible batch rather than stall. No extra costs or new paid generations. Keep ArtMotion separate."
+  ],
+  "publication": "HOLD"
+}
