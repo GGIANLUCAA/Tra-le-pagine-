@@ -1,0 +1,95 @@
+{
+  "scope": "Source QA only; not a paid dispatch or approval",
+  "artifact": {
+    "run_id": 48971222211,
+    "id": 16615820337,
+    "sha256": "da8e66de22d01e29526d20717dd890fa2f8bdb01e325e5819b04dbab44cf9a5e",
+    "zip_crc": "PASS",
+    "four_original_hashes": "PASS",
+    "manifest": "INDEX.json"
+  },
+  "entries": [
+    {
+      "id": 437654,
+      "title": "Circus Sideshow (Parade de cirque)",
+      "artist": "Georges Seurat",
+      "rights": "Met Open Access public domain",
+      "original_sha256": "8453f4fa9f01ad532c045807aae99a39edfd137629bace3cb4c1f65b00b9af42",
+      "crop_box": [
+        1540,
+        30,
+        2980,
+        2590
+      ],
+      "crop_sha256": "e2b4c7d50e00778f2dea9a6c6225a03ea19c840b13e7aae66c4903653f566df1",
+      "visual_review": "Central musician and adjacent boy, foreground silhouettes, lamps and pointillist color retained; lateral figures partial. Prefer coordinated posture and breathing, stable instrument grip; no finger animation or instrument exchange.",
+      "status": "HOLD_NEIGHBOR_RIGHTS_AND_DEDUPE"
+    },
+    {
+      "id": 437658,
+      "title": "Study for A Sunday on La Grande Jatte",
+      "artist": "Georges Seurat",
+      "rights": "Met Open Access public domain",
+      "original_sha256": "8a29dffca27e38032e364ca47542759da3e5943be9836311e07e9a5a708c55b0",
+      "crop_box": [
+        1150,
+        20,
+        1870,
+        1300
+      ],
+      "crop_sha256": "22bf57c6feb7744e79a0a5d9cde41c7a5880d5fc7265e291bc57de3d6d25d453",
+      "visual_review": "Right foreground figure, small animal, seated figures, deep garden. Thin top painted border remains; adjust before production. Distinguish study from final composition.",
+      "status": "HOLD_CROP_BORDER_NEIGHBORS_DEDUPE"
+    },
+    {
+      "id": 438158,
+      "title": "Springtime",
+      "artist": "Pierre-Auguste Cot",
+      "original_sha256": "be5222f3e68e4f3410fecf0c038b2b8b8c6005cadfc9126bcad86df82c5317fe",
+      "crop_box": [
+        130,
+        85,
+        2272,
+        3893
+      ],
+      "crop_sha256": "0d8a0b41f1891ade571572a41ff417b3e03dcdaff3ac518ab1caa5dd69c37769",
+      "visual_review": "Reproduced prior approved source crop hash; both swing rope grips and seated figures visible.",
+      "status": "HOLD_NEIGHBOR_RIGHTS"
+    },
+    {
+      "id": 435997,
+      "title": "The Storm",
+      "artist": "Pierre-Auguste Cot",
+      "original_sha256": "a7423d26059451c1eb6b9879794755db8447956b887f6e4608e54fc19184de3c",
+      "crop_box": [
+        290,
+        45,
+        2342,
+        3693
+      ],
+      "crop_sha256": "97f8c9cdb4282b4545ac416aa830955af8837d5883f320b2962bc24e51446472",
+      "visual_review": "Prior crop hash reproduced; figure and flowing cloth retained. Historical productions v343/v344/v345 found; do not generate without confirming no reused animation.",
+      "status": "HOLD_HISTORICAL_DUPLICATE",
+      "evidence": [
+        "docs/productions/2026-11-21-cot-the-storm-human-social-v344.md",
+        "docs/productions/2026-11-21-cot-the-storm-social-critico-v345.md",
+        "docs/productions/2026-11-21-cot-the-storm-critico-v343-original.md"
+      ]
+    }
+  ],
+  "recipe": "RGB exact crop LANCZOS 720x1280 JPEG quality97 subsampling0",
+  "neighbor_pack": {
+    "id": 16571468937,
+    "zip_sha256": "7a77eaed0f4ca1aadc010b4f5dc5eb3146e661167559a1cdf327b932197824c5",
+    "crc": "PASS",
+    "gate": "Both original manifest entries explicitly state reproduction review pending; do not promote as fully cleared."
+  },
+  "dedupe": {
+    "live_queue_count": 54,
+    "matches_by_object_id": 0,
+    "search_scope": "Default branch code search; not exhaustive private archive check"
+  },
+  "provider_failures": "Met search HTTP 410; AIC image HTTP 403. Four accepted originals via exact museum IDs.",
+  "production_changed": false,
+  "paid_posts": 0
+}
