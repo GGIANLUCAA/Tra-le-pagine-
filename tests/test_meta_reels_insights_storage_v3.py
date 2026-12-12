@@ -3,7 +3,7 @@ import json,unittest,io
 from pathlib import Path
 from contextlib import redirect_stdout
 from unittest.mock import Mock
-from tools.meta_reels_insights_v3 import read_snapshot,store_snapshot,run_cycle
+from tools.meta_reels_insights_v3 import read_snapshot,store_snapshot,run_cycle,metric,POST_METRICS
 
 REPORT={"schema":1,"source":"Meta native read-only","observed_at":"2026-12-02T00:00:00Z","posts":[{"title":"PRIVATE_SENTINEL","metrics":{"x":{"status":"unavailable","reason":"PRIVATE_ERROR"}}}]}
 ENV={"REELS_D1_API_TOKEN":"mock","GITHUB_RUN_ID":"123"}
@@ -20,6 +20,30 @@ class FakeDB:
         return [{"run_id":params[1]}]
 
 class Tests(unittest.TestCase):
+    def test_native_post_totals_request_lifetime(self):
+        for name in POST_METRICS:
+            get=Mock(return_value={"data":[{"name":name,"period":"lifetime","values":[{"value":12}]}]})
+            self.assertEqual(metric("v27.0","mock","post","insights",name,get),{"status":"observed","value":12,"period":"lifetime"})
+            get.assert_called_once_with("v27.0","post/insights","mock",{"metric":name,"period":"lifetime"})
+        self.assertIn("post_media_view",POST_METRICS)
+        self.assertIn("post_total_media_view_unique",POST_METRICS)
+    def test_post_period_unknown_is_not_observed(self):
+        name="post_media_view"
+        for period in (None,"day","week"):
+            get=Mock(return_value={"data":[{"name":name,"period":period,"values":[{"value":12}]}]})
+            self.assertEqual(metric("v27.0","mock","post","insights",name,get)["status"],"period_not_verified")
+    def test_missing_is_distinct_from_observed_zero(self):
+        name="post_media_view"
+        for value in (None,False,{},-1):
+            get=Mock(return_value={"data":[{"name":name,"period":"lifetime","values":[{"value":value}]}]})
+            self.assertEqual(metric("v27.0","mock","post","insights",name,get)["status"],"non_scalar_or_missing")
+        get=Mock(return_value={"data":[{"name":name,"period":"lifetime","values":[{"value":0}]}]})
+        self.assertEqual(metric("v27.0","mock","post","insights",name,get)["status"],"observed")
+    def test_video_insights_request_unchanged(self):
+        name="fb_reels_total_plays"
+        get=Mock(return_value={"data":[{"name":name,"period":"lifetime","values":[{"value":4}]}]})
+        self.assertEqual(metric("v27.0","mock","video","video_insights",name,get)["value"],4)
+        get.assert_called_once_with("v27.0","video/video_insights","mock",{"metric":name})
     def test_missing_token_stops_before_external_calls(self):
         db,collect,learn=Mock(),Mock(),Mock()
         self.assertEqual(run_cycle({},db,collect,learn),1)
