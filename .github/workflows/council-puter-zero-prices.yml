@@ -1,0 +1,36 @@
+name: Council Puter exact free model audit
+on:
+  push:
+    branches: ['council/puter-catalog-preflight-20261212']
+    paths: ['.github/workflows/council-puter-zero-prices.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          python - <<'PY'
+          import json,urllib.request,re
+          from decimal import Decimal
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          op=urllib.request.build_opener(NoRedirect())
+          req=urllib.request.Request('https://api.puter.com/puterai/chat/models/details',headers={'Accept':'application/json'})
+          with op.open(req,timeout=25) as r: d=json.load(r)
+          rows=d['models']
+          def zero(x):
+              try:return not isinstance(x,bool) and x is not None and Decimal(str(x))==0
+              except:return False
+          free=[]
+          for m in rows:
+              mid=m.get('id',''); pid=m.get('puterId',''); c=m.get('costs') or m.get('cost') or {}
+              i=m.get('input_cost_key','input'); o=m.get('output_cost_key','output')
+              if not isinstance(c,dict):continue
+              explicit=mid.endswith(':free') or pid.endswith(':free')
+              both=zero(c.get(i)) and zero(c.get(o))
+              allzero=both and all(zero(v) for k,v in c.items() if k not in ('tokens','currency'))
+              if explicit or allzero:free.append({'id':mid,'puterId':pid,'provider':m.get('provider'),'explicit_free':explicit,'all_prices_zero':allzero})
+          print('PUTER_FREE '+json.dumps({'total':len(rows),'count':len(free),'strict':sum(x['explicit_free'] and x['all_prices_zero'] and bool(x['puterId']) for x in free),'rows':free[:150]},ensure_ascii=True))
+          PY
