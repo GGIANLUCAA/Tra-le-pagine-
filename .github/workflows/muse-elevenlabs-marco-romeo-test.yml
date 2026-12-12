@@ -1,0 +1,69 @@
+name: "Muse ElevenLabs Marco Romeo one short test"
+on:
+  push:
+    branches:
+      - muse/permission-test-20261208-2304
+    paths:
+      - ".github/workflows/muse-elevenlabs-marco-romeo-test.yml"
+permissions:
+  contents: read
+concurrency:
+  group: muse-elevenlabs-marco-romeo-test
+  cancel-in-progress: false
+jobs:
+  voice_test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      OWNER_MARCO_VOICE_ID: ${{ secrets.VOCEROMEOMARCO }}
+    steps:
+      - name: Quota check and exactly one short Marco Romeo TTS
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,json,os,pathlib,urllib.request,urllib.error
+          key=os.getenv("ELEVENLABS_API_KEY","")
+          vid=os.getenv("OWNER_MARCO_VOICE_ID","")
+          if not key or not vid:
+              raise SystemExit("Missing ElevenLabs key or Marco Romeo voice secret: zero calls")
+          def call(path,payload=None):
+              req=urllib.request.Request("https://api.elevenlabs.io"+path,
+                  data=json.dumps(payload).encode() if payload else None,
+                  headers={"xi-api-key":key,"Accept":"application/json","Content-Type":"application/json"},
+                  method="POST" if payload else "GET")
+              try:
+                  with urllib.request.urlopen(req,timeout=60) as r:
+                      return r.status,json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit(f"ElevenLabs HTTP {e.code} on {path}: no retry")
+          status,sub=call("/v1/user/subscription")
+          used=sub.get("character_count"); limit=sub.get("character_limit")
+          if not isinstance(used,int) or not isinstance(limit,int):
+              raise SystemExit("Quota not verifiable: zero TTS")
+          remaining=limit-used
+          text="Ciao Gianluca, sono Marco Romeo. La voce ElevenLabs funziona."
+          print(f"QUOTA_REMAINING_BEFORE={remaining} TEXT_CHARS={len(text)}")
+          if remaining < len(text)*2:
+              raise SystemExit("Insufficient verified quota buffer: zero TTS")
+          status,models=call("/v1/models")
+          if not any(m.get("model_id")=="eleven_v4" and m.get("can_do_text_to_speech") for m in models):
+              raise SystemExit("eleven_v4 unavailable: zero TTS")
+          status,data=call(f"/v1/text-to-speech/{vid}/with-timestamps?output_format=mp3_44100_128",
+              {"text":text,"model_id":"eleven_v4","language_code":"it",
+               "voice_settings":{"stability":0.42,"similarity_boost":0.75}})
+          audio=base64.b64decode(data["audio_base64"])
+          out=pathlib.Path("output"); out.mkdir(exist_ok=True)
+          (out/"marco-romeo-test.mp3").write_bytes(audio)
+          report={"voice":"Marco Romeo","provider":"ElevenLabs","model":"eleven_v4","text":text,
+                  "characters":len(text),"quota_remaining_before":remaining,
+                  "audio_bytes":len(audio),"audio_sha256":hashlib.sha256(audio).hexdigest(),
+                  "paid_posts":1,"retries":0}
+          (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print("MARCO_ROMEO_TTS_OK",json.dumps(report,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MUSE_ELEVENLABS_MARCO_ROMEO_TEST
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
