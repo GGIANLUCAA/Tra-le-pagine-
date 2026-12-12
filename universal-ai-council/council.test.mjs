@@ -708,10 +708,12 @@ test('recupera due posti mancanti con cinque AI selezionate senza riusare il pro
   const h=harness();
   const calls=[];
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
-    const endpoint=String(url),payload=JSON.parse(opts.body);
+    const endpoint=String(url);
+    if(endpoint.endsWith('/models'))return Response.json({data:[{id:'recursive/flint-v1.1:free',pricing:{prompt:'0',completion:'0'}},{id:'nvidia/nemotron-3-ultra-550b-a55b:free',pricing:{prompt:'0',completion:'0'}}]});
+    const payload=JSON.parse(opts.body);
     calls.push({endpoint,model:payload.model});
     if(endpoint.includes('ovh.net'))return new Response('',{status:429,headers:{'Retry-After':'120'}});
-    return Response.json({choices:[{message:{content:'Risposta sintetica: '+payload.model}}]});
+    return Response.json({model:payload.model,usage:{cost:0},choices:[{message:{content:'Risposta sintetica: '+payload.model},finish_reason:'stop'}]});
   });
   const selected=['ovh/deepseek-v4-flash','ovh/laguna-xs','horde/apertus-8b','horde/qwen4-35b','kilo/reflection-beam'];
   const start=await h.request('/api/discussions',{prompt:'Domanda sintetica.',models:selected});
@@ -1143,14 +1145,14 @@ test('strict access: keyed mode uses only authorised routes including hybrid and
   assert.ok(calls.length>=9);
 });
 
-test('greeting audit: nine distinct models and eleven observed routes; mode-aware, historical, no inference',async()=>{
+test('greeting audit: nine distinct models and thirteen observed routes; mode-aware, historical, no inference',async()=>{
  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
- for(const [mode,expected] of [['anonymous',6],['api_key',5],['all',9]]){
+ for(const [mode,expected] of [['anonymous',8],['api_key',5],['all',9]]){
   const {models}=await(await h.request('/api/models?access='+mode)).json();
   const tested=models.filter(m=>m.greetingTests.length);
   assert.equal(tested.length,expected);
-  assert.equal(tested.flatMap(m=>m.greetingTests).length,mode==='all'?11:mode==='anonymous'?6:5);
-  assert.ok(tested.every(m=>m.greetingTests.every(r=>(r.run===48878947411||r.run===48898209673)&&(mode==='all'||r.mode===mode))));
+  assert.equal(tested.flatMap(m=>m.greetingTests).length,mode==='all'?13:mode==='anonymous'?8:5);
+  assert.ok(tested.every(m=>m.greetingTests.every(r=>(r.run===48878947411||r.run===48898209673||r.run===48899929770)&&(mode==='all'||r.mode===mode))));
  }
  assert.equal((await(await h.request('/api/settings')).json()).used,0);
 });
