@@ -1,0 +1,50 @@
+name: Council NVIDIA frontier prototype
+on:
+  push:
+    branches: [council/frontier-free-gate-20261212]
+    paths: [.github/workflows/council-nvidia-frontier-probe.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      NVIDIA_KEY: ${{ secrets.COUNCIL_NVIDIA_KEY || secrets.NVIDIA_API_KEY }}
+    steps:
+      - name: Confirm authenticated catalogue and one documented free prototyping call
+        run: |
+          python - <<'PY'
+          import os,json,time,urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          op=urllib.request.build_opener(NoRedirect())
+          key=os.environ.get("NVIDIA_KEY","").strip()
+          def emit(**kw): print("NVIDIA_FRONTIER "+json.dumps(kw,ensure_ascii=True),flush=True)
+          def call(path,body=None):
+              req=urllib.request.Request("https://integrate.api.nvidia.com/v1"+path,headers={"Authorization":"Bearer "+key,"Accept":"application/json","Content-Type":"application/json"},data=json.dumps(body).encode() if body is not None else None)
+              try:
+                  with op.open(req,timeout=85 if body else 20) as r:
+                      return r.status,json.load(r),r.headers.get("Retry-After")
+              except urllib.error.HTTPError as e: return e.code,None,e.headers.get("Retry-After")
+              except Exception: return 0,None,None
+          # NVIDIA developer API documented as free for prototyping only.
+          # Do not call partner or paid endpoints. Kimi Pro is playground-only per official build page.
+          if not key:
+              emit(stage="decision",status="hold",reason="No existing authorized key",inference_calls=0)
+              raise SystemExit(0)
+          s,d,retry=call("/models")
+          models=sorted({m["id"] for m in (d or {}).get("data",[]) if isinstance(m,dict) and isinstance(m.get("id"),str)})
+          emit(stage="catalog",http=s,count=len(models),models=models[:150],retry=retry)
+          mid="z-ai/glm-5.3-flash"
+          if s!=200 or mid not in models or retry:
+              emit(stage="decision",status="hold",reason="Exact documented free development endpoint unavailable",inference_calls=0)
+              raise SystemExit(0)
+          t=time.monotonic()
+          s,d,retry=call("/chat/completions",{"model":mid,"messages":[{"role":"user","content":"Ciao, come stai? Rispondi con una breve frase in italiano."}],"max_tokens":1600,"stream":False})
+          d=d if isinstance(d,dict) else {}
+          c=(d.get("choices") or [{}])[0]
+          answer=c.get("message",{}).get("content") or ""
+          passed=s==200 and d.get("model")==mid and isinstance(answer,str) and bool(answer.strip()) and c.get("finish_reason")=="stop"
+          emit(stage="inference",http=s,model=d.get("model"),finish=c.get("finish_reason"),answer=answer[:300] if isinstance(answer,str) else "",latency_ms=round((time.monotonic()-t)*1000),retry=retry,scope="free developer prototype only",status="candidate" if passed else "hold",inference_calls=1)
+          PY
