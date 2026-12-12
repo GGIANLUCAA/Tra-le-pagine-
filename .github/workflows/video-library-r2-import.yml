@@ -868,6 +868,11 @@ jobs:
           import requests
           owner="GGIANLUCAA/Tra-le-pagine-"
           manifest=json.loads(Path("queue/artvision_v368_five_social_done_20261123.json").read_text())
+          # Fail closed: completed/owner-reviewed is not equivalent to authorized public streaming.
+          # Avoid repeated OIDC transfers and false failed runs when R2 objects are quarantined.
+          if manifest.get("published") is not True or manifest.get("publication_rights_verified") is not True:
+              print("V368_PRIVATE_QUARANTINE_RESPECTED: no public download checks or transfers; awaiting per-file publication rights",flush=True)
+              raise SystemExit(0)
           keys=["bauer","malczewski","sime","hablik","schjerfbeck"]
           mapping={f["key"]:f for f in manifest["films"]}
           assert sorted(mapping)==sorted(keys)
