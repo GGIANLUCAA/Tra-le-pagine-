@@ -1,0 +1,74 @@
+name: Council frontier free gate
+on:
+  push:
+    branches: [council/frontier-free-gate-20261212]
+    paths: [.github/workflows/council-frontier-free-gate.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      BEAT_KEY: ${{ secrets.COUNCIL_BEATAPI_KEY || secrets.BEATAPI_API_KEY }}
+      LLMTR_PRESENT: ${{ secrets.COUNCIL_LLMTR_KEY != '' || secrets.LLMTR_API_KEY != '' || secrets.LLMTR_KEY != '' || secrets.LLMTR != '' }}
+      FREEINFERENCE_PRESENT: ${{ secrets.COUNCIL_FREEINFERENCE_KEY != '' || secrets.FREEINFERENCE_API_KEY != '' }}
+      NVIDIA_PRESENT: ${{ secrets.COUNCIL_NVIDIA_KEY != '' || secrets.NVIDIA_API_KEY != '' }}
+    steps:
+      - name: Public read-only metadata and exact free ID gate
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,concurrent.futures,time
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          op=urllib.request.build_opener(NoRedirect())
+          def call(url,headers=None,body=None):
+              req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Council research/1.0",**(headers or {})},data=json.dumps(body).encode() if body is not None else None)
+              try:
+                  with op.open(req,timeout=85 if body else 15) as r:
+                      return r.status,json.load(r),r.headers.get("Retry-After")
+              except urllib.error.HTTPError as e: return e.code,None,e.headers.get("Retry-After")
+              except Exception: return 0,None,None
+          def emit(**kw): print("FRONTIER "+json.dumps(kw,ensure_ascii=True),flush=True)
+          endpoints={
+            "beat_free":"https://api.beatapi.io/v1/free-tier",
+            "beat_catalog":"https://api.beatapi.io/v1/text/models",
+            "llmtr":"https://llmtr.com/v1/models",
+            "kilo":"https://ai-gateway.kilo.ai/api/v1/models",
+            "horde":"https://oai.aihorde.net/v1/models"
+          }
+          def read(item):
+              name,url=item
+              return name,call(url,{"Authorization":"Bearer 0000000000"} if name=="horde" else None)
+          def model_ids(obj):
+              if isinstance(obj,dict):
+                  for k,v in obj.items():
+                      if k in ("id","model","model_id") and isinstance(v,str): yield v
+                      elif isinstance(v,(dict,list)): yield from model_ids(v)
+              elif isinstance(obj,list):
+                  for v in obj:
+                      if isinstance(v,str): yield v
+                      else: yield from model_ids(v)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              result=dict(pool.map(read,endpoints.items()))
+          for name,(status,data,retry) in result.items():
+              mids=sorted(set(x for x in model_ids(data) if len(x)<180))
+              target=[x for x in mids if any(t in x.lower() for t in ("kimi","glm","deepseek"))]
+              emit(stage="catalog",provider=name,http=status,matching=target[:65],retry=retry)
+          key=os.environ.get("BEAT_KEY","").strip()
+          emit(stage="credentials",beat=bool(key),llmtr=os.getenv("LLMTR_PRESENT")=="true",freeinference=os.getenv("FREEINFERENCE_PRESENT")=="true",nvidia=os.getenv("NVIDIA_PRESENT")=="true")
+          mid="glm-5.3-flash-free"
+          s,d,_=result["beat_free"]
+          c,cat,_=result["beat_catalog"]
+          if not key or s!=200 or c!=200 or mid not in set(model_ids(d)) or mid not in set(model_ids(cat)):
+              emit(stage="decision",status="hold",reason="No existing authorized key or exact current free ID not confirmed in both catalogues",inference_calls=0)
+          else:
+              start=time.monotonic()
+              status,p,retry=call("https://direct.beatapi.io/v1/chat/completions",{"Authorization":"Bearer "+key,"Content-Type":"application/json"},{"model":mid,"messages":[{"role":"user","content":"Ciao, come stai? Rispondi con una breve frase in italiano."}],"max_tokens":1600,"stream":False})
+              p=p if isinstance(p,dict) else {}
+              choice=(p.get("choices") or [{}])[0]
+              answer=choice.get("message",{}).get("content") or ""
+              usage=p.get("usage") or {}
+              cost=usage.get("cost")
+              emit(stage="inference",http=status,model=p.get("model"),finish=choice.get("finish_reason"),answer=answer[:300] if isinstance(answer,str) else "",cost=cost,identity=p.get("model")==mid,retry=retry,latency_ms=round((time.monotonic()-start)*1000),status="candidate" if status==200 and p.get("model")==mid and isinstance(answer,str) and answer.strip() and choice.get("finish_reason")=="stop" and cost in (None,0,"0") else "hold",inference_calls=1)
+          PY
