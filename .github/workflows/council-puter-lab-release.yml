@@ -1,0 +1,33 @@
+name: Council isolated Puter lab release
+on:
+  push:
+    branches: ['council/puter-catalog-preflight-20261212']
+    paths: ['.github/workflows/council-puter-lab-release.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.event.head_commit.message == 'Release isolated Puter lab once on verified free plan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: council-puter-lab-create
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: universal-ai-council/puter-lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council/puter-lab
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check lab.js && node --check deploy.mjs
+      - name: Verify price guard and publish separate zero-binding lab
+        env:
+          COUNCIL_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COUNCIL_PLAN_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          COUNCIL_WRITE_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+        run: node deploy.mjs
