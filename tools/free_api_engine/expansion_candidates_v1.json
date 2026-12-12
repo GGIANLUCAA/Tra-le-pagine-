@@ -1,0 +1,398 @@
+{
+  "schema": "keyless-expansion-v1",
+  "note": "Curated fixed samples, no credentials. Each is a candidate until live validated. Some are alternate operations from existing providers. No private data, no bulk downloads.",
+  "items": [
+    {
+      "id": "weather_forecast",
+      "category": "weather",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=45.54&longitude=10.22&current=temperature_2m",
+      "check": "json:current.temperature_2m",
+      "docs": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "air_quality",
+      "category": "environment",
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=45.54&longitude=10.22&current=pm10",
+      "check": "json:current.pm10",
+      "docs": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "geocoding",
+      "category": "geo",
+      "url": "https://geocoding-api.open-meteo.com/v1/search?name=Brescia&count=1",
+      "check": "json:results.0.name",
+      "docs": "https://open-meteo.com/en/docs/geocoding-api"
+    },
+    {
+      "id": "marine",
+      "category": "weather",
+      "url": "https://marine-api.open-meteo.com/v1/marine?latitude=44&longitude=12.8&current=wave_height",
+      "check": "json:current.wave_height",
+      "docs": "https://open-meteo.com/en/docs/marine-weather-api"
+    },
+    {
+      "id": "nominatim",
+      "category": "geo",
+      "url": "https://nominatim.openstreetmap.org/search?q=Brescia&format=jsonv2&limit=1",
+      "check": "json:0.lat",
+      "docs": "https://nominatim.org/release-docs/latest/api/Search/"
+    },
+    {
+      "id": "postcodes",
+      "category": "geo",
+      "url": "https://api.postcodes.io/postcodes/SW1A1AA",
+      "check": "json:result.latitude",
+      "docs": "https://postcodes.io/docs"
+    },
+    {
+      "id": "postal_places",
+      "category": "geo",
+      "url": "https://api.zippopotam.us/it/25121",
+      "check": "json:places.0.place name",
+      "docs": "https://www.zippopotam.us/"
+    },
+    {
+      "id": "open_elevation",
+      "category": "geo",
+      "url": "https://api.open-elevation.com/api/v1/lookup?locations=45.54,10.22",
+      "check": "json:results.0.elevation",
+      "docs": "https://github.com/Jorl17/open-elevation/blob/master/docs/api.md"
+    },
+    {
+      "id": "sunrise",
+      "category": "science",
+      "url": "https://api.sunrise-sunset.org/json?lat=45.54&lng=10.22&date=2026-12-04&formatted=0",
+      "check": "json:results.sunrise",
+      "docs": "https://sunrise-sunset.org/api"
+    },
+    {
+      "id": "carbon_intensity",
+      "category": "energy",
+      "url": "https://api.carbonintensity.org.uk/intensity",
+      "check": "json:data.0.intensity.forecast",
+      "docs": "https://carbonintensity.org.uk/"
+    },
+    {
+      "id": "weather_nws",
+      "category": "weather",
+      "url": "https://api.weather.gov/points/38.8977,-77.0365",
+      "check": "json:properties.forecast",
+      "docs": "https://www.weather.gov/documentation/services-web-api"
+    },
+    {
+      "id": "datamuse",
+      "category": "language",
+      "url": "https://api.datamuse.com/words?ml=painting&max=3",
+      "check": "json:0.word",
+      "docs": "https://www.datamuse.com/api/"
+    },
+    {
+      "id": "dictionary",
+      "category": "language",
+      "url": "https://api.dictionaryapi.dev/api/v2/entries/en/art",
+      "check": "json:0.word",
+      "docs": "https://dictionaryapi.dev/"
+    },
+    {
+      "id": "translation",
+      "category": "language",
+      "url": "https://api.mymemory.translated.net/get?q=Good%20morning&langpair=en%7Cit",
+      "check": "json:responseData.translatedText",
+      "docs": "https://mymemory.translated.net/doc/spec.php"
+    },
+    {
+      "id": "poetry",
+      "category": "literature",
+      "url": "https://poetrydb.org/author/Shakespeare/title",
+      "check": "json:0.title",
+      "docs": "https://poetrydb.org/"
+    },
+    {
+      "id": "it_media",
+      "category": "media",
+      "url": "https://itunes.apple.com/search?term=beethoven&entity=album&limit=2",
+      "check": "json:results.0.collectionName",
+      "docs": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/"
+    },
+    {
+      "id": "musicbrainz",
+      "category": "music",
+      "url": "https://musicbrainz.org/ws/2/artist/?query=beethoven&fmt=json&limit=1",
+      "check": "json:artists.0.id",
+      "docs": "https://musicbrainz.org/doc/MusicBrainz_API"
+    },
+    {
+      "id": "radio",
+      "category": "audio",
+      "url": "https://de1.api.radio-browser.info/json/stations/search?countrycode=IT&limit=2",
+      "check": "json:0.stationuuid",
+      "docs": "https://api.radio-browser.info/"
+    },
+    {
+      "id": "tvmaze",
+      "category": "tv",
+      "url": "https://api.tvmaze.com/search/shows?q=sherlock",
+      "check": "json:0.show.id",
+      "docs": "https://www.tvmaze.com/api"
+    },
+    {
+      "id": "jikan",
+      "category": "anime",
+      "url": "https://api.jikan.moe/v4/anime/1",
+      "check": "json:data.mal_id",
+      "docs": "https://docs.api.jikan.moe/"
+    },
+    {
+      "id": "pokemon",
+      "category": "games",
+      "url": "https://pokeapi.co/api/v2/pokemon/pikachu",
+      "check": "json:id",
+      "docs": "https://pokeapi.co/docs/v2"
+    },
+    {
+      "id": "trivia",
+      "category": "education",
+      "url": "https://opentdb.com/api.php?amount=2",
+      "check": "json:results.0.question",
+      "docs": "https://opentdb.com/api_config.php"
+    },
+    {
+      "id": "meal",
+      "category": "food",
+      "url": "https://www.themealdb.com/api/json/v1/1/search.php?s=pasta",
+      "check": "json:meals.0.idMeal",
+      "docs": "https://www.themealdb.com/api.php"
+    },
+    {
+      "id": "dog_images",
+      "category": "animals",
+      "url": "https://dog.ceo/api/breeds/image/random",
+      "check": "json:message",
+      "docs": "https://dog.ceo/dog-api/"
+    },
+    {
+      "id": "cat_facts",
+      "category": "animals",
+      "url": "https://catfact.ninja/fact",
+      "check": "json:fact",
+      "docs": "https://catfact.ninja/"
+    },
+    {
+      "id": "design_color",
+      "category": "design",
+      "url": "https://www.thecolorapi.com/id?hex=3498db",
+      "check": "json:name.value",
+      "docs": "https://www.thecolorapi.com/docs"
+    },
+    {
+      "id": "qr",
+      "category": "generate",
+      "url": "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=FreeAPIEngine",
+      "check": "png",
+      "docs": "https://goqr.me/api/"
+    },
+    {
+      "id": "chart",
+      "category": "generate",
+      "url": "https://quickchart.io/chart?w=120&h=80&c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27A%27%5D%2Cdatasets%3A%5B%7Bdata%3A%5B1%5D%7D%5D%7D%7D",
+      "check": "png",
+      "docs": "https://quickchart.io/documentation/"
+    },
+    {
+      "id": "avatar",
+      "category": "generate",
+      "url": "https://api.dicebear.com/9.x/identicon/svg?seed=FreeAPIEngine",
+      "check": "xml:svg",
+      "docs": "https://www.dicebear.com/how-to-use/http-api/"
+    },
+    {
+      "id": "icon",
+      "category": "design",
+      "url": "https://api.iconify.design/mdi/home.svg",
+      "check": "xml:svg",
+      "docs": "https://iconify.design/docs/api/"
+    },
+    {
+      "id": "dns",
+      "category": "network",
+      "url": "https://dns.google/resolve?name=example.com&type=A",
+      "check": "json:Answer.0.data",
+      "docs": "https://developers.google.com/speed/public-dns/docs/doh/json"
+    },
+    {
+      "id": "rdap",
+      "category": "network",
+      "url": "https://rdap.verisign.com/com/v1/domain/example.com",
+      "check": "json:ldhName",
+      "docs": "https://www.verisign.com/en_US/channel-resources/domain-registry-products/rdap/index.xhtml"
+    },
+    {
+      "id": "stackexchange",
+      "category": "development",
+      "url": "https://api.stackexchange.com/2.3/questions?site=stackoverflow&pagesize=1&order=desc&sort=votes&tagged=python",
+      "check": "json:items.0.question_id",
+      "docs": "https://api.stackexchange.com/docs"
+    },
+    {
+      "id": "crates",
+      "category": "development",
+      "url": "https://crates.io/api/v1/crates/serde",
+      "check": "json:crate.id",
+      "docs": "https://crates.io/data-access"
+    },
+    {
+      "id": "libraries",
+      "category": "development",
+      "url": "https://api.github.com/repos/python/cpython/languages",
+      "check": "json:C",
+      "docs": "https://docs.github.com/en/rest/repos/repos#list-repository-languages"
+    },
+    {
+      "id": "hackernews_search",
+      "category": "news",
+      "url": "https://hn.algolia.com/api/v1/search?query=opensource&hitsPerPage=1",
+      "check": "json:hits.0.objectID",
+      "docs": "https://hn.algolia.com/api"
+    },
+    {
+      "id": "nhtsa",
+      "category": "vehicles",
+      "url": "https://vpic.nhtsa.dot.gov/api/vehicles/getmodelsformake/Fiat?format=json",
+      "check": "json:Results.0.Model_Name",
+      "docs": "https://vpic.nhtsa.dot.gov/api/"
+    },
+    {
+      "id": "uk_transport",
+      "category": "transport",
+      "url": "https://api.tfl.gov.uk/Line/Mode/tube/Status",
+      "check": "json:0.id",
+      "docs": "https://api.tfl.gov.uk/"
+    },
+    {
+      "id": "swiss_transport",
+      "category": "transport",
+      "url": "https://transport.opendata.ch/v1/locations?query=Zurich&type=station",
+      "check": "json:stations.0.name",
+      "docs": "https://transport.opendata.ch/docs.html"
+    },
+    {
+      "id": "us_jobs",
+      "category": "jobs",
+      "url": "https://remotive.com/api/remote-jobs?limit=2",
+      "check": "json:jobs.0.id",
+      "docs": "https://remotive.com/remote-jobs/api"
+    },
+    {
+      "id": "openfda",
+      "category": "health_data",
+      "url": "https://api.fda.gov/drug/label.json?search=openfda.generic_name:aspirin&limit=1",
+      "check": "json:results.0.id",
+      "docs": "https://open.fda.gov/apis/"
+    },
+    {
+      "id": "trials",
+      "category": "health_data",
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.term=diabetes&pageSize=1",
+      "check": "json:studies.0.protocolSection.identificationModule.nctId",
+      "docs": "https://clinicaltrials.gov/data-api/api"
+    },
+    {
+      "id": "mesh",
+      "category": "science",
+      "url": "https://id.nlm.nih.gov/mesh/lookup/descriptor?label=Heart&limit=1",
+      "check": "json:0.resource",
+      "docs": "https://id.nlm.nih.gov/mesh/swagger/ui"
+    },
+    {
+      "id": "socrata",
+      "category": "open_data",
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=unique_key&$limit=1",
+      "check": "json:0.unique_key",
+      "docs": "https://dev.socrata.com/"
+    },
+    {
+      "id": "ckan_uk",
+      "category": "open_data",
+      "url": "https://data.gov.uk/api/3/action/package_search?q=transport&rows=1",
+      "check": "json:result.results.0.id",
+      "docs": "https://docs.ckan.org/en/latest/api/"
+    },
+    {
+      "id": "france_data",
+      "category": "open_data",
+      "url": "https://www.data.gouv.fr/api/1/datasets/?q=transport&page_size=1",
+      "check": "json:data.0.id",
+      "docs": "https://doc.data.gouv.fr/api/reference/"
+    },
+    {
+      "id": "eu_legislation",
+      "category": "legal_data",
+      "url": "https://eur-lex.europa.eu/EN/display-feed.html?rssId=161",
+      "check": "xml:rss",
+      "docs": "https://eur-lex.europa.eu/"
+    },
+    {
+      "id": "arxiv",
+      "category": "science",
+      "url": "https://export.arxiv.org/api/query?search_query=all:machinelearning&start=0&max_results=1",
+      "check": "xml:feed.entry",
+      "docs": "https://info.arxiv.org/help/api/"
+    },
+    {
+      "id": "bbc_rss",
+      "category": "news",
+      "url": "https://feeds.bbci.co.uk/news/rss.xml",
+      "check": "xml:rss.channel.item",
+      "docs": "https://www.bbc.co.uk/news/10628494"
+    },
+    {
+      "id": "ecb_csv",
+      "category": "economy",
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2025-01-02&endPeriod=2025-01-03&format=csvdata",
+      "check": "csv:OBS_VALUE",
+      "docs": "https://data.ecb.europa.eu/help/api"
+    },
+    {
+      "id": "usgs_water",
+      "category": "environment",
+      "url": "https://waterservices.usgs.gov/nwis/iv/?format=json&sites=01646500&parameterCd=00060",
+      "check": "json:value.timeSeries.0.sourceInfo.siteName",
+      "docs": "https://waterservices.usgs.gov/"
+    },
+    {
+      "id": "hapi",
+      "category": "space",
+      "url": "https://cdaweb.gsfc.nasa.gov/hapi/catalog",
+      "check": "json:catalog.0.id",
+      "docs": "https://hapi-server.org/"
+    },
+    {
+      "id": "osm_overpass",
+      "category": "geo",
+      "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A5%5D%3Bnode%2826804935%29%3Bout%20body%3B",
+      "check": "json:elements.0.id",
+      "docs": "https://wiki.openstreetmap.org/wiki/Overpass_API"
+    },
+    {
+      "id": "wikidata_sparql",
+      "category": "knowledge",
+      "url": "https://query.wikidata.org/sparql?query=SELECT%20%3Fitem%20WHERE%20%7B%20VALUES%20%3Fitem%20%7B%20wd%3AQ42%20%7D%20%7D%20LIMIT%201&format=json",
+      "check": "json:results.bindings.0.item.value",
+      "docs": "https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service"
+    },
+    {
+      "id": "europeana_iiif",
+      "category": "images",
+      "url": "https://www.artic.edu/iiif/2/7acb3db0-e4b1-8d7f-7cf8-96f6c6d45a85/info.json",
+      "check": "json:width",
+      "docs": "https://api.artic.edu/docs/"
+    },
+    {
+      "id": "geonames_country",
+      "category": "geo",
+      "url": "https://raw.githubusercontent.com/datasets/country-codes/main/data/country-codes.csv",
+      "check": "csv:ISO3166-1-Alpha-2",
+      "docs": "https://github.com/datasets/country-codes"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+name: Universal API market benchmark - Apify read only
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-market-benchmark-v1.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Existing Apify account preflight only
+        env:
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          token=os.environ.get('APIFY_API_TOKEN')
+          if not token:
+              print('APIFY_AUTH MISSING')
+          else:
+              try:
+                  req=urllib.request.Request('https://api.apify.com/v2/users/me/limits',headers={'Authorization':'Bearer '+token})
+                  with urllib.request.build_opener(NoRedirect()).open(req,timeout=12) as res:
+                      d=json.loads(res.read(100000)).get('data',{})
+                  maximum=d.get('limits',{}).get('maxMonthlyUsageUsd')
+                  used=d.get('current',{}).get('monthlyUsageUsd')
+                  print('APIFY_AUTH OK')
+                  print('MONTHLY_LIMIT_REACHED',used>=maximum if type(used) in (float,int) and type(maximum) in (float,int) else 'UNKNOWN')
+                  print('FREE_CREDIT_BALANCE NOT_ESTABLISHED')
+              except urllib.error.HTTPError as e: print('APIFY_AUTH HTTP',e.code)
+              except Exception: print('APIFY_AUTH UNAVAILABLE')
+          PY
+      - name: Public marketplace comparative benchmark
+        run: |
+          python - <<'PY'
+          import json,urllib.request,urllib.parse,urllib.error,time,datetime
+          from statistics import median
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          queries=['api marketplace','web search','web scraper','company data','product prices','image search','financial data','document parsing','ai tools','open data']
+          report={'schema':'api-market-benchmark-v1','observed_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source':'https://api.apify.com/v2/store','cohorts':[],'actor_runs':0,'limitations':'Search-relevance sample, not market share; absent metrics are null; users are not paying customers; no causal claims.'}
+          actors={}
+          opener=urllib.request.build_opener(NoRedirect())
+          for q in queries:
+              group={'query':q,'status':'UNAVAILABLE','items':[]}
+              try:
+                  url='https://api.apify.com/v2/store?'+urllib.parse.urlencode({'search':q,'limit':20})
+                  req=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'UniversalAPIEngine/1.0'})
+                  with opener.open(req,timeout=15) as res:
+                      raw=res.read(2500001)
+                  if len(raw)>2500000: raise ValueError('size')
+                  data=json.loads(raw)['data']
+                  rows=data['items']
+                  group['status']='OK'
+                  for a in rows[:20]:
+                      key=a.get('id')
+                      if not isinstance(key,str) or not key or key in group['items']: continue
+                      s=a.get('stats') or {}
+                      p=a.get('currentPricingInfo') or {}
+                      if not isinstance(p,dict): p={}
+                      clean={'id':key,'name':a.get('name'),'username':a.get('username'),'title':a.get('title'),'totalUsers':s.get('totalUsers'),'users30d':s.get('totalUsers30Days'),'totalRuns':s.get('totalRuns'),'rating':s.get('actorReviewRating'),'reviews':s.get('actorReviewCount'),'pricingModel':p.get('pricingModel'),'modifiedAt':a.get('modifiedAt')}
+                      actors[key]=clean
+                      group['items'].append(key)
+                  for field in ('totalUsers','users30d','totalRuns'):
+                      vals=[actors[k][field] for k in group['items'] if type(actors[k][field]) in (int,float) and actors[k][field]>=0]
+                      group[field+'_n']=len(vals)
+                      group[field+'_median']=median(vals) if vals else None
+                  group['top_by_total_users']=sorted([actors[k] for k in group['items'] if type(actors[k]['totalUsers']) in (int,float)],key=lambda x:x['totalUsers'],reverse=True)[:3]
+              except urllib.error.HTTPError as e:
+                  group['status']='HTTP_'+str(e.code)
+                  if e.code==429:
+                      report['cohorts'].append(group)
+                      break
+              except Exception:
+                  group['status']='NETWORK_OR_SCHEMA_ERROR'
+              report['cohorts'].append(group)
+              time.sleep(1)
+          report['unique_actors']=len(actors)
+          report['actors']=list(actors.values())
+          print('MARKET_SUMMARY',json.dumps({k:v for k,v in report.items() if k!='actors'},ensure_ascii=True))
+          with open('api-market-benchmark.json','w') as f:json.dump(report,f,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UNIVERSAL_API_MARKET_BENCHMARK
+          path: api-market-benchmark.json
+          retention-days: 7
