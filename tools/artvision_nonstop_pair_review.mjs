@@ -31,14 +31,20 @@ for(const pair of doc.pairs){
  if(attempted>=limit)break;
  const [a,b]=[pair.a,pair.b].sort();if(a===b||![a,b].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)))continue;
  const key=createHash('sha256').update(a+':'+b).digest('hex'),dest=path.join(target,key+'.json');
- try{await fs.stat(dest);continue}catch(e){if(e.code!=='ENOENT')throw e}
+ let previous=null;
+ try{previous=JSON.parse(await fs.readFile(dest,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
+ if(previous&&(previous.state!=='retry'||previous.nextAt>Date.now()))continue;
+ const attempts=(previous?.attempts||0)+1;
  attempted++;
  try{
   const images=await Promise.all([bytes(a),bytes(b)]);
   const r=await fetch(host+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(300000),body:JSON.stringify({model,stream:false,format:'json',options:{temperature:0},messages:[{role:'user',content:prompt,images}]})});
   if(!r.ok)throw Error('local model HTTP '+r.status);
   const j=await r.json();const review=validate(JSON.parse(j.message.content));
-  const tmp=dest+'.tmp';await fs.writeFile(tmp,JSON.stringify({a,b,model,modelDigest:installed.digest,...review,provisional:true,globalComparisonComplete:false,curatedKeep:false,publish_enabled:false}),{mode:0o600});await fs.rename(tmp,dest);done++;
- }catch(e){held++;if(held>=3)break}
+  const tmp=dest+'.tmp';await fs.writeFile(tmp,JSON.stringify({a,b,state:'done',attempts,model,modelDigest:installed.digest,...review,provisional:true,globalComparisonComplete:false,curatedKeep:false,publish_enabled:false}),{mode:0o600});await fs.rename(tmp,dest);done++;
+  }catch(e){
+  try{const health=await fetch(host+'/api/tags',{signal:AbortSignal.timeout(10000),redirect:'error'});if(!health.ok)throw Error('offline')}catch{break}
+  const tmp=dest+'.tmp';await fs.writeFile(tmp,JSON.stringify({a,b,state:attempts>=3?'hold':'retry',attempts,nextAt:Date.now()+60000*2**attempts,provisional:true,globalComparisonComplete:false,curatedKeep:false,publish_enabled:false}),{mode:0o600});await fs.rename(tmp,dest);held++;
+ }
 }
 console.log(JSON.stringify({done,held,attempted,globalComparisonComplete:false}));
