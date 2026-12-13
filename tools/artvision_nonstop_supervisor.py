@@ -34,9 +34,12 @@ def main():
         if not a.offline:jobs.append(("export",[sys.executable,str(HERE/"artvision_nonstop_private_export.py"),str(cache),"--limit",str(a.limit)],3600))
         jobs.extend([
           ("visual",[ "node",str(HERE/"artvision_nonstop_pilot.mjs"),str(cache),str(state/"visual")],21600),
-          ("similarity",[sys.executable,str(HERE/"artvision_nonstop_similarity.py"),str(cache),str(state/"similarity")],3600)])
+          ("similarity",[sys.executable,str(HERE/"artvision_nonstop_similarity.py"),str(cache),str(state/"similarity")],3600),
+          ("pair_review",["node",str(HERE/"artvision_nonstop_pair_review.mjs"),str(cache),str(state/"similarity"/"similarity-candidates.json"),str(state/"pairs"),"40"],21600)])
         outcomes={}
         for name,cmd,timeout in jobs:
+            if name=="pair_review" and outcomes.get("similarity")!=0:
+                outcomes[name]="HOLD_SIMILARITY";continue
             try:outcomes[name]=run(cmd,timeout)
             except (OSError,subprocess.TimeoutExpired):outcomes[name]="HOLD"
         print(json.dumps({"cycle":outcomes,"gallery_updated":False,"publication":False}),flush=True)
