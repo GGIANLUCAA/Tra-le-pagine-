@@ -36,6 +36,19 @@ def inventory():
                 if k in rows and rows[k] != sha:
                     raise RuntimeError("conflicting manifest checksum")
                 rows[k] = sha
+    # Recovered museum crops may be indexed directly in the private preview
+    # rather than in the two historical extraction-manifest families.
+    recovery = PREFIX+"museum-recovery/"
+    for obj in list_prefix(PRIVATE, recovery):
+        k = obj["key"]
+        if not k.startswith(recovery) or not k.endswith(".jpg"):
+            continue
+        sha = Path(k).stem
+        if not SHA.fullmatch(sha):
+            raise RuntimeError("museum recovery key lacks content SHA")
+        if k in rows and rows[k] != sha:
+            raise RuntimeError("conflicting recovery checksum")
+        rows[k] = sha
     by_sha = {}
     for k, sha in sorted(rows.items()):
         by_sha.setdefault(sha, []).append(k)
