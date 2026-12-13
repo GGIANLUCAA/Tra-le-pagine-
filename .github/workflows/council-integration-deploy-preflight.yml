@@ -1,0 +1,48 @@
+name: Council integration deployment preflight
+on:
+  push:
+    branches: ['council/integration-staging-20261211']
+    paths: ['.github/workflows/council-integration-deploy-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check existing free-plan entitlement and deployment credentials without writes
+        env:
+          COUNCIL_PLAN_ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEDICATED: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          GENERAL: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ARTVISION: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          OPENROUTER: ${{ secrets.COUNCIL_OPENROUTER_KEY || secrets.OPENRUTER3 }}
+        run: |
+          node --input-type=module <<'JS'
+          const root='https://api.cloudflare.com/client/v4';
+          const candidates=[['dedicated',process.env.DEDICATED],['general',process.env.GENERAL],['artvision',process.env.ARTVISION]].filter(x=>x[1]);
+          const emit=x=>console.log('DEPLOY_PREFLIGHT '+JSON.stringify(x));
+          emit({existingCredentials:candidates.map(x=>x[0]),openrouterConfiguredInGitHub:!!process.env.OPENROUTER});
+          for(const [name,token] of candidates){
+            const get=async path=>{const r=await fetch(root+path,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(12000)});const d=await r.json().catch(()=>null);return {http:r.status,result:d?.success?d.result:null,info:d?.result_info}};
+            try{
+              let account=process.env.COUNCIL_PLAN_ACCOUNT;
+              if(!account){const a=await get('/accounts?per_page=5');if(a.result?.length!==1||(a.info?.total_count??1)!==1){emit({credential:name,status:'hold_account',http:a.http});continue;}account=a.result[0].id;}
+              if(!/^[a-f0-9]{32}$/i.test(account)){emit({credential:name,status:'hold_account'});continue;}
+              const p='/accounts/'+account;
+              const [sub,profile,plans,settings]=await Promise.all([get(p+'/workers/subdomain'),get(p),get(p+'/subscriptions'),get(p+'/workers/scripts/universal-ai-council/settings')]);
+              const rows=plans.result;
+              const free=sub.result?.subdomain==='600led'&&profile.result?.type==='standard'&&Array.isArray(rows)&&(plans.info?.total_count??rows.length)===rows.length&&(plans.info?.total_pages??1)<=1&&rows.every(x=>typeof x.rate_plan?.id==='string'&&!/workers?|ai.gateway/i.test(x.rate_plan.id)&&x.rate_plan.is_contract!==true&&x.rate_plan.externally_managed!==true);
+              emit({credential:name,sameAccount:sub.result?.subdomain==='600led',planHTTP:plans.http,settingsHTTP:settings.http,freePlanConfirmed:free,bindings:settings.result?.bindings?.map(b=>({name:b.name,type:b.type}))??[]});
+            }catch{emit({credential:name,status:'hold_network'});}
+          }
+          JS

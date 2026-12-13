@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources, explicitPMID, fetchPubMedMetadata } from './dist/worker.mjs';
+import worker, { Council, exactArithmetic, explicitArithmetic, exactStatistics, exactLogic, explicitStructuredCheck, explicitDOI, fetchDOIMetadata, explicitBiomedicalDOI, fetchBiomedicalMetadata, compareBibliographicSources, explicitPMID, fetchPubMedMetadata, openrouterFreeCompletion, workersAiFreeCompletion } from './dist/worker.mjs';
 
 const key = 'example-owner-secret-for-test-only';
 const agent = 'example-agent-secret-for-test-only';
 const models = ['ovh/deepseek-v4-flash', 'horde/apertus-8b', 'ovh/gpt-oss-20b'];
 const base = 'https://council.example';
 
-function harness() {
+function harness(extraEnv = {}) {
   const db = new DatabaseSync(':memory:');
   const storage = {
     sql: { exec(query, ...values) {
@@ -23,9 +23,9 @@ function harness() {
     setAlarm(timestamp) { this.alarm = timestamp; },
     deleteAlarm() { this.alarm = null; },
   };
-  const env = { COUNCIL_KEY: key, COUNCIL_AGENT_KEY: agent };
+  const env = { COUNCIL_KEY: key, COUNCIL_AGENT_KEY: agent, ...extraEnv };
   let object;
-  const restart = () => { object = new Council({ storage }); };
+  const restart = () => { object = new Council({ storage },env); };
   restart();
   env.COUNCIL = { getByName: () => ({ fetch: (url, options) => object.fetch(new Request(url, options)) }) };
   const request = (path, body, options = {}) => worker.fetch(new Request(base + path, {
@@ -701,4 +701,317 @@ test('PubMed 429: sospensione persistente e controllo aritmetico conservato',asy
     assert.equal(r.evidence.pubmed.status,'not_verified');
   }
   assert.equal(sources,1);
+});
+
+
+test('recupera due posti mancanti con cinque AI selezionate senza riusare il provider in pausa', async t=>{
+  const h=harness();
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const endpoint=String(url),payload=JSON.parse(opts.body);
+    calls.push({endpoint,model:payload.model});
+    if(endpoint.includes('ovh.net'))return new Response('',{status:429,headers:{'Retry-After':'120'}});
+    return Response.json({choices:[{message:{content:'Risposta sintetica: '+payload.model}}]});
+  });
+  const selected=['ovh/deepseek-v4-flash','ovh/laguna-xs','horde/apertus-8b','horde/qwen4-35b','kilo/reflection-beam'];
+  const start=await h.request('/api/discussions',{prompt:'Domanda sintetica.',models:selected});
+  assert.equal(start.status,202);
+  const {id}=await start.json();
+  await h.alarm();
+  h.restart();
+  const {rounds}=await(await h.request('/api/discussions/'+id)).json();
+  const round=rounds[0],good=Object.entries(round.replies).filter(([,r])=>r.text);
+  assert.equal(good.length,5);
+  assert.equal(good.filter(([,r])=>r.backup).length,2);
+  assert.equal(round.status,'complete');
+  assert.equal(new Set(round.models).size,round.models.length);
+  assert.equal(round.models.length,7);
+  assert.ok(calls.filter(c=>c.endpoint.includes('ovh.net')).length<=2);
+  const {models:catalog}=await(await h.request('/api/models')).json();
+  assert.equal(new Set(good.map(([id])=>catalog.find(m=>m.id===id).family)).size,5);
+  console.log('RECOVERY_TEST selected=5 answered=5 backups=2');
+});
+
+test('riserva una chiamata al giudice anche quando mancano risposte',async t=>{
+  const h=harness();
+  const selected=['ovh/deepseek-v4-flash','horde/apertus-8b','ovh/laguna-xs'];
+  h.db.prepare('INSERT INTO quota VALUES (?,?)').run(new Date().toISOString().slice(0,10),177);
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json({choices:[{message:{content:'Risposta sintetica'}}]});});
+  const start=await h.request('/api/discussions',{prompt:'Test quota.',models:selected});
+  assert.equal(start.status,202);
+  await h.alarm();
+  const {id}=await start.json();
+  const {rounds}=await(await h.request('/api/discussions/'+id)).json();
+  assert.equal(rounds[0].status,'complete');
+  assert.equal(calls,3);
+  assert.equal((await(await h.request('/api/settings')).json()).used,180);
+  assert.equal(Object.values(rounds[0].replies).filter(r=>r.backup).length,0);
+});
+
+const flintFixture='recursive/flint-v1.1:free';
+const freeCatalog=()=>({data:[{id:flintFixture,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+test('OpenRouter opzionale: catalogo e selezione dipendono dalla chiave',async()=>{
+  for(const enabled of [false,true]){
+    const h=harness(enabled?{COUNCIL_OPENROUTER_KEY:'synthetic-fixture-key'}:{});
+    const {models}=await(await h.request('/api/models')).json();
+    assert.equal(models.some(m=>m.id==='openrouter/flint'),enabled);
+    const r=await h.request('/api/discussions',{prompt:'Test sintetico',models:['openrouter/flint','horde/apertus-8b']});
+    assert.equal(r.status,enabled?202:400);
+  }
+});
+test('OpenRouter: prezzi e identità verificati, POST vincolato a zero, costo effettivo controllato',async t=>{
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    calls.push({url:String(url),opts});
+    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(String(url).endsWith('/models'))return Response.json(freeCatalog());
+    return Response.json({model:flintFixture,usage:{cost:0},choices:[{message:{content:'1400'},finish_reason:'stop'}]});
+  });
+  const result=await openrouterFreeCompletion('synthetic-key','Test','Calcola',new AbortController().signal,()=>true);
+  assert.equal(result.text,'1400');
+  assert.equal(result.costVerifiedZero,true);
+  assert.equal(calls.length,3);
+  const post=JSON.parse(calls[2].opts.body);
+  assert.equal(post.model,flintFixture);
+  assert.deepEqual(post.provider.max_price,{prompt:0,completion:0,request:0});
+  assert.equal(calls[2].opts.redirect,'error');
+});
+test('OpenRouter: nessuna inferenza con piano, prezzo o quota non confermati',async t=>{
+  for(const mode of ['paid','price','missingPrice','quota']){
+    let posts=0,reserved=0;
+    const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
+      if(opts.method==='POST')posts++;
+      if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:mode!=='paid',free_model_daily_requests:{remaining:20}}});
+      const c=freeCatalog();
+      if(mode==='price')c.data[0].pricing.request='0.001';
+      if(mode==='missingPrice')delete c.data[0].pricing.completion;
+      return Response.json(c);
+    });
+    const result=await openrouterFreeCompletion('synthetic-key','Test','Test',new AbortController().signal,()=>{reserved++;return false;});
+    assert.ok(result.error);
+    assert.equal(posts,0);
+    assert.equal(reserved,mode==='quota'?1:0);
+    mock.mock.restore();
+  }
+});
+test('OpenRouter: rifiuta output con costo mancante, costo positivo, modello diverso o troncamento',async t=>{
+  for(const mode of ['missing','cost','model','length']){
+    const mock=t.mock.method(globalThis,'fetch',async(url)=>{
+      if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+      if(String(url).endsWith('/models'))return Response.json(freeCatalog());
+      return Response.json({model:mode==='model'?'other':flintFixture,usage:mode==='missing'?{}:{cost:mode==='cost'?0.01:0},choices:[{message:{content:'Answer'},finish_reason:mode==='length'?'length':'stop'}]});
+    });
+    const r=await openrouterFreeCompletion('synthetic-key','Test','Test',new AbortController().signal,()=>true);
+    assert.ok(r.error);
+    assert.equal(r.text,undefined);
+    mock.mock.restore();
+  }
+});
+test('OpenRouter: quota locale e pausa 429 persistono senza aggiramento',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  let posts=0;
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(String(url).endsWith('/models'))return Response.json(freeCatalog());
+    posts++;
+    return new Response('',{status:429,headers:{'Retry-After':'7200'}});
+  });
+  const sig=new AbortController().signal;
+  const r=await h.completion('openrouter/flint','Test','Test',sig);
+  assert.equal(r.httpStatus,429);
+  h.restart();
+  assert.equal((await h.completion('openrouter/flint','Test','Test',sig)).retryAt,r.retryAt);
+  assert.equal(posts,1);
+  h.db.prepare('DELETE FROM model_pauses').run();
+  h.db.prepare('UPDATE openrouter_quota SET used=45').run();
+  assert.match((await h.completion('openrouter/flint','Test','Test',sig)).error,/quota locale/);
+  assert.equal(posts,1);
+});
+
+test('Workers AI: hidden unless explicit free-plan enablement and binding are both present',async()=>{
+  for(const env of [{},{COUNCIL_AI:{run(){throw Error('not called');}}},{COUNCIL_WORKERS_AI_ENABLED:'free-verified'},{COUNCIL_WORKERS_AI_ENABLED:'free-verified',COUNCIL_AI:{run(){throw Error('not called');}}}]){
+    const h=harness(env);
+    const enabled=Boolean(env.COUNCIL_WORKERS_AI_ENABLED&&env.COUNCIL_AI);
+    const {models}=await(await h.request('/api/models')).json();
+    assert.equal(models.some(m=>m.id==='cloudflare/glm-4.7-flash'),enabled);
+    const r=await h.request('/api/discussions',{prompt:'Test sintetico',models:['cloudflare/glm-4.7-flash','horde/apertus-8b']});
+    assert.equal(r.status,enabled?202:400);
+  }
+});
+test('Workers AI: allowlisted model, bounded output, no gateway or paid fallback',async()=>{
+  let calls=0;
+  const binding={async run(model,input){
+    calls++;
+    assert.equal(model,'@cf/zai-org/glm-4.7-flash');
+    assert.equal(input.max_tokens,512);
+    assert.equal(input.stream,false);
+    assert.equal(input.gateway,undefined);
+    return {choices:[{message:{content:'1400'},finish_reason:'stop'}]};
+  }};
+  const sig=new AbortController().signal;
+  assert.equal((await workersAiFreeCompletion(binding,'Test','Calcola',sig,()=>true)).text,'1400');
+  assert.ok((await workersAiFreeCompletion(binding,'Test','Calcola',sig,()=>false)).error);
+  assert.ok((await workersAiFreeCompletion(binding,'Test','a'.repeat(18001),sig,()=>true)).error);
+  assert.equal(calls,1);
+});
+test('Workers AI: rejects empty, truncated and mismatched responses',async()=>{
+  for(const output of [{response:''},{choices:[{message:{content:'partial'},finish_reason:'length'}]},{model:'other',response:'answer'}]){
+    const r=await workersAiFreeCompletion({run:async()=>output},'Test','Test',new AbortController().signal,()=>true);
+    assert.ok(r.error);
+    assert.equal(r.text,undefined);
+  }
+});
+test('Workers AI: binding error pauses provider, daily cap survives restart',async()=>{
+  let calls=0;
+  const h=harness({COUNCIL_WORKERS_AI_ENABLED:'free-verified',COUNCIL_AI:{run:async()=>{calls++;throw Error('synthetic quota');}}});
+  const sig=new AbortController().signal;
+  const r=await h.completion('cloudflare/glm-4.7-flash','Test','Test',sig);
+  assert.ok(r.retryAt>Date.now());
+  h.restart();
+  assert.equal((await h.completion('cloudflare/glm-4.7-flash','Test','Test',sig)).retryAt,r.retryAt);
+  assert.equal(calls,1);
+  h.db.prepare('DELETE FROM model_pauses').run();
+  h.db.prepare('UPDATE workers_ai_quota SET used=20').run();
+  assert.match((await h.completion('cloudflare/glm-4.7-flash','Test','Test',sig)).error,/quota locale/);
+  assert.equal(calls,1);
+});
+
+test('Nemotron Ultra shares OpenRouter cap and requires exact free model',async t=>{
+  const id='nvidia/nemotron-3-ultra-550b-a55b:free';
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(String(url).endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(String(url).endsWith('/models'))return Response.json({data:[{id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+    calls++;
+    const p=JSON.parse(opts.body);
+    assert.equal(p.model,id);
+    assert.equal(p.max_tokens,4096);
+    assert.deepEqual(p.provider.max_price,{prompt:0,completion:0,request:0});
+    return Response.json({model:id,usage:{cost:0},choices:[{message:{content:'Synthetic answer'},finish_reason:'stop'}]});
+  });
+  const catalog=await(await h.request('/api/models')).json();
+  assert.ok(catalog.models.some(m=>m.id==='openrouter/nemotron-ultra'));
+  const signal=new AbortController().signal;
+  assert.equal((await h.completion('openrouter/nemotron-ultra','Test','Test',signal)).reportedModel,id);
+  assert.equal(h.db.prepare('SELECT used FROM openrouter_quota').get().used,1);
+  h.db.prepare('UPDATE openrouter_quota SET used=45').run();
+  assert.match((await h.completion('openrouter/nemotron-ultra','Test','Test',signal)).error,/quota locale/);
+  assert.equal(calls,1);
+});
+test('OpenRouter remaining quota must be known and positive, paid models denied',async t=>{
+  for(const remaining of [undefined,0]){
+    let posts=0;
+    const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
+      if(opts.method==='POST')posts++;
+      return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining}}});
+    });
+    const signal=new AbortController().signal;
+    assert.match((await openrouterFreeCompletion('synthetic-key','Test','Test',signal,()=>true)).error,/quota gratuita/);
+    assert.match((await openrouterFreeCompletion('synthetic-key','Test','Test',signal,()=>true,'paid/model')).error,/non autorizzato/);
+    assert.equal(posts,0);
+    mock.mock.restore();
+  }
+});
+
+
+test('same-model fallback: one existing tile, exact OpenRouter model, paused Kilo respected',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  const model='kilo/nemotron-super',id='nvidia/nemotron-3.5-super-vl:free';
+  let primary=0,secondary=0;
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=String(u);
+    if(url.endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(url.endsWith('/models'))return Response.json({data:[{id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+    if(url.includes('openrouter.ai')){
+      secondary++;assert.equal(JSON.parse(o.body).model,id);
+      return Response.json({model:id,usage:{cost:0},choices:[{message:{content:'1362'},finish_reason:'stop'}]});
+    }
+    primary++;return new Response('',{status:429,headers:{'Retry-After':'7200'}});
+  });
+  const sig=new AbortController().signal;
+  const first=await h.completion(model,'Test','Test',sig);
+  assert.equal(first.text,'1362');assert.equal(first.provider,'OpenRouter');assert.equal(first.routeFallback,true);
+  assert.equal(first.reportedModel,id);assert.equal(primary,1);assert.equal(secondary,1);
+  h.restart();
+  const catalog=(await(await h.request('/api/models')).json()).models;
+  assert.equal(catalog.filter(x=>x.id===model).length,1);
+  assert.deepEqual(catalog.find(x=>x.id===model).providers,['Kilo','OpenRouter']);
+  assert.equal(catalog.find(x=>x.id===model).retryAt,null);
+  assert.equal((await h.completion(model,'Test','Test',sig)).text,'1362');
+  assert.equal(primary,1);assert.equal(secondary,2);
+  assert.equal(h.db.prepare('SELECT used FROM quota').get().used,3);
+  assert.equal(h.db.prepare('SELECT used FROM openrouter_quota').get().used,2);
+});
+
+test('same-model fallback: never call paused OpenRouter or unverified Gemma route',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async(url)=>{
+    assert.ok(!String(url).includes('openrouter.ai'));calls++;
+    return new Response('',{status:429,headers:{'Retry-After':'7200'}});
+  });
+  h.db.prepare('INSERT INTO model_pauses VALUES (?,?)').run('provider:https://openrouter.ai/api/v1/chat/completions',Date.now()+3600000);
+  const sig=new AbortController().signal;
+  assert.ok((await h.completion('kilo/muse-ember','Test','Test',sig)).error);
+  assert.ok((await h.completion('ovh/gemma-4-26b','Test','Test',sig)).error);
+  assert.equal(calls,2);
+  assert.ok((await(await h.request('/api/models')).json()).models.find(x=>x.id==='kilo/muse-ember').retryAt>Date.now());
+});
+
+test('Lightning restored under stable historical ID, only when OpenRouter configured',async t=>{
+  const id='nvidia/nemotron-3.5-lightning:free',model='kilo/nemotron-lightning';
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  t.mock.method(globalThis,'fetch',async(u,o)=>{
+    const url=String(u);assert.ok(url.includes('openrouter.ai'));
+    if(url.endsWith('/key'))return Response.json({data:{is_free_tier:true,free_model_daily_requests:{remaining:20}}});
+    if(url.endsWith('/models'))return Response.json({data:[{id,architecture:{input_modalities:['text'],output_modalities:['text']},pricing:{prompt:'0',completion:'0',request:'0'}}]});
+    assert.equal(JSON.parse(o.body).model,id);
+    return Response.json({model:id,usage:{cost:0},choices:[{message:{content:'Synthetic answer'},finish_reason:'stop'}]});
+  });
+  assert.equal((await(await h.request('/api/models')).json()).models.filter(x=>x.id===model).length,1);
+  assert.equal((await(await harness().request('/api/models')).json()).models.some(x=>x.id===model),false);
+  assert.equal((await h.completion(model,'Test','Test',new AbortController().signal)).reportedModel,id);
+});
+
+
+test('health: authenticated bounded metadata-only log, persistent counters and honest quotas',async t=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-fixture'});
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async()=>{
+    calls++;
+    return calls===1?Response.json({choices:[{message:{content:'Private answer must not enter telemetry'}}]}):new Response('Private raw provider error',{status:429,headers:{'Retry-After':'60'}});
+  });
+  const sig=new AbortController().signal;
+  assert.equal((await h.request('/api/health',undefined,{headers:{}})).status,401);
+  assert.equal((await h.completion('ovh/deepseek-v4-flash','private system','private question',sig)).text,'Private answer must not enter telemetry');
+  await h.completion('ovh/deepseek-v4-flash','private system','private question',sig);
+  await h.completion('ovh/deepseek-v4-flash','private system','private question',sig);
+  assert.equal(calls,2);
+  h.restart();
+  const data=await(await h.request('/api/health')).json();
+  assert.equal(data.quotas.OpenRouter.limit,45);
+  assert.equal(data.quotas.OVHcloud.remoteLimit,null);
+  assert.equal(data.quotas.workspace.remaining,178);
+  const model=data.models.find(x=>x.id==='ovh/deepseek-v4-flash');
+  assert.equal(model.health.successes,1);
+  assert.equal(model.health.errors,1);
+  assert.equal(model.health.blocked,1);
+  assert.equal(model.health.everAnswered,true);
+  assert.equal(model.selectable,false);
+  assert.equal(model.health.successRate,50);
+  assert.deepEqual(data.events.map(e=>e.outcome),['blocked','error','success']);
+  assert.ok(!JSON.stringify(data).toLowerCase().includes('private'));
+  for(let i=0;i<205;i++)await h.completion('ovh/deepseek-v4-flash','X','X',sig);
+  assert.equal(h.db.prepare('SELECT count(*) AS n FROM route_events').get().n,200);
+  assert.equal((await(await h.request('/api/health')).json()).events.length,50);
+});
+test('health: exhausted local OpenRouter allowance disables direct model only',async()=>{
+  const h=harness({COUNCIL_OPENROUTER_KEY:'synthetic-key'});
+  h.db.prepare('INSERT INTO openrouter_quota VALUES (?,?)').run(new Date().toISOString().slice(0,10),45);
+  const data=await(await h.request('/api/health')).json();
+  assert.equal(data.models.find(m=>m.id==='openrouter/flint').selectable,false);
+  assert.equal(data.models.find(m=>m.id==='kilo/nemotron-super').selectable,true);
+  assert.equal(data.quotas.OpenRouter.remaining,0);
 });
