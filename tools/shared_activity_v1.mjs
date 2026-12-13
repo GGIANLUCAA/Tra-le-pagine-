@@ -4,7 +4,7 @@ export function projectActivities(events){
  if(!Array.isArray(events))fail("invalid history");
  const items=new Map(),ids=new Set();
  for(const e of events){
-  if(!e||Object.keys(e).sort().join(",")!=="actor,at,classification,event_id,item_id,kind,previous,project,revision,scheduled_at,status,title,v"||e.v!==1||e.classification!=="synthetic_public"||!id(e.event_id)||!id(e.item_id)||!id(e.project)||!["GPT","Muse"].includes(e.actor)||!date(e.at)||!["task","appointment","deadline","publication"].includes(e.kind)||typeof e.title!=="string"||!e.title.trim()||e.title.length>200||!Object.hasOwn(transitions,e.status)||!Number.isSafeInteger(e.revision)||e.revision<1||(e.scheduled_at!==null&&!date(e.scheduled_at)))fail("invalid event");
+  if(!e||Object.keys(e).sort().join(",")!=="actor,at,classification,event_id,item_id,kind,previous,project,revision,scheduled_at,status,title,v"||e.v!==1||e.classification!=="synthetic_public"||!id(e.event_id)||!id(e.item_id)||!id(e.project)||!["GPT","Muse","AntiGem"].includes(e.actor)||!date(e.at)||!["task","appointment","deadline","publication"].includes(e.kind)||typeof e.title!=="string"||!e.title.trim()||e.title.length>200||!Object.hasOwn(transitions,e.status)||!Number.isSafeInteger(e.revision)||e.revision<1||(e.scheduled_at!==null&&!date(e.scheduled_at)))fail("invalid event");
   if(ids.has(e.event_id))fail("duplicate event");
   const p=items.get(e.item_id);
   if(!p){if(e.revision!==1||e.previous!==null||e.status!=="proposed")fail("invalid initial event");}

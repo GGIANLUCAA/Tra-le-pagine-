@@ -2,7 +2,7 @@
 export function validateMailbox(events){
  const fail=(reason)=>{throw Error(reason)};
  const id=x=>typeof x==="string"&&/^[a-z0-9][a-z0-9_-]{2,79}$/.test(x);
- const actors=["GPT","Muse"],types=["request","ack","question","answer","progress","result","error","cancel"];
+ const actors=["GPT","Muse","AntiGem"],types=["request","ack","question","answer","progress","result","error","cancel"];
  if(!Array.isArray(events))fail("invalid mailbox");
  const byId=new Map(), threads=new Map();
  for(const e of events){

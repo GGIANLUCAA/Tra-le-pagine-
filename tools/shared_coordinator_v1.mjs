@@ -1,7 +1,7 @@
 // Shared-state read-only coordinator pilot. No network, secrets or production workflow.
 export function transition(state,ledger,req){
  const allowed=["claim","checkpoint","release","uncertain","reconcile"];
- const actors=["GPT","Muse"];
+ const actors=["GPT","Muse","AntiGem"];
  const codes=["read_only_started","read_only_checked","blocked","completed_read_only","unknown_external_result","native_readback_confirmed","handoff_released"];
  const keys=["operation","actor","task_id","expected_revision","event_id","at","code","proof_ref"];
  const fail=m=>{throw new Error(m)};
