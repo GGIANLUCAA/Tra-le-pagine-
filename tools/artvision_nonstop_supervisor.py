@@ -2,13 +2,23 @@
 """Private Linux supervisor. No new hosting, cron or deployment.
 Starts only when an operator runs it in an authorized environment.
 """
-import argparse, fcntl, json, os, subprocess, sys, time
+import argparse, fcntl, json, os, subprocess, sys, time, signal
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 
-def run(args,timeout):
-    # No shell, no logs of credentials. Child exits on timeout.
-    return subprocess.run(args,cwd=HERE,timeout=timeout,check=False).returncode
+def run(args,timeout,stage):
+    # Kill the entire child process group on timeout, including flock/Node.
+    # Only the read-only export child receives the storage credential.
+    allowed={"PATH","HOME","LANG","LC_ALL","TMPDIR","ARTVISION_MODEL","SYSTEMROOT"}
+    if stage=="export": allowed.add("ARTVISION_CLOUDFLARE_API_TOKEN")
+    env={k:v for k,v in os.environ.items() if k in allowed}
+    child=subprocess.Popen(args,cwd=HERE,env=env,start_new_session=True)
+    try: return child.wait(timeout=timeout)
+    except BaseException:
+        try: os.killpg(child.pid,signal.SIGKILL)
+        except ProcessLookupError: pass
+        child.wait()
+        raise
 
 def main():
     p=argparse.ArgumentParser()
@@ -33,14 +43,14 @@ def main():
         jobs=[]
         if not a.offline:jobs.append(("export",[sys.executable,str(HERE/"artvision_nonstop_private_export.py"),str(cache),"--limit",str(a.limit)],3600))
         jobs.extend([
-          ("visual",[ "node",str(HERE/"artvision_nonstop_pilot.mjs"),str(cache),str(state/"visual")],21600),
+          ("visual",[ "node",str(HERE/"artvision_nonstop_pilot.mjs"),str(cache),str(state/"visual"),"--max-new=80"],21600),
           ("similarity",[sys.executable,str(HERE/"artvision_nonstop_similarity.py"),str(cache),str(state/"similarity")],3600),
           ("pair_review",["node",str(HERE/"artvision_nonstop_pair_review.mjs"),str(cache),str(state/"similarity"/"similarity-candidates.json"),str(state/"pairs"),"40"],21600)])
         outcomes={}
         for name,cmd,timeout in jobs:
             if name=="pair_review" and outcomes.get("similarity")!=0:
                 outcomes[name]="HOLD_SIMILARITY";continue
-            try:outcomes[name]=run(cmd,timeout)
+            try:outcomes[name]=run(cmd,timeout,name)
             except (OSError,subprocess.TimeoutExpired):outcomes[name]="HOLD"
         print(json.dumps({"cycle":outcomes,"gallery_updated":False,"publication":False}),flush=True)
         if a.once: return 0 if all(x==0 for x in outcomes.values()) else 1
