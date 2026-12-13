@@ -1,0 +1,41 @@
+{
+  "schema": "artvision-short-visual-first-pass-v1",
+  "date": "2026-12-14",
+  "technical_source": "research/artvision-short-cinema-audit-20261214.json",
+  "rows": [
+    {
+      "key": "Arcimboldo_V21_REGIA_REVISIONATA_REEL.mp4",
+      "source_sha256": "6ef0b380c7d298f4eab2c7369365d96086c5d94764ad61c65c71893a3449b3c2",
+      "frame_sha256": "2eecdd9a61b92abada0de5630002bf2001d7182d3b35f059c45e08ea819e2334",
+      "timestamp": 5.875,
+      "observed": "Recognizable face made of fruit and vegetables, fills entire vertical frame; natural detail; no text in sampled frame.",
+      "decision": "PRIORITY_SHORT_VISUAL",
+      "remaining": "Verify artwork identity/rights, opening/end, continuous motion, music provenance/listening."
+    },
+    {
+      "key": "VRUBEL_REAL_ARTIST_GALLERY_REVIEW_V2.mp4",
+      "source_sha256": "a80f63dddcfd6ab406b174b455d2f5de1f33671f5a6017f49bf9ddbb16f7aa3d",
+      "frame_sha256": "b3f6c208275d0e2448d397b0e3cb7eb618ed6f2925b64dba51b1da9880eff2e3",
+      "timestamp": 4.422,
+      "observed": "Elegant expressive female figure and swan-like pale feathers, detailed headdress, full vertical composition; likely Swan Princess but exact source needs verification.",
+      "decision": "PRIORITY_SHORT_VISUAL",
+      "remaining": "Verify all works and rights/music, opening/end and continuous motion."
+    },
+    {
+      "key": "Boecklin_1883_cinema_standard_V100_REVIEW.mp4",
+      "source_sha256": "b176560a2d58e4aba6b782d2f02e3b5d22674fc7e16ea520620c83134bf90f26",
+      "frame_sha256": "e4370baa912c246fefd3ada72b93b67a11adb04773ad149d379712b232edc852",
+      "timestamp": 6.72,
+      "observed": "Whole horizontal painting occupies about 30% of vertical frame height; large blurred surrounding areas. Useful reveal but weak as sustained social framing.",
+      "decision": "REVIEW_DURATION_OF_WIDE_SHOT_BEFORE_REMOUNT",
+      "provenance": "docs/productions/2026-10-31-artvision-bocklin-v101-two-cinema-real-mp4-readback.md; exact master SHA matches; original locally synthesized ambient score documented, release rights pending."
+    },
+    {
+      "key": "TURNER_DAL_FUOCO_ALLA_LUCE_ARTVISION_CINEMA_V6.mp4",
+      "decision": "HOLD_VISUAL_SAMPLE",
+      "observed": null
+    }
+  ],
+  "limits": "Three individual real archived JPEG frames inspected; not full video or listening. Source index associates exact master SHA. Batch of nine JPEGs exceeded connector transport; individual retrieval succeeded. No changes to master, no new rendering, no publication.",
+  "release_eligible": false
+}
