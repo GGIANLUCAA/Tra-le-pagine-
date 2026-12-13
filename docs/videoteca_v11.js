@@ -7,6 +7,9 @@ const OWNER="GGIANLUCAA", REPO="Tra-le-pagine-";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/releases?per_page=100";
 const RELEASE_PREFIX=/^tlp-video-([a-zA-Z0-9][a-zA-Z0-9_-]{0,70})-(\d{6,20})$/;
 const EPISODE=/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,70}$/;
+// Convenzioni delle release di produzione esistenti (non prerelease): tag storia-*, wow-lab-*,
+// giuliano-*, vidu-*, regia-*, france-*, first-motion-*, la-storia-rivive-*.
+const PRODUCTION_TAG=/^(storia|la-storia-rivive|wow-lab|giuliano|vidu|regia|france|first-motion)-[a-z0-9][a-z0-9._-]{2,120}$/i;
 const BASE="https://github.com/"+OWNER+"/"+REPO+"/releases/download/";
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let listed=[], loaded=false, hasError="";
@@ -14,34 +17,70 @@ const at = s=>{try{return new Date(s).toLocaleDateString("it-IT",{day:"numeric",
 
 export function normalizeRelease(release){
   if(!release||release.draft||release.prerelease)return null;
-  const match=RELEASE_PREFIX.exec(String(release.tag_name||""));
-  if(!match)return null;
-  const [_,episode,run]=match;
-  if(!EPISODE.test(episode))return null;
-  const asset=(release.assets||[]).find(a=>
-    a?.name==="TRA_LE_PAGINE_VIDEO.mp4" &&
+  const tag=String(release.tag_name||"");
+  const tagBase=BASE+tag+"/";
+  const findMp4=(assets)=> (assets||[]).find(a=>
+    /\.mp4$/i.test(String(a?.name||"")) &&
     Number(a.size)>100000 && Number(a.size)<=120000000 &&
     a.state==="uploaded" &&
     typeof a.browser_download_url==="string" &&
-    a.browser_download_url.startsWith(BASE+release.tag_name+"/")
+    a.browser_download_url.startsWith(tagBase)
   );
-  if(!asset)return null;
-  const thumb=(release.assets||[]).find(a=>
-    a?.name==="VIDEO_COPERTINA.jpg" &&
+  const findCover=(assets)=> (assets||[]).find(a=>
+    /\.jpe?g$/i.test(String(a?.name||"")) &&
     Number(a.size)>10000 && Number(a.size)<=12000000 &&
     a.state==="uploaded" &&
     typeof a.browser_download_url==="string" &&
-    a.browser_download_url.startsWith(BASE+release.tag_name+"/")
+    a.browser_download_url.startsWith(tagBase)
   );
+  const strict=RELEASE_PREFIX.exec(tag);
+  let episode=null,run=null;
+  if(strict){
+    episode=strict[1];run=strict[2];
+    if(!EPISODE.test(episode))return null;
+    // formati del flusso ufficiale: asset con nomi esatti
+    const asset=(release.assets||[]).find(a=>
+      a?.name==="TRA_LE_PAGINE_VIDEO.mp4" &&
+      Number(a.size)>100000 && Number(a.size)<=120000000 &&
+      a.state==="uploaded" &&
+      typeof a.browser_download_url==="string" &&
+      a.browser_download_url.startsWith(tagBase)
+    );
+    if(!asset)return null;
+    const thumb=(release.assets||[]).find(a=>
+      a?.name==="VIDEO_COPERTINA.jpg" &&
+      Number(a.size)>10000 && Number(a.size)<=12000000 &&
+      a.state==="uploaded" &&
+      typeof a.browser_download_url==="string" &&
+      a.browser_download_url.startsWith(tagBase)
+    );
+    return {
+      slug:episode,run,tag,
+      title:String(release.name||episode).replace(/^Tra le Pagine · /,"").slice(0,130),
+      cover:thumb?.browser_download_url||"",
+      url:asset.browser_download_url, bytes:asset.size,
+      date:release.published_at||release.created_at,
+      download_count:asset.download_count||0,
+      public:true,
+      source_run:"https://github.com/"+OWNER+"/"+REPO+"/actions/runs/"+run
+    };
+  }
+  // release di produzione esistenti: tag con prefisso noto, primo MP4 e prima copertina JPG
+  if(!PRODUCTION_TAG.test(tag))return null;
+  const asset=findMp4(release.assets);
+  if(!asset)return null;
+  const thumb=findCover(release.assets);
   return {
-    slug:episode,run,tag:release.tag_name,
-    title:String(release.name||episode).replace(/^Tra le Pagine · /,"").slice(0,130),
+    slug:tag, run:"", tag,
+    title:String(release.name||tag)
+      .replace(/^(Tra le Pagine|La Storia Rivive)\s*[·—:|-]\s*/i,"")
+      .replace(/\s*,\s*$/,"").trim().slice(0,130),
     cover:thumb?.browser_download_url||"",
     url:asset.browser_download_url, bytes:asset.size,
     date:release.published_at||release.created_at,
     download_count:asset.download_count||0,
     public:true,
-    source_run:"https://github.com/"+OWNER+"/"+REPO+"/actions/runs/"+run
+    source_run:""
   };
 }
 export async function refreshVideoLibrary(){

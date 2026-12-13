@@ -39,3 +39,37 @@ test("invalid asset host, extension, size or upload state rejected",()=>{
 test("no MP4 means no fake playable video",()=>{
   assert.equal(normalizeRelease({...example,assets:[]}),null);
 });
+
+test("production releases (storia-*, wow-lab-*, …) with MP4 and JPG appear",()=>{
+  const video=normalizeRelease({
+    tag_name:"storia-rivive-parigi-1900-new-real-film-v71",
+    name:"La Storia Rivive: Paris 1896-1900 V71",
+    draft:false,prerelease:false,
+    published_at:"2026-11-12T10:00:00Z",
+    assets:[
+      {name:"COPERTINA.jpg",size:200_000,state:"uploaded",
+        browser_download_url:base+"storia-rivive-parigi-1900-new-real-film-v71/COPERTINA.jpg"},
+      {name:"LA_STORIA_RIVIVE_PARIGI_1900_V71.mp4",size:2_000_000,state:"uploaded",
+        browser_download_url:base+"storia-rivive-parigi-1900-new-real-film-v71/LA_STORIA_RIVIVE_PARIGI_1900_V71.mp4"}
+    ]
+  });
+  assert.equal(video.slug,"storia-rivive-parigi-1900-new-real-film-v71");
+  assert.equal(video.title,"Paris 1896-1900 V71");
+  assert.match(video.url,/LA_STORIA_RIVIVE_PARIGI_1900_V71\.mp4$/);
+  assert.match(video.cover,/COPERTINA\.jpg$/);
+  assert.equal(video.run,"");
+});
+test("prerelease or draft production releases stay hidden",()=>{
+  const baseRelease={
+    tag_name:"wow-lab-madame-x-silhouette-v1-20261030",draft:false,prerelease:true,
+    assets:[{name:"X.mp4",size:2_000_000,state:"uploaded",browser_download_url:base+"wow-lab-madame-x-silhouette-v1-20261030/X.mp4"}]
+  };
+  assert.equal(normalizeRelease({...baseRelease}),null);
+  assert.equal(normalizeRelease({...baseRelease,prerelease:false,draft:true}),null);
+});
+test("generic version tags never become episodes",()=>{
+  for(const tag of ["v10.0","1.2.3","main-20261101","random-notes"]){
+    assert.equal(normalizeRelease({tag_name:tag,draft:false,prerelease:false,
+      assets:[{name:"X.mp4",size:2_000_000,state:"uploaded",browser_download_url:base+tag+"/X.mp4"}]}),null);
+  }
+});
