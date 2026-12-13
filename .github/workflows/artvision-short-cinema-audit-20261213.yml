@@ -1,0 +1,58 @@
+name: ArtVision | Short cinema archive priority audit
+on:
+  push:
+    branches: ['diagnostics/pompei-restauro-20261211']
+    paths: ['.github/workflows/artvision-short-cinema-audit-20261213.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          persist-credentials: false
+      - name: Audit nine existing short cinema candidates without rendering
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -u - <<'PY'
+          import json,hashlib,subprocess,tempfile
+          from pathlib import Path
+          from urllib.request import Request,build_opener
+          from urllib.parse import quote
+          from tools.meta_page_auth_v3 import NoRedirect
+          from tools.meta_reels_live_quality_v3 import analyze_media
+          sources=[["VRUBEL_REAL_ARTIST_GALLERY_REVIEW_V2.mp4",3068768,26.32],["ARTVISION_KATSUSHIKA_HOKUSAI_CINEMA_STANDARD_V55_REVIEW.mp4",3110366,31.25],["Fuseli_Cinema_Nuova_Regia_2026.mp4",1309364,31.5],["ArtVision_Socrates_Cinema_Standard_V59_Revision_Review.mp4",17855540,35.04],["HOMER_CINEMA_STANDARD.mp4",3730833,37.33],["TURNER_DAL_FUOCO_ALLA_LUCE_ARTVISION_CINEMA_V6.mp4",41670901,37.42],["Arcimboldo_V21_REGIA_REVISIONATA_REEL.mp4",60839586,37.5],["ARTVISION_WRIGHT_CINEMA_STANDARD.mp4",9759653,44],["Boecklin_1883_cinema_standard_V100_REVIEW.mp4",5169480,44]]
+          results=[]
+          for key,n,seconds in sources:
+              try:
+                  with tempfile.TemporaryDirectory() as td:
+                      p=Path(td)/'source.mp4'
+                      url='https://video-library-studio.600led.workers.dev/download/'+quote(key,safe='')
+                      h=hashlib.sha256();count=0
+                      with build_opener(NoRedirect()).open(Request(url,headers={'User-Agent':'ArtVisionAudit/1.0'}),timeout=45) as r,p.open('wb') as f:
+                          assert r.status==200
+                          while True:
+                              b=r.read(1024*1024)
+                              if not b:break
+                              count+=len(b)
+                              assert count<=n,'SIZE_LIMIT'
+                              h.update(b);f.write(b)
+                      assert count==n,'CATALOG_SIZE_MISMATCH'
+                      digest=h.hexdigest()
+                      print('SHORT_CINEMA_RECOVERED',json.dumps(dict(key=key,bytes=count,sha256=digest)),flush=True)
+                      a=analyze_media(p)
+                      def stream_hash(stream):
+                          return subprocess.check_output(['ffmpeg','-nostdin','-v','error','-i',str(p),'-map',stream,'-c','copy','-f','hash','-hash','sha256','-'],timeout=60).decode().strip()
+                      results.append(dict(key=key,bytes=count,master_sha256=digest,catalog_seconds=seconds,technical=a,encoded_video_hash=stream_hash('0:v:0'),full_listening=False,artistic_review=False,release_eligible=False))
+              except Exception as e:
+                  results.append(dict(key=key,status='HOLD',error_type=type(e).__name__,http_status=getattr(e,'code',None)))
+          print('SHORT_CINEMA_QA',json.dumps(dict(rows=results,scope='read-only archived short videos',new_media=0,new_ai_calls=0,meta_writes=0),sort_keys=True))
+          if not any(x.get('technical') for x in results):raise SystemExit(1)
+          PY
