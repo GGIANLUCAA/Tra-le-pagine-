@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {verifiedCuration,curatedRows} from './photo-curation-v51.mjs';
+const good={state:'candidate',method:'visual-model',evidence:'Native pixels checked',description:'Independent composition',reviewResolution:'native',globalComparisonComplete:true,curatedKeep:true,aesthetic:'TOP',duplicateGroup:'motif-a',reviewedAt:'2026-12-13T09:00:00Z',themes:['Animali']};
+test('requires explicit evidence and positive grade',()=>{assert.equal(verifiedCuration(good).grade,'TOP');for(const patch of [{state:'exclude'},{reviewResolution:'contact-sheet'},{globalComparisonComplete:false},{curatedKeep:false},{aesthetic:'MEDIE'},{duplicateGroup:''},{reviewedAt:'bad'},{evidence:''}])assert.equal(verifiedCuration({...good,...patch}),null);assert.equal(verifiedCuration(null),null)});
+test('same image repeated is one; conflicting same motif hidden; distinct motifs remain',()=>{const a={id:'a',editorial:{state:'candidate'},curation:verifiedCuration(good)},b={...a,id:'b'},c={...a,id:'c',curation:verifiedCuration({...good,duplicateGroup:'motif-c'})};assert.deepEqual(curatedRows([a,a,c]).map(x=>x.id),['a','c']);assert.deepEqual(curatedRows([a,b,c]).map(x=>x.id),['c']);assert.deepEqual(curatedRows([{...a,editorial:{state:'exclude'}},c]).map(x=>x.id),['c']);});
