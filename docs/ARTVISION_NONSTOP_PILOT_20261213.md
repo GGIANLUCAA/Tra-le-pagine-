@@ -1,0 +1,34 @@
+# ArtVision NonStop — private pilot, 13 December 2026
+
+Scope: choose visually autonomous extracts from paintings already selected for quality. Artist fame is not an aesthetic score. Preserve different subjects of one artwork, unsettling or unusual images, and all immutable originals. This branch is not deployed.
+
+## Components
+- private export: existing read-only R2 path and SHA verification; cache outside repository; no cloud writes.
+- visual pilot: local Ollama Qwen3-VL; provisional editorial judgement by exact photo SHA and model digest.
+- similarity: OpenCV multiscale pHash screening across the cached archive; candidate pairs only, bounded nearest neighbours, not exhaustive duplicate certification.
+- pair review: two exact SHA-checked images, local visual reasoning, distinguish same motif from different compositions, keep uncertainty. No automatic exclusion or transitive merges.
+- supervisor: Linux flock, sequential cycles and persistent cache, periodic refresh; no scheduled activation in this branch.
+
+## Private pilot
+Prerequisites: authorized Linux host, Node 20+, Python with existing project dependencies (OpenCV, NumPy, Pillow), util-linux flock, local Ollama with qwen3-vl:4b or :8b. Pin the model digest for each comparison. Keep all media and results outside this public repo; never copy token values into shell history or logs. Existing ArtVision private credential required only for read-only export. Check available disk, RAM, model license and hosting quota first.
+
+Offline synthetic checks:
+```sh
+python tools/artvision_nonstop_similarity.py --self-test
+node --check tools/artvision_nonstop_pilot.mjs
+node --check tools/artvision_nonstop_pair_review.mjs
+```
+One private run using existing local media in PRIVATE_ROOT/images:
+```sh
+python tools/artvision_nonstop_supervisor.py /private/artvision-nonstop --offline --once
+```
+After authorized host and private R2 preflight, continuous run:
+```sh
+python tools/artvision_nonstop_supervisor.py /private/artvision-nonstop
+```
+No hosting is provisioned or activated by this commit. For actual restart after machine reboot use an authorized existing service manager. Legacy lock must be reconciled, not blindly deleted.
+
+## Release gates
+Use a stratified test of 200 authentic photos with known positive duplicate pairs, hard negative pairs (same artwork/different subjects), editorial keeps and ambiguous cases. Measure pair recall and false merges, verify preservation of visually distinct good images and compare model judgement to owner choices. Inspect native bytes; model resizing is not native-resolution proof. Search coverage includes all cached images but top-k and hash thresholds can miss pairs. Validate R2 listing completeness; existing helper fails closed if pagination is required. Never set globalComparisonComplete or curatedKeep from provisional output. Do not write gallery sidecars until real evidence, complete inventory, global comparison and producer contract are satisfied. Rights and social publishing remain HOLD. No costs, deletion, deployment or new cron authorized by this pilot.
+
+Evidence: five synthetic checks on copied pHash/candidate functions passed in local OpenCV (including centered crop); no actual archive, model, full supervisor or R2 test yet. No production changes. Defaults (200 downloads, 40 pair reviews per cycle, five-minute idle) are pilot parameters, not quality quotas.
