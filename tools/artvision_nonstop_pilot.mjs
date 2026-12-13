@@ -15,6 +15,9 @@ function normalize(x) {
 }
 function due(previous,now) {return !previous||previous.state==='retry'&&previous.attempts<3&&previous.nextAt<=now;}
 const [input,state,...args]=process.argv.slice(2);
+const maxArg=args.find(x=>x.startsWith('--max-new='));
+const maxNew=maxArg?Number(maxArg.slice(10)):Infinity;
+if(maxArg&&(!Number.isInteger(maxNew)||maxNew<1||maxNew>1000))throw Error('invalid batch limit');
 if(!input||!state)throw Error('input folder and private state folder required');
 const root=await fs.realpath(input);
 await fs.mkdir(state,{recursive:true,mode:0o700});
@@ -53,13 +56,15 @@ async function vision(b){
  const j=await resp.json();return normalize(JSON.parse(j.message.content));
 }
 async function cycle(){
- const count={new:0,reused:0,retry:0,skipped:0};
+ const count={new:0,reused:0,retry:0,skipped:0,attempted:0};
  for await(const file of walk(root)){
+  if(count.attempted>=maxNew)break;
   let bytes;try{const st=await fs.stat(file);if(st.size>20*1024*1024||!st.size){count.skipped++;continue}bytes=await fs.readFile(file)}catch{count.skipped++;continue}
   const sha=createHash('sha256').update(bytes).digest('hex'),dest=path.join(dir,sha+'.json');
   const prev=await load(dest);
   if(!due(prev,Date.now())){count.reused++;continue}
   const attempts=(prev?.attempts||0)+1;
+  count.attempted++;
   try{const review=await vision(bytes);await save(dest,{sha256:sha,state:'done',attempts,model,modelDigest:installed.digest,reviewedAt:new Date().toISOString(),...review});count.new++}
   catch(e){
    // A global unavailable model is a cycle failure, not a bad picture.
