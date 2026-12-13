@@ -2,7 +2,8 @@
 """Private Linux supervisor. No new hosting, cron or deployment.
 Starts only when an operator runs it in an authorized environment.
 """
-import argparse, fcntl, json, os, subprocess, sys, time, signal
+import argparse, fcntl, json, os, subprocess, sys, time, signal, tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 
@@ -19,6 +20,20 @@ def run(args,timeout,stage):
         except ProcessLookupError: pass
         child.wait()
         raise
+
+def heartbeat(state, outcomes, stage, running):
+    # Only operational status, never image bytes, keys or credentials.
+    status = {"schema": "artvision-nonstop-health-v1",
+              "updated_at": datetime.now(timezone.utc).isoformat(),
+              "stage": stage, "running": running, "outcomes": outcomes,
+              "gallery_updated": False, "publication": False}
+    fd, tmp = tempfile.mkstemp(dir=state)
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(status, f); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, state/"health.json")
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
 
 def main():
     p=argparse.ArgumentParser()
@@ -48,10 +63,12 @@ def main():
           ("pair_review",["node",str(HERE/"artvision_nonstop_pair_review.mjs"),str(cache),str(state/"similarity"/"similarity-candidates.json"),str(state/"pairs"),"40"],21600)])
         outcomes={}
         for name,cmd,timeout in jobs:
+            heartbeat(state, outcomes, name, True)
             if name=="pair_review" and outcomes.get("similarity")!=0:
                 outcomes[name]="HOLD_SIMILARITY";continue
             try:outcomes[name]=run(cmd,timeout,name)
             except (OSError,subprocess.TimeoutExpired):outcomes[name]="HOLD"
+        heartbeat(state, outcomes, "idle" if not a.once else "finished", False)
         print(json.dumps({"cycle":outcomes,"gallery_updated":False,"publication":False}),flush=True)
         if a.once: return 0 if all(x==0 for x in outcomes.values()) else 1
         time.sleep(a.interval)
