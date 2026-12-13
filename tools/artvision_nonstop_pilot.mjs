@@ -6,6 +6,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {setTimeout as sleep} from 'node:timers/promises';
 function normalize(x) {
  const fields=['emotion','composition','framing','autonomy','social'];
@@ -19,6 +20,14 @@ const root=await fs.realpath(input);
 await fs.mkdir(state,{recursive:true,mode:0o700});
 const out=await fs.realpath(state);
 if(out===root||out.startsWith(root+path.sep))throw Error('state must be outside input');
+// Linux advisory lock is released automatically even after a crash.
+if(process.platform!=='linux')throw Error('pilot requires Linux with flock');
+if(process.env.ARTVISION_FLOCK_HELD!==out){
+ const run=spawnSync('flock',['-n','-E','75',path.join(out,'.worker-flock'),process.execPath,...process.argv.slice(1)],{stdio:'inherit',env:{...process.env,ARTVISION_FLOCK_HELD:out}});
+ if(run.error)throw run.error;
+ process.exit(run.status??1);
+}
+try{await fs.stat(path.join(out,'.worker-lock'));throw Error('legacy lock exists: reconcile old pilot before migration')}catch(e){if(e.code!=='ENOENT')throw e}
 const model=process.env.ARTVISION_MODEL||'qwen3-vl:4b';
 if(!/^qwen3-vl:(2b|4b|8b)$/.test(model))throw Error('only explicit local model tags permitted');
 const host='http://127.0.0.1:11434';
@@ -28,8 +37,6 @@ if(!installed?.digest)throw Error('local model not installed');
 const version='av-pilot-v1-'+createHash('sha256').update(installed.digest).digest('hex').slice(0,16);
 const dir=path.join(out,version);
 await fs.mkdir(dir,{recursive:true,mode:0o700});
-const lock=path.join(out,'.worker-lock');
-await fs.mkdir(lock,{mode:0o700}); // refuse concurrent runs; after crash verify process stopped before removing lock
 const prompt='You are a curator of crops from already selected, authentic paintings. Do not rank the artist, fame or the entire artwork. Judge this exact standalone crop: expressive emotion, harmonious composition, framing (awkward cuts vs intentional detail), visual autonomy and likely social appeal, each as integer 0-100. Do not assume unfamiliar or unsettling subjects are inferior. Describe only visible evidence in Italian. Return JSON with emotion, composition, framing, autonomy, social, verdict (keep/review/weak), description, subject, themes (array). A weak verdict is only a provisional review flag. Never claim this is unique or rights cleared; you have not compared the archive.';
 async function* walk(folder){
  for(const e of await fs.readdir(folder,{withFileTypes:true})){
@@ -54,8 +61,11 @@ async function cycle(){
   if(!due(prev,Date.now())){count.reused++;continue}
   const attempts=(prev?.attempts||0)+1;
   try{const review=await vision(bytes);await save(dest,{sha256:sha,state:'done',attempts,model,modelDigest:installed.digest,reviewedAt:new Date().toISOString(),...review});count.new++}
-  catch(e){await save(dest,{sha256:sha,state:attempts>=3?'hold':'retry',attempts,nextAt:Date.now()+60000*2**attempts,error:String(e.message).slice(0,300),curatedKeep:false,publish_enabled:false});count.retry++}
+  catch(e){
+   // A global unavailable model is a cycle failure, not a bad picture.
+   try{const health=await fetch(host+'/api/tags',{signal:AbortSignal.timeout(10000),redirect:'error'});if(!health.ok)throw Error('local model offline')}catch{throw Error('model unavailable; stop this cycle without penalizing photo')}
+   await save(dest,{sha256:sha,state:attempts>=3?'hold':'retry',attempts,nextAt:Date.now()+60000*2**attempts,error:String(e.message).slice(0,300),curatedKeep:false,publish_enabled:false});count.retry++}
  }
  console.log(JSON.stringify(count));
 }
-try{do{await cycle();if(args.includes('--watch'))await sleep(60000)}while(args.includes('--watch'))}finally{await fs.rmdir(lock)}
+do{await cycle();if(args.includes('--watch'))await sleep(60000)}while(args.includes('--watch'))
