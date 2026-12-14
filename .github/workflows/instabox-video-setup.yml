@@ -1,0 +1,101 @@
+name: InstaBox isolated video tools setup
+on:
+  push:
+    branches: [infra/instabox-readonly-probe-20261214]
+    paths: [.github/workflows/instabox-video-setup.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: instabox-dsh-remote-maintenance
+  cancel-in-progress: false
+jobs:
+  setup:
+    if: github.ref == 'refs/heads/infra/instabox-readonly-probe-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Install Debian video tools only if missing and verify a local synthetic render
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, urllib.request, urllib.error, urllib.parse, uuid, re
+          key=os.environ.get("INSTABOX_API_KEY")
+          if not key: sys.exit("SECRET_MISSING")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def call(path, body=None):
+              req=urllib.request.Request("https://api.instabox.sh"+path,data=None if body is None else json.dumps(body).encode(),headers={"X-API-Key":key,"Accept":"application/json","Content-Type":"application/json","Idempotency-Key":str(uuid.uuid4())})
+              try:
+                  with opener.open(req,timeout=70) as r: return json.load(r)
+              except urllib.error.HTTPError as e: sys.exit("API_HTTP_"+str(e.code))
+              except Exception: sys.exit("API_NETWORK_OR_RESPONSE_ERROR")
+          data=call("/v1/machines")
+          matches=[m for m in (data if isinstance(data,list) else data.get("machines",[])) if m.get("name")=="dsh-remote"]
+          if len(matches)!=1: sys.exit("TARGET_NOT_UNIQUE")
+          m=matches[0]
+          if m.get("state")!="running": sys.exit("MACHINE_NOT_RUNNING_NO_INSTALL")
+          path="/v1/machines/"+urllib.parse.quote(str(m["id"]),safe="")+"/exec"
+          def run(cmd):
+              r=call(path,{"cmd":cmd})
+              out=r.get("stdout","")
+              if not isinstance(out,str): sys.exit("EXEC_OUTPUT_UNEXPECTED")
+              return out
+          launch=r'''
+          umask 077
+          dir="$HOME/instabox-control/video-tests"
+          mkdir -p "$dir"
+          if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; then
+            echo TOOLS_READY
+          elif ! command -v apt-get >/dev/null || ! sudo -n true >/dev/null 2>&1; then
+            echo INSTALL_UNAVAILABLE
+          elif ! command -v flock >/dev/null; then
+            echo INSTALL_UNAVAILABLE
+          else
+            nohup flock -n "$dir/install.lock" bash -c 'sudo -n apt-get -q update && sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -q -y --no-install-recommends install ffmpeg' > "$dir/install.log" 2>&1 < /dev/null &
+            echo INSTALL_REQUESTED
+          fi
+          '''
+          result=run(launch)
+          for token in ("TOOLS_READY","INSTALL_REQUESTED","INSTALL_UNAVAILABLE"):
+              if token in result.splitlines(): print(token)
+          if "INSTALL_UNAVAILABLE" in result: sys.exit("PACKAGE_INSTALL_BLOCKED")
+          for _ in range(36):
+              status=run('if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; then echo TOOLS_READY; elif flock -n "$HOME/instabox-control/video-tests/install.lock" true; then echo INSTALL_FINISHED_WITHOUT_TOOLS; else echo INSTALL_RUNNING; fi')
+              if "TOOLS_READY" in status: break
+              if "INSTALL_FINISHED_WITHOUT_TOOLS" in status: sys.exit("PACKAGE_INSTALL_FAILED")
+              time.sleep(5)
+          else: sys.exit("PACKAGE_INSTALL_NOT_CONFIRMED")
+          print("FFMPEG_READY")
+          cmd=r'''
+          set -e
+          umask 077
+          dir="$HOME/instabox-control/video-tests"
+          mkdir -p "$dir"
+          out="$dir/synthetic-1080x1920.mp4"
+          tmp="$dir/render.tmp.mp4"
+          timeout 45 ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=1080x1920:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 3 -c:v libx264 -threads 2 -preset ultrafast -pix_fmt yuv420p -c:a aac -movflags +faststart "$tmp" >/dev/null 2>&1
+          mv "$tmp" "$out"
+          echo VIDEO_RENDER_OK
+          timeout 20 ffmpeg -nostdin -v error -i "$out" -f null - >/dev/null 2>&1
+          echo VIDEO_DECODE_OK
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$out" | grep -x '1080,1920' >/dev/null
+          echo VIDEO_VERTICAL_OK
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$out" | grep -x 'aac' >/dev/null
+          echo VIDEO_AUDIO_OK
+          timeout 15 ffmpeg -nostdin -v error -y -ss 1 -i "$out" -frames:v 1 "$dir/frame.png" >/dev/null 2>&1
+          test -s "$dir/frame.png"
+          echo FRAME_EXTRACTION_OK
+          sha256sum "$out" | awk '{print "VIDEO_SHA256="$1}'
+          stat -c 'VIDEO_BYTES=%s' "$out"
+          '''
+          out=run(cmd)
+          allowed=re.compile(r"^(VIDEO_(RENDER_OK|DECODE_OK|VERTICAL_OK|AUDIO_OK)|FRAME_EXTRACTION_OK|VIDEO_SHA256=[0-9a-f]{64}|VIDEO_BYTES=[0-9]+)$")
+          for line in out.splitlines():
+              if allowed.fullmatch(line): print(line)
+          required={"VIDEO_RENDER_OK","VIDEO_DECODE_OK","VIDEO_VERTICAL_OK","VIDEO_AUDIO_OK","FRAME_EXTRACTION_OK"}
+          if not required.issubset(set(out.splitlines())): sys.exit("VIDEO_QA_INCOMPLETE")
+          print("VIDEO_SMOKE_TEST_PASSED")
+          PY
