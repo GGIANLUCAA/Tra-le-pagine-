@@ -1,0 +1,101 @@
+name: InstaBox general-purpose local tools
+on:
+  push:
+    branches: [infra/instabox-readonly-probe-20261214]
+    paths: [.github/workflows/instabox-general-tools.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: instabox-dsh-remote-maintenance
+  cancel-in-progress: false
+jobs:
+  setup:
+    if: github.ref == 'refs/heads/infra/instabox-readonly-probe-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Install only missing Debian tools and test local functions
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, urllib.request, urllib.error, urllib.parse, re
+          key=os.environ.get("INSTABOX_API_KEY")
+          if not key: sys.exit("SECRET_MISSING")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def call(path, body=None):
+              req=urllib.request.Request("https://api.instabox.sh"+path,data=None if body is None else json.dumps(body).encode(),headers={"X-API-Key":key,"Accept":"application/json","Content-Type":"application/json"})
+              try:
+                  with opener.open(req,timeout=70) as r: return json.load(r)
+              except urllib.error.HTTPError as e: sys.exit("API_HTTP_"+str(e.code))
+              except Exception: sys.exit("API_NETWORK_OR_RESPONSE_ERROR")
+          data=call("/v1/machines")
+          matches=[m for m in (data if isinstance(data,list) else data.get("machines",[])) if m.get("name")=="dsh-remote"]
+          if len(matches)!=1 or matches[0].get("state")!="running": sys.exit("TARGET_NOT_RUNNING")
+          path="/v1/machines/"+urllib.parse.quote(str(matches[0]["id"]),safe="")+"/exec"
+          def run(cmd):
+              r=call(path,{"cmd":cmd})
+              out=r.get("stdout","")
+              if not isinstance(out,str): sys.exit("EXEC_OUTPUT_UNEXPECTED")
+              return out
+          launch=r'''
+          umask 077
+          dir="$HOME/instabox-control/general-tools"
+          mkdir -p "$dir"
+          available=$(df -Pk / | awk 'NR==2 {print $4}')
+          if [ "$available" -lt 3145728 ]; then echo INSTALL_DISK_LOW; exit 0; fi
+          if ! sudo -n true >/dev/null 2>&1 || ! command -v flock >/dev/null; then echo INSTALL_UNAVAILABLE; exit 0; fi
+          packages=""
+          for p in rsync poppler-utils imagemagick; do
+            if ! dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q '^install ok installed$'; then packages="$packages $p"; fi
+          done
+          if [ -z "$packages" ]; then echo INSTALL_NOT_NEEDED; exit 0; fi
+          nohup flock -n "$dir/install.lock" bash -c 'sudo -n apt-get -q update && sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -q -y --no-install-recommends install "$@"' _ $packages > "$dir/install.log" 2>&1 </dev/null &
+          echo INSTALL_REQUESTED
+          '''
+          result=run(launch)
+          for status in ("INSTALL_REQUESTED","INSTALL_NOT_NEEDED","INSTALL_DISK_LOW","INSTALL_UNAVAILABLE"):
+              if status in result.splitlines(): print(status)
+          if "INSTALL_DISK_LOW" in result or "INSTALL_UNAVAILABLE" in result: sys.exit("INSTALL_BLOCKED")
+          for _ in range(36):
+              out=run('if command -v rsync >/dev/null && command -v pdftotext >/dev/null && (command -v magick >/dev/null || command -v convert >/dev/null); then echo READY; elif flock -n "$HOME/instabox-control/general-tools/install.lock" true; then echo INSTALL_FAILED; else echo INSTALL_RUNNING; fi')
+              if "READY" in out.splitlines(): break
+              if "INSTALL_FAILED" in out: sys.exit("INSTALL_FAILED")
+              time.sleep(5)
+          else: sys.exit("INSTALL_NOT_CONFIRMED")
+          out=run(r'''
+          set -e
+          umask 077
+          dir="$HOME/instabox-control/general-tools"
+          mkdir -p "$dir/src" "$dir/dst"
+          printf 'local test\n' > "$dir/src/check.txt"
+          rsync -a "$dir/src/" "$dir/dst/"
+          cmp "$dir/src/check.txt" "$dir/dst/check.txt"
+          echo RSYNC_TEST_OK
+          if command -v magick >/dev/null; then magick -size 320x240 xc:blue "$dir/check.png"; else convert -size 320x240 xc:blue "$dir/check.png"; fi
+          identify -format '%wx%h' "$dir/check.png" | grep -x '320x240' >/dev/null
+          echo IMAGE_TEST_OK
+          python3 - "$dir/check.pdf" <<'REMOTE'
+          import sys
+          stream=b"BT /F1 14 Tf 50 100 Td (Local PDF test) Tj ET"
+          objects=[b"<< /Type /Catalog /Pages 2 0 R >>",b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",b"<< /Length "+str(len(stream)).encode()+b" >>\nstream\n"+stream+b"\nendstream"]
+          data=bytearray(b"%PDF-1.4\n")
+          offsets=[0]
+          for i,obj in enumerate(objects,1):
+              offsets.append(len(data));data.extend(f"{i} 0 obj\n".encode()+obj+b"\nendobj\n")
+          x=len(data);data.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode())
+          for offset in offsets[1:]: data.extend(f"{offset:010d} 00000 n \n".encode())
+          data.extend(f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{x}\n%%EOF\n".encode())
+          open(sys.argv[1],"wb").write(data)
+          REMOTE
+          pdftotext "$dir/check.pdf" - | grep -F 'Local PDF test' >/dev/null
+          echo PDF_TEST_OK
+          ''')
+          required={"RSYNC_TEST_OK","IMAGE_TEST_OK","PDF_TEST_OK"}
+          for line in out.splitlines():
+              if line in required: print(line)
+          if not required.issubset(set(out.splitlines())): sys.exit("GENERAL_QA_INCOMPLETE")
+          print("GENERAL_TOOLS_VERIFIED")
+          PY
