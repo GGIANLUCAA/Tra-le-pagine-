@@ -1,0 +1,100 @@
+name: InstaBox service health and video smoke test
+on:
+  push:
+    branches: [infra/instabox-readonly-probe-20261214]
+    paths: [.github/workflows/instabox-service-health.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: instabox-dsh-remote-maintenance
+  cancel-in-progress: false
+jobs:
+  health:
+    if: github.ref == 'refs/heads/infra/instabox-readonly-probe-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check and recover Paseo; test local video tools
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error, urllib.parse, uuid, time
+          key = os.environ.get("INSTABOX_API_KEY")
+          if not key: sys.exit("SECRET_MISSING")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def call(path, body=None):
+              req=urllib.request.Request("https://api.instabox.sh"+path, data=None if body is None else json.dumps(body).encode(),headers={"X-API-Key":key,"Accept":"application/json","Content-Type":"application/json","Idempotency-Key":str(uuid.uuid4())})
+              try:
+                  with opener.open(req,timeout=70) as r: return json.load(r)
+              except urllib.error.HTTPError as e: sys.exit("API_HTTP_"+str(e.code))
+              except Exception: sys.exit("API_NETWORK_OR_RESPONSE_ERROR")
+          def target():
+              data=call("/v1/machines")
+              machines=data if isinstance(data,list) else data.get("machines",[])
+              matches=[m for m in machines if m.get("name")=="dsh-remote"]
+              if len(matches)!=1: sys.exit("TARGET_NOT_UNIQUE")
+              return matches[0]
+          m=target()
+          mid=urllib.parse.quote(str(m["id"]),safe="")
+          path="/v1/machines/"+mid
+          state=m.get("state")
+          print("MACHINE_STATE="+str(state) if state in ("running","paused","suspended","stopped") else "MACHINE_STATE=OTHER")
+          if state in ("paused","suspended"):
+              call(path+"/resume",{})
+              for i in range(12):
+                  time.sleep(3)
+                  if target().get("state")=="running": break
+              else: sys.exit("RESUME_NOT_CONFIRMED")
+              print("RESUME_OK")
+          elif state!="running": sys.exit("STATE_NOT_RUNNING_NO_CHANGE")
+          cmd=r'''
+          export PATH="$HOME/.local/dsh-runtime/node_modules/.bin:/opt/npm/bin:$HOME/.local/bin:$PATH"
+          if command -v npm >/dev/null 2>&1; then export PATH="$(npm prefix -g)/bin:$PATH"; fi
+          umask 077
+          mkdir -p "$HOME/instabox-control/video-tests"
+          echo CPU=$(nproc)
+          awk '/MemTotal:/ {print "RAM_KIB="$2} /MemAvailable:/ {print "RAM_AVAILABLE_KIB="$2}' /proc/meminfo
+          df -Pk "$HOME" | awk 'NR==2 {print "DISK_AVAILABLE_KIB="$4}'
+          for c in git gh python3 node opencode dsh paseo ffmpeg ffprobe; do
+            if command -v "$c" >/dev/null 2>&1; then echo "TOOL_$c=YES"; else echo "TOOL_$c=NO"; fi
+          done
+          if command -v paseo >/dev/null 2>&1; then
+            if ss -ltn | grep -qE ':6767[[:space:]]'; then
+              echo PASEO_ALREADY_LISTENING
+            else
+              if timeout 20 paseo daemon start > "$HOME/instabox-control/paseo-start.log" 2>&1; then
+                sleep 2
+                if ss -ltn | grep -qE ':6767[[:space:]]'; then echo PASEO_RECOVERED; else echo PASEO_START_UNCONFIRMED; fi
+              else echo PASEO_START_FAILED; fi
+            fi
+          fi
+          if command -v curl >/dev/null 2>&1; then
+            code=$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/ || true)
+            case "$code" in 401|200|403|000) echo HARNESS_HTTP=$code;; *) echo HARNESS_HTTP=OTHER;; esac
+          fi
+          if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; then
+            out="$HOME/instabox-control/video-tests/synthetic.mp4"
+            tmp="$HOME/instabox-control/video-tests/synthetic.tmp.mp4"
+            if timeout 45 ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=720x1280:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 3 -c:v libx264 -threads 2 -preset ultrafast -pix_fmt yuv420p -c:a aac -movflags +faststart "$tmp" >/dev/null 2>&1 && mv "$tmp" "$out"; then
+              echo VIDEO_RENDER_OK
+              if timeout 15 ffmpeg -nostdin -v error -i "$out" -f null - >/dev/null 2>&1; then echo VIDEO_DECODE_OK; fi
+              ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$out" | grep -x '720,1280' >/dev/null && echo VIDEO_VERTICAL_OK
+              sha256sum "$out" | awk '{print "VIDEO_SHA256="$1}'
+            else echo VIDEO_RENDER_FAILED; fi
+          else echo VIDEO_TOOLS_MISSING; fi
+          '''
+          result=call(path+"/exec",{"cmd":cmd})
+          if not isinstance(result,dict): sys.exit("EXEC_RESPONSE_UNEXPECTED")
+          import re
+          out=result.get("stdout","")
+          if not isinstance(out,str): sys.exit("EXEC_OUTPUT_UNEXPECTED")
+          allowed=re.compile(r"^(CPU|RAM_KIB|RAM_AVAILABLE_KIB|DISK_AVAILABLE_KIB)=[0-9]+$|^TOOL_[a-z0-9]+=(YES|NO)$|^PASEO_(ALREADY_LISTENING|RECOVERED|START_UNCONFIRMED|START_FAILED)$|^HARNESS_HTTP=(401|200|403|000|OTHER)$|^VIDEO_(RENDER_OK|DECODE_OK|VERTICAL_OK|RENDER_FAILED|TOOLS_MISSING)$|^VIDEO_SHA256=[0-9a-f]{64}$")
+          for line in out.splitlines():
+              if allowed.fullmatch(line): print(line)
+          if "CPU=" not in out: sys.exit("EXEC_OUTPUT_NOT_CONFIRMED")
+          print("REMOTE_EXEC_CONFIRMED")
+          PY
