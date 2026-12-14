@@ -8,11 +8,17 @@ COPY --from=tailscale /usr/local/bin/tailscaled /usr/local/bin/tailscaled
 RUN npm install -g --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.1 && dsh --version
 RUN mkdir -p /opt/dsh-remote
 COPY <<'YAML' /opt/dsh-remote/resume.yml
+# Keep canonical session logs local; normal inference inputs still reach the selected provider.
+- id: session-log-deepseek
+  config:
+    enabled: false
+- id: session-telemetry-otel
+  disabled: true
 - insert:
     - id: session-auto-resume
       name: '@deepseek-ai/dsh-session-auto-resume'
       config:
-        policy: resume
+        policy: ask
         unsettledPolicy: ask
         settleMs: 60000
         concurrency: 2
@@ -56,7 +62,7 @@ unset TS_AUTHKEY
 host="$(ts status --json | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{const j=JSON.parse(s);if(j.BackendState!=="Running")process.exit(1);const h=j.Self?.DNSName?.replace(/\.$/,"");if(!h||!/^[a-z0-9.-]+\.ts\.net$/.test(h))process.exit(1);process.stdout.write(h)})')"
 cd /data/workspace
 # Isolate agent from hosting environment secrets; configure provider inside DSH.
-runuser -u node -- env -i HOME=/data/home USER=node LOGNAME=node PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 DSH_HOME=/data/home/.dsh dsh --profile web --patch /opt/dsh-remote/resume.yml --host 127.0.0.1 --port 3080 --public-url "https://$host/" --trusted-host "$host" --no-open &
+runuser -u node -- env -i HOME=/data/home USER=node LOGNAME=node PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 DSH_TELEMETRY_DISABLED=1 DSH_HOME=/data/home/.dsh dsh --profile web --patch /opt/dsh-remote/resume.yml --host 127.0.0.1 --port 3080 --public-url "https://$host/" --trusted-host "$host" --no-open &
 dsh_pid=$!
 for i in $(seq 1 60); do
   kill -0 "$dsh_pid" 2>/dev/null || { echo "HOLD: DSH exited"; exit 1; }
