@@ -192,3 +192,7 @@ Consegnare pacchetto completo, non solo MP4:
 10. fatto/non fatto e approvazione esatta richiesta.
 
 Se manca master, fonte, musica autorizzata o metodo stabilito: dichiarare HOLD e prossimo sblocco. Non riempire il vuoto con video generico lento/piatto/ripetitivo.
+
+## 14. Addendum musica urgente 14/12/2026
+
+Gianluca ha corretto ulteriormente: GPT usa anche musiche orribili. Leggere e applicare integralmente `docs/GPT_MUSIC_ADDENDUM_VISIONEVIDEO_20261214.md` prima di scegliere musica per qualsiasi video. Gate severo: musica bella, emozionale e coerente col dipinto; mai orribile, generica, piatta, ripetitiva o stonata. Niente vecchie tracce; almeno 3 candidate autorizzate Meta confrontate sul montaggio; documentare scelta e alternative scartate; criteri attacco, tema/melodia, crescita, payoff, loop, segmento e mix/LUFS. Se nessuna candidata è davvero bella: HOLD/cambiare pool, non forzare la meno peggio e non presentare il video come pronto.

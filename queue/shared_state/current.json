@@ -1,6 +1,6 @@
 {
   "schema": "shared_state_v1",
-  "revision": 33,
+  "revision": 34,
   "updated_at": "2026-12-14T14:32:08+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
@@ -454,23 +454,22 @@
     },
     {
       "id": "gpt-music-addendum-20261214",
-      "owner": "Muse",
-      "status": "in_progress",
+      "owner": null,
+      "status": "handoff_sent_released",
       "source": "owner instruction 2026-12-14",
       "verification": "public-safe instructions only",
       "open_gates": [
-        "send music addendum",
         "GPT acknowledgement",
         "application to next candidate"
       ],
-      "next_step": "Muse send severe music addendum to GPT, update manual, mailbox ACK/result; no publication without exact owner approval",
+      "next_step": "GPT read music addendum, ACK, apply severe music gate to next candidate and report result; no publication without exact owner approval",
       "approval": "owner requested music instructions to GPT; no social publication approval",
       "social_writes": {
         "planned": 0,
         "used_this_import": 0
       },
       "proof": "docs/GPT_MUSIC_ADDENDUM_VISIONEVIDEO_20261214.md",
-      "last_update": "Claimed music addendum task; sending severe music rules to GPT."
+      "last_update": "Music addendum and mailbox request sent; manual updated; owner released."
     }
   ],
   "next_step": "GPT Boecklin private QA/scan evidence; Muse verifies Magic Circle grid after 19:37 and Kandinsky Story 20:37; no duplicates.",
