@@ -1,0 +1,60 @@
+name: Council GLM ordinary integration staged QA
+on:
+  push:
+    branches: [council/glm-ordinary-staging-20261214]
+    paths: [.github/workflows/council-glm-ordinary-staged-qa.yml]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read current deployed source without modifying Cloudflare
+        env:
+          READ_TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {writeFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          const token=process.env.READ_TOKEN;
+          assert.ok(token);
+          const root='https://api.cloudflare.com/client/v4';
+          const get=path=>fetch(root+path,{method:'GET',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(30000)});
+          const json=async path=>{const r=await get(path);assert.equal(r.status,200);const d=await r.json();assert.equal(d.success,true);return d.result;};
+          let account=process.env.ACCOUNT?.trim();
+          if(!account){const a=await json('/accounts?per_page=5');assert.equal(a.length,1);account=a[0].id;}
+          assert.match(account,/^[a-f0-9]{32}$/i);
+          const w='/accounts/'+account+'/workers/scripts/universal-ai-council';
+          const version='0f6f4225-a93f-487b-a24e-01b9021c3234';
+          const d=await json(w+'/deployments');const active=(d.deployments??d)[0].versions;
+          assert.deepEqual(active,[{version_id:version,percentage:100}],'Live baseline changed: refuse stale patch');
+          const r=await get(w+'/content/v2');assert.equal(r.status,200);
+          const c=await r.text();const boundary=c.slice(0,c.indexOf('\r\n'));
+          assert.match(boundary,/^--[a-zA-Z0-9-]+$/);
+          const split=c.indexOf('\r\n\r\n');assert.ok(split>0);assert.match(c.slice(0,split),/name="worker.mjs"; filename="worker.mjs"/);
+          const suffix='\r\n'+boundary+'--\r\n';assert.ok(c.endsWith(suffix));
+          const source=c.slice(split+4,-suffix.length);assert.ok(!source.includes('\r\n'+boundary));
+          assert.ok(source.includes('env.VIDEO_LIBRARY.fetch'));assert.ok(source.includes('council-glm-lab.600led.workers.dev'));
+          const hash=createHash('sha256').update(source).digest('hex');
+          assert.equal(hash,'5f5957be47e84a297d0e95486d965cfc8ecff3145bfb1845813e0c2091a86463');
+          await writeFile('baseline-council.mjs',source);
+          console.log('GLM_STAGE '+JSON.stringify({baseline:version,hash,readOnly:true}));
+          JS
+      - name: Build candidate and exercise actual Council runtime with synthetic provider fixtures
+        env:
+          BASELINE_COUNCIL: baseline-council.mjs
+          PATCHED_COUNCIL: staged-council.mjs
+        run: |
+          node universal-ai-council/research/patch-glm-ordinary.mjs baseline-council.mjs staged-council.mjs
+          node --check staged-council.mjs
+          node --test universal-ai-council/research/glm-ordinary-integration.test.mjs
+          echo 'GLM_STAGE_QA passed; no inference or Cloudflare writes'
