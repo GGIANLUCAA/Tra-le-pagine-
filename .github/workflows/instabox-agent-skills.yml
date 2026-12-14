@@ -1,0 +1,83 @@
+name: InstaBox reusable agent skills and plugin inventory
+on:
+  push:
+    branches: [infra/instabox-readonly-probe-20261214]
+    paths: [.github/workflows/instabox-agent-skills.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: instabox-dsh-remote-maintenance
+  cancel-in-progress: false
+jobs:
+  setup:
+    if: github.ref == 'refs/heads/infra/instabox-readonly-probe-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Install text-only skills without replacing existing files
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error, urllib.parse, re
+          key=os.environ.get("INSTABOX_API_KEY")
+          if not key: sys.exit("SECRET_MISSING")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def call(path, body=None):
+              req=urllib.request.Request("https://api.instabox.sh"+path,data=None if body is None else json.dumps(body).encode(),headers={"X-API-Key":key,"Accept":"application/json","Content-Type":"application/json"})
+              try:
+                  with opener.open(req,timeout=70) as r: return json.load(r)
+              except urllib.error.HTTPError as e: sys.exit("API_HTTP_"+str(e.code))
+              except Exception: sys.exit("API_NETWORK_OR_RESPONSE_ERROR")
+          data=call("/v1/machines")
+          matches=[m for m in (data if isinstance(data,list) else data.get("machines",[])) if m.get("name")=="dsh-remote"]
+          if len(matches)!=1 or matches[0].get("state")!="running": sys.exit("TARGET_NOT_RUNNING")
+          path="/v1/machines/"+urllib.parse.quote(str(matches[0]["id"]),safe="")+"/exec"
+          cmd=r'''
+          export PATH="$HOME/.local/dsh-runtime/node_modules/.bin:/opt/npm/bin:$HOME/.local/bin:$PATH"
+          if command -v npm >/dev/null 2>&1; then export PATH="$(npm prefix -g)/bin:$PATH"; fi
+          umask 077
+          python3 - <<'REMOTE'
+          import json, os, pathlib, subprocess, re
+          skills=json.loads(r"""{"budget-guard":["Controlla costi, quote e autorizzazioni prima di lanciare agenti o API.","Usa solo modelli gratuiti esplicitamente selezionati per default. Non effettuare fallback a pagamento. Se autorizzato, registra provider, modello, tetto e costo reale o stimato separatamente. Se il tetto non è tecnicamente garantibile, non avviare cicli autonomi a pagamento. Non leggere, stampare o trasferire chiavi."],"bounded-autonomy":["Continua un obiettivo in cicli limitati con verifica e checkpoint.","Definisci obiettivo e criteri misurabili. Esegui un passo reale, verifica evidenze, registra checkpoint. Massimo 3 cicli nel primo test, 2 tentativi per errore; poi cambia strategia o segnala blocco. Arrestati a obiettivo completato, quota esaurita o assenza di progresso. Non pubblicare né spendere senza autorizzazione. Rispetta sospensione del server."],"video-technical-qa":["Controlla file video locali con FFmpeg e FFprobe e checksum.","Usa python3 ~/instabox-control/bin/video_qa.py FILE --vertical --decode per clip verticali; ometti --vertical per altri formati. Registra durata, risoluzione, codec, audio, decode e SHA256. Estrai fotogrammi solo in cartella di lavoro. Verifica visivamente e ascolta quando possibile; QA tecnica non equivale a qualità editoriale. Non simulare verifiche."],"art-discovery":["Ricerca opere autentiche con fonti, licenze e deduplicazione.","Leggi regole del progetto. Preferisci musei, Open Access, Wikimedia Commons e Openverse; verifica attribuzione e licenza per ogni opera. Distingui immagine integrale e ritaglio. Non generare un dipinto facendolo passare per autentico. Conserva URL, autore, titolo, diritti, checksum e scelte."],"github-handoff":["Coordina agenti con checkpoint GitHub senza interferire con produzione.","Leggi AGENTS.md e regole attive. Usa branch isolati, owner unico e checkpoint; non sovrascrivere il lavoro altrui. Non salvare credenziali in Git, log o artefatti. Non fare merge, pubblicazione o modifiche ai workflow produttivi senza autorizzazione specifica. Riporta commit, test e blocchi reali."],"research-and-tools":["Trova strumenti esistenti, plugin, API e repo prima di sviluppare.","Cerca documentazione ufficiale, codice sorgente, licenza, issue recenti e compatibilità Linux/Android. Verifica dipendenze, costi e permessi; testa in isolamento. Non installare estensioni non verificate con accesso alle credenziali. Proponi un'alternativa dopo due fallimenti. Distingui risultati collaudati da ipotesi."],"server-health":["Diagnostica InstaBox e Paseo senza interferire con sessioni attive.","Controlla spazio, RAM, CPU, servizi e connettività TLS. Non stampare configurazioni, variabili di ambiente o token. Non riavviare un agente attivo senza necessità e autorizzazione. Non esporre nuove porte né aggirare limiti del piano. Conserva risultati minimi e verificabili."],"content-delivery":["Prepara pacchetti di consegna social con file, copertina, descrizione e prove.","Segui regole del progetto e gate diritti, voce e musica. Produci file e checksum, verifica scaricabilità reale, durata, audio, copertina e testo. Non dichiarare pronto un contenuto non controllato; non pubblicare automaticamente senza autorizzazione."]}""")
+          root=pathlib.Path(os.environ.get("XDG_CONFIG_HOME",str(pathlib.Path.home()/".config")))/"opencode"/"skills"
+          root.mkdir(parents=True,exist_ok=True)
+          installed=0
+          for name,(description,body) in skills.items():
+              name="tlp-"+name
+              d=root/name
+              d.mkdir(exist_ok=True)
+              f=d/"SKILL.md"
+              desired="---\nname: "+name+"\ndescription: "+json.dumps(description,ensure_ascii=False)+"\n---\n\n"+body+"\n"
+              if f.exists():
+                  if f.read_text()!=desired:
+                      print("SKILL_CONFLICT="+name)
+                      continue
+              else:
+                  with f.open("x") as stream: stream.write(desired)
+              if f.read_text()==desired:
+                  installed+=1
+                  print("SKILL_READY="+name)
+          print("SKILLS_READY_COUNT="+str(installed))
+          try:
+              p=subprocess.run(["paseo","plugin","ls"],capture_output=True,text=True,timeout=15)
+              print("PLUGIN_LIST_COMMAND="+("OK" if p.returncode==0 else "FAILED"))
+              for name in ("deepseek-harness","goal-mode","continuity","agent-team","paseo-mcp-plugin","token-ledger","tokenledger","usage-sidebar","media-studio"):
+                  if re.search(r"(?<![a-z0-9-])"+re.escape(name)+r"(?![a-z0-9-])",p.stdout,re.I):
+                      print("PLUGIN_PRESENT="+name)
+          except Exception: print("PLUGIN_LIST_COMMAND=FAILED")
+          for c in ("ffmpeg","ffprobe","git","gh","python3","node","opencode","paseo","dsh","rsync","jq","rg","tesseract","pdftotext","yt-dlp","magick","convert","docker"):
+              import shutil
+              print("TOOL_"+c+"="+("YES" if shutil.which(c) else "NO"))
+          REMOTE
+          '''
+          result=call(path,{"cmd":cmd})
+          out=result.get("stdout","")
+          if not isinstance(out,str): sys.exit("EXEC_OUTPUT_UNEXPECTED")
+          allowed=re.compile(r"^(SKILL_(READY|CONFLICT)=tlp-[a-z-]+|SKILLS_READY_COUNT=[0-9]+|PLUGIN_LIST_COMMAND=(OK|FAILED)|PLUGIN_PRESENT=[a-z0-9-]+|TOOL_[a-z0-9-]+=(YES|NO))$")
+          for line in out.splitlines():
+              if allowed.fullmatch(line): print(line)
+          if "SKILLS_READY_COUNT=8" not in out.splitlines(): sys.exit("SKILL_SETUP_INCOMPLETE")
+          PY
