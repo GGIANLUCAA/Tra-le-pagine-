@@ -1,0 +1,60 @@
+name: Council Mistral or MiniMax single free prototype
+on:
+  push:
+    branches: [council/frontier-free-gate-20261212]
+    paths: [.github/workflows/council-mistral-minimax-single-probe-20261214.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      NVIDIA_KEY: ${{ secrets.COUNCIL_NVIDIA_KEY || secrets.NVIDIA_API_KEY }}
+    steps:
+      - name: Authenticated catalog and at most one inference
+        run: |
+          python - <<'PY'
+          import os,json,time,urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          op=urllib.request.build_opener(NoRedirect())
+          key=os.environ.get("NVIDIA_KEY","").strip()
+          primary="mistralai/mistral-large-4-1t-a52b"
+          reserve="minimaxai/minimax-m3.1-flash"
+          def emit(**kw): print("SINGLE_FREE "+json.dumps(kw,ensure_ascii=False),flush=True)
+          def call(path,body=None):
+              req=urllib.request.Request("https://integrate.api.nvidia.com/v1"+path,headers={"Authorization":"Bearer "+key,"Accept":"application/json","Content-Type":"application/json"},data=json.dumps(body).encode() if body is not None else None)
+              t=time.monotonic()
+              try:
+                  with op.open(req,timeout=85 if body else 20) as r:
+                      raw=r.read()
+                      try: data=json.loads(raw)
+                      except ValueError: data=None
+                      return r.status,data,r.headers.get("Retry-After"),round((time.monotonic()-t)*1000)
+              except urllib.error.HTTPError as e: return e.code,None,e.headers.get("Retry-After"),round((time.monotonic()-t)*1000)
+              except Exception: return None,None,None,round((time.monotonic()-t)*1000)
+          # Both official model pages explicitly advertise a free prototype endpoint.
+          # No production endpoint, payments, partner route or fallback to paid models.
+          if not key:
+              emit(stage="hold",reason="No existing key",inference_calls=0)
+              raise SystemExit(0)
+          s,d,retry,ms=call("/models")
+          models={m["id"] for m in (d or {}).get("data",[]) if isinstance(m,dict) and isinstance(m.get("id"),str)}
+          emit(stage="catalog",http=s,latency_ms=ms,mistral=primary in models,minimax=reserve in models,retry=retry)
+          if s!=200 or retry:
+              emit(stage="hold",reason="Catalog unavailable or provider pause",inference_calls=0)
+              raise SystemExit(0)
+          mid=primary if primary in models else reserve if reserve in models else None
+          if not mid:
+              emit(stage="hold",reason="Neither exact free prototype model available",inference_calls=0)
+              raise SystemExit(0)
+          emit(stage="selection",model=mid,reason="Mistral available" if mid==primary else "Mistral unavailable in catalog")
+          s,d,retry,ms=call("/chat/completions",{"model":mid,"messages":[{"role":"user","content":"Ciao, come stai?"}],"max_tokens":1600,"stream":False})
+          d=d if isinstance(d,dict) else {}
+          c=(d.get("choices") or [{}])[0]
+          answer=c.get("message",{}).get("content")
+          passed=s==200 and d.get("model")==mid and isinstance(answer,str) and bool(answer.strip()) and c.get("finish_reason")=="stop"
+          cost=(d.get("usage") or {}).get("cost")
+          emit(stage="inference",requested=mid,http=s,reported_model=d.get("model"),finish=c.get("finish_reason"),answer=answer[:1000] if isinstance(answer,str) else None,latency_ms=ms,retry=retry,reported_cost=cost if isinstance(cost,(int,float)) else None,scope="free NVIDIA developer prototype",status="pass" if passed else "hold",inference_calls=1)
+          PY
