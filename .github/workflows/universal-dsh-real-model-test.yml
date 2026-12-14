@@ -1,0 +1,98 @@
+name: Universal Controller - DSH real local model
+on:
+  push:
+    branches: [artvision/nonstop-curator-pilot-20261213]
+    paths: [.github/workflows/universal-dsh-real-model-test.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  inference:
+    if: github.ref == 'refs/heads/artvision/nonstop-curator-pilot-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_CONTEXT_LENGTH: '8192'
+      OLLAMA_NUM_PARALLEL: '1'
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Install official pinned CLI and Ollama
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/dsh-pilot" --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.1
+          mkdir -p "$RUNNER_TEMP/ollama"
+          curl -fL --retry 2 --max-time 480 -o "$RUNNER_TEMP/ollama.tar.zst" https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-linux-amd64.tar.zst
+          echo "cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b  $RUNNER_TEMP/ollama.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/ollama"
+          rm "$RUNNER_TEMP/ollama.tar.zst"
+          echo "$RUNNER_TEMP/ollama/bin" >> "$GITHUB_PATH"
+      - name: Run real inference via Harness with local model only
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export DSH_HOME="$RUNNER_TEMP/dsh-home"
+          export OLLAMA_MODELS="$RUNNER_TEMP/models"
+          export LOCAL_MODEL_KEY=local-only-not-a-real-secret
+          mkdir -p "$DSH_HOME/profiles/headless" "$RUNNER_TEMP/workspace"
+          cd "$RUNNER_TEMP/workspace"
+          ollama serve > ollama.log 2>&1 &
+          server=$!
+          trap 'rc=$?; if [ "$rc" -ne 0 ]; then tail -n 40 ollama.log; fi; kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags >/dev/null
+          timeout 360 ollama pull qwen3:0.6b
+          ollama list
+          cat > "$DSH_HOME/profiles/headless/cordis.patch.yml" <<'YAML'
+          - id: llm-pi-ai
+            config:
+              providers:
+                local-pilot:
+                  apiKeyEnv: LOCAL_MODEL_KEY
+                  api: openai-completions
+                  baseURL: http://127.0.0.1:11434/v1
+                  models:
+                    - id: qwen3:0.6b
+                      input: [text]
+                      contextWindow: 8192
+                      maxTokens: 256
+          - id: agent-default-model
+            config:
+              provider: local-pilot
+              model: qwen3:0.6b
+          YAML
+          DSH="$RUNNER_TEMP/dsh-pilot/node_modules/.bin/dsh"
+          # Synthetic task; no repository checkout, private inputs or production credentials.
+          start=$(date +%s)
+          timeout 240 "$DSH" --profile headless --approval-policy never --json "Do not call any tools. What is 3 + 4? Reply with just the number. /no_think" > first.jsonl
+          echo "FIRST_ELAPSED_SECONDS=$(( $(date +%s) - start ))"
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          e=[json.loads(l) for l in Path('first.jsonl').read_text().splitlines() if l.strip()]
+          f=e[-1]
+          assert f['type']=='final' and f['reason']['kind']=='completed',f
+          assert re.search(r'\b7\b',f.get('text','')), f
+          Path('session-id.txt').write_text(next(x['sessionId'] for x in e if x['type']=='session'))
+          print('REAL_FIRST_ANSWER_PASS', f.get('text','')[:160])
+          PY
+          start=$(date +%s)
+          timeout 240 "$DSH" --profile headless --approval-policy never --session-id "$(cat session-id.txt)" --json "Do not call tools. Add 2 to your previous answer. Reply with just the number. /no_think" > resumed.jsonl
+          echo "RESUME_ELAPSED_SECONDS=$(( $(date +%s) - start ))"
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          e=[json.loads(l) for l in Path('resumed.jsonl').read_text().splitlines() if l.strip()]
+          f=e[-1]
+          assert next(x['sessionId'] for x in e if x['type']=='session')==Path('session-id.txt').read_text()
+          assert f['type']=='final' and f['reason']['kind']=='completed',f
+          assert re.search(r'\b9\b',f.get('text','')), f
+          print('REAL_MODEL_RESUME_PASS', f.get('text','')[:160])
+          print('LOCAL_INFERENCE_ONLY: no paid provider, private inputs, deployment or production writes')
+          PY
