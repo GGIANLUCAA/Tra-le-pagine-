@@ -1,0 +1,74 @@
+name: Council MiniMax free read-only evaluation
+on:
+  push:
+    branches: [council/frontier-free-gate-20261212]
+    paths: [.github/workflows/council-minimax-readonly-probe-20261214.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NVIDIA_KEY: ${{ secrets.COUNCIL_NVIDIA_KEY || secrets.NVIDIA_API_KEY }}
+    steps:
+      - name: Confirm exact model access and run up to three free prototype questions
+        run: |
+          python - <<'PY'
+          import os,json,time,urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          op=urllib.request.build_opener(NoRedirect())
+          key=os.environ.get("NVIDIA_KEY","").strip()
+          mid="minimaxai/minimax-m3.1-flash"
+          base="https://integrate.api.nvidia.com/v1"
+          def emit(**kw): print("MINIMAX_EVAL "+json.dumps(kw,ensure_ascii=False),flush=True)
+          def call(path,body=None):
+              req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+key,"Accept":"application/json","Content-Type":"application/json"},data=json.dumps(body).encode() if body is not None else None)
+              t=time.monotonic()
+              try:
+                  with op.open(req,timeout=70 if body else 20) as r:
+                      raw=r.read()
+                      try: data=json.loads(raw)
+                      except ValueError: data=None
+                      return r.status,data,r.headers.get("Retry-After"),round((time.monotonic()-t)*1000),None
+              except urllib.error.HTTPError as e: return e.code,None,e.headers.get("Retry-After"),round((time.monotonic()-t)*1000),"http_error"
+              except Exception as e: return None,None,None,round((time.monotonic()-t)*1000),type(e).__name__
+          # Official free endpoint: https://build.nvidia.com/minimaxai/minimax-m3.1-flash
+          # Developer prototype only; no tools, account mutations, paid routes, purchases or retries.
+          if not key:
+              emit(stage="hold",reason="Missing COUNCIL_NVIDIA_KEY or NVIDIA_API_KEY",inference_calls=0)
+              raise SystemExit(0)
+          s,d,retry,ms,err=call("/models")
+          models={m["id"] for m in (d or {}).get("data",[]) if isinstance(m,dict) and isinstance(m.get("id"),str)}
+          emit(stage="catalog",http=s,latency_ms=ms,exact_model=mid in models,retry=retry,error=err)
+          if s!=200 or mid not in models or retry:
+              emit(stage="hold",reason="Exact authorized endpoint unavailable or provider pause",inference_calls=0)
+              raise SystemExit(0)
+          cases=[
+            ("greeting","Ciao, come stai?",None),
+            ("arithmetic","Calcola 83 x 17 - 49. Rispondi soltanto con il numero.", "1362"),
+            ("italian","Spiega in italiano, in due brevi frasi, la differenza tra un modello AI e una API.",None)
+          ]
+          attempts=0
+          passes=0
+          for name,prompt,expected in cases:
+              attempts+=1
+              s,d,retry,ms,err=call("/chat/completions",{"model":mid,"messages":[{"role":"user","content":prompt}],"max_tokens":1600,"stream":False})
+              d=d if isinstance(d,dict) else {}
+              c=(d.get("choices") or [{}])[0]
+              answer=c.get("message",{}).get("content")
+              usage=d.get("usage") if isinstance(d.get("usage"),dict) else {}
+              cost=usage.get("cost")
+              cost_ok=cost is None or (type(cost) in (int,float) and cost==0) or (isinstance(cost,str) and cost in ("0","0.0","0.00"))
+              identity=d.get("model")==mid
+              transport_ok=s==200 and identity and isinstance(answer,str) and bool(answer.strip()) and c.get("finish_reason")=="stop"
+              correct=answer.strip()==expected if expected is not None and isinstance(answer,str) else None
+              passed=transport_ok and cost_ok and (expected is None or correct is True)
+              passes+=int(passed)
+              emit(stage="inference",test=name,question=prompt,http=s,model=d.get("model"),finish=c.get("finish_reason"),answer=answer[:1200] if isinstance(answer,str) else None,latency_ms=ms,reported_cost=cost if isinstance(cost,(int,float,str)) else None,prompt_tokens=usage.get("prompt_tokens"),completion_tokens=usage.get("completion_tokens"),correct=correct,retry=retry,error=err,status="pass" if passed else "hold",inference_calls=attempts)
+              if not transport_ok or not cost_ok or retry:
+                  emit(stage="stop",reason="Provider failure, unexpected model/cost, incomplete response, or rate limit; no retries")
+                  break
+          emit(stage="summary",attempts=attempts,passes=passes,scope="official free NVIDIA developer prototype; no paid route; billing ledger not queried")
+          PY
