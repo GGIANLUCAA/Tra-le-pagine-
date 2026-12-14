@@ -1,0 +1,129 @@
+name: InstaBox Paseo relay and video QA toolkit
+on:
+  push:
+    branches: [infra/instabox-readonly-probe-20261214]
+    paths: [.github/workflows/instabox-paseo-and-qa.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: instabox-dsh-remote-maintenance
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/infra/instabox-readonly-probe-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the relay without printing pairing data; install reusable local QA
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error, urllib.parse, re
+          key=os.environ.get("INSTABOX_API_KEY")
+          if not key: sys.exit("SECRET_MISSING")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def call(path, body=None):
+              req=urllib.request.Request("https://api.instabox.sh"+path,data=None if body is None else json.dumps(body).encode(),headers={"X-API-Key":key,"Accept":"application/json","Content-Type":"application/json"})
+              try:
+                  with opener.open(req,timeout=100) as r: return json.load(r)
+              except urllib.error.HTTPError as e: sys.exit("API_HTTP_"+str(e.code))
+              except Exception: sys.exit("API_NETWORK_OR_RESPONSE_ERROR")
+          data=call("/v1/machines")
+          matches=[m for m in (data if isinstance(data,list) else data.get("machines",[])) if m.get("name")=="dsh-remote"]
+          if len(matches)!=1 or matches[0].get("state")!="running": sys.exit("TARGET_NOT_RUNNING")
+          path="/v1/machines/"+urllib.parse.quote(str(matches[0]["id"]),safe="")+"/exec"
+          cmd=r'''
+          export PATH="$HOME/.local/dsh-runtime/node_modules/.bin:/opt/npm/bin:$HOME/.local/bin:$PATH"
+          if command -v npm >/dev/null 2>&1; then export PATH="$(npm prefix -g)/bin:$PATH"; fi
+          umask 077
+          mkdir -p "$HOME/instabox-control/bin" "$HOME/instabox-control/projects/artvision" "$HOME/instabox-control/projects/artmotion" "$HOME/instabox-control/projects/artdiscovery"
+          python3 - <<'REMOTE'
+          import os, pathlib, subprocess, json, re, socket, ssl
+          def capture(args, timeout=15, env=None):
+              try:
+                  p=subprocess.run(args,capture_output=True,text=True,timeout=timeout,env=env)
+                  return p.returncode,p.stdout
+              except Exception: return 125,""
+          code,_=capture(["paseo","daemon","status"])
+          print("PASEO_STATUS_COMMAND="+("OK" if code==0 else "FAILED"))
+          code,raw=capture(["paseo","ls","-g","--json"])
+          print("PASEO_LOCAL_CLI="+("OK" if code==0 else "FAILED"))
+          del raw
+          try:
+              with socket.create_connection(("relay.paseo.sh",443),timeout=7) as sock:
+                  with ssl.create_default_context().wrap_socket(sock,server_hostname="relay.paseo.sh"):
+                      print("RELAY_TLS_OK")
+          except Exception: print("RELAY_TLS_FAILED")
+          code,raw=capture(["paseo","daemon","pair","--json"])
+          offer=re.search(r"https://app[.]paseo[.]sh/#offer=[A-Za-z0-9_=-]+",raw)
+          if code==0 and offer:
+              env=os.environ.copy()
+              env["PASEO_HOST"]=offer.group(0)
+              code,_=capture(["paseo","ls","-g","--json"],timeout=20,env=env)
+              print("PASEO_RELAY_ROUNDTRIP="+("OK" if code==0 else "FAILED"))
+          else: print("PASEO_RELAY_ROUNDTRIP=UNVERIFIED")
+          del raw,offer
+          code,raw=capture(["opencode","models"],timeout=20)
+          free=[x for x in raw.splitlines() if x.strip().startswith("opencode/") and x.strip().endswith("-free")]
+          if code==0: print("FREE_MODEL_CATALOG_COUNT="+str(len(set(free))))
+          del raw
+          base=pathlib.Path.home()/"instabox-control"
+          tool=base/"bin"/"video_qa.py"
+          source="""#!/usr/bin/env python3
+          import argparse, hashlib, json, pathlib, subprocess
+          p=argparse.ArgumentParser(description="Local media QA; no network and no AI APIs")
+          p.add_argument("video")
+          p.add_argument("--vertical",action="store_true")
+          p.add_argument("--decode",action="store_true")
+          a=p.parse_args()
+          f=pathlib.Path(a.video).expanduser().resolve(strict=True)
+          if not f.is_file(): raise SystemExit("Local regular file required")
+          raw=subprocess.check_output(["ffprobe","-v","error","-protocol_whitelist","file,pipe","-show_format","-show_streams","-of","json",str(f)],timeout=30)
+          d=json.loads(raw)
+          v=next((x for x in d["streams"] if x.get("codec_type")=="video"),{})
+          audio=next((x for x in d["streams"] if x.get("codec_type")=="audio"),{})
+          w,h=int(v.get("width",0)),int(v.get("height",0))
+          digest=hashlib.sha256()
+          with f.open("rb") as stream:
+              for block in iter(lambda:stream.read(1024*1024),b""): digest.update(block)
+          r={"width":w,"height":h,"duration_seconds":float(d.get("format",{}).get("duration",0)),"video_codec":v.get("codec_name"),"audio_codec":audio.get("codec_name"),"fps":v.get("avg_frame_rate"),"bytes":f.stat().st_size,"sha256":digest.hexdigest(),"vertical_9_16":bool(w and h and w*16==h*9)}
+          if a.decode:
+              try: r["decode_ok"]=subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-protocol_whitelist","file,pipe","-i",str(f),"-f","null","-"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=180).returncode==0
+              except subprocess.TimeoutExpired: r["decode_ok"]=False
+          print(json.dumps(r,sort_keys=True))
+          if not v or not r["duration_seconds"] or (a.vertical and not r["vertical_9_16"]) or (a.decode and not r["decode_ok"]): raise SystemExit(1)
+          """
+          import textwrap
+          source=textwrap.dedent(source).replace("\n          ","\n")
+          # The workflow indentation is removed by YAML before the shell executes.
+          tmp=tool.with_suffix(".tmp")
+          tmp.write_text(source)
+          tmp.chmod(0o700)
+          os.replace(tmp,tool)
+          video=base/"video-tests"/"synthetic-1080x1920.mp4"
+          code,raw=capture(["python3",str(tool),str(video),"--vertical","--decode"],timeout=30)
+          if code==0:
+              try:
+                  report=json.loads(raw)
+                  if report["decode_ok"] and report["vertical_9_16"] and report["audio_codec"]=="aac":
+                      (base/"video-tests"/"qa-report.json").write_text(json.dumps(report,indent=2))
+                      print("VIDEO_QA_TOOL_OK")
+                  else: print("VIDEO_QA_TOOL_FAILED")
+              except Exception: print("VIDEO_QA_TOOL_FAILED")
+          else: print("VIDEO_QA_TOOL_FAILED")
+          print("PROJECT_DIRS_READY")
+          REMOTE
+          '''
+          result=call(path,{"cmd":cmd})
+          out=result.get("stdout","")
+          if not isinstance(out,str): sys.exit("EXEC_OUTPUT_UNEXPECTED")
+          allowed=re.compile(r"^PASEO_(STATUS_COMMAND|LOCAL_CLI|RELAY_ROUNDTRIP)=(OK|FAILED|UNVERIFIED)$|^RELAY_TLS_(OK|FAILED)$|^FREE_MODEL_CATALOG_COUNT=[0-9]+$|^VIDEO_QA_TOOL_(OK|FAILED)$|^PROJECT_DIRS_READY$")
+          for line in out.splitlines():
+              if allowed.fullmatch(line): print(line)
+          if "VIDEO_QA_TOOL_OK" not in out.splitlines(): sys.exit("QA_INSTALL_NOT_VERIFIED")
+          if "PASEO_LOCAL_CLI=OK" not in out.splitlines(): sys.exit("PASEO_LOCAL_NOT_VERIFIED")
+          PY
