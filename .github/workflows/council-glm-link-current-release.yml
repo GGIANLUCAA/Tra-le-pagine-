@@ -1,0 +1,141 @@
+name: Council current-version GLM lab link
+on:
+  push:
+    branches: [council/glm-private-lab-20261212]
+    paths: [.github/workflows/council-glm-link-current-release.yml]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: universal-ai-council-cloudflare
+      cancel-in-progress: false
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Patch only the two HTML assets in the exact current deployed module
+        env:
+          PLAN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN }}
+          WRITE: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {writeFile,mkdtemp,rm} from 'node:fs/promises';
+          import {tmpdir} from 'node:os';
+          import {join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import {execFileSync} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          const {PLAN,WRITE}=process.env;
+          assert.ok(PLAN&&WRITE,'Existing credentials required.');
+          const root='https://api.cloudflare.com/client/v4';
+          const old='94a51c96-73bd-44f9-b8ae-847fa1adce80';
+          const labVersion='0c8735ee-197c-478d-96e8-d35bd1bb0b2a';
+          const hash=s=>createHash('sha256').update(s).digest('hex');
+          const emit=(stage,extra={})=>console.log('GLM_LINK '+JSON.stringify({stage,...extra}));
+          const request=async(path,{method='GET',token=WRITE,body}={})=>fetch(root+path,{method,headers:{Authorization:'Bearer '+token,...(typeof body==='string'?{'Content-Type':'application/json'}:{})},...(body?{body}:{}),redirect:'error',signal:AbortSignal.timeout(30000)});
+          const api=async(path,opts)=>{const r=await request(path,opts);const d=await r.json().catch(()=>null);if(!r.ok||!d?.success)throw Error((opts?.method||'GET')+' HTTP '+r.status+' codes '+(d?.errors??[]).map(x=>x.code).join(','));return d;};
+          let account=process.env.ACCOUNT?.trim();
+          if(!account){const a=await api('/accounts?per_page=5',{token:PLAN});assert.equal(a.result.length,1);assert.equal(a.result_info?.total_count??1,1);account=a.result[0].id;}
+          assert.match(account,/^[a-f0-9]{32}$/i);
+          const p='/accounts/'+account,w=p+'/workers/scripts/universal-ai-council',lab=p+'/workers/scripts/council-glm-lab';
+          const [profile,sub,plans]=await Promise.all([api(p,{token:PLAN}),api(p+'/workers/subdomain',{token:PLAN}),api(p+'/subscriptions',{token:PLAN})]);
+          assert.equal(profile.result.type,'standard');assert.equal(sub.result.subdomain,'600led');
+          const rows=plans.result;assert.ok(Array.isArray(rows));assert.equal(plans.result_info?.total_count??rows.length,rows.length);assert.ok((plans.result_info?.total_pages??1)<=1);
+          assert.ok(rows.every(x=>typeof x.rate_plan?.id==='string'&&!/workers?|ai.gateway/i.test(x.rate_plan.id)&&x.rate_plan.is_contract!==true&&x.rate_plan.externally_managed!==true));
+          const current=async path=>{const d=(await api(path+'/deployments')).result;const row=(d.deployments??d)[0];assert.equal(row.versions.length,1);assert.equal(row.versions[0].percentage,100);return row.versions[0].version_id;};
+          const latest=async()=>{const v=(await api(w+'/versions')).result;return (v.items??v.versions??v)[0].id;};
+          assert.equal(await current(w),old,'Live baseline changed: no overwrite.');
+          assert.equal(await latest(),old,'Latest upload changed: no overwrite.');
+          assert.equal(await current(lab),labVersion,'Lab version changed.');
+          const settings=(await api(w+'/settings')).result;
+          const before=settings.bindings;
+          const names=['COUNCIL','COUNCIL_KEY','COUNCIL_OPENROUTER_KEY','VIDEO_LIBRARY'];
+          assert.deepEqual(before.map(x=>x.name).sort(),names);
+          assert.equal(before.find(x=>x.name==='COUNCIL').type,'durable_object_namespace');
+          assert.ok(before.find(x=>x.name==='COUNCIL').namespace_id);
+          assert.equal(before.find(x=>x.name==='VIDEO_LIBRARY').type,'service');
+          assert.ok(before.find(x=>x.name==='VIDEO_LIBRARY').service);
+          assert.equal(settings.compatibility_date,'2026-12-10');
+          assert.deepEqual(settings.compatibility_flags??[],[]);
+          assert.ok(!settings.tail_consumers?.length&&!settings.logpush);
+          emit('free_plan_and_current_baseline_verified');
+          const raw=await request(w+'/content/v2');assert.equal(raw.status,200);
+          const content=await raw.text();
+          const boundary=content.slice(0,content.indexOf('\r\n'));
+          assert.match(boundary,/^--[a-zA-Z0-9-]+$/);
+          const split=content.indexOf('\r\n\r\n');assert.ok(split>0);
+          const prefix=content.slice(0,split);
+          assert.match(prefix,/name="worker.mjs"; filename="worker.mjs"/);
+          assert.match(prefix,/Content-Type: application\/javascript\+module/i);
+          const suffix='\r\n'+boundary+'--\r\n';
+          assert.ok(content.endsWith(suffix));
+          const source=content.slice(split+4,-suffix.length);
+          assert.ok(!source.includes('\r\n'+boundary),'Unexpected additional multipart modules.');
+          assert.ok(source.includes('env.VIDEO_LIBRARY.fetch'),'Unified login code missing.');
+          const marker='const assets = ';
+          const start=source.indexOf(marker)+marker.length;
+          const end=source.indexOf(';\nfor (const asset of Object.values(assets))',start);
+          assert.ok(start>marker.length&&end>start);
+          const assets=JSON.parse(source.slice(start,end));
+          const original=structuredClone(assets);
+          const anchor=' (laboratorio separato)</p><label for="model-search">';
+          const addition=' (laboratorio separato)</p><p class="muted"><a href="https://council-glm-lab.600led.workers.dev/" target="_blank" rel="noopener noreferrer">GLM 5.3 Flash · prova reale nel laboratorio privato</a> (solo collaudo, non agente di produzione)</p><label for="model-search">';
+          for(const k of ['/','/aurora']){
+            assert.ok(assets[k][0].startsWith('text/html'));
+            assert.equal(assets[k][1].split(anchor).length,2);
+            assert.ok(!assets[k][1].includes('council-glm-lab.600led.workers.dev'));
+            assets[k][1]=assets[k][1].replace(anchor,addition);
+          }
+          assert.deepEqual(Object.keys(assets),Object.keys(original));
+          for(const k of Object.keys(assets))if(!['/','/aurora'].includes(k))assert.deepEqual(assets[k],original[k]);
+          assert.equal(assets['/'][1],assets['/aurora'][1]);
+          const patched=source.slice(0,start)+JSON.stringify(assets)+source.slice(end);
+          const dir=await mkdtemp(join(tmpdir(),'council-patch-'));
+          try{
+            const f=join(dir,'worker.mjs');await writeFile(f,patched);
+            execFileSync(process.execPath,['--check',f],{stdio:'pipe'});
+            const {default:worker}=await import(pathToFileURL(f));
+            for(const path of ['/','/aurora','/app.mjs','/sw.js']){
+              const r=await worker.fetch(new Request('https://council.example'+path),{});
+              assert.equal(r.status,200);assert.equal(await r.text(),assets[path][1]);
+            }
+            const unauth=await worker.fetch(new Request('https://council.example/api/discussions'),{COUNCIL_KEY:'local-synthetic-key-for-test-only'});
+            assert.equal(unauth.status,401);
+          }finally{await rm(dir,{recursive:true,force:true});}
+          const url='https://universal-ai-council.600led.workers.dev';
+          const labHome=await fetch('https://council-glm-lab.600led.workers.dev/',{redirect:'error',signal:AbortSignal.timeout(15000)});
+          assert.equal(labHome.status,200);assert.match(await labHome.text(),/GLM 5.3 Flash/);
+          const get=path=>fetch(url+path,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+          assert.equal(await(await get('/')).text(),original['/'][1],'Current public HTML mismatch.');
+          assert.equal(await(await get('/app.mjs')).text(),original['/app.mjs'][1],'Current app mismatch.');
+          assert.equal(await current(w),old);assert.equal(await latest(),old);
+          emit('local_validation_pass',{changedAssets:['/','/aurora'],otherAssetsUnchanged:true,baselineHash:hash(source),patchedHash:hash(patched)});
+          const metadata={main_module:'worker.mjs',compatibility_date:settings.compatibility_date,compatibility_flags:settings.compatibility_flags??[],usage_model:settings.usage_model??'standard',annotations:{'workers/message':'Add private GLM test link; preserve unified login and current app'},bindings:names.map(name=>({name,type:'inherit',version_id:'latest'}))};
+          const form=new FormData();form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));form.append('worker.mjs',new Blob([patched],{type:'application/javascript+module'}),'worker.mjs');
+          const next=(await api(w+'/versions?bindings_inherit=strict',{method:'POST',body:form})).result.id;
+          assert.match(next,/^[a-f0-9-]{36}$/i);assert.notEqual(next,old);
+          assert.equal(await current(w),old);assert.equal(await latest(),next);
+          const deploy=version=>api(w+'/deployments',{method:'POST',body:JSON.stringify({strategy:'percentage',versions:[{version_id:version,percentage:100}],code_update_strategy:{mode:'immediate'}})});
+          await deploy(next);emit('deployed',{version:next});
+          try{
+            let good=false;
+            for(let i=0;i<5;i++){
+              try{
+                const [home,aurora,app,sw,history,status]=await Promise.all([get('/?v='+Date.now()),get('/aurora'),get('/app.mjs'),get('/sw.js'),get('/api/discussions'),get('/api/status')]);
+                assert.equal(home.status,200);assert.equal(await home.text(),assets['/'][1]);assert.equal(await aurora.text(),assets['/aurora'][1]);assert.equal(await app.text(),original['/app.mjs'][1]);assert.equal(await sw.text(),original['/sw.js'][1]);assert.equal(history.status,401);assert.equal(status.status,200);const st=await status.json();assert.equal(st.configured,true);assert.equal(st.signedIn,false);
+                assert.equal(await current(w),next);
+                const after=(await api(w+'/settings')).result.bindings;
+                assert.deepEqual(after.map(x=>x.name).sort(),names);
+                for(const name of names){const a=after.find(b=>b.name===name),b=before.find(b=>b.name===name);assert.equal(a.type,b.type);if(b.namespace_id)assert.equal(a.namespace_id,b.namespace_id);if(b.service)assert.equal(a.service,b.service);if(b.environment)assert.equal(a.environment,b.environment);}
+                good=true;break;
+              }catch{if(i<4)await new Promise(r=>setTimeout(r,3000));}
+            }
+            assert.ok(good,'Public readback failed.');
+            emit('public_readback_pass',{version:next,labLink:true,historyProtected:true,videoServicePreserved:true,applicationUnchanged:true});
+          }catch(e){if(await current(w)===next){await deploy(old);emit('rollback',{version:old});}throw Error('Release verification failed; see stage.');}
+          JS
