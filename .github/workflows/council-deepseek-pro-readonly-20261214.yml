@@ -1,0 +1,64 @@
+name: Council DeepSeek Pro read-only catalog audit
+on:
+  push:
+    branches: [council/frontier-free-gate-20261212]
+    paths: [.github/workflows/council-deepseek-pro-readonly-20261214.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      NVIDIA_KEY: ${{ secrets.COUNCIL_NVIDIA_KEY || secrets.NVIDIA_API_KEY }}
+      MODELSCOPE_KEY: ${{ secrets.COUNCIL_MODELSCOPE_KEY || secrets.MODELSCOPE_API_KEY || secrets.MODELSCOPE_TOKEN }}
+      ALIBABA_PRESENT: ${{ secrets.DASHSCOPE_API_KEY != '' || secrets.COUNCIL_DASHSCOPE_KEY != '' }}
+    steps:
+      - name: Read provider catalogs and exact Pro pricing metadata
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,concurrent.futures
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          endpoints={
+            "nvidia":("https://integrate.api.nvidia.com/v1/models",os.getenv("NVIDIA_KEY","")),
+            "modelscope":("https://api-inference.modelscope.cn/v1/models",os.getenv("MODELSCOPE_KEY","")),
+            "openrouter":("https://openrouter.ai/api/v1/models",""),
+            "kilo":("https://ai-gateway.kilo.ai/api/v1/models",""),
+            "llmtr":("https://llmtr.com/v1/models",""),
+            "beat_free":("https://api.beatapi.io/v1/free-tier",""),
+            "orca_free":("https://api.orcarouter.ai/api/free-package/public",""),
+            "orca_models":("https://api.orcarouter.ai/v1/models",""),
+            "puter":("https://api.puter.com/puterai/chat/models/details",""),
+            "ovh":("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models",""),
+            "horde":("https://oai.aihorde.net/v1/models","")
+          }
+          def inspect(x,rows):
+              if isinstance(x,list):
+                  for v in x:inspect(v,rows)
+              elif isinstance(x,dict):
+                  ids={k:v for k,v in x.items() if k in ("id","puterId","model","model_id","free_alias","base_model","name") and isinstance(v,str) and len(v)<180}
+                  if any("deepseek" in v.lower() and "pro" in v.lower() and "v4" in v.lower() for v in ids.values()) or any(v=="orcarouter/free" for v in ids.values()):
+                      row=dict(ids)
+                      for k in ("pricing","costs","cost","family","is_free_tier","is_free","provider","daily_limit","minute_limit","initial_calls"):
+                          v=x.get(k)
+                          if isinstance(v,(str,int,float,bool)) and len(str(v))<160:row[k]=v
+                          elif isinstance(v,dict):row[k]={a:b for a,b in v.items() if isinstance(b,(int,float,str)) and len(str(b))<80}
+                      rows.append(row)
+                  for v in x.values():
+                      if isinstance(v,(dict,list)):inspect(v,rows)
+          def read(item):
+              name,(url,key)=item
+              try:
+                  headers={"Accept":"application/json","User-Agent":"Council research/1.0"}
+                  if key:headers["Authorization"]="Bearer "+key.strip()
+                  req=urllib.request.Request(url,headers=headers,method="GET")
+                  with urllib.request.build_opener(NoRedirect()).open(req,timeout=18) as r:
+                      d=json.load(r);rows=[];inspect(d,rows)
+                      return {"provider":name,"http":r.status,"authenticated":bool(key),"matches":rows[:20],"matches_total":len(rows)}
+              except urllib.error.HTTPError as e:return {"provider":name,"http":e.code,"authenticated":bool(key)}
+              except Exception as e:return {"provider":name,"error":type(e).__name__,"authenticated":bool(key)}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              for row in pool.map(read,endpoints.items()):print("PRO_AUDIT "+json.dumps(row,ensure_ascii=True),flush=True)
+          print("PRO_AUDIT "+json.dumps({"stage":"credentials","modelscope":bool(os.getenv("MODELSCOPE_KEY")),"alibaba":os.getenv("ALIBABA_PRESENT")=="true","inference_calls":0,"billing_operations":0,"activations":0,"glm_untouched":True}),flush=True)
+          PY
