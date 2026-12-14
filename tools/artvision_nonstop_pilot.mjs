@@ -51,7 +51,7 @@ async function* walk(folder){
 async function load(p){try{return JSON.parse(await fs.readFile(p,'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}}
 async function save(p,x){const tmp=p+'.tmp';const f=await fs.open(tmp,'w',0o600);try{await f.writeFile(JSON.stringify(x));await f.sync()}finally{await f.close()}await fs.rename(tmp,p)}
 async function vision(b){
- const resp=await fetch(host+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(300000),body:JSON.stringify({model,stream:false,format:'json',options:{temperature:0},messages:[{role:'user',content:prompt,images:[b.toString('base64')]}]})});
+ const resp=await fetch(host+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(300000),body:JSON.stringify({model,stream:false,think:false,format:'json',options:{temperature:0,num_predict:384},messages:[{role:'user',content:prompt,images:[b.toString('base64')]}]})});
  if(!resp.ok)throw Object.assign(Error('local model HTTP '+resp.status),{status:resp.status});
  const j=await resp.json();return normalize(JSON.parse(j.message.content));
 }
@@ -72,7 +72,7 @@ async function cycle(){
   try{const review=await vision(bytes);await save(dest,{sha256:sha,state:'done',attempts,model,modelDigest:installed.digest,reviewedAt:new Date().toISOString(),...review});count.new++}
   catch(e){
    // A global unavailable model is a cycle failure, not a bad picture.
-   if(isGlobalFailure(e))throw Error('global model failure; stop this cycle without penalizing photo');
+   if(isGlobalFailure(e))throw Error('global model failure ('+(e.status||e.name||'unknown')+'); stop this cycle without penalizing photo');
    try{const health=await fetch(host+'/api/tags',{signal:AbortSignal.timeout(10000),redirect:'error'});if(!health.ok)throw Error('local model offline');const current=(await health.json()).models?.find(x=>x.name===model);if(current?.digest!==installed.digest)throw Error('model changed')}catch{throw Error('model unavailable or changed; stop this cycle without penalizing photo')}
    await save(dest,{sha256:sha,state:attempts>=3?'hold':'retry',attempts,nextAt:Date.now()+60000*2**attempts,error:String(e.message).slice(0,300),curatedKeep:false,publish_enabled:false});count.retry++}
  }
