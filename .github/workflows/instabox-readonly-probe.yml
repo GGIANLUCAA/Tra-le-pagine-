@@ -1,0 +1,55 @@
+name: InstaBox read-only connectivity probe
+on:
+  push:
+    branches:
+      - infra/instabox-readonly-probe-20261214
+    paths:
+      - .github/workflows/instabox-readonly-probe.yml
+  workflow_dispatch:
+permissions: {}
+jobs:
+  status:
+    if: github.ref == 'refs/heads/infra/instabox-readonly-probe-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check dsh-remote state without disclosing credentials
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          key = os.environ.get("INSTABOX_API_KEY", "")
+          if not key:
+              print("SECRET_MISSING")
+              sys.exit(1)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          req = urllib.request.Request(
+              "https://api.instabox.sh/v1/machines",
+              headers={"X-API-Key": key, "Accept": "application/json"},
+              method="GET")
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(req, timeout=20) as res:
+                  data = json.loads(res.read(2_000_000))
+          except urllib.error.HTTPError as e:
+              print("HTTP_STATUS:", e.code)
+              sys.exit(1)
+          except Exception:
+              print("NETWORK_OR_RESPONSE_ERROR")
+              sys.exit(1)
+          machines = data if isinstance(data, list) else data.get("machines", [])
+          if not isinstance(machines, list):
+              print("UNEXPECTED_RESPONSE")
+              sys.exit(1)
+          target = next((m for m in machines if isinstance(m, dict) and m.get("name") == "dsh-remote"), None)
+          if target is None:
+              print("AUTH_OK_TARGET_NOT_FOUND")
+              sys.exit(1)
+          state = target.get("state")
+          allowed = ("running", "paused", "stopped", "suspended", "starting", "stopping", "pausing", "resuming", "creating", "ready", "error", "failed", "deleting", "pending")
+          print("AUTH_OK_TARGET_FOUND")
+          print("STATE:", state if state in allowed else "unknown")
+          PY
