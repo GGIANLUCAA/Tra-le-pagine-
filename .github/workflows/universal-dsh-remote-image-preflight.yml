@@ -1,0 +1,47 @@
+name: Universal Controller - Remote deploy image preflight
+on:
+  push:
+    branches: [artvision/nonstop-curator-pilot-20261213]
+    paths: [.github/workflows/universal-dsh-remote-image-preflight.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/artvision/nonstop-curator-pilot-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build exact remote deployment image
+        run: docker build --file deploy/dsh-remote/Dockerfile --tag dsh-remote:pilot .
+      - name: Check packaged CLI and privacy/recovery overlay without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --entrypoint bash dsh-remote:pilot -ec '
+            bash -n /opt/dsh-remote/start.sh
+            dsh --version
+            tailscale version
+            export DSH_HOME=/tmp/dsh-home DSH_TELEMETRY_DISABLED=1
+            dsh --profile web --patch /opt/dsh-remote/resume.yml --dump-config > /tmp/merged.yml
+            grep -q "session-auto-resume" /tmp/merged.yml
+            grep -q "session-log-deepseek" /tmp/merged.yml
+            grep -q "unsettledPolicy: ask" /tmp/merged.yml
+          '
+          set +e
+          out=$(docker run --rm --network none dsh-remote:pilot 2>&1)
+          rc=$?
+          set -e
+          test "$rc" -ne 0
+          printf '%s\n' "$out" | grep -F 'HOLD: mount persistent storage at /data first'
+          node --check deploy/dsh-remote/deepseek-balance.mjs
+          set +e
+          env -u DEEPSEEK_API_KEY node deploy/dsh-remote/deepseek-balance.mjs
+          rc=$?
+          set -e
+          test "$rc" -eq 2
+          echo "REMOTE_IMAGE_PREFLIGHT_PASS: built image, syntax, config composition, storage guard, missing key guard."
+          echo "NO_DEPLOYMENT: no private data, AI calls, auth tokens, registry pushes or hosting."
