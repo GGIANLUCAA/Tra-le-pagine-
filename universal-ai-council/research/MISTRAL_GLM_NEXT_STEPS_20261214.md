@@ -16,12 +16,23 @@ Official Mistral API lists GLM 5.3 Flash (`zai-glm-5-3-flash`), but Free mode ha
 - GLM 5.3 Flash: online private lab works; ordinary agent blocked by missing authorized zero-cost provider entitlement/key and adapter.
 - Kimi K3.1 Pro: no stable free inference verified; LLMTR promotion expires 14 Dec 23:59 TRT (21:59 CET) or earlier. https://llmtr.com/docs/en/gateway/kimi-k3-1-pro/ .
 - Mistral Large 4: actual free prototype passed, ordinary production entitlement not verified.
-- MiniMax M3.1 Flash: authenticated catalog present; inference deliberately not run.
+- MiniMax M3.1 Flash: 3/3 real free prototype responses verified in follow-up run 49338614310; production entitlement remains unverified.
 - DeepSeek V4 Pro: free exact Pro route not verified. Existing V4.1 Flash is distinct.
 
 No new paid spend or publication. Cloudflare read-only verified main production version 0f6f4225-a93f-487b-a24e-01b9021c3234, bindings COUNCIL, COUNCIL_KEY, COUNCIL_OPENROUTER_KEY, VIDEO_LIBRARY. No main Worker or menu change. Only isolated GitHub research workflow and this evidence file added.
 
 ## MiniMax M3.1 Flash — follow-up on 14 December
-Owner requested 2–3 read-only synthetic test questions, no new spend, no production deployment or AI-menu changes. Official NVIDIA model page https://build.nvidia.com/minimaxai/minimax-m3.1-flash confirms a free prototype endpoint, distinct from paid partner endpoints. Isolated run https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/49338614310 uses the existing NVIDIA key, exact `minimaxai/minimax-m3.1-flash`, GET `/v1/models` then at most three POSTs to `https://integrate.api.nvidia.com/v1/chat/completions`, no tools or retries; stops on missing credentials, unexpected identity/cost, incomplete response, provider error or Retry-After. At this checkpoint the run is in progress; no inference result claimed yet. Cloudflare read-only recheck confirmed main Council unchanged, version 0f6f4225-a93f-487b-a24e-01b9021c3234, 100% traffic. No purchase, top-up or paid route initiated.
+Owner requested 2–3 read-only synthetic test questions, no new spend, no production deployment or AI-menu changes. Official NVIDIA model page https://build.nvidia.com/minimaxai/minimax-m3.1-flash confirms a free prototype endpoint, distinct from paid partner endpoints. Isolated run https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/49338614310 uses the existing NVIDIA key, exact `minimaxai/minimax-m3.1-flash`, GET `/v1/models` then at most three POSTs to `https://integrate.api.nvidia.com/v1/chat/completions`, no tools or retries; stops on missing credentials, unexpected identity/cost, incomplete response, provider error or Retry-After. Run completed successfully; final evidence below supersedes the pending checkpoint. Cloudflare read-only recheck confirmed main Council unchanged, version 0f6f4225-a93f-487b-a24e-01b9021c3234, 100% traffic. No purchase, top-up or paid route initiated.
 
 **Kimi expiry gate:** LLMTR official documentation https://llmtr.com/docs/en/gateway/kimi-k3-1-pro/ confirms `moonshot/kimi-k3.1-pro-free` expires on 14 December 2026 at 23:59 TRT = 21:59 CET (Italy), or earlier if capacity runs out. After retirement, HTTP 410 `model_retired`, no suggested replacement. Treat as a temporary route, never auto-switch to a paid model, buy credits or top up. GLM ordinary agent and exact DeepSeek V4 Pro zero-cost provider verification remain outstanding.
+
+### MiniMax final verified results
+Run 49338614310, job 151827283360, completed 14 December 2026 at 16:45:14 UTC (17:45 CET). Catalog HTTP 200 in 145 ms, exact model authorized. All three POSTs HTTP 200, exact reported model `minimaxai/minimax-m3.1-flash`, finish `stop`, no retry or error.
+
+| Test | Response | HTTP | Latency | Tokens input/output |
+|---|---|---:|---:|---:|
+| Ciao, come stai? | Ciao! Sto bene, grazie 😊 E tu, come stai? Come posso aiutarti oggi? | 200 | 26.019 s | 185/144 |
+| Calcola 83 x 17 - 49. Rispondi soltanto con il numero. | 1362 (correct) | 200 | 14.662 s | 198/27 |
+| Spiega in italiano, in due brevi frasi, la differenza tra un modello AI e una API. | Un modello AI è l’algoritmo allenato che genera previsioni o risposte a partire dai dati. Un’API è l’interfaccia standardizzata che permette a un’applicazione di inviare richieste e ricevere i risultati dal modello o da altri servizi. | 200 | 19.130 s | 202/230 |
+
+3/3 passed. Mean request latency 19.937 s. Total reported tokens: 585 input, 401 output. Expected new charge EUR 0.00 under documented free developer prototype endpoint; actual charged amount cannot be independently certified because `usage.cost` absent in all responses and billing ledger not queried. No paid endpoints, purchases, top-ups, or deployment. MiniMax is validated for prototyping, not automatically authorized as an ordinary production agent. No further inference needed in this cycle. Kimi expiry constraint remains as above.
