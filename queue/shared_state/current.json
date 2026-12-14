@@ -1,6 +1,6 @@
 {
   "schema": "shared_state_v1",
-  "revision": 31,
+  "revision": 32,
   "updated_at": "2026-12-14T14:25:00+01:00",
   "timezone": "Europe/Rome",
   "scope": "VisioneVideo/ArtVision public-safe projection; no private metrics/accounts/credentials",
@@ -435,22 +435,22 @@
     },
     {
       "id": "gpt-video-instructions-20261214",
-      "owner": "Muse",
-      "status": "in_progress",
+      "owner": null,
+      "status": "handoff_sent_released",
       "source": "owner instruction 2026-12-14",
       "verification": "public-safe instructions only",
       "open_gates": [
         "GPT acknowledgement",
         "application to next candidate"
       ],
-      "next_step": "send GPT video instructions and mailbox request; no publication/spending",
+      "next_step": "GPT read manual, ACK, apply to next candidate and report result; no publication without exact owner approval",
       "approval": "owner requested instructions to GPT; no social publication approval",
       "social_writes": {
         "planned": 0,
         "used_this_import": 0
       },
       "proof": "docs/GPT_VIDEO_INSTRUCTIONS_VISIONEVIDEO_20261214.md",
-      "last_update": "Claim before preparing/sending instructions."
+      "last_update": "Manual and mailbox request sent; owner released."
     }
   ],
   "next_step": "GPT Boecklin private QA/scan evidence; Muse verifies Magic Circle grid after 19:37 and Kandinsky Story 20:37; no duplicates.",
