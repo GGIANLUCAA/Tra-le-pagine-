@@ -1,0 +1,37 @@
+name: Universal Controller - DSH headless preflight
+on:
+  push:
+    branches: [artvision/nonstop-curator-pilot-20261213]
+    paths: [.github/workflows/universal-dsh-headless-preflight.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  headless:
+    if: github.ref == 'refs/heads/artvision/nonstop-curator-pilot-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Install official pinned CLI in temporary directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dsh-pilot"
+          npm install --prefix "$RUNNER_TEMP/dsh-pilot" --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.1
+      - name: Check headless CLI without AI inference or credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DSH_HOME="$RUNNER_TEMP/dsh-home"
+          mkdir -p "$DSH_HOME"
+          cd "$RUNNER_TEMP/dsh-pilot"
+          DSH=./node_modules/.bin/dsh
+          timeout 60 "$DSH" --version
+          timeout 90 "$DSH" --profile headless --help > help.txt
+          grep -q -- '--session-id' help.txt
+          timeout 90 "$DSH" --profile headless --dump-default-config > config.yml
+          test -s config.yml
+          echo "HEADLESS_PREFLIGHT_PASS: installation, CLI, session resume option and config composition"
+          echo "NO_INFERENCE: no model login, no AI requests, no private data, no deployment"
