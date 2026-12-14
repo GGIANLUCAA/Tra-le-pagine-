@@ -42,12 +42,12 @@ for(const pair of doc.pairs){
  attempted++;
  try{
   const images=await Promise.all([bytes(a),bytes(b)]);
-  const r=await fetch(host+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(300000),body:JSON.stringify({model,stream:false,format:'json',options:{temperature:0},messages:[{role:'user',content:prompt,images}]})});
+  const r=await fetch(host+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(300000),body:JSON.stringify({model,stream:false,think:false,format:'json',options:{temperature:0,num_predict:384},messages:[{role:'user',content:prompt,images}]})});
   if(!r.ok)throw Object.assign(Error('local model HTTP '+r.status),{status:r.status});
   const j=await r.json();const review=validate(JSON.parse(j.message.content));
   const tmp=dest+'.tmp';await fs.writeFile(tmp,JSON.stringify({a,b,state:'done',attempts,model,modelDigest:installed.digest,...review,provisional:true,globalComparisonComplete:false,curatedKeep:false,publish_enabled:false}),{mode:0o600});await fs.rename(tmp,dest);done++;
   }catch(e){
-  if(isGlobalFailure(e)){globalHold=true;break}
+  if(isGlobalFailure(e)){console.error('global model failure:',e.status||e.name||'unknown');globalHold=true;break}
   try{const health=await fetch(host+'/api/tags',{signal:AbortSignal.timeout(10000),redirect:'error'});if(!health.ok)throw Error('offline');const current=(await health.json()).models?.find(x=>x.name===model);if(current?.digest!==installed.digest)throw Error('model changed')}catch{globalHold=true;break}
   const tmp=dest+'.tmp';await fs.writeFile(tmp,JSON.stringify({a,b,state:attempts>=3?'hold':'retry',attempts,nextAt:Date.now()+60000*2**attempts,provisional:true,globalComparisonComplete:false,curatedKeep:false,publish_enabled:false}),{mode:0o600});await fs.rename(tmp,dest);held++;
  }
