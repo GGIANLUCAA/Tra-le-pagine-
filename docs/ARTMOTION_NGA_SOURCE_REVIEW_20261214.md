@@ -1,0 +1,13 @@
+# ArtMotion NGA source review — 2026-12-14
+Run 49182715824, artifact 16705105980 (6067562 bytes), downloaded and opened; ZIP CRC passed, all 12 JPEG hashes match PRODUCER_INDEX.json. Report: 96 ledger files checked, 4 duplicates skipped, 12 attempts, 0 errors, 0 paid posts. The source bytes are full compositions in NGA IIIF derivatives, not necessarily maximum-resolution originals. Rights evidence from NGA openaccess=1 receipts. Private archive full reconciliation remains required. No live queue changes.
+Actual visual inspection: original contact sheet of all 12 and 7 9:16 crops inspected. Provisional crop boxes (left,top,right,bottom), coordinates in 1600px-high source:
+- NGA 97663 Cassatt Young Girl at a Window: (66,0,966,1600). Promising, quiet interaction with dog, natural head turn, dog shifts posture, stable hands; require two reviewed family neighbors.
+- NGA 52163 Cassatt Children Playing on the Beach: (170,0,1070,1600). Strong theme but right child's arm/bucket and foreground shovel close to crop edges; HOLD crop/complex object continuity, consider alternate framing.
+- NGA 37637 Renoir Woman with a Cat: (198,0,1098,1600). Strong affectionate scene, risk hand/cat limb identity, preserve stable grip and cat posture; need two reviewed same-family sources and archive reconciliation.
+- NGA 102 Reynolds Lady Elizabeth Delmé and Her Children: (77,0,977,1600). Strong elegant grouping, right edge near dog, gentle mother/children response. Need family neighbors.
+- NGA 103 Lawrence Lady Mary Templetown and Her Eldest Son: (103,0,1003,1600). Promising family interaction, stable joined hands; need family neighbors, do not automatically mix painters.
+- NGA 47179 / 47180 Canaletto: (176,0,1076,1600) / (219,0,1119,1600). Coherent landscapes but human action small at this scale; lower priority, need third compatible source.
+- NGA 50374,50347,50586 Catlin: original images show large borders and horizontal compositions; HOLD for deliberate detail crops and meaningful human/horse action rather than arbitrary vertical framing.
+- NGA 1140 Benvenuto di Giovanni and NGA 1143 Bronzino: lower priority, unrelated styles; no family established.
+All remain REVIEW_CANDIDATE/HOLD, not SOURCE_READY, no artistic video QA or owner approval. Do not spend on them until archive dedupe, family storyboard and exact crop review pass.
+Ledger schema finding: producer writes original_sha256 as raw MP4 hash after collection, source_sha256 as crop hash. Neither represents full source image. Queue contains full reproduction hash; producer plan retains source hash and crop separately. Scout correction c31a5614861ea54899087c542d23541814dff8a5 distinguishes these fields. Historical private archive and non-queue legacy plans must still be reconciled.
