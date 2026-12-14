@@ -31,8 +31,20 @@ jobs:
           from PIL import Image,ImageOps,ImageDraw
           root=pathlib.Path('sources');root.mkdir()
           q=json.loads(pathlib.Path('queue/artmotion_curated_sources_v2.json').read_text())
+          # Compare museum identity and full-image rendition hashes, never title alone.
           seen={e.get('original_sha256') for e in q['entries']}
-          titles={str(e.get('title','')).casefold().strip() for e in q['entries']}
+          seen_ids={f"nga:{e['object_id']-1000000000}" for e in q['entries'] if type(e.get('object_id')) is int and e['object_id']>1000000000}
+          seen_ids.update(e['museum_object_id'] for e in q['entries'] if re.fullmatch(r'nga:[0-9]+',str(e.get('museum_object_id',''))))
+          ledger_count=0
+          for p in pathlib.Path('queue/vidu_api_attempts').glob('*.json'):
+              d=json.loads(p.read_text())
+              ledger_count+=1
+              if d.get('original_sha256'):seen.add(d['original_sha256'])
+              for v in (d.get('museum_object_id'),d.get('object_id')):
+                  if re.fullmatch(r'nga:[0-9]+',str(v)):seen_ids.add(v)
+                  elif type(v) is int and v>1000000000:seen_ids.add(f'nga:{v-1000000000}')
+          # Historical private archive still needs independent reconciliation before production.
+          skipped_duplicates=0
           ledger=json.loads(pathlib.Path('discovery/tools/artdiscovery/collections/nga-verified-receipts.json').read_text())
           records=[];errors=[];attempts=0;total=0
           rows=ledger['records']
@@ -51,8 +63,9 @@ jobs:
           for r in rows:
               if len(records)>=12 or attempts>=48 or total>=60000000:break
               if r.get('status')!='PREVIEW_VERIFIED' or r.get('rights_evidence')!='NGA official published_images.csv openaccess=1':continue
-              if r.get('sha256') in seen or r['title'].casefold().strip() in titles:continue
               if not re.fullmatch(r'nga:[0-9]+',r['id']):continue
+              if r.get('sha256') in seen or r['id'] in seen_ids:
+                  skipped_duplicates+=1;continue
               u=urllib.parse.urlsplit(r['image_url'])
               if u.scheme!='https' or u.netloc!='api.nga.gov' or not u.path.startswith('/iiif/') or u.query or u.fragment:continue
               attempts+=1
@@ -66,7 +79,7 @@ jobs:
                   assert min(im.size)>=720
                   name=r['id'].replace(':','-')+'.jpg';(root/name).write_bytes(b)
                   records.append({**r,'filename':name,'status':'SOURCE_BYTES_VERIFIED_VISUAL_REVIEW_PENDING','production_eligible':False})
-                  seen.add(r['sha256']);titles.add(r['title'].casefold().strip())
+                  seen.add(r['sha256']);seen_ids.add(r['id'])
               except Exception as e:
                   errors.append({'id':r['id'],'type':type(e).__name__,'http':getattr(e,'code',None),'detail':str(e)[:160]})
                   if getattr(e,'code',None)==429:break
@@ -78,7 +91,7 @@ jobs:
           assert len({r['id'] for r in producer_index})==len(producer_index)
           assert not ({r['id'] for r in producer_index}&{e.get('object_id') for e in q['entries']})
           (root/'PRODUCER_INDEX.json').write_text(json.dumps(producer_index,indent=2))
-          (root/'REPORT.json').write_text(json.dumps({'historical_receipts':len(rows),'attempts':attempts,'verified':len(records),'bytes':total,'errors':errors,'paid_posts':0},indent=2))
+          (root/'REPORT.json').write_text(json.dumps({'historical_receipts':len(rows),'attempts':attempts,'verified':len(records),'bytes':total,'errors':errors,'paid_posts':0,'ledger_files_checked':ledger_count,'duplicates_skipped':skipped_duplicates,'private_archive_reconciliation':'REQUIRED_BEFORE_PRODUCTION'},indent=2))
           if records:
               sheet=Image.new('RGB',(1440,480*((len(records)+2)//3)),(24,24,24));draw=ImageDraw.Draw(sheet)
               for i,r in enumerate(records):
