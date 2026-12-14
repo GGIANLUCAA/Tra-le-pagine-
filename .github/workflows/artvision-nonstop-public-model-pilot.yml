@@ -19,6 +19,7 @@ jobs:
       OLLAMA_HOST: 127.0.0.1:11434
       OLLAMA_CONTEXT_LENGTH: '4096'
       OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_DEBUG: '1'
       ARTVISION_MODEL: qwen3-vl:2b
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -44,7 +45,7 @@ jobs:
           mkdir -p "$AV_TMP/images" "$AV_TMP/state"
           ollama serve > "$AV_TMP/ollama.log" 2>&1 &
           server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
+          trap 'rc=$?; if [ "$rc" -ne 0 ]; then tail -n 50 "$AV_TMP/ollama.log"; fi; kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
             if curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
             sleep 2
@@ -71,12 +72,22 @@ jobs:
               assert len(raw)<=20*1024*1024
               with Image.open(io.BytesIO(raw)) as im:
                   im=im.convert("RGB")
-                  im.thumbnail((640,640))
+                  im.thumbnail((320,320))
                   out=io.BytesIO();im.save(out,format="JPEG",quality=90)
               b=out.getvalue();sha=hashlib.sha256(b).hexdigest()
               (root/"images"/(sha+".jpg")).write_bytes(b);ids.append(sha)
           assert len(set(ids))==2
           (root/"pairs.json").write_text(json.dumps({"schema":"artvision-similarity-pilot-v1","pairs":[{"a":ids[0],"b":ids[1]}]}))
+          PY
+          # Minimal real visual probe distinguishes model startup from long JSON generation.
+          python - <<'PY'
+          import base64,json,os,pathlib,time,urllib.request
+          p=next((pathlib.Path(os.environ["AV_TMP"])/"images").glob("*.jpg"))
+          req=urllib.request.Request("http://127.0.0.1:11434/api/chat",data=json.dumps({"model":os.environ["ARTVISION_MODEL"],"stream":False,"think":False,"options":{"temperature":0,"num_predict":24},"messages":[{"role":"user","content":"Name two visible elements in this painting, briefly.","images":[base64.b64encode(p.read_bytes()).decode()]}]}).encode(),headers={"Content-Type":"application/json"})
+          t=time.monotonic()
+          with urllib.request.urlopen(req,timeout=240) as res: d=json.load(res)
+          assert d.get("message",{}).get("content","").strip()
+          print("REAL_VISION_PROBE_PASS",round(time.monotonic()-t,1),"seconds; response:",d["message"]["content"][:200])
           PY
           node tools/artvision_nonstop_pilot.mjs "$AV_TMP/images" "$AV_TMP/state/visual" --max-new=2
           node tools/artvision_nonstop_pair_review.mjs "$AV_TMP/images" "$AV_TMP/pairs.json" "$AV_TMP/state/pairs" 1
