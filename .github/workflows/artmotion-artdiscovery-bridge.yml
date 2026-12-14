@@ -39,7 +39,10 @@ jobs:
           for p in pathlib.Path('queue/vidu_api_attempts').glob('*.json'):
               d=json.loads(p.read_text())
               ledger_count+=1
-              if d.get('original_sha256'):seen.add(d['original_sha256'])
+              # In the current producer, original_sha256 on a collected ledger is the RAW MP4 hash;
+              # source_sha256 is the crop hash. Neither is the full reproduction hash.
+              for k in ('full_source_sha256','source_original_sha256','source_image_sha256'):
+                  if re.fullmatch(r'[0-9a-f]{64}',str(d.get(k,''))):seen.add(d[k])
               for v in (d.get('museum_object_id'),d.get('object_id')):
                   if re.fullmatch(r'nga:[0-9]+',str(v)):seen_ids.add(v)
                   elif type(v) is int and v>1000000000:seen_ids.add(f'nga:{v-1000000000}')
