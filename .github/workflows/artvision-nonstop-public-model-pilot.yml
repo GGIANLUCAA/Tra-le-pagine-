@@ -1,0 +1,91 @@
+name: ArtVision NonStop | isolated public-model test
+on:
+  push:
+    branches: [artvision/nonstop-curator-pilot-20261213]
+    paths:
+      - '.github/workflows/artvision-nonstop-public-model-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artvision-nonstop-public-model-test
+  cancel-in-progress: false
+jobs:
+  public-test:
+    if: github.ref == 'refs/heads/artvision/nonstop-curator-pilot-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_CONTEXT_LENGTH: '4096'
+      OLLAMA_NUM_PARALLEL: '1'
+      ARTVISION_MODEL: qwen3-vl:2b
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch pinned official Ollama release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/av-ollama"
+          curl --fail --location --retry 2 --max-time 480 -o "$RUNNER_TEMP/ollama.tar.zst" https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-linux-amd64.tar.zst
+          echo "cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b  $RUNNER_TEMP/ollama.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/av-ollama"
+          rm "$RUNNER_TEMP/ollama.tar.zst"
+          echo "$RUNNER_TEMP/av-ollama/bin" >> "$GITHUB_PATH"
+      - name: Real model smoke test on public-domain museum images only
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export OLLAMA_MODELS="$RUNNER_TEMP/av-models"
+          export AV_TMP="$RUNNER_TEMP/av-public-test"
+          mkdir -p "$AV_TMP/images" "$AV_TMP/state"
+          ollama serve > "$AV_TMP/ollama.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags >/dev/null
+          timeout 600 ollama pull "$ARTVISION_MODEL"
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
+          python - <<'PY'
+          import hashlib, io, json, os, pathlib, urllib.request, urllib.parse
+          from PIL import Image
+          root=pathlib.Path(os.environ["AV_TMP"])
+          ids=[]
+          for object_id in (438158,435997):
+              api="https://collectionapi.metmuseum.org/public/collection/v1/objects/"+str(object_id)
+              with urllib.request.urlopen(api,timeout=30) as f:
+                  record=json.loads(f.read(2*1024*1024))
+              assert record["isPublicDomain"] is True
+              url=record.get("primaryImageSmall") or record.get("primaryImage")
+              u=urllib.parse.urlparse(url)
+              assert u.scheme=="https" and u.hostname=="images.metmuseum.org"
+              with urllib.request.urlopen(url,timeout=30) as f:
+                  assert urllib.parse.urlparse(f.geturl()).hostname=="images.metmuseum.org"
+                  raw=f.read(20*1024*1024+1)
+              assert len(raw)<=20*1024*1024
+              with Image.open(io.BytesIO(raw)) as im:
+                  im=im.convert("RGB")
+                  im.thumbnail((640,640))
+                  out=io.BytesIO();im.save(out,format="JPEG",quality=90)
+              b=out.getvalue();sha=hashlib.sha256(b).hexdigest()
+              (root/"images"/(sha+".jpg")).write_bytes(b);ids.append(sha)
+          assert len(set(ids))==2
+          (root/"pairs.json").write_text(json.dumps({"schema":"artvision-similarity-pilot-v1","pairs":[{"a":ids[0],"b":ids[1]}]}))
+          PY
+          node tools/artvision_nonstop_pilot.mjs "$AV_TMP/images" "$AV_TMP/state/visual" --max-new=2
+          node tools/artvision_nonstop_pair_review.mjs "$AV_TMP/images" "$AV_TMP/pairs.json" "$AV_TMP/state/pairs" 1
+          python - <<'PY'
+          import json, pathlib, os
+          root=pathlib.Path(os.environ["AV_TMP"])
+          singles=[json.loads(p.read_text()) for p in (root/"state/visual").glob("*/*.json")]
+          pairs=[json.loads(p.read_text()) for p in (root/"state/pairs").glob("*/*.json")]
+          assert len(singles)==2 and len(pairs)==1
+          assert all(x.get("state")=="done" and x.get("curatedKeep") is False and x.get("publish_enabled") is False for x in singles+pairs)
+          print("REAL_MODEL_SMOKE_PASS: 2 public images, 1 pair; artistic accuracy not certified.")
+          PY
