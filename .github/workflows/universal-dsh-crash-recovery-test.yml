@@ -1,0 +1,116 @@
+name: Universal Controller - DSH crash recovery test
+on:
+  push:
+    branches: [artvision/nonstop-curator-pilot-20261213]
+    paths: [.github/workflows/universal-dsh-crash-recovery-test.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  resume:
+    if: github.ref == 'refs/heads/artvision/nonstop-curator-pilot-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Install pinned official CLI
+        run: npm install --prefix "$RUNNER_TEMP/dsh-pilot" --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.1
+      - name: Kill an in-flight process and recover the last completed checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DSH_HOME="$RUNNER_TEMP/dsh-session-state"
+          export DEEPSEEK_BASE_URL=http://127.0.0.1:18765/v1
+          export DEEPSEEK_API_KEY=mock-key-not-a-real-credential
+          mkdir -p "$DSH_HOME" "$RUNNER_TEMP/dsh-workspace"
+          cd "$RUNNER_TEMP/dsh-workspace"
+          DSH="$RUNNER_TEMP/dsh-pilot/node_modules/.bin/dsh"
+          cat > mock.py <<'PY'
+          import json
+          from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+          import time
+          from pathlib import Path
+          class Handler(BaseHTTPRequestHandler):
+              def do_POST(self):
+                  if self.path != '/v1/messages':
+                      self.send_error(404); return
+                  body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                  messages=body.get('messages',[])
+                  wire=json.dumps(messages)
+                  first='CHECKPOINT_ALPHA_729' in wire
+                  second='RESUME_BETA_836' in wire
+                  prior='MOCK_FIRST_COMPLETE_729' in wire
+                  Path('requests.jsonl').open('a').write(json.dumps({'first':first,'second':second,'prior':prior})+'\n')
+                  if 'INTERRUPT_GAMMA_947' in wire and not second:
+                      Path('stall-started').write_text('received')
+                      time.sleep(120)
+                      return
+                  answer='MOCK_RESUME_COMPLETE_836' if second and first and prior else 'MOCK_FIRST_COMPLETE_729' if first and not second else 'MOCK_HISTORY_MISSING'
+                  events=[
+                      {'type':'message_start','message':{'id':'mock-message','type':'message','role':'assistant','model':body.get('model','mock-model'),'content':[],'usage':{'input_tokens':3,'output_tokens':0}}},
+                      {'type':'content_block_start','index':0,'content_block':{'type':'text','text':''}},
+                      {'type':'content_block_delta','index':0,'delta':{'type':'text_delta','text':answer}},
+                      {'type':'content_block_stop','index':0},
+                      {'type':'message_delta','delta':{'stop_reason':'end_turn','stop_sequence':None},'usage':{'output_tokens':8}},
+                      {'type':'message_stop'}]
+                  self.send_response(200)
+                  self.send_header('Content-Type','text/event-stream')
+                  self.end_headers()
+                  for e in events:
+                      self.wfile.write(('event: '+e['type']+'\ndata: '+json.dumps(e)+'\n\n').encode())
+                  self.wfile.flush()
+          ThreadingHTTPServer(('127.0.0.1',18765),Handler).serve_forever()
+          PY
+          python3 mock.py > mock.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          sleep 1
+          # Never expose credentials or private inputs to this test.
+          timeout 150 "$DSH" --profile headless --json "CHECKPOINT_ALPHA_729. Reply briefly." > first.jsonl
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          events=[json.loads(l) for l in Path('first.jsonl').read_text().splitlines() if l.strip()]
+          start=next(e for e in events if e['type']=='session')
+          final=events[-1]
+          assert final['type']=='final' and final['reason']['kind']=='completed', final
+          assert 'MOCK_FIRST_COMPLETE_729' in json.dumps(final)
+          Path('session-id.txt').write_text(start['sessionId'])
+          print('FIRST_PROCESS_COMPLETE')
+          PY
+          export DSH
+          python3 - <<'PY'
+          import json, os, signal, subprocess, time
+          from pathlib import Path
+          with open('interrupted.jsonl','w') as out, open('interrupted.err','w') as err:
+              proc=subprocess.Popen([os.environ['DSH'],'--profile','headless','--session-id',Path('session-id.txt').read_text(),'--json','INTERRUPT_GAMMA_947. Begin next task.'],stdout=out,stderr=err,start_new_session=True)
+              try:
+                  until=time.monotonic()+45
+                  while not Path('stall-started').exists():
+                      if proc.poll() is not None: raise RuntimeError('process exited before provider request')
+                      if time.monotonic()>until: raise RuntimeError('no in-flight request after 45s')
+                      time.sleep(0.1)
+              finally:
+                  if proc.poll() is None: os.killpg(proc.pid,signal.SIGKILL)
+                  proc.wait(timeout=10)
+              assert proc.returncode==-signal.SIGKILL
+          events=[json.loads(l) for l in Path('interrupted.jsonl').read_text().splitlines() if l.strip()]
+          assert not any(e.get('type')=='final' and (e.get('reason') or {}).get('kind')=='completed' for e in events)
+          print('IN_FLIGHT_PROCESS_KILLED: request received, no completed turn')
+          PY
+          timeout 150 "$DSH" --profile headless --session-id "$(cat session-id.txt)" --json "RESUME_BETA_836. Continue." > resumed.jsonl
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          events=[json.loads(l) for l in Path('resumed.jsonl').read_text().splitlines() if l.strip()]
+          start=next(e for e in events if e['type']=='session')
+          assert start['sessionId']==Path('session-id.txt').read_text()
+          final=events[-1]
+          assert final['type']=='final' and final['reason']['kind']=='completed', final
+          assert 'MOCK_RESUME_COMPLETE_836' in json.dumps(final)
+          requests=[json.loads(l) for l in Path('requests.jsonl').read_text().splitlines()]
+          assert any(r['first'] and r['second'] and r['prior'] for r in requests)
+          print('CRASH_RECOVERY_PASS: killed in-flight process, resumed same session with previous completed turn in provider request')
+          print('LOCAL_MOCK_ONLY: no real model inference; no paid AI, no private data')
+          PY
