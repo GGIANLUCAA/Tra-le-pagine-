@@ -124,4 +124,27 @@ Owner mandate: identical 8 questions (4 mathematics, 4 comprehension), temperatu
 | C3 | Privacy rule applies to 2KB file with personal data | A | Must remain private |
 | C4 | Title change and ad campaign coincide with traffic increase | C | Cannot isolate cause |
 
-Workflow commit fb8f12a36ecd8a69a06b8a78e89c4490e036e464, run https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/49444385638 job 152201641535. Exact full prompts and grading criteria are logged at start in COUNCIL_COMPARE protocol. **Draft status: execution started; final logs not yet retrievable, do not claim new scores or latencies.** Kimi read-only exact ID moonshotai/kimi-k3.1-pro checked in authenticated catalog by the same run; no Kimi inference. Previous verified GET at 02:42 CET showed Kimi listed; fresh run result pending. GLM ordinary route remains HOLD_CREDENTIAL COUNCIL_ORCAROUTER_KEY; DeepSeek Pro remains HOLD_CREDENTIAL COUNCIL_MODELSCOPE_KEY, no workaround. Keys go to repository Actions secrets https://github.com/GGIANLUCAA/Tra-le-pagine-/settings/secrets/actions . No site deployment, purchase, or deletion requested or performed. 
+Workflow commit fb8f12a36ecd8a69a06b8a78e89c4490e036e464, run https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/49444385638 job 152201641535. Exact full prompts and grading criteria are logged at start in COUNCIL_COMPARE protocol. **Draft status: completed and reconciled with all 16 original result records; see final evidence below.** Kimi read-only exact ID moonshotai/kimi-k3.1-pro checked in authenticated catalog by the same run; no Kimi inference. Authenticated GET at 03:09:39 CET returned HTTP 200 (99 ms), exact Kimi ID present; zero Kimi inference. Both COUNCIL_ORCAROUTER_KEY and COUNCIL_MODELSCOPE_KEY absent at that check. GLM ordinary route remains HOLD_CREDENTIAL COUNCIL_ORCAROUTER_KEY; DeepSeek Pro remains HOLD_CREDENTIAL COUNCIL_MODELSCOPE_KEY, no workaround. Keys go to repository Actions secrets https://github.com/GGIANLUCAA/Tra-le-pagine-/settings/secrets/actions . No site deployment, purchase, or deletion requested or performed. 
+
+### Final reconciled evidence — run 49444385638
+Completed successfully 15 Dec 2026 03:13:09 CET (02:13:09 UTC); started 03:09:36 CET, elapsed 213 seconds. Job 152201641535. Read original logs only; no new model requests or production changes in this follow-up. Protocol in draft matches the logged temperature=0, max_tokens=1600, stream=false, eight paired tests in order M1–M4,C1–C4, exact models and criteria. Recomputed aggregates agree with workflow summaries. All 16 HTTP 200, exact reported identities, finish stop, correct answers, zero connection errors, zero unattempted tests, no retries. 
+
+| Model | Score | Mean latency ms | Input | Output | Total tokens | Reasoning tokens (subset of output) | Errors |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| mistralai/mistral-large-4-1t-a52b | 8/8 | 5419 | 567 | 1649 | 2216 | 1629 | 0 |
+| minimaxai/minimax-m3.1-flash | 8/8 | 26058 | 1954 | 450 | 2404 | 436 | 0 |
+
+Each cell below: answer / latency ms / input+output=total tokens. All correct under the predeclared exact-match criteria.
+
+| Test | Expected | Mistral | MiniMax |
+|---|---|---|---|
+| M1 | 1362 | 1362 / 3404 / 34+190=224 | 1362 / 36088 / 198+47=245 |
+| M2 | 204 | 204 / 3500 / 47+146=193 | 204 / 33511 / 213+38=251 |
+| M3 | 17 | 17 / 4056 / 54+177=231 | 17 / 25316 / 218+42=260 |
+| M4 | 72 | 72 / 4171 / 40+148=188 | 72 / 18961 / 205+60=265 |
+| C1 | B | B / 8111 / 87+289=376 | B / 20480 / 271+115=386 |
+| C2 | D | D / 6434 / 109+288=397 | D / 26882 / 298+52=350 |
+| C3 | A | A / 6555 / 87+170=257 | A / 23292 / 268+3=271 |
+| C4 | C | C / 7123 / 109+241=350 | C / 23932 / 283+93=376 |
+
+Decision proposed (not activated): prefer Mistral as default candidate for the isolated Council prototype, retain MiniMax for independent second opinion. Mistral 4.81x faster by mean latency and faster on every paired test. Both 8/8; small synthetic benchmark does not establish general intelligence superiority. NVIDIA free developer scope only; production entitlement remains unverified, so keep current production defaults unchanged. All 16 cost fields null and cost_verified_zero=false; official free prototype route, purchases=0, deployments=0, billing_ledger_checked=false. Do not assert independently certified billed zero. Kimi catalog present, no inference, remains pending actual prototype acceptance. GLM HOLD_CREDENTIAL COUNCIL_ORCAROUTER_KEY (https://www.orcarouter.ai/), DeepSeek HOLD_CREDENTIAL COUNCIL_MODELSCOPE_KEY (https://www.modelscope.cn/my/myaccesstoken), store at https://github.com/GGIANLUCAA/Tra-le-pagine-/settings/secrets/actions. Next single useful action: obtain the authorized free OrcaRouter key and verify account allowance before any live GLM ordinary-agent acceptance. No bypass or paid activation.
