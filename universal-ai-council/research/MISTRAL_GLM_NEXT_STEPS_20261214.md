@@ -158,7 +158,119 @@ Prior Kimi runs 49440470460 and 49444385638 were catalog-only; no prior live Kim
 M3,M4,C1–C4 not attempted: mandatory stop on 503. No Retry-After returned. One correct of eight scheduled, 1/1 completed, 1 error/2 attempts, 6 not attempted; no valid complete /8 comparative score. Mean latency of completed valid responses 21.129s (n=1); known tokens 178, including 59 reasoning tokens within completion, failed request usage absent; aggregate actual total unknown. No purchases, deployment, account signup or repeat requests. All cost fields null, official free developer route; independent billed amount unverified. Status PROTOTYPE_PARTIAL / HOLD_PROVIDER_503; no ranking based on incomplete result. Mistral 8/8 5.419s 2216 tokens, MiniMax 8/8 26.058s 2404 tokens unchanged. Kimi sequential while prior pair ran concurrently; model-specific default reasoning effort not controlled, latency descriptive. GLM and DeepSeek exact secret checks both false again: COUNCIL_ORCAROUTER_KEY and COUNCIL_MODELSCOPE_KEY, save at https://github.com/GGIANLUCAA/Tra-le-pagine-/settings/secrets/actions. NVIDIA https://docs.api.nvidia.com/nim/docs/product explicitly restricts developer endpoint to prototyping/testing/research, not ordinary production. Additional availability risk: official https://build.nvidia.com/explore/reasoning showed Mistral Large 4 'Deprecation in 1d' on 15 Dec snapshot, precise timestamp unverified. Keep historical prototype default conditional on availability, MiniMax reserve; no production changes. Next action: respect provider pause; on a later explicitly authorized cycle verify current Mistral endpoint status and Kimi availability before any further calls, do not repeat successful M1 unnecessarily. No further inference in this cycle.
 
 ## 15 December 2026 — controlled Kimi recovery and Mistral continuity
-Owner authorized bounded retry, no new credentials, no spending or paid activation, no production changes. Current official model pages https://build.nvidia.com/moonshotai/kimi-k3_1-pro/build and https://build.nvidia.com/mistralai/mistral-large-4-1t-a52b list free prototype endpoints. NVIDIA developer scope FAQ https://docs.api.nvidia.com/nim/docs/product remains research/testing/prototyping; ordinary production requires separate authorization. Workflow .github/workflows/council-kimi-recovery-mistral-check-20261215.yml commit 216f74c1e6fca99716291aa3d3bcff9f4832b261, run https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/49459962128, job 152254290914, started 05:03:34 CET. Uses existing NVIDIA secret only; fresh authenticated catalog, at most one Mistral M1 control, then recover Kimi using same temperature=0, max_tokens=1600, stream=false and exact eight benchmark prompts/order. Reuses valid prior M1 from run 49458011373 (1362, HTTP 200, 21.129s, 178 known tokens), counts prior M2 HTTP 503 as attempt 1; maximum 2 total attempts/question including history, retry only on 503 with minimum 65s pause and respect Retry-After (stop if over bounded 180s or invalid), stop on exhausted attempts or other provider/auth/quota/identity/cost errors; no fallback. Max 13 new Kimi calls and one Mistral call. Current job status in_progress; no new result or credential-presence claim yet. Prior verified secret checks: both missing; COUNCIL_ORCAROUTER_KEY for GLM, COUNCIL_MODELSCOPE_KEY for DeepSeek, repository Actions secrets https://github.com/GGIANLUCAA/Tra-le-pagine-/settings/secrets/actions. No new key inserted. Preserve existing benchmark ranking until fresh logs reconciled. No production modification; no paid route. Billing ledger unavailable; no independent charge certification. 
+Owner authorized bounded retry, no new credentials, no spending or paid activation, no production changes. Current official model pages https://build.nvidia.com/moonshotai/kimi-k3_1-pro/build and https://build.nvidia.com/mistralai/mistral-large-4-1t-a52b list free prototype endpoints. NVIDIA developer scope FAQ https://docs.api.nvidia.com/nim/docs/product remains research/testing/prototyping; ordinary production requires separate authorization. Workflow .github/workflows/council-kimi-recovery-mistral-check-20261215.yml commit 216f74c1e6fca99716291aa3d3bcff9f4832b261, run https://github.com/GGIANLUCAA/Tra-le-pagine-/actions/runs/49459962128, job 152254290914, started 05:03:34 CET. Uses existing NVIDIA secret only; fresh authenticated catalog, at most one Mistral M1 control, then recover Kimi using same temperature=0, max_tokens=1600, stream=false and exact eight benchmark prompts/order. Reuses valid prior M1 from run 49458011373 (1362, HTTP 200, 21.129s, 178 known tokens), counts prior M2 HTTP 503 as attempt 1; maximum 2 total attempts/question including history, retry only on 503 with minimum 65s pause and respect Retry-After (stop if over bounded 180s or invalid), stop on exhausted attempts or other provider/auth/quota/identity/cost errors; no fallback. Max 13 new Kimi calls and one Mistral call. Initial checkpoint: job was in_progress; superseded by final verified recovery results immediately below. Prior verified secret checks: both missing; COUNCIL_ORCAROUTER_KEY for GLM, COUNCIL_MODELSCOPE_KEY for DeepSeek, repository Actions secrets https://github.com/GGIANLUCAA/Tra-le-pagine-/settings/secrets/actions. No new key inserted. Preserve existing benchmark ranking until fresh logs reconciled. No production modification; no paid route. Billing ledger unavailable; no independent charge certification. 
 
 ### Recovery final verified results — run 49459962128
 Completed successfully (controlled stop) 15 Dec 2026, last log 05:07:53 CET, job 152254290914. Read logs only; no rerun. Mistral single continuity M1: HTTP 200, exact model, 1362 correct, 5.914s, 34+181=215 tokens, finish stop. Kimi cumulative M1 reused HTTP 200 21.129s 178 tokens; M2 prior attempt 1 HTTP 503 15.331s, attempt 2 HTTP 200 204 correct 17.742s 205 tokens; M3 attempt 1 HTTP 503 15.285s, attempt 2 after 65s HTTP 200 17 correct 14.889s 189 tokens; M4 attempt 1 HTTP 200 72 correct 22.887s 197 tokens; C1 attempt 1 HTTP 200 B correct 18.496s 257 tokens; C2 attempts 1 and 2 HTTP 503 at 15.323s and 15.338s, 65s pause; stopped, C3/C4 not attempted. Cumulative 5/8 scheduled correct, 5/5 completed correct, 9 attempts, 4 HTTP 503 (3 new), no other errors, 2 questions unattempted, mean valid latency 19.029s, 662 input + 364 output = 1026 known tokens, failed requests usage unknown. Kimi remains partial/unranked, no further retries for C2 within this protocol. Mistral historical 8/8 5.419s 2216 tokens retains conditional prototype default; MiniMax 8/8 26.058s 2404 tokens remains reserve. Mistral control proves availability at 05:03:43 CET only, not future availability. Both exact secret presence checks false again. No new keys, purchases or deployment; free prototype route, cost fields absent and ledger not inspected. This review: zero inference calls, zero new spending. Next: monitor documented Mistral retirement via read-only catalog; obtain authorized free OrcaRouter and ModelScope keys from user before testing ordinary routes.
+
+## 15 December 2026 — 05:36 CET — continuity and queued HOLD test plans
+Mandate: no inference/credits/spending/publication, only this operational document updated. Read-only public official catalogue check at 05:36 CET (04:36 UTC): https://build.nvidia.com/mistralai/mistral-large-4-1t-a52b indexed yesterday advertises free API endpoint, exact model `mistralai/mistral-large-4-1t-a52b`, POST https://integrate.api.nvidia.com/v1/chat/completions. Current-day indexed official catalogue https://build.nvidia.com/explore/reasoning still lists model and "Deprecation in 1d"; exact retirement timestamp unknown. Direct model-card fetch unavailable; public /v1/models result cached four months and not accepted as fresh authenticated evidence. No new authenticated call or inference in this cycle; do not claim new HTTP 200. Last verified authenticated catalogue in run 49459962128 05:03:37 CET: HTTP 200, 34ms, exact model present; single real M1 control 05:03:43 CET HTTP 200, 1362, 5.914s, 215 tokens (34 input+181 output), temperature=0, max_tokens=1600, stream=false. Historical prototype default conditional on availability, MiniMax reserve; ordinary production authorization not established per https://docs.api.nvidia.com/nim/docs/product . No site changes.
+
+### Current authoritative status (supersedes older status descriptions, preserves history)
+- GLM 5.3 Flash via OrcaRouter: **non collaudato – credenziale mancante** (non collaudati – credenziali mancanti category); HOLD_CREDENTIAL, `COUNCIL_ORCAROUTER_KEY`. Exact alias `z-ai/glm-5.3-flash-free`; https://api.orcarouter.ai/v1/chat/completions. Official https://www.orcarouter.ai/models/glm-5.3-flash-free documents zero per-request charges and HTTP 429 at limit. Earlier NVIDIA laboratory real greeting and staged 9/9 fixtures remain valid separate evidence, NOT OrcaRouter eight-question acceptance.
+- DeepSeek V4 Pro 0813 via ModelScope: **non collaudato – credenziale mancante** (non collaudati – credenziali mancanti category); HOLD_CREDENTIAL, `COUNCIL_MODELSCOPE_KEY`. Exact ID `deepseek-ai/DeepSeek-V4-Pro-0813`; https://api-inference.modelscope.cn/v1/chat/completions. Previous documented 2 Magicubes per call, 8 calls require at least 16 confirmed usable free Magicubes; check current account entitlement before launch, do not assume public catalog implies free access.
+- Both keys absent at latest authenticated run 49459962128; no fresh secret check here. Securely save at https://github.com/GGIANLUCAA/Tra-le-pagine-/settings/secrets/actions . Existing readiness workflows recognize secret names; saving a secret is NOT a trigger and does not authorize inference automatically.
+- Counts reconciled: Mistral 8/8, 2216 tokens; MiniMax 8/8, 2404 tokens; Kimi 5 correct/8 scheduled, 5/5 completed correct, 9 attempts, 4 HTTP 503, 0 other errors, C2 failed both attempts, C3/C4 unattempted, 1026 known tokens, four attempts' usage unknown. Kimi unranked; extra Mistral control kept out of historical benchmark. No full benchmark for GLM or DeepSeek, no fabricated scores. Total valid comparative answers 21, total attempts 25 across three models, known benchmark tokens 5646 (failed-attempt usage unknown); excludes separate Mistral control and older greeting/lab runs.
+
+### Prepared command — NOT RUN, no new workflow or deployment
+Same eight literal questions and exact-match scoring from run 49444385638. Use one provider at a time; no automatic retry/fallback, max eight calls, conservative 65s interval, fresh account allowance/terms check, exact authenticated catalog. For ModelScope account free-only and quota check must be performed by authorized operator; no automated balance endpoint verified. Manual flags are attestations, not independent proof of remaining allowance. If missing, stop before POST. For Orca validate exact zero-price alias and public free package. Cost missing is unknown, not zero. Stop on provider error, unexpected identity/cost, truncated/empty response or Retry-After. The following draft is saved for explicit authorized execution after keys arrive; not executed, not a workflow, no runtime test claimed.
+```bash
+# Bash, isolated QA shell; choose exactly one provider.
+# Before running: securely inject only the existing repository Actions secret into
+# the environment, verify the specific account's free allowance and terms,
+# and obtain explicit authorization for the eight-question test.
+# Do NOT paste secret values into a command, chat or this document.
+# The following are non-secret flags; set only after actual manual verification.
+# COUNCIL_PROVIDER=orca or modelscope
+# COUNCIL_FREE_CONFIRMED=YES
+# COUNCIL_FREE_REMAINING_CALLS=at least 8 (integer, derived from actual allowance)
+# COUNCIL_FREE_CHECKED_UTC=ISO-8601 UTC timestamp of verified allowance
+# For ModelScope also verify free-only behavior (no paid rollover or balance).
+# Launch only after those environment variables are set:
+python3 - <<'PY'
+import os,json,time,datetime,urllib.request,urllib.error,statistics
+CASES=[
+  ("M1","Calcola 83 x 17 - 49. Rispondi soltanto con il numero.","1362","83*17=1411; 1411-49=1362"),
+  ("M2","Un articolo costa 240 euro. Applichi uno sconto del 15%. Qual è il prezzo finale in euro? Rispondi soltanto con il numero.","204","240*0.85=204"),
+  ("M3","Un gruppo di 3 persone ha media 12; un gruppo di 5 persone ha media 20. Qual è la media delle 8 persone? Rispondi soltanto con il numero.","17","(3*12+5*20)/8=17"),
+  ("M4","Qual è il minimo comune multiplo di 8, 12 e 18? Rispondi soltanto con il numero.","72","2^3*3^2=72"),
+  ("C1","Testo: Il catalogo elenca un modello, ma non è stata eseguita alcuna inferenza. Quale conclusione è giustificata? A) Il modello risponde sicuramente. B) Il modello è elencato, la risposta non è verificata. C) Il modello non esiste. D) Il modello ha costo sicuramente zero. Rispondi soltanto con la lettera.","B","Il catalogo prova presenza, non inferenza o costo"),
+  ("C2","Testo: Elena ha inviato il rapporto dopo aver ricevuto la conferma; la conferma è arrivata dopo il collaudo; la revisione è avvenuta prima del collaudo. Qual è l'ordine? A) Conferma, revisione, collaudo, rapporto. B) Collaudo, revisione, rapporto, conferma. C) Revisione, conferma, collaudo, rapporto. D) Revisione, collaudo, conferma, rapporto. Rispondi soltanto con la lettera.","D","Revisione < collaudo < conferma < rapporto"),
+  ("C3","Regola: tutti i file con dati personali devono restare privati, anche se sono di piccole dimensioni. Un file contiene dati personali e occupa 2 KB. Cosa impone la regola? A) Deve restare privato. B) Va pubblicato perché piccolo. C) Si può pubblicare senza controllo. D) Va cancellato. Rispondi soltanto con la lettera.","A","La regola vale anche per file piccoli"),
+  ("C4","Testo: dopo aver cambiato il titolo di una pagina, le visite sono aumentate; nello stesso giorno è iniziata una campagna pubblicitaria. Non ci sono altri dati. Quale conclusione è supportata? A) Il titolo ha causato tutto l'aumento. B) La campagna non ha avuto effetti. C) Non si può isolare la causa dell'aumento da questi dati. D) Il titolo ha ridotto le visite. Rispondi soltanto con la lettera.","C","Due cambiamenti concomitanti non isolano la causa")
+]
+routes={
+ "orca":("COUNCIL_ORCAROUTER_KEY","https://api.orcarouter.ai/v1","z-ai/glm-5.3-flash-free"),
+ "modelscope":("COUNCIL_MODELSCOPE_KEY","https://api-inference.modelscope.cn/v1","deepseek-ai/DeepSeek-V4-Pro-0813")
+}
+provider=os.getenv("COUNCIL_PROVIDER","")
+def emit(**d):print("COUNCIL_QA "+json.dumps(d,ensure_ascii=False),flush=True)
+def hold(reason):
+ emit(stage="hold",reason=reason,inference_calls=0)
+ raise SystemExit(0)
+if provider not in routes:hold("Select one known provider")
+secret,base,model=routes[provider]
+key=os.getenv(secret,"").strip()
+if not key:hold("Missing "+secret)
+try:
+ checked=datetime.datetime.fromisoformat(os.environ["COUNCIL_FREE_CHECKED_UTC"].replace("Z","+00:00"))
+ age=(datetime.datetime.now(datetime.timezone.utc)-checked).total_seconds()
+ allowance=int(os.environ["COUNCIL_FREE_REMAINING_CALLS"])
+except (KeyError,ValueError,TypeError):hold("Verified account quota/time missing")
+if os.getenv("COUNCIL_FREE_CONFIRMED")!="YES" or not 0<=age<=600 or allowance<8:
+ hold("Free entitlement not freshly confirmed, or insufficient allowance")
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+ def redirect_request(self,*a,**kw):return None
+def request(url,body=None,authenticated=True):
+ headers={"Accept":"application/json","Content-Type":"application/json"}
+ if authenticated:headers["Authorization"]="Bearer "+key
+ req=urllib.request.Request(url,headers=headers,data=None if body is None else json.dumps(body).encode(),method="GET" if body is None else "POST")
+ start=time.monotonic()
+ try:
+  with urllib.request.build_opener(NoRedirect()).open(req,timeout=20 if body is None else 85) as r:
+   return r.status,json.load(r),r.headers.get("Retry-After"),round((time.monotonic()-start)*1000),None
+ except urllib.error.HTTPError as e:return e.code,None,e.headers.get("Retry-After"),round((time.monotonic()-start)*1000),"http_error"
+ except Exception as e:return None,None,None,round((time.monotonic()-start)*1000),type(e).__name__
+def zero(v):
+ try:return type(v) in (str,int,float) and float(v)==0
+ except (ValueError,TypeError):return False
+status,catalog,retry,ms,err=request(base+"/models")
+data=catalog.get("data",[]) if isinstance(catalog,dict) else []
+matches=[x for x in data if isinstance(x,dict) and x.get("id")==model] if isinstance(data,list) else []
+emit(stage="catalog",provider=provider,model=model,http=status,latency_ms=ms,exact_matches=len(matches),retry=retry,error=err)
+if status!=200 or retry or len(matches)!=1:hold("Exact model or authenticated catalog not verified")
+if provider=="orca":
+ pricing=matches[0].get("pricing")
+ if not isinstance(pricing,dict) or "request" not in pricing or not all(zero(x) for x in pricing.values()):
+  hold("Orca exact alias pricing missing/nonzero")
+ status,free,retry,ms,err=request("https://api.orcarouter.ai/api/free-package/public",authenticated=False)
+ d=free.get("data",{}) if isinstance(free,dict) else {}
+ rows=[x for x in d.get("models",[]) if isinstance(x,dict) and x.get("free_alias")==model]
+ tiers=d.get("free_tier",{}).get("tiers",[])
+ if status!=200 or retry or free.get("success") is not True or d.get("active") is not True or len(rows)!=1 or rows[0].get("is_free_tier") is not True or rows[0].get("base_model")!="z-ai/glm-5.3-flash" or not any(t.get("min_paid_usd")==0 and t.get("rpm",0)>=1 and t.get("rpd",0)>=8 for t in tiers if isinstance(t,dict)):
+  hold("Orca current zero-deposit free package not verified")
+else:
+ # ModelScope /models has no price/remaining credit field. The account-level
+ # verified free-only allowance is a mandatory operator gate, not inferred
+ # from catalog presence. At 2 Magicubes/call, verify >=16 usable Magicubes.
+ if os.getenv("COUNCIL_MODELSCOPE_FREE_ONLY")!="YES":hold("ModelScope free-only account verification missing")
+emit(stage="protocol",provider=provider,model=model,temperature=0,max_tokens=1600,stream=False,order=[x[0] for x in CASES],max_attempts=8)
+rows=[]
+for tid,prompt,expected,criterion in CASES:
+ status,d,retry,ms,err=request(base+"/chat/completions",{"model":model,"messages":[{"role":"user","content":prompt}],"temperature":0,"max_tokens":1600,"stream":False})
+ d=d if isinstance(d,dict) else {}
+ ch=(d.get("choices") or [{}])[0]
+ ans=(ch.get("message") or {}).get("content")
+ u=d.get("usage") if isinstance(d.get("usage"),dict) else {}
+ costs=[x for x in (u.get("cost"),u.get("total_cost"),d.get("cost"),d.get("total_cost")) if x is not None]
+ unsafe=any(not zero(x) for x in costs)
+ valid=status==200 and d.get("model")==model and ch.get("finish_reason")=="stop" and isinstance(ans,str) and bool(ans.strip()) and not unsafe
+ row=dict(test=tid,attempt=1,requested=model,reported=d.get("model"),http=status,latency_ms=ms,answer=ans[:2000] if isinstance(ans,str) else None,expected=expected,criterion=criterion,correct=bool(valid and ans.strip().upper()==expected),transport_ok=valid,finish=ch.get("finish_reason"),input=u.get("prompt_tokens"),output=u.get("completion_tokens"),total=u.get("total_tokens"),cost=costs or None,cost_verified_zero=bool(costs) and not unsafe,retry=retry,error=err)
+ rows.append(row);emit(stage="result",**row)
+ if not valid or retry or unsafe:break
+ # Conservative one call per 65 seconds even on successful requests.
+ if tid!=CASES[-1][0]:time.sleep(65)
+ok=[x for x in rows if x["transport_ok"]]
+emit(stage="summary",model=model,attempted=len(rows),completed=len(ok),correct=sum(x["correct"] for x in ok),wrong=sum(not x["correct"] for x in ok),http_503=sum(x["http"]==503 for x in rows),other_errors=sum(not x["transport_ok"] and x["http"]!=503 for x in rows),unattempted=8-len(rows),mean_valid_latency_ms=round(statistics.mean(x["latency_ms"] for x in ok)) if ok else None,known_input=sum(x["input"] for x in rows if type(x["input"]) is int),known_output=sum(x["output"] for x in rows if type(x["output"]) is int),known_total=sum(x["total"] for x in rows if type(x["total"]) is int),unknown_usage_attempts=sum(type(x["total"]) is not int for x in rows),billing_ledger_checked=False)
+PY
+```
