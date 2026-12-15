@@ -274,3 +274,31 @@ ok=[x for x in rows if x["transport_ok"]]
 emit(stage="summary",model=model,attempted=len(rows),completed=len(ok),correct=sum(x["correct"] for x in ok),wrong=sum(not x["correct"] for x in ok),http_503=sum(x["http"]==503 for x in rows),other_errors=sum(not x["transport_ok"] and x["http"]!=503 for x in rows),unattempted=8-len(rows),mean_valid_latency_ms=round(statistics.mean(x["latency_ms"] for x in ok)) if ok else None,known_input=sum(x["input"] for x in rows if type(x["input"]) is int),known_output=sum(x["output"] for x in rows if type(x["output"]) is int),known_total=sum(x["total"] for x in rows if type(x["total"]) is int),unknown_usage_attempts=sum(type(x["total"]) is not int for x in rows),billing_ledger_checked=False)
 PY
 ```
+
+## 15 December 2026 — 06:28:53 CET (05:28:53 UTC) — read-only continuity check
+
+Only this verbale updated. No inference, credits spent, purchases, new secrets, workflow runs, deployments or site changes. Checked current-day indexed official NVIDIA catalogue https://build.nvidia.com/explore/reasoning (direct fetch blocked by JavaScript verification). Public catalogue metadata is not authenticated API availability:
+| Model | Public catalogue at 06:28:53 CET | Last authenticated evidence | Conclusion |
+|---|---|---|---|
+| Mistral Large 4 | Still listed, Free Endpoint, Deprecation in 1d; official model card https://build.nvidia.com/mistralai/mistral-large-4-1t-a52b also advertises free availability | 15 Dec 05:03:37 CET GET /v1/models HTTP 200 (34 ms), exact ID present; separate 05:03:43 CET control HTTP 200 | No retirement confirmed yet; precise retirement time unknown |
+| Kimi K3.1 Pro | Still listed, Downloadable Free Endpoint | 15 Dec 05:03:37 CET GET /v1/models HTTP 200, exact ID present; subsequent C2 two HTTP 503 | Public listing present; inference recovery NOT established, retain partial status |
+
+Exact IDs `mistralai/mistral-large-4-1t-a52b` and `moonshotai/kimi-k3.1-pro`. Direct model-card fetch for Kimi unavailable; public /v1/models fetch returned a four-month-old cached snapshot, not used as fresh authenticated evidence. No new HTTP status from authenticated NVIDIA API asserted. Existing run 49459962128 remains last verified authenticated check. Neither endpoint's future or current inference reliability is established by its catalogue presence.
+
+### Stato collaudi — ready for the first explicitly authorized eligible cycle
+
+| Modello / stato | Secret necessario | Dove impostarlo | Comando pronto (non eseguito) | Criterio di valutazione |
+|---|---|---|---|---|
+| GLM 5.3 Flash — non collaudato su OrcaRouter, credenziale mancante | `COUNCIL_ORCAROUTER_KEY` | Repository Actions secrets, link below | `COUNCIL_PROVIDER=orca bash -s < <(extract_council_qa)` | 8 exact-match answers; HTTP 200, exact free alias, finish stop, no nonzero cost; separate errors |
+| DeepSeek V4 Pro 0813 — non collaudato, credenziale mancante | `COUNCIL_MODELSCOPE_KEY` | Repository Actions secrets, link below | `COUNCIL_PROVIDER=modelscope bash -s < <(extract_council_qa)` | Same eight questions and scoring; exact ID, actual free-only account allowance; separate errors |
+
+Secure secret location: https://github.com/GGIANLUCAA/Tra-le-pagine-/settings/secrets/actions . Last verified exact secret presence in run 49459962128: both false. No fresh credential check today in this cycle. Use existing prepared script above, unchanged. From an authorized Bash shell with a checked-out copy of this branch, define this extraction helper once (read-only; no inference until a launch command is explicitly executed):
+```bash
+extract_council_qa() {
+  awk '/^### Prepared command — NOT RUN/{section=1}
+       section && /^\x60\x60\x60bash$/{inside=1;next}
+       inside && /^\x60\x60\x60$/{exit}
+       inside{print}' universal-ai-council/research/MISTRAL_GLM_NEXT_STEPS_20261214.md
+}
+```
+The helper reads the existing fenced Bash command; no file changes. The two table commands are for an isolated runner with the appropriate secret securely injected as an environment variable and the previously documented non-secret free-entitlement flags verified and set. GitHub repository secrets cannot be retrieved by a local CLI command; an authorized runner must expose the named secret. Saving a secret alone does not trigger a workflow. No automatic dispatch has been configured, no new workflow added, and no runtime test of the prepared provider commands claimed. Fresh quota of at least eight calls required (ModelScope: verify current per-call credit cost and free-only behavior); temperature 0, max_tokens 1600, same question order, max one call per question, 65-second spacing, no paid fallback. Record HTTP, exact model, answer, latency, usage, errors and cost evidence. Missing cost/usage remains unknown. Preserve prior classification and totals; no new benchmark data this cycle. NVIDIA ordinary production authorization remains unverified. Next step: wait for authorized free secrets and verify actual free allowance before launching the prepared test; monitor Mistral retirement read-only.
