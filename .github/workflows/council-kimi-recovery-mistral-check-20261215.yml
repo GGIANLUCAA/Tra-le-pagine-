@@ -1,0 +1,123 @@
+name: Council Kimi controlled recovery and Mistral continuity
+on:
+  push:
+    branches: [council/frontier-free-gate-20261212]
+    paths: [.github/workflows/council-kimi-recovery-mistral-check-20261215.yml]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    concurrency:
+      group: council-nvidia-comparison
+      cancel-in-progress: false
+    env:
+      NVIDIA: ${{ secrets.COUNCIL_NVIDIA_KEY || secrets.NVIDIA_API_KEY }}
+      ORCA: ${{ secrets.COUNCIL_ORCAROUTER_KEY != '' }}
+      MS: ${{ secrets.COUNCIL_MODELSCOPE_KEY != '' }}
+    steps:
+      - name: Confirm free catalog, one Mistral control, bounded Kimi recovery
+        run: |
+          python - <<'PY'
+          import json,os,time,urllib.request,urllib.error,concurrent.futures,statistics,datetime,email.utils
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k):return None
+          key=os.getenv("NVIDIA","").strip()
+          models=["moonshotai/kimi-k3.1-pro","mistralai/mistral-large-4-1t-a52b"]
+          mistral=models[1]
+          kimi="moonshotai/kimi-k3.1-pro"
+          base="https://integrate.api.nvidia.com/v1"
+          cases=[
+            ("M1","Calcola 83 x 17 - 49. Rispondi soltanto con il numero.","1362","83*17=1411; 1411-49=1362"),
+            ("M2","Un articolo costa 240 euro. Applichi uno sconto del 15%. Qual è il prezzo finale in euro? Rispondi soltanto con il numero.","204","240*0.85=204"),
+            ("M3","Un gruppo di 3 persone ha media 12; un gruppo di 5 persone ha media 20. Qual è la media delle 8 persone? Rispondi soltanto con il numero.","17","(3*12+5*20)/8=17"),
+            ("M4","Qual è il minimo comune multiplo di 8, 12 e 18? Rispondi soltanto con il numero.","72","2^3*3^2=72"),
+            ("C1","Testo: Il catalogo elenca un modello, ma non è stata eseguita alcuna inferenza. Quale conclusione è giustificata? A) Il modello risponde sicuramente. B) Il modello è elencato, la risposta non è verificata. C) Il modello non esiste. D) Il modello ha costo sicuramente zero. Rispondi soltanto con la lettera.","B","Il catalogo prova presenza, non inferenza o costo"),
+            ("C2","Testo: Elena ha inviato il rapporto dopo aver ricevuto la conferma; la conferma è arrivata dopo il collaudo; la revisione è avvenuta prima del collaudo. Qual è l'ordine? A) Conferma, revisione, collaudo, rapporto. B) Collaudo, revisione, rapporto, conferma. C) Revisione, conferma, collaudo, rapporto. D) Revisione, collaudo, conferma, rapporto. Rispondi soltanto con la lettera.","D","Revisione < collaudo < conferma < rapporto"),
+            ("C3","Regola: tutti i file con dati personali devono restare privati, anche se sono di piccole dimensioni. Un file contiene dati personali e occupa 2 KB. Cosa impone la regola? A) Deve restare privato. B) Va pubblicato perché piccolo. C) Si può pubblicare senza controllo. D) Va cancellato. Rispondi soltanto con la lettera.","A","La regola vale anche per file piccoli"),
+            ("C4","Testo: dopo aver cambiato il titolo di una pagina, le visite sono aumentate; nello stesso giorno è iniziata una campagna pubblicitaria. Non ci sono altri dati. Quale conclusione è supportata? A) Il titolo ha causato tutto l'aumento. B) La campagna non ha avuto effetti. C) Non si può isolare la causa dell'aumento da questi dati. D) Il titolo ha ridotto le visite. Rispondi soltanto con la lettera.","C","Due cambiamenti concomitanti non isolano la causa")
+          ]
+          def emit(**kw):print("COUNCIL_RECOVERY "+json.dumps(kw,ensure_ascii=False),flush=True)
+          def call(path,body=None):
+              req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+key,"Accept":"application/json","Content-Type":"application/json"},data=json.dumps(body).encode() if body is not None else None,method="POST" if body is not None else "GET")
+              t=time.monotonic()
+              try:
+                  with urllib.request.build_opener(NoRedirect()).open(req,timeout=85 if body else 20) as r:
+                      raw=r.read()
+                      try:d=json.loads(raw)
+                      except ValueError:d=None
+                      return r.status,d,r.headers.get("Retry-After"),round((time.monotonic()-t)*1000),None
+              except urllib.error.HTTPError as e:return e.code,None,e.headers.get("Retry-After"),round((time.monotonic()-t)*1000),"http_error"
+              except Exception as e:return None,None,None,round((time.monotonic()-t)*1000),type(e).__name__
+          # Official free developer endpoints only, no production or paid fallback.
+          # https://build.nvidia.com/moonshotai/kimi-k3_1-pro/build
+          # Free developer endpoint confirmed, no paid partners.
+          # https://docs.api.nvidia.com/nim/docs/product
+          emit(stage="protocol",temperature=0,max_tokens=1600,stream=False,order=[c[0] for c in cases],cases=[dict(id=i,prompt=p,expected=e,criterion=k) for i,p,e,k in cases],max_new_inferences=14,prior_run=49458011373,max_attempts_per_question_including_prior=2,minimum_retry_pause_s=65,scope="free developer prototype only")
+          if not key:
+              emit(stage="hold",reason="NVIDIA key absent",inference_calls=0);raise SystemExit(0)
+          s,d,retry,ms,err=call("/models")
+          ids={m["id"] for m in (d or {}).get("data",[]) if isinstance(m,dict) and isinstance(m.get("id"),str)}
+          emit(stage="catalog",http=s,latency_ms=ms,models={m:m in ids for m in models},kimi_id=kimi,kimi_listed=kimi in ids,kimi_inference_calls=0,orca_secret_present=os.getenv("ORCA")=="true",modelscope_secret_present=os.getenv("MS")=="true",retry=retry,error=err)
+          if s!=200 or retry :
+              emit(stage="hold",reason="Catalog unavailable or provider pause",inference_calls=0);raise SystemExit(0)
+          def one(m,c):
+              tid,prompt,expected,criterion=c
+              s,d,retry,ms,err=call("/chat/completions",{"model":m,"messages":[{"role":"user","content":prompt}],"temperature":0,"max_tokens":1600,"stream":False})
+              d=d if isinstance(d,dict) else {}
+              ch=(d.get("choices") or [{}])[0]
+              ans=ch.get("message",{}).get("content")
+              u=d.get("usage") if isinstance(d.get("usage"),dict) else {}
+              costs=[x for x in (u.get("cost"),u.get("total_cost"),d.get("cost"),d.get("total_cost")) if x is not None]
+              cost_ok=all(type(x) in (int,float) and x==0 or isinstance(x,str) and x in ("0","0.0","0.00") for x in costs)
+              transport=s==200 and d.get("model")==m and ch.get("finish_reason")=="stop" and isinstance(ans,str) and bool(ans.strip())
+              # Strict format as requested: whitespace trim and uppercase for letters; no inference from reasoning.
+              correct=transport and ans.strip().upper()==expected
+              return dict(stage="result",test=tid,requested=m,reported_model=d.get("model"),http=s,latency_ms=ms,answer=ans[:2000] if isinstance(ans,str) else None,expected=expected,criterion=criterion,finish=ch.get("finish_reason"),correct=bool(correct),transport_ok=bool(transport),prompt_tokens=u.get("prompt_tokens"),completion_tokens=u.get("completion_tokens"),total_tokens=u.get("total_tokens"),reasoning_tokens=(u.get("completion_tokens_details") or {}).get("reasoning_tokens") if isinstance(u.get("completion_tokens_details"),dict) else None,reported_cost=costs if costs else None,cost_verified_zero=bool(costs) and cost_ok,retry=retry,error=err,stop=not transport or not cost_ok or bool(retry))
+          # Prior verified M1 successful, M2 failed HTTP 503 at 03:49:39 UTC.
+          # Reuse M1 and count historical M2 failure as attempt 1; never repeat M1.
+          results=[]
+          prior=dict(test="M1",attempt=1,answer="1362",correct=True,transport_ok=True,http=200,latency_ms=21129,prompt_tokens=107,completion_tokens=71,total_tokens=178,reasoning_tokens=59,source_run=49458011373,reported_cost=None)
+          emit(stage="reused",**prior)
+          emit(stage="prior_error",test="M2",attempt=1,http=503,latency_ms=15331,source_run=49458011373)
+          def retry_delay(value):
+              if not value:return 65
+              try: return max(65,int(value))
+              except (ValueError,TypeError):
+                  try:return max(65,int(email.utils.parsedate_to_datetime(value).timestamp()-time.time()+1))
+                  except Exception:return None
+          def unsafe_cost(row):
+              return row["reported_cost"] is not None and not row["cost_verified_zero"]
+          # One actual control only. No fallback if Mistral absent.
+          control=None
+          if mistral in ids:
+              control=one(mistral,cases[0]);control["stage"]="mistral_control";control["attempt"]=1;emit(**control)
+          else:emit(stage="mistral_control",status="hold",reason="Exact model absent from current authenticated catalog",attempt=0)
+          provider_block=bool(control and (control["http"] in (401,402,403,429,503) or control["retry"] or unsafe_cost(control) or control["http"] is None))
+          if provider_block:emit(stage="hold",reason="Mistral control indicates provider pause/entitlement or cost problem; Kimi not called")
+          elif kimi not in ids:emit(stage="hold",reason="Exact Kimi ID absent from catalog")
+          else:
+              # Respect previous M2 pause even if this workflow begins immediately.
+              previous=datetime.datetime.fromisoformat("2026-12-15T03:49:39.309708+00:00").timestamp()
+              delay=max(0,65-(time.time()-previous))
+              if delay>0:emit(stage="pause",test="M2",seconds=round(delay,3),reason="Prior HTTP 503");time.sleep(delay)
+              halted=False
+              for c in cases[1:]:
+                  first=2 if c[0]=="M2" else 1
+                  for attempt in range(first,3):
+                      row=one(kimi,c);row["attempt"]=attempt;results.append(row);emit(**row)
+                      if row["transport_ok"] and not row["stop"]:break
+                      if row["http"]==503 and attempt<2 and not unsafe_cost(row):
+                          delay=retry_delay(row["retry"])
+                          if delay is not None and delay<=180:
+                              emit(stage="pause",test=c[0],seconds=delay,reason="HTTP 503; one retry permitted")
+                              time.sleep(delay);continue
+                      emit(stage="stop",test=c[0],attempt=attempt,http=row["http"],reason="Retry budget exhausted or non-retryable provider/cost/response error")
+                      halted=True;break
+                  if halted:break
+          valid=[prior]+[r for r in results if r["transport_ok"] and not unsafe_cost(r)]
+          attempted_questions={r["test"] for r in results}|{"M1","M2"}
+          emit(stage="summary",model=kimi,correct=sum(r["correct"] for r in valid),completed=len(valid),wrong=sum(not r["correct"] for r in valid),unattempted=8-len(attempted_questions),new_attempts=len(results),historical_attempts=2,prior_503=1,new_503=sum(r["http"]==503 for r in results),new_other_errors=sum(not r["transport_ok"] and r["http"]!=503 for r in results),mean_latency_ms=round(statistics.mean(r["latency_ms"] for r in valid)),known_input=sum(r["prompt_tokens"] for r in [prior]+results if type(r["prompt_tokens"]) is int),known_output=sum(r["completion_tokens"] for r in [prior]+results if type(r["completion_tokens"]) is int),known_total=sum(r["total_tokens"] for r in [prior]+results if type(r["total_tokens"]) is int),unknown_usage_attempts=1+sum(type(r["total_tokens"]) is not int for r in results),scope="cumulative including prior M1, no repeated correct test")
+          emit(stage="end",new_kimi_inferences=len(results),new_mistral_inferences=int(control is not None),purchases=0,deployments=0,documented_free_route=True,billing_ledger_checked=False)
+          PY
