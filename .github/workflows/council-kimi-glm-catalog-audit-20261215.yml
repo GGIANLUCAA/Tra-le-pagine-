@@ -1,0 +1,56 @@
+name: Council Kimi GLM catalog audit
+on:
+  push:
+    branches: [council/frontier-free-gate-20261212]
+    paths: [.github/workflows/council-kimi-glm-catalog-audit-20261215.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      NVIDIA: ${{ secrets.COUNCIL_NVIDIA_KEY || secrets.NVIDIA_API_KEY }}
+      ORCA: ${{ secrets.COUNCIL_ORCAROUTER_KEY != '' || secrets.ORCAROUTER_API_KEY != '' || secrets.ORCAROUTER_KEY != '' }}
+      MS: ${{ secrets.COUNCIL_MODELSCOPE_KEY != '' || secrets.MODELSCOPE_API_KEY != '' || secrets.MODELSCOPE_TOKEN != '' || secrets.MODELSCOPE_API_TOKEN != '' }}
+      BEAT: ${{ secrets.COUNCIL_BEATAPI_KEY != '' || secrets.BEATAPI_API_KEY != '' || secrets.BEATAPI_KEY != '' }}
+      UNO: ${{ secrets.COUNCIL_UNOROUTER_KEY != '' || secrets.UNOROUTER_API_KEY != '' }}
+      ZAI: ${{ secrets.COUNCIL_ZAI_KEY != '' || secrets.ZAI_API_KEY != '' || secrets.BIGMODEL_API_KEY != '' }}
+      ANY: ${{ secrets.COUNCIL_ANYROUTER_KEY != '' || secrets.ANYROUTER_API_KEY != '' }}
+      NUMES: ${{ secrets.COUNCIL_NUMES_KEY != '' || secrets.NUMES_API_KEY != '' }}
+    steps:
+      - name: Catalog GET only; no inference
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,concurrent.futures
+          urls={"nvidia":"https://integrate.api.nvidia.com/v1/models","openrouter":"https://openrouter.ai/api/v1/models","llmtr":"https://llmtr.com/v1/models","numes":"https://api.numes.ai/api/v1/models","anyrouter":"https://anyrouter.dev/api/v1/models","uno":"https://api.unorouter.com/api/pricing/catalog","beat":"https://api.beatapi.io/v1/free-tier"}
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k):return None
+          def collect(x,rows):
+              if isinstance(x,list):
+                  for v in x:collect(v,rows)
+              elif isinstance(x,dict):
+                  ids={k:v for k,v in x.items() if k in ("id","model","model_id","name","model_name","slug") and isinstance(v,str) and len(v)<180}
+                  if any("kimi-k3.1-pro" in v.lower() or "glm-5.3-flash" in v.lower() or "kimi k3.1 pro" in v.lower() for v in ids.values()):
+                      row=dict(ids)
+                      for k in ("pricing","input_price","output_price","is_free","online","free","family"):
+                          v=x.get(k)
+                          if isinstance(v,(str,int,float,bool)):row[k]=v
+                          elif isinstance(v,dict):row[k]={a:b for a,b in v.items() if isinstance(b,(str,int,float)) and len(str(b))<80}
+                      rows.append(row)
+                  for v in x.values():
+                      if isinstance(v,(dict,list)):collect(v,rows)
+          def read(item):
+              name,url=item
+              try:
+                  h={"Accept":"application/json","User-Agent":"Council research/1.0"}
+                  if name=="nvidia" and os.getenv("NVIDIA"):h["Authorization"]="Bearer "+os.environ["NVIDIA"].strip()
+                  with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers=h,method="GET"),timeout=15) as r:
+                      d=json.load(r);rows=[];collect(d,rows)
+                      return {"provider":name,"http":r.status,"matches":rows[:20],"count":len(rows)}
+              except urllib.error.HTTPError as e:return {"provider":name,"http":e.code}
+              except Exception as e:return {"provider":name,"error":type(e).__name__}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=7) as p:
+              for row in p.map(read,urls.items()):print("KGL_AUDIT "+json.dumps(row,ensure_ascii=True),flush=True)
+          print("KGL_AUDIT "+json.dumps({"credentials":{k:os.getenv(k)=="true" for k in ("ORCA","MS","BEAT","UNO","ZAI","ANY","NUMES")},"nvidia_present":bool(os.getenv("NVIDIA")),"inference_calls":0,"billing_operations":0}),flush=True)
+          PY
