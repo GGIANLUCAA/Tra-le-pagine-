@@ -1,0 +1,21 @@
+name: Packlink POSTA test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/packlink-posta-test.yml'
+permissions: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read-only authentication check
+        env:
+          POSTA: ${{ secrets.POSTA }}
+        run: |
+          set +x
+          test -n "$POSTA" || { echo 'Secret missing'; exit 1; }
+          code=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' --header "Authorization: $POSTA" --header 'Accept: application/json' https://api.packlink.com/v1/clients/warehouses)
+          echo "Packlink HTTP status: $code"
+          case "$code" in 2??) exit 0;; *) exit 1;; esac
