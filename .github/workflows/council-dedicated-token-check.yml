@@ -1,0 +1,45 @@
+name: Council dedicated token check
+on:
+  push:
+    branches: ['council/android-only']
+    paths: ['.github/workflows/council-dedicated-token-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check dedicated token and discover account without exposing credentials
+        env:
+          TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'EOF'
+          const token=process.env.TOKEN?.trim();
+          const report={tokenPresent:Boolean(token),accountVariablePresent:Boolean(process.env.ACCOUNT?.trim())};
+          const done=(status,extra={})=>console.log('TOKEN_CHECK '+JSON.stringify({...report,...extra,status}));
+          if(!token){done('token_missing');process.exit(0);}
+          const get=async path=>{
+            const r=await fetch('https://api.cloudflare.com/client/v4'+path,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(10000)});
+            const b=await r.json().catch(()=>null);
+            return {http:r.status,result:b?.success?b.result:null,info:b?.result_info};
+          };
+          try{
+            const list=await get('/accounts?per_page=5');
+            if(!Array.isArray(list.result)||list.result.length!==1||(list.info?.total_count??list.result.length)!==1||(list.info?.total_pages??1)>1){done('account_not_unique_or_unreadable',{http:list.http});process.exit(0);}
+            const account=list.result[0].id;
+            if(!/^[a-f0-9]{32}$/i.test(account)){done('invalid_account');process.exit(0);}
+            if(process.env.ACCOUNT?.trim()&&process.env.ACCOUNT.trim()!==account){done('account_variable_mismatch');process.exit(0);}
+            const [sub,profile,domain,scripts]=await Promise.all(['/subscriptions','','/workers/subdomain','/workers/scripts'].map(p=>get('/accounts/'+account+p)));
+            const rows=sub.result;
+            const complete=Array.isArray(rows)&&(sub.info?.total_count??rows.length)===rows.length&&(sub.info?.total_pages??1)<=1;
+            const free=complete&&profile.result?.type==='standard'&&domain.result?.subdomain==='600led'&&rows.every(x=>typeof x.rate_plan?.id==='string'&&!/workers?/i.test(x.rate_plan.id)&&x.rate_plan.is_contract!==true&&x.rate_plan.externally_managed!==true);
+            const existing=Array.isArray(scripts.result)?scripts.result.find(x=>x.id==='universal-ai-council'):null;
+            const ready=free&&Array.isArray(scripts.result)&&(!existing||existing.migration_tag==='v1');
+            done(ready?'dedicated_read_only_ready':'review_required',{accountUnique:true,freeConfirmed:free,scriptsReadable:Array.isArray(scripts.result),workerExists:Boolean(existing),http:[sub.http,profile.http,domain.http,scripts.http]});
+          }catch{done('network_or_response_error');}
+          EOF
