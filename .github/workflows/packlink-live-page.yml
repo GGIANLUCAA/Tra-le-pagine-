@@ -1,0 +1,53 @@
+name: Packlink live page test
+on:
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: CAP partenza Italia
+        default: '20121'
+      destination:
+        description: CAP destinazione Italia
+        default: '00185'
+      weight:
+        description: Peso kg
+        default: '0.5'
+      length:
+        default: '20'
+      width:
+        default: '15'
+      height:
+        default: '10'
+  push:
+    paths: ['.github/workflows/packlink-live-page.yml']
+permissions: {}
+jobs:
+  quote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          POSTA: ${{ secrets.POSTA }}
+          ORIGIN: ${{ inputs.origin || '20121' }}
+          DEST: ${{ inputs.destination || '00185' }}
+          WEIGHT: ${{ inputs.weight || '0.5' }}
+          LENGTH: ${{ inputs.length || '20' }}
+          WIDTH: ${{ inputs.width || '15' }}
+          HEIGHT: ${{ inputs.height || '10' }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,re
+          e=os.environ
+          assert all(re.fullmatch(r'\d{5}',e[k]) for k in ('ORIGIN','DEST'))
+          p={'from[country]':'IT','to[country]':'IT','from[zip]':e['ORIGIN'],'to[zip]':e['DEST'],'source':'PRO'}
+          for k in ('WEIGHT','LENGTH','WIDTH','HEIGHT'):
+              assert 0<float(e[k])<=100
+              p['packages[0]['+k.lower()+']']=e[k]
+          req=urllib.request.Request('https://api.packlink.com/v1/services?'+urllib.parse.urlencode(p),headers={'Authorization':e['POSTA'],'Accept':'application/json'})
+          with urllib.request.urlopen(req,timeout=25) as r: data=json.load(r)
+          rows=data if isinstance(data,list) else data.get('services',[])
+          with open(e['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('# Preventivi reali Packlink Italia\n\n'+e['ORIGIN']+' → '+e['DEST']+' | '+e['WEIGHT']+' kg\n\n| Servizio | Prezzo IVA inclusa |\n|---|---:|\n')
+              for s in sorted(rows,key=lambda s:s.get('price',{}).get('total_price',1e9)):
+                  f.write('| '+str(s.get('name','')).replace('|',' ')+' | '+str(s.get('price',{}).get('total_price','?'))+' '+str(s.get('currency','EUR'))+' |\n')
+              f.write('\nOfferte: '+str(len(rows))+' — nessun acquisto.\n')
+          PY
