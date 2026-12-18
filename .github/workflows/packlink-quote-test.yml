@@ -1,0 +1,37 @@
+name: Packlink quote comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/packlink-quote-test.yml'
+permissions: {}
+jobs:
+  quotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare domestic quotes
+        env:
+          POSTA: ${{ secrets.POSTA }}
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.parse, urllib.error, json
+          key=os.environ['POSTA']
+          assert key, 'Missing secret'
+          for country, origin, dest in [('IT','20121','00185'),('CH','6900','8001')]:
+              params={'from[country]':country,'from[zip]':origin,'to[country]':country,'to[zip]':dest,'source':'PRO','packages[0][height]':10,'packages[0][width]':15,'packages[0][length]':20,'packages[0][weight]':0.5}
+              req=urllib.request.Request('https://api.packlink.com/v1/services?'+urllib.parse.urlencode(params),headers={'Authorization':key,'Accept':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=25) as r:
+                      data=json.load(r)
+                      print(country,'HTTP',r.status)
+                      rows=data if isinstance(data,list) else data.get('services',[]) if isinstance(data,dict) else []
+                      print('Services:',len(rows))
+                      for row in rows:
+                          if isinstance(row,dict):
+                              print(json.dumps({k:v for k,v in row.items() if k in ('name','carrier','carrierName','serviceName','price','currency','transitTime','totalPrice','deliveryTime','priceWithTax','priceWithoutTax')},ensure_ascii=False))
+              except urllib.error.HTTPError as e:
+                  print(country,'HTTP',e.code)
+              except Exception as e:
+                  print(country,type(e).__name__)
+          PY
