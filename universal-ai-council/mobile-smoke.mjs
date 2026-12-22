@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { DatabaseSync } from 'node:sqlite';
+import { readFile } from 'node:fs/promises';
+import { chromium, devices } from 'playwright';
+import worker, { Council } from './dist/worker.mjs';
+
+const db=new DatabaseSync(':memory:');
+let timer, council;
+const storage={
+  sql:{exec(q,...v){const rows=db.prepare(q).all(...v);return {toArray:()=>rows};}},
+  transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}},
+  setAlarm(at){clearTimeout(timer);if(at-Date.now()<5000)timer=setTimeout(()=>council.alarm().catch(console.error),150);},
+  deleteAlarm(){clearTimeout(timer);}
+};
+council=new Council({storage});
+const key='local-browser-fixture-not-a-production-secret';
+const env={COUNCIL_KEY:key,COUNCIL_AGENT_KEY:'local-test-agent-fixture-key',COUNCIL:{getByName:()=>({fetch:(url,opts)=>council.fetch(new Request(url,opts))})}};
+// No real provider requests. Every upstream completion is a labeled fixture.
+globalThis.fetch=async (url,opts)=>{
+  const data=JSON.parse(opts.body);
+  const system=data.messages[0].content;
+  await new Promise(resolve=>setTimeout(resolve,300));
+  return Response.json({choices:[{message:{content:system.includes('Produci una sola risposta collettiva')?'Sintesi di prova: 42':'Risposta di prova: 42'}}]});
+};
+const server=createServer(async(req,res)=>{
+  try{
+    const chunks=[];for await(const chunk of req)chunks.push(chunk);
+    const body=chunks.length?Buffer.concat(chunks):undefined;
+    const r=await worker.fetch(new Request('http://localhost:'+server.address().port+req.url,{method:req.method,headers:req.headers,body}),env);
+    res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
+  }catch(e){console.error(e);res.writeHead(500);res.end('fixture error');}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://localhost:'+server.address().port;
+let browser;
+try{
+  browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+  const context=await browser.newContext({...devices['Pixel 7'],acceptDownloads:true});
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const visible=async(selector)=>page.locator(selector).waitFor({state:'visible',timeout:12000});
+  const checkWidth=async()=>{
+    const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+    assert.ok(size.scroll<=size.width+2,JSON.stringify(size));
+  };
+  await page.goto(url);
+  await visible('#login');
+  await page.locator('#key').fill(key);
+  await page.locator('#enter').click();
+  await visible('#prompt');
+  await page.waitForFunction(()=>!document.querySelector('#start-button').disabled);
+  await checkWidth();
+  await page.locator('#prompt').fill('Quanto fa 17+25?\nCalcolo verificabile: 17+25');
+  await page.locator('#start-button').click();
+  await page.getByText('Sintesi di prova: 42',{exact:false}).first().waitFor({timeout:15000});
+  assert.match(await page.locator('#rounds').innerText(),/Calcolo: 17\+25 = 42/);
+  await checkWidth();
+  await page.locator('#continue').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.round').length===2&&document.querySelector('#progress').textContent.includes('Completato'));
+  await page.locator('#action-menu summary').click();
+  const pending=page.waitForEvent('download');
+  await page.locator('#export').click();
+  const download=await pending;
+  assert.match(await readFile(await download.path(),'utf8'),/17\+25 = 42/);
+  await page.locator('#history').click();
+  await visible('#archive');
+  await page.locator('#items button').first().click();
+  await visible('#discussion');
+  await page.waitForFunction(()=>document.querySelectorAll('.round').length===2);
+  await page.reload();
+  await visible('#prompt');
+  await page.locator('#resume').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.round').length===2);
+  await page.locator('#account-menu summary').click();
+  await page.locator('#logout').click();
+  await visible('#login');
+  const denied=await page.request.get(url+'/api/discussions');
+  assert.equal(denied.status(),401);
+  assert.deepEqual(errors,[]);
+  console.log('MOBILE_SMOKE_OK '+JSON.stringify({device:'Pixel 7 emulation',realLocalBackend:true,providerFixtures:true,login:true,discussion:true,continue:true,evidence:true,export:true,history:true,resume:true,logout:true,noHorizontalOverflow:true,noPageErrors:true}));
+}finally{
+  await browser?.close();
+  clearTimeout(timer);
+  server.closeAllConnections();
+  await new Promise(resolve=>server.close(resolve));
+}
