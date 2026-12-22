@@ -1,0 +1,94 @@
+name: Octocrawl public followup
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-octocrawl-public-followup.yml']
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [http, browser]
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test public paths and rendering
+        shell: bash
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir octofollow
+          cd octofollow
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          if [ "$MODE" = browser ]; then
+            timeout 110 npx --no-install playwright install chromium
+          fi
+          node_modules/.bin/octocrawl serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; tail -c 1500 server.log' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          python -u - <<'PY'
+          import json,urllib.request,urllib.error,time,re,os,concurrent.futures,xml.etree.ElementTree as ET
+          mode=os.environ["MODE"]
+          cases=[
+            ("AutoScout list","https://www.autoscout24.it/lst-caravan/bt_roulotte?atype=N&desc=0&nojs=true&pic=true&sort=standard&ustate=N%2CU",r"/(?:annunci|offers)/|/offerta/"),
+            ("TrovoCamper Brescia","https://www.trovocamper.it/camper-usati/roulotte-caravan-5/regione-lombardia/brescia-94",r"-annuncio-\d+"),
+            ("CamperOnLine list","https://www.camperonline.it/camper-usati/caravan",r"/camper-usati/caravan-[^?#]+_\d+"),
+            ("TrovoCamper detail","https://www.trovocamper.it/roulotte-tabbert-caravan-usate-fustinoni-berga-annuncio-277464",r""),
+            ("CamperOnLine detail","https://www.camperonline.it/camper-usati/caravan-altro-gruau-modello-tradition-450_199750",r""),
+            ("Subito detail","https://www.subito.it/caravan-e-camper/roulotte-viterbo-670754862.htm",r""),
+          ] if mode=="http" else [
+            ("YouTube JS","https://www.youtube.com/@NASA/videos",r"/watch\?v=|/shorts/"),
+            ("TikTok JS","https://www.tiktok.com/@nasa",r"/video/\d+"),
+          ]
+          def check(item):
+              name,url,pattern=item
+              start=time.monotonic(); row=dict(name=name,url=url,mode=mode)
+              try:
+                  body={"url":url,"formats":["markdown","links","images","tables"],"fastMode":mode=="http","onlyMainContent":False,"timeout":25000}
+                  req=urllib.request.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+                  with urllib.request.urlopen(req,timeout=35) as response:
+                      raw=response.read(8000001)
+                  if len(raw)>8000000: raise ValueError("too large")
+                  d=json.loads(raw); md=d.get("markdown") or ""; meta=d.get("metadata") or {}; ev=d.get("evidence") or {}; usage=d.get("usage") or {}
+                  links=[x for x in d.get("links") or [] if isinstance(x,str)]
+                  matches=list(dict.fromkeys(x for x in links if pattern and re.search(pattern,x,re.I)))
+                  prices=list(dict.fromkeys(re.findall(r"(?:€[ \t]*\d[\d.,]*|\d[\d.,]*[ \t]*€)",md)))
+                  # Only publish matching title/price hints and public listing URLs, not contacts or full text.
+                  price_lines=[l.strip()[:180] for l in md.splitlines() if re.search(r"(?:€[ \t]*\d|\d[ \t]*€)",l) and len(l)<100 and not re.search(r"@|telefono|cellulare|tel\.",l,re.I)]
+                  row.update(status=d.get("status"),reason=d.get("failureReason") or d.get("blockReason"),http=ev.get("httpStatus"),lane=d.get("lane"),title=meta.get("title"),chars=len(md),images=len(d.get("images") or []),links=len(links),matches=len(matches),examples=matches[:3],price_strings=prices[:8],price_lines=price_lines[:5],browser_ms=usage.get("browserMs"),external_cost=usage.get("externalCostUsd"))
+              except Exception as e: row.update(status="error",reason=str(e)[:200])
+              row["ms"]=round((time.monotonic()-start)*1000)
+              print("FOLLOWUP "+json.dumps(row,ensure_ascii=True),flush=True)
+          start=time.monotonic()
+          # One request per public URL; never retry a challenge or a rate limit.
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2 if mode=="http" else 1) as pool:
+              list(pool.map(check,cases))
+          if mode=="http":
+              url="https://www.youtube.com/feeds/videos.xml?channel_id=UCLA_DiR1FfKNvjuUpBHmylQ"
+              t=time.monotonic(); row={"name":"YouTube public Atom feed","url":url,"mode":"direct_public_feed"}
+              try:
+                  with urllib.request.urlopen(url,timeout=12) as res:
+                      raw=res.read(1000001); row["http"]=res.status
+                  root=ET.fromstring(raw); ns={"a":"http://www.w3.org/2005/Atom","yt":"http://www.youtube.com/xml/schemas/2015"}
+                  entries=root.findall("a:entry",ns)
+                  row.update(status="success" if entries else "empty",entries=len(entries),examples=[{"title":e.findtext("a:title",namespaces=ns),"video_id":e.findtext("yt:videoId",namespaces=ns)} for e in entries[:3]])
+              except Exception as e: row.update(status="error",reason=str(e)[:200])
+              row["ms"]=round((time.monotonic()-t)*1000)
+              print("FOLLOWUP "+json.dumps(row,ensure_ascii=True))
+          print("FOLLOWUP_TOTAL",mode,round(time.monotonic()-start,2))
+          PY
+          ps -o pid,rss,etime,comm -p "$server"

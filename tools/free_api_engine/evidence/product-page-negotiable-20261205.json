@@ -1,0 +1,52 @@
+{
+  "run_id": 47448773260,
+  "job_id": 145444899258,
+  "elapsed_s": 5.32,
+  "offline_tests": "PASS",
+  "records": [
+    {
+      "site": "Kleinanzeigen negotiable",
+      "url": "https://www.kleinanzeigen.de/s-anzeige/wohnwagen-adria-adora-542-ul-mover-vorzelt-und-thule-biketraeger/3568927378-220-24048",
+      "engine": "success",
+      "http": 200,
+      "reason": null,
+      "state": "PAGE_CORROBORATED_CANDIDATE",
+      "offers": [
+        {
+          "title": "Wohnwagen Adria Adora 542 UL Mover, Vorzelt und Thule Biketräger",
+          "price": "23000.00",
+          "currency": "EUR",
+          "price_type": "negotiable",
+          "source": "meta_price+visible_viewad_price",
+          "page_identity_corroborated": true,
+          "sale_conditions_verified": false,
+          "review_required": true,
+          "image_count": 20
+        }
+      ],
+      "page_match": true,
+      "h1": "Wohnwagen Adria Adora 542 UL Mover, Vorzelt und Thule Biketräger",
+      "ms": 1074
+    },
+    {
+      "site": "Camperusati.eu",
+      "url": "https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php",
+      "engine": "success",
+      "http": 200,
+      "reason": null,
+      "state": "AMBIGUOUS_OR_NO_PRODUCT",
+      "offers": [],
+      "page_match": false,
+      "h1": "Camper Usato Wingamm OASI 690 Semintegrale in Veneto - Padova",
+      "diagnostic": {
+        "direct_listing_photo": true,
+        "price_cell_counts": [
+          0,
+          0
+        ]
+      },
+      "ms": 2242
+    }
+  ],
+  "limits": "One negotiable offer and 20 image URLs, not downloaded images. Legacy Camperusati parser initially failed on live nested HTML."
+}

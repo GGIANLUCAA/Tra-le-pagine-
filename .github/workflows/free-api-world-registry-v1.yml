@@ -1,0 +1,22 @@
+name: Universal API Engine - worldwide source registry
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-world-registry-v1.yml']
+permissions:
+  contents: read
+jobs:
+  discover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/free_api_engine/world_registry_import_v1.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FREE_API_WORLD_REGISTRY
+          path: registry-census.json
+          retention-days: 30

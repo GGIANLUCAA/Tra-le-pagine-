@@ -1,0 +1,40 @@
+name: Public art social content pilot
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-art-social-feed-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test museum feeds and public art search
+        run: |
+          set -euo pipefail
+          python tools/free_api_engine/youtube_public_feed.py UCrPOgNsUldOtQsTf9Kjlm_A UCDlz9C2bhSW6dcVn_PO5mYw UCLA_DiR1FfKNvjuUpBHmylQ > "$RUNNER_TEMP/feeds.json"
+          python -u - <<'PY'
+          import json,os,urllib.request,urllib.parse,time
+          rows=json.load(open(os.environ["RUNNER_TEMP"]+"/feeds.json"))
+          for r in rows:
+              posts=r.pop("posts",[])
+              r.update(count=len(posts),with_views=sum(p["views"] is not None for p in posts),with_description=sum(bool(p["description"]) for p in posts),with_thumbnail=sum(bool(p["thumbnail"]) for p in posts),samples=[{k:p[k] for k in ("title","url","published","views")} for p in posts[:3]])
+              print("ART_FEED "+json.dumps(r,ensure_ascii=True))
+          t=time.monotonic()
+          url="https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?"+urllib.parse.urlencode({"q":"art history painting","limit":20,"sort":"top"})
+          row={"name":"Bluesky public art search"}
+          try:
+              with urllib.request.urlopen(url,timeout=10) as res:
+                  raw=res.read(1000001);row["http"]=res.status
+              if len(raw)>1000000:raise ValueError("too large")
+              d=json.loads(raw);posts=d.get("posts",[])
+              row.update(count=len(posts),with_likes=sum("likeCount" in p for p in posts),with_media=sum(bool(p.get("embed")) for p in posts),with_text=sum(bool(p.get("record",{}).get("text")) for p in posts),cursor=bool(d.get("cursor")))
+          except Exception as e:row["error"]=str(e)
+          row["ms"]=round((time.monotonic()-t)*1000)
+          print("ART_SEARCH "+json.dumps(row))
+          assert all(r["count"]>0 for r in rows), "Feed content missing"
+          PY

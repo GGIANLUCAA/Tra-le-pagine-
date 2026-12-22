@@ -1,0 +1,519 @@
+{
+  "schema": "keyless-expansion-report-v1",
+  "counts": {
+    "DATA_OK": 50,
+    "NETWORK_ERROR": 2,
+    "HTTP_ERROR": 2,
+    "SEMANTIC_MISMATCH": 1,
+    "FORBIDDEN": 1
+  },
+  "rows": [
+    {
+      "id": "weather_forecast",
+      "category": "weather",
+      "checked_at": "2026-12-04T11:49:57.418843+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 324,
+      "elapsed_ms": 69
+    },
+    {
+      "id": "air_quality",
+      "category": "environment",
+      "checked_at": "2026-12-04T11:49:59.487608+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 306,
+      "elapsed_ms": 387
+    },
+    {
+      "id": "geocoding",
+      "category": "geo",
+      "checked_at": "2026-12-04T11:50:01.874683+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 391,
+      "elapsed_ms": 515
+    },
+    {
+      "id": "marine",
+      "category": "weather",
+      "checked_at": "2026-12-04T11:50:04.390051+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 316,
+      "elapsed_ms": 389
+    },
+    {
+      "id": "nominatim",
+      "category": "geo",
+      "checked_at": "2026-12-04T11:49:57.419676+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 426,
+      "elapsed_ms": 192
+    },
+    {
+      "id": "postcodes",
+      "category": "geo",
+      "checked_at": "2026-12-04T11:49:57.420092+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 1943,
+      "elapsed_ms": 48
+    },
+    {
+      "id": "postal_places",
+      "category": "geo",
+      "checked_at": "2026-12-04T11:49:57.420536+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 204,
+      "elapsed_ms": 91
+    },
+    {
+      "id": "open_elevation",
+      "category": "geo",
+      "checked_at": "2026-12-04T11:49:59.468226+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 73,
+      "elapsed_ms": 328
+    },
+    {
+      "id": "sunrise",
+      "category": "science",
+      "checked_at": "2026-12-04T11:49:59.511646+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 495,
+      "elapsed_ms": 207
+    },
+    {
+      "id": "carbon_intensity",
+      "category": "energy",
+      "checked_at": "2026-12-04T11:49:59.612303+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 192,
+      "elapsed_ms": 487
+    },
+    {
+      "id": "weather_nws",
+      "category": "weather",
+      "checked_at": "2026-12-04T11:50:01.719316+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 3921,
+      "elapsed_ms": 238
+    },
+    {
+      "id": "datamuse",
+      "category": "language",
+      "checked_at": "2026-12-04T11:50:01.796554+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 186,
+      "elapsed_ms": 124
+    },
+    {
+      "id": "dictionary",
+      "category": "language",
+      "checked_at": "2026-12-04T11:50:02.099880+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 2089,
+      "elapsed_ms": 61
+    },
+    {
+      "id": "translation",
+      "category": "language",
+      "checked_at": "2026-12-04T11:50:03.920602+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 1168,
+      "elapsed_ms": 724
+    },
+    {
+      "id": "poetry",
+      "category": "literature",
+      "checked_at": "2026-12-04T11:50:03.957016+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 12226,
+      "elapsed_ms": 505
+    },
+    {
+      "id": "it_media",
+      "category": "media",
+      "checked_at": "2026-12-04T11:50:04.161335+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 1093,
+      "elapsed_ms": 240
+    },
+    {
+      "id": "musicbrainz",
+      "category": "music",
+      "checked_at": "2026-12-04T11:50:06.401462+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 7632,
+      "elapsed_ms": 363
+    },
+    {
+      "id": "radio",
+      "category": "audio",
+      "checked_at": "2026-12-04T11:50:06.462425+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 2581,
+      "elapsed_ms": 681
+    },
+    {
+      "id": "tvmaze",
+      "category": "tv",
+      "checked_at": "2026-12-04T11:50:06.644336+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 13733,
+      "elapsed_ms": 420
+    },
+    {
+      "id": "jikan",
+      "category": "anime",
+      "checked_at": "2026-12-04T11:50:06.779191+00:00",
+      "status": "NETWORK_ERROR",
+      "http_status": null,
+      "bytes": null,
+      "elapsed_ms": 12163
+    },
+    {
+      "id": "pokemon",
+      "category": "games",
+      "checked_at": "2026-12-04T11:50:08.764291+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 350806,
+      "elapsed_ms": 59
+    },
+    {
+      "id": "trivia",
+      "category": "education",
+      "checked_at": "2026-12-04T11:50:09.064579+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 496,
+      "elapsed_ms": 158
+    },
+    {
+      "id": "meal",
+      "category": "food",
+      "checked_at": "2026-12-04T11:50:09.143859+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 2247,
+      "elapsed_ms": 161
+    },
+    {
+      "id": "dog_images",
+      "category": "animals",
+      "checked_at": "2026-12-04T11:50:10.823041+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 90,
+      "elapsed_ms": 121
+    },
+    {
+      "id": "cat_facts",
+      "category": "animals",
+      "checked_at": "2026-12-04T11:50:11.222575+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 166,
+      "elapsed_ms": 62
+    },
+    {
+      "id": "design_color",
+      "category": "design",
+      "checked_at": "2026-12-04T11:50:11.305155+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 1086,
+      "elapsed_ms": 106
+    },
+    {
+      "id": "qr",
+      "category": "generate",
+      "checked_at": "2026-12-04T11:50:12.943864+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 301,
+      "elapsed_ms": 541
+    },
+    {
+      "id": "chart",
+      "category": "generate",
+      "checked_at": "2026-12-04T11:50:13.285030+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 6156,
+      "elapsed_ms": 223
+    },
+    {
+      "id": "avatar",
+      "category": "generate",
+      "checked_at": "2026-12-04T11:50:13.410960+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 1132,
+      "elapsed_ms": 115
+    },
+    {
+      "id": "icon",
+      "category": "design",
+      "checked_at": "2026-12-04T11:50:15.484864+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 158,
+      "elapsed_ms": 32
+    },
+    {
+      "id": "dns",
+      "category": "network",
+      "checked_at": "2026-12-04T11:50:15.507774+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 297,
+      "elapsed_ms": 24
+    },
+    {
+      "id": "rdap",
+      "category": "network",
+      "checked_at": "2026-12-04T11:50:15.525910+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 2440,
+      "elapsed_ms": 45
+    },
+    {
+      "id": "stackexchange",
+      "category": "development",
+      "checked_at": "2026-12-04T11:50:17.517174+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 784,
+      "elapsed_ms": 104
+    },
+    {
+      "id": "crates",
+      "category": "development",
+      "checked_at": "2026-12-04T11:50:17.531691+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 440993,
+      "elapsed_ms": 69
+    },
+    {
+      "id": "libraries",
+      "category": "development",
+      "checked_at": "2026-12-04T11:50:17.571051+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 351,
+      "elapsed_ms": 137
+    },
+    {
+      "id": "hackernews_search",
+      "category": "news",
+      "checked_at": "2026-12-04T11:50:19.601044+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 3282,
+      "elapsed_ms": 223
+    },
+    {
+      "id": "nhtsa",
+      "category": "vehicles",
+      "checked_at": "2026-12-04T11:50:19.620926+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 984,
+      "elapsed_ms": 297
+    },
+    {
+      "id": "uk_transport",
+      "category": "transport",
+      "checked_at": "2026-12-04T11:50:19.707957+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 10668,
+      "elapsed_ms": 280
+    },
+    {
+      "id": "swiss_transport",
+      "category": "transport",
+      "checked_at": "2026-12-04T11:50:20.942545+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 1520,
+      "elapsed_ms": 453
+    },
+    {
+      "id": "us_jobs",
+      "category": "jobs",
+      "checked_at": "2026-12-04T11:50:21.824338+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 299913,
+      "elapsed_ms": 87
+    },
+    {
+      "id": "openfda",
+      "category": "health_data",
+      "checked_at": "2026-12-04T11:50:21.918066+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 8946,
+      "elapsed_ms": 415
+    },
+    {
+      "id": "trials",
+      "category": "health_data",
+      "checked_at": "2026-12-04T11:50:21.987743+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 15514,
+      "elapsed_ms": 113
+    },
+    {
+      "id": "mesh",
+      "category": "science",
+      "checked_at": "2026-12-04T11:50:23.396185+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 67,
+      "elapsed_ms": 1570
+    },
+    {
+      "id": "socrata",
+      "category": "open_data",
+      "checked_at": "2026-12-04T11:50:23.911417+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 28,
+      "elapsed_ms": 4629
+    },
+    {
+      "id": "ckan_uk",
+      "category": "open_data",
+      "checked_at": "2026-12-04T11:50:24.100817+00:00",
+      "status": "HTTP_ERROR",
+      "http_status": 301,
+      "bytes": null,
+      "elapsed_ms": 231
+    },
+    {
+      "id": "france_data",
+      "category": "open_data",
+      "checked_at": "2026-12-04T11:50:24.333449+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 7304,
+      "elapsed_ms": 596
+    },
+    {
+      "id": "eu_legislation",
+      "category": "legal_data",
+      "checked_at": "2026-12-04T11:50:26.331526+00:00",
+      "status": "SEMANTIC_MISMATCH",
+      "http_status": 202,
+      "bytes": 0,
+      "elapsed_ms": 163
+    },
+    {
+      "id": "arxiv",
+      "category": "science",
+      "checked_at": "2026-12-04T11:50:26.929922+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 2255,
+      "elapsed_ms": 182
+    },
+    {
+      "id": "bbc_rss",
+      "category": "news",
+      "checked_at": "2026-12-04T11:50:26.966135+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 25578,
+      "elapsed_ms": 267
+    },
+    {
+      "id": "ecb_csv",
+      "category": "economy",
+      "checked_at": "2026-12-04T11:50:28.494995+00:00",
+      "status": "HTTP_ERROR",
+      "http_status": 503,
+      "bytes": null,
+      "elapsed_ms": 486
+    },
+    {
+      "id": "usgs_water",
+      "category": "environment",
+      "checked_at": "2026-12-04T11:50:29.112083+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 2415,
+      "elapsed_ms": 5383
+    },
+    {
+      "id": "hapi",
+      "category": "space",
+      "checked_at": "2026-12-04T11:50:29.232856+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 108810,
+      "elapsed_ms": 82
+    },
+    {
+      "id": "osm_overpass",
+      "category": "geo",
+      "checked_at": "2026-12-04T11:50:30.540246+00:00",
+      "status": "NETWORK_ERROR",
+      "http_status": null,
+      "bytes": null,
+      "elapsed_ms": 12401
+    },
+    {
+      "id": "wikidata_sparql",
+      "category": "knowledge",
+      "checked_at": "2026-12-04T11:50:30.981293+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 198,
+      "elapsed_ms": 4596
+    },
+    {
+      "id": "europeana_iiif",
+      "category": "images",
+      "checked_at": "2026-12-04T11:50:31.315167+00:00",
+      "status": "FORBIDDEN",
+      "http_status": 403,
+      "bytes": null,
+      "elapsed_ms": 295
+    },
+    {
+      "id": "geonames_country",
+      "category": "geo",
+      "checked_at": "2026-12-04T11:50:33.610130+00:00",
+      "status": "DATA_OK",
+      "http_status": 200,
+      "bytes": 133991,
+      "elapsed_ms": 25
+    }
+  ],
+  "credentials_used": false,
+  "note": "Sample checks only, no uptime or unrestricted use claim.",
+  "run_id": 47328703823
+}

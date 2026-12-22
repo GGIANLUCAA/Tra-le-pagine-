@@ -1,0 +1,30 @@
+name: Free API registry
+# Batch 27: six reviewed public statistical and catalog operations.
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-registry-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate registry and run reviewed pending cases
+        run: |
+          python tools/free_api_engine/keyless_operations.py --self-test
+          python tools/free_api_engine/catalog_manager_v1.py --self-test
+          args=()
+          prior=tools/free_api_engine/evidence/registry-case-results-v1.json
+          if test -f "$prior"; then args+=(--resume "$prior"); fi
+          python tools/free_api_engine/catalog_manager_v1.py --live --workers 4 --limit 100 --out api-registry "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: free-api-registry
+          path: api-registry/
+          retention-days: 30

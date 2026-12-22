@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-05",
+  "baseline": "de829e511d8473cf06e537cee9d0bbfb7925fdf1",
+  "scope": "Discovery only; no provider tests, no promotion of imported counts; deduplicate against entire registry before ingestion.",
+  "sources": [
+    {
+      "url": "https://freeapi.today/open-data/",
+      "catalog_url": "https://freeapi.today/api.json",
+      "status": "CATALOG_REACHABLE_WEB",
+      "claimed_entries": 185,
+      "auth": "no key claimed",
+      "notes": "Existing lead in handoff and meta-search evidence. JSON response observed by web retrieval; not a full import. Catalog declares CC BY 4.0 with attribution. External health is not our semantic test."
+    },
+    {
+      "url": "https://restatlas.windseed.app/",
+      "status": "DISCOVERED_UNVERIFIED",
+      "claimed_entries": 104,
+      "notes": "Existing handoff lead; inspect official links and OpenAPI export."
+    },
+    {
+      "url": "https://www.atlasapi.space/apis/",
+      "status": "CONNECTIVITY_REVIEW",
+      "claimed_entries": 4711,
+      "notes": "Search index describes machine-readable directory; direct web retrieval failed. Do not claim API access."
+    },
+    {
+      "url": "https://freeapis.akclnt.com/",
+      "status": "DISCOVERED_UNVERIFIED",
+      "claimed_entries": 1825,
+      "notes": "Separates verified core from broader directory; inspect actual evidence and duplicates."
+    },
+    {
+      "url": "https://api.fosstool.com/",
+      "status": "DISCOVERED_UNVERIFIED",
+      "claimed_keyless_entries": 110,
+      "notes": "Mixed free/auth catalog; check provider restrictions independently."
+    },
+    {
+      "url": "https://endtime-instruments.org/free-datasets/",
+      "status": "DISCOVERED_UNVERIFIED",
+      "notes": "Public datasets with API and no-key filters; useful for non-overlapping scientific/public data."
+    },
+    {
+      "url": "https://freeapi.watch/",
+      "status": "DISCOVERED_UNVERIFIED",
+      "notes": "Existing handoff lead, claimed hourly uptime checks; retain as external corroboration only."
+    }
+  ],
+  "next": "Import metadata only after checking license and format; dedup by provider + method + path template; select new reviewed read-only semantic cases; preserve historical failures; no auth bypass or deployment."
+}

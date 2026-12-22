@@ -1,0 +1,101 @@
+name: Octocrawl difficult public markets and social APIs
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-difficult-markets.yml']
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bounded public extraction test
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir octomarkets
+          cd octomarkets
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          node_modules/.bin/octocrawl serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; tail -c 1000 server.log' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          python -u - <<'PY'
+          import json,re,time,urllib.request as u,urllib.error as e,urllib.parse as p,concurrent.futures,xml.etree.ElementTree as ET
+          pages=[
+            ("eBay IT","https://www.ebay.it/sch/i.html?_nkw=roulotte",r"/itm/"),
+            ("AliExpress","https://www.aliexpress.com/w/wholesale-caravan-accessories.html",r"/item/\d+"),
+            ("Alibaba","https://www.alibaba.com/showroom/caravan-accessories.html",r"/product-detail/"),
+            ("1688","https://s.1688.com/selloffer/offer_search.htm?keywords=caravan",r"/offer/\d+"),
+            ("Taobao","https://s.taobao.com/search?q=caravan",r"/item\.htm"),
+            ("JD","https://search.jd.com/Search?keyword=caravan",r"item\.jd\.com/\d+"),
+            ("Made-in-China","https://www.made-in-china.com/products-search/hot-china-products/Caravan_Accessories.html",r"/product/|/product-detail/"),
+            ("DHgate","https://www.dhgate.com/wholesale/search.do?searchkey=caravan+accessories",r"/product/"),
+            ("Temu","https://www.temu.com/search_result.html?search_key=caravan%20accessories",r"goods_id=|g-\d+"),
+            ("Banggood","https://www.banggood.com/search/caravan-accessories.html",r"-p-\d+\.html"),
+            ("Global Sources","https://www.globalsources.com/manufacturers/caravan-accessories.html",r"/product/|/[^/]+-\d+ p"),
+            ("Amazon IT","https://www.amazon.it/s?k=accessori+roulotte",r"/dp/[A-Z0-9]{10}|/gp/product/"),
+            ("Vinted","https://www.vinted.it/catalog?search_text=campeggio",r"/items/\d+"),
+            ("Wallapop","https://it.wallapop.com/app/search?keywords=roulotte",r"/item/"),
+            ("Craigslist","https://losangeles.craigslist.org/search/rva?query=trailer",r"/d/[^/]+/\d+\.html"),
+            ("Gumtree","https://www.gumtree.com/caravans",r"/p/caravans/"),
+            ("Avito","https://www.avito.ru/rossiya?q=caravan",r"/[^/]+_\d{7,}"),
+            ("MercadoLibre","https://listado.mercadolibre.com.mx/casa-rodante",r"/MLM-\d+|/p/MLM"),
+            ("Rakuten Japan","https://search.rakuten.co.jp/search/mall/caravan/",r"item\.rakuten\.co\.jp/[^/]+/[^/]+"),
+            ("Mercari Japan","https://jp.mercari.com/search?keyword=caravan",r"/item/m\d+"),
+            ("Idealista IT","https://www.idealista.it/vendita-case/brescia-brescia/",r"/immobile/\d+"),
+            ("Immobiliare IT","https://www.immobiliare.it/vendita-case/brescia/",r"/annunci/\d+"),
+            ("Booking","https://www.booking.com/city/it/brescia.it.html",r"/hotel/it/"),
+            ("Tripadvisor","https://www.tripadvisor.it/Hotels-g194702-Brescia_Province_of_Brescia_Lombardy-Hotels.html",r"Hotel_Review-"),
+          ]
+          def check(item):
+              name,url,pattern=item; start=time.monotonic(); row=dict(name=name,url=url)
+              try:
+                  body={"url":url,"formats":["markdown","links","images","tables"],"fastMode":True,"onlyMainContent":False,"timeout":12000}
+                  req=u.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+                  with u.urlopen(req,timeout=18) as res: raw=res.read(8000001)
+                  if len(raw)>8000000:raise ValueError("response cap")
+                  d=json.loads(raw);md=d.get("markdown") or "";meta=d.get("metadata") or {};ev=d.get("evidence") or {};usage=d.get("usage") or {}
+                  links=[x for x in d.get("links") or [] if isinstance(x,str)]
+                  matches=list(dict.fromkeys(x for x in links if re.search(pattern,x,re.I)))
+                  prices=list(dict.fromkeys(re.findall(r"(?:[€$£¥￥][ \t]*\d[\d.,]*|\d[\d.,]*[ \t]*(?:€|元|円|EUR|USD|GBP))",md)))[:100]
+                  state=d.get("status")
+                  title=meta.get("title") or ""
+                  gate=bool(re.search(r"captcha|access denied|verify you are human|just a moment|log in to continue|security check|unusual traffic|request blocked",title+" "+md[:800],re.I))
+                  classification="CANDIDATES" if state=="success" and matches and not gate else "PARTIAL" if state=="success" and not gate else "BLOCKED_OR_ERROR"
+                  row.update(status=state,classification=classification,http=ev.get("httpStatus"),reason=d.get("failureReason") or d.get("blockReason"),title=title[:150],chars=len(md),images=len(d.get("images") or []),links=len(links),items=len(matches),prices=len(prices),price_examples=prices[:3],examples=[p.urlsplit(x)._replace(query="",fragment="").geturl()[:240] for x in matches[:2]],cost=usage.get("externalCostUsd"))
+              except Exception as ex:row.update(classification="ERROR",reason=str(ex)[:180])
+              row["ms"]=round((time.monotonic()-start)*1000)
+              print("MARKET_RESULT "+json.dumps(row,ensure_ascii=True),flush=True)
+              return row
+          start=time.monotonic()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool: rows=list(pool.map(check,pages))
+          print("MARKET_TOTAL",json.dumps({"pages":len(rows),"seconds":round(time.monotonic()-start,2)}))
+          # Official public account endpoints, not the previously restricted global timeline.
+          def get(url):
+              with u.urlopen(u.Request(url,headers={"User-Agent":"PublicAccountPilot/1.0","Accept":"application/json,application/rss+xml"}),timeout=10) as r:
+                  return r.status,r.read(1000001)
+          for host,account in [("mastodon.social","Mastodon"),("fosstodon.org","fosstodon")]:
+              row=dict(host=host,account=account);t=time.monotonic()
+              try:
+                  code,raw=get("https://"+host+"/api/v1/accounts/lookup?"+p.urlencode({"acct":account}))
+                  a=json.loads(raw); aid=a["id"]; row.update(lookup_http=code,account_id=aid,followers_count=a.get("followers_count"),statuses_count=a.get("statuses_count"))
+                  code,raw=get("https://"+host+"/api/v1/accounts/"+aid+"/statuses?limit=10&exclude_reblogs=true")
+                  posts=json.loads(raw); row.update(http=code,count=len(posts),with_text=sum(bool(x.get("content")) for x in posts),with_media=sum(bool(x.get("media_attachments")) for x in posts),metrics=[k for k in ("favourites_count","reblogs_count","replies_count") if posts and k in posts[0]],status="DATA_OK" if posts else "EMPTY")
+              except e.HTTPError as ex:row.update(http=ex.code,status="HTTP_ERROR",reason=str(ex))
+              except Exception as ex:row.update(status="ERROR",reason=str(ex))
+              row["ms"]=round((time.monotonic()-t)*1000)
+              print("MASTODON_RESULT "+json.dumps(row))
+          PY
+          ps -o pid,rss,etime,comm -p "$server"

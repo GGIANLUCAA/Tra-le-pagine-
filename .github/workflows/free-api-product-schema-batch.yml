@@ -1,0 +1,79 @@
+name: Product schema multi-listing verification
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-product-schema-batch.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline parser gates
+        run: python tools/free_api_engine/product_schema.py
+      - name: Bounded reviewed public item sample
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/octobatch"
+          cd "$RUNNER_TEMP/octobatch"
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          node_modules/.bin/octocrawl serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          PYTHONPATH="$GITHUB_WORKSPACE/tools/free_api_engine" python -u - <<'PY'
+          import json, time, urllib.request as u, concurrent.futures
+          from urllib.parse import urlsplit
+          from product_schema import extract
+          # Explicitly reviewed URLs from the earlier successful public list tests.
+          groups={
+            "Subito":["https://www.subito.it/caravan-e-camper/hobby-caravan-bologna-653695052.htm","https://www.subito.it/caravan-e-camper/adria-650-sp-2-8-jtd-torino-663001491.htm"],
+            "TrovoCamper":["https://www.trovocamper.it/caravan-roulotte-top-adria-new-action-sports-072026-letti-gemelli-mover-1300-kg-annuncio-276393","https://www.trovocamper.it/caravan-sterckeman-starlett-330-3-posti-2019-mover-letti-gemelli-solo-750-kg-annuncio-276387"],
+            "CamperOnLine":["https://www.camperonline.it/camper-usati/caravan-knaus-sport-400-lk-3-4-posti_202487","https://www.camperonline.it/camper-usati/caravan-tabbert-rossini-450-fu-finest-edition-letti-gemelli-2023_202477"],
+            "Camperusati.eu":["https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php","https://www.camperusati.eu/camper-usati-Travel/trafic_115_dci_h1_l2_2008_0_014540-lazio.php"],
+            "Kleinanzeigen":["https://www.kleinanzeigen.de/s-anzeige/wohnwagen-adria-adora-542-ul-mover-vorzelt-und-thule-biketraeger/3568927378-220-24048","https://www.kleinanzeigen.de/s-anzeige/hobby-prestige-620-cl-auflastung/3590141803-220-20538"],
+            "Marktplaats":["https://www.marktplaats.nl/v/caravans-en-kamperen/caravans/m2472735430-adria-adora-482-ps-met-mover-bj-2006","https://www.marktplaats.nl/v/caravans-en-kamperen/caravans/m2473362096-fendt-tendenza-515-sg-mover-luifel-2024-2000kg"],
+            "Made-in-China":["https://chinamaygood.en.made-in-china.com/product/NOjGHBcLQvVW/China-RV-Accessories-Sidewall-Exterior-Air-Vent-Fan-Caravan-Exhaust-Fan.html"],
+            "Gumtree":["https://www.gumtree.com/p/caravans/2007-bk-seville-35x12-2-bed-static-caravan-full-winterpack-off-site-mobile/1515607664"]
+          }
+          def group(entry):
+              site,urls=entry
+              for url in urls:
+                  t=time.monotonic();row={"site":site,"url":url}
+                  try:
+                      body={"url":url,"formats":["rawHtml"],"fastMode":True,"timeout":12000}
+                      req=u.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+                      with u.urlopen(req,timeout=18) as res:raw=res.read(8000001)
+                      if len(raw)>8000000:raise ValueError("cap")
+                      d=json.loads(raw);ev=d.get("evidence") or {}
+                      row.update(engine=d.get("status"),http=ev.get("httpStatus"),reason=d.get("failureReason") or d.get("blockReason"))
+                      final=ev.get("finalUrl") or url
+                      if d.get("status")=="success" and urlsplit(final).hostname==urlsplit(url).hostname and not d.get("truncated"):
+                          result=extract(d.get("rawHtml") or "",final)
+                          for offer in result["offers"]:
+                              offer["image_count"]=len(offer.pop("image_urls"))
+                          row.update(result)
+                      else:row["state"]="UNVERIFIED_RESPONSE"
+                  except Exception as ex:row.update(state="ERROR",reason=type(ex).__name__)
+                  row["ms"]=round((time.monotonic()-t)*1000)
+                  print("BATCH_ITEM "+json.dumps(row,ensure_ascii=True),flush=True)
+                  if row.get("http") in (403,429) or row.get("engine")=="blocked":break
+                  time.sleep(1)
+          start=time.monotonic()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(group,groups.items()))
+          print("BATCH_TOTAL",round(time.monotonic()-start,2))
+          PY
