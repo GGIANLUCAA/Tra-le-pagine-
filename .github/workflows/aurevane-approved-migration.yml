@@ -1,0 +1,78 @@
+# Manual-only migration, protected by the isolated aurevane-migration environment.
+# Target is deliberately fixed and the workflow never emits secret values.
+name: AUREVANE approved integration migration
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: aurevane-secret-migration
+  cancel-in-progress: false
+jobs:
+  migrate:
+    if: github.repository == 'GGIANLUCAA/Tra-le-pagine-' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: aurevane-migration
+    timeout-minutes: 5
+    steps:
+      - name: Encrypt and store allowlisted secrets in the private destination
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.AUREVANE_MIGRATION_TOKEN }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          APIKEYHASDATA: ${{ secrets.APIKEYHASDATA }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+          BROWSERLESS: ${{ secrets.BROWSERLESS }}
+          SERPAPI: ${{ secrets.SERPAPI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY2: ${{ secrets.GEMINI_API_KEY2 }}
+          GROQ: ${{ secrets.GROQ }}
+          GROQAGENT: ${{ secrets.GROQAGENT }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGINGFACCETOKKEN2: ${{ secrets.HUGGINGFACCETOKKEN2 }}
+          NVIDIABUILDAUTOGEN36: ${{ secrets.NVIDIABUILDAUTOGEN36 }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENRUTER2: ${{ secrets.OPENRUTER2 }}
+          OPENRUTER3: ${{ secrets.OPENRUTER3 }}
+        run: |
+          set +x
+          set -euo pipefail
+          export GH_PROMPT_DISABLED=1
+          export GH_NO_UPDATE_NOTIFIER=1
+          dest='GGIANLUCAA/AUREVANE'
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo 'Missing temporary destination authorization.'
+            exit 1
+          fi
+          if [[ "$(gh api "repos/$dest" --jq '.private' 2>/dev/null)" != 'true' ]]; then
+            echo 'Aborted: destination private status not verified.'
+            exit 1
+          fi
+          if ! existing="$(gh secret list --repo "$dest" --app actions --json name --jq '.[].name' 2>/dev/null)"; then
+            echo 'Aborted: cannot list destination secret names.'
+            exit 1
+          fi
+          allowlist=(APIFY_API_TOKEN APIKEYHASDATA BRAVE_SEARCH_API_KEY BRIGHT_DATA_API_TOKEN BROWSERLESS SERPAPI GEMINI_API_KEY GEMINI_API_KEY2 GROQ GROQAGENT HF_TOKEN HUGGINGFACCETOKKEN2 NVIDIABUILDAUTOGEN36 NVIDIA_API_KEY OPENRUTER2 OPENRUTER3)
+          added=0
+          skipped=0
+          missing=0
+          failed=0
+          for name in "${allowlist[@]}"; do
+            if grep -Fxq -- "$name" <<< "$existing"; then
+              echo "$name: already present, unchanged"
+              ((skipped+=1))
+            elif [[ -z "${!name:-}" ]]; then
+              echo "$name: unavailable in source"
+              ((missing+=1))
+            elif printf '%s' "${!name}" | gh secret set "$name" --repo "$dest" --app actions >/dev/null 2>&1; then
+              echo "$name: stored (no value shown)"
+              ((added+=1))
+            else
+              echo "$name: write failed"
+              ((failed+=1))
+            fi
+            unset "$name"
+          done
+          printf 'Stored=%d Existing=%d Missing=%d Failed=%d\n' "$added" "$skipped" "$missing" "$failed"
+          unset GH_TOKEN
+          [[ "$missing" -eq 0 && "$failed" -eq 0 ]]
