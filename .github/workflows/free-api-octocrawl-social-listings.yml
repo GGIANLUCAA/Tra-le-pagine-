@@ -1,0 +1,98 @@
+name: Octocrawl public social and vehicle listings one-shot
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-octocrawl-social-listings.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run bounded public page benchmark without login
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/octosocial"
+          cd "$RUNNER_TEMP/octosocial"
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          node_modules/.bin/octocrawl serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; tail -c 1500 server.log' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          python -u - <<'PY'
+          import json, urllib.request, urllib.error, time, re, concurrent.futures
+          from urllib.parse import urlsplit
+          pages=[
+            ("Facebook","social","https://www.facebook.com/NASA",r"/(?:posts|videos|reel|photos)/"),
+            ("Instagram","social","https://www.instagram.com/nasa/",r"/(?:p|reel)/"),
+            ("YouTube","social","https://www.youtube.com/@NASA/videos",r"/watch\?v=|/shorts/"),
+            ("TikTok","social","https://www.tiktok.com/@nasa",r"/video/\d+"),
+            ("X","social","https://x.com/NASA",r"/status/\d+"),
+            ("Marketplace","market","https://www.facebook.com/marketplace/search/?query=roulotte",r"/marketplace/item/\d+"),
+            ("Subito","market","https://www.subito.it/annunci-italia/vendita/caravan-e-camper/?q=roulotte",r"/caravan-e-camper/[^/]+-\d+\.htm"),
+            ("AutoScout24","market","https://www.autoscout24.it/caravan-e-camper/roulotte/",r"/annunci/|/offers/"),
+            ("CamperOnLine","market","https://www.camperonline.it/camper-usati/caravan",r"/camper-usati/[^?#]+/\d+|/annunci/"),
+            ("TrovoCamper","market","https://www.trovocamper.it/camper-usati/roulotte-caravan-5",r"/(?:annunci|annuncio|camper-usati)/[^?#]*\d{4,}|\.html$"),
+            ("Usato.it","market","https://usato.it/annunci/motori/camper-roulotte-caravan",r"/annunci/[^?#]+\d{4,}"),
+            ("Camperusati.eu","market","https://www.camperusati.eu/",r"/(?:annuncio|annunci|camper|scheda)[^?#]*\d{4,}"),
+            ("Mobile.de","market","https://suchen.mobile.de/wohnwagen/caravan.html",r"/fahrzeuge/details\.html\?[^#]*id=|/vehicle/\d+"),
+            ("Leboncoin","market","https://www.leboncoin.fr/c/caravaning",r"/ad/caravaning/\d+"),
+            ("Kleinanzeigen","market","https://www.kleinanzeigen.de/s-wohnwagen-mobile/wohnwagen/k0c220",r"/s-anzeige/[^/]+/\d+"),
+            ("Marktplaats","market","https://www.marktplaats.nl/l/caravans-en-kamperen/caravans/",r"/v/[^/]+/[^/]+/m\d+"),
+          ]
+          def check(p):
+              name,group,url,pattern=p
+              t=time.monotonic()
+              rec=dict(name=name,group=group,url=url)
+              try:
+                  body={"url":url,"formats":["markdown","links","images","tables"],"fastMode":True,"onlyMainContent":False,"timeout":18000}
+                  req=urllib.request.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+                  with urllib.request.urlopen(req,timeout=25) as response:
+                      raw=response.read(8000001)
+                  if len(raw)>8000000: raise ValueError("Response exceeds cap")
+                  d=json.loads(raw); md=d.get("markdown") or ""; meta=d.get("metadata") or {}; ev=d.get("evidence") or {}; usage=d.get("usage") or {}
+                  title=meta.get("title") or ""
+                  links=[x for x in d.get("links") or [] if isinstance(x,str)]
+                  matches=list(dict.fromkeys(x for x in links if re.search(pattern,x,re.I)))
+                  prices=re.findall(r"(?:€\s*\d[\d., ]{0,14}|\d[\d., ]{0,14}\s*€|\d[\d., ]{0,14}\s*EUR\b)",md,re.I)
+                  prices=list(dict.fromkeys(x.strip() for x in prices))
+                  gate=bool(re.search(r"access denied|verify you are human|captcha|just a moment|unusual traffic|security check|request blocked|enable javascript to continue|temporarily blocked|you.re temporarily blocked",title+" "+md[:1500],re.I))
+                  login=bool(re.search(r"log in to continue|sign in to continue|log into facebook|accedi per continuare|login required|log in or sign up",title+" "+md[:1200],re.I))
+                  state=d.get("status")
+                  if state!="success": classification="BLOCKED_OR_ERROR"
+                  elif gate: classification="CHALLENGE"
+                  elif matches and (group=="social" or prices): classification="CONTENT_CANDIDATES"
+                  elif login: classification="LOGIN_WALL"
+                  else: classification="PARTIAL_OR_UNVERIFIED"
+                  # No contact details, account data, raw content or individual seller profiles.
+                  safe_links=[]
+                  for x in matches[:3]:
+                      u=urlsplit(x)
+                      safe_links.append(u._replace(query=u.query if name in ("Mobile.de","YouTube") else "",fragment="").geturl()[:300])
+                  rec.update(status=state,classification=classification,http=ev.get("httpStatus"),reason=d.get("failureReason") or d.get("blockReason"),title=title[:160],final_host=urlsplit(ev.get("finalUrl") or url).hostname,chars=len(md),links=len(links),images=len(d.get("images") or []),tables=len(d.get("tables") or []),candidate_links=len(matches),price_strings=len(prices),price_examples=prices[:5] if group=="market" else [],sample_links=safe_links,engine_ms=usage.get("wallMs"),wire_bytes=usage.get("bytesWire"),response_bytes=len(raw),external_cost=usage.get("externalCostUsd"))
+              except urllib.error.HTTPError as e:
+                  rec.update(classification="HTTP_ERROR",http=e.code)
+              except Exception as e:
+                  rec.update(classification="ERROR",reason=str(e)[:200])
+              rec["ms"]=round((time.monotonic()-t)*1000)
+              print("SOCIAL_PILOT "+json.dumps(rec,ensure_ascii=True),flush=True)
+              return rec
+          start=time.monotonic()
+          # Separate Facebook pages in sequential group; no retry or challenge bypass.
+          first=check(pages[0])
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              rest=list(pool.map(check,pages[1:]))
+          print("BENCHMARK_TOTAL",json.dumps({"pages":1+len(rest),"elapsed_s":round(time.monotonic()-start,2)}))
+          PY
+          ps -o pid,rss,etime,comm -p "$server"

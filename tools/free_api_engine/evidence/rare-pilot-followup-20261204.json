@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-04",
+  "scope": "Anonymous public API pilot, no user-specific data, no contact actions",
+  "prior_run": {
+    "id": 47342439131,
+    "job": 145073459540,
+    "conclusion": "success",
+    "results": [
+      {
+        "name": "ContextFetch",
+        "status": "TIMEOUT",
+        "operations": [
+          "search",
+          "contents"
+        ],
+        "timeout_seconds": 22
+      },
+      {
+        "name": "Octocrawl",
+        "status": "SERVICE_PAUSED",
+        "http": 503,
+        "retry_after": 86400,
+        "local_alternative": "https://github.com/77777R7/Octocrawl"
+      },
+      {
+        "name": "KaijuConverter",
+        "status": "METADATA_ONLY",
+        "http": 200,
+        "bytes": 28121,
+        "conversion_requires_key": true
+      }
+    ]
+  },
+  "live": [
+    {
+      "name": "Not Human Search",
+      "status": "DATA_OK",
+      "queries": [
+        "free public API no authentication",
+        "web scraping markdown API",
+        "image audio file conversion API"
+      ],
+      "returned_rows": 60,
+      "has_next": true,
+      "api_eligibility_not_proven": true,
+      "contact_actions_invoked": 0
+    },
+    {
+      "name": "Jina Reader",
+      "status": "DATA_OK",
+      "url": "https://r.jina.ai/https://example.com",
+      "ms": 79.582,
+      "format": "markdown",
+      "note": "single documentation example, not uptime"
+    },
+    {
+      "name": "Color Pizza",
+      "status": "DATA_OK",
+      "url": "https://api.color.pizza/v1/?values=ff0000,008080",
+      "ms": 757.769,
+      "colors": [
+        {
+          "hex": "#ff0000",
+          "name": "Red",
+          "distance": 0
+        },
+        {
+          "hex": "#008080",
+          "name": "Teal",
+          "distance": 0
+        }
+      ]
+    },
+    {
+      "name": "AllOrigins",
+      "status": "REDIRECT_UNVERIFIED"
+    },
+    {
+      "name": "APIC Agent",
+      "status": "INVALID_RESPONSE",
+      "note": "Two documented GET calls yielded Bing navigation text instead of JSON; no conclusion about origin availability"
+    }
+  ],
+  "discovery_domains": [
+    "publicsafetyapi.dev",
+    "freeairouter.com",
+    "apicagent.com",
+    "twexapi.io",
+    "socialdata.tools",
+    "reqres.in",
+    "ffraud.com",
+    "site-shot.com",
+    "mojoauth.com",
+    "cryptolabel.io",
+    "libraryapi.dev",
+    "currentsapi.services",
+    "screenshotlayer.com",
+    "twitterapi.io",
+    "pdflayer.com",
+    "dac-public-free-discovery.donuk-kitap.workers.dev",
+    "vatsense.com",
+    "languagelayer.com",
+    "docs.zoko.io",
+    "api.hypixel.net",
+    "webclaw.io",
+    "webhook.runglab.dev",
+    "scrapeninja.net",
+    "zlurp.ai",
+    "webscraping.ai",
+    "scrapestack.com",
+    "scrapfly.io",
+    "agentfetch.dev",
+    "link.context.dev",
+    "apidocs.geekflare.com",
+    "switch402.com",
+    "simplescraper.io",
+    "firecrawl.link",
+    "app.snap-render.com",
+    "olostep.com",
+    "scrapegraphai.com",
+    "browse.ai",
+    "fastcrw.com",
+    "hauntapi.com",
+    "skrape.ai",
+    "filestack.com",
+    "opengen.dev",
+    "martllm.com",
+    "imagga.com",
+    "apixo.ai",
+    "api2convert.com",
+    "01router.com",
+    "gikyapi.com",
+    "caliper.fit",
+    "converttool.org",
+    "rivya.ai",
+    "modellix.ai",
+    "imagekit.io",
+    "gptimage2api.net",
+    "sudomock.com",
+    "quickchart.io",
+    "framemux.com",
+    "apitemplate.io",
+    "webot.online",
+    "uberllm.dev"
+  ],
+  "documentation_exclusions": [
+    "site-shot.com",
+    "publicsafetyapi.dev",
+    "libraryapi.dev"
+  ],
+  "next_candidates": [
+    "https://webshot.site/developers",
+    "https://www.pageshot.site/"
+  ]
+}

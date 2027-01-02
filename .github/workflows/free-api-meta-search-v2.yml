@@ -1,0 +1,22 @@
+name: Universal API Engine - API meta search
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-meta-search-v2.yml']
+permissions:
+  contents: read
+jobs:
+  discover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/free_api_engine/meta_search_v2.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FREE_API_META_SEARCH
+          path: meta-search-report.json
+          retention-days: 30

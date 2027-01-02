@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-04",
+  "run_id": 47344330818,
+  "job_id": 145079991255,
+  "version": "0.8.13",
+  "sqlite_version": "12.11.1",
+  "node": "22.23.5",
+  "cli_wall_seconds": 0.89,
+  "cli_peak_rss_kib": 210692,
+  "server_rss_kib": 333764,
+  "dependencies_du": "168M",
+  "mode": "HTTP only, whole page API, no browser",
+  "status": "PILOT_PASS",
+  "records": [
+    {
+      "provider": "octocrawl",
+      "page": "example",
+      "status": "success",
+      "ok": true,
+      "counts": {
+        "links": 0,
+        "images": 0,
+        "tables": 0
+      },
+      "usage": {
+        "wallMs": 132.91589599999998,
+        "bytesWire": 577,
+        "bytesDecompressed": 577,
+        "requestCount": 1,
+        "attemptCount": 1,
+        "contentTokens": 39,
+        "browserMs": 0,
+        "externalCostUsd": 0,
+        "timings": {
+          "queueMs": 0.10727199999996628,
+          "robotsMs": 52.333302,
+          "cooldownWaitMs": 0,
+          "retryWaitMs": 0,
+          "requestMs": 41.218176000000085,
+          "bodyReadMs": 0.8035520000000815,
+          "transportMs": 42.02172800000017,
+          "parseMs": 7.717630000000099,
+          "extractMs": 9.083072999999786,
+          "formatMs": 2.8819449999998596,
+          "serializeMs": 0.0825440000000981,
+          "modelMs": 0,
+          "totalMs": 132.91589599999998
+        }
+      },
+      "sample": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.",
+      "examples": {
+        "links": "[]",
+        "images": "[]",
+        "tables": "[]"
+      },
+      "ms": 156,
+      "bytes": 9207
+    },
+    {
+      "provider": "jina",
+      "page": "example",
+      "ok": true,
+      "sample": "Title: Example Domain\n\nURL Source: https://example.com/\n\nPublished Time: Tue, 01 Dec 2026 17:44:20 GMT\n\nWarning: This page maybe not yet fully loaded, consider explicitly specify a timeout.\nWarning: This is a cached snapshot of the original page, con",
+      "ms": 249,
+      "bytes": 460
+    },
+    {
+      "provider": "octocrawl",
+      "page": "iana",
+      "status": "success",
+      "ok": true,
+      "counts": {
+        "links": 26,
+        "images": 1,
+        "tables": 1
+      },
+      "usage": {
+        "wallMs": 198.69207499999993,
+        "bytesWire": 4955,
+        "bytesDecompressed": 4955,
+        "requestCount": 1,
+        "attemptCount": 1,
+        "contentTokens": 618,
+        "browserMs": 0,
+        "externalCostUsd": 0,
+        "timings": {
+          "queueMs": 0.010797000000138723,
+          "robotsMs": 84.11862500000007,
+          "cooldownWaitMs": 0,
+          "retryWaitMs": 0,
+          "requestMs": 41.266549999999825,
+          "bodyReadMs": 0.47769000000016604,
+          "transportMs": 41.74423999999999,
+          "parseMs": 6.405156000000034,
+          "extractMs": 7.7288309999999,
+          "formatMs": 6.0757589999998345,
+          "serializeMs": 0.018196999999872787,
+          "modelMs": 0,
+          "totalMs": 198.69207499999993
+        }
+      },
+      "sample": "[![Homepage](https://www.iana.org/static/img/iana-logo-header.426b3ac01d35.svg)](https://www.iana.org/)\n\n- [Domains](https://www.iana.org/domains)\n- [Protocols](https://www.iana.org/protocols)\n- [Numbers](https://www.iana.org/numbers)\n- [About](https",
+      "examples": {
+        "links": "['https://www.iana.org/']",
+        "images": "['https://www.iana.org/static/img/iana-logo-header.426b3ac01d35.svg']",
+        "tables": "[{'tableIndex': 0, 'caption': None, 'sourceUrl': 'https://www.iana.org/help/example-domains', 'headerRows': 0, 'columns': 2, 'rows': [['Domain Names', 'Root Zone Registry .INT Registry .ARPA Registry IDN Repository'], ['Number Resources', 'Number Registries RIR Allocation Data Abuse Information'], ['Protocols', 'Protocol Registries Time Zone Database'], ['About Us', 'News Performance The Organization Archive Contact Us']], 'csv': 'Domain Names,Ro"
+      },
+      "ms": 227,
+      "bytes": 13849
+    },
+    {
+      "provider": "jina",
+      "page": "iana",
+      "ok": true,
+      "sample": "Title: Example Domains\n\nURL Source: https://www.iana.org/help/example-domains\n\nMarkdown Content:\n[![Image 1: Homepage](https://www.iana.org/static/img/iana-logo-header.426b3ac01d35.svg)](https://www.iana.org/)\n\n*   [Domains](https://www.iana.org/doma",
+      "ms": 1611,
+      "bytes": 2612
+    },
+    {
+      "provider": "octocrawl",
+      "page": "wiki",
+      "status": "success",
+      "ok": true,
+      "counts": {
+        "links": 1279,
+        "images": 108,
+        "tables": 8
+      },
+      "usage": {
+        "wallMs": 1382.3321069999997,
+        "bytesWire": 936614,
+        "bytesDecompressed": 936614,
+        "requestCount": 1,
+        "attemptCount": 1,
+        "contentTokens": 49635,
+        "browserMs": 0,
+        "externalCostUsd": 0,
+        "timings": {
+          "queueMs": 0.009804999999914799,
+          "robotsMs": 74.70523400000002,
+          "cooldownWaitMs": 0,
+          "retryWaitMs": 0,
+          "requestMs": 59.794840999999906,
+          "bodyReadMs": 80.67368699999997,
+          "transportMs": 140.46852799999988,
+          "parseMs": 155.774993,
+          "extractMs": 371.01113699999996,
+          "formatMs": 312.4507530000001,
+          "serializeMs": 0.03770700000040961,
+          "modelMs": 0,
+          "totalMs": 1382.3321069999997
+        }
+      },
+      "sample": "[Jump to content](#bodyContent)\n\nMain menu\n\nMain menu\n\nNavigation\n\n- [Main page](https://en.wikipedia.org/wiki/Main_Page)\n- [Contents](https://en.wikipedia.org/wiki/Wikipedia:Contents)\n- [Current events](https://en.wikipedia.org/wiki/Portal:Current_e",
+      "examples": {
+        "links": "['https://en.wikipedia.org/wiki/Octopus']",
+        "images": "['https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Octopus2.jpg/1280px-Octopus2.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail']",
+        "tables": "[{'tableIndex': 0, 'caption': None, 'sourceUrl': 'https://en.wikipedia.org/wiki/Octopus', 'headerRows': 1, 'columns': 2, 'rows': [['Octopus Temporal range: Middle Jurassic – recent PreꞒ Ꞓ O S D C P T J K Pg N', 'Octopus Temporal range: Middle Jurassic – recent PreꞒ Ꞓ O S D C P T J K Pg N'], ['Common octopus on seabed', 'Common octopus on seabed'], ['Common octopus (Octopus vulgaris)', 'Common octopus (Octopus vulgaris)'], ['Scientific classificat"
+      },
+      "ms": 1399,
+      "bytes": 315413
+    },
+    {
+      "provider": "jina",
+      "page": "wiki",
+      "ok": true,
+      "sample": "Title: Octopus - Wikipedia\n\nURL Source: https://en.wikipedia.org/wiki/Octopus\n\nPublished Time: Fri, 04 Dec 2026 01:33:25 GMT\n\nMarkdown Content:\n[Jump to content](https://en.wikipedia.org/wiki/Octopus#bodyContent)\n\n- [x] Main menu \n\nMain menu\n\nmove to",
+      "ms": 949,
+      "bytes": 246639
+    },
+    {
+      "provider": "octocrawl",
+      "page": "tables",
+      "status": "success",
+      "ok": true,
+      "counts": {
+        "links": 400,
+        "images": 21,
+        "tables": 2
+      },
+      "usage": {
+        "wallMs": 380.508601,
+        "bytesWire": 249010,
+        "bytesDecompressed": 249010,
+        "requestCount": 1,
+        "attemptCount": 1,
+        "contentTokens": 11402,
+        "browserMs": 0,
+        "externalCostUsd": 0,
+        "timings": {
+          "queueMs": 0.01629400000001624,
+          "robotsMs": 44.998935000000074,
+          "cooldownWaitMs": 0,
+          "retryWaitMs": 0,
+          "requestMs": 41.782092999999804,
+          "bodyReadMs": 7.81996799999979,
+          "transportMs": 49.602060999999594,
+          "parseMs": 29.529735999999957,
+          "extractMs": 48.50267900000017,
+          "formatMs": 38.93232100000023,
+          "serializeMs": 0.01702499999964857,
+          "modelMs": 0,
+          "totalMs": 380.508601
+        }
+      },
+      "sample": "[https://www.w3schools.com/](https://www.w3schools.com/)\n\n[Tutorials](#) [References](#) [Exercises](#) [Certificates](#)\n\n[Menu](#)\n\nSearch field\n\n*×*\n\n[See More](#)\n\n[NEW ![](https://www.w3schools.com/lib/topnav/adventure-app/images/mascot-lynx.png",
+      "examples": {
+        "links": "['https://www.w3schools.com/']",
+        "images": "['https://www.w3schools.com/images/og/html/html_tables.png']",
+        "tables": "[{'tableIndex': 0, 'caption': None, 'sourceUrl': 'https://www.w3schools.com/html/html_tables.asp', 'headerRows': 1, 'columns': 3, 'rows': [['Company', 'Contact', 'Country'], ['Alfreds Futterkiste', 'Maria Anders', 'Germany'], ['Centro comercial Moctezuma', 'Francisco Chang', 'Mexico'], ['Ernst Handel', 'Roland Mendel', 'Austria'], ['Island Trading', 'Helen Bennett', 'UK'], ['Laughing Bacchus Winecellars', 'Yoshi Tannamuri', 'Canada'], ['Magazzini"
+      },
+      "ms": 397,
+      "bytes": 84235
+    },
+    {
+      "provider": "jina",
+      "page": "tables",
+      "ok": true,
+      "sample": "Title: HTML Tables\n\nURL Source: https://www.w3schools.com/html/html_tables.asp\n\nMarkdown Content:\n[](https://www.w3schools.com/ \"Home\")[Tutorials](https://www.w3schools.com/html/html_tables.asp# \"Tutorials and References\")[References](https://www.w3s",
+      "ms": 15715,
+      "bytes": 59370
+    }
+  ],
+  "limits": "4 public pages, one measurement each; no precision/recall, load, browser or download test; Jina can use cache"
+}

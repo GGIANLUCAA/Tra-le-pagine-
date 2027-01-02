@@ -1,0 +1,152 @@
+{
+  "run_id": 47362784621,
+  "comparisons": {
+    "color_name_lookup": {
+      "shared_inputs": [
+        "0000ff",
+        "008080",
+        "ff0000"
+      ],
+      "providers": [
+        {
+          "record_id": "sample:design_color",
+          "common_fixtures": 3,
+          "passed": 3,
+          "completed": 3,
+          "median_positive_ms": 245,
+          "fixtures": {
+            "ff0000": {
+              "case_id": "color_api_red_v2",
+              "status": "DATA_OK",
+              "elapsed_ms": 81
+            },
+            "008080": {
+              "case_id": "color_api_teal_v3",
+              "status": "DATA_OK",
+              "elapsed_ms": 335
+            },
+            "0000ff": {
+              "case_id": "color_api_blue_v3",
+              "status": "DATA_OK",
+              "elapsed_ms": 245
+            }
+          }
+        },
+        {
+          "record_id": "rare:Color Pizza",
+          "common_fixtures": 3,
+          "passed": 3,
+          "completed": 3,
+          "median_positive_ms": 557,
+          "fixtures": {
+            "ff0000": {
+              "case_id": "color_pizza_red_v2",
+              "status": "DATA_OK",
+              "elapsed_ms": 557
+            },
+            "008080": {
+              "case_id": "color_pizza_teal_v3",
+              "status": "DATA_OK",
+              "elapsed_ms": 980
+            },
+            "0000ff": {
+              "case_id": "color_pizza_blue_v3",
+              "status": "DATA_OK",
+              "elapsed_ms": 538
+            }
+          }
+        }
+      ],
+      "decision": "REVIEW_REQUIRED",
+      "note": "Sample checks, not a coverage or uptime ranking. Compare quotas, independent upstream sources, extra features and terms before selecting a primary. Never discard automatically."
+    },
+    "br_postcode": {
+      "shared_inputs": [
+        "01001000"
+      ],
+      "providers": [
+        {
+          "record_id": "sample:brasilapi",
+          "common_fixtures": 1,
+          "passed": 0,
+          "completed": 1,
+          "median_positive_ms": null,
+          "fixtures": {
+            "01001000": {
+              "case_id": "brasilapi_cep_v2",
+              "status": "HTTP_ERROR",
+              "elapsed_ms": 1274
+            }
+          }
+        },
+        {
+          "record_id": "sample:viacep",
+          "common_fixtures": 1,
+          "passed": 1,
+          "completed": 1,
+          "median_positive_ms": 580,
+          "fixtures": {
+            "01001000": {
+              "case_id": "viacep_cep_v1",
+              "status": "DATA_OK",
+              "elapsed_ms": 580
+            }
+          }
+        },
+        {
+          "record_id": "sample:opencep",
+          "common_fixtures": 1,
+          "passed": 0,
+          "completed": 1,
+          "median_positive_ms": null,
+          "fixtures": {
+            "01001000": {
+              "case_id": "opencep_cep_v1",
+              "status": "FORBIDDEN",
+              "elapsed_ms": 1465
+            }
+          }
+        }
+      ],
+      "decision": "REVIEW_REQUIRED",
+      "note": "Sample checks, not a coverage or uptime ranking. Compare quotas, independent upstream sources, extra features and terms before selecting a primary. Never discard automatically."
+    },
+    "elevation": {
+      "shared_inputs": [
+        "Denver"
+      ],
+      "providers": [
+        {
+          "record_id": "sample:opentopo",
+          "common_fixtures": 1,
+          "passed": 1,
+          "completed": 1,
+          "median_positive_ms": 272,
+          "fixtures": {
+            "Denver": {
+              "case_id": "opentopo_denver_v1",
+              "status": "DATA_OK",
+              "elapsed_ms": 272
+            }
+          }
+        },
+        {
+          "record_id": "sample:open_elevation",
+          "common_fixtures": 1,
+          "passed": 1,
+          "completed": 1,
+          "median_positive_ms": 558,
+          "fixtures": {
+            "Denver": {
+              "case_id": "openelevation_denver_v2",
+              "status": "DATA_OK",
+              "elapsed_ms": 558
+            }
+          }
+        }
+      ],
+      "decision": "REVIEW_REQUIRED",
+      "note": "Sample checks, not a coverage or uptime ranking. Compare quotas, independent upstream sources, extra features and terms before selecting a primary. Never discard automatically."
+    }
+  }
+}

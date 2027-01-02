@@ -1,0 +1,1732 @@
+{
+  "source": "https://github.com/tgeissel/keyless-apis",
+  "catalog_blob": "d0c2237d11b50b5367fbd7722a197d80dd06f41a",
+  "health_blob": "f5cb5b69b29b0c9e54c521add7ec75454d3de450",
+  "health_date": "2026-11-02T14:31:33.724Z",
+  "summary": {
+    "total": 78,
+    "up": 72,
+    "cors_ok": 71,
+    "cors_unknown": 6,
+    "cors_fail": 1
+  },
+  "items": [
+    {
+      "id": "open-meteo-forecast",
+      "name": "Open-Meteo",
+      "category": "Weather",
+      "docs_url": "https://open-meteo.com/en/docs",
+      "sample_url": "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-meteo-forecast",
+        "name": "Open-Meteo",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:13.895Z",
+        "response_ms": 344,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-meteo-air-quality",
+      "name": "Open-Meteo Air Quality",
+      "category": "Weather",
+      "docs_url": "https://open-meteo.com/en/docs/air-quality-api",
+      "sample_url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=52.5&longitude=13.4&hourly=pm10",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-meteo-air-quality",
+        "name": "Open-Meteo Air Quality",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:13.992Z",
+        "response_ms": 498,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "nominatim-geocoding",
+      "name": "Nominatim OSM",
+      "category": "Geo",
+      "docs_url": "https://nominatim.org/release-docs/latest/api/Search/",
+      "sample_url": "https://nominatim.openstreetmap.org/search?q=berlin&format=json",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "nominatim-geocoding",
+        "name": "Nominatim OSM",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:13.755Z",
+        "response_ms": 414,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "rest-countries",
+      "name": "REST Countries",
+      "category": "Geo",
+      "docs_url": "https://restcountries.com/",
+      "sample_url": "https://restcountries.com/v3.1/name/germany",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "rest-countries",
+        "name": "REST Countries",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:13.693Z",
+        "response_ms": 346,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "frankfurter-exchange",
+      "name": "Frankfurter",
+      "category": "Finance",
+      "docs_url": "https://www.frankfurter.app/docs",
+      "sample_url": "https://api.frankfurter.app/latest?from=EUR&to=USD",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "frankfurter-exchange",
+        "name": "Frankfurter",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:13.933Z",
+        "response_ms": 584,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "art-institute-chicago",
+      "name": "Art Institute Chicago",
+      "category": "Art",
+      "docs_url": "https://api.artic.edu/docs/",
+      "sample_url": "https://api.artic.edu/api/v1/artworks/search?q=monet",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "art-institute-chicago",
+        "name": "Art Institute Chicago",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:14.181Z",
+        "response_ms": 359,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "poetrydb",
+      "name": "PoetryDB",
+      "category": "Literature",
+      "docs_url": "https://poetrydb.org/",
+      "sample_url": "https://poetrydb.org/random/1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "poetrydb",
+        "name": "PoetryDB",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:14.454Z",
+        "response_ms": 562,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "datamuse",
+      "name": "Datamuse",
+      "category": "Language",
+      "docs_url": "https://www.datamuse.com/api/",
+      "sample_url": "https://api.datamuse.com/words?rel_rhy=test",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "datamuse",
+        "name": "Datamuse",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:14.153Z",
+        "response_ms": 104,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-trivia-db",
+      "name": "Open Trivia DB",
+      "category": "Trivia",
+      "docs_url": "https://opentdb.com/api_config.php",
+      "sample_url": "https://opentdb.com/api.php?amount=3",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-trivia-db",
+        "name": "Open Trivia DB",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:14.363Z",
+        "response_ms": 251,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "themealdb",
+      "name": "TheMealDB",
+      "category": "Food",
+      "docs_url": "https://www.themealdb.com/api.php",
+      "sample_url": "https://www.themealdb.com/api/json/v1/1/random.php",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "themealdb",
+        "name": "TheMealDB",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:14.569Z",
+        "response_ms": 354,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "thecocktaildb",
+      "name": "TheCocktailDB",
+      "category": "Food",
+      "docs_url": "https://www.thecocktaildb.com/api.php",
+      "sample_url": "https://www.thecocktaildb.com/api/json/v1/1/random.php",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "thecocktaildb",
+        "name": "TheCocktailDB",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:14.798Z",
+        "response_ms": 410,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "advice-slip",
+      "name": "Advice Slip",
+      "category": "Fun",
+      "docs_url": "https://api.adviceslip.com/",
+      "sample_url": "https://api.adviceslip.com/advice",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "advice-slip",
+        "name": "Advice Slip",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:15.135Z",
+        "response_ms": 411,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "cat-facts",
+      "name": "Cat Facts",
+      "category": "Animals",
+      "docs_url": "https://catfact.ninja/",
+      "sample_url": "https://catfact.ninja/fact",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "cat-facts",
+        "name": "Cat Facts",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:14.863Z",
+        "response_ms": 348,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "dog-ceo",
+      "name": "Dog CEO",
+      "category": "Animals",
+      "docs_url": "https://dog.ceo/dog-api/",
+      "sample_url": "https://dog.ceo/api/breeds/image/random",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "dog-ceo",
+        "name": "Dog CEO",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:15.089Z",
+        "response_ms": 376,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "genderize",
+      "name": "Genderize",
+      "category": "Social",
+      "docs_url": "https://genderize.io/",
+      "sample_url": "https://api.genderize.io/?name=alex",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "genderize",
+        "name": "Genderize",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:15.120Z",
+        "response_ms": 293,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "agify",
+      "name": "Agify",
+      "category": "Social",
+      "docs_url": "https://agify.io/",
+      "sample_url": "https://api.agify.io/?name=alex",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "agify",
+        "name": "Agify",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:15.602Z",
+        "response_ms": 450,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "nationalize",
+      "name": "Nationalize",
+      "category": "Social",
+      "docs_url": "https://nationalize.io/",
+      "sample_url": "https://api.nationalize.io/?name=alex",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "nationalize",
+        "name": "Nationalize",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:15.562Z",
+        "response_ms": 438,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "usgs-earthquakes",
+      "name": "USGS Earthquakes",
+      "category": "Science",
+      "docs_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "sample_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "usgs-earthquakes",
+        "name": "USGS Earthquakes",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:15.705Z",
+        "response_ms": 223,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "iss-position",
+      "name": "ISS Position",
+      "category": "Science",
+      "docs_url": "http://open-notify.org/",
+      "sample_url": "http://api.open-notify.org/iss-now.json",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "iss-position",
+        "name": "ISS Position",
+        "up": true,
+        "https": false,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:24.960Z",
+        "response_ms": 190,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "nager-date",
+      "name": "Nager.Date",
+      "category": "Calendar",
+      "docs_url": "https://date.nager.at/",
+      "sample_url": "https://date.nager.at/api/v3/PublicHolidays/2026/DE",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "nager-date",
+        "name": "Nager.Date",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:16.043Z",
+        "response_ms": 292,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-brewery-db",
+      "name": "Open Brewery DB",
+      "category": "Food",
+      "docs_url": "https://www.openbrewerydb.org/",
+      "sample_url": "https://api.openbrewerydb.org/v1/breweries?by_city=berlin",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-brewery-db",
+        "name": "Open Brewery DB",
+        "up": false,
+        "https": true,
+        "cors": {
+          "allowed": null,
+          "method": "unknown"
+        },
+        "last_checked": "2026-11-02T14:31:15.803Z",
+        "response_ms": 241,
+        "notes": "HTTP 403 (expected 200)"
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "sunrise-sunset",
+      "name": "Sunrise Sunset",
+      "category": "Science",
+      "docs_url": "https://sunrise-sunset.org/api",
+      "sample_url": "https://api.sunrise-sunset.org/json?lat=52.5&lng=13.4",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "sunrise-sunset",
+        "name": "Sunrise Sunset",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:16.046Z",
+        "response_ms": 234,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "free-dictionary",
+      "name": "Free Dictionary",
+      "category": "Language",
+      "docs_url": "https://dictionaryapi.dev/",
+      "sample_url": "https://api.dictionaryapi.dev/api/v2/entries/en/hello",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "free-dictionary",
+        "name": "Free Dictionary",
+        "up": false,
+        "https": true,
+        "cors": {
+          "allowed": null,
+          "method": "unknown"
+        },
+        "last_checked": "2026-11-02T14:31:15.927Z",
+        "response_ms": 222,
+        "notes": "HTTP 403 (expected 200)"
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "jsonplaceholder",
+      "name": "JSONPlaceholder",
+      "category": "Dev",
+      "docs_url": "https://jsonplaceholder.typicode.com/",
+      "sample_url": "https://jsonplaceholder.typicode.com/todos/1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "jsonplaceholder",
+        "name": "JSONPlaceholder",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:16.027Z",
+        "response_ms": 130,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "random-user",
+      "name": "Random User",
+      "category": "Dev",
+      "docs_url": "https://randomuser.me/",
+      "sample_url": "https://randomuser.me/api/",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "random-user",
+        "name": "Random User",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:16.874Z",
+        "response_ms": 610,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-library",
+      "name": "Open Library",
+      "category": "Books",
+      "docs_url": "https://openlibrary.org/developers/api",
+      "sample_url": "https://openlibrary.org/api/books?bibkeys=ISBN:9780140328721&format=json&jscmd=data",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-library",
+        "name": "Open Library",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:21.530Z",
+        "response_ms": 2760,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "github-zen",
+      "name": "GitHub Zen",
+      "category": "Dev",
+      "docs_url": "https://docs.github.com/en/rest",
+      "sample_url": "https://api.github.com/zen",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "github-zen",
+        "name": "GitHub Zen",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:16.282Z",
+        "response_ms": 109,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "wttr-in",
+      "name": "wttr.in",
+      "category": "Weather",
+      "docs_url": "https://wttr.in/:help",
+      "sample_url": "https://wttr.in/Berlin?format=j1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "wttr-in",
+        "name": "wttr.in",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:17.100Z",
+        "response_ms": 532,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-food-facts",
+      "name": "Open Food Facts",
+      "category": "Food",
+      "docs_url": "https://world.openfoodfacts.org/data",
+      "sample_url": "https://world.openfoodfacts.org/api/v0/product/737628064502.json",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-food-facts",
+        "name": "Open Food Facts",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:17.540Z",
+        "response_ms": 774,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "jikan",
+      "name": "Jikan",
+      "category": "Entertainment",
+      "docs_url": "https://jikan.moe/",
+      "sample_url": "https://api.jikan.moe/v4/random/anime",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "jikan",
+        "name": "Jikan",
+        "up": false,
+        "https": true,
+        "cors": {
+          "allowed": null,
+          "method": "unknown"
+        },
+        "last_checked": "2026-11-02T14:31:17.165Z",
+        "response_ms": 291,
+        "notes": "fetch error: fetch failed"
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "zippopotam",
+      "name": "Zippopotam",
+      "category": "Geo",
+      "docs_url": "https://www.zippopotam.us/",
+      "sample_url": "https://api.zippopotam.us/de/10115",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "zippopotam",
+        "name": "Zippopotam",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:17.377Z",
+        "response_ms": 138,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "ip-api",
+      "name": "ip-api",
+      "category": "Network",
+      "docs_url": "https://ip-api.com/docs",
+      "sample_url": "http://ip-api.com/json/8.8.8.8",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "ip-api",
+        "name": "ip-api",
+        "up": true,
+        "https": false,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:17.318Z",
+        "response_ms": 90,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-meteo-marine",
+      "name": "Open-Meteo Marine",
+      "category": "Weather",
+      "docs_url": "https://open-meteo.com/en/docs/marine-weather-api",
+      "sample_url": "https://marine-api.open-meteo.com/v1/marine?latitude=54.5&longitude=10.0&hourly=wave_height",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-meteo-marine",
+        "name": "Open-Meteo Marine",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:18.296Z",
+        "response_ms": 496,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "deckofcards",
+      "name": "Deck of Cards",
+      "category": "Games",
+      "docs_url": "https://deckofcardsapi.com/",
+      "sample_url": "https://deckofcardsapi.com/api/deck/new/",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "deckofcards",
+        "name": "Deck of Cards",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:17.874Z",
+        "response_ms": 328,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "countriesnow",
+      "name": "Countries Now",
+      "category": "Geo",
+      "docs_url": "https://countriesnow.space/",
+      "sample_url": "https://countriesnow.space/api/v0.1/countries",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "countriesnow",
+        "name": "Countries Now",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:17.873Z",
+        "response_ms": 186,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "chucknorris",
+      "name": "Chuck Norris Jokes",
+      "category": "Fun",
+      "docs_url": "https://api.chucknorris.io/",
+      "sample_url": "https://api.chucknorris.io/jokes/random",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "chucknorris",
+        "name": "Chuck Norris Jokes",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:18.648Z",
+        "response_ms": 573,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "jokeapi",
+      "name": "JokeAPI",
+      "category": "Fun",
+      "docs_url": "https://jokeapi.dev/",
+      "sample_url": "https://v2.jokeapi.dev/joke/Any",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "jokeapi",
+        "name": "JokeAPI",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:18.925Z",
+        "response_ms": 526,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "official-joke",
+      "name": "Official Joke API",
+      "category": "Fun",
+      "docs_url": "https://github.com/15Dkatz/official_joke_api",
+      "sample_url": "https://official-joke-api.appspot.com/random_joke",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "official-joke",
+        "name": "Official Joke API",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:18.857Z",
+        "response_ms": 308,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-meteo-geocoding",
+      "name": "Open-Meteo Geocoding",
+      "category": "Geo",
+      "docs_url": "https://open-meteo.com/en/docs/geocoding-api",
+      "sample_url": "https://geocoding-api.open-meteo.com/v1/search?name=Berlin&count=1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-meteo-geocoding",
+        "name": "Open-Meteo Geocoding",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:19.946Z",
+        "response_ms": 592,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "exchangerate-api",
+      "name": "ExchangeRate-API",
+      "category": "Finance",
+      "docs_url": "https://www.exchangerate-api.com/docs/free",
+      "sample_url": "https://open.er-api.com/v6/latest/USD",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "exchangerate-api",
+        "name": "ExchangeRate-API",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:19.296Z",
+        "response_ms": 135,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "mediawiki",
+      "name": "Wikipedia API",
+      "category": "Knowledge",
+      "docs_url": "https://www.mediawiki.org/wiki/API:Main_page",
+      "sample_url": "https://en.wikipedia.org/w/api.php?action=query&titles=Berlin&prop=extracts&exintro&format=json&origin=*",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "mediawiki",
+        "name": "Wikipedia API",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:19.211Z",
+        "response_ms": 196,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "wikidata",
+      "name": "Wikidata",
+      "category": "Knowledge",
+      "docs_url": "https://www.wikidata.org/w/api.php",
+      "sample_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q64&format=json&origin=*",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "wikidata",
+        "name": "Wikidata",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:19.739Z",
+        "response_ms": 324,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-meteo-flood",
+      "name": "Open-Meteo Flood",
+      "category": "Weather",
+      "docs_url": "https://open-meteo.com/en/docs/flood-api",
+      "sample_url": "https://flood-api.open-meteo.com/v1/flood?latitude=52.5&longitude=13.4&daily=river_discharge",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-meteo-flood",
+        "name": "Open-Meteo Flood",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:20.272Z",
+        "response_ms": 508,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "ipinfo",
+      "name": "ipinfo.io",
+      "category": "Network",
+      "docs_url": "https://ipinfo.io/developers",
+      "sample_url": "https://ipinfo.io/8.8.8.8/json",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "ipinfo",
+        "name": "ipinfo.io",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:19.949Z",
+        "response_ms": 105,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "countryapi",
+      "name": "REST Countries v2",
+      "category": "Geo",
+      "docs_url": "https://restcountries.com/",
+      "sample_url": "https://restcountries.com/v3.1/region/europe?fields=name,capital",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "countryapi",
+        "name": "REST Countries v2",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": false,
+          "method": "playwright"
+        },
+        "last_checked": "2026-11-02T14:31:21.268Z",
+        "response_ms": 567,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "spacex",
+      "name": "SpaceX API",
+      "category": "Science",
+      "docs_url": "https://github.com/r-spacex/SpaceX-API",
+      "sample_url": "https://api.spacexdata.com/v4/launches/latest",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "spacex",
+        "name": "SpaceX API",
+        "up": false,
+        "https": true,
+        "cors": {
+          "allowed": null,
+          "method": "unknown"
+        },
+        "last_checked": "2026-11-02T14:31:29.950Z",
+        "response_ms": 10001,
+        "notes": "timeout"
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-notify-astros",
+      "name": "Open Notify Astronauts",
+      "category": "Science",
+      "docs_url": "http://open-notify.org/Open-Notify-API/People-In-Space/",
+      "sample_url": "http://api.open-notify.org/astros.json",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-notify-astros",
+        "name": "Open Notify Astronauts",
+        "up": true,
+        "https": false,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:20.508Z",
+        "response_ms": 40,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "httpbin",
+      "name": "httpbin",
+      "category": "Dev",
+      "docs_url": "https://httpbin.org/",
+      "sample_url": "https://httpbin.org/get",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "httpbin",
+        "name": "httpbin",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:20.819Z",
+        "response_ms": 139,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "uuid-rocks",
+      "name": "UUID API",
+      "category": "Dev",
+      "docs_url": "https://www.uuidtools.com/api",
+      "sample_url": "https://www.uuidtools.com/api/generate/v4",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "uuid-rocks",
+        "name": "UUID API",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:21.494Z",
+        "response_ms": 508,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "carbon-intensity",
+      "name": "Carbon Intensity UK",
+      "category": "Science",
+      "docs_url": "https://carbon-intensity.github.io/api-definitions/",
+      "sample_url": "https://api.carbonintensity.org.uk/intensity",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "carbon-intensity",
+        "name": "Carbon Intensity UK",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:22.127Z",
+        "response_ms": 676,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "musicbrainz",
+      "name": "MusicBrainz",
+      "category": "Music",
+      "docs_url": "https://musicbrainz.org/doc/MusicBrainz_API",
+      "sample_url": "https://musicbrainz.org/ws/2/artist/?query=beethoven&fmt=json",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "musicbrainz",
+        "name": "MusicBrainz",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:24.469Z",
+        "response_ms": 2386,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "itunes",
+      "name": "iTunes Search",
+      "category": "Music",
+      "docs_url": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/",
+      "sample_url": "https://itunes.apple.com/search?term=radiohead&limit=1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "itunes",
+        "name": "iTunes Search",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:21.892Z",
+        "response_ms": 274,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "coingecko",
+      "name": "CoinGecko",
+      "category": "Finance",
+      "docs_url": "https://www.coingecko.com/en/api/documentation",
+      "sample_url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "coingecko",
+        "name": "CoinGecko",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:22.062Z",
+        "response_ms": 89,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "picsum",
+      "name": "Lorem Picsum",
+      "category": "Images",
+      "docs_url": "https://picsum.photos/",
+      "sample_url": "https://picsum.photos/v2/list?limit=1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "picsum",
+        "name": "Lorem Picsum",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:23.012Z",
+        "response_ms": 720,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "robohash",
+      "name": "RoboHash",
+      "category": "Images",
+      "docs_url": "https://robohash.org/",
+      "sample_url": "https://robohash.org/test.png?size=50x50",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "robohash",
+        "name": "RoboHash",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:25.765Z",
+        "response_ms": 2259,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "opentdb-categories",
+      "name": "Open Trivia Categories",
+      "category": "Trivia",
+      "docs_url": "https://opentdb.com/api_config.php",
+      "sample_url": "https://opentdb.com/api_category.php",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "opentdb-categories",
+        "name": "Open Trivia Categories",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:23.238Z",
+        "response_ms": 93,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "disease-sh",
+      "name": "disease.sh",
+      "category": "Health",
+      "docs_url": "https://disease.sh/",
+      "sample_url": "https://disease.sh/v3/covid-19/all",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "disease-sh",
+        "name": "disease.sh",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:23.838Z",
+        "response_ms": 409,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "ron-swanson",
+      "name": "Ron Swanson Quotes",
+      "category": "Fun",
+      "docs_url": "https://github.com/jamesseanwright/ron-swanson-quotes",
+      "sample_url": "https://ron-swanson-quotes.herokuapp.com/v2/quotes",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "ron-swanson",
+        "name": "Ron Swanson Quotes",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:24.100Z",
+        "response_ms": 130,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "kanye-rest",
+      "name": "Kanye.rest",
+      "category": "Fun",
+      "docs_url": "https://kanye.rest/",
+      "sample_url": "https://api.kanye.rest/",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "kanye-rest",
+        "name": "Kanye.rest",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:24.355Z",
+        "response_ms": 124,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "uselessfacts",
+      "name": "Useless Facts",
+      "category": "Fun",
+      "docs_url": "https://uselessfacts.jsph.pl/",
+      "sample_url": "https://uselessfacts.jsph.pl/api/v2/facts/random",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "uselessfacts",
+        "name": "Useless Facts",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:25.460Z",
+        "response_ms": 713,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "dog-facts",
+      "name": "Dog Facts",
+      "category": "Animals",
+      "docs_url": "https://dogapi.dog/",
+      "sample_url": "https://dogapi.dog/api/v2/facts?limit=1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "dog-facts",
+        "name": "Dog Facts",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:25.784Z",
+        "response_ms": 752,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-meteo-historical",
+      "name": "Open-Meteo Historical",
+      "category": "Weather",
+      "docs_url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "sample_url": "https://archive-api.open-meteo.com/v1/archive?latitude=52.5&longitude=13.4&start_date=2024-01-01&end_date=2024-01-02&daily=temperature_2m_max",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-meteo-historical",
+        "name": "Open-Meteo Historical",
+        "up": false,
+        "https": true,
+        "cors": {
+          "allowed": null,
+          "method": "unknown"
+        },
+        "last_checked": "2026-11-02T14:31:25.499Z",
+        "response_ms": 539,
+        "notes": "HTTP 503 (expected 200)"
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "colorcombinations",
+      "name": "The Color API",
+      "category": "Design",
+      "docs_url": "https://www.thecolorapi.com/",
+      "sample_url": "https://www.thecolorapi.com/id?hex=3498db",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "colorcombinations",
+        "name": "The Color API",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:25.806Z",
+        "response_ms": 217,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-meteo-climate",
+      "name": "Open-Meteo Climate",
+      "category": "Weather",
+      "docs_url": "https://open-meteo.com/en/docs/climate-api",
+      "sample_url": "https://climate-api.open-meteo.com/v1/climate?latitude=52.5&longitude=13.4&start_date=2024-01-01&end_date=2024-01-02&models=CMCC_CM2_VHR4&daily=temperature_2m_max",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-meteo-climate",
+        "name": "Open-Meteo Climate",
+        "up": false,
+        "https": true,
+        "cors": {
+          "allowed": null,
+          "method": "unknown"
+        },
+        "last_checked": "2026-11-02T14:31:26.025Z",
+        "response_ms": 525,
+        "notes": "HTTP 503 (expected 200)"
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "boredapi-v2",
+      "name": "Bored API v2",
+      "category": "Fun",
+      "docs_url": "https://bored.api.lewagon.com/",
+      "sample_url": "https://bored.api.lewagon.com/api/activity",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "boredapi-v2",
+        "name": "Bored API v2",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:27.659Z",
+        "response_ms": 806,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "cocktaildb-search",
+      "name": "CocktailDB Search",
+      "category": "Food",
+      "docs_url": "https://www.thecocktaildb.com/api.php",
+      "sample_url": "https://www.thecocktaildb.com/api/json/v1/1/filter.php?i=Gin",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "cocktaildb-search",
+        "name": "CocktailDB Search",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:26.237Z",
+        "response_ms": 228,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "open-meteo-ensemble",
+      "name": "Open-Meteo Ensemble",
+      "category": "Weather",
+      "docs_url": "https://open-meteo.com/en/docs/ensemble-api",
+      "sample_url": "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=52.5&longitude=13.4&hourly=temperature_2m&models=icon_seamless",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "open-meteo-ensemble",
+        "name": "Open-Meteo Ensemble",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:26.880Z",
+        "response_ms": 551,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "pokeapi",
+      "name": "PokéAPI",
+      "category": "Games",
+      "docs_url": "https://pokeapi.co/",
+      "sample_url": "https://pokeapi.co/api/v2/pokemon/pikachu",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "pokeapi",
+        "name": "PokéAPI",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:26.442Z",
+        "response_ms": 167,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "tcgdex",
+      "name": "TCGdex",
+      "category": "Games",
+      "docs_url": "https://tcgdex.dev/",
+      "sample_url": "https://api.tcgdex.net/v2/en/cards/base1-1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "tcgdex",
+        "name": "TCGdex",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:26.560Z",
+        "response_ms": 171,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "openlibrary-search",
+      "name": "Open Library Search",
+      "category": "Books",
+      "docs_url": "https://openlibrary.org/developers/api",
+      "sample_url": "https://openlibrary.org/search.json?q=hitchhiker+guide&limit=1",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "openlibrary-search",
+        "name": "Open Library Search",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:33.724Z",
+        "response_ms": 6796,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "overpass-api",
+      "name": "Nominatim Reverse",
+      "category": "Geo",
+      "docs_url": "https://nominatim.org/release-docs/latest/api/Reverse/",
+      "sample_url": "https://nominatim.openstreetmap.org/reverse?lat=52.5&lon=13.4&format=json",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "overpass-api",
+        "name": "Nominatim Reverse",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:27.600Z",
+        "response_ms": 717,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "splatoon3",
+      "name": "Splatoon3.ink",
+      "category": "Games",
+      "docs_url": "https://splatoon3.ink/",
+      "sample_url": "https://splatoon3.ink/data/schedules.json",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "splatoon3",
+        "name": "Splatoon3.ink",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:27.509Z",
+        "response_ms": 531,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "cocktaildb-categories",
+      "name": "CocktailDB Categories",
+      "category": "Food",
+      "docs_url": "https://www.thecocktaildb.com/api.php",
+      "sample_url": "https://www.thecocktaildb.com/api/json/v1/1/list.php?c=list",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "cocktaildb-categories",
+        "name": "CocktailDB Categories",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:27.827Z",
+        "response_ms": 160,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "bible-api",
+      "name": "Bible API",
+      "category": "Literature",
+      "docs_url": "https://bible-api.com/",
+      "sample_url": "https://bible-api.com/john+3:16",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "bible-api",
+        "name": "Bible API",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:27.918Z",
+        "response_ms": 173,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "quran-api",
+      "name": "Quran API",
+      "category": "Literature",
+      "docs_url": "https://quran.api-docs.io/",
+      "sample_url": "https://api.quran.com/api/v4/chapters",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "quran-api",
+        "name": "Quran API",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:28.455Z",
+        "response_ms": 317,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "iseven",
+      "name": "isEven API",
+      "category": "Dev",
+      "docs_url": "https://isevenapi.xyz/",
+      "sample_url": "https://api.isevenapi.xyz/api/iseven/6",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "iseven",
+        "name": "isEven API",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:28.150Z",
+        "response_ms": 189,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "cataas",
+      "name": "CATAAS",
+      "category": "Animals",
+      "docs_url": "https://cataas.com/",
+      "sample_url": "https://cataas.com/cat?json=true",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "cataas",
+        "name": "CATAAS",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:28.754Z",
+        "response_ms": 462,
+        "notes": ""
+      },
+      "execution_allowed": false
+    },
+    {
+      "id": "foxapi",
+      "name": "RandomFox",
+      "category": "Animals",
+      "docs_url": "https://randomfox.ca/",
+      "sample_url": "https://randomfox.ca/floof/",
+      "declared_auth": "none",
+      "third_party_health": {
+        "id": "foxapi",
+        "name": "RandomFox",
+        "up": true,
+        "https": true,
+        "cors": {
+          "allowed": true,
+          "method": "header"
+        },
+        "last_checked": "2026-11-02T14:31:29.089Z",
+        "response_ms": 677,
+        "notes": ""
+      },
+      "execution_allowed": false
+    }
+  ],
+  "note": "Third party historical health, not our verified data or free-access proof."
+}

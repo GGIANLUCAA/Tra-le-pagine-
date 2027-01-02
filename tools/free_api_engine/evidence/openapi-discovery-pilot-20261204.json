@@ -1,0 +1,138 @@
+{
+  "schema": "openapi-discovery-pilot-v1",
+  "index_count": 2529,
+  "selected": [
+    "nasa.gov:apod",
+    "wikimedia.org",
+    "github.com",
+    "stripe.com",
+    "openai.com",
+    "data.gov",
+    "nytimes.com:archive",
+    "spotify.com",
+    "europeana.eu"
+  ],
+  "specs": [
+    {
+      "key": "nasa.gov:apod",
+      "status": "PARSED",
+      "version": "1.0.0",
+      "source": "https://api.apis.guru/v2/specs/nasa.gov/apod/1.0.0/openapi.json",
+      "counts": {
+        "AUTH_REQUIRED": 1
+      },
+      "get_candidates": 0
+    },
+    {
+      "key": "wikimedia.org",
+      "status": "PARSED",
+      "version": "1.0.0",
+      "source": "https://api.apis.guru/v2/specs/wikimedia.org/1.0.0/swagger.json",
+      "counts": {
+        "UNSPECIFIED_AUTH": 35
+      },
+      "get_candidates": 32
+    },
+    {
+      "key": "github.com",
+      "status": "UNAVAILABLE",
+      "error_type": "ValueError"
+    },
+    {
+      "key": "stripe.com",
+      "status": "PARSED",
+      "version": "2022-11-15",
+      "source": "https://api.apis.guru/v2/specs/stripe.com/2022-11-15/openapi.json",
+      "counts": {
+        "AUTH_REQUIRED": 446
+      },
+      "get_candidates": 0
+    },
+    {
+      "key": "openai.com",
+      "status": "PARSED",
+      "version": "1.2.0",
+      "source": "https://api.apis.guru/v2/specs/openai.com/1.2.0/openapi.json",
+      "counts": {
+        "UNSPECIFIED_AUTH": 28
+      },
+      "get_candidates": 10
+    },
+    {
+      "key": "data.gov",
+      "status": "PARSED",
+      "version": "3.0",
+      "source": "https://api.apis.guru/v2/specs/data.gov/3.0/swagger.json",
+      "counts": {
+        "AUTH_REQUIRED": 3
+      },
+      "get_candidates": 0
+    },
+    {
+      "key": "nytimes.com:archive",
+      "status": "PARSED",
+      "version": "1.0.0",
+      "source": "https://api.apis.guru/v2/specs/nytimes.com/archive/1.0.0/openapi.json",
+      "counts": {
+        "AUTH_REQUIRED": 1
+      },
+      "get_candidates": 0
+    },
+    {
+      "key": "spotify.com",
+      "status": "PARSED",
+      "version": "1.0.0",
+      "source": "https://api.apis.guru/v2/specs/spotify.com/1.0.0/openapi.json",
+      "counts": {
+        "AUTH_REQUIRED": 88
+      },
+      "get_candidates": 0
+    },
+    {
+      "key": "europeana.eu",
+      "status": "UNAVAILABLE",
+      "error_type": "InvalidURL"
+    }
+  ],
+  "upstream_calls": 0,
+  "limitations": "Specs can be incomplete, old or incorrect; authentication declarations are not runtime tests or commercial rights.",
+  "summary": {
+    "parsed": 7,
+    "operations": 602,
+    "get_candidates": 42,
+    "auth_counts": {
+      "AUTH_REQUIRED": 539,
+      "UNSPECIFIED_AUTH": 63
+    }
+  },
+  "run_id": 47328227876,
+  "tests_passed": 7,
+  "previous_failed_runs": [
+    47327896899,
+    47327988733
+  ],
+  "jentic_spec_sample": [
+    {
+      "name": "notion",
+      "sha": "03e87374d50efb46d4d37374dd9f8f20e962d034",
+      "operations": 42,
+      "required": 42,
+      "optional": 0
+    },
+    {
+      "name": "linear",
+      "sha": "594141be5dbc66dd04640038222c5efc6ae36f33",
+      "operations": 1,
+      "required": 1,
+      "optional": 0
+    },
+    {
+      "name": "discord",
+      "sha": "5fe18330334692f4e2992da8a1e3ed1e0f511e35",
+      "operations": 217,
+      "required": 195,
+      "optional": 22
+    }
+  ],
+  "next": "Do not retry failed documents blindly. GitHub spec exceeds size or otherwise failed validation; Europeana invalid URL remains unavailable in final evidence. No upstream calls, no deployment, unknown auth is not anonymous."
+}

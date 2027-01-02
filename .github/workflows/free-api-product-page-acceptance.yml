@@ -1,0 +1,68 @@
+name: Product page adapter acceptance
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-product-page-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline acceptance
+        run: |
+          python tools/free_api_engine/product_schema.py
+          python tools/free_api_engine/product_page.py
+      - name: Legacy listing nested-table verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/octopage"
+          cd "$RUNNER_TEMP/octopage"
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          node_modules/.bin/octocrawl serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          PYTHONPATH="$GITHUB_WORKSPACE/tools/free_api_engine" python -u - <<'PY'
+          import json,time,urllib.request as u
+          from product_page import assess
+          from product_schema import identity
+          cases=[
+            ("Camperusati.eu","https://www.camperusati.eu/camper-usati-Wingamm/oasi_690_Semintegrale_014652-veneto.php")
+          ]
+          start=time.monotonic()
+          for site,url in cases:
+              row={"site":site,"url":url};t=time.monotonic()
+              try:
+                  body={"url":url,"formats":["rawHtml"],"fastMode":True,"timeout":12000}
+                  req=u.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+                  with u.urlopen(req,timeout=18) as res:raw=res.read(8000001)
+                  if len(raw)>8000000:raise ValueError("cap")
+                  d=json.loads(raw);ev=d.get("evidence") or {};final=ev.get("finalUrl") or url
+                  row.update(engine=d.get("status"),http=ev.get("httpStatus"),reason=d.get("failureReason") or d.get("blockReason"))
+                  if d.get("status")=="success" and identity(final)==identity(url) and not d.get("truncated"):
+                      a=assess(d.get("rawHtml") or "",final)
+                      for offer in a["offers"]:
+                          offer["image_count"]=len(offer.pop("image_urls",[]))
+                      row.update(a)
+                  else:row["state"]="UNVERIFIED_RESPONSE"
+              except Exception as ex:row.update(state="ERROR",reason=type(ex).__name__)
+              row["ms"]=round((time.monotonic()-t)*1000)
+              print("PAGE_ACCEPT "+json.dumps(row,ensure_ascii=True),flush=True)
+              time.sleep(1)
+          print("PAGE_TOTAL",round(time.monotonic()-start,2))
+          PY

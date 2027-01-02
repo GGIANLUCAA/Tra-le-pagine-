@@ -1,0 +1,79 @@
+name: Octocrawl local pilot
+on:
+  push:
+    branches: [feature/free-api-engine-v1-20261204]
+    paths: ['.github/workflows/free-api-octocrawl-local-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Repair SQLite and benchmark isolated CLI and API
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/octopilot"
+          cd "$RUNNER_TEMP/octopilot"
+          npm install --ignore-scripts --no-audit --no-fund octocrawl@0.8.13
+          npm ls better-sqlite3
+          # Only enable the known native dependency's lifecycle script.
+          npm rebuild better-sqlite3 --ignore-scripts=false --foreground-scripts
+          node -e 'const d=new(require("better-sqlite3"))(":memory:"); console.log("SQLITE_OK",d.prepare("select 1 as ok").get());d.close()'
+          du -sh node_modules
+          bin="$PWD/node_modules/.bin/octocrawl"
+          "$bin" --help
+          /usr/bin/time -f 'CLI elapsed=%e peak_rss_kb=%M' timeout 40 "$bin" scrape https://example.com --formats markdown,links,images,tables --fast-mode --debug >cli.json
+          python -c 'import json; d=json.load(open("cli.json")); print("CLI",json.dumps(d)[:3500]); assert d.get("status")=="success" and d.get("metadata",{}).get("title")=="Example Domain" and "documentation examples" in (d.get("markdown") or "")'
+          "$bin" serve --host 127.0.0.1 --port 8787 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; tail -c 4000 server.log' EXIT
+          for i in {1..20}; do
+            kill -0 "$server" || { cat server.log; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/ >health.json; then break; fi
+            sleep 1
+          done
+          test -s health.json
+          cat health.json
+          python "$GITHUB_WORKSPACE/tools/free_api_engine/octocrawl_client.py" https://www.iana.org/help/example-domains --allow-host www.iana.org --whole-page >adapter.json
+          python -c 'import json; d=json.load(open("adapter.json")); assert d["status"]=="success" and d["links"] and "example domains" in (d["markdown"]+d["metadata"]["title"]).lower(); print("ADAPTER_OK",len(d["links"]),len(d["images"]),len(d["tables"]))'
+          python - <<'PY'
+          import json,urllib.request,time,concurrent.futures
+          pages=[("example","https://example.com","documentation examples",[]),("iana","https://www.iana.org/help/example-domains","Example Domains",["links"]),("wiki","https://en.wikipedia.org/wiki/Octopus","Octopus",["images"]),("tables","https://www.w3schools.com/html/html_tables.asp","Alfreds Futterkiste",["tables"])]
+          def call(page):
+              name,url,marker,required=page
+              results=[]
+              for provider in ("octocrawl","jina"):
+                  t=time.monotonic()
+                  try:
+                      if provider=="octocrawl":
+                          req=urllib.request.Request("http://127.0.0.1:8787/v1/scrape",data=json.dumps({"url":url,"formats":["markdown","links","images","tables"],"fastMode":True,"onlyMainContent":False,"timeout":20000}).encode(),headers={"Content-Type":"application/json"})
+                      else:
+                          req=urllib.request.Request("https://r.jina.ai/"+url,headers={"X-Return-Format":"markdown"})
+                      with urllib.request.urlopen(req,timeout=35) as r:
+                          raw=r.read(8000000)
+                      if provider=="octocrawl":
+                          d=json.loads(raw); md=d.get("markdown") or ""; counts={k:len(d.get(k) or []) for k in ("links","images","tables")}
+                          ok=d.get("status")=="success" and marker.lower() in (md+" "+str(d.get("metadata",{}).get("title",""))).lower() and len(md)>50 and all(counts[k]>0 for k in required)
+                          record=dict(status=d.get("status"),ok=ok,counts=counts,usage=d.get("usage"),sample=md[:250],examples={k:str((d.get(k) or [])[:1])[:450] for k in counts})
+                      else:
+                          md=raw.decode(errors="replace"); record=dict(ok=marker.lower() in md.lower(),sample=md[:250])
+                      record.update(ms=round((time.monotonic()-t)*1000),bytes=len(raw))
+                  except Exception as e:
+                      record=dict(ok=False,error=str(e),ms=round((time.monotonic()-t)*1000))
+                  results.append(dict(provider=provider,page=name,**record))
+              return results
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              records=[r for group in pool.map(call,pages) for r in group]
+          for r in records: print("PILOT",json.dumps(r,ensure_ascii=True))
+          with open("pilot.json","w") as f: json.dump(records,f,indent=2)
+          PY
+          ps -o pid,rss,etime,comm -p "$server"
+          python -c 'import json; r=json.load(open("pilot.json")); assert all(x["ok"] for x in r if x["provider"]=="octocrawl"), "Octocrawl content gate failed"'
