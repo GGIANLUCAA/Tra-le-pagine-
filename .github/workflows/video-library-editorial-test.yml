@@ -126,3 +126,36 @@ jobs:
            except urllib.error.HTTPError as e:assert e.code==status,(path,e.code,status)
           print('PASS live website: dossier online, private API and signed ZIP enforcement')
           PY
+
+      - name: PR 393 staged Worker V43 HTTPS smoke (read-only)
+        if: github.head_ref == 'fix/vls-owner-playback-20261124' || github.ref_name == 'fix/vls-owner-playback-20261124'
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json
+          host='https://c8314e46-video-library-studio.600led.workers.dev'
+          agent='Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36'
+          def get(path,expected,method='GET',ranged=False):
+              headers={'User-Agent':agent}
+              if ranged:headers['Range']='bytes=0-1023'
+              req=urllib.request.Request(host+path,headers=headers,method=method)
+              try:
+                  with urllib.request.urlopen(req,timeout=45) as r:
+                      status=r.status
+                      data=r.read(1024) if ranged else r.read()
+                      if ranged and status==206:
+                          assert len(data)==1024 and r.headers.get('Content-Type','').startswith('video/mp4')
+              except urllib.error.HTTPError as e:
+                  status=e.code;data=b''
+              assert status==expected,(path,status,expected)
+              print('STAGED V43',status,path,flush=True)
+              return data
+          html=get('/',200).decode('utf-8')
+          assert 'async function vlsEnsureOwnerPlayback()' in html, 'legacy shell still served'
+          assert 'async function play(x)' in html and 'async function socialActivate(index)' in html
+          get('/api/owner-playback-session',401,'POST')
+          get('/media/01_ARBO_WILD_HUNT_ARTVISION_REEL.mp4',206,ranged=True)
+          get('/media/SKONA_HELENA_1903_REVIEW.mp4',404,ranged=True)
+          get('/media/ARTVISION_KHNOPFF_V361_ANDROID.mp4',404,ranged=True)
+          get('/api/editorial?key=SKONA_HELENA_1903_REVIEW.mp4',401)
+          print('STAGED V43 guest security and public Range PASS; owner live login remains untested')
+          PY
