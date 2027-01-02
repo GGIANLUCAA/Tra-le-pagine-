@@ -109,7 +109,12 @@ jobs:
           if checked_final.returncode:
               raise RuntimeError('HTML transport compacting broke JS: '+checked_final.stderr[:250])
           print('HTML transport bytes:',len(page.text.encode('utf-8')),'->',len(html.encode('utf-8')),flush=True)
-          print('Site upload:',api('POST','/publish-html',data=html.encode('utf-8')),flush=True)
+          # Scheduled enrichment is metadata-only: never replace the live site HTML.
+          # Manual dispatch or a main push may explicitly publish validated canonical HTML.
+          if os.environ.get('GITHUB_EVENT_NAME') == 'schedule':
+              print('SCHEDULED_HTML_PUBLISH_SKIPPED: preserving site/index.html',flush=True)
+          else:
+              print('Site upload:',api('POST','/publish-html',data=html.encode('utf-8')),flush=True)
           catalog=get_public(site+'/api/catalog',timeout=60)
           assets=catalog.json().get('items',[])
           # AUTO-DOSSIER V1: one lightweight persistent editorial record for every imported MP4.
@@ -190,13 +195,14 @@ jobs:
                   else:
                       facts['cover']=name.rsplit('.',1)[0]+'.jpg'
                   if facts:metadata[name]=facts;count+=1
+                  # Guest metadata is filtered. It is not a complete R2 manifest.
+                  # Do not replace canonical metadata with this snapshot.
                   if count and count%5==0:
-                      api('POST','/manifest',data=json.dumps(metadata,ensure_ascii=False).encode('utf-8'))
-                      print('Metadata checkpoint:',count,flush=True)
+                      print('Metadata candidate checkpoint (read-only):',count,flush=True)
               except Exception as e:
                   failures+=1
                   print('WARNING processing',name,repr(e)[:200],flush=True)
-          print('Manifest:',api('POST','/manifest',data=json.dumps(metadata,ensure_ascii=False).encode('utf-8')),flush=True)
+          print('METADATA_WRITE_BLOCKED: guest snapshot is filtered; authenticated conditional merge required. No canonical manifest write.',flush=True)
           print('SUMMARY',{'processed':count,'failed':failures,'remaining':len(assets)-len(metadata),'metadata':len(metadata)},flush=True)
           if failures and not count:sys.exit(1)
           PY

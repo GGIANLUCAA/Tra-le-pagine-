@@ -109,8 +109,11 @@ export default{async fetch(request,env){
    const t=await request.text();if(t.length>900000)return resp({error:'Manifest too large'},413);
    let data;try{data=JSON.parse(t)}catch{return resp({error:'Invalid JSON'},400)}
    if(!data||typeof data!=='object'||Array.isArray(data))return resp({error:'Expected object'},400);
-   await env.VIDEOS.put('catalog/info.json',t,{httpMetadata:{contentType:'application/json'}});
-   return resp({success:true,count:Object.keys(data).length});
+   // A guest-filtered snapshot is not an authoritative manifest. A signed
+   // workflow alone does not establish completeness or publication rights.
+   // Reject legacy full replacements until a separate conditional, evidence-
+   // bound merge protocol is reviewed. Never alter the current manifest here.
+   return resp({error:'Canonical manifest replacement disabled',code:'METADATA_REPLACEMENT_BLOCKED'},409);
  }
  if(route==='/publish-html'&&method==='POST'){
    const t=await request.text();if(t.length>220000||!/^<!doctype html>/i.test(t.trim()))return resp({error:'Invalid HTML'},400);
