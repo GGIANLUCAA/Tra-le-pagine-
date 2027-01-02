@@ -24,6 +24,8 @@ def read_json(p):
     if not p.is_file() or p.is_symlink() or p.stat().st_size>1000000:raise Hold("MANIFEST_FILE_INVALID")
     return json.loads(p.read_text(encoding="utf-8"))
 
+from tools.meta_reels_music_bundle_v3 import verify_music_bundle
+
 def bundle(path,approved_sha):
     root=Path(path).resolve()
     for name in ("manifest.json","scan.json","reel.mp4","cover.jpg","editorial-review.json"):
@@ -34,6 +36,7 @@ def bundle(path,approved_sha):
     if not isinstance(m,dict) or not isinstance(scan,dict):raise Hold("BUNDLE_JSON_INVALID")
     if m.get("private_scan_digest")!=digest(scan):raise Hold("SCAN_DIGEST_HOLD")
     if m.get("page_id")!=PAGE or m.get("owner_authorized") is not True:raise Hold("OWNER_AUTH_HOLD")
+    verify_music_bundle(root,m)
     file_check(root/"reel.mp4",m["export_sha256"],m["export_bytes"])
     file_check(root/"cover.jpg",m["cover_sha256"])
     master=root/"reel.mp4" if m["master_sha256"]==m["export_sha256"] else root/"master.mp4"

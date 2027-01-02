@@ -30,8 +30,40 @@ def timestamp(value):
         raise ValueError("timezone required")
     return int(d.timestamp())
 
+# Incident P0 #395: caption checks alone cannot identify the actual audio.
+QUARANTINE = re.compile(r"mac[\s\W_]*leod|incompetech|\bUSUAN(?:1100859|1500027|1700033|1100235|1100748|1100238)\b", re.I)
+
+def music_gate(m):
+    """Require independent track-level evidence; a PASS does not authenticate it."""
+    tracks=m.get("music_tracks")
+    if not isinstance(tracks,list) or not tracks:
+        return ["MUSIC_TRACK_EVIDENCE_HOLD"]
+    errors=[]
+    for track in tracks:
+        if not isinstance(track,dict):
+            errors.append("MUSIC_TRACK_EVIDENCE_HOLD");continue
+        for key in ("title","artist","provider","license_ref","quarantine_review_ref","recording_identity_ref"):
+            if not isinstance(track.get(key),str) or not track[key].strip():
+                errors.append("MUSIC_MISSING_"+key.upper())
+        for key in ("source_sha256","stem_sha256"):
+            if not SHA.fullmatch(str(track.get(key,""))):
+                errors.append("MUSIC_BAD_"+key.upper())
+        for key in ("composition_verified","recording_verified","sync_verified",
+                    "commercial_verified","monetization_verified","worldwide_verified"):
+            if track.get(key) is not True:
+                errors.append("MUSIC_MISSING_"+key.upper())
+        if track.get("platform")!=m.get("platform") or track.get("quarantine_status")!="CLEAR":
+            errors.append("MUSIC_PLATFORM_OR_QUARANTINE_HOLD")
+        identity=" ".join(str(track.get(k,"")) for k in ("title","artist","provider","isrc","license_ref","recording_identity_ref"))
+        if QUARANTINE.search(identity) or re.search(r"\bcalmant\b",identity,re.I):
+            errors.append("QUARANTINED_MUSIC_HOLD")
+        # Temporary precaution, not a confirmed claim: the live replacement caption names this track.
+        if re.search(r"\bcylinder\s+two\b", str(track.get("title","")),re.I):
+            errors.append("INCIDENT_TRACK_IDENTITY_PENDING_HOLD")
+    return sorted(set(errors))
+
 def manifest_gate(m, now):
-    e=[]; w=[]
+    e=music_gate(m); w=[]
     if m.get("page_id") != PAGE or m.get("platform") != "facebook": e.append("WRONG_DESTINATION")
     for key in ("owner_authorized","editorial_approved","listening_verified","rights_worldwide_commercial_verified",
                 "full_decode","audio_present","source_verified","cover_visual_verified","caption_facts_verified",
@@ -75,7 +107,7 @@ def finish_gate(m, original_scan, session, listings):
     """First FINISH only; never refinalize a closed DRAFT.
     Session and listings are independent native readbacks; previous write receipt required.
     """
-    e=[]
+    e=music_gate(m)
     vid=session.get("id")
     if not isinstance(vid,str) or not vid.isdecimal() or vid==original_scan.get("id"): e.append("SESSION_ID_HOLD")
     if not isinstance(original_scan.get("id"),str) or not original_scan["id"].isdecimal() or original_scan.get("closed_as_draft") is not True or original_scan.get("copyright_no_match") is not True: e.append("PRIVATE_SCAN_HOLD")
@@ -148,6 +180,9 @@ def post_gate(expected, observed):
         if l>=3:w.append("POST_LONG_QUIET_INTERVAL_REVIEW")
     if type(observed.get("served_lufs")) in (int,float) and observed["served_lufs"]<-22:
         w.append("POST_AUDIO_TOO_QUIET_REVIEW")
+    restriction=observed.get("music_restriction_status")
+    if restriction in ("MUTED","PARTIAL_MUTE","CLAIM","BLOCKED"): e.append("POST_MUSIC_RESTRICTION_HOLD")
+    elif restriction!="NO_WARNING_OBSERVED" or not isinstance(observed.get("music_restriction_evidence_ref"),str) or not observed["music_restriction_evidence_ref"].strip(): w.append("POST_MUSIC_RESTRICTION_UNKNOWN")
     for key in ("human_playback_verified","territory_verified","monetization_verified","recommendation_eligibility_verified"):
         if observed.get(key) is not True: w.append(key.upper()+"_PENDING")
     return result(e,w)

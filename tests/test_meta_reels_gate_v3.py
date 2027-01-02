@@ -7,6 +7,7 @@ WHEN="2026-11-29T19:45:00+01:00"
 def fixtures():
     m=dict(page_id=PAGE,platform="facebook",format="cinema",work_id="CMA:2022.140",version="V3",authorization_ref="owner-message",listening_ref="owner-approved",rights_evidence_ref="private-proof",policy_evidence_ref="policy-review",master_sha256="a"*64,export_sha256="a"*64,cover_sha256="b"*64,export_bytes=18686291,ai_disclosure_required=False,privacy="EVERYONE",organic=True,boost=False,crosspost=False,custom_targeting=False,aspect_ratio="9:16",matching_public_or_scheduled_count=0,unreconciled_session_count=0,caption="Opera, fonte, musica e licenza. #Arte #Tissot #VisioneVideo",scheduled_at=WHEN,occupied_slots=[])
     for k in ("owner_authorized","editorial_approved","listening_verified","rights_worldwide_commercial_verified","full_decode","audio_present","source_verified","cover_visual_verified","caption_facts_verified","policy_review_verified","ai_disclosure_reviewed","calendar_complete","ledger_complete","lock_acquired","credits_verified"):m[k]=True
+    m["music_tracks"]=[dict(title="Synthetic test track",artist="Test composer",provider="Test provider",license_ref="fixture-license",quarantine_review_ref="fixture-review",recording_identity_ref="fixture-identity",source_sha256="c"*64,stem_sha256="d"*64,composition_verified=True,recording_verified=True,sync_verified=True,commercial_verified=True,monetization_verified=True,worldwide_verified=True,platform="facebook",quarantine_status="CLEAR")]
     scan=dict(id="1455760273355138",closed_as_draft=True,copyright_no_match=True,sha256=m["export_sha256"])
     session=dict(id="2083312795719758",owner_page=PAGE,finish_attempt_count=0,upload_receipt_verified=True,uploaded_sha256=m["export_sha256"],preferred_cover_verified=True,cover_sha256=m["cover_sha256"],published=True,status={"video_status":"upload_complete","uploading_phase":{"status":"complete","bytes_transferred":18686291},"processing_phase":{"status":"not_started"},"publishing_phase":{"status":"not_started"},"copyright_check_status":{"status":"complete","matches_found":False}})
     lists={k:dict(complete=True,matching_ids=[]) for k in ("published_posts","scheduled_posts","video_reels")}
@@ -84,6 +85,20 @@ class TestGate(unittest.TestCase):
                 self.assertIn("QUARANTINED_MUSIC_HOLD",manifest_gate(m,NOW)["errors"])
         m=dict(self.m,caption=self.m["caption"]+" Musica: Cylinder Two, Chris Zabriskie.")
         self.assertNotIn("QUARANTINED_MUSIC_HOLD",manifest_gate(m,NOW)["errors"])
+    def test_music_missing_or_quarantined_without_caption(self):
+        for changes in ({"title":"Calmant"},{"artist":"Kevin MacLeod"},{"provider":"Incompetech"},{"isrc":"USUAN1100859"},{"worldwide_verified":False},{"quarantine_status":"UNKNOWN"},{"source_sha256":None},{"recording_verified":False},{"sync_verified":False},{"monetization_verified":False}):
+            with self.subTest(changes=changes):
+                m=copy.deepcopy(self.m);m["music_tracks"][0].update(changes)
+                self.assertEqual(manifest_gate(m,NOW)["decision"],HOLD)
+                self.assertEqual(finish_gate(m,self.scan,self.s,self.l)["decision"],HOLD)
+        for tracks in (None,[],[None]):
+            m=dict(self.m,music_tracks=tracks)
+            self.assertEqual(manifest_gate(m,NOW)["decision"],HOLD)
+            self.assertEqual(finish_gate(m,self.scan,self.s,self.l)["decision"],HOLD)
+    def test_late_music_warning(self):
+        out=post_gate({},{"music_restriction_status":"PARTIAL_MUTE"})
+        self.assertIn("POST_MUSIC_RESTRICTION_HOLD",out["errors"])
+        self.assertIn("POST_MUSIC_RESTRICTION_UNKNOWN",post_gate({}, {})["warnings"])
     def test_bad_manifest_types(self):
         for k,val in (("matching_public_or_scheduled_count",False),("unreconciled_session_count",False),("export_bytes",0),("export_bytes",True),("credits_verified","yes"),("scheduled_at",float("nan"))):
             with self.subTest(k=k,val=val):
