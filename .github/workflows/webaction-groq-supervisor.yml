@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tools/webaction/groq_supervisor.py'
+      - 'tools/webaction/local_decision.py'
       - '.github/workflows/webaction-groq-supervisor.yml'
   push:
     branches: [main]
@@ -24,6 +25,7 @@ jobs:
           sparse-checkout: tools/webaction
           persist-credentials: false
       - run: python tools/webaction/groq_supervisor.py
+      - run: python tools/webaction/local_decision.py --self-test
   live:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == 'GGIANLUCAA/Tra-le-pagine-'
     needs: policy
