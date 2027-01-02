@@ -27,9 +27,9 @@ except ImportError:
     from media_source_priority_v33 import check as validate_media_sources
 
 try:
-    from .narrative_variation_v38 import inspect as inspect_narrative_variation
+    from .narrative_variation_v38 import inspect as inspect_narrative_variation, materialize_direction, ensure_materialized
 except ImportError:
-    from narrative_variation_v38 import inspect as inspect_narrative_variation
+    from narrative_variation_v38 import inspect as inspect_narrative_variation, materialize_direction, ensure_materialized
 
 try:
     from .artvision_four_variants_gate import (new_plan as new_four_plan, validate as validate_four_plan, VARIANTS as FOUR_VARIANTS)
@@ -119,6 +119,8 @@ def brief(kind, topic, out, references=()):
              "Fonti media V33: seguire docs/FILOSOFIA_FONTI_MEDIA_V33.md e compilare media_sourcing per ogni asset visivo.",
              "Feedback V38: leggere docs/FEEDBACK_REGIA_NARRATIVA_V38.md; La macchina del tempo e un buon riferimento di varieta, non un template di 16 foto o 3 minuti.",
              "Prima di fissare durata/immagini, scrivere beat, esigenze visuali distinte e ragioni del ritmo in editorial_plan.narrative_design.",
+             "Regia adattiva: leggere docs/REGIA_ADATTIVA_V1_20261112.md. Conservare ogni contenuto essenziale, collegare bisogni visivi e frasi alle fonti reali; eleganza non significa ridurre le opere.",
+             "Per compilare la selezione usare direction_mode=adaptive-v1, story_beats e visual_options; comando compose-direction su una nuova ricetta. Nessuna modifica automatica alle produzioni precedenti.",
              "", "Formato: " + fmt["label"], "Preset: " + fmt["preset"], "Capacità: " + fmt["status"],
              "", "## Regia", fmt["direction"], "", "## Prossima azione", fmt["next_action"],
              "", "## Guide da leggere"]
@@ -268,6 +270,10 @@ def check(project_path):
         warnings.append("Produzione seriale 4x1: creare e collegare il dossier condiviso; i progetti singoli storici restano validi")
     # V38: advisory review of scene variety and motivation, not an image quota.
     creative_review = inspect_narrative_variation(project)
+    try:
+        ensure_materialized(project)
+    except ValueError as exc:
+        blockers.append(str(exc))
     for finding in creative_review["findings"]:
         location = (" scene " + ",".join(map(str, finding["scenes"]))) if finding["scenes"] else ""
         warnings.append("V38 " + finding["code"] + location + ": " + finding["message"])
@@ -390,6 +396,8 @@ def main():
     b.add_argument("--format", required=True); b.add_argument("--topic", required=True)
     b.add_argument("--out", required=True); b.add_argument("--reference", action="append", default=[])
     c = commands.add_parser("check"); c.add_argument("--project", required=True)
+    d = commands.add_parser("compose-direction", help="Compila una nuova ricetta adattiva locale, senza render")
+    d.add_argument("--project", required=True); d.add_argument("--out", required=True)
     r = commands.add_parser("capture")
     for name in ("format", "topic", "video", "cover", "out"):
         r.add_argument("--" + name, required=True)
@@ -426,6 +434,14 @@ def main():
         data = brief(args.format, args.topic, args.out, args.reference)
     elif args.command == "check":
         data = check(args.project)
+    elif args.command == "compose-direction":
+        source, target = Path(args.project), Path(args.out)
+        if target.exists() or target.is_symlink() or target.parent.resolve() != source.parent.resolve():
+            raise ValueError("Usare un nuovo file nella stessa cartella: i riferimenti alle fonti devono restare validi")
+        data, direction = materialize_direction(read_json(source))
+        if direction is None:
+            raise ValueError("Compilare il piano adaptive-v1 prima di materializzarlo")
+        write_json(target, data)
     else:
         data = capture(args.format, args.topic, args.video, args.cover, args.out, args.source)
     print(json.dumps(data, ensure_ascii=False, indent=2))

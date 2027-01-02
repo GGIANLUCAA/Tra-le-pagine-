@@ -1,0 +1,49 @@
+{
+  "schema": "studio-live-deployment-evidence-v1",
+  "date_utc": "2026-11-30",
+  "studio_url": "https://artvision-control-preview.600led.workers.dev/studio",
+  "repository": "GGIANLUCAA/Tra-le-pagine-",
+  "branch": "feature/artvision-curated-agent-skills-20261112",
+  "rendered_commit": "dcc31ac0a76eb63a983daa9e6c7dd62a7ef027e7",
+  "worker_source_sha256": "9a983cd1a896e6f755415d2fc73db30acd736ae9c143c0562dcdc28738b8c801",
+  "render_deployment_id": "79b7162332ae418e83e9f05daa6f5ca7",
+  "live_dashboard": "existing V14 preserved",
+  "private_bucket": {
+    "name": "artvision-studio-private",
+    "r2_dev_public_access": false,
+    "custom_domains": []
+  },
+  "new_targeted_tests": {
+    "command": "python -m unittest discover -s tests -p test_studio_actions_diagnostics.py -v",
+    "passed": 3,
+    "failed": 0
+  },
+  "live_http": {
+    "/studio": 200,
+    "/studio.css": 200,
+    "/studio.js": 200,
+    "/control-center": "redirect to existing V14 /; final 200",
+    "anonymous_video_download": 401
+  },
+  "actual_runs": [
+    {"id": 46520876503, "status": "failure", "render_started": false, "diagnostic": "initial handshake failure; original error hidden"},
+    {"id": 46521997301, "status": "failure", "render_started": false, "diagnostic": "claim HTTP 403; edge 1010 reproduced with Python default User-Agent"},
+    {"id": 46522867760, "status": "success", "render_started": true, "job": "82b2e0163075557218ae9d24171376f9", "runner_log": "STUDIO_PRIVATE_DELIVERY_VERIFIED_NO_PUBLICATION"}
+  ],
+  "daily_starts_reserved": 3,
+  "daily_max": 5,
+  "dispatch_method": "one explicit authenticated gh workflow dispatch per prepared test job; no automatic retry",
+  "runner_oidc_signature_and_run_binding": "verified by live gateway; successful claim binds real GitHub run_id/run_attempt",
+  "ordinary_owner_pat_website_login": "NOT_VERIFIED",
+  "ordinary_owner_pat_website_dispatch": "NOT_VERIFIED",
+  "physical_android_device": "NOT_TESTED",
+  "previous_mobile_browser_checks_repeated": false,
+  "unchanged_renderer_tests_repeated": false,
+  "paid_generation_api_calls": 0,
+  "main_modified": false,
+  "merged": false,
+  "video_published": false,
+  "new_scheduled_workflows": false,
+  "artistic_approval": false,
+  "technical_status": "TECHNICAL_PASS_ARTISTIC_PENDING"
+}
