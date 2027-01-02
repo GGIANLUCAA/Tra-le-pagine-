@@ -1,0 +1,44 @@
+name: Council release read-only preflight
+on:
+  push:
+    branches: ['council/release-candidate-20261211']
+    paths: ['.github/workflows/council-release-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check dedicated configuration and account in read-only mode
+        env:
+          ACCOUNT: ${{ vars.COUNCIL_FREE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'EOF'
+          const account=process.env.ACCOUNT?.trim(),token=process.env.TOKEN?.trim();
+          const report={accountConfigured:/^[a-f0-9]{32}$/i.test(account||''),dedicatedTokenConfigured:Boolean(token)};
+          if(!report.accountConfigured||!report.dedicatedTokenConfigured){
+            console.log('COUNCIL_READINESS '+JSON.stringify({...report,status:'missing_dedicated_configuration'}));
+            process.exit(0);
+          }
+          const get=async path=>{
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(10000)});
+            const b=await r.json().catch(()=>null);
+            return {status:r.status,result:b?.success?b.result:null,info:b?.result_info};
+          };
+          try{
+            const [sub,profile,domain,scripts]=await Promise.all([get('/subscriptions'),get(''),get('/workers/subdomain'),get('/workers/scripts')]);
+            const rows=sub.result;
+            const complete=Array.isArray(rows)&&(sub.info?.total_count??rows.length)===rows.length&&(sub.info?.total_pages??1)<=1;
+            const free=complete&&profile.result?.type==='standard'&&domain.result?.subdomain==='600led'&&rows.every(x=>typeof x.rate_plan?.id==='string'&&!/workers?/i.test(x.rate_plan.id)&&x.rate_plan.is_contract!==true&&x.rate_plan.externally_managed!==true);
+            const existing=Array.isArray(scripts.result)?scripts.result.find(x=>x.id==='universal-ai-council'):null;
+            const scriptsReadable=Array.isArray(scripts.result);
+            console.log('COUNCIL_READINESS '+JSON.stringify({...report,freeConfirmed:free,scriptsReadable,workerExists:Boolean(existing),compatibleMigration:existing?existing.migration_tag==='v1':null,http:[sub.status,profile.status,domain.status,scripts.status],status:free&&scriptsReadable&&(!existing||existing.migration_tag==='v1')?'read_only_ready':'review_required',writePermissionVerified:false}));
+          }catch{
+            console.log('COUNCIL_READINESS '+JSON.stringify({...report,status:'read_only_request_failed'}));
+          }
+          EOF

@@ -1,0 +1,69 @@
+name: Council existing Worker check
+on:
+  push:
+    branches: ['council/android-only']
+    paths: ['.github/workflows/council-existing-worker-check.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read-only account reconciliation and public HTTPS checks
+        env:
+          TOKEN: ${{ secrets.COUNCIL_CLOUDFLARE_API_TOKEN }}
+          PLAN_TOKEN: ${{ secrets.ARTVISION_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'EOF'
+          const token=process.env.TOKEN?.trim(),plan=process.env.PLAN_TOKEN?.trim();
+          const emit=(x)=>console.log('WORKER_CHECK '+JSON.stringify(x));
+          if(!token){emit({status:'missing_dedicated_token'});process.exit(0);}
+          const get=async(path,t=token)=>{
+            const r=await fetch('https://api.cloudflare.com/client/v4'+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(10000)});
+            const b=await r.json().catch(()=>null);
+            return {http:r.status,result:b?.success?b.result:null,info:b?.result_info};
+          };
+          try{
+            const accounts=await get('/accounts?per_page=5');
+            if(accounts.result?.length!==1||(accounts.info?.total_count??accounts.result.length)!==1||(accounts.info?.total_pages??1)>1){emit({status:'account_not_unique'});process.exit(0);}
+            const id=accounts.result[0].id;
+            if(!/^[a-f0-9]{32}$/i.test(id)){emit({status:'bad_account_id'});process.exit(0);}
+            const base='/accounts/'+id;
+            const [domain,profile,scripts]=await Promise.all([get(base+'/workers/subdomain'),get(base),get(base+'/workers/scripts')]);
+            if(domain.result?.subdomain!=='600led'||profile.result?.type!=='standard'){emit({status:'account_mismatch'});process.exit(0);}
+            let sub=await get(base+'/subscriptions');
+            let planPath='dedicated';
+            if(!Array.isArray(sub.result)&&plan){
+              sub=await get(base+'/subscriptions',plan);
+              planPath='existing_readonly_preflight';
+            }
+            const rows=sub.result;
+            const complete=Array.isArray(rows)&&(sub.info?.total_count??rows.length)===rows.length&&(sub.info?.total_pages??1)<=1;
+            const free=complete&&rows.every(x=>typeof x.rate_plan?.id==='string'&&!/workers?/i.test(x.rate_plan.id)&&x.rate_plan.is_contract!==true&&x.rate_plan.externally_managed!==true);
+            const existing=Array.isArray(scripts.result)?scripts.result.find(x=>x.id==='universal-ai-council'):null;
+            const endpoint='https://universal-ai-council.600led.workers.dev';
+            const report={status:'inspection_complete',freeConfirmed:free,planPath,planHTTP:sub.http,workerExists:Boolean(existing),migrationV1:existing?.migration_tag==='v1'};
+            if(existing){
+              const paths=['/','/manifest.webmanifest','/api/status','/api/discussions'];
+              for(const path of paths){
+                try{
+                  const r=await fetch(endpoint+path,{redirect:'error',signal:AbortSignal.timeout(8000)});
+                  const out={http:r.status};
+                  if(path==='/'){
+                    const html=await r.text();
+                    out.council=html.includes('Universal AI Council');
+                    out.pubmedGuide=html.includes('Fonte PMID verificabile');
+                  }
+                  if(path==='/api/status'&&r.ok){const j=await r.json();out.configured=j.configured===true;out.signedIn=j.signedIn===true;}
+                  if(path==='/manifest.webmanifest'&&r.ok){const j=await r.json();out.pwa=j.display==='standalone';}
+                  report[path]=out;
+                }catch{report[path]={http:null};}
+              }
+            }
+            emit(report);
+          }catch{emit({status:'read_only_check_failed'});}
+          EOF

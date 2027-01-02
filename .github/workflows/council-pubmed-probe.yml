@@ -1,0 +1,36 @@
+name: Council PubMed public source probe
+on:
+  push:
+    branches: ['council/dual-source-20261211']
+    paths: ['.github/workflows/council-pubmed-probe.yml']
+permissions:
+  contents: read
+jobs:
+  public-record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Query two known PMIDs in one public request
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          const ids=['13054692','9500320'];
+          const u=new URL('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi');
+          u.search=new URLSearchParams({db:'pubmed',id:ids.join(','),retmode:'json'}).toString();
+          const t=Date.now();
+          const r=await fetch(u,{signal:AbortSignal.timeout(15000),redirect:'error',headers:{Accept:'application/json'}});
+          console.log('PUBMED_HTTP '+JSON.stringify({status:r.status,ms:Date.now()-t}));
+          assert.equal(r.status,200);
+          const data=await r.json();
+          const rows=ids.map(id=>{
+            const m=data.result?.[id];
+            assert.equal(String(m?.uid),id);
+            return {pmid:id,title:m.title,pubdate:m.pubdate,types:m.pubtype,doi:m.articleids?.find(x=>x.idtype==='doi')?.value};
+          });
+          console.log('PUBMED_REAL '+JSON.stringify(rows));
+          assert.ok(rows[0].title.toLowerCase().includes('nucleic acid'));
+          assert.ok(rows[1].types.some(x=>x.toLowerCase()==='retracted publication'));
+          EOF

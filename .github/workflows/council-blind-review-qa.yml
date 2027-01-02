@@ -1,0 +1,39 @@
+name: Council release candidate QA
+on:
+  push:
+    branches: ['council/release-candidate-20261211']
+    paths: ['universal-ai-council/**', '.github/workflows/council-blind-review-qa.yml']
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'Opt-in live registry probes; do not retry paused services'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: universal-ai-council
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal-ai-council
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: node --check public/app.mjs && node --check deploy.mjs && node --check check-cloudflare-plan.mjs && node --test council.test.mjs
+      - name: One real public Crossref metadata lookup (no AI)
+        if: github.event_name == 'workflow_dispatch' && inputs.live
+        run: node --test --test-name-pattern 'Crossref pubblico' council.test.mjs
+        env:
+          COUNCIL_CROSSREF_LIVE: '1'
+      - name: Real public Europe PMC metadata and retraction lookup (no AI)
+        if: github.event_name == 'workflow_dispatch' && inputs.live
+        run: node --test --test-name-pattern 'Europe PMC pubblico' council.test.mjs
+        env:
+          COUNCIL_EPMC_LIVE: '1'
