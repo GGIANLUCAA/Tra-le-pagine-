@@ -1,7 +1,7 @@
 name: Meta Reels V3 | daily learning evidence
 on:
   schedule:
-    - cron: '37 5 * * *'
+    - cron: '37 5,13,21 * * *' # UTC; 8h spacing protects the 24h +/-6h window
   workflow_dispatch:
   push:
     branches: [main]
